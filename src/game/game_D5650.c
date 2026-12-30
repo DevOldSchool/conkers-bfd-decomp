@@ -61,11 +61,11 @@ s32 D_8008857C = 0;
 s32 D_80088580 = 0;
 /* Unreferenced by native code: five game_64120 handlers, each enabled. */
 GameD5650Handler D_80088584[] = {
-    { func_15036CE8, 1 },
-    { func_15036F34, 1 },
-    { func_1503A60C, 1 },
-    { func_1503A678, 1 },
-    { func_1503A7F0, 1 },
+    { actor_joint_look_at_target, 1 },
+    { actor_joint_look_at_actor, 1 },
+    { actor_joint_set_matrix_1_translation, 1 },
+    { actor_joint_scale_model_22, 1 },
+    { actor_joint_look_then_scale, 1 },
 };
 
 /*

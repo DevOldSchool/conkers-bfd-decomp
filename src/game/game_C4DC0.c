@@ -21,7 +21,7 @@ typedef struct GameC4DC0Owner {
     /* 0x01A */ u8 unk_1A;
     /* 0x01B */ u8 unk_1B;
     /* 0x01C */ u8 unk_1C[0x4];
-    /* 0x020 */ u8 unk_20;
+    /* 0x020 */ u8 swimFlags;
     /* 0x021 */ u8 unk_21[2];
     /* 0x023 */ s8 unk_23;
     /* 0x024 */ u8 unk_24[0xD];
@@ -130,39 +130,39 @@ void hud_set_layout_position(s16, s16);
 f32 cosf(f32);
 f32 sinf(f32);
 s32 math_angle_difference_int(s32, s32);
-void func_1504BAF0(void *);
-s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+void actor_drop_carried_with_flag_script(void *);
+s32 actor_catch_owner(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void actor_attach_to_carrier(void *, s32);
 s32 actor_take_hit(void *, s32, u16, s32);
 void area_attack_apply(f32, f32, f32, s32, s32, u16, s32, s32);
 void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
 void actor_fade(Actor *, u8, u8, u8, u8);
 void player_change_kind(void *, s32, s32, f32);
-void func_15063404(void *);
-void func_150634E4(void *);
-void func_15063570(void *);
+void player_equip_action_9(void *);
+void player_unequip_action_9(void *);
+void player_equip_shotgun(void *);
 void *actor_find_child(void *, s32);
 s32 actor_find_script_command(s32, s32);
 void player_die(void *, s32);
 void player_respawn(void *);
 void player_lose_life(s32);
 void actor_set_default_expression(Actor *, s32);
-void func_15080620(s32, s32, s32, s32);
+void player_force_context_action(s32, s32, s32, s32);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 void actor_remove_attachment_set(void *, s32);
 s32 actor_slot_from_spawn_index(s32);
-void func_15085410(void *, s32);
+void actor_set_respawn_index(void *, s32);
 void player_set_stat(s16, s16, s32);
 s32 player_get_stat(s16, s16);
 s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
 s32 path_node_find_index_by_id(s32);
 void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
-void func_1514DE94(Actor *);
+void actor_attach_set_60_lights(Actor *);
 void player_respawn_at_entrance(void *, s32);
-void *func_1518BA90(void *, u8, s32);
-void func_1518BBF4(void *);
+void *actor_trail_find_or_create(void *, u8, s32);
+void actor_trail_destroy_all(void *);
 void actor_create_joint_10_pieces(u8 *, u8, s32);
-void func_151D6BFC(Actor *, u8, s32);
+void actor_create_money_display(Actor *, u8, s32);
 
 s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
     Actor *actor;
@@ -185,7 +185,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 7:
         gActorCurrent = actor;
-        func_1504BAF0(gActorCurrent);
+        actor_drop_carried_with_flag_script(gActorCurrent);
         return 1;
     case 2:
         actor->taskAttributes |= 8;
@@ -250,7 +250,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         gActorCurrent = actor;
         gDebugActorIndex = gActorCurrent - gActors;
         actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
-        actor->unk21C = 0;
+        actor->scriptTimer = 0;
         break;
     case 0x61: {
         s32 value;
@@ -349,7 +349,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         gActorCurrent = actor;
         gDebugActorIndex = gActorCurrent - gActors;
         actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
-        actor->unk21C = 0;
+        actor->scriptTimer = 0;
         break;
     case 0x5B:
         if (arg2[2] < 0) {
@@ -367,9 +367,9 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x5D:
         if (arg2[2] < 0) {
-            actor->unk212[0] = 0xFF;
+            actor->pathNodeHints[0] = 0xFF;
         } else {
-            actor->unk212[0] = path_node_find_index_by_id(arg2[2]);
+            actor->pathNodeHints[0] = path_node_find_index_by_id(arg2[2]);
         }
         break;
     case 0xB:
@@ -383,9 +383,9 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x17:
         if (arg2[2] != 0) {
-            func_1518BA90(actor, 0xFF, 0);
+            actor_trail_find_or_create(actor, 0xFF, 0);
         } else {
-            func_1518BBF4(actor);
+            actor_trail_destroy_all(actor);
         }
         break;
     case 0x72: {
@@ -395,7 +395,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         if (owner != NULL) {
             owner->unk_129 = arg2[2];
         } else {
-            actor->unk222 = arg2[2];
+            actor->scriptTarget = arg2[2];
         }
         break;
     }
@@ -404,9 +404,9 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x19:
         if (arg2[2] < 0) {
-            actor->unk222 = arg2[2];
+            actor->scriptTarget = arg2[2];
         } else if (actor_slot_from_spawn_index(arg2[2] & 0xFFFF0FFF) != -1) {
-            actor->unk222 = actor_slot_from_spawn_index(arg2[2] & 0xFFFF0FFF);
+            actor->scriptTarget = actor_slot_from_spawn_index(arg2[2] & 0xFFFF0FFF);
         }
         break;
     case 0x1A:
@@ -432,7 +432,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 0x1F:
-        func_15085410(actor, arg2[2] & 0xFFF);
+        actor_set_respawn_index(actor, arg2[2] & 0xFFF);
         break;
     case 0x5A:
         player_respawn_at_entrance(actor, -1);
@@ -502,26 +502,26 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 0x26:
-        func_15080620(arg0, 0, arg2[2], 0);
+        player_force_context_action(arg0, 0, arg2[2], 0);
         break;
     case 0x27:
-        func_15080620(arg0, 1, arg2[2], 0);
+        player_force_context_action(arg0, 1, arg2[2], 0);
         if (gEventArgumentCount == 3 && arg2[2] == 0) {
             actor->extension->currentAction = 0;
         }
         break;
     case 0x70:
         if (arg2[3] == 0) {
-            actor->extension->unk128 &= ~arg2[2];
+            actor->extension->matchItemFlags &= ~arg2[2];
         } else {
-            actor->extension->unk128 |= arg2[2];
+            actor->extension->matchItemFlags |= arg2[2];
         }
         break;
     case 0x28:
         ((struct GameC4DC0Owner *)actor->extension)->unk_76 = arg2[2];
         break;
     case 0x29:
-        actor->unk251 = arg2[2];
+        actor->scriptState = arg2[2];
         break;
     case 0x2A:
         actor_take_hit(actor, arg2[2], (u16)arg2[3], -1);
@@ -572,7 +572,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         actor->lastHitBy = arg2[2];
         break;
     case 0x33:
-        D_800D1898[arg2[2]] = arg2[3] * (1.0f / 65536.0f);
+        gActorScriptTimeScales[arg2[2]] = arg2[3] * (1.0f / 65536.0f);
         break;
     case 0x34: {
         s32 x;
@@ -606,13 +606,13 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         gActorCurrent = actor;
         gDebugActorIndex = gActorCurrent - gActors;
         actor->scriptCommand = (struct216 *)actor_find_script_command(0, arg2[2]);
-        actor->unk21C = 0;
+        actor->scriptTimer = 0;
         break;
     case 0x36:
         if (arg2[2] != 0) {
-            ((struct GameC4DC0Owner *)actor->extension)->unk_20 |= arg2[3];
+            ((struct GameC4DC0Owner *)actor->extension)->swimFlags |= arg2[3];
         } else {
-            ((struct GameC4DC0Owner *)actor->extension)->unk_20 &= ~arg2[3];
+            ((struct GameC4DC0Owner *)actor->extension)->swimFlags &= ~arg2[3];
         }
         break;
     case 0x37:
@@ -622,7 +622,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         actor->scriptKey = arg2[2];
         break;
     case 0x39:
-        actor->unk221 = arg2[2];
+        actor->pathStep = arg2[2];
         break;
     case 0x3A: {
         f32 scale;
@@ -785,7 +785,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
     }
         break;
     case 0x57:
-        actor->unk21C = arg2[2];
+        actor->scriptTimer = arg2[2];
         break;
     case 0x58:
         actor->unk140 = arg2[2];
@@ -807,18 +807,18 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         actor->drawDistance = arg2[2];
         break;
     case 0x69:
-        D_800D18C0 |= arg2[2];
+        gPlayerIdleRequests |= arg2[2];
         break;
     case 0x6C:
         if (arg2[2] == 9) {
-            func_15063404(actor);
+            player_equip_action_9(actor);
         } else if (arg2[2] == 0x3B) {
-            func_15063570(actor);
+            player_equip_shotgun(actor);
         }
         break;
     case 0x6D:
         if (arg2[2] == 9) {
-            func_150634E4(actor);
+            player_unequip_action_9(actor);
         }
         break;
     case 0x6A:
@@ -884,9 +884,9 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x75:
         if (arg2[2] != 0) {
-            actor->unk2F8 |= arg2[3];
+            actor->lookAndAnimationFlags |= arg2[3];
         } else {
-            actor->unk2F8 &= ~arg2[3];
+            actor->lookAndAnimationFlags &= ~arg2[3];
         }
         break;
     case 0x76: {
@@ -917,7 +917,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
             break;
         }
         case 1:
-            func_1514DE94(actor);
+            actor_attach_set_60_lights(actor);
             break;
         case 2:
             ((struct GameC4DC0Owner *)actor->extension)->unk_17 = 1;
@@ -929,14 +929,14 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
             other = (Actor *)actor_find_by_spawn_index(arg2[3] & 0xFFFF0FFF);
             if (other != NULL) {
                 actor->extension->transport = 1;
-                func_15052F9C(other, 50.0f, 0x17, 4, 0, 1, 0, 0, 1, 0);
+                actor_catch_owner(other, 50.0f, 0x17, 4, 0, 1, 0, 0, 1, 0);
             }
             break;
         }
         case 4:
             actor_create_joint_10_pieces((u8 *)actor, 0xFF, 1);
-            actor_create_joint_4_blood_spray(actor, 0xFF, 1);
-            func_151D6BFC(actor, 0xFF, 1);
+            actor_create_joint_0_blood_spray(actor, 0xFF, 1);
+            actor_create_money_display(actor, 0xFF, 1);
             break;
         case 5:
             actor_play_animation(actor, 0x16, 1.0f, 0.0f, 0.0f, 0.0f, 0);
@@ -970,7 +970,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         actor->arrivalDistance = arg2[2];
         break;
     case 0x7D:
-        actor->unk_328 = arg2[2] + 1;
+        actor->teamPlusOne = arg2[2] + 1;
         break;
     case 0x7E:
         ((struct GameC4DC0Owner *)actor->extension)->unk_7C = arg2[2];
@@ -1019,11 +1019,11 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         actor->sightDelay = arg2[2];
         break;
     case 0x8A:
-        actor->unk_A4 = arg2[2];
-        actor->unk_A5 = arg2[3];
-        actor->unk_A6 = arg2[4];
-        actor->unk_A0.w = arg2[5];
-        actor->unk_A7 = arg2[6];
+        actor->tintMode = arg2[2];
+        actor->tintParam0 = arg2[3];
+        actor->tintParam1 = arg2[4];
+        actor->tintData.w = arg2[5];
+        actor->tintParam2 = arg2[6];
         break;
     case 0x8C:
         actor->extension->actionStage = arg2[2];
@@ -1063,8 +1063,8 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 math_heading(f32, f32, s32);
-u8 func_15085420(void *);
-u8 func_15085DA8(f32);
+u8 actor_get_respawn_index(void *);
+u8 path_nodes_group_at_height(f32);
 s32 func_15086098(f32, f32, f32, s8, s8, u8 *, u8 *);
 s32 func_15086364(s32, s8, s8, u8 *, u8 *);
 f32 path_links_find_crossing(f32, f32, f32, f32, f32);
@@ -1111,7 +1111,7 @@ s32 event_query_actor(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x91:
         return obj->scriptKey;
     case 0x92:
-        return obj->unk21C;
+        return obj->scriptTimer;
     case 0x93:
         return obj->health;
     case 0xA8:
@@ -1199,7 +1199,7 @@ s32 event_query_actor(s32 arg0, s32 arg1, s32 *arg2) {
         return obj->facingAngle;
     case 0xA2:
         result = 0;
-        if (obj->extension->unk57 != 0) {
+        if (obj->extension->slamLanded != 0) {
             result = 1;
         }
         return result;
@@ -1208,7 +1208,7 @@ s32 event_query_actor(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xA6:
         return obj->fallStartY - obj->y_position > 150.0f;
     case 0xA7:
-        return func_15085420(obj) | 0xD000;
+        return actor_get_respawn_index(obj) | 0xD000;
     case 0xA9:
         return ((struct GameC4DC0Owner *)obj->extension)->unk_77;
     case 0xAA:
@@ -1222,7 +1222,7 @@ s32 event_query_actor(s32 arg0, s32 arg1, s32 *arg2) {
         }
         return 0;
     case 0xAD:
-        return obj->unk251;
+        return obj->scriptState;
     case 0xAE:
         return obj->xz_velocity;
     case 0xAF: {
@@ -1345,16 +1345,16 @@ s32 event_query_actor(s32 arg0, s32 arg1, s32 *arg2) {
         return dist;
     }
     case 0xC9:
-        return func_15085DA8(obj->y_position);
+        return path_nodes_group_at_height(obj->y_position);
     case 0xCA: {
         u8 none = 0xFF;
 
         if (obj->pathNode != 0xFF) {
             return gPathNodes[obj->pathNode].id;
         }
-        D_8008729C = obj->unk212[1];
+        gPathNodeSearchHint = obj->pathNodeHints[1];
         result = func_15086098(obj->x_position, obj->y_position, obj->z_position, 0, 0, &none, &none);
-        obj->unk212[1] = result;
+        obj->pathNodeHints[1] = result;
         if (result != 0xFF) {
             return gPathNodes[result].id;
         }
@@ -1589,7 +1589,7 @@ s32 event_query_actor(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xE2:
         return obj->extension->matrix_physics;
     case 0xE3:
-        return D_800D18A9;
+        return gPlayerDeathScriptValue;
     case 0xE4:
         return gRespawnAfterDeath;
     case 0xE5:

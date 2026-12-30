@@ -7,25 +7,26 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-typedef struct Game1227F0Indices {
+typedef struct TripwireZoneIndices {
     s32 values[17];
-} Game1227F0Indices;
+} TripwireZoneIndices;
 
-/* Indices into gZones of the 17 objects func_150F5340 starts an effect for.
+/* Zone indices for the cutscene tripwire command.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game1227F0Indices D_800A1AB0 = { { 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22 } };
+const TripwireZoneIndices gCutsceneTripwireZoneIndices = { { 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+    21, 22 } };
 
 void tripwire_beam_send_command(s32, void *);
 
-void func_150F5340(void) {
-    u8 var_s0;
-    Game1227F0Indices indices;
+void cutscene_clear_tripwire_zone_flags(void) {
+    u8 i;
+    TripwireZoneIndices indices;
 
-    var_s0 = 0;
-    indices = D_800A1AB0;
-    for (var_s0 = 0; var_s0 < 0x11; var_s0++) {
-        tripwire_beam_send_command(1, &gZones[indices.values[var_s0]]);
+    i = 0;
+    indices = gCutsceneTripwireZoneIndices;
+    for (i = 0; i < 0x11; i++) {
+        tripwire_beam_send_command(1, &gZones[indices.values[i]]);
     }
     point_light_set_group_disabled(9, 1);
 }

@@ -22,12 +22,12 @@ void placed_object_set_flag_by_camera_z(Game120860Flags *object) {
     object->flag = 1;
 }
 
-void func_150F33F8(s32 arg0) {
-    if (gCameras[arg0].position.z < -2100.0f) {
-        if (gCameras[arg0].position.y > 840.0f) {
-            *D_800D9A40 |= 1 << arg0;
+void haunted_house_update_leaf_visibility(s32 view) {
+    if (gCameras[view].position.z < -2100.0f) {
+        if (gCameras[view].position.y > 840.0f) {
+            *gHauntedHouseLeafViewMask |= 1 << view;
             return;
         }
-        *D_800D9A40 &= ~(1 << arg0);
+        *gHauntedHouseLeafViewMask &= ~(1 << view);
     }
 }

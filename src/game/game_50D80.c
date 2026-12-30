@@ -405,43 +405,43 @@ void actor_event_set_attachment_3c_time(void);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 void actor_remove_attachment_set(void *, s32);
 void timer_display_set_enabled(s32);
-void func_150B648C(u8);
-void func_150C5C74(void *);
-void func_150C5C9C(void *);
+void cutscene_create_pipe_stream(u8);
+void actor_enable_tether_lines(void *);
+void actor_disable_tether_lines(void *);
 void texture_swings_set_target(s32);
-void func_150E0300(void);
-void func_150F5340(void);
-void func_150F5420(s32, s32, s32, s32);
+void patch_mesh_enable_once(void);
+void cutscene_clear_tripwire_zone_flags(void);
+void cutscene_create_throne_image(s32, s32, s32, s32);
 void zone_drifting_model_emitter_create(u8, s32);
-void func_150FAD28(void);
-void func_1510A930(s32, s32, s32);
+void level_enable_zone_25_lights(void);
+void cutscene_create_frontend_image(s32, s32, s32);
 void view_set_clip_planes(s32, f32, f32);
 void trail_effect_send_event(s32, u8);
 s32 actor_control_attached_effects(void *, s16, s32, s32);
-void func_151645C4(u8);
+void level_set_flare_lighting(u8);
 void effect_send_event_to_all(s32, u8);
 void *text_box_request_advance(void *);
 void *text_box_request_instant_advance(void *);
 void view_flash_start(s32, s32, s32, s32, s32, s32);
-void func_1517F720(s32, s32, s32, s32, s32);
-s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
-const u8 *func_1519003C(u8 *, s32 *);
-void func_15190518(void *);
+void screen_flash_start(s32, s32, s32, s32, s32);
+s32 character_fire_create(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
+const u8 *character_fire_get_variants(u8 *, s32 *);
+void actor_stop_particle_lists(void *);
 void body_drip_send_event(void *, u8);
 s32 joint_trail_create(void *, s32, s16, u8, u8, s32);
-void func_151A9390(u8, u8, void *, f32 *, f32, f32, s16, u8, s32);
-s32 func_151BE850(Vec3f *, f32, u8, u8, u8, s32, s32);
+void rising_beam_scatter_create(u8, u8, void *, f32 *, f32, f32, s16, u8, s32);
+s32 life_pickup_create(Vec3f *, f32, u8, u8, u8, s32, s32);
 void tripwire_beam_send_command(s32, void *);
 void sight_create_full(Camera *, u8, s8, u8, s32);
 void sight_remove(void *);
-void func_151CD35C(s32);
-void func_151CD394(s32);
+void liquid_column_send_start(s32);
+void liquid_column_send_stop(s32);
 void menu_start_title(void);
 void game_end(s32);
-void func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+void actor_catch_owner(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void actor_set_timed_expression(Actor *, u8, u8, u16, s32);
 void actor_set_default_expression(Actor *, s32);
-void func_150B7220(s32, s32, s32, s32);
+void cutscene_create_sliding_markers(s32, s32, s32, s32);
 void *text_box_create(u32, s32, s32, void (*)(TextDescriptor *, s32, s32), TextDescriptor *, s32);
 void *joint_emitter_create_preset(void *, s16, s16, u8, u8, s32, const void *);
 
@@ -556,9 +556,9 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             bone = actor_find_attachment(actor, record->value + 1, 0);
             if (bone != NULL) {
                 if (record->unk_4 == 2) {
-                    bone->textures[0] = D_80090214[record->unk_5];
+                    bone->textures[0] = gCutsceneBoneTextureIds[record->unk_5];
                 } else if (record->unk_4 == 3) {
-                    bone->textures[1] = D_80090214[record->unk_5];
+                    bone->textures[1] = gCutsceneBoneTextureIds[record->unk_5];
                 }
             }
         }
@@ -577,8 +577,8 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             rate = 1;
         }
         if (record->unk_4 == 0) {
-            actor->unk_134 = record->value;
-            actor->unk_135 = rate;
+            actor->morph = record->value;
+            actor->morphDuration = rate;
         }
     } else if (record->kind == 3) {
         if (record->value >= gCutsceneTrackCount[sceneSlot]) {
@@ -608,9 +608,9 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
     } else if (record->kind == 5) {
         if (record->value == 0x3B) {
             if (record->unk_4 == 0) {
-                D_800DDE18 = &gCutsceneTrackStates[sceneSlot][track].unk_28;
+                gCutsceneBandPercent = &gCutsceneTrackStates[sceneSlot][track].unk_28;
             } else {
-                D_800DDE18 = NULL;
+                gCutsceneBandPercent = NULL;
             }
         } else if (record->value == 8) {
             gCutsceneDrawAllActors[sceneSlot] = !record->unk_4;
@@ -621,7 +621,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
         } else if (record->value == 0x12) {
             gCutsceneKeepSpawnedActors[sceneSlot] = !record->unk_4;
         } else if (record->value == 0x13) {
-            D_800C365C[sceneSlot] = record->unk_4;
+            gCutsceneEvent13Values[sceneSlot] = record->unk_4;
         } else if (record->value == 0x15) {
             gCutsceneAllowAnimationEvents[sceneSlot] = !record->unk_4;
         } else if (record->value == 0x14) {
@@ -640,14 +640,14 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 return 1;
             }
             if (record->unk_4 == 0) {
-                actor->unk_A5 = tint[record->unk_5][0];
-                actor->unk_A6 = tint[record->unk_5][1];
-                actor->unk_A7 = tint[record->unk_5][2];
-                actor->unk_A4 = 1;
-                actor->unk_A0.p = &gCutsceneTrackStates[sceneSlot][track].unk_30;
+                actor->tintParam0 = tint[record->unk_5][0];
+                actor->tintParam1 = tint[record->unk_5][1];
+                actor->tintParam2 = tint[record->unk_5][2];
+                actor->tintMode = 1;
+                actor->tintData.p = &gCutsceneTrackStates[sceneSlot][track].unk_30;
             } else {
-                actor->unk_A4 = 0;
-                actor->unk_A0.p = NULL;
+                actor->tintMode = 0;
+                actor->tintData.p = NULL;
             }
         } else if (record->value == 0x44) {
             s32 mode;
@@ -717,7 +717,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 position.x = gCutsceneTrackStates[sceneSlot][track].x;
                 position.y = gCutsceneTrackStates[sceneSlot][track].y;
                 position.z = gCutsceneTrackStates[sceneSlot][track].z;
-                func_151BE850(&position, gCutsceneTrackStates[sceneSlot][track].yaw, 1, 0, 2, 0xFF, 1);
+                life_pickup_create(&position, gCutsceneTrackStates[sceneSlot][track].yaw, 1, 0, 2, 0xFF, 1);
             } break;
             case 1: {
                 f32 position[3];
@@ -725,7 +725,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 position[0] = gCutsceneTrackStates[sceneSlot][track].x;
                 position[1] = gCutsceneTrackStates[sceneSlot][track].y;
                 position[2] = gCutsceneTrackStates[sceneSlot][track].z;
-                func_151A9390(5, 1, NULL, position, -10000.0f, 100.0f, -1, sceneIndex, 1);
+                rising_beam_scatter_create(5, 1, NULL, position, -10000.0f, 100.0f, -1, sceneIndex, 1);
             } break;
             case 2:
                 timed_effect_send_event(NULL, record->unk_5 ? 0x2B : 0x2C);
@@ -739,19 +739,19 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                     point_light_set_group_disabled(2, 0);
                 } break;
             case 4:
-                func_151645C4(record->unk_5);
+                level_set_flare_lighting(record->unk_5);
                 break;
             case 5:
                 light_effect_send_event(0x28, 0x17, 0);
                 break;
             case 6:
-                func_151CD35C(record->unk_5);
+                liquid_column_send_start(record->unk_5);
                 break;
             case 7:
                 point_light_set_group_disabled(3, record->unk_5 ? 0 : 1);
                 break;
             case 8:
-                func_150B648C(record->unk_5);
+                cutscene_create_pipe_stream(record->unk_5);
                 break;
             case 9: {
                 u8 i;
@@ -768,13 +768,13 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 sight_remove(gCameras);
                 break;
             case 12:
-                func_150E0300();
+                patch_mesh_enable_once();
                 break;
             case 13:
-                func_150FAD28();
+                level_enable_zone_25_lights();
                 break;
             case 14:
-                func_150F5340();
+                cutscene_clear_tripwire_zone_flags();
                 break;
             case 15:
                 zone_drifting_model_emitter_create(0xFF, 1);
@@ -786,14 +786,14 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 effect_send_event_to_all(0, 0x4F);
                 break;
             case 18:
-                func_151CD394(record->unk_5);
+                liquid_column_send_stop(record->unk_5);
                 break;
             case 19:
                 point_light_set_group_disabled(0xB, 0);
                 break;
             case 20:
                 if (actor != NULL) {
-                    func_15190518(actor);
+                    actor_stop_particle_lists(actor);
                     joint_emitter_send_event(0, 0x49);
                 } break;
             case 21:
@@ -801,7 +801,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 break;
             case 22:
                 if (actor != NULL) {
-                    actor_create_joint_4_blood_spray(actor, 0xFF, 1);
+                    actor_create_joint_0_blood_spray(actor, 0xFF, 1);
                 } break;
             case 23:
                 if (actor != NULL) {
@@ -816,9 +816,9 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             const u8 *list;
             s32 count;
 
-            list = func_1519003C((u8 *)actor, &count);
+            list = character_fire_get_variants((u8 *)actor, &count);
             if (list != NULL && record->unk_6 < count) {
-                func_1518F51C(actor, list[record->unk_6], -1, -1, -1, -1, 0, 0, 0xFF, 1);
+                character_fire_create(actor, list[record->unk_6], -1, -1, -1, -1, 0, 0, 0xFF, 1);
             }
         } else if (record->value == 5) {
             s32 slot;
@@ -878,9 +878,9 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             actor_control_attached_effects(actor, 0xD, anim, 0);
         } else if (record->value == 0x46) {
             if (record->unk_4 != 0) {
-                func_150C5C74(actor);
+                actor_enable_tether_lines(actor);
             } else {
-                func_150C5C9C(actor);
+                actor_disable_tether_lines(actor);
             }
         } else if (record->value == 0x25) {
             if (record->unk_4 != 0) {
@@ -928,23 +928,23 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             }
         } else if (record->value == 0x42) {
             if (record->unk_4 == 0) {
-                D_800D9890 = 1;
+                gBarnOverlayCommand = 1;
             } else if (record->unk_4 == 1) {
-                D_800D9890 = 4;
+                gBarnOverlayCommand = 4;
             } else if (record->unk_4 == 3) {
-                D_800D9890 = 2;
+                gBarnOverlayCommand = 2;
             } else if (record->unk_4 == 4) {
-                D_800D9890 = 5;
+                gBarnOverlayCommand = 5;
             } else if (record->unk_4 == 5) {
-                D_800D9890 = 6;
+                gBarnOverlayCommand = 6;
             } else if (record->unk_4 == 6) {
-                D_800D9890 = 7;
+                gBarnOverlayCommand = 7;
             } else if (record->unk_4 == 7) {
-                D_800D9890 = 8;
+                gBarnOverlayCommand = 8;
             } else if (record->unk_4 == 8) {
-                D_800D9890 = 9;
+                gBarnOverlayCommand = 9;
             } else if (record->unk_4 == 9) {
-                D_800D9890 = 10;
+                gBarnOverlayCommand = 10;
             }
         } else if (record->value == 0x43) {
             if (record->unk_4 == 0) {
@@ -953,7 +953,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
 
                 time = cutscene_find_event((u32)record, record->kind, track, &event, 1, record->value, 0, 0, 0, 0,
                                            sceneSlot) - eventTime;
-                func_150B7220(gCutsceneTrackStates[sceneSlot][track].unk_24,
+                cutscene_create_sliding_markers(gCutsceneTrackStates[sceneSlot][track].unk_24,
                               gCutsceneTrackStates[sceneSlot][track].unk_28, time, sceneIndex);
             }
         } else if (record->value == 0x45) {
@@ -963,7 +963,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             if (record->unk_4 == 0) {
                 time = cutscene_find_event((u32)record, record->kind, track, &event, 1, record->value, 0, 0, 0, 0,
                                            sceneSlot) - eventTime;
-                framebuffer_pulse_create(0, time, 0xFF, 0, 0, D_800BE9E8, 0, 0);
+                framebuffer_pulse_create(0, time, 0xFF, 0, 0, gPlayerViewLastIndex, 0, 0);
             }
         } else if (record->value == 0x49) {
             if (actor != NULL) {
@@ -988,18 +988,18 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
         } else if (record->value == 0x55) {
             texture_swings_set_target(record->unk_4);
         } else if (record->value == 0x59) {
-            D_800C3C8B = 1;
+            gCutsceneFadeAtEnd = 1;
         } else if (record->value == 0x5A) {
             gDebugActorIndex = actor - gActors;
             if (actor->id == 0x53) {
                 actor->owner = 0;
-                func_15052F9C(actor, 156.0f, 1, 4, 0, 0xA, 0xFF, 0, 1, 0);
+                actor_catch_owner(actor, 156.0f, 1, 4, 0, 0xA, 0xFF, 0, 1, 0);
             } else if (actor->id == 0x28) {
                 actor->owner = 0;
-                func_15052F9C(actor, 180.0f, 5, 0x44, 1, 1, 0xFF, 0, 1, 0);
+                actor_catch_owner(actor, 180.0f, 5, 0x44, 1, 1, 0xFF, 0, 1, 0);
             } else if (actor->id == 0x21) {
                 actor->owner = 0;
-                func_15052F9C(actor, 156.0f, 0x19, 4, 0, 0xF, 0xFF, 0, 1, 0);
+                actor_catch_owner(actor, 156.0f, 0x19, 4, 0, 0xF, 0xFF, 0, 1, 0);
             }
         } else if (record->value == 0x71) {
             gActors[0].rootOffsetY = 0;
@@ -1042,7 +1042,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 } else {
                     speed = 4;
                 }
-                func_1517F720(record->unk_5, time, speed, 0x7F, 1);
+                screen_flash_start(record->unk_5, time, speed, 0x7F, 1);
             } else {
                 gScreenFlashTimer = 0;
             }
@@ -1066,29 +1066,29 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                     fade = 0;
                 }
                 if (gLevel == LEVEL_W5_THRONE_ROOM) {
-                    func_150F5420(start, end - eventTime - fade - start, fade, record->unk_5);
+                    cutscene_create_throne_image(start, end - eventTime - fade - start, fade, record->unk_5);
                 } else if (gLevel == LEVEL_WFRONTEND_TABLE) {
-                    func_1510A930(start, end - eventTime - fade - start, fade);
+                    cutscene_create_frontend_image(start, end - eventTime - fade - start, fade);
                 }
             }
         } else if (record->value == 0x62) {
             gSceneHeader->mode = 0;
         } else if (record->value == 0x7C) {
-            D_800C3681 = !record->unk_4;
+            gCutsceneSkipSky = !record->unk_4;
         } else if (record->value == 0x84) {
-            D_800C3682 = !record->unk_4;
+            gSkyUseDarkFill = !record->unk_4;
         } else if (record->value == 0x85) {
             gCutsceneBlockPause = !record->unk_4;
         } else if (record->value == 0x63) {
             gSoundVolumeTarget = record->unk_6;
         } else if (record->value == 0x64) {
             if (record->unk_4 == 0) {
-                D_800DDE40 = 1;
-                D_800DDE44 = &gCutsceneTrackStates[sceneSlot][track].unk_28;
-                D_800DDE48 = &gCutsceneTrackStates[sceneSlot][track].unk_24;
-                D_800DDE4C = &gCutsceneTrackStates[sceneSlot][track].unk_2C;
+                gCutsceneWipeActive = 1;
+                gCutsceneWipePercent = &gCutsceneTrackStates[sceneSlot][track].unk_28;
+                gCutsceneWipeXPercent = &gCutsceneTrackStates[sceneSlot][track].unk_24;
+                gCutsceneWipeYPercent = &gCutsceneTrackStates[sceneSlot][track].unk_2C;
             } else {
-                D_800DDE40 = 0;
+                gCutsceneWipeActive = 0;
             }
         } else if (record->value == 0x66) {
             // RULE-EXCEPTION: empty test, the reference loads and tests the field with nothing guarded; without it scores 1780
@@ -1136,7 +1136,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
         // RULE-EXCEPTION: empty test, the reference compares the value with 0x6B and returns handled; without it scores 415
         } else if (record->value == 0x6B) { // rom-evidence: 0x1502634C li at,107; 0x15026350 beq s0,at to the common return
         } else if (record->value == 0x6D) {
-            D_800C3662 = !record->unk_4;
+            gCutsceneHideLevel = !record->unk_4;
         } else if (record->value == 0x74) {
             gFrameTimeDivisor = record->unk_5;
         } else if (record->value == 0x6F) {
@@ -1159,7 +1159,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             }
         } else if (record->value == 0x7B) {
             if (gLevel == LEVEL_FRONTEND) {
-                D_800C3680 = 1;
+                gCutsceneSkipCameraRestore = 1;
             }
         } else if (record->value == 0x7D) {
             if (actor != NULL) {
@@ -1169,22 +1169,22 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             }
         } else if (record->value == 0x7E) {
             if (actor != NULL) {
-                D_800D18D0 = actor - gActors;
+                gCutsceneLipSyncActorIndex = actor - gActors;
             }
         } else if (record->value == 0x7F) {
-            D_800DBEAC = 1;
+            gSkyUseHarbourReturnTiles = 1;
         } else if (record->value == 0x80) {
             gLoadScreenWhite = record->unk_4;
         } else if (record->value == 0x81) {
             timer_display_set_enabled(record->unk_4 ^ 1);
             gTimerDisplayTicks = record->unk_6 * 30;
         } else if (record->value == 0x82) {
-            D_800C3C9D = record->unk_4;
-            if (D_800C3C9D > 100) {
-                D_800C3C9D = 100;
+            gCutsceneChainLiftPercent = record->unk_4;
+            if (gCutsceneChainLiftPercent > 100) {
+                gCutsceneChainLiftPercent = 100;
             }
         } else if (record->value == 0x83) {
-            D_800C3C9E = record->unk_6;
+            gCutscenePauseScoreAdjustment = record->unk_6;
         } else {
             return 0;
         }
@@ -1214,102 +1214,106 @@ typedef struct Game50D80Smoke {
     u8 unk_5A[2];
 } Game50D80Smoke;
 
-typedef struct Game50D80LinkTarget {
-    u8 pad0[0x30];
+typedef struct CutsceneAttachmentTarget {
+    u8 unk_0[0x30];
     void *effect;
-} Game50D80LinkTarget;
+} CutsceneAttachmentTarget;
 
-typedef struct Game50D80Link {
-    u8 pad0[0x10];
-    Game50D80LinkTarget *target;
-    struct Game50D80Link *next;
-    u8 pad18[4];
+typedef struct CutsceneAttachmentLink {
+    u8 unk_0[0x10];
+    CutsceneAttachmentTarget *target;
+    struct CutsceneAttachmentLink *next;
+    u8 unk_18[4];
     s16 kind;
-} Game50D80Link;
+} CutsceneAttachmentLink;
 
 /* Actor view: attachedEffects as the list of effect links */
-typedef struct Game50D80ActorView {
-    u8 pad0[0x2F4];
-    Game50D80Link *links;
-} Game50D80ActorView;
+typedef struct CutsceneAttachmentActor {
+    u8 unk_0[0x2F4];
+    CutsceneAttachmentLink *links;
+} CutsceneAttachmentActor;
 
 void voice_play(s32, s32, s32);
 void * memcpy(void *, const void *, u32);
 s32 cutscene_find_event(u32, s32, s32, void **, s32, s32, s32, s32, s32, s32, s32);
 void actor_hide_head(void *);
-void func_150AF738(s16, u8, void *);
-void func_150B2494(void *, s32, s32);
-void func_150BAA14(Actor *, u8, s32);
-void func_150BEF7C(s32);
-void func_150C1F60(u8);
-void func_150C2290(u8);
-void func_150C2424(u8);
-void func_150C2804(s32, s32, s32, s16, u8, s32);
+void cutscene_create_grayscale_filter(s16, u8, void *);
+void haybot_ground_effect(void *, s32, s32);
+void hay_covered_haybot_ground_effect(Actor *, u8, s32);
+void particle_emitter_create_mirrored_z_pair(s32);
+void cutscene_emit_negative_z_sprays(u8);
+void cutscene_emit_positive_z_spray(u8);
+void cutscene_emit_spray_lines(u8);
+void cutscene_create_blood_trail(s32, s32, s32, s16, u8, s32);
 void actor_fuse_effect_create(u8 *, s16, u8, s32);
-void func_150C7020(u8 *, s16, s32, s32);
-void func_150CA930(Vec3f *);
-void func_150CF680(s16, u8, s32);
-void func_150CFC38(f32);
+void actor_create_paired_mist_sprays(u8 *, s16, s32, s32);
+void stomp_emit_dust_ring(Vec3f *);
+void cutscene_create_hopping_marker(s16, u8, s32);
+void cutscene_hop_marker_to_x(f32);
 void caption_create_subtitle(u8, u8 *, s16, u8, s32);
 void caption_create_typed(u8, u8 *, s16, u8, s32);
 void caption_create_white(u8, u8 *, s16, u8, s32);
-void func_150DB518(s32, s32, s32, s32, s32, s16, u8, s32);
-void func_150DB9E0(void *, s32, u8);
-void func_150E06D8(void *, u8, u8, s32);
-void func_150E1AB0(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8, s32, u8, u8, f32, f32, f32, f32, f32, f32);
-void func_150E2DB4(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
-void func_150E3340(void *, void *, s32, s16);
-s32 func_150E9FE0(void *, s16, s32, s32);
-void func_150EA500(void *, s16, s32, s32);
+void cutscene_create_track_ring(s32, s32, s32, s32, s32, s16, u8, s32);
+void cutscene_create_flame_jet(void *, s32, u8);
+void cutscene_flash_joint_2(void *, u8, u8, s32);
+void shot_tracer_create(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8,
+                        s32, u8, u8, f32, f32, f32, f32, f32, f32);
+void shot_tracer_attach(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
+void ground_fire_sweep_follow_position(void *, void *, s32, s16);
+s32 cutscene_create_bubble_spray(void *, s16, s32, s32);
+void cutscene_create_bubble_drip(void *, s16, s32, s32);
 void actor_joint_5_smoke_create(void *, s16, u8, s32);
-void func_150F6890(void *, s16, s32, s32);
-void func_150F802C(f32 *, s16, u8, s32);
-void func_150F97EC(void *, u8, s32);
-void func_150F9950(u8 *, u8, s32);
-void func_150FAE18(s16, u8, s32);
+void cutscene_create_actor_blood_spray(void *, s16, s32, s32);
+void cutscene_create_slow_bullet(f32 *, s16, u8, s32);
+void cutscene_create_joint_23_flash(void *, u8, s32);
+void cutscene_fire_carried_gun(u8 *, u8, s32);
+void cutscene_create_million_display(s16, u8, s32);
 void actor_spark_burst_create(void *, s16, s16, u8, s32);
-void func_15108FFC(s32, s32, u8);
-void func_151090DC(void);
+void swinging_lamp_send_track(s32, s32, u8);
+void swinging_lamp_send_toggle(void);
 void * actor_joint_9_line_emitter_create(void *, s16, s8, s8, f32, s32, u8, s32);
 s32 placed_object_line_emitter_create(s32, s16, s8, s8, f32, s32, u8, s32);
 void * actor_twin_smoke_create(void *, s16, u8, s32);
-void * func_15131EE4(void *, f32, u8, s32);
+void * sprite_effect_create_cutscene_flash(void *, f32, u8, s32);
 void * ground_stain_create_growing(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
 void blood_trail_create_with_drops(s32, s32, s32, s16, u8, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void func_15148F1C(u8, f32, f32, f32, s32, s32, s32, f32, s16, f32, f32, u8);
+void cutscene_create_angled_trail(u8, f32, f32, f32, s32, s32, s32, f32, s16, f32, f32, u8);
 s32 attached_effect_kind_includes(s16, s16);
 void animated_effect_create(void *, u8, s32);
-void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
-void func_1516E778(u32, s32, s32, u8, s32);
-void func_1516ED68(s32, s32, u8, s32);
-void func_1516F1C0(s32, s32, u8, s32);
-void func_1516F2F8(s32, s32, s32, s32, u8, s32);
-void func_1516F548(s32, s32, s32, s32, u8, s32, u8, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
-void func_15170B90(s32, s32, s32, s32, u8, s32);
-void func_15170EC4(s32, u8, s32);
-void func_151711C4(u8 *);
-void func_15171600(void *, u8, s32);
-void func_15171BF4(u8 *, u8);
+void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
+void particle_emitter_create_at_track_position(u32, s32, s32, u8, s32);
+void particle_emitter_create_for_model_58(s32, s32, u8, s32);
+void particle_emitter_create_ground_single(s32, s32, u8, s32);
+void particle_emitter_create_ground_pair(s32, s32, s32, s32, u8, s32);
+void particle_emitter_create_with_sound(s32, s32, s32, s32, u8, s32, u8, s32, s32, u8, s32, s32, s32, s32, s32, u8,
+                                        s32);
+void placed_object_emit_fragments(s32, s32, s32, s32, u8, s32);
+void placed_object_break_for_level(s32, u8, s32);
+void cutscene_remove_track_actor(u8 *);
+void placed_object_emit_edge_particles(void *, u8, s32);
+void cutscene_emit_actor_burst(u8 *, u8);
 void swarm_create(u8, s32, u8, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1518B264(void *, f32, f32, s32, u8);
-void func_1518B2A8(f32 *, f32, f32, s32, u16, s32, u8);
-void func_1518B6B0(f32, f32, f32, u8, s32);
+void falling_fragments_create_model_4(void *, f32, f32, s32, u8);
+void falling_fragments_create(f32 *, f32, f32, s32, u16, s32, u8);
+void fragment_burst_create(f32, f32, f32, u8, s32);
 s32 actor_start_liquid_stream(Actor *, s16, u8, s32);
 s32 actor_side_dust_create(void *, s16, u8, s32);
-void * func_1519E970(s16, s32, u8, s32, s32, u8, s32);
-void func_1519EB8C(f32 *, u16, s16, u8, s32);
-void func_1519ED84(f32 *, s32, s16, u8, s32);
+void * cutscene_attachment_timer_create(s16, s32, u8, s32, s32, u8, s32);
+void cutscene_track_model_create(f32 *, u16, s16, u8, s32);
+void cutscene_track_beam_create(f32 *, s32, s16, u8, s32);
 void ground_bits_ring_create(Actor *, s16, u8, s32);
 void missile_effects_create(Actor *, u8);
 void actor_create_blood_from_row(void *, u8, u8, s32);
 s32 actor_pair_strand_create(s16, u8, s32);
-void func_151B9BF0(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
+void radial_sprite_emitter_create(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
 void attached_gun_muzzle_flash_create(s32, s32, s16, u8, s32);
 void muzzle_flash_small_light_create(Vec3f *, u8, s32);
 void sight_flash_zoom_bar(s32);
-void func_151D5648(f32 *, u8, s32);
-void * rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void cutscene_create_explosion_flash(f32 *, u8, s32);
+void * rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 void smoke_vent_create(void *, s16, u8, u8, u8, s32);
 void func_151F2BA8(void);
 void func_151F2BE8(void);
@@ -1319,42 +1323,42 @@ void func_151F2D6C(s32, s32);
 s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);      /* extern */
 void collision_get_actor_ground(Game71820Hit *, void *);
 f32 random_fraction();                                /* extern */
-void func_150B0094(Vec3f *, Vec3f *, u8, s32);
-void *func_150CE150(void *, s16, u8, s32);
-void func_150DAE70(void *, s32, u8, s32);
-void func_150E0870(void *, u8, s32);
-void func_150F16DC(void *, u8, u8, u8, s32);
-void func_150FB324(void *, s32, s32);
+void cutscene_launch_model_with_trail(Vec3f *, Vec3f *, u8, s32);
+void *actor_create_mosaic_filter(void *, s16, u8, s32);
+void cutscene_create_joint_ring(void *, s32, u8, s32);
+void actor_death_model_34_explosion(void *, u8, s32);
+void actor_create_side_muzzle_flash(void *, u8, u8, u8, s32);
+void cutscene_fire_joint_14(void *, s32, s32);
 void *actor_electric_arc_create(void *, s16, s16, s16, s32, f32, f32, s16, s16, s8 *, u8, s32);
 void *blood_screen_splat_create(f32 *, f32, f32, f32, u8, u8, s16, s16, s16, s16, u8, s32);
 void blood_splat_around_actor(void *, f32, u8, s32);
 void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
 void actor_create_head_burst(void *, u8, s32);
 s32 attachment_transform_points(void *, void *, s32, const f32 **, f32 **, s32); /* extern */
-void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
+void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, s32, u8, s32);
 void actor_create_joint_10_pieces(void *, u8, s32);
-void func_1519EA78(f32 *, u16, f32, u8, s32);
-void func_151A6F00(Game50D80Smoke *, u8, u8, s32);
+void cutscene_emit_model_burst(f32 *, u16, f32, u8, s32);
+void explosion_emit_debris(Game50D80Smoke *, u8, u8, s32);
 void *bite_blood_create(void *, u8 *, s16, u8, s32);
 void spark_burst_create(f32 *, u8, s32);
 void *twin_gun_fire(void *, u8, u8, void *, s16, u8, s32);
-void func_151CFA4C(void *, u8, s32);
+void actor_death_model_25_burst(void *, u8, s32);
 void liquid_trail_emit_upward(f32 *, s32, u8, u8, s32);
 
-typedef struct Game50D80Packet6D4 {
-    s32 unk00;
-    s16 unk04;
-    s16 unk06;
-    s16 unk08;
-    s16 unk0A;
-    s16 unk0C;
-    s16 unk0E;
-    s16 unk10;
-    s8 unk12;
-    u8 pad13[0x1];
-    s8 unk14;
-    u8 pad15[0x3];
-} Game50D80Packet6D4;
+typedef struct CutsceneAnimatedTextureParams {
+    s32 source;
+    s16 frame;
+    s16 step;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 scaleX;
+    s16 scaleY;
+    s8 fade;
+    u8 unk_13[0x1];
+    s8 callback;
+    u8 unk_15[0x3];
+} CutsceneAnimatedTextureParams;
 
 typedef struct Game50D80Packet584 {
     void * unk00;
@@ -1369,7 +1373,7 @@ typedef struct Game50D80Packet584 {
     s8 unk_19;
 } Game50D80Packet584;
 
-/* object read by func_15170B90: s16 origin at 0x10, flag written at 0x6E */
+/* object read by placed_object_emit_fragments: s16 origin at 0x10, flag written at 0x6E */
 typedef struct Game50D80ShardOrigin {
     u8 pad0[0x10];
     s16 x;
@@ -1471,7 +1475,8 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 b2 = colours[index][5];
                 scale = volume >> 3;
                 fade = ((volume * 40) / 4096) & 0xFF;
-                func_1516D99C((s16) ((s32) trackPosition >> 16), (s16) ((s32) trackPosition & 0xFFFF), 0, 0x1B, 0,
+                particle_emitter_create((s16) ((s32) trackPosition >> 16), (s16) ((s32) trackPosition & 0xFFFF), 0,
+                                        0x1B, 0,
                               r1, g1, b1, r2, g2, b2, 0, 1, 6, 0, 0, 0, 0, 0, scale >> 8, scale & 0xFF, 0, 0, 0xA,
                               0, 0, 0, 0, 0, 0, 0, delta, fade, fade, 0xFF, 0xE, 8, 8, 0x25, 0, 0xFF, 8, 0, 0,
                               sceneSlot, 0, 0, sceneIndex, 0);
@@ -1483,7 +1488,8 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0, 0,
                                         sceneSlot) - eventTime;
             if (command->mode == 0) {
-                func_151B9BF0(3, 3, 0, 0, 0, 0x320, 0x4B0, 0x190, 0xC8, 0x66, 0x1C7, 2, delta, (s32) trackPosition,
+                radial_sprite_emitter_create(3, 3, 0, 0, 0, 0x320, 0x4B0, 0x190, 0xC8, 0x66, 0x1C7, 2, delta,
+                                             (s32) trackPosition,
                               sceneIndex, 0);
             }
         } else if (command->id == 0xB) {
@@ -1493,22 +1499,22 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0, 0,
                                         sceneSlot) - eventTime;
             if (command->mode == 0) {
-                func_151B9BF0(0x2F, 1, 0, 0, 0, 0x7D0, 0x3E8, 0x190, 0xC8, 0x400, 0x400, 6, delta,
+                radial_sprite_emitter_create(0x2F, 1, 0, 0, 0, 0x7D0, 0x3E8, 0x190, 0xC8, 0x400, 0x400, 6, delta,
                               (s32) trackPosition, sceneIndex, 0);
             }
         } else if (command->id == 0xC) {
-            Game50D80Packet6D4 packet;
+            CutsceneAnimatedTextureParams packet;
 
-            packet.unk00 = D_8008CA50;
-            packet.unk04 = 0;
-            packet.unk06 = 0x100;
-            packet.unk08 = trackPosition->x;
-            packet.unk0A = trackPosition->y + command->mode;
-            packet.unk0C = trackPosition->z;
-            packet.unk0E = 0x5DC;
-            packet.unk10 = 0x5DC;
-            packet.unk12 = -0xA;
-            packet.unk14 = 0;
+            packet.source = gEffectTextureSource1;
+            packet.frame = 0;
+            packet.step = 0x100;
+            packet.x = trackPosition->x;
+            packet.y = trackPosition->y + command->mode;
+            packet.z = trackPosition->z;
+            packet.scaleX = 0x5DC;
+            packet.scaleY = 0x5DC;
+            packet.fade = -0xA;
+            packet.callback = 0;
             animated_effect_create(&packet, sceneIndex, 1);
         } else if (command->id == 0x19) {
             s32 delta;
@@ -1538,12 +1544,12 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 to.x = gCutsceneTrackStates[sceneSlot][track].x;
                 to.y = gCutsceneTrackStates[sceneSlot][track].y + gCutsceneTrackStates[sceneSlot][track].height;
                 to.z = gCutsceneTrackStates[sceneSlot][track].z;
-                func_150B0094(&from, &to, sceneIndex, 1);
+                cutscene_launch_model_with_trail(&from, &to, sceneIndex, 1);
             }
                 break;
             case 0:
             default:
-                func_150E1AB0(0, gCutscenePaths[sceneSlot][track]->x, gCutscenePaths[sceneSlot][track]->y,
+                shot_tracer_create(0, gCutscenePaths[sceneSlot][track]->x, gCutscenePaths[sceneSlot][track]->y,
                               gCutscenePaths[sceneSlot][track]->z, gCutsceneTrackStates[sceneSlot][track].x,
                               gCutsceneTrackStates[sceneSlot][track].y +
                               gCutsceneTrackStates[sceneSlot][track].height,
@@ -1567,7 +1573,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             default:
                 return 1;
             }
-            func_150E2DB4((s32) trackActor, trackActor->unique_id, kind, -1, 0.0f, 0.0f, 156.0f, 0.0f, 0.0f,
+            shot_tracer_attach((s32) trackActor, trackActor->unique_id, kind, -1, 0.0f, 0.0f, 156.0f, 0.0f, 0.0f,
                           636.0f, 3, 0xA, 0xF0, 0);
         } else if (command->id == 0x1B) {
             s32 delta;
@@ -1578,10 +1584,11 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             if (command->mode == 0) {
                 switch (command->value) {
                 case 0:
-                    func_1516E778((u32) trackPosition, delta, command->variant, sceneIndex, 0);
+                    particle_emitter_create_at_track_position((u32) trackPosition, delta, command->variant,
+                        sceneIndex, 0);
                     break;
                 case 1:
-                    func_150BEF7C(delta);
+                    particle_emitter_create_mirrored_z_pair(delta);
                     break;
                 case 2:
                 {
@@ -1608,12 +1615,14 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     velocityX = 14.0f * sine;
                     velocityY = 0xB00;
                     velocityZ = 14.0f * cosine;
-                    func_1516F548(x + 20.0f, y + 475.0f, z, delta, velocityX, velocityY, velocityZ, 0xC8, 0x32,
+                    particle_emitter_create_with_sound(x + 20.0f, y + 475.0f, z, delta, velocityX, velocityY,
+                        velocityZ, 0xC8, 0x32,
                                   0xA, 6, 7, 0xBE, 0xBE, 0xBE, sceneIndex, 0);
                     velocityX = -23.0f * sine;
                     velocityY = 0x800;
                     velocityZ = -23.0f * cosine;
-                    func_1516F548(x - 24.0f, y + 476.0f, z, delta, velocityX, velocityY, velocityZ, 0xC8, 0x32,
+                    particle_emitter_create_with_sound(x - 24.0f, y + 476.0f, z, delta, velocityX, velocityY,
+                        velocityZ, 0xC8, 0x32,
                                   0xA, 6, 7, 0xBE, 0xBE, 0xBE, sceneIndex, 0);
                     break;
                 }
@@ -1636,11 +1645,12 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             }
             missile_effects_create(trackActor, sceneIndex);
         } else if (command->id == 0x20) {
-            func_15165F80(-1, trackPosition->x, trackPosition->y, trackPosition->z, 0x14, 0x14, 1, sceneIndex, 1);
+            expanding_quad_create(-1, trackPosition->x, trackPosition->y, trackPosition->z, 0x14, 0x14, 1,
+                                  sceneIndex, 1);
         // RULE-EXCEPTION: empty test, the reference compares id with 6 and returns handled; without it scores 405
         } else if (command->id == 6) { // rom-evidence: 0x15027350 li at,6; 0x15027354 beq v0,at to the common return
         } else if (command->id == 7) {
-            func_150B2494(trackActor, 9, -1);
+            haybot_ground_effect(trackActor, 9, -1);
         } else if (command->id == 0x21) {
             s32 delta;
             void *handle;
@@ -1658,7 +1668,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             if (command->mode == 0) {
                 delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0,
                                             0, sceneSlot) - eventTime;
-                func_150CE150(trackActor, delta, sceneIndex, 0);
+                actor_create_mosaic_filter(trackActor, delta, sceneIndex, 0);
             }
         } else if (command->id == 0x65) {
             s8 value[4];  // only element 0 is used; the length is a guess
@@ -1676,7 +1686,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     break;
                 case 0x13:
                     offset = ((f32) command->value * 0.01f * 300.0f) - 150.0f;
-                    func_150CFC38(offset);
+                    cutscene_hop_marker_to_x(offset);
                     break;
                 }
             }
@@ -1703,7 +1713,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     light_effect_create_on_cutscene_track(track, delta, sceneIndex, 1);
                     break;
                 case 7:
-                    func_15108FFC(track, delta, sceneIndex);
+                    swinging_lamp_send_track(track, delta, sceneIndex);
                     break;
                 case 8:
                 {
@@ -1712,7 +1722,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     pos.x = gCutsceneTrackStates[sceneSlot][track].x;
                     pos.y = gCutsceneTrackStates[sceneSlot][track].y;
                     pos.z = gCutsceneTrackStates[sceneSlot][track].z;
-                    func_151A9390(5, 1, NULL, &pos.x, -10000.0f, 100.0f, delta, sceneIndex, 1);
+                    rising_beam_scatter_create(5, 1, NULL, &pos.x, -10000.0f, 100.0f, delta, sceneIndex, 1);
                     break;
                 }
                 case 9:
@@ -1740,14 +1750,14 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     break;
                 }
                 case 10:
-                    func_150F802C(&gCutsceneTrackStates[sceneSlot][track].x, delta, sceneIndex, 1);
+                    cutscene_create_slow_bullet(&gCutsceneTrackStates[sceneSlot][track].x, delta, sceneIndex, 1);
                     break;
                 case 11:
                 {
                     s16 counters[2];
                     Game50D80Effect *object;
 
-                    func_150AF738(delta, sceneIndex, (void *) 1);
+                    cutscene_create_grayscale_filter(delta, sceneIndex, (void *) 1);
                     counters[0] = 0;
                     counters[1] = 0;
                     object = timer_callback_object_create(delta, -1, 0x4B, -1, 1, 0, 4, sceneIndex, 1);
@@ -1767,7 +1777,8 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     if (sound >= 0xE9) {
                         sound = 0;
                     }
-                    func_1519EB8C(&gCutsceneTrackStates[sceneSlot][track].x, sound, delta, sceneIndex, 1);
+                    cutscene_track_model_create(&gCutsceneTrackStates[sceneSlot][track].x, sound, delta, sceneIndex,
+                        1);
                     break;
                 }
                 case 15:
@@ -1783,7 +1794,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     break;
                 case 16:
                     if (trackActor != NULL && delta > 0) {
-                        func_150F6890(trackActor, delta, (u8) sceneIndex, 1);
+                        cutscene_create_actor_blood_spray(trackActor, delta, (u8) sceneIndex, 1);
                     }
                     break;
                 case 17:
@@ -1795,7 +1806,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                                          sceneIndex, 1);
                     break;
                 case 19:
-                    func_150CF680(delta, sceneIndex, 1);
+                    cutscene_create_hopping_marker(delta, sceneIndex, 1);
                     break;
                 case 20:
                     actor_start_liquid_stream(trackActor, delta, sceneIndex, 1);
@@ -1812,11 +1823,11 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     if (sound >= 0xCF) {
                         sound = 0;
                     }
-                    func_1519ED84(&gCutsceneTrackStates[sceneSlot][track].x, sound, delta, sceneIndex, 1);
+                    cutscene_track_beam_create(&gCutsceneTrackStates[sceneSlot][track].x, sound, delta, sceneIndex, 1);
                     break;
                 }
                 case 23:
-                    func_150FAE18(delta, sceneIndex, 1);
+                    cutscene_create_million_display(delta, sceneIndex, 1);
                     break;
                 case 24:
                 {
@@ -1860,12 +1871,13 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     to.x = gCutsceneTrackStates[sceneSlot][track].x;
                     to.y = gCutsceneTrackStates[sceneSlot][track].y;
                     to.z = gCutsceneTrackStates[sceneSlot][track].z;
-                    func_150E3340(&from, &to, (s32) &gCutsceneTrackStates[sceneSlot][track], delta);
+                    ground_fire_sweep_follow_position(&from, &to, (s32) &gCutsceneTrackStates[sceneSlot][track],
+                        delta);
                     break;
                 }
                 case 26:
                 {
-                    Game205C90EffectParams packet;
+                    RumbleEffectParams packet;
 
                     packet.flags = 1;
                     packet.timer = delta;
@@ -1916,9 +1928,10 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0,
                                             0, sceneSlot) - eventTime;
                 if (trackActor->id == 0x49 || trackActor->id == 0x58) {
-                    list = func_1519003C((u8 *) trackActor, &count);
+                    list = character_fire_get_variants((u8 *) trackActor, &count);
                     if (list != NULL && command->value < count) {
-                        func_1518F51C(trackActor, list[command->value], delta, -1, -1, -1, 0, 0, sceneIndex, 1);
+                        character_fire_create(trackActor, list[command->value], delta, -1, -1, -1, 0, 0, sceneIndex,
+                            1);
                     }
                 } else {
                     joint_emitter_create_preset(trackActor, command->variant, delta, 0, sceneIndex, 1, "Cutscene 2");
@@ -1953,7 +1966,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             if (command->mode == 0) {
                 delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0,
                                             0, sceneSlot) - eventTime;
-                func_150E9FE0(trackActor, delta, (u8) sceneIndex, 0);
+                cutscene_create_bubble_spray(trackActor, delta, (u8) sceneIndex, 0);
             }
         } else if (command->id == 0x51) {
             s32 delta;
@@ -1962,7 +1975,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             if (command->mode == 0) {
                 delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0,
                                             0, sceneSlot) - eventTime;
-                func_150EA500(trackActor, delta, (u8) sceneIndex, 0);
+                cutscene_create_bubble_drip(trackActor, delta, (u8) sceneIndex, 0);
             }
         } else if (command->id == 0x48) {
             f32 offset[2];
@@ -1987,7 +2000,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0, 0,
                                         sceneSlot) - eventTime;
             if (command->mode == 0) {
-                func_150C7020((u8 *) trackActor, delta, (u8) sceneIndex, 1);
+                actor_create_paired_mist_sprays((u8 *) trackActor, delta, (u8) sceneIndex, 1);
             }
         // RULE-EXCEPTION: empty test, the reference compares id with 0x3E and returns handled; without it scores 410
         } else if (command->id == 0x3E) { // rom-evidence: 0x150283DC li at,62; 0x150283E0 beq v0,at to the common return
@@ -2000,7 +2013,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0, 0,
                                         sceneSlot) - eventTime;
             if (command->mode == 0) {
-                func_150DB518((s32) trackPosition, (s32) &gCutsceneTrackStates[sceneSlot][track].yaw,
+                cutscene_create_track_ring((s32) trackPosition, (s32) &gCutsceneTrackStates[sceneSlot][track].yaw,
                               (s32) &gCutsceneTrackStates[sceneSlot][track].unk_18,
                               (s32) &gCutsceneTrackStates[sceneSlot][track].unk_1C,
                               (s32) &gCutsceneTrackStates[sceneSlot][track].unk_20, delta, sceneIndex, 0);
@@ -2010,7 +2023,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             void *handle;
             u8 mode;
             u8 kind;
-            Game50D80Link *link;
+            CutsceneAttachmentLink *link;
 
             delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0, 0,
                                         sceneSlot) - eventTime;
@@ -2025,9 +2038,9 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 if (mode == 0) {
                     kind = 0xD;
                 }
-                for (link = ((Game50D80ActorView *) trackActor)->links; link != NULL; link = link->next) {
+                for (link = ((CutsceneAttachmentActor *) trackActor)->links; link != NULL; link = link->next) {
                     if (link->kind == kind || attached_effect_kind_includes((*gAttachedEffectKinds[kind])[2], link->kind) != 0) {
-                        link->target->effect = func_1519E970(delta, (s32) link->target, 0,
+                        link->target->effect = cutscene_attachment_timer_create(delta, (s32) link->target, 0,
                                                         (s32) &gCutsceneTrackStates[sceneSlot][track].unk_30,
                                                         (s32) &gCutsceneTrackStates[sceneSlot][track].unk_20,
                                                         sceneIndex, 0);
@@ -2044,7 +2057,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0, 0,
                                         sceneSlot) - eventTime;
             if (command->mode == 0) {
-                func_1516F2F8(trackActor - gActors, delta, delta, 0, sceneIndex, 0);
+                particle_emitter_create_ground_pair(trackActor - gActors, delta, delta, 0, sceneIndex, 0);
             }
         } else if (command->id == 0x22) {
             s32 delta;
@@ -2056,7 +2069,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0, 0,
                                         sceneSlot) - eventTime;
             if (command->mode == 0) {
-                func_1516F1C0(trackActor - gActors, delta, sceneIndex, 0);
+                particle_emitter_create_ground_single(trackActor - gActors, delta, sceneIndex, 0);
             }
         } else if (command->id == 0x52) {
             if (trackActor == NULL) {
@@ -2080,12 +2093,12 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                         point.x = probe.x;
                         point.y = hit.height;
                         point.z = probe.z;
-                        func_150CA930(&point);
+                        stomp_emit_dust_ring(&point);
                     }
                 }
                 break;
             case 1:
-                func_151090DC();
+                swinging_lamp_send_toggle();
                 break;
             case 2:
                 if (trackActor != NULL) {
@@ -2103,7 +2116,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                             const f32 *source;
                             f32 *dest;
 
-                            source = &D_800AAA90.x;
+                            source = &gAttachedGunMuzzle.x;
                             dest = &pos.x;
                             if (attachment_transform_points(trackActor, node, 0, &source, &dest, 1) != 0) {
                                 attached_gun_muzzle_flash_create((s32) trackActor, (s32) &pos, 0x46, sceneIndex, 1);
@@ -2113,16 +2126,16 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                         break;
                     }
                     case 0x86:
-                        func_150FB324(trackActor, (u8) sceneIndex, 1);
+                        cutscene_fire_joint_14(trackActor, (u8) sceneIndex, 1);
                         break;
                     case 0x4A:
-                        func_150E06D8(trackActor, command->variant, sceneIndex, 1);
+                        cutscene_flash_joint_2(trackActor, command->variant, sceneIndex, 1);
                         break;
                     case 0x97:
-                        func_150F97EC(trackActor, sceneIndex, 1);
+                        cutscene_create_joint_23_flash(trackActor, sceneIndex, 1);
                         break;
                     case 0x98:
-                        func_150F9950((u8 *) trackActor, sceneIndex, 1);
+                        cutscene_fire_carried_gun((u8 *) trackActor, sceneIndex, 1);
                         break;
                     }
                 }
@@ -2134,11 +2147,11 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 pos.x = gCutsceneTrackStates[sceneSlot][track].x;
                 pos.y = gCutsceneTrackStates[sceneSlot][track].y;
                 pos.z = gCutsceneTrackStates[sceneSlot][track].z;
-                func_151BE850(&pos, gCutsceneTrackStates[sceneSlot][track].yaw, 1, 0, 2, sceneIndex, 1);
+                life_pickup_create(&pos, gCutsceneTrackStates[sceneSlot][track].yaw, 1, 0, 2, sceneIndex, 1);
                 break;
             }
             case 4:
-                func_151CFA4C(trackActor, sceneIndex, 1);
+                actor_death_model_25_burst(trackActor, sceneIndex, 1);
                 break;
             case 5:
                 if (trackActor != NULL) {
@@ -2153,10 +2166,10 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 }
                 break;
             case 6:
-                func_150BAA14(trackActor, 9, -1);
+                hay_covered_haybot_ground_effect(trackActor, 9, -1);
                 break;
             case 7:
-                func_150E0870(trackActor, sceneIndex, 1);
+                actor_death_model_34_explosion(trackActor, sceneIndex, 1);
                 break;
             case 8:
             {
@@ -2165,7 +2178,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 pos.x = trackPosition->x;
                 pos.y = trackPosition->y;
                 pos.z = trackPosition->z;
-                func_151D5648(&pos.x, sceneIndex, 1);
+                cutscene_create_explosion_flash(&pos.x, sceneIndex, 1);
                 break;
             }
             case 9:
@@ -2232,7 +2245,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 } else {
                     scale = 1.0f;
                 }
-                func_1519EA78(&pos.x, sound, scale, sceneIndex, 1);
+                cutscene_emit_model_burst(&pos.x, sound, scale, sceneIndex, 1);
                 break;
             }
             case 15:
@@ -2256,11 +2269,11 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 break;
             }
             case 16:
-                func_150F16DC(trackActor, command->variant, command->value, sceneIndex, 1);
+                actor_create_side_muzzle_flash(trackActor, command->variant, command->value, sceneIndex, 1);
                 break;
             case 17:
             {
-                Game205C90EffectParams packet;
+                RumbleEffectParams packet;
 
                 packet.flags = 1;
                 packet.timer = 0x32;
@@ -2277,7 +2290,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
 
                     matrix_transform_offset((f32 *) &offsets[command->variant], &pos.x,
                                             (s32) trackActor->jointMatrices);
-                    func_15131EE4(&pos, 0.646f, sceneIndex, 0);
+                    sprite_effect_create_cutscene_flash(&pos, 0.646f, sceneIndex, 0);
                 }
                 break;
             case 19:
@@ -2292,7 +2305,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     point = &points[command->variant];
                     matrix_transform_offset((f32 *) point, &pos.x,
                                             (s32)&trackActor->jointMatrices[bones[command->variant]]);
-                    func_15131EE4(&pos, 6.9900002f, sceneIndex, 0);
+                    sprite_effect_create_cutscene_flash(&pos, 6.9900002f, sceneIndex, 0);
                 }
                 break;
             case 20:
@@ -2302,7 +2315,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 origin.x = gCutsceneTrackStates[sceneSlot][track].x;
                 origin.y = gCutsceneTrackStates[sceneSlot][track].y + 50.0f;
                 origin.z = gCutsceneTrackStates[sceneSlot][track].z;
-                func_15170B90((s32) &origin, 1, 1, 2, sceneIndex, 0);
+                placed_object_emit_fragments((s32) &origin, 1, 1, 2, sceneIndex, 0);
                 break;
             }
             case 21:
@@ -2347,7 +2360,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             smoke.unk_48 = 0;
             smoke.unk_4C = -3.0f;
             smoke.unk_50 = 6.0f;
-            func_151A6F00(&smoke, 1, sceneIndex, 1);
+            explosion_emit_debris(&smoke, 1, sceneIndex, 1);
         } else if (command->id == 0x4E) {
             Game50D80Smoke smoke;
 
@@ -2376,37 +2389,37 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             smoke.unk_48 = 0;
             smoke.unk_4C = -4.0f;
             smoke.unk_50 = 8.0f;
-            func_151A6F00(&smoke, 1, sceneIndex, 1);
+            explosion_emit_debris(&smoke, 1, sceneIndex, 1);
         } else if (command->id == 0x4F) {
-            Game153CCCConfig config;
-            Game17CAF0AngleRanges angles;
+            LiquidTrailEmission config;
+            LiquidTrailAngles angles;
 
             config.position.x = trackPosition->x;
             config.position.y = trackPosition->y;
             config.position.z = trackPosition->z;
-            config.magnitudeBase = 2.9f;
-            config.magnitudeRange = 17.0f;
-            config.scaleBase = 2.5f;
-            config.scaleRange = 0.577f;
-            config.directionBase = 25.0f;
-            config.directionRange = 20.2f;
+            config.widthBase = 2.9f;
+            config.widthRange = 17.0f;
+            config.gravityBase = 2.5f;
+            config.gravityRange = 0.577f;
+            config.speedBase = 25.0f;
+            config.speedRange = 20.2f;
             config.countBase = 0xF;
             config.countRange = 0xA;
             angles.yawBase = -0x14;
             angles.yawRange = 0x31;
             angles.pitchBase = -0x34;
             angles.pitchRange = 0x2B;
-            config.variantBase = 3;
-            config.variantRange = 4;
+            config.capacityBase = 3;
+            config.capacityRange = 4;
             config.lifeBase = 0x28;
             config.lifeRange = 0x1E;
-            config.modeBase = 0x64;
-            config.modeRange = 0x64;
+            config.alphaBase = 0x64;
+            config.alphaRange = 0x64;
             config.kind = 0;
             config.chance = 0.5f;
-            config.unk_3C = 0x10;
-            config.unk_3E = 0xF;
-            config.unk_40 = 0;
+            config.fadeOutStart = 0x10;
+            config.fadeOutRate = 0xF;
+            config.groundMaterial = 0;
             liquid_trail_emit(&angles, &config, 0, sceneIndex, 1);
         } else if (command->id == 0x24) {
             Vec3f pos;
@@ -2437,11 +2450,11 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
         } else if (command->id == 0x47) {
             actor_start_liquid_stream(trackActor, 0x32, sceneIndex, 0);
         } else if (command->id == 0x2E) {
-            func_150C1F60(sceneIndex);
-            func_150C2290(sceneIndex);
-            func_150C2424(sceneIndex);
+            cutscene_emit_negative_z_sprays(sceneIndex);
+            cutscene_emit_positive_z_spray(sceneIndex);
+            cutscene_emit_spray_lines(sceneIndex);
         } else if (command->id == 0x31) {
-            func_150DAE70(trackActor, 0, sceneIndex, 0);
+            cutscene_create_joint_ring(trackActor, 0, sceneIndex, 0);
         } else if (command->id == 0x33) {
             s32 speed;
             s32 yaw;
@@ -2468,7 +2481,8 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             } else {
                 range = 0x64;
             }
-            func_15148F1C(count, trackPosition->x, trackPosition->y, trackPosition->z, speed, yaw, pitch, height,
+            cutscene_create_angled_trail(count, trackPosition->x, trackPosition->y, trackPosition->z, speed, yaw,
+                                         pitch, height,
                           range, width, depth, sceneIndex);
         } else if (command->id == 0x35) {
             s32 kind;
@@ -2478,7 +2492,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             } else {
                 kind = command->mode;
             }
-            func_150DB9E0(trackActor, kind, sceneIndex);
+            cutscene_create_flame_jet(trackActor, kind, sceneIndex);
         } else if (command->id == 0x26) {
             s32 delta;
             void *handle;
@@ -2494,56 +2508,56 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             }
         } else if (command->id == 0x27) {
             f32 scale;
-            f32 time;
-            s32 kind;
+            f32 spreadRadius;
+            s32 count;
 
-            kind = 1;
+            count = 1;
             scale = 1.0f;
-            time = 30.0f;
+            spreadRadius = 30.0f;
             if (command->mode != 0) {
-                kind = command->mode;
+                count = command->mode;
             }
             if (command->variant != 0) {
                 scale = command->variant * 0.1f;
             }
             if (command->value >= 0) {
-                time = command->value;
+                spreadRadius = command->value;
             }
-            func_1518B264(trackPosition, time, scale, kind, sceneIndex);
+            falling_fragments_create_model_4(trackPosition, spreadRadius, scale, count, sceneIndex);
         } else if (command->id == 2) {
             f32 scale;
-            f32 time;
-            s32 kind;
+            f32 spreadRadius;
+            s32 count;
 
-            kind = 1;
+            count = 1;
             scale = 1.0f;
-            time = 30.0f;
+            spreadRadius = 30.0f;
             if (command->mode != 0) {
-                kind = command->mode;
+                count = command->mode;
             }
             if (command->variant != 0) {
                 scale = command->variant * 0.1f;
             }
             if (command->value >= 0) {
-                time = command->value;
+                spreadRadius = command->value;
             }
-            func_1518B2A8(&trackPosition->x, time, scale, kind, 0x1E, 0x64, sceneIndex);
+            falling_fragments_create(&trackPosition->x, spreadRadius, scale, count, 0x1E, 0x64, sceneIndex);
         } else if (command->id == 0x28) {
             if (trackObject != NULL) {
-                func_15171600(trackObject, sceneIndex, 0);
+                placed_object_emit_edge_particles(trackObject, sceneIndex, 0);
             } else if (trackActor != NULL) {
-                func_15171BF4((u8 *) trackActor, sceneIndex);
+                cutscene_emit_actor_burst((u8 *) trackActor, sceneIndex);
             }
         } else if (command->id == 0x29) {
             if (trackObject != NULL) {
-                func_15170EC4((s32) trackObject, sceneIndex, 0);
+                placed_object_break_for_level((s32) trackObject, sceneIndex, 0);
             } else if (trackActor != NULL) {
-                func_151711C4((u8 *) trackActor);
+                cutscene_remove_track_actor((u8 *) trackActor);
             }
         // RULE-EXCEPTION: empty test, the reference compares id with 0x2A and returns handled; without it scores 405
         } else if (command->id == 0x2A) { // rom-evidence: 0x15029994 li at,42; 0x15029998 beq v0,at to the common return
         } else if (command->id == 0x2B) {
-            func_1518B6B0(trackPosition->x, trackPosition->y, trackPosition->z, sceneIndex, 0);
+            fragment_burst_create(trackPosition->x, trackPosition->y, trackPosition->z, sceneIndex, 0);
         } else if (command->id == 0x2C) {
             s32 delta;
             void *handle;
@@ -2568,7 +2582,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             if (command->mode == 0) {
                 delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0,
                                             0, sceneSlot) - eventTime;
-                func_1516ED68(trackActor - gActors, delta, sceneIndex, 0);
+                particle_emitter_create_for_model_58(trackActor - gActors, delta, sceneIndex, 0);
             }
         } else if (command->id == 0x39) {
             s32 delta;
@@ -2577,7 +2591,8 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             if (command->mode == 0) {
                 delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0,
                                             0, sceneSlot) - eventTime;
-                func_150C2804((s32) &trackPosition->x, (s32) &trackPosition->y, (s32) &trackPosition->z, delta,
+                cutscene_create_blood_trail((s32) &trackPosition->x, (s32) &trackPosition->y,
+                                            (s32) &trackPosition->z, delta,
                               sceneIndex, 0);
             }
         } else if (command->id == 0x3A) {
@@ -2598,7 +2613,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
     return 1;
 }
 void *memory_alloc(s32, s32, s32, s32);
-s32 func_1000E134(s32);
+s32 music_omit_on_skip(s32);
 void music_change(s32, s32, s32);
 s32 music_set_channels_percent(s32, s32, s32);
 void music_set_volume(s32, s32, s32);
@@ -2607,14 +2622,14 @@ s32 music_jump_to_marker(s32, s32, s32, s32);
 void music_stop(s32, s32);
 void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
 void actor_remove(u8 *, s32);
-void func_150F5420(s32, s32, s32, s32);
-void func_15178EFC(s32);
-void func_151D66F0(s32, s32);
+void cutscene_create_throne_image(s32, s32, s32, s32);
+void rain_set_mode(s32);
+void motion_trail_set(s32, s32);
 void motion_trail_start_for_object(s32, s32, s32);
 void motion_trail_start(u8 *, s32, s32);
 void motion_trail_remove_actor(s32);
 void action_marker_show(s32, s32, f32);
-void func_15155F90(void);
+void action_marker_on_cutscene_skip(void);
 s32 cutscene_update_sound_fade(CutsceneSoundSource *, s32, u32 *, s32, s32, s32, s16 *);
 s32 cutscene_handle_skip_aware_event(CutsceneEventRecord *event, s32 track, s32 eventIndex, s32 eventTime,
                                      s32 owner, Actor *actor, void *trackObject, f32 *trackPosition,
@@ -2702,7 +2717,7 @@ s32 cutscene_handle_skip_aware_event(CutsceneEventRecord *event, s32 track, s32 
         }
     } else if (event->kind == 8) {
         if (event->unk_4 == 0) {
-            if (skipping != 0 && func_1000E134(event->value) != 0) {
+            if (skipping != 0 && music_omit_on_skip(event->value) != 0) {
                 return 1;
             }
             music_change(event->value, 0, 0);
@@ -2840,19 +2855,19 @@ s32 cutscene_handle_skip_aware_event(CutsceneEventRecord *event, s32 track, s32 
                 if (rec5C == NULL) {
                     end = 0;
                 }
-                func_150F5420(start, total - eventTime - end - start, end, event->unk_5);
+                cutscene_create_throne_image(start, total - eventTime - end - start, end, event->unk_5);
             }
         } else if (event->value == 0x56) {
             if (event->unk_4 == 0) {
                 if (skipping == 0) {
-                    func_15178EFC(3);
+                    rain_set_mode(3);
                 }
             } else if (skipping != 0) {
-                func_15178EFC(2);
+                rain_set_mode(2);
             } else if (event->unk_5 == 0) {
-                func_15178EFC(0);
+                rain_set_mode(0);
             } else {
-                func_15178EFC(1);
+                rain_set_mode(1);
             }
         } else if (event->value == 0x76) {
             s32 mode;
@@ -2864,7 +2879,7 @@ s32 cutscene_handle_skip_aware_event(CutsceneEventRecord *event, s32 track, s32 
             } else {
                 mode = 1;
             }
-            func_151D66F0(event->unk_6, mode);
+            motion_trail_set(event->unk_6, mode);
         } else if (event->value == 0x2D) {
             s32 time2D;
             CutsceneEventRecord *rec2D;
@@ -2894,7 +2909,7 @@ s32 cutscene_handle_skip_aware_event(CutsceneEventRecord *event, s32 track, s32 
                 action_marker_show(0, time57, 0.0f);
             } else if (skipping != 0) {
                 gDebugActorIndex = 0;
-                func_15155F90();
+                action_marker_on_cutscene_skip();
             }
         }
     } else {

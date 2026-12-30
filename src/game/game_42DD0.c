@@ -6,12 +6,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
-typedef struct Game42DD0Range {
+typedef struct FontRomRange {
     u8 *start;
     u8 *end;
-} Game42DD0Range;
+} FontRomRange;
 
-extern Game42DD0Range gFontRomRanges[];
+extern FontRomRange gFontRomRanges[];
 u8 *memory_alloc_block(s32, s32, s32, s32, s32);
 void rom_read(s32, s32, s32, s32);
 void memory_free(s32);
@@ -33,12 +33,12 @@ void font_load(s16 bank) {
     }
     memory_free((s32)buffer);
 }
-void font_decode_glyph(void *arg0, s32 glyph, s32 bank) {
-    u8 *source = arg0;
+void font_decode_glyph(void *encoded, s32 glyph, s32 bank) {
+    u8 *source = encoded;
     s32 x;
     s32 y;
-    s32 input_offset;
-    s32 row_stride;
+    s32 inputOffset;
+    s32 rowStride;
     s32 swizzle;
     s32 shade;
     s32 run;
@@ -48,8 +48,8 @@ void font_decode_glyph(void *arg0, s32 glyph, s32 bank) {
     gGlyphMetrics[bank][glyph * 4 + 1] = source[1] + 1;
     gGlyphMetrics[bank][glyph * 4 + 2] = source[2];
     gGlyphMetrics[bank][glyph * 4 + 3] = source[3];
-    input_offset = 8;
-    row_stride = (gGlyphMetrics[bank][glyph * 4] + 7) & 0xFFF8;
+    inputOffset = 8;
+    rowStride = (gGlyphMetrics[bank][glyph * 4] + 7) & 0xFFF8;
 
     for (x = 0; x < gGlyphMetrics[bank][glyph * 4]; x++) {
         gGlyphBitmaps[bank][glyph][x] = 0;
@@ -62,23 +62,23 @@ void font_decode_glyph(void *arg0, s32 glyph, s32 bank) {
         }
         for (x = 0; x < gGlyphMetrics[bank][glyph * 4]; x++) {
             if (x == 0) {
-                gGlyphBitmaps[bank][glyph][(x ^ swizzle) + y * row_stride] = 0;
+                gGlyphBitmaps[bank][glyph][(x ^ swizzle) + y * rowStride] = 0;
             } else {
-                run = (source[input_offset] & 0xF) + 1;
-                shade = source[input_offset] & 0xF0;
-                input_offset++;
+                run = (source[inputOffset] & 0xF) + 1;
+                shade = source[inputOffset] & 0xF0;
+                inputOffset++;
                 for (i = 0; i < run; i++) {
-                    gGlyphBitmaps[bank][glyph][((x + i) ^ swizzle) + y * row_stride] = shade;
+                    gGlyphBitmaps[bank][glyph][((x + i) ^ swizzle) + y * rowStride] = shade;
                 }
                 x += run - 1;
             }
         }
-        for (; x < row_stride; x++) {
-            gGlyphBitmaps[bank][glyph][(x ^ swizzle) + y * row_stride] = 0;
+        for (; x < rowStride; x++) {
+            gGlyphBitmaps[bank][glyph][(x ^ swizzle) + y * rowStride] = 0;
         }
     }
-    for (x = 0; x < row_stride; x++) {
-        gGlyphBitmaps[bank][glyph][x + y * row_stride] = 0;
+    for (x = 0; x < rowStride; x++) {
+        gGlyphBitmaps[bank][glyph][x + y * rowStride] = 0;
     }
 }
 
@@ -86,4 +86,4 @@ void font_decode_glyph(void *arg0, s32 glyph, s32 bank) {
  * This unit's complete .data section, 0x80082F80-0x80082F88 plus end-of-object padding to 0x80082F90.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game42DD0Range gFontRomRanges[] = { { (u8 *)0x40F10, (u8 *)0x42450 } };
+FontRomRange gFontRomRanges[] = { { (u8 *)0x40F10, (u8 *)0x42450 } };

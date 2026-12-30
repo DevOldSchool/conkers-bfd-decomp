@@ -8,30 +8,31 @@
  */
 
 /*
- * Actor fields used by func_15034860; the full actor is 0x32C bytes
+ * Actor fields used by actor_append_model_joint_angles; the full actor is 0x32C bytes
  * (see Actor in include/types.h).
  */
-typedef struct Game61D10Actor {
-    u8 pad0[4];
-    u8 type;
-    u8 pad5[0x1F9];
-    u8 unk_1FE;
-    u8 unk_1FF;
-    u8 unk_200;
-    u8 unk_201;
-    s8 unk_202;
-    s8 unk_203;
-    s16 unk_204;
-    u8 unk_206;
-    u8 unk_207;
-    s8 unk_208;
-    s8 unk_209;
-} Game61D10Actor;
+typedef struct JointAngleActor {
+    u8 unk_0[4];
+    u8 model;
+    u8 unk_5[0x1F9];
+    u8 firstAmount;
+    u8 firstMode;
+    u8 firstTicks;
+    u8 firstRange;
+    s8 firstSpread;
+    s8 firstStep;
+    s16 secondAmount;
+    u8 secondMode;
+    u8 secondTicks;
+    s8 secondRange;
+    s8 secondStep;
+} JointAngleActor;
 
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-GameCommand *func_15034860(GameCommand *cmd, Game61D10Actor *actor, s32 arg2, s32 arg3) {
+GameCommand *actor_append_model_joint_angles(GameCommand *cmd, JointAngleActor *actor, s32 firstJoint,
+                                             s32 secondJoint) {
     s32 skip;
     s32 value;
     f32 scale;
@@ -48,15 +49,15 @@ GameCommand *func_15034860(GameCommand *cmd, Game61D10Actor *actor, s32 arg2, s3
 
     // RULE-EXCEPTION: R17, constant-only local; literal 0xFF bounds swap t2/v0 at 0x15034D4C (bne t2,v0)
     limit = 0xFF;
-    skip = (actor->type == 0x70) ? 1 : 0;
-    if (actor->type == 0x7C) {
+    skip = (actor->model == 0x70) ? 1 : 0;
+    if (actor->model == 0x7C) {
         offsetA = 4;
         offsetB = 0;
     } else {
         offsetA = 0;
         offsetB = 2;
     }
-    switch (actor->type) {
+    switch (actor->model) {
     case 0x69:
     case 0x7C:
     case 0x87:
@@ -66,65 +67,65 @@ GameCommand *func_15034860(GameCommand *cmd, Game61D10Actor *actor, s32 arg2, s3
         spread = 10;
         break;
     }
-    if (arg2 != 0xFF) {
-        if (actor->unk_201 == 0) {
+    if (firstJoint != 0xFF) {
+        if (actor->firstRange == 0) {
             scale = 8191.875f;
         } else {
-            scale = actor->unk_201 * 182.04445f;
+            scale = actor->firstRange * 182.04445f;
         }
-        value = (s16)(actor->unk_1FE * scale * (1.0f / 255.0f));
+        value = (s16)(actor->firstAmount * scale * (1.0f / 255.0f));
         if (!skip) {
-            cmd->opcode = arg2 * 6 + offsetA;
+            cmd->opcode = firstJoint * 6 + offsetA;
             cmd->value = value;
             cmd++;
         }
-        D_800C3EF0 = value;
-        value = (s16)((f32)((actor->unk_202 * actor->unk_1FE) / 255) * 65535.0f * (1.0f / 255.0f));
+        gModelFirstJointAngle = value;
+        value = (s16)((f32)((actor->firstSpread * actor->firstAmount) / 255) * 65535.0f * (1.0f / 255.0f));
         if (!skip) {
-            cmd->opcode = arg2 * 6 + offsetB;
+            cmd->opcode = firstJoint * 6 + offsetB;
             cmd->value = value;
             cmd++;
         }
-        if (actor->type == 0x42) {
+        if (actor->model == 0x42) {
             low = 80;
             high = 120;
         } else {
             low = 40;
             high = 60;
         }
-        mode = actor->unk_1FF;
+        mode = actor->firstMode;
         if (mode == 0) {
-            actor->unk_203 = -high;
+            actor->firstStep = -high;
         } else if (mode == 2) {
-            actor->unk_203 = high;
-            actor->unk_202 = 0;
-        } else if (actor->unk_203 == 0 || actor->unk_1FE == 0 || actor->unk_1FE == limit) {
-            actor->unk_203 = random_u32() % (high - low) + low;
-            if (actor->unk_1FE == limit) {
-                actor->unk_203 = -actor->unk_203;
-            } else if (actor->unk_1FE == 0 && spread != 0) {
-                actor->unk_202 = random_u32() % (spread * 2) - spread;
+            actor->firstStep = high;
+            actor->firstSpread = 0;
+        } else if (actor->firstStep == 0 || actor->firstAmount == 0 || actor->firstAmount == limit) {
+            actor->firstStep = random_u32() % (high - low) + low;
+            if (actor->firstAmount == limit) {
+                actor->firstStep = -actor->firstStep;
+            } else if (actor->firstAmount == 0 && spread != 0) {
+                actor->firstSpread = random_u32() % (spread * 2) - spread;
             }
         }
-        mode = actor->unk_1FF;
+        mode = actor->firstMode;
         // RULE-EXCEPTION: R17, value-neutral (u16) cast; without it the temps from 0x150348DC shift and addu v0,v1,t5 at 0x15034B8C moves
-        value = (s16)(actor->unk_1FE + (u16)actor->unk_203);
+        value = (s16)(actor->firstAmount + (u16)actor->firstStep);
         value = (value < 0) ? 0 : (s16)((value > limit) ? limit : value);
-        actor->unk_1FE = value;
+        actor->firstAmount = value;
         if (mode == 3) {
-            if (actor->unk_200 >= gFrameTicks) {
-                actor->unk_200 -= gFrameTicks;
+            if (actor->firstTicks >= gFrameTicks) {
+                actor->firstTicks -= gFrameTicks;
             } else {
-                actor->unk_200 = 0;
-                actor->unk_1FF = 0;
+                actor->firstTicks = 0;
+                actor->firstMode = 0;
             }
         }
     }
-    if (arg3 != 0xFF) {
-        if (actor->unk_208 == 0) {
+    if (secondJoint != 0xFF) {
+        if (actor->secondRange == 0) {
             scale = 8191.875f;
         } else {
-            scale = actor->unk_208 * 182.04445f;
+            scale = actor->secondRange * 182.04445f;
         }
         if (scale < 0.0f) {
             dir = -1;
@@ -133,41 +134,41 @@ GameCommand *func_15034860(GameCommand *cmd, Game61D10Actor *actor, s32 arg2, s3
         }
         scale = fabsf(scale);
         // RULE-EXCEPTION: R17, reroll reused before its flag role; any other local moves lbu v0,0x206(a1) at 0x15034CB4 to v1
-        reroll = (s16)(actor->unk_204 * scale * (1.0f / 255.0f));
-        cmd->opcode = arg3 * 6 + offsetA;
+        reroll = (s16)(actor->secondAmount * scale * (1.0f / 255.0f));
+        cmd->opcode = secondJoint * 6 + offsetA;
         cmd->value = -reroll;
         cmd++;
         reroll = 0;
         flip = 0;
-        if (actor->unk_206 == 0) {
+        if (actor->secondMode == 0) {
             if (dir > 0) {
-                actor->unk_209 = -60;
+                actor->secondStep = -60;
             } else {
-                actor->unk_209 = 60;
+                actor->secondStep = 60;
             }
-        } else if (actor->unk_206 == 2) {
+        } else if (actor->secondMode == 2) {
             if (dir > 0) {
-                actor->unk_209 = 60;
+                actor->secondStep = 60;
             } else {
-                actor->unk_209 = -60;
+                actor->secondStep = -60;
             }
-        } else if (actor->unk_209 == 0) {
+        } else if (actor->secondStep == 0) {
             reroll = 1;
         } else {
-            value = actor->unk_204;
+            value = actor->secondAmount;
             if (dir > 0) {
-                if (value < 0 && actor->unk_209 < 0) {
+                if (value < 0 && actor->secondStep < 0) {
                     flip = 1;
-                } else if (value == 0 && actor->unk_209 < 0) {
+                } else if (value == 0 && actor->secondStep < 0) {
                     reroll = 1;
                 } else if (value == limit) {
                     flip = 1;
                     reroll = 1;
                 }
             } else {
-                if (value > 0 && actor->unk_209 > 0) {
+                if (value > 0 && actor->secondStep > 0) {
                     flip = 1;
-                } else if (value == 0 && actor->unk_209 > 0) {
+                } else if (value == 0 && actor->secondStep > 0) {
                     reroll = 1;
                 } else if (value == -limit) {
                     flip = 1;
@@ -176,57 +177,57 @@ GameCommand *func_15034860(GameCommand *cmd, Game61D10Actor *actor, s32 arg2, s3
             }
         }
         if (reroll) {
-            actor->unk_209 = random_u32() % 20 + 40;
-            actor->unk_209 *= dir;
+            actor->secondStep = random_u32() % 20 + 40;
+            actor->secondStep *= dir;
         }
         if (flip) {
-            actor->unk_209 = -actor->unk_209;
+            actor->secondStep = -actor->secondStep;
         }
-        actor->unk_204 += actor->unk_209;
+        actor->secondAmount += actor->secondStep;
         if (dir > 0) {
-            if (actor->unk_204 < 0 && actor->unk_209 < 0) {
-                actor->unk_204 = 0;
-            } else if (actor->unk_204 > limit) {
-                actor->unk_204 = limit;
+            if (actor->secondAmount < 0 && actor->secondStep < 0) {
+                actor->secondAmount = 0;
+            } else if (actor->secondAmount > limit) {
+                actor->secondAmount = limit;
             }
         } else {
-            if (actor->unk_204 > 0 && actor->unk_209 > 0) {
-                actor->unk_204 = 0;
-            } else if (actor->unk_204 < -limit) {
-                actor->unk_204 = -limit;
+            if (actor->secondAmount > 0 && actor->secondStep > 0) {
+                actor->secondAmount = 0;
+            } else if (actor->secondAmount < -limit) {
+                actor->secondAmount = -limit;
             }
         }
-        if (actor->unk_206 == 3) {
-            if (actor->unk_207 >= gFrameTicks) {
-                actor->unk_207 -= gFrameTicks;
+        if (actor->secondMode == 3) {
+            if (actor->secondTicks >= gFrameTicks) {
+                actor->secondTicks -= gFrameTicks;
             } else {
-                actor->unk_206 = actor->unk_207 = 0;
+                actor->secondMode = actor->secondTicks = 0;
             }
         }
     }
     return cmd;
 }
 
-void func_15034EB4(void *arg0, s32 arg1, s32 arg2) {
-    f32 temp_fv0;
+void actor_offset_joint_heights(void *actor, s32 firstJoint, s32 secondJoint) {
+    f32 heightOffset;
     f32 (*jointMatrices)[4][4];
-    f32 (*temp_a2)[4][4];
-    void *tmp2;
-    f32 *tmp3;
-    s16 *tmp4;
-    f32 (*temp_v0)[4][4];
+    f32 (*firstMatrix)[4][4];
+    void *owner;
+    f32 *scale;
+    s16 *angle;
+    f32 (*secondMatrix)[4][4];
 
-    if (D_800C3EF0 != 0) {
-        tmp2 = arg0;
-        jointMatrices = ((Actor *)arg0)->jointMatrices;
-        tmp3 = &((Actor *)tmp2)->xz_scale;
-        temp_a2 = &jointMatrices[arg1];
-        temp_v0 = &jointMatrices[arg2];
-        tmp4 = &D_800C3EF0;
-        temp_fv0 = *tmp3 * ((f32) *tmp4 * 0.00076296274f);
-        (*temp_a2)[3][1] = (f32) ((*temp_a2)[3][1] - temp_fv0);
-        if (arg2 != -1) {
-            (*temp_v0)[3][1] = (f32) ((*temp_v0)[3][1] - temp_fv0);
+    if (gModelFirstJointAngle != 0) {
+        owner = actor;
+        jointMatrices = ((Actor *)actor)->jointMatrices;
+        scale = &((Actor *)owner)->xz_scale;
+        firstMatrix = &jointMatrices[firstJoint];
+        secondMatrix = &jointMatrices[secondJoint];
+        angle = &gModelFirstJointAngle;
+        heightOffset = *scale * ((f32) *angle * 0.00076296274f);
+        (*firstMatrix)[3][1] = (f32) ((*firstMatrix)[3][1] - heightOffset);
+        if (secondJoint != -1) {
+            (*secondMatrix)[3][1] = (f32) ((*secondMatrix)[3][1] - heightOffset);
         }
     }
 }

@@ -10,7 +10,7 @@ void func_15040D90(s32 arg0) {
 
 }
 
-void func_15040D9C(s32 arg0) {
+void framebuffer_draw_solid_square(s32 xOffset) {
     s32 current;
     s32 x;
     s32 y;
@@ -20,57 +20,57 @@ void func_15040D9C(s32 arg0) {
     buffer = gFrameBuffers[current == 0];
     for (y = 0; y != 8; y++) {
         for (x = 0; x != 8; x++) {
-            buffer[arg0 + x + gScreenWidth * (y + 0xE1) + 0xC8] = 0xF800;
+            buffer[xOffset + x + gScreenWidth * (y + 0xE1) + 0xC8] = 0xF800;
             buffer = gFrameBuffers[gFrameBufferIndex];
-            buffer[arg0 + x + gScreenWidth * (y + 0xE1) + 0xC8] = 0xF800;
+            buffer[xOffset + x + gScreenWidth * (y + 0xE1) + 0xC8] = 0xF800;
             buffer = gDepthBuffer;
-            buffer[arg0 + x + gScreenWidth * (y + 0xE1) + 0xC8] = 0;
+            buffer[xOffset + x + gScreenWidth * (y + 0xE1) + 0xC8] = 0;
         }
     }
 }
 
-void func_15040FCC(s32 arg0) {
+void framebuffer_draw_outlined_square(s32 xOffset) {
     s32 x;
     s32 y;
-    u16 *first;
-    u16 *second;
-    u16 *third;
+    u16 *otherBuffer;
+    u16 *currentBuffer;
+    u16 *depth;
 
-    first = gFrameBuffers[!gFrameBufferIndex];
-    second = gFrameBuffers[gFrameBufferIndex];
-    third = gDepthBuffer;
+    otherBuffer = gFrameBuffers[!gFrameBufferIndex];
+    currentBuffer = gFrameBuffers[gFrameBufferIndex];
+    depth = gDepthBuffer;
     y = 0;
     for (x = 0; x < 8; x++) {
-        s32 index = arg0 + x + gScreenWidth * (y + 0xE1) + 0xC8;
+        s32 index = xOffset + x + gScreenWidth * (y + 0xE1) + 0xC8;
 
-        first[index] = 0xF800;
-        second[index] = 0xF800;
-        third[index] = 0;
+        otherBuffer[index] = 0xF800;
+        currentBuffer[index] = 0xF800;
+        depth[index] = 0;
     }
     for (y = 1; y < 7; y++) {
         for (x = 0; x < 14; x += 7) {
-            s32 index = arg0 + x + gScreenWidth * (y + 0xE1) + 0xC8;
+            s32 index = xOffset + x + gScreenWidth * (y + 0xE1) + 0xC8;
 
-            first[index] = 0xF800;
-            second[index] = 0xF800;
-            third[index] = 0;
+            otherBuffer[index] = 0xF800;
+            currentBuffer[index] = 0xF800;
+            depth[index] = 0;
         }
     }
     for (y = 1; y < 7; y++) {
         for (x = 1; x < 7; x++) {
-            s32 index = arg0 + x + gScreenWidth * (y + 0xE1) + 0xC8;
+            s32 index = xOffset + x + gScreenWidth * (y + 0xE1) + 0xC8;
 
-            first[index] = 0;
-            second[index] = 0;
-            third[index] = 0;
+            otherBuffer[index] = 0;
+            currentBuffer[index] = 0;
+            depth[index] = 0;
         }
     }
     for (x = 0; x < 8; x++) {
-        s32 index = arg0 + x + gScreenWidth * (y + 0xE1) + 0xC8;
+        s32 index = xOffset + x + gScreenWidth * (y + 0xE1) + 0xC8;
 
-        first[index] = 0xF800;
-        second[index] = 0xF800;
-        third[index] = 0;
+        otherBuffer[index] = 0xF800;
+        currentBuffer[index] = 0xF800;
+        depth[index] = 0;
     }
 }
 void func_1504129C(void) {

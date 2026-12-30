@@ -8,142 +8,143 @@
  */
 
 typedef struct {
-    u8 pad00[0x14];
+    u8 unk_0[0x14];
     f32 x, y, z;
-    u8 pad20[0x45];
+    u8 unk_20[0x45];
     u8 active;
-} GameF52B0Actor;
+} DinoArenaCameraActor;
 typedef struct {
-    u8 pad00[0x2C]; s32 mode;
-    u8 pad30[0x54]; s32 flags;
-    u8 pad88[0xAC]; s32 player;
-    u8 pad138[0x58]; f32 distance;
-    u8 pad194[0x20]; s16 state;
-    u8 pad1B6[0x192]; f32 rangeA, rangeB;
-    u8 pad350[0x1C]; u16 *buttons;
-    u8 pad370[4]; f32 height;
-    u8 pad378[0x58]; GameF52B0Actor *actor;
+    u8 unk_0[0x2C]; s32 mode;
+    u8 unk_30[0x54]; s32 flags;
+    u8 unk_88[0xAC]; s32 player;
+    u8 unk_138[0x58]; f32 distance;
+    u8 unk_194[0x20]; s16 state;
+    u8 unk_1B6[0x192]; f32 rangeA, rangeB;
+    u8 unk_350[0x1C]; u16 *buttons;
+    u8 unk_370[4]; f32 height;
+    u8 unk_378[0x58]; DinoArenaCameraActor *actor;
     u8 *stateData;
-    u8 pad3D8[0x218]; s32 flags5F0;
-    u8 pad5F4[0x7C]; f32 current, target;
-    u8 pad678[0x50]; s32 locked;
-    u8 pad6CC[0x70]; s16 state73C;
-} GameF52B0Camera;
+    u8 unk_3D8[0x218]; s32 flags5F0;
+    u8 unk_5F4[0x7C]; f32 current, target;
+    u8 unk_678[0x50]; s32 locked;
+    u8 unk_6CC[0x70]; s16 state73C;
+} DinoArenaCamera;
 void camera_enter_aim(void *, s32);
 void camera_apply_distance_preset(void *);
 void *actor_find_by_id(u8);
 s32 event_script_query(s32, s32, s32, ...);
 s32 event_script_command(s32, s32, s32, ...);
 
-void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
-    s32 sp34;
-    s32 sp30;
-    s32 sp2C;
-    f32 temp_fv0_2;
-    f32 var_fv1;
-    GameF52B0Actor *temp_v0;
+void level_w1_dino_arena_camera_update(DinoArenaCamera *view) {
+    s32 carriedActor;
+    s32 parentSpawn;
+    s32 otherParentSpawn;
+    f32 range;
+    f32 blend;
+    DinoArenaCameraActor *targetActor;
 
-    sp34 = event_script_query(0, event_script_query(0, 0x2010, 0xB7) | 0x2000, 0xBC);
-    sp30 = event_script_query(0, 0x2000, 0xBB);
-    sp2C = event_script_query(0, event_script_query(0, 0x2010, 0xB7) | 0x2000, 0xBB);
+    carriedActor = event_script_query(0, event_script_query(0, 0x2010, 0xB7) | 0x2000, 0xBC);
+    parentSpawn = event_script_query(0, 0x2000, 0xBB);
+    otherParentSpawn = event_script_query(0, event_script_query(0, 0x2010, 0xB7) | 0x2000, 0xBB);
     if (event_script_query(0, 0x5000 | TASK_DINING_DINO, 0x1A) == 0) {
-        if ((sp30 != -1) && (sp34 == 0)) {
-            if (camera_save_mode(arg0, arg0->mode, 0, arg0->player, CAMERA_SLOT_TRANSPORT) != 0) {
-                arg0->flags = (s32) (arg0->flags | 0x01000000);
-                camera_enter_aim(arg0, D_800CC335 - 1);
-                arg0->target = 0.0f;
+        if ((parentSpawn != -1) && (carriedActor == 0)) {
+            if (camera_save_mode(view, view->mode, 0, view->player, CAMERA_SLOT_TRANSPORT) != 0) {
+                view->flags = (s32) (view->flags | 0x01000000);
+                camera_enter_aim(view, gFirstActorParentIndexPlusOne - 1);
+                view->target = 0.0f;
             }
         } else {
-            if ((sp30 != -1) && (sp34 != 0)) {
-                camera_restore_mode(arg0, CAMERA_SLOT_ZONES);
-                if (camera_save_mode(arg0, 8, 0, arg0->player, CAMERA_SLOT_TRANSPORT) != 0) {
-                    camera_enter_aim(arg0, D_800CC335 - 1);
-                    arg0->flags = (s32) (arg0->flags & ~4);
-                    arg0->target = 0.0f;
-                    camera_update_relative_yaw(arg0);
+            if ((parentSpawn != -1) && (carriedActor != 0)) {
+                camera_restore_mode(view, CAMERA_SLOT_ZONES);
+                if (camera_save_mode(view, 8, 0, view->player, CAMERA_SLOT_TRANSPORT) != 0) {
+                    camera_enter_aim(view, gFirstActorParentIndexPlusOne - 1);
+                    view->flags = (s32) (view->flags & ~4);
+                    view->target = 0.0f;
+                    camera_update_relative_yaw(view);
                 }
-                arg0->flags5F0 = (s32) (arg0->flags5F0 | 0x200);
-                arg0->rangeA = 500.0f;
-                arg0->rangeB = 500.0f;
-                arg0->height = 800.0f;
+                view->flags5F0 = (s32) (view->flags5F0 | 0x200);
+                view->rangeA = 500.0f;
+                view->rangeB = 500.0f;
+                view->height = 800.0f;
                 return;
             }
-            if (camera_restore_mode(arg0, CAMERA_SLOT_TRANSPORT) != 0) {
-                camera_enter_aim(arg0, 0);
-                arg0->flags = (s32) (arg0->flags & 0xFEFFFFFF);
-                arg0->stateData[0x198] = 0;
-                arg0->state73C = 0;
-                if (arg0->locked == 0) {
-                    arg0->target = 0.0f;
+            if (camera_restore_mode(view, CAMERA_SLOT_TRANSPORT) != 0) {
+                camera_enter_aim(view, 0);
+                view->flags = (s32) (view->flags & 0xFEFFFFFF);
+                view->stateData[0x198] = 0;
+                view->state73C = 0;
+                if (view->locked == 0) {
+                    view->target = 0.0f;
                 }
             }
-            arg0->flags5F0 = (s32) (arg0->flags5F0 & ~0x200);
+            view->flags5F0 = (s32) (view->flags5F0 & ~0x200);
         }
     } else {
         if (event_script_query(0, 0x5000 | TASK_UGGA_BOSS, 0x1A) == 0) {
-            f32 temp_fv0;
-            if (*arg0->buttons & 4) {
-                arg0->distance = 20.0f;
+            f32 fraction;
+            if (*view->buttons & 4) {
+                view->distance = 20.0f;
             }
             if (event_script_query(0, 0x2000, 0x93) == 0) {
-                arg0->distance = 0.0f;
+                view->distance = 0.0f;
                 return;
             }
             event_script_command(1, 0x9000, 0x17, event_script_query(1, event_script_query(0, 0x2011, 0xB7) | 0x2000, 0x9C, 0x2000));
-            temp_fv0 = ((f32) event_script_query(1, event_script_query(0, 0x2011, 0xB7) | 0x2000, 0x9A, 0x2000) - 300.0f) / 900.0f;
-            var_fv1 = (temp_fv0 < 0.0f) ? 0.0f : ((temp_fv0 > 1.0f) ? 1.0f : temp_fv0);
-            if (sp34 == 0) {
-                arg0->rangeB = 200.0f;
-                arg0->rangeA = 200.0f;
-                arg0->distance = 100.0f;
+            fraction = ((f32) event_script_query(1, event_script_query(0, 0x2011, 0xB7) | 0x2000, 0x9A, 0x2000) -
+                        300.0f) / 900.0f;
+            blend = (fraction < 0.0f) ? 0.0f : ((fraction > 1.0f) ? 1.0f : fraction);
+            if (carriedActor == 0) {
+                view->rangeB = 200.0f;
+                view->rangeA = 200.0f;
+                view->distance = 100.0f;
             } else {
-                arg0->distance = (f32) ((103.0f * var_fv1) + 287.0f);
-                temp_fv0_2 = 231.0f * var_fv1;
-                arg0->height = (f32) ((224.0f * var_fv1) + 750.0f);
-                arg0->rangeB = temp_fv0_2;
-                arg0->rangeA = temp_fv0_2;
+                view->distance = (f32) ((103.0f * blend) + 287.0f);
+                range = 231.0f * blend;
+                view->height = (f32) ((224.0f * blend) + 750.0f);
+                view->rangeB = range;
+                view->rangeA = range;
             }
             event_script_command(2, 0x9000, 6, 1, 0x20000);
             event_script_command(2, 0x9000, 6, 0, 4);
-            if (sp2C != -1) {
-                arg0->current = 0.0f;
+            if (otherParentSpawn != -1) {
+                view->current = 0.0f;
             }
-            D_80088800 = 0;
-            if (arg0->flags5F0 & 4) {
-                temp_v0 = actor_find_by_id(0x10);
-                if (temp_v0 != 0) {
-                    if (arg0->actor->active != 0) {
-                        arg0->actor->x = (f32) temp_v0->x;
-                        arg0->actor->y = (f32) temp_v0->y;
-                        arg0->actor->z = (f32) temp_v0->z;
+            gDinoArenaCameraRestored = 0;
+            if (view->flags5F0 & 4) {
+                targetActor = actor_find_by_id(0x10);
+                if (targetActor != 0) {
+                    if (view->actor->active != 0) {
+                        view->actor->x = (f32) targetActor->x;
+                        view->actor->y = (f32) targetActor->y;
+                        view->actor->z = (f32) targetActor->z;
                     }
                 }
             }
-            if (camera_restore_mode(arg0, CAMERA_SLOT_TRANSPORT) != 0) {
-                arg0->flags5F0 = (s32) (arg0->flags5F0 & ~0x200);
-                camera_enter_aim(arg0, 0);
-                arg0->flags = (s32) (arg0->flags & 0xFEFFFFFF);
-                arg0->stateData[0x198] = 0;
-                arg0->state73C = 0;
-                if (arg0->locked == 0) {
-                    arg0->target = 0.0f;
+            if (camera_restore_mode(view, CAMERA_SLOT_TRANSPORT) != 0) {
+                view->flags5F0 = (s32) (view->flags5F0 & ~0x200);
+                camera_enter_aim(view, 0);
+                view->flags = (s32) (view->flags & 0xFEFFFFFF);
+                view->stateData[0x198] = 0;
+                view->state73C = 0;
+                if (view->locked == 0) {
+                    view->target = 0.0f;
                 }
             }
-        } else if ((camera_restore_mode(arg0, CAMERA_SLOT_TRANSPORT) != 0) || (D_80088800 == 0)) {
-            arg0->flags = (s32) (arg0->flags | 4);
-            D_80088800 = 1;
-            camera_enter_aim(arg0, 0);
-            arg0->stateData[0x198] = 0;
-            arg0->state73C = 0;
-            arg0->state = 3;
-            camera_apply_distance_preset(arg0);
-            arg0->distance = 0.0f;
-            if (arg0->locked == 0) {
-                arg0->target = 0.0f;
+        } else if ((camera_restore_mode(view, CAMERA_SLOT_TRANSPORT) != 0) || (gDinoArenaCameraRestored == 0)) {
+            view->flags = (s32) (view->flags | 4);
+            gDinoArenaCameraRestored = 1;
+            camera_enter_aim(view, 0);
+            view->stateData[0x198] = 0;
+            view->state73C = 0;
+            view->state = 3;
+            camera_apply_distance_preset(view);
+            view->distance = 0.0f;
+            if (view->locked == 0) {
+                view->target = 0.0f;
             }
         }
-        if (*arg0->buttons & 4) {
-            arg0->distance = 0.0f;
+        if (*view->buttons & 4) {
+            view->distance = 0.0f;
         }
     }
 }
@@ -152,4 +153,4 @@ void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
  * This unit's complete .data section, 0x80088800-0x80088804 plus end-of-object padding to 0x80088810.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 D_80088800 = 0;
+s32 gDinoArenaCameraRestored = 0;

@@ -14,11 +14,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_radial_composite_effect.md
  */
 
-/* The cross-section of a ring effect: five (along, lift) pairs, which func_150C8DB8 scales by the
- * effect's size. It reaches them through D_80088820 = { 5, D_800A0500 }.
+/* The cross-section of a ring effect: five (along, lift) pairs, which impact_ring_draw scales by the
+ * effect's size. It reaches them through gImpactRingProfile = { 5, gImpactRingProfilePoints }.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const f32 D_800A0500[5][2] = {
+const f32 gImpactRingProfilePoints[5][2] = {
     { 0.0f, 0.0f }, { -1.0f, 3.0f }, { -3.0f, 5.0f }, { -8.0f, 5.0f }, { -18.0f, 0.0f },
 };
 
@@ -26,68 +26,68 @@ void *memcpy(void *, const void *, u32);
 f32 sinf(f32);
 f32 cosf(f32);
 
-typedef struct GameF5D80RingVertexPair {
+typedef struct ImpactRingVertexPair {
     Vtx_t v[2];
-} GameF5D80RingVertexPair;
+} ImpactRingVertexPair;
 
-typedef struct GameF5D80RadialDesc {
+typedef struct ImpactRingParams {
     Vec3f position;
     u8 flags;
     s8 checkCallback;
-    u8 pad0E[2];
+    u8 unk_E[2];
     f32 speed;
     s32 segments;
     s16 remaining, growUntil;
     f32 growRate;
     s16 shrinkFrom;
-    u8 pad22[2];
+    u8 unk_22[2];
     f32 shrinkRate, emissionRate;
     s8 emitCallback, updateCallback;
-    u8 pad2E[2];
-} GameF5D80RadialDesc;
+    u8 unk_2E[2];
+} ImpactRingParams;
 
-typedef struct GameF5D80RadialEffect {
-    u8 pad0[0x10];
+typedef struct ImpactRing {
+    u8 unk_0[0x10];
     f32 x, y, z;
     u8 flags;
     s8 checkCallback;
-    u8 pad1E[2];
+    u8 unk_1E[2];
     f32 speed;
     s32 segments;
     s16 remaining, growUntil;
     f32 growRate;
     s16 shrinkFrom;
-    u8 pad32[2];
+    u8 unk_32[2];
     f32 shrinkRate, emissionRate;
     s8 emitCallback, updateCallback;
-    u8 pad3E[2];
+    u8 unk_3E[2];
     f32 size, radius, spacing;
     s16 duration;
-    u8 pad4E[2];
+    u8 unk_4E[2];
     f32 pending;
     Vtx_t *vertices[2];
-    u8 unk_05C[0x304];
-    f32 (*unk_360)[2];
-    void *unk_364;
-    f32 unk_368[1][2];
-} GameF5D80RadialEffect;
+    u8 unk_5C[0x304];
+    f32 (*directions)[2];
+    void *extra;
+    f32 directionStorage[1][2];
+} ImpactRing;
 
-void *func_150C88D0(GameF5D80RadialDesc *arg0, s32 arg1, u8 arg2, s32 group) {
-    GameF5D80RadialEffect *effect;
+void *impact_ring_create(ImpactRingParams *params, s32 extraSize, u8 eventKey, s32 group) {
+    ImpactRing *effect;
     s32 index;
 
     effect = effect_create(0x31, group,
-                           arg1 + arg0->segments * sizeof(f32[2]) +
-                               arg0->segments * 5 * sizeof(GameF5D80RingVertexPair) + 0x408,
-                           1, arg2, 1);
+                           extraSize + params->segments * sizeof(f32[2]) +
+                               params->segments * 5 * sizeof(ImpactRingVertexPair) + 0x408,
+                           1, eventKey, 1);
     if (effect == NULL) {
         return NULL;
     }
-    memcpy(&effect->x, arg0, sizeof(GameF5D80RadialDesc));
-    effect->unk_360 = effect->unk_368;
-    effect->vertices[0] = (Vtx_t *)&effect->unk_368[arg0->segments];
-    effect->vertices[1] = (Vtx_t *)&effect->unk_368[arg0->segments] + 5 + arg0->segments * 5;
-    effect->unk_364 = (GameF5D80RingVertexPair *)&effect->unk_368[arg0->segments] + 5 + arg0->segments * 5;
+    memcpy(&effect->x, params, sizeof(ImpactRingParams));
+    effect->directions = effect->directionStorage;
+    effect->vertices[0] = (Vtx_t *)&effect->directionStorage[params->segments];
+    effect->vertices[1] = (Vtx_t *)&effect->directionStorage[params->segments] + 5 + params->segments * 5;
+    effect->extra = (ImpactRingVertexPair *)&effect->directionStorage[params->segments] + 5 + params->segments * 5;
     effect->size = 0.0f;
     effect->radius = 0.0f;
     effect->spacing = 6.2831855f / effect->segments;
@@ -99,8 +99,8 @@ void *func_150C88D0(GameF5D80RadialDesc *arg0, s32 arg1, u8 arg2, s32 group) {
         if (effect->segments > 0) {
             index = 0;
             do {
-                effect->unk_360[index][0] = sinf(angle);
-                effect->unk_360[index][1] = cosf(angle);
+                effect->directions[index][0] = sinf(angle);
+                effect->directions[index][1] = cosf(angle);
                 index++;
                 angle += effect->spacing;
             } while (index < effect->segments);
@@ -109,14 +109,14 @@ void *func_150C88D0(GameF5D80RadialDesc *arg0, s32 arg1, u8 arg2, s32 group) {
     return effect;
 }
 
-void func_150C8A68(GameF5D80RadialEffect *arg0) {
+void impact_ring_update(ImpactRing *ring) {
     s32 bias;
     u8 expired;
 
     expired = 0;
-    if (arg0->flags & 1) {
-        arg0->remaining -= gFrameTicks;
-        if (arg0->remaining < 0) {
+    if (ring->flags & 1) {
+        ring->remaining -= gFrameTicks;
+        if (ring->remaining < 0) {
             expired = 1;
         }
     }
@@ -127,51 +127,51 @@ void func_150C8A68(GameF5D80RadialEffect *arg0) {
         f32 sine;
         f32 position[3];
 
-        oldRadius = arg0->radius;
-        arg0->radius += arg0->speed * gFrameTimeStep;
-        if (arg0->growUntil < arg0->remaining) {
+        oldRadius = ring->radius;
+        ring->radius += ring->speed * gFrameTimeStep;
+        if (ring->growUntil < ring->remaining) {
             // RULE-EXCEPTION: once-used local, the (s16) difference as an expression scores 220 (register choice from 0x150C8AB0 lui a0,%hi(gFrameTimeStep))
-            s16 elapsed = arg0->duration - arg0->remaining;
+            s16 elapsed = ring->duration - ring->remaining;
 
-            arg0->size = elapsed * arg0->growRate;
+            ring->size = elapsed * ring->growRate;
         }
-        if (arg0->remaining < arg0->shrinkFrom) {
-            arg0->size = arg0->remaining * arg0->shrinkRate;
+        if (ring->remaining < ring->shrinkFrom) {
+            ring->size = ring->remaining * ring->shrinkRate;
         }
-        if (arg0->emitCallback != -1) {
-            arg0->pending += arg0->emissionRate * gFrameTimeStep * (6.2831855f * arg0->radius);
-            while (arg0->pending > 1.0f) {
+        if (ring->emitCallback != -1) {
+            ring->pending += ring->emissionRate * gFrameTimeStep * (6.2831855f * ring->radius);
+            while (ring->pending > 1.0f) {
                 bias = gCameras[gViewCurrent].viewYaw * 0.7111111f;
                 angle = random_u32() % 81U + bias - 0x28;
                 cosine = effect_cos_byte(angle - 0x40);
                 sine = effect_cos_byte(angle);
-                position[0] = arg0->x + cosine * arg0->radius;
-                position[1] = arg0->y;
-                position[2] = arg0->z + sine * arg0->radius;
+                position[0] = ring->x + cosine * ring->radius;
+                position[1] = ring->y;
+                position[2] = ring->z + sine * ring->radius;
                 // RULE-EXCEPTION: operand order, z term first; x first scores 1020 (0x150C8C7C lwc1 $ft2,0x74($sp) reloads position[0] before the position[2] store)
                 if (position[2] * position[2] + position[0] * position[0] < 10894295.0f) {
-                    D_80088858[arg0->emitCallback](arg0, position, angle, cosine, sine);
+                    gImpactRingEmitCallbacks[ring->emitCallback](ring, position, angle, cosine, sine);
                 }
-                arg0->pending -= 1.0f;
+                ring->pending -= 1.0f;
             }
         }
-        if (arg0->updateCallback != -1) {
-            D_80088864[arg0->updateCallback](arg0, oldRadius);
+        if (ring->updateCallback != -1) {
+            gImpactRingUpdateCallbacks[ring->updateCallback](ring, oldRadius);
         }
-        if (arg0->checkCallback != -1 && D_80088860[arg0->checkCallback](arg0) == 0) {
+        if (ring->checkCallback != -1 && gImpactRingCheckCallbacks[ring->checkCallback](ring) == 0) {
             expired = 1;
         }
     }
     if (expired) {
-        effect_destroy(arg0);
+        effect_destroy(ring);
     }
 }
-typedef struct GameF5D80List {
+typedef struct ImpactRingProfile {
     s32 count;
     const u8 *items;
-} GameF5D80List;
+} ImpactRingProfile;
 
-extern GameF5D80List D_80088820;
+extern ImpactRingProfile gImpactRingProfile;
 s32 flat_asset_load(s32, s32 *, s32, s32);
 void dust_get_color_at_z(f32, f32 *, f32 *, f32 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
@@ -180,9 +180,9 @@ Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
-    // RULE-EXCEPTION: once-used copy, the handler views its void * argument as the effect (0x150C8DC8 or $s6,$a1,$zero); a GameF5D80RadialEffect * parameter used directly scores 2645
-    GameF5D80RadialEffect *effect = arg1;
+Gfx *impact_ring_draw(Gfx *gdl, void *node, s16 viewIndex) {
+    // RULE-EXCEPTION: once-used copy, the handler views its void * argument as the effect (0x150C8DC8 or $s6,$a1,$zero); an ImpactRing * parameter used directly scores 2645
+    ImpactRing *effect = node;
     s32 size;
     u8 changed;
     s32 image;
@@ -236,8 +236,8 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
             f32 dirZ;
 
 
-            dirX = effect->unk_360[0][0];
-            dirZ = effect->unk_360[0][1];
+            dirX = effect->directions[0][0];
+            dirZ = effect->directions[0][1];
             // RULE-EXCEPTION: statement position, the reference clears the counter here, between the direction loads and the vertex pointer load (0x150C9150 or $s2,$zero,$zero), not at the loop below; for (segment = 0; ...) there scores 925
             segment = 0;
             vertices = effect->vertices[gFrameBufferIndex];
@@ -256,7 +256,7 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
             } else {
                 inside = 0;
             }
-            for (j = 0; j < D_80088820.count; j++) {
+            for (j = 0; j < gImpactRingProfile.count; j++) {
                 f32 along;
                 f32 lift;
                 f32 height;
@@ -269,8 +269,8 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
                 f32 offsetZ;
 
                 // RULE-EXCEPTION: R4, the pair table is indexed as bytes (0x150C91F4 sll $t4,$s1,3 inside the loop); a typed pair pointer is strength-reduced and scores 5203, ((f32 *)items)[j << 1] 1110
-                along = ((const f32 *)(D_80088820.items + (j << 3)))[0] * effect->size;
-                lift = ((const f32 *)(D_80088820.items + (j << 3)))[1] * effect->size;
+                along = ((const f32 *)(gImpactRingProfile.items + (j << 3)))[0] * effect->size;
+                lift = ((const f32 *)(gImpactRingProfile.items + (j << 3)))[1] * effect->size;
                 if (inside) {
                     height = lift;
                 } else {
@@ -315,8 +315,8 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
             f32 dirZ;
 
             index = (segment + 1 == effect->segments) ? 0 : segment + 1;
-            dirX = effect->unk_360[index][0];
-            dirZ = effect->unk_360[index][1];
+            dirX = effect->directions[index][0];
+            dirZ = effect->directions[index][1];
             {
                 f32 centerX;
                 f32 centerZ;
@@ -329,7 +329,7 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
             } else {
                 inside = 0;
             }
-            for (j = 0; j < D_80088820.count; j++) {
+            for (j = 0; j < gImpactRingProfile.count; j++) {
                 f32 along;
                 f32 lift;
                 f32 height;
@@ -337,8 +337,8 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
                 f32 x;
                 f32 z;
 
-                along = ((const f32 *)(D_80088820.items + (j << 3)))[0] * effect->size;
-                lift = ((const f32 *)(D_80088820.items + (j << 3)))[1] * effect->size;
+                along = ((const f32 *)(gImpactRingProfile.items + (j << 3)))[0] * effect->size;
+                lift = ((const f32 *)(gImpactRingProfile.items + (j << 3)))[1] * effect->size;
                 if (inside) {
                     height = lift;
                 } else {
@@ -378,33 +378,33 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
                 s32 vertexCount;
                 s32 first;
 
-                vertexCount = D_80088820.count * 2;
+                vertexCount = gImpactRingProfile.count * 2;
                 // RULE-EXCEPTION: frame, first has its own home; indexing with count - vertexCount directly makes the frame 0x1B0 not 0x1B8 and scores 184
                 first = count - vertexCount;
                 gSPVertex(gdl++, &effect->vertices[gFrameBufferIndex][first], vertexCount, 0);
-                for (j = 0; j < D_80088820.count - 1; j++) {
-                    gSP1Triangle(gdl++, j, j + 1, j + D_80088820.count + 1, 0);
-                    gSP1Triangle(gdl++, j, j + D_80088820.count + 1, j + D_80088820.count, 0);
+                for (j = 0; j < gImpactRingProfile.count - 1; j++) {
+                    gSP1Triangle(gdl++, j, j + 1, j + gImpactRingProfile.count + 1, 0);
+                    gSP1Triangle(gdl++, j, j + gImpactRingProfile.count + 1, j + gImpactRingProfile.count, 0);
                 }
             }
         }
     }
     return gdl;
 }
-typedef struct GameF5D80Emitter {
-    u8 pad0;
+typedef struct ImpactRingEmitter {
+    u8 unk_0;
     u8 group;
-    u8 pad2[0xA];
-    u8 mode;
-    u8 padD[0x13];
-    f32 scale;
-} GameF5D80Emitter;
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D[0x13];
+    f32 speed;
+} ImpactRingEmitter;
 
 f32 random_fraction(void);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-void func_150C99B4(GameF5D80Emitter *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
+void impact_ring_emit_sprite(ImpactRingEmitter *emitter, Vec3f *position, u8 yaw, s32 arg3) {
     SpriteEffectParams packet;
     f32 fraction;
     s16 angle;
@@ -419,8 +419,8 @@ void func_150C99B4(GameF5D80Emitter *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
     packet.timer = random_u32() % 81U + 25;
     packet.frame = 0;
     packet.frameSpeed = 0;
-    packet.unk_60 = 5;
-    packet.unk_61 = 5;
+    packet.primMode = 5;
+    packet.envMode = 5;
     packet.red = 0;
     packet.green = 0;
     packet.blue = 0;
@@ -431,15 +431,15 @@ void func_150C99B4(GameF5D80Emitter *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
     packet.alpha = random_u32() % 156U + 100;
     packet.intensity = 0xFF;
     packet.halfWidth = packet.halfHeight = random_fraction() * 500.0f + 500.0f;
-    packet.position = *arg1;
+    packet.position = *position;
     packet.offset.x = 0.0f;
     packet.offset.y = 0.0f;
     packet.offset.z = 0.0f;
     packet.gravity = (random_fraction() * 550.0f + -1416.0f) * 0.001f;
     packet.fadeTime = 20;
     packet.fadeRate = 12;
-    packet.unk_22 = 0;
-    packet.unk_24 = 1.0f;
+    packet.resizeTime = 0;
+    packet.resizeRate = 1.0f;
     flip0 = (random_u32() & 1) ? 0x40 : 0;
     flip1 = (random_u32() & 1) ? 0x80 : 0;
     packet.flags = 7 | flip1 | flip0 | 0x200;
@@ -447,23 +447,23 @@ void func_150C99B4(GameF5D80Emitter *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
     packet.expiredCallback = -1;
     angle = random_u32() % 11U - 18;
     fraction = random_fraction();
-    magnitude = (f32)fraction * (arg0->scale * 0.24300002f) + arg0->scale * 0.961f;
-    math_spherical_to_vector(arg2, angle, magnitude, &packet.velocity);
-    sprite_effect_create(&packet, 1, 0, arg0->mode, arg0->group);
+    magnitude = (f32)fraction * (emitter->speed * 0.24300002f) + emitter->speed * 0.961f;
+    math_spherical_to_vector(yaw, angle, magnitude, &packet.velocity);
+    sprite_effect_create(&packet, 1, 0, emitter->eventKey, emitter->group);
 }
-typedef struct GameF5D80Wave {
-    u8 pad00[0x10];
+typedef struct ImpactRingHitTest {
+    u8 unk_0[0x10];
     f32 x;
-    u8 pad14[4];
+    u8 unk_14[4];
     f32 z;
-    u8 pad1C[0x28];
+    u8 unk_1C[0x28];
     f32 radius;
-} GameF5D80Wave;
+} ImpactRingHitTest;
 s32 actor_take_hit(void *, s32, u16, s32);
 f32 sqrtf(f32);
 __pragma(1, sqrtf);
 
-void func_150C9BDC(GameF5D80Wave *arg0, s32 arg1) {
+void impact_ring_check_actor_hits(ImpactRingHitTest *ring, s32 arg1) {
     Actor *actor;
     f32 dx, dz, distance, delta;
     s32 i;
@@ -473,13 +473,13 @@ void func_150C9BDC(GameF5D80Wave *arg0, s32 arg1) {
         if ((actor->interaction_state != 0) && (actor->heightAboveGround < 20.0f) &&
             (actor->immune == 0) &&
             ((actor->id == 0x53) || (actor->interaction_state == 1))) {
-            dx = actor->x_position - arg0->x;
-            dz = actor->z_position - arg0->z;
+            dx = actor->x_position - ring->x;
+            dz = actor->z_position - ring->z;
             distance = sqrtf(dx * dx + dz * dz) - 100.0f;
             if ((actor->id == 0x53) && (actor->carriedActor == 0)) {
                 distance -= 150.0f;
             }
-            delta = arg0->radius - distance;
+            delta = ring->radius - distance;
             if ((delta >= 0.0f) && (delta < 250.0f)) {
                 if (actor->id == 0x53) {
                     actor->disable_run = 0xA;
@@ -498,17 +498,17 @@ void func_150C9BDC(GameF5D80Wave *arg0, s32 arg1) {
 void dust_get_color_at_z(f32, f32 *, f32 *, f32 *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-void func_150C9DC4(GameF5D80Emitter *arg0, Vec3f *arg1,
-                   u8 arg2, s32 arg3) {
+void impact_ring_emit_fragment(ImpactRingEmitter *emitter, Vec3f *position,
+                   u8 yaw, s32 arg3) {
     ModelEffectParams packet;
 
     {
-        f32 first;
-        f32 second;
-        f32 third;
-        dust_get_color_at_z(arg1->z, &first, &second, &third);
+        f32 red;
+        f32 green;
+        f32 blue;
+        dust_get_color_at_z(position->z, &red, &green, &blue);
     }
-    packet.position = *arg1;
+    packet.position = *position;
     packet.scale.x = 1.0f;
     packet.scale.y = 1.0f;
     packet.scale.z = 1.0f;
@@ -517,46 +517,46 @@ void func_150C9DC4(GameF5D80Emitter *arg0, Vec3f *arg1,
     packet.rotation.y = random_fraction() * 360.0f;
     packet.rotation.z = random_fraction() * 360.0f;
     packet.modelIndex = 0x20;
-    packet.unk_04 = 0.2f;
+    packet.bounce = 0.2f;
     packet.rotationSpeed.y = 0.0f;
-    packet.unk_00 = 1.0f;
-    math_spherical_to_vector(arg2, (s16)((random_u32() % 26U) - 0x2D),
-                 ((random_fraction() * 81.0f) + 60.0f) * arg0->scale * 0.01f,
+    packet.groundOffset = 1.0f;
+    math_spherical_to_vector(yaw, (s16)((random_u32() % 26U) - 0x2D),
+                 ((random_fraction() * 81.0f) + 60.0f) * emitter->speed * 0.01f,
                  &packet.velocity.x);
     packet.rotationSpeed.x = ((random_fraction() * 260.0f) + -130.0f) * 0.1f;
     packet.rotationSpeed.z = ((random_fraction() * 260.0f) + -130.0f) * 0.1f;
     packet.timer = (random_u32() % 41U) + 0x28;
     packet.gravity = ((random_fraction() * 1533.0f) + -2500.0f) * 0.001f;
-    packet.unk_08 = packet.unk_0C = ((random_fraction() * 400.0f) + 199.0f) * 0.001f;
+    packet.xzScale = packet.yScale = ((random_fraction() * 400.0f) + 199.0f) * 0.001f;
     packet.callbackSet = 0;
     packet.visibility = 0;
     packet.alpha = (random_u32() % 101U) + 0x9B;
     packet.updateCallback = 7;
     packet.updateCallback2 = 0;
     packet.groundCallback = 0;
-    packet.unk_64 = 0;
+    packet.secondListCallback = 0;
     packet.wallCallback = 0;
     packet.expiredCallback = 0;
-    packet.unk_67 = 0;
+    packet.impactCallback = 0;
     packet.matrixCallback = 0;
-    packet.unk_6A = 2;
+    packet.lightMode = 2;
     packet.actor = 0;
     packet.actorKey = 0;
     packet.fadeTime = 0x20;
     packet.fadeRate = 7;
-    model_effect_create(&packet, 3, 0xFF, 0, arg0->mode, arg0->group);
+    model_effect_create(&packet, 3, 0xFF, 0, emitter->eventKey, emitter->group);
 }
 
-s32 func_150CA07C(ModelEffect *arg0) {
+s32 impact_ring_fragment_update(ModelEffect *fragment) {
     f32 *rate = &gFrameTimeStep;
 
-    arg0->position.x += arg0->velocity.x * *rate;
-    arg0->position.y += (arg0->velocity.y * *rate) + (arg0->gravity * *rate * *rate * 0.5f);
-    arg0->position.z += arg0->velocity.z * *rate;
-    arg0->velocity.y += arg0->gravity * *rate;
-    arg0->rotation.x += arg0->rotationSpeed.x * *rate;
-    arg0->rotation.y += arg0->rotationSpeed.y * *rate;
-    arg0->rotation.z += arg0->rotationSpeed.z * *rate;
+    fragment->position.x += fragment->velocity.x * *rate;
+    fragment->position.y += (fragment->velocity.y * *rate) + (fragment->gravity * *rate * *rate * 0.5f);
+    fragment->position.z += fragment->velocity.z * *rate;
+    fragment->velocity.y += fragment->gravity * *rate;
+    fragment->rotation.x += fragment->rotationSpeed.x * *rate;
+    fragment->rotation.y += fragment->rotationSpeed.y * *rate;
+    fragment->rotation.z += fragment->rotationSpeed.z * *rate;
     return 1;
 }
 f32 random_fraction(void);
@@ -567,9 +567,9 @@ s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 void camera_shake(Camera *, s32, s32);
 void actor_create_wound_spray(void *, u8, u8, s32);
 void *quad_effect_create_flat(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
-void func_150CA930(Vec3f *);
+void stomp_emit_dust_ring(Vec3f *);
 
-void actor_create_stomp(Actor *arg0) {
+void actor_create_stomp(Actor *actor) {
     Vec3f pos;
     f32 red;
     f32 green;
@@ -583,23 +583,23 @@ void actor_create_stomp(Actor *arg0) {
     u32 *end;
     u32 *p;
     u32 sum;
-    GameF5D80RadialDesc packet;
+    ImpactRingParams packet;
     // RULE-EXCEPTION: frame, the reference reserves a home at 0xE0 that no instruction touches; without this local the frame is 0x160 not 0x168 (score 805)
     s32 found;
 
     hit = 0;
-    if (arg0 != NULL) {
-        collision_get_actor_ground(&ground, arg0);
-        camera_shake(&gCameras[D_800BE9E8], 7, 1);
-        pos.x = arg0->x_position;
-        pos.y = arg0->y_position + 100.0f;
-        pos.z = arg0->z_position;
-        found = collision_find_ground(&pos, 0, arg0->y_position - 300.0f, &ground);
+    if (actor != NULL) {
+        collision_get_actor_ground(&ground, actor);
+        camera_shake(&gCameras[gPlayerViewLastIndex], 7, 1);
+        pos.x = actor->x_position;
+        pos.y = actor->y_position + 100.0f;
+        pos.z = actor->z_position;
+        found = collision_find_ground(&pos, 0, actor->y_position - 300.0f, &ground);
         if (found != 0) {
             hit = 1;
             pos.y = ground.height;
         } else {
-            pos.y = arg0->groundY;
+            pos.y = actor->groundY;
         }
         end = (u32 *)actor_impact_wound_spray;
         start = (u32 *)actor_create_wound_spray;
@@ -632,7 +632,7 @@ void actor_create_stomp(Actor *arg0) {
             packet.emitCallback = 1;
             packet.updateCallback = 0;
             packet.emissionRate = 0.00008f;
-            func_150C88D0(&packet, 0, 0xFF, 1);
+            impact_ring_create(&packet, 0, 0xFF, 1);
         }
         if (hit != 0) {
             QuadEffectParams sprite;
@@ -648,7 +648,7 @@ void actor_create_stomp(Actor *arg0) {
             s16 count;
             u8 color[3];
 
-            angle = -0x40 - (arg0->facingAngle >> 8);
+            angle = -0x40 - (actor->facingAngle >> 8);
             sine = effect_cos_byte(angle);
             cosine = effect_cos_byte(angle - 0x40);
             fraction = random_fraction();
@@ -705,7 +705,7 @@ void actor_create_stomp(Actor *arg0) {
             quad_effect_create_flat(&sprite, colors, 0xC, 0,
                           -1.0f * radius * sine + pos.x - -1.0f * radius * cosine, pos.y + 10.0f,
                           -1.0f * radius * sine + pos.z + -1.0f * radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
-            func_150CA930(&pos);
+            stomp_emit_dust_ring(&pos);
             countRoll = random_u32();
             count = countRoll % 21U + 0xA;
             color[0] = r;
@@ -717,25 +717,25 @@ void actor_create_stomp(Actor *arg0) {
     }
 }
 
-void func_150CA930(Vec3f *arg0) {
-    s16 sp3E;
+void stomp_emit_dust_ring(Vec3f *center) {
+    s16 count;
 
-    sp3E = (s16)((random_u32() % 21U) + 0xA);
-    arc_run_point_callback(arg0->x,
-                  arg0->y,
-                  arg0->z,
+    count = (s16)((random_u32() % 21U) + 0xA);
+    arc_run_point_callback(center->x,
+                  center->y,
+                  center->z,
                   (random_fraction() * 59.0f) + 170.0f,
-                  0, 0xFF, (s32)sp3E, 0x13, 0, 0.0f, 0, 0xFF);
+                  0, 0xFF, (s32)count, 0x13, 0, 0.0f, 0, 0xFF);
 }
-s32 func_150CA9D0(QuadEffect *arg0) {
+s32 stomp_quad_fade(QuadEffect *quad) {
     s16 timer;
-    s32 temp_v1;
+    s32 alphaLimit;
 
-    timer = arg0->timer;
+    timer = quad->timer;
     if (timer < 0x20) {
-        temp_v1 = timer * 8;
-        if (temp_v1 < (s32)arg0->alpha) {
-            arg0->alpha = (u8) temp_v1;
+        alphaLimit = timer * 8;
+        if (alphaLimit < (s32)quad->alpha) {
+            quad->alpha = (u8) alphaLimit;
         }
     }
     return 1;
@@ -744,15 +744,15 @@ s32 func_150CA9D0(QuadEffect *arg0) {
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
-    SpriteEffect *temp_v0;
+s32 arc_point_stomp_dust(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
+                   s32 arg5, s32 arg6, s32 arg7, s32 yaw, s32 arg9,
+                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 eventKey) {
+    SpriteEffect *sprite;
     SpriteEffectParams packet;
     f32 size;
-    f32 sp2C;
+    f32 damping;
     f32 fraction;
-    u32 sp24;
+    u32 pitchRoll;
 
     packet.texture = 0x29;
     packet.modes = 0xE03;
@@ -770,17 +770,18 @@ s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.colorAlpha = 0xFF;
     packet.alpha = (random_u32() % 156U) + 0x64;
     packet.intensity = 0xFF;
-    packet.unk_60 = 3;
-    packet.unk_61 = 3;
+    packet.primMode = 3;
+    packet.envMode = 3;
     size = (random_fraction() * 401.0f) + 800.0f;
     packet.halfWidth = size;
     packet.halfHeight = size;
-    packet.position.x = arg2;
-    packet.position.y = arg3;
-    packet.position.z = arg4;
-    sp24 = random_u32();
+    packet.position.x = positionX;
+    packet.position.y = positionY;
+    packet.position.z = positionZ;
+    pitchRoll = random_u32();
     fraction = random_fraction();
-    math_spherical_to_vector(((s16 *)&arg8)[1], (s16) ((sp24 % 12U) - 0x15), ((fraction * 300.0f) + 498.0f) * 0.1f, &packet.velocity);
+    math_spherical_to_vector(((s16 *)&yaw)[1], (s16) ((pitchRoll % 12U) - 0x15),
+                             ((fraction * 300.0f) + 498.0f) * 0.1f, &packet.velocity);
     packet.flags = 0xE05;
     packet.gravity = 0.0f;
     if (random_u32() & 1) {
@@ -793,40 +794,40 @@ s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.expiredCallback = -1;
     packet.fadeTime = 0x19;
     packet.fadeRate = 0xA;
-    packet.unk_22 = 0x20;
-    packet.unk_24 = 1.04f;
-    sp2C = 0.95100003f;
-    temp_v0 = sprite_effect_create(&packet, 1U, 4, ((u8 *)&arg14)[3], 1);
-    if (temp_v0 != 0) {
-        memcpy(temp_v0 + 1, &sp2C, 4U);
+    packet.resizeTime = 0x20;
+    packet.resizeRate = 1.04f;
+    damping = 0.95100003f;
+    sprite = sprite_effect_create(&packet, 1U, 4, ((u8 *)&eventKey)[3], 1);
+    if (sprite != 0) {
+        memcpy(sprite + 1, &damping, 4U);
     }
     return 1;
 }
 
-s32 func_150CAC28(SpriteEffect *arg0, s32 arg1) {
+s32 stomp_dust_update(SpriteEffect *sprite, s32 arg1) {
     f32 *factor;
     s32 remaining;
 
-    factor = (f32 *)(arg0 + 1);
+    factor = (f32 *)(sprite + 1);
     remaining = gFrameTicks;
     while (remaining != 0) {
-        arg0->velocity.x *= *factor;
-        arg0->velocity.z *= *factor;
+        sprite->velocity.x *= *factor;
+        sprite->velocity.z *= *factor;
         remaining--;
     }
     return 1;
 }
-typedef struct GameF5D80EffectPacket {
+typedef struct StompFragmentPacket {
     ModelEffectParams params;
     u8 unk_7C[4];
-} GameF5D80EffectPacket;
+} StompFragmentPacket;
 
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-s32 func_150CADD0(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
-                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
-    GameF5D80EffectPacket packet;
+s32 arc_point_stomp_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
+                   s32 arg5, s32 arg6, s32 arg7, s32 yaw, s32 arg9,
+                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 eventKey) {
+    StompFragmentPacket packet;
     f32 fraction;
     u32 random;
 
@@ -837,47 +838,47 @@ s32 func_150CADD0(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 position
     packet.params.flags = 0x29E8;
     packet.params.rotation.z = packet.params.rotation.y = packet.params.rotation.x = 0.0f;
     packet.params.rotationSpeed.y = 0.0f;
-    packet.params.unk_00 = 1.0f;
+    packet.params.groundOffset = 1.0f;
     packet.params.modelIndex = 0x20;
-    packet.params.unk_04 = 0.2f;
+    packet.params.bounce = 0.2f;
     random = random_u32();
     fraction = random_fraction();
-    math_spherical_to_vector(((s16 *)&arg8)[1], (s16)((random % 21U) - 0x28),
+    math_spherical_to_vector(((s16 *)&yaw)[1], (s16)((random % 21U) - 0x28),
                  ((fraction * 204.0f) + 500.0f) * 0.1f, &packet.params.velocity.x);
     packet.params.rotationSpeed.x = ((random_fraction() * 260.0f) + -130.0f) * 0.1f;
     packet.params.rotationSpeed.z = ((random_fraction() * 260.0f) + -130.0f) * 0.1f;
     packet.params.timer = (random_u32() % 51U) + 0x32;
     packet.params.gravity = ((random_fraction() * 1008.0f) + -3085.0f) * 0.001f;
-    packet.params.unk_08 = packet.params.unk_0C = ((random_fraction() * 601.0f) + 200.0f) * 0.001f;
+    packet.params.xzScale = packet.params.yScale = ((random_fraction() * 601.0f) + 200.0f) * 0.001f;
     packet.params.callbackSet = 0;
     packet.params.visibility = 0;
     packet.params.alpha = (random_u32() % 76U) + 0xB4;
     packet.params.updateCallback = 4;
     packet.params.updateCallback2 = 0;
     packet.params.groundCallback = 0;
-    packet.params.unk_64 = 0;
+    packet.params.secondListCallback = 0;
     packet.params.wallCallback = 0;
     packet.params.expiredCallback = 0;
-    packet.params.unk_67 = 0;
+    packet.params.impactCallback = 0;
     packet.params.matrixCallback = 0;
-    packet.params.unk_6A = 2;
+    packet.params.lightMode = 2;
     packet.params.actor = 0;
     packet.params.actorKey = 0;
     packet.params.fadeTime = 0x20;
     packet.params.fadeRate = 7;
-    model_effect_create(&packet.params, 3, 0xFF, 0, ((u8 *)&arg14)[3], 0);
+    model_effect_create(&packet.params, 3, 0xFF, 0, ((u8 *)&eventKey)[3], 0);
     return 1;
 }
-s32 func_150CB008(ModelEffect *arg0) {
+s32 stomp_fragment_update(ModelEffect *fragment) {
     f32 *rate = &gFrameTimeStep;
 
-    arg0->position.x += arg0->velocity.x * *rate;
-    arg0->position.y += (arg0->velocity.y * *rate) + (arg0->gravity * *rate * *rate * 0.5f);
-    arg0->position.z += arg0->velocity.z * *rate;
-    arg0->velocity.y += arg0->gravity * *rate;
-    arg0->rotation.x += arg0->rotationSpeed.x * *rate;
-    arg0->rotation.y += arg0->rotationSpeed.y * *rate;
-    arg0->rotation.z += arg0->rotationSpeed.z * *rate;
+    fragment->position.x += fragment->velocity.x * *rate;
+    fragment->position.y += (fragment->velocity.y * *rate) + (fragment->gravity * *rate * *rate * 0.5f);
+    fragment->position.z += fragment->velocity.z * *rate;
+    fragment->velocity.y += fragment->gravity * *rate;
+    fragment->rotation.x += fragment->rotationSpeed.x * *rate;
+    fragment->rotation.y += fragment->rotationSpeed.y * *rate;
+    fragment->rotation.z += fragment->rotationSpeed.z * *rate;
     return 1;
 }
 
@@ -886,23 +887,23 @@ s32 func_150CB008(ModelEffect *arg0) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
-GameF5D80List D_80088820 = { 5, (const u8 *)D_800A0500 };
+ImpactRingProfile gImpactRingProfile = { 5, (const u8 *)gImpactRingProfilePoints };
 
-Gfx D_80088828[] = {
+Gfx gImpactRingSetupDL[] = {
     gsDPPipeSync(),
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
     gsSPEndDisplayList(),
 };
 
-Gfx D_80088848[] = {
+Gfx gImpactRingEndDL[] = {
     gsSPTexture(0, 0, 0, 0, 0),
     gsSPEndDisplayList(),
 };
 
-void (*D_80088858[])(void *, f32 *, u8, f32, f32) = {
-    (void (*)(void *, f32 *, u8, f32, f32))func_150C99B4,
-    (void (*)(void *, f32 *, u8, f32, f32))func_150C9DC4,
+void (*gImpactRingEmitCallbacks[])(void *, f32 *, u8, f32, f32) = {
+    (void (*)(void *, f32 *, u8, f32, f32))impact_ring_emit_sprite,
+    (void (*)(void *, f32 *, u8, f32, f32))impact_ring_emit_fragment,
 };
-s32 (*D_80088860[])(void *) = { NULL };
-void (*D_80088864[])(void *, f32) = { (void (*)(void *, f32))func_150C9BDC };
+s32 (*gImpactRingCheckCallbacks[])(void *) = { NULL };
+void (*gImpactRingUpdateCallbacks[])(void *, f32) = { (void (*)(void *, f32))impact_ring_check_actor_hits };

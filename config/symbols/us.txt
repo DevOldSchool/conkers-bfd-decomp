@@ -23,7 +23,7 @@ __libm_qnan_f = 0x8002C920; // size:0x4
 // init_B1B0's .data, with the size of each definition, so that the report's
 // reference reads the sequence table as words and as one object.
 // See docs/evidence/data-layout/main_unit_data.md.
-D_8002B070 = 0x8002B070; // size:0x4
+gMusicRockSolidState = 0x8002B070; // size:0x4
 gMusicTuneInfo = 0x8002B074; // type:u32 size:0x960
 gMusicBeatModes = 0x8002B9D4; // size:0x20
 gMusicBeatMasks = 0x8002B9F4; // size:0x10
@@ -38,162 +38,162 @@ func_16001A64 = 0x16001A64; // type:func size:0x8
 func_80005298 = 0x80005298; // type:func size:0x8
 
 // Debugger formatter payloads and compiler alignment: docs/evidence/debugger/debugger_printf_rodata.md
-D_16003C70 = 0x16003C70; // size:0x21
-D_16003C94 = 0x16003C94; // size:0x21
-D_16003CB8 = 0x16003CB8; // size:0x11
-D_16003CCC = 0x16003CCC; // size:0x11
-D_16004800 = 0x16004800; // size:0x4
-D_16004804 = 0x16004804; // size:0x6
-D_1600480C = 0x1600480C; // size:0x18
-D_16004828 = 0x16004828; // size:0x48
-D_16004870 = 0x16004870; // size:0x4
-D_16004874 = 0x16004874; // size:0x4
-D_16004878 = 0x16004878; // size:0x2
+gDebuggerFormatSpaces = 0x16003C70; // size:0x21
+gDebuggerFormatZeroes = 0x16003C94; // size:0x21
+gDebuggerLowerDigits = 0x16003CB8; // size:0x11
+gDebuggerUpperDigits = 0x16003CCC; // size:0x11
+gDebuggerLengthModifiers = 0x16004800; // size:0x4
+gDebuggerFormatFlags = 0x16004804; // size:0x6
+gDebuggerFormatFlagMasks = 0x1600480C; // size:0x18
+gDebuggerDecimalScalePowers = 0x16004828; // size:0x48
+gDebuggerNanText = 0x16004870; // size:0x4
+gDebuggerInfinityText = 0x16004874; // size:0x4
+gDebuggerZeroDigit = 0x16004878; // size:0x2
 D_16004950 = 0x16004950; // size:0x8
 
 // Debugger UI payloads: ROM NUL boundaries and glyph format are documented in
 // docs/evidence/debugger/us_debugger_data_objects.json. Alignment is not payload.
-D_16003CE0 = 0x16003CE0; // size:0x300
-D_16003FE0 = 0x16003FE0; // size:0x4
-D_16003FE4 = 0x16003FE4; // size:0xD
-D_16003FF4 = 0x16003FF4; // size:0xB
-D_16004000 = 0x16004000; // size:0xD
-D_16004010 = 0x16004010; // size:0xB
-D_1600401C = 0x1600401C; // size:0x5
-D_16004024 = 0x16004024; // size:0xA
-D_16004030 = 0x16004030; // size:0x8
-D_16004038 = 0x16004038; // size:0x10
-D_16004048 = 0x16004048; // size:0xE
-D_16004058 = 0x16004058; // size:0x17
-D_16004070 = 0x16004070; // size:0xB
-D_1600407C = 0x1600407C; // size:0x10
-D_1600408C = 0x1600408C; // size:0x17
-D_160040A4 = 0x160040A4; // size:0xA
-D_160040B0 = 0x160040B0; // size:0xC
-D_160040BC = 0x160040BC; // size:0x15
-D_160040D4 = 0x160040D4; // size:0x19
-D_160040F0 = 0x160040F0; // size:0x2A
-D_1600411C = 0x1600411C; // size:0x35
-D_16004154 = 0x16004154; // size:0x19
-D_16004170 = 0x16004170; // size:0x1E
-D_16004190 = 0x16004190; // size:0x20
-D_160041B0 = 0x160041B0; // size:0x22
-D_160041D4 = 0x160041D4; // size:0x16
-D_160041EC = 0x160041EC; // size:0x2C
-D_16004218 = 0x16004218; // size:0x2B
-D_16004244 = 0x16004244; // size:0x30
-D_16004274 = 0x16004274; // size:0x22
-D_16004298 = 0x16004298; // size:0x29
-D_160042C4 = 0x160042C4; // size:0x22
-D_160042E8 = 0x160042E8; // size:0x1C
-D_16004304 = 0x16004304; // size:0x17
-D_1600431C = 0x1600431C; // size:0x11
-D_16004330 = 0x16004330; // size:0x10
-D_16004340 = 0x16004340; // size:0xB
-D_1600434C = 0x1600434C; // size:0x17
-D_16004364 = 0x16004364; // size:0x12
-D_16004378 = 0x16004378; // size:0x20
-D_16004398 = 0x16004398; // size:0x2F
-D_160043C8 = 0x160043C8; // size:0x22
-D_160043EC = 0x160043EC; // size:0x23
-D_16004410 = 0x16004410; // size:0x18
-D_16004428 = 0x16004428; // size:0x16
-D_16004440 = 0x16004440; // size:0x12
-D_16004454 = 0x16004454; // size:0x1E
-D_16004474 = 0x16004474; // size:0x1F
-D_16004494 = 0x16004494; // size:0x1D
-D_160044B4 = 0x160044B4; // size:0x1A
-D_160044D0 = 0x160044D0; // size:0x20
-D_160044F0 = 0x160044F0; // size:0x24
-D_16004514 = 0x16004514; // size:0x1E
-D_16004534 = 0x16004534; // size:0x1F
-D_16004554 = 0x16004554; // size:0x1C
-D_16004570 = 0x16004570; // size:0x15
-D_16004588 = 0x16004588; // size:0x16
-D_160045A0 = 0x160045A0; // size:0x16
-D_160045B8 = 0x160045B8; // size:0x9
-D_160045C4 = 0x160045C4; // size:0x11
-D_160045D8 = 0x160045D8; // size:0x11
-D_160045EC = 0x160045EC; // size:0xF
-D_160045FC = 0x160045FC; // size:0x11
-D_16004610 = 0x16004610; // size:0xF
-D_16004620 = 0x16004620; // size:0xE
-D_16004630 = 0x16004630; // size:0x11
-D_16004644 = 0x16004644; // size:0x8
-D_1600464C = 0x1600464C; // size:0xA
-D_16004658 = 0x16004658; // size:0xE
-D_16004668 = 0x16004668; // size:0x11
-D_1600467C = 0x1600467C; // size:0x11
-D_16004690 = 0x16004690; // size:0x5
-D_16004698 = 0x16004698; // size:0x4
-D_1600469C = 0x1600469C; // size:0xF
-D_160046AC = 0x160046AC; // size:0xD
-D_160046BC = 0x160046BC; // size:0xA
-D_160046C8 = 0x160046C8; // size:0x6
-D_160046D0 = 0x160046D0; // size:0xA
-D_160046DC = 0x160046DC; // size:0x9
-D_160046E8 = 0x160046E8; // size:0xA
-D_160046F4 = 0x160046F4; // size:0xB
-D_16004700 = 0x16004700; // size:0x8
-D_16004708 = 0x16004708; // size:0x6
-D_16004710 = 0x16004710; // size:0xC
-D_1600471C = 0x1600471C; // size:0x9
-D_16004728 = 0x16004728; // size:0x3
-D_1600472C = 0x1600472C; // size:0x6
-D_16004734 = 0x16004734; // size:0x3
-D_16004738 = 0x16004738; // size:0x8
-D_16004740 = 0x16004740; // size:0x7
-D_16004748 = 0x16004748; // size:0xB
-D_16004754 = 0x16004754; // size:0xB
-D_16004760 = 0x16004760; // size:0xA
-D_1600476C = 0x1600476C; // size:0x9
-D_16004778 = 0x16004778; // size:0x9
-D_16004784 = 0x16004784; // size:0xB
-D_16004790 = 0x16004790; // size:0x11
-D_160047A4 = 0x160047A4; // size:0x7
-D_160047AC = 0x160047AC; // size:0x3
-D_160047B0 = 0x160047B0; // size:0xB
-D_160047BC = 0x160047BC; // size:0x2
-D_160047C0 = 0x160047C0; // size:0xE
-D_160047D0 = 0x160047D0; // size:0x4
-D_160047D4 = 0x160047D4; // size:0x7
-D_160047DC = 0x160047DC; // size:0x1
-D_160047E0 = 0x160047E0; // size:0x1
-D_160047E4 = 0x160047E4; // size:0x4
-D_160047E8 = 0x160047E8; // size:0x7
-D_160047F0 = 0x160047F0; // size:0x1
-D_160047F4 = 0x160047F4; // size:0x1
+gDebuggerGlyphAtlas = 0x16003CE0; // size:0x300
+gDebuggerActivityNoneText = 0x16003FE0; // size:0x4
+gDebuggerActivityUpdateCharsText = 0x16003FE4; // size:0xD
+gDebuggerActivityDrawCharsText = 0x16003FF4; // size:0xB
+gDebuggerActivityUpdateDbObjectsText = 0x16004000; // size:0xD
+gDebuggerActivityDrawDbObjectsText = 0x16004010; // size:0xB
+gDebuggerActivityTaskText = 0x1600401C; // size:0x5
+gDebuggerActivityExecuteTaskText = 0x16004024; // size:0xA
+gDebuggerActivityEffectsText = 0x16004030; // size:0x8
+gDebuggerActivityUpdateFrontendText = 0x16004038; // size:0x10
+gDebuggerActivityDrawFrontendText = 0x16004048; // size:0xE
+gDebuggerActivityUpdateMainViewText = 0x16004058; // size:0x17
+gDebuggerActivityGraphicsLockupText = 0x16004070; // size:0xB
+gDebuggerActivityMainCodeLockupText = 0x1600407C; // size:0x10
+gDebuggerActivityDeliberateLockupText = 0x1600408C; // size:0x17
+gDebuggerActivitySchedulerText = 0x160040A4; // size:0xA
+gDebuggerActivityAudioTimerText = 0x160040B0; // size:0xC
+gDebuggerActivitySchedulerCpuLockupText = 0x160040BC; // size:0x15
+gDebuggerActivityCutsceneBitsFullText = 0x160040D4; // size:0x19
+gDebuggerActivityDownloadTooLargeText = 0x160040F0; // size:0x2A
+gDebuggerActivityCompressedDownloadTooLargeText = 0x1600411C; // size:0x35
+gDebuggerActivityDownloadSizeMismatchText = 0x16004154; // size:0x19
+gDebuggerActivityEmptyLevelInfoText = 0x16004170; // size:0x1E
+gDebuggerActivityDbObjectSpaceText = 0x16004190; // size:0x20
+gDebuggerActivityVisibleTriangleSpaceText = 0x160041B0; // size:0x22
+gDebuggerActivityMoveThingOnObjectText = 0x160041D4; // size:0x16
+gDebuggerActivityCharacterHeapFullText = 0x160041EC; // size:0x2C
+gDebuggerActivityAnimationTableMemoryText = 0x16004218; // size:0x2B
+gDebuggerActivityCharacterInfoMemoryText = 0x16004244; // size:0x30
+gDebuggerActivityTooManyLightsText = 0x16004274; // size:0x22
+gDebuggerActivityWrongLightCountText = 0x16004298; // size:0x29
+gDebuggerActivityCharacterDecompressionLimitText = 0x160042C4; // size:0x22
+gDebuggerActivityDisplayListStillAllocatedText = 0x160042E8; // size:0x1C
+gDebuggerActivityHeapExhaustedText = 0x16004304; // size:0x17
+gDebuggerActivityHeapBlockErrorText = 0x1600431C; // size:0x11
+gDebuggerActivityHeapSizeErrorText = 0x16004330; // size:0x10
+gDebuggerActivityHeapErrorText = 0x16004340; // size:0xB
+gDebuggerActivityInvalidTextureText = 0x1600434C; // size:0x17
+gDebuggerActivityDisplayListFullText = 0x16004364; // size:0x12
+gDebuggerActivitySafetyListFullText = 0x16004378; // size:0x20
+gDebuggerActivitySafetyListCommandLimitText = 0x16004398; // size:0x2F
+gDebuggerActivityHitPolygonTriangleSpaceText = 0x160043C8; // size:0x22
+gDebuggerActivityHitPolygonTreeSpaceText = 0x160043EC; // size:0x23
+gDebuggerActivityHitApdRangeText = 0x16004410; // size:0x18
+gDebuggerActivityHeapLowPriorityLimitText = 0x16004428; // size:0x16
+gDebuggerActivityScStackOverflowText = 0x16004440; // size:0x12
+gDebuggerActivityWetCharacterMatrixRangeText = 0x16004454; // size:0x1E
+gDebuggerActivityCharacterNodeMatrixRangeText = 0x16004474; // size:0x1F
+gDebuggerActivityCharacterFireMatrixText = 0x16004494; // size:0x1D
+gDebuggerActivityAudioCommandListErrorText = 0x160044B4; // size:0x1A
+gDebuggerActivityAudioCacheDmaPendingText = 0x160044D0; // size:0x20
+gDebuggerActivityAudioCacheDmaStartFailedText = 0x160044F0; // size:0x24
+gDebuggerActivityEffectStackOverflowText = 0x16004514; // size:0x1E
+gDebuggerActivityEffectStackUnderflowText = 0x16004534; // size:0x1F
+gDebuggerActivityAudioStackOverflowText = 0x16004554; // size:0x1C
+gDebuggerActivityAllocationFreeMismatchText = 0x16004570; // size:0x15
+gDebuggerActivityCharacterEffectCorruptionText = 0x16004588; // size:0x16
+gDebuggerActivityGraphicsListCheckText = 0x160045A0; // size:0x16
+gDebuggerExceptionInterruptText = 0x160045B8; // size:0x9
+gDebuggerExceptionTlbModificationText = 0x160045C4; // size:0x11
+gDebuggerExceptionTlbLoadRefillText = 0x160045D8; // size:0x11
+gDebuggerExceptionTlbStoreRefillText = 0x160045EC; // size:0xF
+gDebuggerExceptionLoadAddressErrorText = 0x160045FC; // size:0x11
+gDebuggerExceptionStoreAddressErrorText = 0x16004610; // size:0xF
+gDebuggerExceptionInstructionBusErrorText = 0x16004620; // size:0xE
+gDebuggerExceptionDataBusErrorText = 0x16004630; // size:0x11
+gDebuggerExceptionSyscallText = 0x16004644; // size:0x8
+gDebuggerExceptionBreakpointText = 0x1600464C; // size:0xA
+gDebuggerExceptionReservedInstructionText = 0x16004658; // size:0xE
+gDebuggerExceptionCoprocessorUnusableText = 0x16004668; // size:0x11
+gDebuggerExceptionArithmeticOverflowText = 0x1600467C; // size:0x11
+gDebuggerExceptionTrapText = 0x16004690; // size:0x5
+gDebuggerExceptionReserved14Text = 0x16004698; // size:0x4
+gDebuggerExceptionFloatingPointText = 0x1600469C; // size:0xF
+gDebuggerButtonPrompt = 0x160046AC; // size:0xD
+gDebuggerMenuRegistersText = 0x160046BC; // size:0xA
+gDebuggerMenuStackText = 0x160046C8; // size:0x6
+gDebuggerMenuTitle = 0x160046D0; // size:0xA
+gDebuggerContinueLabel = 0x160046DC; // size:0x9
+gDebuggerHostDebugLabel = 0x160046E8; // size:0xA
+gDebuggerRetryLabel = 0x160046F4; // size:0xB
+gDebuggerVersionLabel = 0x16004700; // size:0x8
+gDebuggerBuildLabel = 0x16004708; // size:0x6
+gDebuggerBuildDateText = 0x16004710; // size:0xC
+gDebuggerBuildTimeText = 0x1600471C; // size:0x9
+gDebuggerPcLabel = 0x16004728; // size:0x3
+gDebuggerCauseLabel = 0x1600472C; // size:0x6
+gDebuggerStatusLabel = 0x16004734; // size:0x3
+gDebuggerBadAddressLabel = 0x16004738; // size:0x8
+gDebuggerThreadLabel = 0x16004740; // size:0x7
+gDebuggerLockupLabel = 0x16004748; // size:0xB
+gDebuggerFpCauseInexactText = 0x16004754; // size:0xB
+gDebuggerFpCauseUnderflowText = 0x16004760; // size:0xA
+gDebuggerFpCauseOverflowText = 0x1600476C; // size:0x9
+gDebuggerFpCauseDivideByZeroText = 0x16004778; // size:0x9
+gDebuggerFpCauseInvalidOperationText = 0x16004784; // size:0xB
+gDebuggerFpCauseUnimplementedText = 0x16004790; // size:0x11
+gDebuggerFpStatusLabel = 0x160047A4; // size:0x7
+gDebuggerFpRegisterPrefix = 0x160047AC; // size:0x3
+gDebuggerStackTitle = 0x160047B0; // size:0xB
+gDebuggerStackSeparator = 0x160047BC; // size:0x2
+gDebuggerStackPadding = 0x160047C0; // size:0xE
+gDebuggerFloatPlaceholder = 0x160047D0; // size:0x4
+gDebuggerFloatFormat = 0x160047D4; // size:0x7
+gDebuggerFloatPrefix1 = 0x160047DC; // size:0x1
+gDebuggerFloatPrefix2 = 0x160047E0; // size:0x1
+gDebuggerWordFloatPlaceholder = 0x160047E4; // size:0x4
+gDebuggerWordFloatFormat = 0x160047E8; // size:0x7
+gDebuggerWordFloatPrefix1 = 0x160047F0; // size:0x1
+gDebuggerWordFloatPrefix2 = 0x160047F4; // size:0x1
 
 // Reconstructed UI storage; payload extents follow the access map and source
 // definitions. Reserved names do not claim an original allocation or purpose.
-D_160036F0 = 0x160036F0; // size:0x18
-D_16003708 = 0x16003708; // size:0xE4
-D_160037F0 = 0x160037F0; // size:0x55
-D_16003848 = 0x16003848; // size:0x40
-D_16003888 = 0x16003888; // size:0x1
-D_1600388C = 0x1600388C; // size:0x2
-D_16003890 = 0x16003890; // size:0x4
-D_16003894 = 0x16003894; // size:0x4
-D_16003898 = 0x16003898; // size:0x4
-D_1600389C = 0x1600389C; // size:0x4
-D_160038A0 = 0x160038A0; // size:0x4
-D_160038A4 = 0x160038A4; // size:0x1
-D_160038A8 = 0x160038A8; // size:0x4
+gDebuggerPads = 0x160036F0; // size:0x18
+gDebuggerActivityNames = 0x16003708; // size:0xE4
+gDebuggerRegisterDescriptors = 0x160037F0; // size:0x55
+gDebuggerExceptionNames = 0x16003848; // size:0x40
+gDebuggerFrameBufferIndex = 0x16003888; // size:0x1
+gDebuggerColor = 0x1600388C; // size:0x2
+gDebuggerPressed = 0x16003890; // size:0x4
+gDebuggerHeld = 0x16003894; // size:0x4
+gDebuggerPreviousHeld = 0x16003898; // size:0x4
+gDebuggerThread = 0x1600389C; // size:0x4
+gDebuggerFirstTextRow = 0x160038A0; // size:0x4
+gDebuggerGameSyscall = 0x160038A4; // size:0x1
+gDebuggerFrameWidth = 0x160038A8; // size:0x4
 D_160038AC = 0x160038AC; // size:0x80
 D_1600392C = 0x1600392C; // size:0x80
 D_160039AC = 0x160039AC; // size:0x80
 D_16003A2C = 0x16003A2C; // size:0x80
-D_16003AF0 = 0x16003AF0; // size:0x4
-D_16003AF4 = 0x16003AF4; // size:0x1
-D_16003AF8 = 0x16003AF8; // size:0x10
-D_16003B08 = 0x16003B08; // size:0x10
-D_16003B1C = 0x16003B1C; // size:0x1
-D_16003B20 = 0x16003B20; // size:0x8
-D_16003B28 = 0x16003B28; // size:0x1
-D_16003B30 = 0x16003B30; // size:0x18
-D_16003B48 = 0x16003B48; // size:0x4
-D_16003B4C = 0x16003B4C; // size:0x4
-D_16003B50 = 0x16003B50; // size:0x28
+gDebuggerPcPageValid = 0x16003AF0; // size:0x4
+gDebuggerPage = 0x16003AF4; // size:0x1
+gDebuggerDrawCallbacks = 0x16003AF8; // size:0x10
+gDebuggerInputCallbacks = 0x16003B08; // size:0x10
+gDebuggerMenuSelection = 0x16003B1C; // size:0x1
+gDebuggerMenuLabels = 0x16003B20; // size:0x8
+gDebuggerRegisterPage = 0x16003B28; // size:0x1
+gDebuggerFpCauseNames = 0x16003B30; // size:0x18
+gDebuggerRegisterLabelTemplate = 0x16003B48; // size:0x4
+gDebuggerStackWordOffset = 0x16003B4C; // size:0x4
+gDebuggerDecimalPowers = 0x16003B50; // size:0x28
 debuggerVideoRecords = 0x16003B78; // size:0xF0
 debuggerReserved37EC = 0x160037EC; // size:0x4
 debuggerReserved3AAC = 0x16003AAC; // size:0x44
@@ -284,7 +284,7 @@ __osFaultedThread = 0x8002BE04; // size:0x4
 // whole 0x18-byte body is one function; no code or data references 0x80017A88.
 // See docs/evidence/libraries/libultra_us_audio_object_bounds.md.
 func_80017A80 = 0x80017A80; // type:func size:0x18
-D_8002C930 = 0x8002C930; // size:0x28
+gViewSetupDL = 0x8002C930; // size:0x28
 
 // Names from the SDK headers in lib/ultralib/include and the sources in
 // lib/ultralib/src. docs/evidence/names/README.md lists the file of each.
@@ -657,3 +657,229 @@ music_update_underwater_volume = 0x8000B830; // type:func
 music_update_underwater = 0x8000C934; // type:func
 sound_callback_follow_actor_animation = 0x8000EFB4; // type:func
 views_set_layouts = 0x15015FBC; // type:func
+
+// Start of GAME data used by main_thread. See docs/evidence/names/level_texture_loads_names.md
+gLevelAssetLists = 0x80082B20;
+
+// Screen scaling shared with GAME. See docs/evidence/names/text_icons_names.md
+gScreenScaleX = 0x800380A0;
+gScreenScaleY = 0x800380A4;
+
+// Sound handles, dynamic volume slots and variant masks. Evidence: docs/evidence/names/sound_handles_names.md
+sound_handle_has_no_decay = 0x8000F44C; // type:func
+gSoundBank = 0x8003E368;
+gSoundVariantMasks = 0x80041F5C;
+gSoundHandleScanEnd = 0x800426A0;
+gSoundDynamicVolumeSlots = 0x80041FEC;
+
+// Sound filter and effects routing. Evidence: docs/evidence/names/sound_filter_names.md
+sequence_set_effect_mix = 0x80008BC0; // type:func
+gSoundFilterDefaultGains = 0x8002BA10;
+gSoundFilterDefaultFrequencies = 0x8002BA18;
+gSoundFilterReleaseMode = 0x8004277C;
+gSoundFilterFrequencies = 0x80042780;
+gSoundFilterSecondFrequency = 0x80042784;
+gSoundFilterGains = 0x80042788;
+gSoundFilterMixLevel = 0x80042790;
+gSoundFilterMegaMix = 0x80042794;
+gSoundFilterTime = 0x80042798;
+gSoundFxMixOffset = 0x80041FD8;
+gSoundFxBus = 0x80041FD9;
+
+// Debugger input, pages and thread display. Evidence: docs/evidence/names/debugger_ui_state_names.md
+gDebuggerStickY = 0x160036F3;
+
+// Debugger formatting tables. Evidence: docs/evidence/names/debugger_format_names.md
+
+// PR/ucode.h and memory_set_limits. Evidence: docs/evidence/names/graphics_task_microcode_names.md
+rspbootTextStart = 0x100290D0;
+rspbootTextEnd = 0x100291A0;
+gGraphicsOutputBuffer = 0x80038090;
+gGraphicsOutputBufferEnd = 0x80038094;
+
+// Music channel updates. Evidence: docs/evidence/names/music_channel_updates_names.md
+sequence_set_channel_notifications = 0x800085B8; // type:func
+sequence_send_control_5c = 0x80008A94; // type:func
+music_send_control_5c = 0x8000E704; // type:func
+music_update_cue_and_cavern = 0x8000B638; // type:func
+music_update_near_cue_channels = 0x8000BA18; // type:func
+music_update_far_cue_channels = 0x8000BAFC; // type:func
+music_init_channel_control = 0x8000BBE8; // type:func
+music_update_frontend_cue = 0x8000C350; // type:func
+gMusicPlayerRecordsEnd = 0x800417BC;
+gMusicBeatTimeCopy = 0x80041880;
+
+// Sequence playback and storage. Evidence: docs/evidence/names/sequence_player_storage_names.md
+sequence_pause = 0x80008F58; // type:func
+gSequencePlayersEnd = 0x8003C90C;
+gSequenceStreams = 0x8003CA58;
+gSequenceFile = 0x8003CD40;
+gSequenceLengths = 0x8003C910;
+gSequenceLoadedIds = 0x8003CA3C;
+gSequenceBuffers = 0x8003CA48;
+gAudioHeap = 0x8003E370;
+gAudioHeapStorage = 0x80044B20;
+
+// Music records and GAME requests. Evidence: docs/evidence/names/music_record_gains_names.md
+music_omit_on_skip = 0x8000E134; // type:func
+music_set_rock_solid_door_state = 0x8000E75C; // type:func
+music_clear_channel_cue = 0x8000E8C4; // type:func
+
+// Audio manager storage. Evidence: docs/evidence/names/audio_manager_storage_names.md
+gAudioCommandIndex = 0x8002AE4C;
+gAudioEffectParameters = 0x8002AE54;
+aspMainDataStart = 0x8002C960;
+gAudioDriverGlobalsPtr = 0x8003E380;
+gAudioFreeUnusedBanksRequested = 0x8003E384;
+gAudioSlots = 0x8003E388;
+gAudioDriverGlobals = 0x8003E640;
+gAudioBufferSampleCapacity = 0x80040F90;
+gAudioMaxCommands = 0x80040F94;
+gAudioTaskQueue = 0x8003B200;
+gAudioMessages = 0x8003E5E8;
+gAudioCompletionMessages = 0x8003E620;
+gAudioDmaRequests = 0x80040F98;
+gAudioDmaMessages = 0x800412B0;
+gAudioBankRequests = 0x80041330;
+gAudioBankMessages = 0x80041708;
+
+// Audio callback addresses. Evidence: docs/evidence/names/audio_runtime_callbacks_names.md
+audio_thread_runtime = 0x10009400; // type:func
+audio_dma_new_runtime = 0x10009980; // type:func
+audio_dma_read_runtime = 0x100097CC; // type:func
+audio_bank_fetch_new_runtime = 0x10009FFC; // type:func
+audio_bank_fetch_runtime = 0x10009CBC; // type:func
+audio_bank_release_runtime = 0x10009B2C; // type:func
+audio_bank_release_now_runtime = 0x10009B4C; // type:func
+audio_bank_retain_runtime = 0x10009B90; // type:func
+
+// Scheduler task events. Evidence: docs/evidence/names/scheduler_task_events_names.md
+scheduler_notify_game = 0x800051E8; // type:func
+gSchedulerGameQueue = 0x8003B230;
+gSchedulerRetraceMessage = 0x8003B240;
+gSchedulerAudioTimer = 0x8003A588;
+gLastStartedGraphicsTask = 0x8002AC58;
+gGraphicsTaskResumed = 0x8003A580;
+gGraphicsSpBusy = 0x8003A583;
+gGraphicsDpDone = 0x8003A584;
+gSchedulerRetraceTarget = 0x8003B239;
+gSchedulerRetraceCountdown = 0x8003B23A;
+
+// Scheduler and reset threads. Evidence: docs/evidence/names/scheduler_threads_names.md
+sSchedulerStack = 0x8003B260;
+sGraphicsTaskMessages = 0x8003B660;
+sAudioTaskMessages = 0x8003B670;
+sSchedulerMessages = 0x8003B680;
+sSchedulerThread = 0x8003B6A0;
+sResetStack = 0x8003B8D0;
+sResetQueue = 0x8003B9D0;
+sResetMessages = 0x8003B9E8;
+sResetThread = 0x8003B9F0;
+gMainThread = 0x80031AE0;
+gControllersInitialized = 0x8002AAE4;
+gControllerReadReady = 0x80084064;
+gControllerReadMessage = 0x800BE990;
+
+// Boot thread entries. Evidence: docs/evidence/names/boot_thread_entries_names.md
+boot_start_idle_thread = 0x80001050; // type:func
+boot_stop_main_thread = 0x800014A0; // type:func
+gIdleThreadStack = 0x8002D4B0;
+gMainThreadStack = 0x8002D8B0;
+gIdleThread = 0x800318B0;
+idle_thread_runtime = 0x100010F8; // type:func
+main_thread_runtime = 0x10001194; // type:func
+scheduler_thread_runtime = 0x100049E0; // type:func
+reset_thread_runtime = 0x100052A0; // type:func
+
+// Paging setup and storage. Evidence: docs/evidence/names/paging_storage_names.md
+paging_clear_table = 0x80001420; // type:func
+paging_reset_for_level = 0x80001444; // type:func
+paging_resize_pool = 0x800014C4; // type:func
+gGameArchiveRanges = 0x8002AAD0;
+gMainRuntimeTextEnd = 0x1002AAD0;
+gGameCodeEnd = 0x151FA130;
+gPagingOffsetStorage = 0x80032B30;
+gPagingPackedStorage = 0x80033330;
+
+// ROM request queues. Evidence: docs/evidence/names/rom_request_queues_names.md
+gPiManagerMessages = 0x800380E0;
+gPiManagerQueue = 0x800388B0;
+gRomReadMessages = 0x80038400;
+gRomBlockingMessages = 0x800388F8;
+gRomBlockingMessagesEnd = 0x80038904;
+gRomBlockingQueues = 0x80038908;
+gRomReadRequests = 0x80038950;
+gRomReadRequestIndex = 0x8003A570;
+gRomDirectReadActive = 0x8003A572;
+gPiReadActive = 0x8003A573;
+gPiWaitingForDirectRead = 0x8003A575;
+
+// Debugger text and display helpers. Evidence: docs/evidence/names/debugger_labels_names.md
+debugger_draw_float = 0x16000F8C; // type:func
+debugger_fill_rect = 0x16001390; // type:func
+debugger_float_is_subnormal_or_nonfinite = 0x16001A6C; // type:func
+debugger_sprintf = 0x16001B34; // type:func
+gDebuggerSavedTlbSlot15 = 0x8003C8E8;
+gDebuggerEntryHi15 = 0x160039E8;
+gDebuggerPageMask15 = 0x16003A68;
+gControllerPifStatus = 0x80042A4C;
+
+// Music sequence runtime callbacks. Evidence: docs/evidence/names/music_sequence_runtime_callbacks_names.md
+music_update_cue_and_cavern_runtime = 0x1000B638; // type:func
+music_update_underwater_volume_runtime = 0x1000B830; // type:func
+music_update_molehole_runtime = 0x1000B8B8; // type:func
+music_init_channel_control_runtime = 0x1000BBE8; // type:func
+music_update_texture_swings_runtime = 0x1000BC28; // type:func
+music_update_harbour_runtime = 0x1000BCBC; // type:func
+music_update_frontend_runtime = 0x1000BF60; // type:func
+music_update_frontend_cue_runtime = 0x1000C350; // type:func
+music_update_cue_channels_runtime = 0x1000C530; // type:func
+music_update_rock_solid_runtime = 0x1000C7E8; // type:func
+music_update_underwater_runtime = 0x1000C934; // type:func
+music_update_near_cue_channels_runtime = 0x1000BA18; // type:func
+music_update_u_bend_runtime = 0x1000CA18; // type:func
+music_update_bronto_throat_runtime = 0x1000CAE4; // type:func
+music_update_far_cue_channels_runtime = 0x1000BAFC; // type:func
+
+// Dynamic sound runtime callbacks. Evidence: docs/evidence/names/dynamic_sound_runtime_callbacks_names.md
+sound_callback_random_interval = 0x8000EB00; // type:func
+gFirstActorInWater = 0x800CC37D;
+sound_callback_play_at_actor_runtime = 0x1000ECCC; // type:func
+sound_callback_play_at_actor_overlap_runtime = 0x1000EDA0; // type:func
+sound_callback_follow_actor_runtime = 0x1000EE70; // type:func
+
+// Boot, voice and level audio setup. Evidence: docs/evidence/names/boot_and_level_audio_setup_names.md
+memory_clear_expansion_flag = 0x80003920; // type:func
+gVoiceTextTransport = 0x800427A0;
+gVoiceTextBuffer = 0x800427B0;
+voice_queue_text_runtime = 0x10012560; // type:func
+sound_level_mode_noop = 0x80011E88; // type:func
+music_after_beat_queues_noop = 0x800085A4; // type:func
+music_fade_pair = 0x8000CBA8; // type:func
+
+// Runtime addresses of OS callbacks. Evidence: docs/evidence/names/os_runtime_entries_names.md
+__osDevMgrMain_runtime = 0x10002E50; // type:func
+viMgrMain_runtime = 0x10003658; // type:func
+__osCleanupThread_runtime = 0x10007BF8; // type:func
+osPiRawStartDma_runtime = 0x10023850; // type:func
+osEPiRawStartDma_runtime = 0x10023930; // type:func
+
+// Heap allocation requests. Evidence: docs/evidence/names/heap_request_names.md
+gHeapRequestBytes = 0x800380C0;
+gHeapRequestTag = 0x800380C4;
+gHeapRequestAlignmentIndex = 0x800380C8;
+gHeapRequestFromEnd = 0x800380CC;
+gHeapRequestFailureMode = 0x800380D0;
+
+// SP task pointer aliases. Evidence: docs/evidence/names/sp_task_fields_names.md
+gTmpTaskUcode = 0x80036B70;
+gTmpTaskUcodeData = 0x80036B78;
+gTmpTaskDramStack = 0x80036B80;
+gTmpTaskOutputBuffer = 0x80036B88;
+gTmpTaskOutputBufferSize = 0x80036B8C;
+gTmpTaskData = 0x80036B90;
+gTmpTaskYieldData = 0x80036B98;
+
+// US video mode records. Evidence: docs/evidence/names/video_mode_records_names.md
+gVideoModeNtsc = 0x8002AB90;
+gVideoModeMpal = 0x8002ABE0;

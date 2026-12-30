@@ -9,63 +9,64 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-void *func_1513BAE8(void);
+void *patch_mesh_create(void);
 
-/* Two points that func_150E06D8 hands to muzzle_flash_create (the first also to matrix_transform_offsets), a row for each index.
+/* cutscene_flash_joint_2 passes a pair to muzzle_flash_create and transforms the first point for the sprite.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_800A0F70[2] = { { 17.0f, 0.0f, 90.0f }, { -17.0f, 0.0f, 90.0f } };
-const Vec3f D_800A0F88[2] = { { 17.0f, 0.0f, 150.0f }, { -17.0f, 0.0f, 150.0f } };
+const Vec3f gCutsceneFlashStarts[2] = { { 17.0f, 0.0f, 90.0f }, { -17.0f, 0.0f, 90.0f } };
+const Vec3f gCutsceneFlashEnds[2] = { { 17.0f, 0.0f, 150.0f }, { -17.0f, 0.0f, 150.0f } };
 
-void func_150E0300(void) {
-    if (D_80088980 == 0) {
+void patch_mesh_enable_once(void) {
+    if (gPatchMeshStarted == 0) {
         point_light_set_group_disabled(6, 0);
-        func_1513BAE8();
-        D_80088980 = 1;
+        patch_mesh_create();
+        gPatchMeshStarted = 1;
     }
 }
 
-void func_150E0348(Actor *arg0, u8 arg1, s32 group) {
+void projectile_create_drip(Actor *actor, u8 eventKey, s32 group) {
     struct {
-        s32 sp18;
-        s32 sp1C;
-        u8 sp20;
-        u8 pad21[3];
-        void *sp24;
-        s8 sp28;
-        u8 pad29[3];
-        Vec3f sp2C;
-        f32 sp38;
-        f32 sp3C;
-        s16 sp40;
-        s8 sp42;
-        s8 sp43;
-        s8 sp44;
-        s8 sp45;
+        s32 frame0;
+        s32 frame1;
+        u8 actorKey;
+        u8 unk_9[3];
+        void *owner;
+        s8 joint;
+        u8 unk_11[3];
+        Vec3f offset;
+        f32 radius;
+        f32 rate;
+        s16 timer;
+        s8 flags;
+        s8 emitter;
+        s8 updateCallback;
+        s8 callbackSet;
     } packet;
 
-    packet.sp18 = 0;
-    packet.sp1C = 0;
-    packet.sp20 = arg0->unique_id;
-    packet.sp28 = 0;
-    packet.sp24 = arg0;
-    packet.sp2C = gVectorZero;
-    packet.sp40 = 0x12C;
-    packet.sp42 = 0x1B;
-    packet.sp43 = 0xB;
-    packet.sp44 = -1;
-    packet.sp45 = 0;
-    packet.sp38 = 10.900001f;
-    packet.sp3C = 0.23121f;
-    blood_drip_create(&packet, 0, arg1, group);
+    packet.frame0 = 0;
+    packet.frame1 = 0;
+    packet.actorKey = actor->unique_id;
+    packet.joint = 0;
+    packet.owner = actor;
+    packet.offset = gVectorZero;
+    packet.timer = 0x12C;
+    packet.flags = 0x1B;
+    packet.emitter = 0xB;
+    packet.updateCallback = -1;
+    packet.callbackSet = 0;
+    packet.radius = 10.900001f;
+    packet.rate = 0.23121f;
+    blood_drip_create(&packet, 0, eventKey, group);
 }
 /* Call context: random_u32: unique active declaration in the allowed source */
 /* Call context: random_fraction: unique active declaration in the allowed source */
 /* Call context: math_spherical_to_vector: matched US definition in src/game/game_16EE20.c */
-/* Call context: func_151A26EC: unique active project prototype */
+/* Call context: particle_stream_create_sprite: unique active project prototype */
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
-s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 particle_stream_create_sprite(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                                  s32, s32);
 
 void blood_drip_emit_sparks(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, BloodDripEffect *arg6) {
     f32 position[3];
@@ -95,7 +96,10 @@ void blood_drip_emit_sparks(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f3
     size_random = random_fraction();
     random_a = random_u32();
     random_b = random_u32();
-    func_151A26EC(&position[0], &acceleration[0], &direction[0], 0.986891f, (alpha_random * 0.23f) + -0.337f, (size_random * 200.0f) + 150.0f, (random_a % 26U) + 0x28, (random_b % 201U) + 0x37, 0x1E, 0x14, 0, -1, 0x34, 0x35, 0x34, (s32) arg6->unk_0C, (s32) arg6->link.group);
+    particle_stream_create_sprite(&position[0], &acceleration[0], &direction[0], 0.986891f,
+                                  (alpha_random * 0.23f) + -0.337f, (size_random * 200.0f) + 150.0f,
+                                  (random_a % 26U) + 0x28, (random_b % 201U) + 0x37, 0x1E, 0x14, 0, -1, 0x34, 0x35,
+                                  0x34, (s32) arg6->unk_0C, (s32) arg6->link.group);
 }
 
 f32 sqrtf(f32);
@@ -127,7 +131,7 @@ f32 random_fraction(void);
 
 #define RAND_RANGE(min, range) (random_fraction() * (range) + (min))
 
-void func_150E06D8(Actor *actor, u8 arg1, u8 arg2, s32 group) {
+void cutscene_flash_joint_2(Actor *actor, u8 variant, u8 eventKey, s32 group) {
     s32 position[3];
     f32 dimensions[3];
     s32 *source;
@@ -136,19 +140,19 @@ void func_150E06D8(Actor *actor, u8 arg1, u8 arg2, s32 group) {
     if (actor->jointMatrices == NULL) {
         return;
     }
-    // RULE-EXCEPTION: interchangeable, the reference loads arg1 and multiplies it by 12 again for the call (0x150E07BC); with
+    // RULE-EXCEPTION: interchangeable, the reference loads variant and multiplies it by 12 again for the call (0x150E07BC); with
     // the same spelling of the address here and there the product is kept in between (score 2401)
-    source = (s32 *)((u8 *)D_800A0F70 + arg1 * sizeof(Vec3f));
+    source = (s32 *)((u8 *)gCutsceneFlashStarts + variant * sizeof(Vec3f));
     target = position;
     matrix_transform_offsets((s32 *)&source, (s32 *)&target,
-                  (s32)&actor->jointMatrices[D_80088988], 1);
+                  (s32)&actor->jointMatrices[gCutsceneFlashJoint], 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
-    muzzle_flash_create((s32)actor, D_80088988,
-                   (s32)(D_800A0F70 + arg1),
-                   (s32)(D_800A0F88 + arg1),
+    muzzle_flash_create((s32)actor, gCutsceneFlashJoint,
+                   (s32)(gCutsceneFlashStarts + variant),
+                   (s32)(gCutsceneFlashEnds + variant),
                    dimensions, (random_u32() % 3U) + 4,
                    (random_u32() % 156U) + 0x64,
                    RAND_RANGE(400.0f, 300.0f),
-                   (s32)position, 0xFF, 0, -1, arg2, group);
+                   (s32)position, 0xFF, 0, -1, eventKey, group);
 }

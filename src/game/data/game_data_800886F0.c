@@ -9,12 +9,12 @@
  * effects/pipeexplode. Their only reader, effects/light, links far later.
  * Candidates: one of the units linked from game_DC360 to game_DF930, none of which refers to them;
  * game_DBA60, if the eight zero bytes before them are a variable that nothing reads; an object of its own.
- * Read by: effects/light (func_151645C4).
+ * Read by: effects/light (level_set_flare_lighting).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Three colours that func_151645C4 copies for four scenes: into gAmbientLightColor, into the scene's colour, and
- * into gAmbientLightColor again. They may be one table of three rows of four bytes. */
-u8 D_800886F0[3] = { 255, 255, 255 };
-u8 D_800886F4[3] = { 255, 255, 255 };
-u8 D_800886F8[3] = { 48, 56, 95 };
+/* level_set_flare_lighting copies these into the ambient and scene colours.
+ * They may be one table of three rows of four bytes. */
+u8 gFlareOnAmbientColor[3] = { 255, 255, 255 };
+u8 gFlareOnSceneColor[3] = { 255, 255, 255 };
+u8 gFlareOffAmbientColor[3] = { 48, 56, 95 };

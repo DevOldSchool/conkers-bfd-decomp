@@ -22,9 +22,9 @@
 
 /* Three lists of positions for ground_sprites_place_pattern, reached through gGroundSpritePatterns: the number of positions, then an x and
  * a z offset for each. The count word gives each list its length: 3, 5 and 7 positions. */
-const f32 D_80095BE0[7] = { 3.0f, 32.0f, 22.0f, -30.0f, 25.0f, 0.0f, -28.0f };
-const f32 D_80095BFC[11] = { 5.0f, 32.0f, 22.0f, -30.0f, 25.0f, 0.0f, 0.0f, 27.0f, -27.0f, -22.0f, -30.0f };
-const f32 D_80095C28[15] = {
+const f32 gGroundSpritePattern3[7] = { 3.0f, 32.0f, 22.0f, -30.0f, 25.0f, 0.0f, -28.0f };
+const f32 gGroundSpritePattern5[11] = { 5.0f, 32.0f, 22.0f, -30.0f, 25.0f, 0.0f, 0.0f, 27.0f, -27.0f, -22.0f, -30.0f };
+const f32 gGroundSpritePattern7[15] = {
     7.0f, 32.0f, 22.0f, -30.0f, 25.0f, 0.0f, 0.0f, 27.0f,
     -27.0f, -22.0f, -30.0f, 50.0f, 5.0f, -47.0f, -5.0f,
 };

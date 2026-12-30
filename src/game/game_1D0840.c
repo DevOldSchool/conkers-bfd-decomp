@@ -13,224 +13,224 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_composite_emitter_timed_groups.md
  */
 
-typedef struct Game1D0840LaunchPacket {
+typedef struct MissileTrailParams {
     void *owner;
-    u8 mode;
-    u8 enabled;
-    u8 pad6[2];
-    f32 zero0;
-    f32 zero1;
-    f32 zero2;
-    f32 scale;
-    s16 field18;
-    s16 field1A;
-    s16 field1C;
-    u8 pad1E[2];
-    f32 field20;
-    f32 field24;
-    u8 field28;
-    u8 field29;
-    u8 field2A;
-    u8 field2B;
-    u8 field2C;
-    u8 field2D;
-    u8 field2E;
-    u8 pad2F;
-} Game1D0840LaunchPacket;
+    u8 actorKey;
+    u8 jointIndex;
+    u8 unk_6[2];
+    f32 offsetX;
+    f32 offsetY;
+    f32 offsetZ;
+    f32 pointsPerUnit;
+    s16 intensity;
+    s16 fadeDelay;
+    s16 fadeRate;
+    u8 unk_1E[2];
+    f32 width;
+    f32 growthRate;
+    u8 texStepBase;
+    u8 texStepRange;
+    u8 scrollRate;
+    u8 fadeInCount;
+    u8 fadeInStep;
+    u8 fadeOutCount;
+    u8 fadeOutStep;
+    u8 unk_2F;
+} MissileTrailParams;
 
 void *missile_smoke_trail_create(void *, u8);
 void missile_drip_create(Actor *, u8);
 void missile_exhaust_create(Actor *, u8);
 void sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 
-void missile_effects_create(Actor *arg0, u8 arg1) {
-    Game1D0840LaunchPacket packet;
+void missile_effects_create(Actor *missile, u8 eventKey) {
+    MissileTrailParams packet;
     f32 origin[3];
 
-    packet.owner = arg0;
-    packet.mode = arg0->unique_id;
-    packet.enabled = 1;
-    packet.zero0 = 0.0f;
-    packet.zero1 = 0.0f;
-    packet.zero2 = 0.0f;
-    packet.field2B = 1;
-    packet.field2C = 0xFF;
-    packet.field2D = 8;
-    packet.field2E = 0x1F;
-    packet.field18 = 0xAA;
-    packet.field1A = 0x28;
-    packet.field1C = 7;
-    packet.field28 = 2;
-    packet.field29 = 4;
-    packet.field2A = 1;
-    packet.scale = 0.018000001f;
-    packet.field20 = 30.0f;
-    packet.field24 = 0.98100007f;
-    missile_smoke_trail_create(&packet, arg1);
-    missile_drip_create(arg0, arg1);
-    missile_exhaust_create(arg0, arg1);
-    sound_play_at_actor_channel2(0x1AA, arg0, 0x55F0, 0x3E8, 0xFA0);
+    packet.owner = missile;
+    packet.actorKey = missile->unique_id;
+    packet.jointIndex = 1;
+    packet.offsetX = 0.0f;
+    packet.offsetY = 0.0f;
+    packet.offsetZ = 0.0f;
+    packet.fadeInCount = 1;
+    packet.fadeInStep = 0xFF;
+    packet.fadeOutCount = 8;
+    packet.fadeOutStep = 0x1F;
+    packet.intensity = 0xAA;
+    packet.fadeDelay = 0x28;
+    packet.fadeRate = 7;
+    packet.texStepBase = 2;
+    packet.texStepRange = 4;
+    packet.scrollRate = 1;
+    packet.pointsPerUnit = 0.018000001f;
+    packet.width = 30.0f;
+    packet.growthRate = 0.98100007f;
+    missile_smoke_trail_create(&packet, eventKey);
+    missile_drip_create(missile, eventKey);
+    missile_exhaust_create(missile, eventKey);
+    sound_play_at_actor_channel2(0x1AA, missile, 0x55F0, 0x3E8, 0xFA0);
     origin[0] = 0.0f;
     origin[1] = 0.0f;
     origin[2] = 0.0f;
-    light_effect_create_at_joint(arg0, 1, origin, 2, 0x12C, 0x50, 0xFF, 0xFF,
-                   0x75, 0xFF, 0, -1, 0, 0, arg1, 1);
+    light_effect_create_at_joint(missile, 1, origin, 2, 0x12C, 0x50, 0xFF, 0xFF,
+                   0x75, 0xFF, 0, -1, 0, 0, eventKey, 1);
 }
 
 typedef struct {
     u8 request[0x30];
-    s8 field30;
-    u8 pad31[3];
-    Vec3f vec34;
-    f32 field40;
-    s8 field44;
-    u8 pad45[3];
-    f32 field48;
-    s8 field4C;
-    u8 pad4D[3];
-} Game1D0840SpawnLocals;
+    s8 flags;
+    u8 unk_31[3];
+    Vec3f previous;
+    f32 pendingPoints;
+    s8 texture;
+    u8 unk_45[3];
+    f32 age;
+    s8 textureOffset;
+    u8 unk_4D[3];
+} MissileTrailInit;
 
 void *memcpy(void *, const void *, u32);
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 missile_get_trail_point();
 
-void *missile_smoke_trail_create(void *arg0, u8 arg1) {
+void *missile_smoke_trail_create(void *request, u8 eventKey) {
     TrailEffectParams params;
-    Game1D0840SpawnLocals locals;
+    MissileTrailInit locals;
     TrailEffect *result;
 
-    if (*(s32 *)arg0 == 0) {
+    if (*(s32 *)request == 0) {
         return 0;
     }
-    memcpy(locals.request, arg0, 0x30);
-    locals.field44 = 0;
+    memcpy(locals.request, request, 0x30);
+    locals.texture = 0;
     params.capacity = 0x32;
     params.flags = 2;
     params.timer = 0x3E8;
-    locals.field30 = 6;
-    locals.field4C = 0;
-    locals.field40 = 0.0f;
-    locals.field48 = 0.0f;
+    locals.flags = 6;
+    locals.textureOffset = 0;
+    locals.pendingPoints = 0.0f;
+    locals.age = 0.0f;
     if (missile_get_trail_point(locals.request, &params.position.x) != 0) {
-        locals.vec34 = params.position;
+        locals.previous = params.position;
         params.flags |= 4;
     }
     params.callbackSet = 8;
     result = trail_effect_create(&params, (void *)0x50, 0x18, 6, 6, 6,
-                           0, 0, 0, arg1, 0);
+                           0, 0, 0, eventKey, 0);
     if (result != 0) {
         memcpy(result->data, locals.request, 0x50);
     }
     return result;
 }
 
-typedef struct Game1D0840TimedEntry {
-    Vec3f value0;
-    f32 fieldC;
-    s16 field10;
-    s16 field12;
-    u8 field14;
-    u8 field15;
-    u8 pad16[2];
-} Game1D0840TimedEntry;
+typedef struct MissileTrailPoint {
+    Vec3f position;
+    f32 width;
+    s16 intensity;
+    s16 fadeDelay;
+    u8 alpha;
+    u8 texture;
+    u8 unk_16[2];
+} MissileTrailPoint;
 
-typedef struct Game1D0840TimedOwner {
-    s32 active;
-    u8 pad4[0x37];
-    u8 identity;
-} Game1D0840TimedOwner;
+typedef struct MissileTrailActor {
+    s32 interactionState;
+    u8 unk_4[0x37];
+    u8 actorKey;
+} MissileTrailActor;
 
-typedef struct Game1D0840TimedState {
-    Game1D0840TimedOwner *owner;
-    u8 identity;
-    u8 transformIndex;
-    u8 pad06[2];
-    Vec3f input08;
-    f32 field14;
-    s16 field18;
-    s16 field1A;
-    s16 field1C;
-    u8 pad1E[2];
-    f32 field20;
-    f32 field24;
-    u8 field28;
-    u8 field29;
-    s8 field2A;
-    u8 pad2B[5];
-    u8 flags30;
-    u8 pad31[3];
-    Vec3f previous34;
-    f32 field40;
-    u8 field44;
-    u8 pad45[3];
-    f32 field48;
-    u8 field4C;
-} Game1D0840TimedState;
+typedef struct MissileTrailState {
+    MissileTrailActor *owner;
+    u8 actorKey;
+    u8 jointIndex;
+    u8 unk_6[2];
+    Vec3f offset;
+    f32 pointsPerUnit;
+    s16 intensity;
+    s16 fadeDelay;
+    s16 fadeRate;
+    u8 unk_1E[2];
+    f32 width;
+    f32 growthRate;
+    u8 texStepBase;
+    u8 texStepRange;
+    s8 scrollRate;
+    u8 unk_2B[5];
+    u8 flags;
+    u8 unk_31[3];
+    Vec3f previous;
+    f32 pendingPoints;
+    u8 texture;
+    u8 unk_45[3];
+    f32 age;
+    u8 textureOffset;
+} MissileTrailState;
 
-typedef struct Game1D0840TimedObject {
-    u8 pad0[0xC];
-    u8 fieldC;
-    u8 pad0D[3];
-    Vec3f position10;
-    u8 pad1C[2];
-    u16 flags1E;
-    u8 pad20[5];
+typedef struct MissileTrail {
+    u8 unk_0[0xC];
+    u8 eventKey;
+    u8 unk_D[3];
+    Vec3f position;
+    u8 unk_1C[2];
+    u16 flags;
+    u8 unk_20[5];
     u8 capacity;
-    u8 pad26[6];
+    u8 unk_26[6];
     s8 count;
     s8 tail;
     s8 head;
-    u8 pad2F[0x25];
-    Vec3f output54;
-    u8 pad60[0x34];
-    Game1D0840TimedEntry *entries94;
-    Game1D0840TimedState *state98;
-} Game1D0840TimedObject;
+    u8 unk_2F[0x25];
+    Vec3f lightPosition;
+    u8 unk_60[0x34];
+    MissileTrailPoint *points;
+    MissileTrailState *state;
+} MissileTrail;
 
-s32 func_151A361C(Game1D0840TimedObject *arg0) {
-    Game1D0840TimedState *state = arg0->state98;
-    Game1D0840TimedEntry *entries = arg0->entries94;
-    Game1D0840TimedEntry *entry;
+s32 missile_smoke_trail_age(MissileTrail *trail) {
+    MissileTrailState *state = trail->state;
+    MissileTrailPoint *entries = trail->points;
+    MissileTrailPoint *entry;
     s32 index;
 
-    if (arg0->count < 2 && (state->flags30 & 1)) {
+    if (trail->count < 2 && (state->flags & 1)) {
         return 0;
     }
-    state->field4C = (u32)state->field4C + (u32)(s32)state->field2A * (u32)gFrameTicks;
-    index = arg0->head;
-    if (index != arg0->tail) {
+    state->textureOffset = (u32)state->textureOffset + (u32)(s32)state->scrollRate * (u32)gFrameTicks;
+    index = trail->head;
+    if (index != trail->tail) {
         do {
             index--;
             if (index < 0) {
-                index = arg0->capacity - 1;
+                index = trail->capacity - 1;
             }
             entry = &entries[index];
-            if (entry->field12 > 0) {
-                entry->field12 = (u32)(s32)entry->field12 - (u32)gFrameTicks;
+            if (entry->fadeDelay > 0) {
+                entry->fadeDelay = (u32)(s32)entry->fadeDelay - (u32)gFrameTicks;
             } else {
-                entry->field10 = (u32)(s32)entry->field10 - (u32)gFrameTicks * (u32)(s32)state->field1C;
+                entry->intensity = (u32)(s32)entry->intensity - (u32)gFrameTicks * (u32)(s32)state->fadeRate;
             }
-            entry->field14 = 0xFF;
-            entry->fieldC += gFrameTimeStep * state->field24;
-            if (entry->field10 < 0) {
-                state->flags30 &= ~2;
-                while (index != arg0->tail) {
-                    arg0->tail++;
-                    if (arg0->tail == arg0->capacity) {
-                        arg0->tail = 0;
+            entry->alpha = 0xFF;
+            entry->width += gFrameTimeStep * state->growthRate;
+            if (entry->intensity < 0) {
+                state->flags &= ~2;
+                while (index != trail->tail) {
+                    trail->tail++;
+                    if (trail->tail == trail->capacity) {
+                        trail->tail = 0;
                     }
-                    arg0->count--;
+                    trail->count--;
                 }
-                entries[arg0->tail].field10 = 0;
+                entries[trail->tail].intensity = 0;
             }
-        } while (index != arg0->tail);
+        } while (index != trail->tail);
     }
-    if (arg0->count > 0) {
-        arg0->output54 = entries[arg0->tail].value0;
+    if (trail->count > 0) {
+        trail->lightPosition = entries[trail->tail].position;
     } else {
-        arg0->output54.x = 0.0f;
-        arg0->output54.y = 0.0f;
-        arg0->output54.z = 0.0f;
+        trail->lightPosition.x = 0.0f;
+        trail->lightPosition.y = 0.0f;
+        trail->lightPosition.z = 0.0f;
     }
     return 1;
 }
@@ -238,89 +238,90 @@ void missile_smoke_trail_detach(TrailEffect *);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 
-typedef struct Game1D0840TimedEffect {
-    u8 pad0[0x28];
-    Game1D0840LaunchPacket params;
-} Game1D0840TimedEffect;
+typedef struct MissileRestartTimer {
+    u8 unk_0[0x28];
+    MissileTrailParams params;
+} MissileRestartTimer;
 
 #pragma intrinsic(sqrtf)
 #pragma intrinsic(fabsf)
-s32 missile_smoke_trail_update(Game1D0840TimedObject *object) {
-    Game1D0840TimedState *state;
-    Game1D0840TimedEntry *entries;
+s32 missile_smoke_trail_update(MissileTrail *object) {
+    MissileTrailState *state;
+    MissileTrailPoint *entries;
     s32 started;
     Vec3f delta;
 
-    state = object->state98;
-    entries = object->entries94;
-    if (state->owner->active == 0) {
+    state = object->state;
+    entries = object->points;
+    if (state->owner->interactionState == 0) {
         return 0;
     }
-    if (state->owner->identity != state->identity) {
+    if (state->owner->actorKey != state->actorKey) {
         return 0;
     }
     started = 0;
-    if (!(object->flags1E & 4)) {
-        if (missile_get_trail_point(state, &object->position10.x) != 0) {
+    if (!(object->flags & 4)) {
+        if (missile_get_trail_point(state, &object->position.x) != 0) {
             started = 1;
-            state->previous34 = object->position10;
-            object->flags1E |= 4;
+            state->previous = object->position;
+            object->flags |= 4;
         } else {
             return 1;
         }
     }
-    if ((started == 0) && (missile_get_trail_point(state, &object->position10.x) == 0)) {
-        Game1D0840TimedEffect *effect;
-        Game1D0840LaunchPacket params;
+    if ((started == 0) && (missile_get_trail_point(state, &object->position.x) == 0)) {
+        MissileRestartTimer *restartTimer;
+        MissileTrailParams params;
 
         missile_smoke_trail_detach((TrailEffect *)object);
         memcpy(&params, state, 0x30);
-        effect = timer_callback_object_create_without_draw_callback(0x12C, -1, 0xA, 0, 5, 0x30, object->fieldC, 0);
-        if (effect != NULL) {
-            memcpy(&effect->params, &params, 0x30);
+        restartTimer = timer_callback_object_create_without_draw_callback(0x12C, -1, 0xA, 0, 5, 0x30,
+            object->eventKey, 0);
+        if (restartTimer != NULL) {
+            memcpy(&restartTimer->params, &params, 0x30);
         }
         return 1;
     }
-    delta.x = object->position10.x - state->previous34.x;
-    delta.y = object->position10.y - state->previous34.y;
-    delta.z = object->position10.z - state->previous34.z;
+    delta.x = object->position.x - state->previous.x;
+    delta.y = object->position.y - state->previous.y;
+    delta.z = object->position.z - state->previous.z;
     if ((0.0001f < fabsf(delta.x)) || (0.0001f < fabsf(delta.y)) ||
         (0.0001f < fabsf(delta.z))) {
-        state->field40 += sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) * state->field14;
+        state->pendingPoints += sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) * state->pointsPerUnit;
     }
-    if (state->field40 > 1.0f) {
+    if (state->pendingPoints > 1.0f) {
         f32 inverse;
         f32 age;
         f32 ageStep;
-        f32 valueRange;
-        f32 valueStep;
+        f32 widthRange;
+        f32 widthStep;
         Vec3f point;
-        f32 value;
+        f32 width;
         f32 xStep;
         f32 yStep;
         f32 zStep;
 
-        inverse = 1.0f / state->field40;
-        age = state->field48 + gFrameTimeStep;
-        point = state->previous34;
+        inverse = 1.0f / state->pendingPoints;
+        age = state->age + gFrameTimeStep;
+        point = state->previous;
         ageStep = age * inverse;
         xStep = delta.x * inverse;
         yStep = delta.y * inverse;
         zStep = delta.z * inverse;
-        value = state->field20 + state->field24 * age;
-        valueRange = state->field20 - value;
-        valueStep = valueRange * inverse;
+        width = state->width + state->growthRate * age;
+        widthRange = state->width - width;
+        widthStep = widthRange * inverse;
         do {
-            Game1D0840TimedEntry *entry;
+            MissileTrailPoint *entry;
 
             entry = &entries[object->head];
-            entry->value0 = point;
-            entry->fieldC = value;
-            entry->field10 = state->field18;
-            entry->field12 = state->field1A;
-            entry->field15 = state->field44;
-            state->field44 += state->field28 + (u32) random_u32() % (state->field29 + 1);
-            entry->field14 = 0xFF;
+            entry->position = point;
+            entry->width = width;
+            entry->intensity = state->intensity;
+            entry->fadeDelay = state->fadeDelay;
+            entry->texture = state->texture;
+            state->texture += state->texStepBase + (u32) random_u32() % (state->texStepRange + 1);
+            entry->alpha = 0xFF;
             object->head++;
             if (object->head == object->capacity) {
                 object->head = 0;
@@ -336,36 +337,36 @@ s32 missile_smoke_trail_update(Game1D0840TimedObject *object) {
             point.x += xStep;
             point.y += yStep;
             point.z += zStep;
-            value += valueStep;
+            width += widthStep;
             age -= ageStep;
-            state->field40 -= 1.0f;
-        } while (state->field40 > 1.0f);
-        state->previous34 = point;
-        state->field48 = age;
+            state->pendingPoints -= 1.0f;
+        } while (state->pendingPoints > 1.0f);
+        state->previous = point;
+        state->age = age;
     }
     return 1;
 }
-typedef struct Game1D0840RibbonPoint {
+typedef struct MissileRibbonPoint {
     Vec3f position;
     f32 width;
     s16 intensity;
-    u8 pad12[2];
+    u8 unk_12[2];
     u8 alpha;
     u8 texture;
-    u8 pad16[2];
-} Game1D0840RibbonPoint;
+    u8 unk_16[2];
+} MissileRibbonPoint;
 
-typedef struct Game1D0840RibbonSettings {
-    u8 pad0[0x2B];
+typedef struct MissileRibbonSettings {
+    u8 unk_0[0x2B];
     u8 fadeInCount;
     u8 fadeInStep;
     u8 fadeOutCount;
     u8 fadeOutStep;
-    u8 pad2F;
+    u8 unk_2F;
     u8 flags;
-    u8 pad31[0x1B];
+    u8 unk_31[0x1B];
     u8 textureOffset;
-} Game1D0840RibbonSettings;
+} MissileRibbonSettings;
 
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
@@ -375,10 +376,10 @@ Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
+Gfx *missile_smoke_trail_draw(TrailEffect *trail, Gfx *gdl, s16 view) {
     Vtx_t *vtx;
-    Game1D0840RibbonPoint *records;
-    Game1D0840RibbonSettings *settings;
+    MissileRibbonPoint *records;
+    MissileRibbonSettings *settings;
     Vec3f *camera;
     Vec3f toCamera;
     Vec3f delta;
@@ -394,12 +395,12 @@ Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     u8 curAlpha;
     u8 flag;
 
-    if (arg0->count >= 2) {
-        double_buffer_get(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    if (trail->count >= 2) {
+        double_buffer_get(trail->buffers, view, (trail->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
-            camera = &gCameras[arg2].position;
-            settings = arg0->data;
-            records = arg0->points;
+            camera = &gCameras[view].position;
+            settings = trail->data;
+            records = trail->points;
             flag = 1;
             {
                 s32 cursor;
@@ -410,16 +411,16 @@ Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
 
                     value = 0;
                     remaining = settings->fadeInCount;
-                    cursor = arg0->tail;
+                    cursor = trail->tail;
                     do {
                         records[cursor].alpha = value;
                         cursor++;
                         value += settings->fadeInStep;
-                        if (cursor == arg0->capacity) {
+                        if (cursor == trail->capacity) {
                             cursor = 0;
                         }
                         remaining--;
-                    } while (remaining != 0 && cursor != arg0->head);
+                    } while (remaining != 0 && cursor != trail->head);
                 }
                 if (settings->flags & 4) {
                     s16 remaining;
@@ -427,9 +428,9 @@ Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
 
                     value = 0;
                     remaining = settings->fadeOutCount;
-                    cursor = arg0->head - 1;
+                    cursor = trail->head - 1;
                     if (cursor < 0) {
-                        cursor = arg0->capacity - 1;
+                        cursor = trail->capacity - 1;
                     }
                     do {
                         records[cursor].alpha = (records[cursor].alpha * value) >> 8;
@@ -437,9 +438,9 @@ Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
                         value += settings->fadeOutStep;
                         remaining--;
                         if (cursor < 0) {
-                            cursor = arg0->capacity - 1;
+                            cursor = trail->capacity - 1;
                         }
-                    } while (remaining != 0 && cursor != arg0->head);
+                    } while (remaining != 0 && cursor != trail->head);
                 }
             }
             gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
@@ -448,22 +449,22 @@ Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
             gdl = render_set_prim_color(gdl, 0, 0, 0, 0, 0, 0, &flag);
             gdl = render_set_combine_mode(gdl, 6, &flag);
             gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
-            if (arg0->flags & 2) {
-                index = arg0->head - 1;
+            if (trail->flags & 2) {
+                index = trail->head - 1;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
-                cur = arg0->position;
+                cur = trail->position;
                 curTexture = records[index].texture + settings->textureOffset;
                 curAlpha = (records[index].intensity * records[index].alpha) >> 8;
             } else {
-                previous = arg0->head - 1;
+                previous = trail->head - 1;
                 if (previous < 0) {
-                    previous = arg0->capacity - 1;
+                    previous = trail->capacity - 1;
                 }
                 index = previous - 1;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
                 cur = records[previous].position;
                 curTexture = records[previous].texture + settings->textureOffset;
@@ -570,16 +571,16 @@ Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
                 previous = index;
                 index--;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
-                if (previous != arg0->tail) {
+                if (previous != trail->tail) {
                     curTexture = nextTexture;
                     cur = next;
                     next = records[index].position;
                     nextTexture = records[index].texture + settings->textureOffset;
                     nextAlpha = (records[index].intensity * records[index].alpha) >> 8;
                 }
-            } while (previous != arg0->tail);
+            } while (previous != trail->tail);
         }
     }
     return gdl;
@@ -632,7 +633,7 @@ void blood_drip_emit_red_sprite(f32 x, f32 y, f32 z, f32 velocityX, f32 velocity
                    f32 velocityZ, u8 *owner) {
     SpriteEffectParams packet;
     f32 scale;
-    Game1D0840SparkFade parameters;
+    SparkFadeLimits parameters;
     u8 *result;
 
     packet.texture = 0x27;
@@ -651,8 +652,8 @@ void blood_drip_emit_red_sprite(f32 x, f32 y, f32 z, f32 velocityX, f32 velocity
     packet.blue2 = 0;
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
-    packet.unk_22 = 1;
-    packet.unk_24 = 1.0f;
+    packet.resizeTime = 1;
+    packet.resizeRate = 1.0f;
     packet.halfWidth = packet.halfHeight = random_fraction() * 50.0f + 500.0f;
     packet.position.x = x;
     packet.position.y = y;
@@ -661,8 +662,8 @@ void blood_drip_emit_red_sprite(f32 x, f32 y, f32 z, f32 velocityX, f32 velocity
     packet.velocity.x = -velocityX * scale;
     packet.velocity.y = -velocityY * scale;
     packet.flags = 0xD;
-    packet.unk_60 = 1;
-    packet.unk_61 = 1;
+    packet.primMode = 1;
+    packet.envMode = 1;
     packet.velocity.z = -velocityZ * scale;
     packet.gravity = 0.0f;
     if (random_u32() & 1) {
@@ -687,333 +688,333 @@ void blood_drip_emit_red_sprite(f32 x, f32 y, f32 z, f32 velocityX, f32 velocity
     }
 }
 
-s32 func_151A483C(u8 *arg0, s32 arg1) {
-    Game1D0840SparkFade *temp_v0 = (Game1D0840SparkFade *)((SpriteEffect *)arg0 + 1);
+s32 sprite_spark_begin_fade(u8 *sprite, s32 arg1) {
+    SparkFadeLimits *fade = (SparkFadeLimits *)((SpriteEffect *)sprite + 1);
 
-    if (((SpriteEffect *)arg0)->timer < temp_v0->alphaLimit) {
-        ((SpriteEffect *)arg0)->alpha = ((SpriteEffect *)arg0)->timer * temp_v0->alphaRate;
+    if (((SpriteEffect *)sprite)->timer < fade->alphaLimit) {
+        ((SpriteEffect *)sprite)->alpha = ((SpriteEffect *)sprite)->timer * fade->alphaRate;
     }
-    if (((SpriteEffect *)arg0)->timer < temp_v0->sizeLimit) {
-        f32 temp_fv0 = temp_v0->sizeRate * gFrameTicks;
+    if (((SpriteEffect *)sprite)->timer < fade->sizeLimit) {
+        f32 sizeChange = fade->sizeRate * gFrameTicks;
 
-        ((SpriteEffect *)arg0)->halfWidth += temp_fv0;
-        ((SpriteEffect *)arg0)->halfHeight += temp_fv0;
+        ((SpriteEffect *)sprite)->halfWidth += sizeChange;
+        ((SpriteEffect *)sprite)->halfHeight += sizeChange;
     }
-    if (((SpriteEffect *)arg0)->timer < temp_v0->colorLimit) {
-        ((SpriteEffect *)arg0)->updateCallback = 1;
-        ((SpriteEffect *)arg0)->unk_70 = 2;
-        ((SpriteEffect *)arg0)->unk_71 = 2;
-        ((SpriteEffect *)arg0)->intensity = ((SpriteEffect *)arg0)->timer * temp_v0->colorRate;
-        ((SpriteEffect *)arg0)->modes = 0x5203;
+    if (((SpriteEffect *)sprite)->timer < fade->colorLimit) {
+        ((SpriteEffect *)sprite)->updateCallback = 1;
+        ((SpriteEffect *)sprite)->primMode = 2;
+        ((SpriteEffect *)sprite)->envMode = 2;
+        ((SpriteEffect *)sprite)->intensity = ((SpriteEffect *)sprite)->timer * fade->colorRate;
+        ((SpriteEffect *)sprite)->modes = 0x5203;
     }
     return 1;
 }
 
-s32 func_151A4900(u8 *arg0, s32 arg1) {
-    Game1D0840SparkFade *temp_v1 = (Game1D0840SparkFade *)((SpriteEffect *)arg0 + 1);
+s32 sprite_spark_continue_fade(u8 *sprite, s32 arg1) {
+    SparkFadeLimits *fade = (SparkFadeLimits *)((SpriteEffect *)sprite + 1);
 
-    if (((SpriteEffect *)arg0)->timer < temp_v1->alphaLimit) {
-        ((SpriteEffect *)arg0)->alpha = ((SpriteEffect *)arg0)->timer * temp_v1->alphaRate;
+    if (((SpriteEffect *)sprite)->timer < fade->alphaLimit) {
+        ((SpriteEffect *)sprite)->alpha = ((SpriteEffect *)sprite)->timer * fade->alphaRate;
     }
-    if (((SpriteEffect *)arg0)->timer < temp_v1->sizeLimit) {
-        f32 temp_fv0 = temp_v1->sizeRate * gFrameTicks;
+    if (((SpriteEffect *)sprite)->timer < fade->sizeLimit) {
+        f32 sizeChange = fade->sizeRate * gFrameTicks;
 
-        ((SpriteEffect *)arg0)->halfWidth += temp_fv0;
-        ((SpriteEffect *)arg0)->halfHeight += temp_fv0;
+        ((SpriteEffect *)sprite)->halfWidth += sizeChange;
+        ((SpriteEffect *)sprite)->halfHeight += sizeChange;
     }
-    ((SpriteEffect *)arg0)->intensity = ((SpriteEffect *)arg0)->timer * temp_v1->colorRate;
+    ((SpriteEffect *)sprite)->intensity = ((SpriteEffect *)sprite)->timer * fade->colorRate;
     return 1;
 }
 void *memcpy(void *, const void *, u32);
 
-typedef struct Game1D0840EffectPacket {
-    Actor *field_0;
-    u8 field_4;
-    u8 pad5[3];
-    f32 field_8;
-    f32 field_C;
-    u8 field_10;
-    u8 pad11[3];
-    f32 field_14;
-    f32 field_18;
-    f32 field_1C;
-    u8 stack_pad[4];
-} Game1D0840EffectPacket;
+typedef struct MissileExhaustState {
+    Actor *actor;
+    u8 actorKey;
+    u8 unk_5[3];
+    f32 rate;
+    f32 pending;
+    u8 jointIndex;
+    u8 unk_11[3];
+    f32 offsetX;
+    f32 offsetY;
+    f32 offsetZ;
+    u8 unk_20[4];
+} MissileExhaustState;
 
-void missile_exhaust_create(Actor *arg0, u8 arg1) {
-    Game1D0840EffectPacket packet;
-    TimedEffect *temp_v0;
+void missile_exhaust_create(Actor *missile, u8 eventKey) {
+    MissileExhaustState packet;
+    TimedEffect *emitter;
 
-    packet.field_0 = arg0;
-    packet.field_4 = arg0->unique_id;
-    packet.field_8 = 0.722f;
-    packet.field_C = 0.0f;
-    packet.field_10 = 1;
-    packet.field_14 = 0.0f;
-    packet.field_18 = 0.0f;
-    packet.field_1C = 0.0f;
-    temp_v0 = timer_callback_object_create_without_draw_callback(0x12C, -1, 5, 0, 1, 0x20, (s32) arg1, 0);
-    if (temp_v0 != 0) {
-        memcpy(temp_v0 + 1, &packet, 0x20);
+    packet.actor = missile;
+    packet.actorKey = missile->unique_id;
+    packet.rate = 0.722f;
+    packet.pending = 0.0f;
+    packet.jointIndex = 1;
+    packet.offsetX = 0.0f;
+    packet.offsetY = 0.0f;
+    packet.offsetZ = 0.0f;
+    emitter = timer_callback_object_create_without_draw_callback(0x12C, -1, 5, 0, 1, 0x20, (s32) eventKey, 0);
+    if (emitter != 0) {
+        memcpy(emitter + 1, &packet, 0x20);
     }
 }
-typedef struct Game1D0840BurstPacket {
-    s16 count;
+typedef struct MissileExhaustBurst {
+    s16 countBase;
     s16 countRange;
-    u8 callback;
-    u8 pad05;
-    u16 field06;
-    u32 field08;
-    s32 field0C;
-    s16 field10;
-    s16 field12;
-    s32 field14;
-    s32 field18;
-    u8 field1C;
-    u8 field1D;
-    u8 field1E;
-    u8 field1F;
-    u8 field20;
-    u8 field21;
-    u8 field22;
-    u8 field23;
-    u8 field24;
-    u8 field25;
-    s16 field26;
-    s16 field28;
-    s16 field2A;
-    f32 field2C;
-    f32 field30;
-    f32 field34;
+    u8 texture;
+    u8 unk_5;
+    u16 renderModes;
+    u32 geometrySet;
+    s32 geometryClear;
+    s16 lifeBase;
+    s16 lifeRange;
+    s32 frameSpeedBase;
+    s32 frameSpeedRange;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
+    u8 red2;
+    u8 green2;
+    u8 blue2;
+    u8 alphaBase;
+    u8 alphaRange;
+    u8 intensity;
+    s16 fadeTime;
+    s16 fadeRate;
+    s16 unk_2A;
+    f32 unk_2C;
+    f32 sizeBase;
+    f32 sizeRange;
     Vec3f position;
-    s16 field44;
-    s16 field46;
-    s16 field48;
-    s16 field4A;
-    f32 field4C;
-    f32 field50;
-    f32 field54;
-    f32 field58;
-    u32 flags5C;
-    s8 field60;
-    s8 field61;
-    u8 field62;
-    u8 field63;
-    u8 field64;
-    u8 pad65[3];
-    f32 field68;
-} Game1D0840BurstPacket;
+    s16 yawBase;
+    s16 pitchBase;
+    s16 yawRange;
+    s16 pitchRange;
+    f32 speedBase;
+    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    u32 spriteFlags;
+    s8 updateCallback;
+    s8 expiredCallback;
+    u8 unk_62;
+    u8 unk_63;
+    u8 spawnKind;
+    u8 unk_65[3];
+    f32 extra;
+} MissileExhaustBurst;
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void sprite_effect_emit(Game1D0840BurstPacket *, u8, u8, s32);
+void sprite_effect_emit(MissileExhaustBurst *, u8, u8, s32);
 
 void missile_exhaust_update(TimedEffect *object) {
-    Game1D0840EffectPacket *state;
+    MissileExhaustState *state;
     Vec3f position;
-    Game1D0840BurstPacket packet;
+    MissileExhaustBurst packet;
     s16 angle;
 
-    state = (Game1D0840EffectPacket *)(object + 1);
-    if (((Game1D0840EffectPacket *)(object + 1))->field_0->interaction_state == 0 ||
-        (state->field_0->interaction_state == 8) ||
-        (state->field_0->unique_id != state->field_4)) {
+    state = (MissileExhaustState *)(object + 1);
+    if (((MissileExhaustState *)(object + 1))->actor->interaction_state == 0 ||
+        (state->actor->interaction_state == 8) ||
+        (state->actor->unique_id != state->actorKey)) {
         object->timer = -1;
         object->flags |= 1;
         return;
     }
-    if ((state->field_0->jointMatrices != NULL) &&
-        ((state->field_0->hiddenViews & 0xF) != 0xF)) {
-        state->field_C += state->field_8 * gFrameTimeStep;
-        if (state->field_C > 1.0f) {
-            angle = (state->field_0->moveAngle >> 8) - 0x40;
-            matrix_transform_offset(&state->field_14, &position.x,
-                         (s32)&state->field_0->jointMatrices[state->field_10]);
-            packet.count = (s32) state->field_C;
+    if ((state->actor->jointMatrices != NULL) &&
+        ((state->actor->hiddenViews & 0xF) != 0xF)) {
+        state->pending += state->rate * gFrameTimeStep;
+        if (state->pending > 1.0f) {
+            angle = (state->actor->moveAngle >> 8) - 0x40;
+            matrix_transform_offset(&state->offsetX, &position.x,
+                         (s32)&state->actor->jointMatrices[state->jointIndex]);
+            packet.countBase = (s32) state->pending;
             packet.countRange = 0;
-            state->field_C -= (f32) packet.count;
-            packet.callback = 0x28;
-            packet.field06 = 0xC01;
-            packet.field08 = 0x200005;
-            packet.field0C = 0;
-            packet.field10 = 0x17;
-            packet.field12 = 0xD;
-            packet.field14 = 0;
-            packet.field18 = 0;
-            packet.field1C = 0;
-            packet.field1D = 0;
-            packet.field1E = 0;
-            packet.field1F = 0xFF;
-            packet.field20 = 0;
-            packet.field21 = 0;
-            packet.field22 = 0;
-            packet.field30 = 300.0f;
-            packet.field34 = 400.0f;
+            state->pending -= (f32) packet.countBase;
+            packet.texture = 0x28;
+            packet.renderModes = 0xC01;
+            packet.geometrySet = 0x200005;
+            packet.geometryClear = 0;
+            packet.lifeBase = 0x17;
+            packet.lifeRange = 0xD;
+            packet.frameSpeedBase = 0;
+            packet.frameSpeedRange = 0;
+            packet.red = 0;
+            packet.green = 0;
+            packet.blue = 0;
+            packet.colorAlpha = 0xFF;
+            packet.red2 = 0;
+            packet.green2 = 0;
+            packet.blue2 = 0;
+            packet.sizeBase = 300.0f;
+            packet.sizeRange = 400.0f;
             packet.position = position;
-            packet.field2C = 1.0f;
-            packet.field26 = 1;
-            packet.field28 = 0;
-            packet.field2A = 1;
-            packet.field64 = 0;
-            packet.field44 = angle - 0x19;
-            packet.field46 = -0x2C;
-            packet.field48 = 0x32;
-            packet.field4A = 0x32;
-            packet.flags5C = 7;
-            packet.field62 = 1;
-            packet.field63 = 0;
-            packet.field54 = -0.5f;
-            packet.field58 = -0.5f;
-            packet.field4C = 0.0f;
-            packet.field50 = 15.0f;
+            packet.unk_2C = 1.0f;
+            packet.fadeTime = 1;
+            packet.fadeRate = 0;
+            packet.unk_2A = 1;
+            packet.spawnKind = 0;
+            packet.yawBase = angle - 0x19;
+            packet.pitchBase = -0x2C;
+            packet.yawRange = 0x32;
+            packet.pitchRange = 0x32;
+            packet.spriteFlags = 7;
+            packet.unk_62 = 1;
+            packet.unk_63 = 0;
+            packet.gravityBase = -0.5f;
+            packet.gravityRange = -0.5f;
+            packet.speedBase = 0.0f;
+            packet.speedRange = 15.0f;
             if (random_u32() & 1) {
-                packet.flags5C |= 0x40;
+                packet.spriteFlags |= 0x40;
             }
             if (random_u32() & 1) {
-                packet.flags5C |= 0x80;
+                packet.spriteFlags |= 0x80;
             }
-            packet.field23 = 0xFF;
-            packet.field24 = 0;
-            packet.field25 = 0xFF;
-            packet.field60 = -1;
-            packet.field61 = -1;
+            packet.alphaBase = 0xFF;
+            packet.alphaRange = 0;
+            packet.intensity = 0xFF;
+            packet.updateCallback = -1;
+            packet.expiredCallback = -1;
             sprite_effect_emit(&packet, 0xFF, object->unk_0C, object->link.group);
         }
     }
 }
-typedef struct Game1D0840Target {
+typedef struct MissileEffectTarget {
     Actor *actor;
     u8 key;
-} Game1D0840Target;
+} MissileEffectTarget;
 
-void func_151A4CE0(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Game1D0840Target *target;
+void missile_smoke_trail_event(TrailEffect *trail, EffectEvent *event, u8 eventId) {
+    MissileEffectTarget *target;
     Actor *actor;
 
-    target = arg0->data;
-    if (arg2 == 0) {
-        if ((arg1->subject.actor == target->actor) || (arg1->unk_04.key == target->key)) {
-            missile_smoke_trail_detach(arg0);
+    target = trail->data;
+    if (eventId == 0) {
+        if ((event->subject.actor == target->actor) || (event->unk_04.key == target->key)) {
+            missile_smoke_trail_detach(trail);
         }
-    } else if (arg2 == 0x2D) {
-        actor = arg1->subject.actor;
+    } else if (eventId == 0x2D) {
+        actor = event->subject.actor;
         if (target->actor == actor) {
-            target->actor = arg1->unk_04.actor;
-            target->key = arg1->unk_09;
+            target->actor = event->unk_04.actor;
+            target->key = event->unk_09;
             return;
         }
-        if (target->actor == arg1->unk_04.actor) {
+        if (target->actor == event->unk_04.actor) {
             target->actor = actor;
-            target->key = arg1->unk_08;
+            target->key = event->unk_08;
         }
     }
 }
 
-void missile_exhaust_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Game1D0840Target *target;
+void missile_exhaust_event(TimedEffect *emitter, EffectEvent *event, u8 eventId) {
+    MissileEffectTarget *target;
 
-    target = (Game1D0840Target *)(arg0 + 1);
-    if (arg2 == 0) {
-        if ((arg1->subject.actor == target->actor) || (arg1->unk_04.key == target->key)) {
-            effect_destroy(arg0);
+    target = (MissileEffectTarget *)(emitter + 1);
+    if (eventId == 0) {
+        if ((event->subject.actor == target->actor) || (event->unk_04.key == target->key)) {
+            effect_destroy(emitter);
         }
-    } else if (arg2 == 0x2D) {
-        if (target->actor == arg1->subject.actor) {
-            target->actor = arg1->unk_04.actor;
-            target->key = arg1->unk_09;
-        } else if (target->actor == arg1->unk_04.actor) {
-            target->actor = arg1->subject.actor;
-            target->key = arg1->unk_08;
+    } else if (eventId == 0x2D) {
+        if (target->actor == event->subject.actor) {
+            target->actor = event->unk_04.actor;
+            target->key = event->unk_09;
+        } else if (target->actor == event->unk_04.actor) {
+            target->actor = event->subject.actor;
+            target->key = event->unk_08;
         }
     }
 }
-typedef struct Game1D0840TransformRequest {
+typedef struct MissileJointRequest {
     Actor *source;
-    u8 pad4;
-    u8 transformIndex;
-    u8 pad6[2];
-    f32 input[3];
-} Game1D0840TransformRequest;
+    u8 unk_4;
+    u8 jointIndex;
+    u8 unk_6[2];
+    f32 offset[3];
+} MissileJointRequest;
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-s32 missile_get_trail_point(Game1D0840TransformRequest *arg0, f32 *arg1) {
+s32 missile_get_trail_point(MissileJointRequest *request, f32 *position) {
     f32 (*jointMatrices)[4][4];
-    Actor *temp_v0;
+    Actor *actor;
 
-    temp_v0 = arg0->source;
-    jointMatrices = temp_v0->jointMatrices;
+    actor = request->source;
+    jointMatrices = actor->jointMatrices;
     if (jointMatrices == NULL) {
         return 0;
     }
-    if ((temp_v0->hiddenViews & 0xF) == 0xF) {
+    if ((actor->hiddenViews & 0xF) == 0xF) {
         return 0;
     }
-    matrix_transform_offset(arg0->input, arg1, (s32)jointMatrices + (arg0->transformIndex << 6));
+    matrix_transform_offset(request->offset, position, (s32)jointMatrices + (request->jointIndex << 6));
     return 1;
 }
-void missile_smoke_trail_detach(TrailEffect *arg0) {
-    u8 *temp_v0;
+void missile_smoke_trail_detach(TrailEffect *trail) {
+    u8 *state;
 
-    temp_v0 = arg0->data;
-    arg0->updateCallback2 = 0;
-    arg0->flags = (u16)(arg0->flags & 0xFFFD);
-    temp_v0[0x30] |= 1;
-    temp_v0[0x30] |= 4;
+    state = trail->data;
+    trail->updateCallback2 = 0;
+    trail->flags = (u16)(trail->flags & 0xFFFD);
+    state[0x30] |= 1;
+    state[0x30] |= 4;
 }
 extern void *missile_smoke_trail_create(void *arg0, u8 arg1);
 
 typedef struct {
     Actor *target;
-    u8 id;
-} Game1D0840Link;
+    u8 actorKey;
+} MissileRestartTarget;
 
-typedef struct Game1D0840LinkState {
-    u8 pad_0[0xC];
-    u8 unk_C;
-    u8 unk_D;
-    s16 unk_E;
-    u8 pad_10[0x28 - 0x10];
-    Game1D0840Link link;
-} Game1D0840LinkState;
+typedef struct MissileRestartState {
+    u8 unk_0[0xC];
+    u8 eventKey;
+    u8 flags;
+    s16 timer;
+    u8 unk_10[0x28 - 0x10];
+    MissileRestartTarget link;
+} MissileRestartState;
 
-void missile_trail_restart_update(Game1D0840LinkState *arg0) {
-    Game1D0840Link *link;
-    u8 dirty;
+void missile_trail_restart_update(MissileRestartState *timer) {
+    MissileRestartTarget *link;
+    u8 finished;
     Actor *target;
 
-    dirty = 0;
-    link = &arg0->link;
-    if (arg0->link.target->interaction_state == 0) {
-        dirty = 1;
+    finished = 0;
+    link = &timer->link;
+    if (timer->link.target->interaction_state == 0) {
+        finished = 1;
     }
     target = link->target;
-    if (target->unique_id != link->id) {
-        dirty = 1;
+    if (target->unique_id != link->actorKey) {
+        finished = 1;
     }
-    if (!dirty && (target->jointMatrices != NULL) && ((target->hiddenViews & 0xF) != 0xF)) {
-        missile_smoke_trail_create(&arg0->link, arg0->unk_C);
-        dirty = 1;
+    if (!finished && (target->jointMatrices != NULL) && ((target->hiddenViews & 0xF) != 0xF)) {
+        missile_smoke_trail_create(&timer->link, timer->eventKey);
+        finished = 1;
     }
-    if (dirty != 0) {
-        arg0->unk_E = -1;
-        arg0->unk_D |= 1;
+    if (finished != 0) {
+        timer->timer = -1;
+        timer->flags |= 1;
     }
 }
-typedef struct Game1D0840Data {
-    s32 field_0;
-    u8 field_4;
-} Game1D0840Data;
+typedef struct MissileRestartKey {
+    s32 actor;
+    u8 actorKey;
+} MissileRestartKey;
 
-typedef struct Game1D0840State {
-    u8 pad_0[0x28];
-    Game1D0840Data field_28;
-} Game1D0840State;
+typedef struct MissileRestartEventTarget {
+    u8 unk_0[0x28];
+    MissileRestartKey target;
+} MissileRestartEventTarget;
 
-void missile_trail_restart_event(Game1D0840State *arg0, Game1D0840Data *arg1, u8 arg2) {
-    Game1D0840Data *data = &arg0->field_28;
+void missile_trail_restart_event(MissileRestartEventTarget *timer, MissileRestartKey *event, u8 eventId) {
+    MissileRestartKey *data = &timer->target;
 
-    if ((arg2 == 0) && ((arg1->field_0 == data->field_0) ||
-        (arg1->field_4 == data->field_4))) {
-        effect_destroy(arg0);
+    if ((eventId == 0) && ((event->actor == data->actor) ||
+        (event->actorKey == data->actorKey))) {
+        effect_destroy(timer);
     }
 }

@@ -38,7 +38,7 @@ typedef struct GameCB1C0Record GameCB1C0Record;
 typedef struct GameCB3D0Query GameCB3D0Query;
 typedef struct GameCB3D0Record GameCB3D0Record;
 typedef struct GameCBBE0Args GameCBBE0Args;
-typedef struct GameCBDB0Query GameCBDB0Query;
+typedef struct PlacedObjectEventArgs PlacedObjectEventArgs;
 typedef struct EventZoneQuery EventZoneQuery;
 typedef struct struct215 struct215;
 
@@ -57,7 +57,7 @@ void func_1509DFB4(s32 arg0, s32 *arg1);
 
 s32 event_query_cutscene(s32 arg0, s32 arg1, s32 *arg2);
 s32 event_query_actor(s32 arg0, s32 arg1, s32 *arg2);
-s32 event_query_placed_object(s32 arg0, s32 arg1, GameCBDB0Query *arg2);
+s32 event_query_placed_object(s32 arg0, s32 arg1, PlacedObjectEventArgs *arg2);
 s32 event_query_zone(s32 arg0, u32 arg1, EventZoneQuery *arg2);
 s32 event_query_task(s32 arg0, s32 arg1, s32 *arg2);
 s32 event_query_voice(s32 arg0, s32 arg1, s32 *arg2);
@@ -72,7 +72,7 @@ s32 event_query_match_and_spring(s32 arg0, u32 arg1, GameCB3D0Query *arg2);
 
 s32 event_command_cutscene(s32 arg0, s32 arg1, s32 *arg2);
 s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2);
-s32 event_command_placed_object(s32 arg0, s32 arg1, GameCBDB0Query *arg2);
+s32 event_command_placed_object(s32 arg0, s32 arg1, PlacedObjectEventArgs *arg2);
 s32 event_command_zone(s32 arg0, s32 arg1, s32 *arg2);
 s32 task_command(s32 arg0, s32 arg1, s32 *arg2);
 s32 event_command_voice(s32 arg0, s32 arg1, s32 *arg2);
@@ -124,7 +124,7 @@ s32 (*D_8008845C[15])(s32, s32 *) = {
 };
 
 /* The handlers of native functions 5 and 6: the descriptor without its class, a command and the address of
- * the argument words. event_script_query and event_script_command of game_C8950 call them from C with D_800D2F60 as the
+ * the argument words. event_script_query and event_script_command of game_C8950 pass gEventScriptArguments for the
  * argument words. */
 s32 (*gEventQueryHandlers[15])(s32, s32, s32 *) = {
     event_query_cutscene,

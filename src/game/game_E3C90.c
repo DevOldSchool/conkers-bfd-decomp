@@ -46,41 +46,41 @@ s32 event_script_command(s32, s32, s32, ...);
 void camera_apply_distance_preset(void *);
 void camera_enter_aim(void *, s32);
 
-void level_w1_barn_inside_camera_update(ScriptCameraActor *arg0) {
-    s32 found;
-    s32 state;
+void level_w1_barn_inside_camera_update(ScriptCameraActor *view) {
+    s32 carriedActor;
+    s32 parentSpawn;
     s32 i;
     /* The unit's .data word at 0x80088710 (evidence: docs/evidence/data-layout/game_unit_data.md). */
-    static s32 D_80088710 = 999;
+    static s32 sBarnCameraSelection = 999;
 
     if (event_script_query(0, 0x5000 | TASK_POKE_THE_STACKS, 0x1A) == 0) {
-        if (camera_save_mode(arg0, arg0->mode, 0, 0, CAMERA_SLOT_NORMAL) != 0) {
-            arg0->flags |= 0x20000;
-            arg0->flags &= ~4;
-            arg0->state = 3;
-            camera_apply_distance_preset(arg0);
-            arg0->locked = 1;
+        if (camera_save_mode(view, view->mode, 0, 0, CAMERA_SLOT_NORMAL) != 0) {
+            view->flags |= 0x20000;
+            view->flags &= ~4;
+            view->state = 3;
+            camera_apply_distance_preset(view);
+            view->locked = 1;
         }
-        arg0->scale = 650.0f;
-        arg0->heightA = 450.0f;
-        arg0->heightB = 450.0f;
+        view->scale = 650.0f;
+        view->heightA = 450.0f;
+        view->heightB = 450.0f;
     } else {
         event_script_command(0, 0x4000, 0);
-        if (arg0->mode == 1 && camera_restore_mode(arg0, CAMERA_SLOT_NORMAL) != 0) {
-            arg0->state = 2;
-            camera_apply_distance_preset(arg0);
+        if (view->mode == 1 && camera_restore_mode(view, CAMERA_SLOT_NORMAL) != 0) {
+            view->state = 2;
+            camera_apply_distance_preset(view);
         }
         if (event_script_query(1, 0x4024, 6, 0x2000) != 0) {
-            D_80088710 = 0x9003;
+            sBarnCameraSelection = 0x9003;
         } else if (event_script_query(1, 0x4025, 6, 0x2000) != 0) {
-            D_80088710 = 0x9009;
+            sBarnCameraSelection = 0x9009;
         } else if (event_script_query(1, 0x4026, 6, 0x2000) != 0) {
-            D_80088710 = 0x900A;
+            sBarnCameraSelection = 0x900A;
         } else if (event_script_query(1, 0x4027, 6, 0x2000) != 0) {
-            D_80088710 = 0x900B;
+            sBarnCameraSelection = 0x900B;
         }
-        if (D_80088710 != 999) {
-            event_script_command(5, 0x4000, 4, 2, 0, D_80088710 & 0xFFF, 0, 0);
+        if (sBarnCameraSelection != 999) {
+            event_script_command(5, 0x4000, 4, 2, 0, sBarnCameraSelection & 0xFFF, 0, 0);
         }
         for (i = 0; i < 3; i++) {
             if (event_script_query(1, i + 0x400C, 6, 0x2000) != 0 || event_script_query(1, 0x4014, 6, 0x2000) != 0) {
@@ -95,31 +95,31 @@ void level_w1_barn_inside_camera_update(ScriptCameraActor *arg0) {
             event_script_command(1, 0x9000, 0x10, 0);
         }
     }
-    found = event_script_query(0, event_script_query(0, 0x200A, 0xB7) | 0x2000, 0xBC);
-    state = event_script_query(0, 0x2000, 0xBB);
-    if (found != 0 && state != -1) {
-        arg0->scriptFlags |= 0x100;
+    carriedActor = event_script_query(0, event_script_query(0, 0x200A, 0xB7) | 0x2000, 0xBC);
+    parentSpawn = event_script_query(0, 0x2000, 0xBB);
+    if (carriedActor != 0 && parentSpawn != -1) {
+        view->scriptFlags |= 0x100;
     } else {
-        arg0->scriptFlags &= ~0x100;
+        view->scriptFlags &= ~0x100;
     }
-    if (found != 0 && state != -1) {
-        if (camera_save_mode(arg0, arg0->mode, 0, 0, CAMERA_SLOT_TRANSPORT) != 0) {
-            arg0->flags |= 0x100002;
-            arg0->field674 = 0.0f;
-            camera_enter_aim(arg0, arg0->owner->camera - 1);
-            arg0->field134 = 0;
+    if (carriedActor != 0 && parentSpawn != -1) {
+        if (camera_save_mode(view, view->mode, 0, 0, CAMERA_SLOT_TRANSPORT) != 0) {
+            view->flags |= 0x100002;
+            view->field674 = 0.0f;
+            camera_enter_aim(view, view->owner->camera - 1);
+            view->field134 = 0;
         }
-        arg0->scale = 650.0f;
-        arg0->heightB = 450.0f;
-        arg0->heightA = 450.0f;
-        if (*arg0->settings & 4) {
-            arg0->angle = 0.0f;
+        view->scale = 650.0f;
+        view->heightB = 450.0f;
+        view->heightA = 450.0f;
+        if (*view->settings & 4) {
+            view->angle = 0.0f;
         } else {
-            arg0->angle = 135.0f;
+            view->angle = 135.0f;
         }
-    } else if (camera_restore_mode(arg0, CAMERA_SLOT_TRANSPORT) != 0) {
-        camera_enter_aim(arg0, arg0->camera);
-        arg0->field674 = 0.0f;
-        arg0->angle = 0.0f;
+    } else if (camera_restore_mode(view, CAMERA_SLOT_TRANSPORT) != 0) {
+        camera_enter_aim(view, view->camera);
+        view->field674 = 0.0f;
+        view->angle = 0.0f;
     }
 }

@@ -7,16 +7,16 @@
  */
 
 
-/* The payload of the model whose growth func_151B9660 sets. */
-typedef struct Game1E6B10Payload {
+/* The final three members of the swinging beam lamp motion block. */
+typedef struct BeamLampRamp {
     u8 unk_00[0x18];
-    f32 unk_18;
-    f32 unk_1C;
-    f32 unk_20;
-} Game1E6B10Payload;
+    f32 timer;
+    f32 amplitudeRate;
+    f32 speedRate;
+} BeamLampRamp;
 
-void func_151B9660(ModelEffect *arg0) {
-    ((Game1E6B10Payload *)(arg0 + 1))->unk_18 = 5.0f;
-    ((Game1E6B10Payload *)(arg0 + 1))->unk_1C = 9.256801f;
-    ((Game1E6B10Payload *)(arg0 + 1))->unk_20 = 0.005399999f;
+void swinging_beam_lamp_start_ramp(ModelEffect *lamp) {
+    ((BeamLampRamp *)(lamp + 1))->timer = 5.0f;
+    ((BeamLampRamp *)(lamp + 1))->amplitudeRate = 9.256801f;
+    ((BeamLampRamp *)(lamp + 1))->speedRate = 0.005399999f;
 }

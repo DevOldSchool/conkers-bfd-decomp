@@ -19,7 +19,7 @@
  * Count: the largest jointTable among the 186 models of bank 0x11 is 51; nine
  * values (1, 4, 7, 8, 15, 17, 19, 29, 34) occur in no model, so nine of the
  * lists are selected by no model in the ROM.
- * Read by: game_58F80 (actor_build_joint_matrices takes D_80084230[jointTable - 1] for a
+ * Read by: game_58F80 (actor_build_joint_matrices takes gJointHandlerLists[jointTable - 1] for a
  * model whose jointTable is not 0; the address the code builds is the list
  * minus one word, 0x8008422C, the last padding word of game_5D2C0's .data).
  * Evidence: docs/evidence/data-layout/game_data_files.md
@@ -27,71 +27,71 @@
 
 /* Joint remap lists: pairs of an index into the reader's 0x44-byte table and the value stored
  * there, ended by an index byte of 0xFF. Each list is named by exactly one pointer below. */
-const u8 D_80097B70[3] = { 5, 2, 0xFF };
-const u8 D_80097B74[3] = { 2, 2, 0xFF };
-const u8 D_80097B78[5] = { 1, 2, 16, 2, 0xFF };
-const u8 D_80097B80[5] = { 12, 2, 13, 2, 0xFF };
-const u8 D_80097B88[3] = { 4, 2, 0xFF };
-const u8 D_80097B8C[3] = { 4, 2, 0xFF };
-const u8 D_80097B90[11] = { 1, 4, 4, 5, 14, 4, 18, 4, 22, 4, 0xFF };
-const u8 D_80097B9C[5] = { 7, 1, 12, 1, 0xFF };
-const u8 D_80097BA4[3] = { 12, 1, 0xFF };
-const u8 D_80097BA8[3] = { 1, 3, 0xFF };
-const u8 D_80097BAC[3] = { 5, 2, 0xFF };
-const u8 D_80097BB0[3] = { 1, 2, 0xFF };
-const u8 D_80097BB4[3] = { 4, 2, 0xFF };
-const u8 D_80097BB8[3] = { 5, 2, 0xFF };
-const u8 D_80097BBC[3] = { 4, 2, 0xFF };
-const u8 D_80097BC0[5] = { 2, 2, 3, 2, 0xFF };
-const u8 D_80097BC8[3] = { 3, 2, 0xFF };
-const u8 D_80097BCC[3] = { 1, 2, 0xFF };
-const u8 D_80097BD0[5] = { 43, 2, 44, 2, 0xFF };
-const u8 D_80097BD8[3] = { 1, 2, 0xFF };
-const u8 D_80097BDC[3] = { 1, 2, 0xFF };
-const u8 D_80097BE0[3] = { 13, 2, 0xFF };
-const u8 D_80097BE4[3] = { 5, 2, 0xFF };
-const u8 D_80097BE8[7] = { 1, 2, 3, 2, 5, 2, 0xFF };
-const u8 D_80097BF0[3] = { 29, 2, 0xFF };
-const u8 D_80097BF4[3] = { 2, 2, 0xFF };
-const u8 D_80097BF8[3] = { 4, 2, 0xFF };
-const u8 D_80097BFC[3] = { 3, 2, 0xFF };
-const u8 D_80097C00[3] = { 4, 2, 0xFF };
-const u8 D_80097C04[3] = { 17, 2, 0xFF };
-const u8 D_80097C08[3] = { 4, 2, 0xFF };
-const u8 D_80097C0C[3] = { 4, 2, 0xFF };
-const u8 D_80097C10[3] = { 4, 2, 0xFF };
-const u8 D_80097C14[5] = { 3, 2, 5, 2, 0xFF };
-const u8 D_80097C1C[3] = { 4, 2, 0xFF };
-const u8 D_80097C20[3] = { 27, 2, 0xFF };
-const u8 D_80097C24[3] = { 25, 2, 0xFF };
-const u8 D_80097C28[7] = { 3, 2, 22, 2, 26, 2, 0xFF };
-const u8 D_80097C30[3] = { 1, 2, 0xFF };
-const u8 D_80097C34[5] = { 4, 2, 5, 2, 0xFF };
-const u8 D_80097C3C[5] = { 4, 2, 5, 2, 0xFF };
-const u8 D_80097C44[5] = { 4, 2, 5, 2, 0xFF };
-const u8 D_80097C4C[3] = { 4, 2, 0xFF };
-const u8 D_80097C50[3] = { 33, 2, 0xFF };
-const u8 D_80097C54[3] = { 5, 2, 0xFF };
-const u8 D_80097C58[3] = { 4, 2, 0xFF };
-const u8 D_80097C5C[3] = { 4, 2, 0xFF };
-const u8 D_80097C60[3] = { 12, 2, 0xFF };
-const u8 D_80097C64[5] = { 4, 2, 5, 2, 0xFF };
-const u8 D_80097C6C[3] = { 4, 2, 0xFF };
-const u8 D_80097C70[3] = { 4, 2, 0xFF };
+const u8 gJointHandlerPairs14[3] = { 5, 2, 0xFF };
+const u8 gJointHandlerPairs3[3] = { 2, 2, 0xFF };
+const u8 gJointHandlerPairs2[5] = { 1, 2, 16, 2, 0xFF };
+const u8 gJointHandlerPairs4[5] = { 12, 2, 13, 2, 0xFF };
+const u8 gJointHandlerPairs5[3] = { 4, 2, 0xFF };
+const u8 gJointHandlerPairs8[3] = { 4, 2, 0xFF };
+const u8 gJointHandlerPairs9[11] = { 1, 4, 4, 5, 14, 4, 18, 4, 22, 4, 0xFF };
+const u8 gJointHandlerPairs6[5] = { 7, 1, 12, 1, 0xFF };
+const u8 gJointHandlerPairs29[3] = { 12, 1, 0xFF };
+const u8 gJointHandlerPairs7[3] = { 1, 3, 0xFF };
+const u8 gJointHandlerPairs1[3] = { 5, 2, 0xFF };
+const u8 gJointHandlerPairs10[3] = { 1, 2, 0xFF };
+const u8 gJointHandlerPairs11[3] = { 4, 2, 0xFF };
+const u8 gJointHandlerPairs12[3] = { 5, 2, 0xFF };
+const u8 gJointHandlerPairs13[3] = { 4, 2, 0xFF };
+const u8 gJointHandlerPairs15[5] = { 2, 2, 3, 2, 0xFF };
+const u8 gJointHandlerPairs16[3] = { 3, 2, 0xFF };
+const u8 gJointHandlerPairs17[3] = { 1, 2, 0xFF };
+const u8 gJointHandlerPairs18[5] = { 43, 2, 44, 2, 0xFF };
+const u8 gJointHandlerPairs19[3] = { 1, 2, 0xFF };
+const u8 gJointHandlerPairs20[3] = { 1, 2, 0xFF };
+const u8 gJointHandlerPairs21[3] = { 13, 2, 0xFF };
+const u8 gJointHandlerPairs22[3] = { 5, 2, 0xFF };
+const u8 gJointHandlerPairs23[7] = { 1, 2, 3, 2, 5, 2, 0xFF };
+const u8 gJointHandlerPairs24[3] = { 29, 2, 0xFF };
+const u8 gJointHandlerPairs25[3] = { 2, 2, 0xFF };
+const u8 gJointHandlerPairs26[3] = { 4, 2, 0xFF };
+const u8 gJointHandlerPairs27[3] = { 3, 2, 0xFF };
+const u8 gJointHandlerPairs28[3] = { 4, 2, 0xFF };
+const u8 gJointHandlerPairs30[3] = { 17, 2, 0xFF };
+const u8 gJointHandlerPairs31[3] = { 4, 2, 0xFF };
+const u8 gJointHandlerPairs32[3] = { 4, 2, 0xFF };
+const u8 gJointHandlerPairs33[3] = { 4, 2, 0xFF };
+const u8 gJointHandlerPairs34[5] = { 3, 2, 5, 2, 0xFF };
+const u8 gJointHandlerPairs44[3] = { 4, 2, 0xFF };
+const u8 gJointHandlerPairs35[3] = { 27, 2, 0xFF };
+const u8 gJointHandlerPairs36[3] = { 25, 2, 0xFF };
+const u8 gJointHandlerPairs37[7] = { 3, 2, 22, 2, 26, 2, 0xFF };
+const u8 gJointHandlerPairs38[3] = { 1, 2, 0xFF };
+const u8 gJointHandlerPairs39[5] = { 4, 2, 5, 2, 0xFF };
+const u8 gJointHandlerPairs40[5] = { 4, 2, 5, 2, 0xFF };
+const u8 gJointHandlerPairs41[5] = { 4, 2, 5, 2, 0xFF };
+const u8 gJointHandlerPairs42[3] = { 4, 2, 0xFF };
+const u8 gJointHandlerPairs43[3] = { 33, 2, 0xFF };
+const u8 gJointHandlerPairs45[3] = { 5, 2, 0xFF };
+const u8 gJointHandlerPairs46[3] = { 4, 2, 0xFF };
+const u8 gJointHandlerPairs47[3] = { 4, 2, 0xFF };
+const u8 gJointHandlerPairs48[3] = { 12, 2, 0xFF };
+const u8 gJointHandlerPairs49[5] = { 4, 2, 5, 2, 0xFF };
+const u8 gJointHandlerPairs50[3] = { 4, 2, 0xFF };
+const u8 gJointHandlerPairs51[3] = { 4, 2, 0xFF };
 
 /* The pointer list: game_58F80 reads entry N - 1 for a jointTable of N. */
-const u8 *D_80084230[51] = {
-    D_80097BAC, D_80097B78, D_80097B74, D_80097B80,
-    D_80097B88, D_80097B9C, D_80097BA8, D_80097B8C,
-    D_80097B90, D_80097BB0, D_80097BB4, D_80097BB8,
-    D_80097BBC, D_80097B70, D_80097BC0, D_80097BC8,
-    D_80097BCC, D_80097BD0, D_80097BD8, D_80097BDC,
-    D_80097BE0, D_80097BE4, D_80097BE8, D_80097BF0,
-    D_80097BF4, D_80097BF8, D_80097BFC, D_80097C00,
-    D_80097BA4, D_80097C04, D_80097C08, D_80097C0C,
-    D_80097C10, D_80097C14, D_80097C20, D_80097C24,
-    D_80097C28, D_80097C30, D_80097C34, D_80097C3C,
-    D_80097C44, D_80097C4C, D_80097C50, D_80097C1C,
-    D_80097C54, D_80097C58, D_80097C5C, D_80097C60,
-    D_80097C64, D_80097C6C, D_80097C70,
+const u8 *gJointHandlerLists[51] = {
+    gJointHandlerPairs1, gJointHandlerPairs2, gJointHandlerPairs3, gJointHandlerPairs4,
+    gJointHandlerPairs5, gJointHandlerPairs6, gJointHandlerPairs7, gJointHandlerPairs8,
+    gJointHandlerPairs9, gJointHandlerPairs10, gJointHandlerPairs11, gJointHandlerPairs12,
+    gJointHandlerPairs13, gJointHandlerPairs14, gJointHandlerPairs15, gJointHandlerPairs16,
+    gJointHandlerPairs17, gJointHandlerPairs18, gJointHandlerPairs19, gJointHandlerPairs20,
+    gJointHandlerPairs21, gJointHandlerPairs22, gJointHandlerPairs23, gJointHandlerPairs24,
+    gJointHandlerPairs25, gJointHandlerPairs26, gJointHandlerPairs27, gJointHandlerPairs28,
+    gJointHandlerPairs29, gJointHandlerPairs30, gJointHandlerPairs31, gJointHandlerPairs32,
+    gJointHandlerPairs33, gJointHandlerPairs34, gJointHandlerPairs35, gJointHandlerPairs36,
+    gJointHandlerPairs37, gJointHandlerPairs38, gJointHandlerPairs39, gJointHandlerPairs40,
+    gJointHandlerPairs41, gJointHandlerPairs42, gJointHandlerPairs43, gJointHandlerPairs44,
+    gJointHandlerPairs45, gJointHandlerPairs46, gJointHandlerPairs47, gJointHandlerPairs48,
+    gJointHandlerPairs49, gJointHandlerPairs50, gJointHandlerPairs51,
 };

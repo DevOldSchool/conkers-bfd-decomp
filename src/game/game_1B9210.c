@@ -10,40 +10,40 @@
 
 f32 random_fraction(void);
 
-typedef struct Game1B9210Emitter {
+typedef struct ActorTrailEmitter {
     u8 unk_0;
     u8 group;
     u8 unk_2[0xA];
-    u8 unk_C;
+    u8 key;
     u8 unk_D[3];
     f32 speedBase;
     f32 speedRange;
-    f32 riseBase;
-    f32 riseRange;
+    f32 widthBase;
+    f32 widthRange;
     s16 countRange;
     s16 angleRange;
     Actor *model;
-    u8 unk_28;
-    u8 color;
-    u8 unk_2A;
+    u8 ownerId;
+    u8 textureIndex;
+    u8 motionFlags;
     u8 unk_2B;
     s32 timers[2];
     f32 x[2];
     f32 z[2];
-} Game1B9210Emitter;
+} ActorTrailEmitter;
 
-typedef struct Game1B9210TrailLink {
-    Game1B9210Emitter *owner;
+typedef struct ActorTrailLink {
+    ActorTrailEmitter *owner;
     s8 index;
-} Game1B9210TrailLink;
+} ActorTrailLink;
 
-typedef struct Game1B9210TrailPayload {
+typedef struct ActorTrailPayload {
     TrailMotion motion;
-    Game1B9210TrailLink link;
-} Game1B9210TrailPayload;
+    ActorTrailLink link;
+} ActorTrailPayload;
 
-void func_1518BD60(u8 *arg0) {
-    Game1B9210Emitter *emitter = (Game1B9210Emitter *)arg0;
+void actor_trail_emitter_update(u8 *data) {
+    ActorTrailEmitter *emitter = (ActorTrailEmitter *)data;
     f32 speed;
     TrailEffectParams spawn;
     TrailMotionParams motion;
@@ -53,13 +53,14 @@ void func_1518BD60(u8 *arg0) {
     u32 angle;
     u8 index;
     TrailEffect *trail;
-    Game1B9210TrailLink *link;
+    ActorTrailLink *link;
     Actor *model;
 
     for (index = 0; index < 2; index++) {
         emitter->timers[index] -= gFrameTicks;
         model = emitter->model;
-        if (model != NULL && model->interaction_state != 0 && model->jointMatrices != NULL && model->unique_id == emitter->unk_28) {
+        if (model != NULL && model->interaction_state != 0 && model->jointMatrices != NULL &&
+             model->unique_id == emitter->ownerId) {
             if (emitter->timers[index] < 0) {
                 angle = random_u32() % (u32)(emitter->angleRange + 1);
                 sine = effect_cos_byte(angle);
@@ -79,16 +80,18 @@ void func_1518BD60(u8 *arg0) {
                 spawn.callbackSet = 1;
                 spawn.flags = 1;
                 spawn.timer = random_u32() % 21U + 0x50;
-                motion.texture = emitter->color;
-                motion.width = random_fraction() * emitter->riseRange + emitter->riseBase;
+                motion.texture = emitter->textureIndex;
+                motion.width = random_fraction() * emitter->widthRange + emitter->widthBase;
                 motion.velocity.y = 0.0f;
                 motion.gravity = 0.654f;
                 motion.velocity.x = speed * cosine;
                 motion.velocity.z = speed * sine;
-                motion.flags = emitter->unk_2A | 8;
+                motion.flags = emitter->motionFlags | 8;
                 motion.intensity = 0xFF - ((emitter->model->groundMaterial >> 5) & 3) * 64;
                 motion.alpha = 0xFF;
-                trail = trail_effect_create_with_motion(&spawn, &motion, spawn.capacity * sizeof(Vec3f) + sizeof(Game1B9210TrailLink), 5, 1, 0, 2, 1, 0, 0, 0, &setup, 0, emitter->unk_C, emitter->group);
+                trail = trail_effect_create_with_motion(&spawn, &motion,
+                    spawn.capacity * sizeof(Vec3f) + sizeof(ActorTrailLink), 5, 1, 0, 2, 1, 0, 0, 0, &setup, 0,
+                    emitter->key, emitter->group);
                 // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
                 // here, so its wording and position are a guess. The ROM only shows index, promoted to int, saved at
                 // 0x1518BE24 (or $s4,$s3,$zero) for the store at 0x1518C018 (sb $s4,0x4($v1)), so index is evaluated on every
@@ -96,14 +99,14 @@ void func_1518BD60(u8 *arg0) {
                 if (index == 0) {
                 }
                 if (trail != NULL) {
-                    link = &((Game1B9210TrailPayload *)trail->data)->link;
+                    link = &((ActorTrailPayload *)trail->data)->link;
                     link->owner = emitter;
                     link->index = index;
                 }
                 model = emitter->model;
             }
-            emitter->x[index] = ((s16 (*)[3])&model->unk_1AC)[index][0];
-            emitter->z[index] = ((s16 (*)[3])&emitter->model->unk_1AC)[index][2];
+            emitter->x[index] = ((s16 (*)[3])&model->boxPointAX)[index][0];
+            emitter->z[index] = ((s16 (*)[3])&emitter->model->boxPointAX)[index][2];
         }
     }
 }
@@ -111,10 +114,10 @@ void func_1518BD60(u8 *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-s32 func_1518C0B8(TrailEffect *arg0) {
-    Game1B9210TrailPayload *payload;
+s32 actor_trail_grow_from_box(TrailEffect *trail) {
+    ActorTrailPayload *payload;
     TrailMotionPoint *points;
-    Game1B9210TrailLink *link;
+    ActorTrailLink *link;
     Vec3f *velocities;
     s32 i;
     Vec3f base;
@@ -130,20 +133,20 @@ s32 func_1518C0B8(TrailEffect *arg0) {
     u16 angle;
     u16 step;
 
-    points = arg0->points;
-    payload = arg0->data;
+    points = trail->points;
+    payload = trail->data;
     link = &payload->link;
     velocities = (Vec3f *)(payload + 1);
-    i = arg0->tail;
+    i = trail->tail;
     if (link->owner->model == NULL || link->owner->model->interaction_state == 0 ||
-        link->owner->model->jointMatrices == NULL || link->owner->model->unique_id != link->owner->unk_28) {
+        link->owner->model->jointMatrices == NULL || link->owner->model->unique_id != link->owner->ownerId) {
         return 0;
     }
-    base.x = ((s16 (*)[3])&link->owner->model->unk_1AC)[link->index][0];
-    base.y = ((s16 (*)[3])&link->owner->model->unk_1AC)[link->index][1];
-    base.z = ((s16 (*)[3])&link->owner->model->unk_1AC)[link->index][2];
-    dx = link->owner->model->unk_1B8[0] * 0.00390625f;
-    dz = link->owner->model->unk_1B8[2] * 0.00390625f;
+    base.x = ((s16 (*)[3])&link->owner->model->boxPointAX)[link->index][0];
+    base.y = ((s16 (*)[3])&link->owner->model->boxPointAX)[link->index][1];
+    base.z = ((s16 (*)[3])&link->owner->model->boxPointAX)[link->index][2];
+    dx = link->owner->model->boxForward[0] * 0.00390625f;
+    dz = link->owner->model->boxForward[2] * 0.00390625f;
     if (dx * dx + dz * dz != 0.0f) {
         f32 inverse;
 
@@ -154,7 +157,7 @@ s32 func_1518C0B8(TrailEffect *arg0) {
         // RULE-EXCEPTION: int zero for floats (as in the stores below), one mtc1 zero,$f0 at 0x1518C230 copied by mov.s; 0.0f scores 465
         cosine = sine = 0;
     }
-    while (i != arg0->head) {
+    while (i != trail->head) {
         // RULE-EXCEPTION: in-place update, keeps addu t1,a2,t8 (base first) at 0x1518C288; &velocities[i] or velocities + i scores 10
         velocity = velocities;
         velocity += i;
@@ -166,32 +169,32 @@ s32 func_1518C0B8(TrailEffect *arg0) {
         points[i].position.y = velocity->y + base.y;
         points[i].position.z = -(velocity->x * sine) + (base.z + velocity->z * cosine);
         i++;
-        if (i == arg0->capacity) {
+        if (i == trail->capacity) {
             i = 0;
         }
     }
-    if (arg0->count < arg0->capacity - 1) {
+    if (trail->count < trail->capacity - 1) {
         angle = 0;
         step = 0;
-        if (arg0->count != 0) {
-            step = 0x1000 / arg0->count;
+        if (trail->count != 0) {
+            step = 0x1000 / trail->count;
         }
-        points[arg0->head].position = base;
-        points[arg0->head].velocityY = 0;
-        velocities[arg0->head].x = 0;
-        velocities[arg0->head].y = 0;
-        velocities[arg0->head].z = 0;
-        arg0->count++;
-        arg0->head++;
-        if (arg0->head == arg0->capacity) {
-            arg0->head = 0;
+        points[trail->head].position = base;
+        points[trail->head].velocityY = 0;
+        velocities[trail->head].x = 0;
+        velocities[trail->head].y = 0;
+        velocities[trail->head].z = 0;
+        trail->count++;
+        trail->head++;
+        if (trail->head == trail->capacity) {
+            trail->head = 0;
         }
-        i = arg0->tail;
-        while (i != arg0->head) {
+        i = trail->tail;
+        while (i != trail->head) {
             points[i].textureOffset = angle;
             i++;
             angle += step;
-            if (i == arg0->capacity) {
+            if (i == trail->capacity) {
                 i = 0;
             }
         }
@@ -213,65 +216,65 @@ s32 func_1518C0B8(TrailEffect *arg0) {
     }
     return 1;
 }
-s32 func_1518C540(TrailEffect *arg0) {
-    s32 var_v1;
+s32 actor_trail_fade(TrailEffect *trail) {
+    s32 alpha;
     TrailMotion *motion;
 
-    motion = arg0->data;
-    var_v1 = arg0->timer;
-    var_v1 *= 8;
-    if (var_v1 >= 0x100) {
-        var_v1 = 0xFF;
+    motion = trail->data;
+    alpha = trail->timer;
+    alpha *= 8;
+    if (alpha >= 0x100) {
+        alpha = 0xFF;
     }
-    motion->alpha = var_v1;
-    if ((var_v1 & 0xFF) < 0) {
+    motion->alpha = alpha;
+    if ((alpha & 0xFF) < 0) {
         return 0;
     }
     return 1;
 }
-typedef struct Game1B9210EffectPacket {
-    u8 pad0[0x80];
-    s32 field80;
-    u8 pad84[6];
-    s16 field8A;
-    s16 field8C;
-    s16 field8E;
-    s16 field90;
-    s16 field92;
-    s16 field94;
-    s16 field96;
-    s16 field98;
-    u8 pad9A[6];
-    s8 fieldA0;
-    s8 fieldA1;
-    s8 fieldA2;
-    u8 fieldA3;
-    u8 fieldA4;
-    u8 padA5[3];
-} Game1B9210EffectPacket;
+typedef struct ActorTrailSplash {
+    u8 unk_0[0x80];
+    s32 unk_80;
+    u8 unk_84[6];
+    s16 frameSpeed;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 halfWidth;
+    s16 halfHeight;
+    s16 surfaceY;
+    s16 flags;
+    u8 unk_9A[6];
+    s8 texture;
+    s8 unk_A1;
+    s8 callback;
+    u8 unk_A3;
+    u8 alpha;
+    u8 unk_A5[3];
+} ActorTrailSplash;
 
-void func_1516865C(void *, u8, u8, u8, u8);
+void upright_sprite_init_vertices(void *, u8, u8, u8, u8);
 
-s32 func_1518C57C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
-    Game1B9210EffectPacket packet;
+s32 actor_trail_hit_ground(TrailEffect *trail, s32 arg1, s32 arg2, s32 arg3, f32 height) {
+    ActorTrailSplash packet;
     TrailMotion *motion;
     TrailMotionPoint *points;
 
-    motion = arg0->data;
-    points = arg0->points;
-    packet.field80 = 0;
-    packet.field8A = 0x100;
-    packet.field8C = (s32)points[arg0->tail].position.x;
-    packet.field8E = (s32)arg4;
-    packet.field90 = (s32)points[arg0->tail].position.z;
-    packet.field92 = packet.field94 = (random_u32() % 21U) + 0x23;
-    packet.fieldA2 = -1;
-    packet.fieldA0 = 0x12;
-    packet.field98 = 0xC;
-    packet.fieldA1 = 0;
-    packet.field96 = (s32)arg4;
-    func_1516865C(&packet, 0xFF, 0xFF, 0xFF, 0xFF);
-    func_15168800(&packet, arg0->unk_0C, arg0->link.group);
+    motion = trail->data;
+    points = trail->points;
+    packet.unk_80 = 0;
+    packet.frameSpeed = 0x100;
+    packet.x = (s32)points[trail->tail].position.x;
+    packet.y = (s32)height;
+    packet.z = (s32)points[trail->tail].position.z;
+    packet.halfWidth = packet.halfHeight = (random_u32() % 21U) + 0x23;
+    packet.callback = -1;
+    packet.texture = 0x12;
+    packet.flags = 0xC;
+    packet.unk_A1 = 0;
+    packet.surfaceY = (s32)height;
+    upright_sprite_init_vertices(&packet, 0xFF, 0xFF, 0xFF, 0xFF);
+    upright_sprite_create(&packet, trail->unk_0C, trail->link.group);
     motion->update = 4;
     return 1;
 }
@@ -280,60 +283,60 @@ u8 liquid_get_level_kind(void);
 f32 random_fraction(void);
 void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
 
-s32 func_1518C69C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
+s32 actor_trail_hit_water(TrailEffect *trail, s32 arg1, s32 arg2, s32 arg3, f32 height,
                    s32 arg5) {
-    Game1B9210EffectPacket packet;
+    ActorTrailSplash packet;
     TrailMotion *motion;
     TrailMotionPoint *points;
 
-    motion = arg0->data;
-    points = arg0->points;
-    packet.field80 = 0;
-    packet.field8A = 0x100;
-    packet.field8C = (s32)points[arg0->tail].position.x;
-    packet.field8E = (s32)arg4;
-    packet.field90 = (s32)points[arg0->tail].position.z;
-    packet.field92 = packet.field94 = (random_u32() % 21U) + 0x23;
-    packet.fieldA2 = -1;
-    packet.fieldA0 = 0x12;
-    packet.field98 = 0xC;
-    packet.fieldA1 = 0;
-    packet.field96 = (s32)arg4;
-    func_1516865C(&packet, 0xFF, 0xFF, 0xFF, 0xFF);
-    func_15168800(&packet, arg0->unk_0C, arg0->link.group);
+    motion = trail->data;
+    points = trail->points;
+    packet.unk_80 = 0;
+    packet.frameSpeed = 0x100;
+    packet.x = (s32)points[trail->tail].position.x;
+    packet.y = (s32)height;
+    packet.z = (s32)points[trail->tail].position.z;
+    packet.halfWidth = packet.halfHeight = (random_u32() % 21U) + 0x23;
+    packet.callback = -1;
+    packet.texture = 0x12;
+    packet.flags = 0xC;
+    packet.unk_A1 = 0;
+    packet.surfaceY = (s32)height;
+    upright_sprite_init_vertices(&packet, 0xFF, 0xFF, 0xFF, 0xFF);
+    upright_sprite_create(&packet, trail->unk_0C, trail->link.group);
     motion->update = 4;
     {
         u8 kind;
         f32 position[3];
 
-        position[0] = points[arg0->tail].position.x;
-        position[1] = arg4;
-        position[2] = points[arg0->tail].position.z;
+        position[0] = points[trail->tail].position.x;
+        position[1] = height;
+        position[2] = points[trail->tail].position.z;
         kind = liquid_get_level_kind();
         liquid_ripple_create(kind, random_fraction() * 40.0f + 100.0f, 0xFF,
-                      arg5, position, arg0->unk_0C, arg0->link.group);
+                      arg5, position, trail->unk_0C, trail->link.group);
     }
     return 1;
 }
 
-void func_1518C850(Game1B9210Emitter *arg0, EffectEvent *arg1, u8 arg2) {
-    if (arg2 == 0x2D) {
-        if (arg0->model == arg1->subject.object) {
-            arg0->model = arg1->unk_04.object;
-            arg0->unk_28 = arg1->unk_09;
-        } else if (arg0->model == arg1->unk_04.object) {
+void actor_trail_emitter_event(ActorTrailEmitter *emitter, EffectEvent *event, u8 eventType) {
+    if (eventType == 0x2D) {
+        if (emitter->model == event->subject.object) {
+            emitter->model = event->unk_04.object;
+            emitter->ownerId = event->unk_09;
+        } else if (emitter->model == event->unk_04.object) {
             // RULE-EXCEPTION: copy, after sb $t0,40($a0) the ROM leaves by a branch of its own, with a nop in its delay slot; with
-            // arg0 the store moves into that slot
-            Game1B9210Emitter *dst = arg0;
+            // emitter the store moves into that slot
+            ActorTrailEmitter *dst = emitter;
 
-            dst->model = arg1->subject.object;
-            dst->unk_28 = arg1->unk_08;
+            dst->model = event->subject.object;
+            dst->ownerId = event->unk_08;
         }
-    } else if (arg2 == 0) {
-        void *temp_v0 = arg1->subject.object;
+    } else if (eventType == 0) {
+        void *subject = event->subject.object;
 
-        if ((temp_v0 == arg0->model) || (arg1->unk_04.key == arg0->unk_28)) {
-            effect_destroy(arg0);
+        if ((subject == emitter->model) || (event->unk_04.key == emitter->ownerId)) {
+            effect_destroy(emitter);
         }
     }
 }

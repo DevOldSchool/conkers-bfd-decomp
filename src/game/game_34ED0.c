@@ -10,5 +10,5 @@ void bzero(void *arg0, s32 arg1);
 
 void game_clear_bss(void) {
     bzero(&gCollisionTriangleEnd, (u8 *)&gCheatFlags - (u8 *)&gCollisionTriangleEnd);
-    bzero(&D_80044B20, 0x3E000);
+    bzero(&gAudioHeapStorage, 0x3E000);
 }

@@ -12,148 +12,148 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups_final.md
  */
 
-typedef struct Game1FEA80Body {
-    u8 *model;
+typedef struct GroundTrackMotion {
+    u8 *actor;
     u8 unk_04[0x14];
     Vec3f position;
-    f32 velocityX;
-    f32 velocityY;
-    f32 velocityZ;
-    f32 speed;
-} Game1FEA80Body;
+    f32 deltaX;
+    f32 deltaY;
+    f32 deltaZ;
+    f32 distance;
+} GroundTrackMotion;
 
-typedef struct Game1FEA80Owner {
+typedef struct GroundTrackOwner {
     u8 unk_00[0x28];
-    Game1FEA80Body body;
-} Game1FEA80Owner;
+    GroundTrackMotion body;
+} GroundTrackOwner;
 
 typedef struct {
-    Game1FEA80Owner *owner;
-    f32 texture;
-    u8 unk_08[4];
+    GroundTrackOwner *owner;
+    f32 textureT;
+    u8 alphaBytes[4];
     f32 limit;
     f32 widthBase;
-    f32 widthScale;
-    f32 alphaScale;
-    f32 ownerScale;
-} Game1FEA80TrailState;
+    f32 widthRange;
+    f32 maxAlpha;
+    f32 actorScale;
+} GroundTrackStripState;
 
-typedef struct Game1FEA80Vec2 {
+typedef struct GroundTrackNormal {
     f32 x, z;
-} Game1FEA80Vec2;
+} GroundTrackNormal;
 
 typedef struct {
     Vec3f position;
     f32 length;
-    f32 inverseLength;
+    f32 inverseLengthXZ;
     u8 alpha;
-    u8 pad15[3];
-    f32 texture;
+    u8 unk_15[3];
+    f32 textureT;
     f32 width;
-    Game1FEA80Vec2 direction;
-} Game1FEA80TrailPoint;
+    GroundTrackNormal direction;
+} GroundTrackPoint;
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 math_wrap_range(f32, f32, f32);
 
-typedef struct Game1FEA80TrailActor {
-    u8 pad00[0x10];
+typedef struct GroundTrackStrip {
+    u8 unk_0[0x10];
     Vec3f position;
-    s16 field1C;
+    s16 timer;
     u16 flags;
-    u8 pad20[5];
+    u8 unk_20[5];
     u8 capacity;
-    u8 pad26[6];
+    u8 unk_26[6];
     s8 count;
-    s8 head;
     s8 tail;
-    u8 pad2F[0x65];
-    Game1FEA80TrailPoint *points;
-    Game1FEA80TrailState *state;
-} Game1FEA80TrailActor;
+    s8 head;
+    u8 unk_2F[0x65];
+    GroundTrackPoint *points;
+    GroundTrackStripState *state;
+} GroundTrackStrip;
 
-s32 func_151D15D0(Game1FEA80TrailActor *arg0) {
-    Game1FEA80TrailState *state;
-    Game1FEA80TrailPoint *points;
-    Game1FEA80Owner *owner;
-    Game1FEA80Body *body;
+s32 ground_track_sample(GroundTrackStrip *trail) {
+    GroundTrackStripState *state;
+    GroundTrackPoint *points;
+    GroundTrackOwner *owner;
+    GroundTrackMotion *body;
 
-    state = arg0->state;
-    points = arg0->points;
+    state = trail->state;
+    points = trail->points;
     owner = state->owner;
     body = &owner->body;
     if (gFrameTicks > 0) {
-        arg0->position = body->position;
-        arg0->flags |= 4;
+        trail->position = body->position;
+        trail->flags |= 4;
         {
-            // RULE-EXCEPTION: block scope, the reference loads arg0->tail (lb $t3,46($a0) at 0x151D1624) only after the flags store; with these locals declared at the top of the if body the assembler moves it ahead of the store
-            Game1FEA80TrailPoint *current = &points[arg0->tail];
+            // RULE-EXCEPTION: block scope, the reference loads trail->head (lb $t3,46($a0) at 0x151D1624) only after the flags store; with these locals declared at the top of the if body the assembler moves it ahead of the store
+            GroundTrackPoint *current = &points[trail->head];
             f32 length;
 
-            current->position = arg0->position;
-            current->length = body->speed;
-            length = sqrtf(body->velocityX * body->velocityX + body->velocityZ * body->velocityZ);
+            current->position = trail->position;
+            current->length = body->distance;
+            length = sqrtf(body->deltaX * body->deltaX + body->deltaZ * body->deltaZ);
             if (length == 0.0f) {
-                current->inverseLength = 1.0f;
+                current->inverseLengthXZ = 1.0f;
             } else {
-                current->inverseLength = 1.0f / length;
+                current->inverseLengthXZ = 1.0f / length;
             }
             current->width = 100.0f;
-            current->texture = state->texture;
+            current->textureT = state->textureT;
             current->alpha = 255;
-            state->texture += current->length * 21.85f;
-            state->texture = math_wrap_range(state->texture, 8192.0f, 0.0f);
+            state->textureT += current->length * 21.85f;
+            state->textureT = math_wrap_range(state->textureT, 8192.0f, 0.0f);
             if (length) {
-                current->direction.x = -body->velocityZ * current->inverseLength;
-                current->direction.z = body->velocityX * current->inverseLength;
+                current->direction.x = -body->deltaZ * current->inverseLengthXZ;
+                current->direction.z = body->deltaX * current->inverseLengthXZ;
             } else {
                 current->direction.x = 0.0f;
                 current->direction.z = 0.0f;
             }
-            arg0->tail++;
-            if (arg0->tail == arg0->capacity) {
-                arg0->tail = 0;
+            trail->head++;
+            if (trail->head == trail->capacity) {
+                trail->head = 0;
             }
-            arg0->count++;
-            if (arg0->tail == arg0->head) {
-                arg0->head++;
-                if (arg0->head == arg0->capacity) {
-                    arg0->head = 0;
+            trail->count++;
+            if (trail->head == trail->tail) {
+                trail->tail++;
+                if (trail->tail == trail->capacity) {
+                    trail->tail = 0;
                 }
-                arg0->count--;
+                trail->count--;
             }
-            if (arg0->count >= 3) {
-                Game1FEA80TrailPoint *middle;
-                Game1FEA80TrailPoint *older;
+            if (trail->count >= 3) {
+                GroundTrackPoint *middle;
+                GroundTrackPoint *older;
                 s16 index, previous;
                 f32 nextX;
                 f32 nextZ;
-                Game1FEA80Vec2 previousDirection;
+                GroundTrackNormal previousDirection;
                 f32 currentInverse;
                 f32 previousInverse;
-                Game1FEA80Vec2 normal;
+                GroundTrackNormal normal;
                 f32 magnitude;
 
-                index = arg0->tail - 1;
+                index = trail->head - 1;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
                 index--;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
                 previous = index - 1;
                 if (previous < 0) {
-                    previous = arg0->capacity - 1;
+                    previous = trail->capacity - 1;
                 }
                 if (current->length) {
                     middle = &points[index];
                     if (middle->length) {
                         older = &points[previous];
-                        // RULE-EXCEPTION: frame, the ROM never touches sp+0x40, this local's home; reading current->inverseLength directly moves the homes of normal, magnitude and body up 4 bytes
-                        currentInverse = current->inverseLength;
-                        previousInverse = middle->inverseLength;
+                        // RULE-EXCEPTION: frame, the ROM never touches sp+0x40, this local's home; reading current->inverseLengthXZ directly moves the homes of normal, magnitude and body up 4 bytes
+                        currentInverse = current->inverseLengthXZ;
+                        previousInverse = middle->inverseLengthXZ;
                         nextX = (current->position.x - middle->position.x) * currentInverse;
                         nextZ = (current->position.z - middle->position.z) * currentInverse;
                         previousDirection.x = (older->position.x - middle->position.x) * previousInverse;
@@ -179,45 +179,45 @@ s32 func_151D15D0(Game1FEA80TrailActor *arg0) {
     return 1;
 }
 
-s32 func_151D197C(Game1FEA80TrailActor *arg0) {
-    Game1FEA80TrailState *state;
-    Game1FEA80TrailPoint *points;
+s32 ground_track_trim_and_fade(GroundTrackStrip *trail) {
+    GroundTrackStripState *state;
+    GroundTrackPoint *points;
     f32 total;
     f32 inverse;
     s32 count;
 
-    state = arg0->state;
-    points = arg0->points;
+    state = trail->state;
+    points = trail->points;
     if (state->owner != NULL) {
-        Actor *model = (Actor *)state->owner->body.model;
+        Actor *actor = (Actor *)state->owner->body.actor;
 
-        state->ownerScale = model->xz_scale;
+        state->actorScale = actor->xz_scale;
     }
-    count = arg0->count;
+    count = trail->count;
     if (count >= 2) {
         f32 limit;
         s32 index;
         s32 current;
-        Game1FEA80TrailPoint *point;
+        GroundTrackPoint *point;
 
         total = 0.0f;
-        index = arg0->tail - 1;
+        index = trail->head - 1;
         if (index < 0) {
-            index = arg0->capacity - 1;
+            index = trail->capacity - 1;
         }
-        if (index != arg0->head) {
+        if (index != trail->tail) {
             limit = state->limit;
             do {
                 current = index;
                 index--;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
                 point = &points[current];
                 total += point->length;
                 if (limit < total) {
                     if (point->length != 0) {
-                        Game1FEA80TrailPoint *next;
+                        GroundTrackPoint *next;
                         f32 ratio;
                         f32 nx, ny, nz;
                         f32 dx, dy, dz;
@@ -235,20 +235,20 @@ s32 func_151D197C(Game1FEA80TrailActor *arg0) {
                         next->position.z = nz - dz * ratio;
                         point->length *= 1.0f - ratio;
                     }
-                    if (index != arg0->head) {
+                    if (index != trail->tail) {
                         do {
-                            arg0->head++;
-                            if (arg0->head == arg0->capacity) {
-                                arg0->head = 0;
+                            trail->tail++;
+                            if (trail->tail == trail->capacity) {
+                                trail->tail = 0;
                             }
-                            arg0->count--;
-                        } while (index != arg0->head);
+                            trail->count--;
+                        } while (index != trail->tail);
                     }
                     limit = state->limit;
                     total = limit;
                 }
-            } while (index != arg0->head);
-            count = arg0->count;
+            } while (index != trail->tail);
+            count = trail->count;
         }
         if (total != 0) {
             inverse = 1.0f / total;
@@ -262,39 +262,39 @@ s32 func_151D197C(Game1FEA80TrailActor *arg0) {
         f32 alphaFactor;
         s32 index;
 
-        index = arg0->tail;
+        index = trail->head;
         remaining = total;
-        widthFactor = state->widthScale * state->ownerScale * inverse;
-        alphaFactor = state->alphaScale * inverse;
+        widthFactor = state->widthRange * state->actorScale * inverse;
+        alphaFactor = state->maxAlpha * inverse;
         do {
-            Game1FEA80TrailPoint *point;
+            GroundTrackPoint *point;
 
             index--;
             if (index < 0) {
-                index = arg0->capacity - 1;
+                index = trail->capacity - 1;
             }
             point = &points[index];
-            point->width = state->widthBase * state->ownerScale + remaining * widthFactor;
+            point->width = state->widthBase * state->actorScale + remaining * widthFactor;
             point->alpha = remaining * alphaFactor;
             remaining -= point->length;
-        } while (index != arg0->head);
+        } while (index != trail->tail);
     }
-    if ((arg0->flags & 1) && (arg0->flags & 8)) {
-        state->unk_08[0] = arg0->field1C * 6;
+    if ((trail->flags & 1) && (trail->flags & 8)) {
+        state->alphaBytes[0] = trail->timer * 6;
     }
     return 1;
 }
-typedef struct Game1FEA80RibbonVertex {
+typedef struct GroundTrackVertex {
     s16 x, y, z;
     s16 flag;
     s16 s, t;
     u8 r, g, b, a;
-} Game1FEA80RibbonVertex;
+} GroundTrackVertex;
 
-typedef struct Game1FEA80RibbonState {
-    u8 pad0[8];
+typedef struct GroundTrackDrawState {
+    u8 unk_0[8];
     u8 alpha;
-} Game1FEA80RibbonState;
+} GroundTrackDrawState;
 
 void *memcpy(void *, const void *, u32);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
@@ -303,11 +303,11 @@ Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151D1C98(u8 *arg0, Gfx *gdl, s16 arg2) {
-    Game1FEA80RibbonState *state;
+Gfx *ground_track_draw(u8 *trail, Gfx *gdl, s16 view) {
+    GroundTrackDrawState *state;
     Vec3f next;
     Vec3f first;
-    Game1FEA80TrailPoint *points;
+    GroundTrackPoint *points;
     s32 index;
     s32 previous;
     u8 flag;
@@ -316,17 +316,18 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *gdl, s16 arg2) {
     f32 firstZ;
     f32 nextX;
     f32 nextZ;
-    f32 firstTexture;
-    f32 nextTexture;
+    f32 firstT;
+    f32 nextT;
     u16 firstAlpha;
-    Game1FEA80RibbonVertex *vtx;
+    GroundTrackVertex *vtx;
 
-    if (((TrailEffect *)arg0)->count < 2) {
+    if (((TrailEffect *)trail)->count < 2) {
         return gdl;
     }
-    state = ((TrailEffect *)arg0)->data;
-    points = ((TrailEffect *)arg0)->points;
-    double_buffer_get(((TrailEffect *)arg0)->buffers, arg2, (((TrailEffect *)arg0)->capacity * 2 + 10) * sizeof(Game1FEA80RibbonVertex), (void **)&vtx, NULL);
+    state = ((TrailEffect *)trail)->data;
+    points = ((TrailEffect *)trail)->points;
+    double_buffer_get(((TrailEffect *)trail)->buffers, view,
+                      (((TrailEffect *)trail)->capacity * 2 + 10) * sizeof(GroundTrackVertex), (void **)&vtx, NULL);
     if (vtx == NULL) {
         return gdl;
     }
@@ -335,29 +336,29 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *gdl, s16 arg2) {
     gdl = render_set_geometry_mode(gdl, 0x220005, 0x1D0600);
     gdl = render_set_combine_mode(gdl, 0x4C, &flag);
     gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[1][0] | gRenderModes[1][1], &flag);
-    previous = ((TrailEffect *)arg0)->head - 1;
+    previous = ((TrailEffect *)trail)->head - 1;
     if (previous < 0) {
-        previous = ((TrailEffect *)arg0)->capacity - 1;
+        previous = ((TrailEffect *)trail)->capacity - 1;
     }
     index = previous - 1;
     if (index < 0) {
-        index = ((TrailEffect *)arg0)->capacity - 1;
+        index = ((TrailEffect *)trail)->capacity - 1;
     }
     first = points[previous].position;
     firstX = points[previous].width * points[previous].direction.x;
     firstZ = points[previous].width * points[previous].direction.z;
     firstAlpha = (points[previous].alpha * state->alpha) >> 8;
-    firstTexture = points[previous].texture;
+    firstT = points[previous].textureT;
     next = points[index].position;
     nextX = points[index].width * points[index].direction.x;
     nextZ = points[index].width * points[index].direction.z;
     nextAlpha = (points[index].alpha * state->alpha) >> 8;
-    nextTexture = points[index].texture;
+    nextT = points[index].textureT;
     vtx->x = first.x + firstX;
     vtx->y = first.y;
     vtx->z = first.z + firstZ;
     vtx->a = firstAlpha;
-    vtx->t = firstTexture;
+    vtx->t = firstT;
     vtx->s = 0x7FF;
     vtx->flag = 0;
     vtx++;
@@ -365,7 +366,7 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *gdl, s16 arg2) {
     vtx->y = first.y;
     vtx->z = first.z - firstZ;
     vtx->a = firstAlpha;
-    vtx->t = firstTexture;
+    vtx->t = firstT;
     vtx->s = 0;
     vtx->flag = 0;
     vtx++;
@@ -374,7 +375,7 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *gdl, s16 arg2) {
         vtx->y = next.y;
         vtx->z = next.z + nextZ;
         vtx->a = nextAlpha;
-        vtx->t = nextTexture;
+        vtx->t = nextT;
         vtx->s = 0x7FF;
         vtx->flag = 0;
         vtx++;
@@ -382,13 +383,13 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *gdl, s16 arg2) {
         vtx->y = next.y;
         vtx->z = next.z - nextZ;
         vtx->a = nextAlpha;
-        vtx->t = nextTexture;
+        vtx->t = nextT;
         vtx->s = 0;
         vtx->flag = 0;
         vtx++;
         gSPVertex(gdl++, vtx - 4, 4, 0);
         gSP2Triangles(gdl++, 0, 1, 2, 0, 1, 3, 2, 0);
-        if (firstTexture < nextTexture) {
+        if (firstT < nextT) {
             memcpy(vtx, vtx - 2, 0x20);
             vtx[-2].t -= 0x2000;
             vtx++;
@@ -398,42 +399,42 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *gdl, s16 arg2) {
         previous = index;
         index--;
         if (index < 0) {
-            index = ((TrailEffect *)arg0)->capacity - 1;
+            index = ((TrailEffect *)trail)->capacity - 1;
         }
-        if (previous != ((TrailEffect *)arg0)->tail) {
+        if (previous != ((TrailEffect *)trail)->tail) {
             next = points[index].position;
             nextX = points[index].width * points[index].direction.x;
-            firstTexture = points[previous].texture;
+            firstT = points[previous].textureT;
             nextZ = points[index].width * points[index].direction.z;
-            nextTexture = points[index].texture;
+            nextT = points[index].textureT;
             nextAlpha = (points[index].alpha * state->alpha) >> 8;
         }
-    } while (previous != ((TrailEffect *)arg0)->tail);
+    } while (previous != ((TrailEffect *)trail)->tail);
     return gdl;
 }
-typedef struct Game1FEA80Leaf {
-    u8 pad0[0x30];
-    s32 field_30;
-} Game1FEA80Leaf;
+typedef struct GroundTrackReleaseOwner {
+    u8 unk_0[0x30];
+    s32 trail;
+} GroundTrackReleaseOwner;
 
-typedef struct Game1FEA80Object {
-    u8 pad0[0x98];
-    Game1FEA80Leaf **data;
-} Game1FEA80Object;
+typedef struct GroundTrackReleaseStrip {
+    u8 unk_0[0x98];
+    GroundTrackReleaseOwner **data;
+} GroundTrackReleaseStrip;
 
-void func_151D223C(Game1FEA80Object *arg0) {
-    register Game1FEA80Leaf **link = arg0->data;
-    register Game1FEA80Leaf *leaf = *link;
+void ground_track_unlink(GroundTrackReleaseStrip *trail) {
+    register GroundTrackReleaseOwner **link = trail->data;
+    register GroundTrackReleaseOwner *owner = *link;
 
-    if (leaf) {
-        leaf->field_30 = 0;
+    if (owner) {
+        owner->trail = 0;
     }
 }
-void func_151D2258(Game1FEA80Object *arg0) {
-    func_151D223C(arg0);
-    trail_effect_free_later(arg0);
+void ground_track_strip_free_later(GroundTrackReleaseStrip *trail) {
+    ground_track_unlink(trail);
+    trail_effect_free_later(trail);
 }
-void func_151D2284(Game1FEA80Object *arg0) {
-    func_151D223C(arg0);
-    trail_effect_free(arg0);
+void ground_track_strip_free(GroundTrackReleaseStrip *trail) {
+    ground_track_unlink(trail);
+    trail_effect_free(trail);
 }

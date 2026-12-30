@@ -16,7 +16,7 @@
 
 typedef struct {
     u32 words[0x10];
-} Game138B40Work;
+} ViewProjectionWork;
 
 void matrix_multiply(void *, void *, void *);
 void guMtxL2F(void *, s32);
@@ -24,40 +24,40 @@ void view_update_planes(s32);
 
 void view_update_projections(void) {
     s16 i;
-    Game138B40Work sp4C;
+    ViewProjectionWork projection;
 
     for (i = 0; i <= gViewLastIndex; i++) {
-        guMtxL2F(&sp4C, (s32)&gViews[i].matrices[gFrameBufferIndex]);
+        guMtxL2F(&projection, (s32)&gViews[i].matrices[gFrameBufferIndex]);
         guMtxL2F(gViewMatricesFloat + i * 64, (s32)(gViewMatrices[gFrameBufferIndex] + (i << 6)));
-        matrix_multiply(gViewMatricesFloat + i * 64, &sp4C, gViewProjectionMatrices[i]);
+        matrix_multiply(gViewMatricesFloat + i * 64, &projection, gViewProjectionMatrices[i]);
         view_update_planes(i);
     }
 }
 
-typedef struct Game138B40Command {
+typedef struct ViewMatrixCommand {
     u32 word0;
     u32 word1;
-} Game138B40Command;
+} ViewMatrixCommand;
 
-Game138B40Command *view_load_matrices(Game138B40Command *arg0, s32 arg1) {
-    { Game138B40Command *command = arg0++; command->word0 = 0xE7000000; command->word1 = 0; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xF9000000; command->word1 = 1; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDA380003; command->word1 = (s32)&gMatrixIdentity; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDB0E0000; command->word1 = gViews[arg1].normalization; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDB040004; command->word1 = 3; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDB04000C; command->word1 = 3; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDB040014; command->word1 = 0xFFFD; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDB04001C; command->word1 = 0xFFFD; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xD9EFFFFF; command->word1 = 0; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDA380007; command->word1 = (s32)&gViews[arg1].matrices[gFrameBufferIndex]; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDA380005; command->word1 = (s32)(gViewMatrices[gFrameBufferIndex] + (arg1 << 6)); }
-    { Game138B40Command *command = arg0++; command->word0 = 0xEF082C3F; command->word1 = 0x552230; }
-    return arg0;
+ViewMatrixCommand *view_load_matrices(ViewMatrixCommand *gdl, s32 view) {
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xE7000000; command->word1 = 0; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xF9000000; command->word1 = 1; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDA380003; command->word1 = (s32)&gMatrixIdentity; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDB0E0000; command->word1 = gViews[view].normalization; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDB040004; command->word1 = 3; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDB04000C; command->word1 = 3; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDB040014; command->word1 = 0xFFFD; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDB04001C; command->word1 = 0xFFFD; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xD9EFFFFF; command->word1 = 0; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDA380007; command->word1 = (s32)&gViews[view].matrices[gFrameBufferIndex]; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDA380005; command->word1 = (s32)(gViewMatrices[gFrameBufferIndex] + (view << 6)); }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xEF082C3F; command->word1 = 0x552230; }
+    return gdl;
 }
 
-void view_update_scale(s32 arg0) {
-    gViewScaleX = gViews[arg0].base_x + (((gViews[arg0].value_x / gViews[arg0].scale_x) - 1.0f) * -1.0f);
-    gViewScaleY = gViews[arg0].base_y + (((gViews[arg0].value_y / gViews[arg0].scale_y) - 1.0f) * -1.0f);
+void view_update_scale(s32 view) {
+    gViewScaleX = gViews[view].baseScaleX + (((gViews[view].fovX / gViews[view].baseFovX) - 1.0f) * -1.0f);
+    gViewScaleY = gViews[view].baseScaleY + (((gViews[view].fovY / gViews[view].baseFovY) - 1.0f) * -1.0f);
 }
 
 void view_update_tint(s32);
@@ -74,26 +74,26 @@ Gfx *lights_draw_nearest(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightO
                    Ambient *, u8 *, s32, u8 *, s32, PointLight **);
 Gfx *func_150A5378(Gfx *, Gfx *, u8 *, s32, s32, s32);
 Gfx *func_150A50C0(Gfx *, Gfx *, u8 *, s32, s32, s32);
-Gfx *func_1512E5F0(Gfx *, Camera *);
+Gfx *camera_copy_depth_row(Gfx *, Camera *);
 Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
-Gfx *func_151742EC(Gfx *, s32);
+Gfx *depth_samples_process(Gfx *, s32);
 
 Gfx *level_draw(Gfx *gdl, s16 viewport) {
     Camera *player;
     s32 skip;
 
     player = &gCameras[viewport];
-    D_800BEBA0 = 1;
+    gGraphicsStartWithPrimary = 1;
     skip = 0;
-    if (gCutsceneState[0] == 1 && D_800C3662 != 0) {
+    if (gCutsceneState[0] == 1 && gCutsceneHideLevel != 0) {
         skip = 1;
     }
     if (gPlayersOutMask & (1 << viewport)) {
         skip = 1;
     }
-    gdl = (Gfx *)view_load_matrices((Game138B40Command *)gdl, viewport);
-    gSPLookAtX(gdl++, &D_800D9B90[gFrameBufferIndex].l[0]);
-    gSPLight(gdl++, &D_800D9B90[gFrameBufferIndex].l[1], 1);
+    gdl = (Gfx *)view_load_matrices((ViewMatrixCommand *)gdl, viewport);
+    gSPLookAtX(gdl++, &gViewLookAt[gFrameBufferIndex].l[0]);
+    gSPLight(gdl++, &gViewLookAt[gFrameBufferIndex].l[1], 1);
     view_update_tint(viewport);
     gdl = render_set_tint_colors(gdl, 0xFF, 0xFF, viewport);
     gdl = func_151733D8(gdl, 1);
@@ -127,9 +127,9 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
                         &gLevelAmbientLights[viewport][gFrameBufferIndex], &gLevelLightCount, 1, NULL, 0x25, gLevelLights);
     if (skip == 0) {
         if (gLevel != LEVEL_INTRO_CUTSCENE) {
-            if (D_800BEAAA != 0) {
+            if (gLevelTreeDrawEnabled != 0) {
                 gDPPipeSync(gdl++);
-                if (D_800DBE62 != 0) {
+                if (gCollisionTreesReady != 0) {
                     if (gLevel != LEVEL_W1_DINO_ARENA && gLevel != LEVEL_WMP_VOLCANO_RACE && gLevel != LEVEL_W1_VOLCANO_RACE) {
                         gdl = func_150A5378(gLevelDisplayLists[0], gdl, gViewMatricesFloat + viewport * 64, 0, 0, 1 << viewport);
                     } else {
@@ -144,15 +144,15 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
                         }
                         gSPDisplayList(gdl++, gLevelSecondaryDisplayList);
                     }
-                    D_800BEBA0 = 0;
+                    gGraphicsStartWithPrimary = 0;
                     if (player->depthRowValid != 0 && (player->availableModes & 8)) {
-                        gdl = func_1512E5F0(gdl, player);
+                        gdl = camera_copy_depth_row(gdl, player);
                         gDPPipeSync(gdl++);
                     }
                 } else {
                     gSPDisplayList(gdl++, gLevelDisplayLists[0]);
                 }
-            } else if (D_800BEAAA != 0) {
+            } else if (gLevelTreeDrawEnabled != 0) {
                 gdl = func_150A50C0(gLevelDisplayLists[0], gdl, gViewMatricesFloat + viewport * 64, 0, 0, 0);
             } else {
                 gSPDisplayList(gdl++, gLevelDisplayLists[0]);
@@ -160,13 +160,13 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
         }
         gdl = lights_write_commands(gdl, (struct Game18A8F0LightOutput *)gLevelLightBuffers[viewport],
                             gLevelLightMax, gLevelLightCount, &gLevelAmbientLights[viewport][gFrameBufferIndex]);
-        if (D_800B0E08 != NULL) {
+        if (gLevelThirdDisplayList != NULL) {
             gDPPipeSync(gdl++);
             gdl = render_set_tint_colors(gdl, 0xFF, 0xFF, viewport);
-            gSPDisplayList(gdl++, D_800B0E08);
+            gSPDisplayList(gdl++, gLevelThirdDisplayList);
         }
     }
-    gdl = func_151742EC(gdl, viewport);
+    gdl = depth_samples_process(gdl, viewport);
     gDPPipeSync(gdl++);
     return gdl;
 }

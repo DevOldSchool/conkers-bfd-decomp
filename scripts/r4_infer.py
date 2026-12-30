@@ -65,7 +65,7 @@ EFFECT_GENERIC_CLASSES = frozenset({0x00, 0x01, 0x03, 0x05, 0x10, 0x42})
 
 # Tables whose callbacks do not all take the same arguments: rows of structures,
 # or one array that several dispatchers share.
-MIXED_TABLES = frozenset({"D_80082BFC", "D_80086730", "D_80088C90", "D_8008B4D4", "D_8008C9C8", "D_16005958"})
+MIXED_TABLES = frozenset({"D_80082BFC", "D_80086730", "gPlacedObjectBehaviors", "D_8008B4D4", "D_8008C9C8", "D_16005958"})
 FUNCTION_ADDRESS_RE = re.compile(r"func_([0-9A-F]{8})$")
 DATA_ADDRESS_RE = re.compile(r"D_([0-9A-F]{8})$")
 MAX_CALLBACK_ARGUMENTS = 6

@@ -11,14 +11,14 @@
 /* Offsets of the paired links; the last two are also the ends of a single line.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_800AA320 = { 77.0f, 20.0f, 67.0f };
-const Vec3f D_800AA32C = { -77.0f, 20.0f, 67.0f };
-const Vec3f D_800AA338 = { -6.0f, 0.0f, 0.0f };
-const Vec3f D_800AA344 = { 6.0f, 0.0f, 0.0f };
-const Vec3f D_800AA350 = { -12.0f, 0.0f, 0.0f };
-const Vec3f D_800AA35C = { 12.0f, 0.0f, 0.0f };
-const Vec3f D_800AA368 = { 27.0f, 42.0f, 0.0f };
-const Vec3f D_800AA374 = { -27.0f, 42.0f, 0.0f };
+const Vec3f gReinSlot1RootOffset = { 77.0f, 20.0f, 67.0f };
+const Vec3f gReinSlot0RootOffset = { -77.0f, 20.0f, 67.0f };
+const Vec3f gReinSlot1HeldOffset = { -6.0f, 0.0f, 0.0f };
+const Vec3f gReinSlot0HeldOffset = { 6.0f, 0.0f, 0.0f };
+const Vec3f gReinSlot2StartOffset = { -12.0f, 0.0f, 0.0f };
+const Vec3f gReinSlot2EndOffset = { 12.0f, 0.0f, 0.0f };
+const Vec3f gReinSlot1LooseOffset = { 27.0f, 42.0f, 0.0f };
+const Vec3f gReinSlot0LooseOffset = { -27.0f, 42.0f, 0.0f };
 
 void reins_destroy_ropes();
 
@@ -28,15 +28,15 @@ s32 actor_find_by_id(u8, void *);
 
 void reins_create(Actor *actor) {
     s32 id;
-    Game1DF510Grip packet;
+    ReinsController packet;
     u8 *object;
 
     if (actor != 0) {
         packet.actor = actor;
         packet.actorKey = actor->unique_id;
         id = actor_find_by_id(1, actor);
-        packet.other = (Actor *)id;
-        packet.otherKey = 1;
+        packet.rider = (Actor *)id;
+        packet.riderKey = 1;
         packet.state = 0;
         bzero(packet.effects, 0xC);
         packet.line = 0;
@@ -51,29 +51,29 @@ void reins_create_held_ropes();
 void reins_create_loose_ropes();
 
 void reins_update(void *owner) {
-    Game1DF510Grip *temp_v1;
-    Actor *temp_a1;
+    ReinsController *controller;
+    Actor *rider;
     Actor *actor;
     u8 previous_state;
     s16 state;
 
-    actor = ((Game1DF510Grip *)((TimedEffect *)owner + 1))->actor;
-    temp_a1 = ((Game1DF510Grip *)((TimedEffect *)owner + 1))->other;
-    temp_v1 = (Game1DF510Grip *)((TimedEffect *)owner + 1);
+    actor = ((ReinsController *)((TimedEffect *)owner + 1))->actor;
+    rider = ((ReinsController *)((TimedEffect *)owner + 1))->rider;
+    controller = (ReinsController *)((TimedEffect *)owner + 1);
     if ((actor->interaction_state == 0) || (actor->id == 0xFF) ||
-        (actor->unique_id != temp_v1->actorKey) || (temp_a1->interaction_state == 0) ||
-        (temp_a1->id == 0xFF) || (temp_a1->unique_id != temp_v1->otherKey)) {
+        (actor->unique_id != controller->actorKey) || (rider->interaction_state == 0) ||
+        (rider->id == 0xFF) || (rider->unique_id != controller->riderKey)) {
         ((TimedEffect *)owner)->timer = -1;
         return;
     }
-    previous_state = temp_v1->state;
-    temp_v1->state = reins_get_state(owner);
-    if (temp_v1->state != previous_state) {
+    previous_state = controller->state;
+    controller->state = reins_get_state(owner);
+    if (controller->state != previous_state) {
         reins_destroy_ropes(owner);
-        state = temp_v1->state;
+        state = controller->state;
         if (state == 1) {
             reins_create_held_ropes(owner);
-            state = temp_v1->state;
+            state = controller->state;
         }
         if ((state == 2) || (state == 0)) {
             reins_create_loose_ropes(owner);
@@ -83,9 +83,9 @@ void reins_update(void *owner) {
 void reins_destroy() {
     reins_destroy_ropes();
 }
-void reins_destroy_ropes(TimedEffect *arg0) {
+void reins_destroy_ropes(TimedEffect *controller) {
     u8 i = 0;
-    Game1DF510Grip *slots = (Game1DF510Grip *)(arg0 + 1);
+    ReinsController *slots = (ReinsController *)(controller + 1);
     void *effect;
 
     do {
@@ -110,123 +110,123 @@ void reins_free(void *arg0) {
     reins_destroy(arg0);
     timed_effect_free(arg0);
 }
-s32 reins_get_state(TimedEffect *arg0) {
+s32 reins_get_state(TimedEffect *controller) {
     Actor *owner;
-    Actor *entry;
+    Actor *rider;
 
-    owner = ((Game1DF510Grip *)(arg0 + 1))->actor;
-    entry = ((Game1DF510Grip *)(arg0 + 1))->other;
-    if ((entry->parentIndexPlusOne == ((owner - gActors) + 1)) && (entry->parentJoint == 1)) {
+    owner = ((ReinsController *)(controller + 1))->actor;
+    rider = ((ReinsController *)(controller + 1))->rider;
+    if ((rider->parentIndexPlusOne == ((owner - gActors) + 1)) && (rider->parentJoint == 1)) {
         return 1;
     }
     return 2;
 }
 
-typedef struct Game1DF510Line {
-    Game1DF510Anchor anchor;
+typedef struct ReinLineRequest {
+    ReinAnchor anchor;
     Vec3f end;
-    f32 radius;
+    f32 width;
     TimedEffect *owner;
-} Game1DF510Line;
+} ReinLineRequest;
 
-typedef struct Game1DF510Request {
+typedef struct HoltenRopeRequest {
     u8 flags;
-    u8 pad1;
+    u8 unk_1;
     s16 timer;
     Vec3f start;
     Vec3f end;
-    s8 firstIndex;
-    s8 secondIndex;
-    s8 drawIndex;
-    u8 pad1F;
+    s8 primaryCallback;
+    s8 secondaryCallback;
+    s8 renderCallback;
+    u8 unk_1F;
+    f32 width;
+    s8 updateCallback;
+    u8 unk_25[3];
     f32 radius;
-    s8 callback;
-    u8 pad25[3];
-    f32 angle;
-    f32 field2C;
-    f32 field30;
-    u8 state;
-    u8 pad35[3];
-} Game1DF510Request;
+    f32 gain;
+    f32 stiffness;
+    u8 lifecycleCallback;
+    u8 unk_35[3];
+} HoltenRopeRequest;
 
 void reins_create_held_ropes(void *owner) {
-    Actor *actor;
-    Actor *other;
-    Game1DF510Grip *slots;
-    Game1DF510Request request;
-    Game1DF510Pair pair;
+    Actor *rider;
+    Actor *mount;
+    ReinsController *slots;
+    HoltenRopeRequest request;
+    ReinRopeLink pair;
 
-    actor = ((Game1DF510Grip *)((TimedEffect *)owner + 1))->other;
-    other = ((Game1DF510Grip *)((TimedEffect *)owner + 1))->actor;
+    rider = ((ReinsController *)((TimedEffect *)owner + 1))->rider;
+    mount = ((ReinsController *)((TimedEffect *)owner + 1))->actor;
     pair.owner = owner;
-    pair.active = 2;
-    pair.first.actor = actor;
-    pair.first.generation = actor->unique_id;
-    pair.first.mode = 5;
-    pair.first.offset = D_800AA350;
-    pair.second.actor = actor;
-    pair.second.generation = actor->unique_id;
-    pair.second.mode = 10;
-    pair.second.offset = D_800AA35C;
-    request.state = 0;
+    pair.slot = 2;
+    pair.first.actor = rider;
+    pair.first.actorKey = rider->unique_id;
+    pair.first.joint = 5;
+    pair.first.offset = gReinSlot2StartOffset;
+    pair.second.actor = rider;
+    pair.second.actorKey = rider->unique_id;
+    pair.second.joint = 10;
+    pair.second.offset = gReinSlot2EndOffset;
+    request.lifecycleCallback = 0;
     request.flags = 0;
     request.timer = 1000;
-    request.start.x = actor->x_position;
-    request.start.y = actor->y_position;
-    request.start.z = actor->z_position;
-    request.end.x = actor->x_position;
-    request.end.y = actor->y_position;
-    request.end.z = actor->z_position;
-    request.firstIndex = 1;
-    request.secondIndex = 1;
-    request.drawIndex = 0;
-    request.callback = 3;
-    request.radius = 5.0f;
-    request.angle = 80.0f;
-    request.field2C = -0.02f;
-    request.field30 = 0.70000005f;
-    slots = (Game1DF510Grip *)((TimedEffect *)owner + 1);
+    request.start.x = rider->x_position;
+    request.start.y = rider->y_position;
+    request.start.z = rider->z_position;
+    request.end.x = rider->x_position;
+    request.end.y = rider->y_position;
+    request.end.z = rider->z_position;
+    request.primaryCallback = 1;
+    request.secondaryCallback = 1;
+    request.renderCallback = 0;
+    request.updateCallback = 3;
+    request.width = 5.0f;
+    request.radius = 80.0f;
+    request.gain = -0.02f;
+    request.stiffness = 0.70000005f;
+    slots = (ReinsController *)((TimedEffect *)owner + 1);
     slots->effects[2] = holten_rope_create(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[2] != NULL) {
         memcpy(&((HoltenRopeEffect *)slots->effects[2])->link, &pair, 0x30U);
     }
-    pair.active = 1;
-    pair.first.actor = other;
-    pair.first.generation = other->unique_id;
-    pair.first.mode = 5;
-    pair.first.offset = D_800AA320;
-    pair.second.actor = actor;
-    pair.second.generation = actor->unique_id;
-    pair.second.mode = 5;
-    pair.second.offset = D_800AA338;
-    request.start.x = other->x_position;
-    request.start.y = other->y_position;
-    request.start.z = other->z_position;
-    request.end.x = actor->x_position;
-    request.end.y = actor->y_position;
-    request.end.z = actor->z_position;
-    request.drawIndex = 0;
-    request.angle = 170.0f;
+    pair.slot = 1;
+    pair.first.actor = mount;
+    pair.first.actorKey = mount->unique_id;
+    pair.first.joint = 5;
+    pair.first.offset = gReinSlot1RootOffset;
+    pair.second.actor = rider;
+    pair.second.actorKey = rider->unique_id;
+    pair.second.joint = 5;
+    pair.second.offset = gReinSlot1HeldOffset;
+    request.start.x = mount->x_position;
+    request.start.y = mount->y_position;
+    request.start.z = mount->z_position;
+    request.end.x = rider->x_position;
+    request.end.y = rider->y_position;
+    request.end.z = rider->z_position;
+    request.renderCallback = 0;
+    request.radius = 170.0f;
     slots->effects[1] = holten_rope_create(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[1] != NULL) {
         memcpy(&((HoltenRopeEffect *)slots->effects[1])->link, &pair, 0x30U);
     }
-    pair.active = 0;
-    pair.first.actor = other;
-    pair.first.generation = other->unique_id;
-    pair.first.mode = 5;
-    pair.first.offset = D_800AA32C;
-    pair.second.actor = actor;
-    pair.second.generation = actor->unique_id;
-    pair.second.mode = 10;
-    pair.second.offset = D_800AA344;
-    request.start.x = other->x_position;
-    request.start.y = other->y_position;
-    request.start.z = other->z_position;
-    request.end.x = actor->x_position;
-    request.end.y = actor->y_position;
-    request.end.z = actor->z_position;
-    request.drawIndex = 0;
+    pair.slot = 0;
+    pair.first.actor = mount;
+    pair.first.actorKey = mount->unique_id;
+    pair.first.joint = 5;
+    pair.first.offset = gReinSlot0RootOffset;
+    pair.second.actor = rider;
+    pair.second.actorKey = rider->unique_id;
+    pair.second.joint = 10;
+    pair.second.offset = gReinSlot0HeldOffset;
+    request.start.x = mount->x_position;
+    request.start.y = mount->y_position;
+    request.start.z = mount->z_position;
+    request.end.x = rider->x_position;
+    request.end.y = rider->y_position;
+    request.end.z = rider->z_position;
+    request.renderCallback = 0;
     slots->effects[0] = holten_rope_create(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[0] != NULL) {
         memcpy(&((HoltenRopeEffect *)slots->effects[0])->link, &pair, 0x30U);
@@ -235,23 +235,23 @@ void reins_create_held_ropes(void *owner) {
 
 void reins_create_loose_ropes(void *owner) {
     Actor *actor;
-    Game1DF510Grip *slots;
-    Game1DF510Request request;
-    Game1DF510Pair pair;
-    Game1DF510Line line;
+    ReinsController *slots;
+    HoltenRopeRequest request;
+    ReinRopeLink pair;
+    ReinLineRequest line;
 
-    actor = ((Game1DF510Grip *)((TimedEffect *)owner + 1))->actor;
+    actor = ((ReinsController *)((TimedEffect *)owner + 1))->actor;
     pair.owner = owner;
-    pair.active = 1;
+    pair.slot = 1;
     pair.first.actor = actor;
-    pair.first.generation = actor->unique_id;
-    pair.first.mode = 5;
-    pair.first.offset = D_800AA320;
+    pair.first.actorKey = actor->unique_id;
+    pair.first.joint = 5;
+    pair.first.offset = gReinSlot1RootOffset;
     pair.second.actor = actor;
-    pair.second.generation = actor->unique_id;
-    pair.second.mode = 2;
-    pair.second.offset = D_800AA368;
-    request.state = 0;
+    pair.second.actorKey = actor->unique_id;
+    pair.second.joint = 2;
+    pair.second.offset = gReinSlot1LooseOffset;
+    request.lifecycleCallback = 0;
     request.flags = 0;
     request.timer = 100;
     request.start.x = actor->x_position;
@@ -260,33 +260,33 @@ void reins_create_loose_ropes(void *owner) {
     request.end.x = actor->x_position;
     request.end.y = actor->y_position;
     request.end.z = actor->z_position;
-    request.firstIndex = 1;
-    request.secondIndex = 1;
-    request.drawIndex = 1;
-    request.callback = 3;
-    request.radius = 5.0f;
-    request.angle = 180.0f;
-    request.field2C = -0.01185f;
-    request.field30 = 0.71300006f;
-    slots = (Game1DF510Grip *)((TimedEffect *)owner + 1);
+    request.primaryCallback = 1;
+    request.secondaryCallback = 1;
+    request.renderCallback = 1;
+    request.updateCallback = 3;
+    request.width = 5.0f;
+    request.radius = 180.0f;
+    request.gain = -0.01185f;
+    request.stiffness = 0.71300006f;
+    slots = (ReinsController *)((TimedEffect *)owner + 1);
     slots->effects[1] = holten_rope_create(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[1] != NULL) {
         memcpy(&((HoltenRopeEffect *)slots->effects[1])->link, &pair, 0x30U);
     }
-    pair.active = 0;
-    pair.first.offset = D_800AA32C;
-    pair.second.offset = D_800AA374;
-    request.drawIndex = 1;
+    pair.slot = 0;
+    pair.first.offset = gReinSlot0RootOffset;
+    pair.second.offset = gReinSlot0LooseOffset;
+    request.renderCallback = 1;
     slots->effects[0] = holten_rope_create(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[0] != NULL) {
         memcpy(&((HoltenRopeEffect *)slots->effects[0])->link, &pair, 0x30U);
     }
     line.anchor.actor = actor;
-    line.anchor.generation = actor->unique_id;
-    line.anchor.mode = 2;
-    line.anchor.offset = D_800AA368;
-    line.end = D_800AA374;
-    line.radius = 5.0f;
+    line.anchor.actorKey = actor->unique_id;
+    line.anchor.joint = 2;
+    line.anchor.offset = gReinSlot1LooseOffset;
+    line.end = gReinSlot0LooseOffset;
+    line.width = 5.0f;
     line.owner = owner;
     slots->line = timer_callback_object_create(0x12C, -1, -1, 0, 0, 0x13, 0x28, 0xFF, 1);
     if (slots->line != NULL) {

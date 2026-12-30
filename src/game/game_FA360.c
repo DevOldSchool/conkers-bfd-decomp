@@ -9,12 +9,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
-typedef struct GameFA360Range {
-    f32 low;
-    f32 high;
-} GameFA360Range;
+typedef struct FadingBeamSize {
+    f32 width;
+    f32 height;
+} FadingBeamSize;
 
-typedef struct GameFA360Emitter {
+typedef struct FadingBeamParams {
     Vec3f position;
     Vec3f velocity;
     f32 drag;
@@ -22,143 +22,143 @@ typedef struct GameFA360Emitter {
     u8 color[3];
     u8 alpha;
     s32 life;
-    GameFA360Range range;
+    FadingBeamSize size;
     f32 minVy;
-} GameFA360Emitter;
+} FadingBeamParams;
 
-typedef struct GameFA360Packet {
+typedef struct FadingBeamInit {
     s8 texture;
     u8 callbackSet;
     s16 modes;
     s16 timer;
-    u8 pad6[2];
+    u8 unk_6[2];
     s32 frame;
     s32 frameSpeed;
     u8 color[4];
-    GameFA360Range range;
+    FadingBeamSize size;
     Vec3f position;
-    Vec3f unk_28;
-    Vec3f unk_34;
+    Vec3f rotation;
+    Vec3f sway;
     s32 flags;
     u8 alpha;
     u8 intensity;
     u8 unk_46;
     u8 unk_47;
-    u8 pad48[0x10];
-} GameFA360Packet;
+    u8 unk_48[0x10];
+} FadingBeamInit;
 
-typedef struct GameFA360DriftInit {
+typedef struct FadingBeamMotionInit {
     Vec3f velocity;
     f32 gravity;
     f32 drag;
-    f32 offsetX;
-    f32 offsetY;
-    f32 offsetZ;
-    u8 pad20[4];
-    f32 swayAngle;
-    f32 swaySpeed;
-    f32 swayRadius;
+    f32 spinX;
+    f32 spinY;
+    f32 spinZ;
+    u8 unk_20[4];
+    f32 swayDistance;
+    f32 swayGrowth;
+    f32 swayYaw;
     f32 phase;
     f32 phaseSpeed;
     f32 phaseScale;
     f32 minVy;
-} GameFA360DriftInit;
+} FadingBeamMotionInit;
 
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 
-void *func_150CCEB0(GameFA360Emitter *arg0, u8 arg1, u8 group) {
+void *fading_beam_create(FadingBeamParams *params, u8 eventKey, u8 group) {
     BeamEffect *result;
-    GameFA360Packet packet;
-    GameFA360DriftInit drift;
+    FadingBeamInit packet;
+    FadingBeamMotionInit drift;
 
     packet.texture = 0x57;
     packet.modes = 0x2D03;
-    packet.timer = arg0->life;
+    packet.timer = params->life;
     packet.frame = 0;
     packet.frameSpeed = 0;
-    packet.color[0] = arg0->color[0];
-    packet.color[1] = arg0->color[1];
-    packet.color[2] = arg0->color[2];
+    packet.color[0] = params->color[0];
+    packet.color[1] = params->color[1];
+    packet.color[2] = params->color[2];
     packet.color[3] = 0xFF;
-    packet.range = arg0->range;
-    packet.position = arg0->position;
-    packet.unk_28.x = random_fraction() * 360.0f;
-    packet.unk_28.y = random_fraction() * 360.0f;
-    packet.unk_28.z = random_fraction() * 360.0f;
+    packet.size = params->size;
+    packet.position = params->position;
+    packet.rotation.x = random_fraction() * 360.0f;
+    packet.rotation.y = random_fraction() * 360.0f;
+    packet.rotation.z = random_fraction() * 360.0f;
     packet.flags = 0xC03E1;
-    packet.unk_34.x = 0.0f;
-    packet.unk_34.y = 0.0f;
-    packet.unk_34.z = 0.0f;
-    packet.alpha = arg0->alpha;
+    packet.sway.x = 0.0f;
+    packet.sway.y = 0.0f;
+    packet.sway.z = 0.0f;
+    packet.alpha = params->alpha;
     packet.intensity = 0xFF;
     packet.unk_46 = 0;
     packet.unk_47 = 6;
-    drift.velocity = arg0->velocity;
-    drift.minVy = arg0->minVy;
-    drift.drag = arg0->drag;
-    drift.gravity = arg0->gravity;
-    drift.offsetX = (random_fraction() * 20000.0f + -10000.0f) * 0.001f;
-    drift.offsetY = (random_fraction() * 20000.0f + -10000.0f) * 0.001f;
-    drift.offsetZ = (random_fraction() * 20000.0f + -10000.0f) * 0.001f;
-    drift.swayAngle = 0.0f;
-    drift.swaySpeed = (random_fraction() * 206.0f + 58.0f) * 0.001f;
-    drift.swayRadius = random_fraction() * 360.0f;
+    drift.velocity = params->velocity;
+    drift.minVy = params->minVy;
+    drift.drag = params->drag;
+    drift.gravity = params->gravity;
+    drift.spinX = (random_fraction() * 20000.0f + -10000.0f) * 0.001f;
+    drift.spinY = (random_fraction() * 20000.0f + -10000.0f) * 0.001f;
+    drift.spinZ = (random_fraction() * 20000.0f + -10000.0f) * 0.001f;
+    drift.swayDistance = 0.0f;
+    drift.swayGrowth = (random_fraction() * 206.0f + 58.0f) * 0.001f;
+    drift.swayYaw = random_fraction() * 360.0f;
     drift.phase = 0.0f;
     drift.phaseSpeed = random_fraction() * 1210.0f * 0.0001f;
     drift.phaseScale = (random_fraction() * 12960.0f + 15241.0f) * 0.0001f;
-    result = beam_effect_create((BeamEffectParams *)&packet, 0x13, 0x1E, 0, 0x11, 0, 0x40, arg1, group);
+    result = beam_effect_create((BeamEffectParams *)&packet, 0x13, 0x1E, 0, 0x11, 0, 0x40, eventKey, group);
     if (result != NULL) {
         memcpy((u8 *)(result + 1), &drift, 0x40);
     }
     return result;
 }
-typedef struct GameFA360Drift {
+typedef struct FadingBeamMotion {
     f32 vx;
     f32 vy;
     f32 vz;
     f32 gravity;
     f32 drag;
-    f32 offsetX;
-    f32 offsetY;
-    f32 offsetZ;
-    u8 pad20[4];
-    f32 swayAngle;
-    f32 swaySpeed;
-    f32 swayRadius;
+    f32 spinX;
+    f32 spinY;
+    f32 spinZ;
+    u8 unk_20[4];
+    f32 swayDistance;
+    f32 swayGrowth;
+    f32 swayYaw;
     f32 phase;
     f32 phaseSpeed;
     f32 phaseScale;
     f32 minVy;
-} GameFA360Drift;
+} FadingBeamMotion;
 
-typedef struct GameFA360Drifter {
-    u8 pad0[0x34];
+typedef struct DriftingBeam {
+    u8 unk_0[0x34];
     f32 x;
     f32 y;
     f32 z;
-    f32 offsetX;
-    f32 offsetY;
-    f32 offsetZ;
+    f32 rx;
+    f32 ry;
+    f32 rz;
     f32 sway[3];
-    u8 pad58[0xB8];
-    GameFA360Drift drift;
-} GameFA360Drifter;
+    u8 unk_58[0xB8];
+    FadingBeamMotion drift;
+} DriftingBeam;
 
 f32 sinf(f32);
 
-s32 func_150CD17C(GameFA360Drifter *arg0) {
-    GameFA360Drift *drift;
+s32 fading_beam_update(DriftingBeam *beam) {
+    FadingBeamMotion *drift;
     s32 i;
     f32 wave;
-    f32 angle;
+    f32 pitch;
     f32 period;
 
-    drift = &arg0->drift;
-    arg0->x += drift->vx * gFrameTimeStep;
-    arg0->y += drift->vy * gFrameTimeStep + 0.5f * drift->gravity * gFrameTimeStep * gFrameTimeStep;
-    arg0->z += drift->vz * gFrameTimeStep;
+    drift = &beam->drift;
+    beam->x += drift->vx * gFrameTimeStep;
+    beam->y += drift->vy * gFrameTimeStep + 0.5f * drift->gravity * gFrameTimeStep * gFrameTimeStep;
+    beam->z += drift->vz * gFrameTimeStep;
     drift->vy += drift->gravity * gFrameTimeStep;
     for (i = gFrameTicks; i != 0; i--) {
         drift->vx *= drift->drag;
@@ -174,10 +174,10 @@ s32 func_150CD17C(GameFA360Drifter *arg0) {
     }
     if (drift->vy < 0.0f) {
         wave = sinf(drift->phase);
-        angle = drift->phaseScale * wave + 1.5707964f;
-        vector_from_yaw_pitch(drift->swayRadius, angle, drift->swayAngle, arg0->sway);
+        pitch = drift->phaseScale * wave + 1.5707964f;
+        vector_from_yaw_pitch(drift->swayYaw, pitch, drift->swayDistance, beam->sway);
         period = 6.2831855f;
-        drift->swayAngle += drift->swaySpeed * gFrameTimeStep;
+        drift->swayDistance += drift->swayGrowth * gFrameTimeStep;
         drift->phase += drift->phaseSpeed * gFrameTimeStep;
         while (drift->phase > period) {
             drift->phase -= period;
@@ -186,9 +186,9 @@ s32 func_150CD17C(GameFA360Drifter *arg0) {
             drift->phase += period;
         }
     }
-    arg0->offsetX += drift->offsetX;
-    arg0->offsetY += drift->offsetY;
-    arg0->offsetZ += drift->offsetZ;
+    beam->rx += drift->spinX;
+    beam->ry += drift->spinY;
+    beam->rz += drift->spinZ;
     return 1;
 }
 void *memcpy(void *, const void *, u32);
@@ -196,25 +196,25 @@ void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_rotate(void *, f32, f32, f32);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 
-typedef struct GameFA360Billboard {
+typedef struct FadingBeamVertexSource {
     u8 unk_0[0x2C];
     f32 width, height, x, y, z, rx, ry, rz;
-    f32 offsetX, offsetY, offsetZ;
+    f32 swayX, swayY, swayZ;
     u8 unk_58[0x68];
     u8 templateData[0x40];
     u8 *buffers[1];
     u8 unk_104[0x10];
-    f32 timer;
-} GameFA360Billboard;
+    f32 velocityY;
+} FadingBeamVertexSource;
 
-typedef struct GameFA360Vertex {
+typedef struct FadingBeamVertex {
     s16 x, y, z, flag;
     u8 other[8];
-} GameFA360Vertex;
+} FadingBeamVertex;
 
-void *func_150CD59C(GameFA360Billboard *arg0, s16 arg1) {
+void *fading_beam_build_vertices(FadingBeamVertexSource *source, s16 view) {
     f32 *translation;
-    GameFA360Vertex *vertices;
+    FadingBeamVertex *vertices;
     void *result;
     f32 matrix[4][4];
     f32 coords[4][3];
@@ -223,38 +223,38 @@ void *func_150CD59C(GameFA360Billboard *arg0, s16 arg1) {
     {
         u8 fresh;
 
-        double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+        double_buffer_get(source->buffers, view, 0x40, (void **)&vertices, &fresh);
         result = vertices;
         if (vertices != 0) {
             if (fresh != 0) {
-                memcpy(arg0->buffers[arg1], arg0->templateData, 0x40);
-                memcpy(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
+                memcpy(source->buffers[view], source->templateData, 0x40);
+                memcpy(source->buffers[view] + 0x40, source->templateData, 0x40);
             }
         } else {
             return 0;
         }
     }
-    coords[0][0] = arg0->width;
-    coords[0][1] = arg0->height;
+    coords[0][0] = source->width;
+    coords[0][1] = source->height;
     coords[0][2] = 0.0f;
-    coords[1][0] = -arg0->width;
-    coords[1][1] = arg0->height;
+    coords[1][0] = -source->width;
+    coords[1][1] = source->height;
     coords[1][2] = 0.0f;
-    coords[2][0] = -arg0->width;
-    coords[2][1] = -arg0->height;
+    coords[2][0] = -source->width;
+    coords[2][1] = -source->height;
     coords[2][2] = 0.0f;
-    coords[3][0] = arg0->width;
-    coords[3][1] = -arg0->height;
+    coords[3][0] = source->width;
+    coords[3][1] = -source->height;
     coords[3][2] = 0.0f;
-    matrix_rotate(matrix, arg0->rx, arg0->ry, arg0->rz);
+    matrix_rotate(matrix, source->rx, source->ry, source->rz);
     translation = matrix[3];
-    translation[0] = arg0->x;
-    translation[1] = arg0->y;
-    translation[2] = arg0->z;
-    if (arg0->timer < 0.0f) {
-        translation[0] += arg0->offsetX;
-        translation[1] += arg0->offsetY;
-        translation[2] += arg0->offsetZ;
+    translation[0] = source->x;
+    translation[1] = source->y;
+    translation[2] = source->z;
+    if (source->velocityY < 0.0f) {
+        translation[0] += source->swayX;
+        translation[1] += source->swayY;
+        translation[2] += source->swayZ;
     }
     for (index = 0; index < 4; index++) {
         f32 *point = coords[index];
@@ -271,49 +271,49 @@ void *func_150CD59C(GameFA360Billboard *arg0, s16 arg1) {
 typedef struct {
     s32 countBase, countRange;
     Vec3f position;
-    s16 angleBase, angleRange, pitchBase, pitchRange;
-    f32 speedBase, speedRange, field24;
-    f32 scaleBase, scaleRange;
+    s16 yawBase, yawRange, pitchBase, pitchRange;
+    f32 speedBase, speedRange, drag;
+    f32 gravityBase, gravityRange;
     s8 colorIndex;
-    u8 pad31;
+    u8 unk_31;
     s16 lifeBase, lifeRange;
-    u8 pad36[2];
-    f32 field38, field3C, field40, field44, field48;
-} GameFA360Particle;
-typedef struct { f32 values[5]; } GameFA360Angles;
+    u8 unk_36[2];
+    f32 widthBase, heightBase, widthRange, heightRange, minVy;
+} DinoArenaBurst;
+typedef struct { f32 values[5]; } DinoArenaParticleAngles;
 
 f32 random_fraction(void);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
-void fading_beam_emit(GameFA360Particle *, u8, s32);
+void fading_beam_emit(DinoArenaBurst *, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 /* This unit's complete .data section, 0x80088870-0x80088888 plus end-of-object
- * padding to 0x80088890. game_3BA70 and game_3D2E0 also store D_80088870.
+ * padding to 0x80088890. game_3BA70 and game_3D2E0 also store gDinoArenaParticleTimer.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 D_80088870 = 0;
-GameFA360Angles D_80088874 = { { 0.19999999f, 1.3f, 2.3f, 3.3999999f, 5.4f } };
+s32 gDinoArenaParticleTimer = 0;
+DinoArenaParticleAngles gDinoArenaParticleAngles = { { 0.19999999f, 1.3f, 2.3f, 3.3999999f, 5.4f } };
 
-void func_150CD7F8(TimedEffect *arg0) {
+void dino_arena_emit_particles(TimedEffect *timer) {
     f32 random;
-    GameFA360Particle particle;
-    GameFA360Angles angles;
+    DinoArenaBurst particle;
+    DinoArenaParticleAngles angles;
     f32 *pending;
     u8 index;
     f32 angle;
     f32 yaw;
     f32 diff;
 
-    pending = (f32 *)(arg0 + 1);
-    *pending += 0.08f * gFrameTimeStep * ((f32 *)(arg0 + 1))[1];
+    pending = (f32 *)(timer + 1);
+    *pending += 0.08f * gFrameTimeStep * ((f32 *)(timer + 1))[1];
     if (*pending > 1.0f) {
         particle.pitchBase = -23;
         particle.pitchRange = 6;
         particle.colorIndex = 0;
-        particle.field24 = 0.992233f;
-        particle.field48 = -10.1175995f;
+        particle.drag = 0.992233f;
+        particle.minVy = -10.1175995f;
         do {
-            angles = D_80088874;
+            angles = gDinoArenaParticleAngles;
             index = random_u32() % 5U;
             angle = random_fraction() * 0.59999996f;
             angle += angles.values[index];
@@ -333,19 +333,19 @@ void func_150CD7F8(TimedEffect *arg0) {
                               &particle.position.x, &particle.position.z);
                 particle.countBase = 15;
                 particle.countRange = 20;
-                particle.angleBase = (angle + 3.1415927f - 0.15100001f) * 40.743664f;
-                particle.angleRange = 12;
+                particle.yawBase = (angle + 3.1415927f - 0.15100001f) * 40.743664f;
+                particle.yawRange = 12;
                 particle.lifeBase = 0x226;
                 particle.lifeRange = 0;
-                particle.field3C = 15.0f;
-                particle.field38 = 15.0f;
-                particle.field44 = 25.300001f;
-                particle.field40 = 25.300001f;
+                particle.heightBase = 15.0f;
+                particle.widthBase = 15.0f;
+                particle.heightRange = 25.300001f;
+                particle.widthRange = 25.300001f;
                 particle.speedBase = 78.6f;
                 particle.speedRange = 25.2f;
-                particle.scaleBase = -1.108f;
-                particle.scaleRange = 0.201f;
-                fading_beam_emit(&particle, arg0->unk_0C, arg0->link.group);
+                particle.gravityBase = -1.108f;
+                particle.gravityRange = 0.201f;
+                fading_beam_emit(&particle, timer->unk_0C, timer->link.group);
             }
             *pending -= 1.0f;
         } while (*pending > 1.0f);
@@ -353,11 +353,11 @@ void func_150CD7F8(TimedEffect *arg0) {
 }
 
 
-void func_150CDB6C(s32 arg0) {
-    f32 *value;
+void dino_arena_set_particle_rate(s32 rate) {
+    f32 *emission;
 
-    if ((arg0 >= 0) && (arg0 < 0x100) && (D_80088870 != 0)) {
-        value = (f32 *)(D_80088870 + 0x28);
-        value[1] = (f32) arg0 * 0.003921569f;
+    if ((rate >= 0) && (rate < 0x100) && (gDinoArenaParticleTimer != 0)) {
+        emission = (f32 *)(gDinoArenaParticleTimer + 0x28);
+        emission[1] = (f32) rate * 0.003921569f;
     }
 }

@@ -54,9 +54,9 @@ The range is the start of main `.data`; `xprintf.o`'s placed data follows at
 
 | Address | Definition | Evidence |
 | --- | --- | --- |
-| `0x8002AAD0` | `RomRange D_8002AAD0[2] = { { (s32)&D_42450, (s32)&D_19EA88 } }` (`include/rom_range.h`) | GAME `func_15116EA4` takes the address and reads a start and an end for a bank number |
+| `0x8002AAD0` | `RomRange gGameArchiveRanges[2] = { { (s32)&D_42450, (s32)&D_19EA88 } }` (`include/rom_range.h`) | GAME `func_15116EA4` takes the address and reads a start and an end for a bank number |
 | `0x8002AAE0` | `u8 D_8002AAE0 = 0` | `sb`/`lbu` in `50A0` and `5AB0` |
-| `0x8002AAE4` | `u8 D_8002AAE4 = 0` | `lbu` in `50A0`, `sb` in GAME `61B0` |
+| `0x8002AAE4` | `u8 gControllersInitialized = 0` | `lbu` in `50A0`, `sb` in GAME `61B0` |
 | `0x8002AAE8` | `u16 *D_8002AAE8[2]` | `init_1050` stores the two framebuffers it allocates; read by `39C0`, `71D0`, the debugger and GAME |
 
 - **For `init_1050`:** it is the only one of the three objects that refers to
@@ -178,7 +178,7 @@ the canonical map.
 unit's first object. The unit reads and writes `0x8002AE40` (`sb`/`lbu` at
 `0x8000939C`, `0x800093D8`), `0x8002AE44`, `0x8002AE48`, `0x8002AE4C` and
 `0x8002AE50` (19 `%lo` rows in `8F90.s`), and copies the parameter block at
-`0x8002AE54` by value: the copy loop starts at `%lo(D_8002AE54)`
+`0x8002AE54` by value: the copy loop starts at `%lo(gAudioEffectParameters)`
 (`0x80009050`) and ends at `$t0 + 0x210` (`0x80009094`), so the object is
 528 bytes (`s32 [2][66]`) and ends at `0x8002B064`. Each set is a libultra
 reverb description (section count, length, then eight words per section):
@@ -211,9 +211,10 @@ were once placed as SDK `syncputchars` data; see the
 [withdrawal](../libraries/libultra_us_data_object_bounds.md#withdrawn-syncputcharso-data-at-0x2b9d0).
 
 Sixteen entries hold a callback. All are functions of this unit, stored at
-the address the image runs them at (`0x1000B638` for `func_8000B638`, and so
-on), so the C names them `D_1000xxxx` as `init_34E0` names its thread entry.
-The manifest lists the 16 words.
+the address the image runs them at. For example, the table points to
+`music_update_cue_and_cavern_runtime` at `0x1000B638` for the function
+`music_update_cue_and_cavern` linked at `0x8000B638`. The manifest lists
+the 16 words by address. See the [runtime callback names](../names/music_sequence_runtime_callbacks_names.md).
 
 **Report reference.** The reference built from the disassembly read this
 range differently from the source: it typed the table's rows as bytes (after
@@ -226,8 +227,11 @@ bytes are unchanged.
   (`0x4`, `0x960`, `0x20`, `0x10`), and the table the type `u32` so that its
   rows are words.
 - `config/relocs/main-data-us.txt` lists the 16 callback words by ROM address
-  and target, spelled `D_1000xxxx` as in the C. Without a row the disassembler
-  names the word `func_1000xxxx`.
+  and target, spelled `D_1000xxxx` as in the manifest. The report uses the
+  function name recorded at that exact runtime address in `config/symbols/us.txt`
+  when the original word agrees. Without a recorded name the address label
+  stays. Without a relocation row the disassembler names the word
+  `func_1000xxxx`.
 
 A single-unit comparison with the pinned objdiff shows 2,464 of 2,464 bytes
 matched. It drops to 0 for each of three damaged cases: the first callback
@@ -324,7 +328,7 @@ its ROM addresses: the whole text and the whole section equal the ROM
   (it writes a display-list call to it); no main object refers to it. The
   coordinating session allowed a typed data-only file "original file unknown"
   for it on 2026-12-24, under the user's mandate. The file is
-  `src/main/data/main_data_8002C930.c` (`const Gfx D_8002C930[5]`). IDO
+  `src/main/data/main_data_8002C930.c` (`const Gfx gViewSetupDL[5]`). IDO
   puts the 40 bytes in `.rodata` and pads the section to 16, which gives the
   48 bytes; the canonical map links that section from the file's own object,
   and the ROM comparison of the build is the check. The file names no original
@@ -332,6 +336,6 @@ its ROM addresses: the whole text and the whole section equal the ROM
   members (`libm_vals.o` is the last) and before the RSP data, so its object
   was linked after them: an object of its own, or a library member that has
   not been identified; nothing in the ROM decides. `config/data/us.json` records the
-  file as the owner, and `config/symbols/us.txt` gives `D_8002C930` its 40
+  file as the owner, and `config/symbols/us.txt` gives `gViewSetupDL` its 40
   bytes, so that the report's reference ends the symbol where the object does
   and leaves the eight alignment bytes unnamed.

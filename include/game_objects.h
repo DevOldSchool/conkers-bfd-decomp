@@ -14,7 +14,7 @@
 
 /* One ping-pong texture animation of game_F5800.c, gTextureSwings points to ten of them. */
 typedef struct TextureSwing {
-    u8  table;          // 0 or 1, index into D_80088810
+    u8  table;          // 0 or 1, index into gDinoArenaTextureTables
     u8  pad01;
     s8  dir;            // 1 or -1
     u8  pad03;
@@ -59,7 +59,7 @@ typedef struct WaveSurfaceSample {
     f32 height;         // in 1/16 units
 } WaveSurfaceSample;
 
-/* One loaded resource of the two sets at D_800DD460, freed when the timer runs out. */
+/* One loaded resource of the two sets at gModelMorphCache, freed when the timer runs out. */
 typedef struct BlendResource {
     s32 resource;       // address of the vertex positions, 0 when free
     u8  timer;
@@ -77,13 +77,13 @@ typedef struct FlareNode {
     u16 encodedDepth;   // depth buffer value at screenX, screenY
     u16 depth;
     u8  flags;          // 1 is the level's own light, 2 also fades gWhiteOverlayAlpha, 4 has a direction
-    u8  kind;           // index into D_8008D004, D_8008D008 and D_8008D00C
+    u8  kind;           // index into gFlareSizeRows, gFlareSpriteCounts and gFlareDistanceFactors
     u8  intensity;
-    u8  pad31[3];
+    u8  unk_31[3];
 } FlareNode;
 
 /*
- * Flight and wing settings of one model at gCreatureFlockModels; D_8008D0B0 holds 11 of them, D_8008D318
+ * Flight and wing settings of one model at gCreatureFlockModels; gCreatureFlockPresets holds 11 of them, gCreatureFlockUpPresets
  * three more for the upward wing model.
  * The meaning of 0x18 to 0x28 depends on the function that moves the model's wings.
  */
@@ -97,24 +97,24 @@ typedef struct FlyerPreset {
     f32 unk_0C;
     f32 yawStepLimit;
     f32 unk_14;
-    f32 unk_18;         // angle (func_15165C80), wing angle (func_1517725C), first step (func_15179DB0)
-    f32 unk_1C;         // step of the angle at 0x24 (func_1517725C), second step (func_15179DB0)
-    f32 unk_20;         // the up and down models swap only within this wing angle (func_15175958), first angle (func_15179DB0)
-    f32 unk_24;         // velocity (func_15165C80), angle (func_1517725C), second angle (func_15179DB0)
-    f32 amplitude;      // largest wing angle, the upper limit in func_15165C80; largest vertex x in func_15179DB0
-    f32 minAngle;       // lower limit in func_15165C80
+    f32 unk_18;         // angle (creature_flock_flap_vertices), wing angle (creature_flock_flap_two_pairs), first step (creature_flock_sway_vertices)
+    f32 unk_1C;         // step of the angle at 0x24 (creature_flock_flap_two_pairs), second step (creature_flock_sway_vertices)
+    f32 unk_20;         // the up and down models swap only within this wing angle (creature_flock_update_member), first angle (creature_flock_sway_vertices)
+    f32 unk_24;         // velocity (creature_flock_flap_vertices), angle (creature_flock_flap_two_pairs), second angle (creature_flock_sway_vertices)
+    f32 amplitude;      // largest wing angle, the upper limit in creature_flock_flap_vertices; largest vertex x in creature_flock_sway_vertices
+    f32 minAngle;       // lower limit in creature_flock_flap_vertices
     f32 radius;
     f32 secondRadius;
 } FlyerPreset;
 
-/* Callbacks of one kind of placed object, D_80088C90 holds them. */
+/* Callbacks of one kind of placed object, gPlacedObjectBehaviors holds them. */
 typedef struct PlacedObjectBehavior {
     void (*update)(PlacedObject *);
     void (*contact)(PlacedObject *, Actor *);
     s32 contactForAllActors; // goes to PlacedObject.contactForAllActors
 } PlacedObjectBehavior;
 
-/* Target colors for a set of vertices of a level model, one per index; func_151739B0 blends towards them. */
+/* One target color per vertex index for level_colors_blend_groups. */
 typedef struct ColorRgb {
     u8  red;
     u8  green;
@@ -334,7 +334,7 @@ typedef struct TextDescriptor {
 /* One expression of a model. */
 typedef struct ModelExpression {
     u8 blinkCode[2];
-    u8 morph;               // to Actor.unk_134
+    u8 morph;               // to Actor.morph
     u8 morphDuration;
     u8 actionSelector;
     u8 unk_05;
@@ -347,16 +347,16 @@ typedef struct TextBoxEffect {
     EffectLink link;
     u8 unk_0C;
     u8 textSource;
-    u8 unk_E;
-    u8 unk_F;
+    u8 drawEnabled;
+    u8 initialStyleFlags;
     TextDescriptor *config;
-    u8 unk_14;
+    u8 blockButtonAdvance;
     u8 state;               // 0 when done
     s16 countdownStart;
     s16 fadeTicks;
     u8 alpha;
-    u8 unk_1B[3];
-    u8 unk_1E;
+    u8 bubbleAlpha[3];
+    u8 bubbleFadeIndex;
     u8 initialised;
     s8 messageIndex;        // current string, counts up to config->count
     u8 unk_21[3];
@@ -379,7 +379,7 @@ typedef struct TextBoxEffect {
     f32 baseX;
     f32 baseY;
     f32 yaw;
-    f32 unk_70;
+    f32 thoughtDotX;
 } TextBoxEffect;            // size 0x74
 
 typedef void (*TextCallback)(TextDescriptor *, s32, s32);
@@ -393,7 +393,7 @@ typedef struct TextBankEntry {
     u32 pad04;
 } TextBankEntry;
 
-/* Vertex distortion of one object, gVertexEffects; func_15177410 allocates it. */
+/* Vertex distortion of one object, gVertexEffects; vertex_effect_create allocates it. */
 typedef struct VertexEffect {
     u8  objectId;
     u8  flags;
@@ -415,7 +415,8 @@ typedef struct VertexEffect {
     /* 0x28 */ u8  *vertexDirections;  // one per vertex, 256 per turn; tilts the normal
 } VertexEffect;
 
-/* Loaded model resource, list gModelResourcesHead to gModelResourcesTail; one per D_800A3880 index in use. */
+/* Loaded model resource, one node per active index in gModelResourceAssetIndices.
+ * The list runs from gModelResourcesHead to gModelResourcesTail. */
 typedef struct ModelResourceNode {
     void *resource;
     struct ModelResourceNode *next;
@@ -463,7 +464,7 @@ typedef struct GameTrackChannel {
 
 /*
  * A run of consecutive vertices that one matrix transforms. model_build_vertex_batches builds the array of a model at gModelVertexBatches,
- * sorted by vertices, with D_800C5EF8 entries.
+ * sorted by vertices, with gModelVertexBatchCounts entries.
  */
 typedef struct ModelVertexBatch {
     Vtx *vertices;
@@ -525,7 +526,7 @@ typedef struct MatchSettings {
     u8 unk_00;
     /* 0x1 */ s8 lives;  // at least 1; with a time limit every player gets 99 instead
     /* 0x2 */ s8 timeLimit;  // minutes; below 3 for none
-    /* 0x3 */ u8 botLevel;  // 0 to 4, column of the bot tables from D_800872B0
+    /* 0x3 */ u8 botLevel;  // 0 to 4, column of the bot tables from gBotPlayerCostScales
     /* 0x4 */ u8 showRadar;  // the round map of the actors near each player, radar_draw
     u8 unk_05;  // the meaning of unk_05 and unk_06 depends on the mode, see match_options_load
     u8 unk_06;
@@ -562,7 +563,7 @@ typedef struct RaceEntry {
     f32 cameraY;
     f32 cameraZ;
     u8  cameraNodes[4];
-    u8  unk_48;
+    u8  stickSpeed;
     s8  cameraActive;
     u8  cameraNode;
     u8  cameraNextNode;
@@ -682,7 +683,7 @@ typedef struct AirGaugeModel {
     u8 count;  // vertices
 } AirGaugeModel;
 
-/* One image to load, filled from a TextureSource by texture_source_resolve and drawn by func_150950D4. */
+/* One image to load, filled from a TextureSource by texture_source_resolve and drawn by texture_load_resolved. */
 typedef struct ResolvedTexture {
     u32 image;  // a texture id when below 0x10000000, otherwise an address
     u16 width;
@@ -694,8 +695,8 @@ typedef struct ResolvedTexture {
 } ResolvedTexture;
 
 /*
- * Shared animation state of some actor models at D_800CC298, 0x18 bytes, cleared by actors_reset.
- * actors_scroll_textures holds one part per model id; func_150F1A00 and func_150F1B48 own the last two members.
+ * Shared animation state of some actor models at gModelAnimationState, 0x18 bytes, cleared by actors_reset.
+ * actors_scroll_textures holds one part per model id; model_7b_scale_joint_62 and model_7b_append_joint_angles own the last two members.
  */
 typedef struct ModelAnimationState {
     f32 spin;  // degrees, turns the texture coordinates of one part of model 0x24
@@ -707,11 +708,11 @@ typedef struct ModelAnimationState {
     u8 timer;  // model 0x4B
     u8 fade;  // model 0x54
     u8 pad11;
-    s16 unk_12;
+    s16 jointAngle;
     s16 scaleAngle;
 } ModelAnimationState;
 
-/* Where the shots of one player hit, 0x1C bytes, at D_800D9960: a shot in the same direction reuses the hit. */
+/* Where the shots of one player hit, 0x1C bytes, at gPlayerShotImpacts: a shot in the same direction reuses the hit. */
 typedef struct ShotImpact {
     s16 yaw;  // the actor's moveAngle less the aimYawOffset of its extension
     s8 pitch;  // the actor's aimPitch
@@ -722,7 +723,7 @@ typedef struct ShotImpact {
     f32 normal[3];  // of the surface hit
 } ShotImpact;
 
-/* One of the three pipes at D_8009F920, 0x10 bytes. */
+/* One of the three pipes at gPipeOrigins, 0x10 bytes. */
 typedef struct PipeOrigin {
     Vec3f position;
     u8 angle;
@@ -774,7 +775,8 @@ typedef struct EventScriptList {
 } EventScriptList;
 
 /*
- * Settings for particle_streams_emit_in_cone, reached through func_1514FB98 and particle_streams_emit_from_triangle: streams of particles that leave one point.
+ * Settings for streams leaving one point. particle_streams_emit_about_axis and
+ * particle_streams_emit_from_triangle both call particle_streams_emit_in_cone.
  * Each stream has its own speed, size and growth and holds several particles. A Base is the minimum of a random value and
  * the Range above it goes up to Base + Range.
  */
@@ -800,7 +802,7 @@ typedef struct ParticleSpreadConfig {
     s16 alphaRange;
     s16 fadeSteps;
     s16 trackSteps;     // frames in which the environment grey falls to 0
-    s8  callbackIndex;  // index into D_8008F8E0, -1 for none
+    s8  callbackIndex;  // index into gParticleStreamBurstCallbacks, -1 for none
 } ParticleSpreadConfig;
 
 /* Corner points of a surface triangle, three times x, y, z. */
@@ -808,7 +810,7 @@ typedef struct ParticleTriangle {
     s16 values[9];
 } ParticleTriangle;
 
-/* The argument of func_1514FB98: the streams fan out around axis. */
+/* The argument of particle_streams_emit_about_axis: the streams fan out around axis. */
 typedef struct ParticleEmitter {
     Vec3f axis;
     f32 spread;         // largest sideways part of the direction, against 1000 times axis
@@ -823,7 +825,7 @@ typedef struct ParticleSurfaceEmitter {
     ParticleSpreadConfig config;
 } ParticleSurfaceEmitter;
 
-/* Settings for func_15150F90, which throws spinning pieces from one point. Base and Range as above. */
+/* Settings for display_list_debris_emit, which throws spinning pieces from one point. Base and Range as above. */
 typedef struct ParticleBurstConfig {
     s32 countBase;
     s32 countRange;
@@ -860,7 +862,7 @@ typedef struct ParticleChoices {
     const f32 *scales;
 } ParticleChoices;
 
-/* Defaults of one placed-object type, 0x0C bytes, a row of D_800A26C0: placed_objects_load copies each member into the
+/* Defaults of one placed-object type, 0x0C bytes, a row of gPlacedObjectTypeDefaults: placed_objects_load copies each member into the
  * PlacedObject member of the same name. */
 typedef struct PlacedObjectType {
     u8 hasShadow;
@@ -873,23 +875,24 @@ typedef struct PlacedObjectType {
     u16 effectFlags;
 } PlacedObjectType;
 
-/* One entry of the lists gAttachmentSets points at, 0x10 bytes. actor_add_attachment_set and actor_remove_attachment_set of game_AEB40 read the
- * bytes; when unk_03 is not zero, attachment_create of game_5D2C0 reads the three halfwords. */
-typedef struct GameAEB40Entry {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;      // 0, 1 or 2: selects how the entry is handled
+/* One entry of the lists gAttachmentSets points at, 0x10 bytes. actor_add_attachment_set and
+ * actor_remove_attachment_set of game_AEB40 read the bytes. When kind is not zero,
+ * attachment_create of game_5D2C0 reads the three halfwords. */
+typedef struct AttachmentSetEntry {
+    u8 modelIndex;
+    u8 joint;
+    u8 stateOrCallback;
+    u8 kind;               // 0, 1 or 2: selects how the entry is handled
     u8 unk_04;
     u8 unk_05;
-    u8 unk_06;      // read when unk_03 is 0 or 2
-    u8 unk_07;      // read when unk_03 is not 0
-    u16 unk_08[3];  // read when unk_03 is not 0
-    u8 unk_0E;      // read when unk_03 is not 0
-    u8 unk_0F;      // read when unk_03 is not 0
-} GameAEB40Entry;
+    u8 animationIdOrSet;   // read when kind is 0 or 2
+    u8 flags;              // read when kind is not 0
+    u16 animations[3];     // read when kind is not 0
+    u8 parentId;           // read when kind is not 0
+    u8 parentJoint;        // read when kind is not 0
+} AttachmentSetEntry;
 
-/* One move of an actor's move set, 0x28 bytes: the default set gDefaultMoves, the set D_8009A6D8 that the hit rules
+/* One move of an actor's move set, 0x28 bytes: the default set gDefaultMoves, the set gHitReactionMoves that the hit rules
  * switch to, and the sets loaded with an actor. From src/game/game_83300.c, which reads them. */
 typedef struct {
     u8 action;
@@ -916,52 +919,52 @@ typedef struct {
 } Game83300Move;
 
 /* What stands before the animation routes of a model (gModelAnimationRoutes). */
-typedef struct GameA28B0RouteHeader {
-    void *entries;  // GameA28B0ScriptEntry entries, NULL for none
-    Game83300Move *unk_04;  // the model's moves, NULL for none; actor_get_moves returns it
+typedef struct ModelRouteHeader {
+    void *entries;  // ActorScriptEntry entries, NULL for none
+    Game83300Move *moves;  // the model's moves, NULL for none; actor_get_moves returns it
     void *records;  // Game83300AnimationRecord entries, NULL for none
     s32 recordsSize;  // in bytes
-} GameA28B0RouteHeader;
+} ModelRouteHeader;
 
-/* One hit rule, four bytes; D_80086AA0 gives the rules of a rule set and D_8009A6A0 their number
+/* One hit rule, four bytes; gActorHitRuleSets gives the rules of a rule set and gActorHitRuleCounts their number
  * (actor_receive_attack). Bit 7 of action inverts the id test. */
 typedef struct {
     u8 kind;
     u8 id;
     u8 action;
     u8 scriptKey;
-} Game83300Rule;
+} ActorHitRule;
 
-/* D_800A7230: the morph vertex set of one model kind (game_1A8060). func_1517AD00 and actor_spawn of game_AEB40 look a
- * kind up by its set number. */
-typedef struct Game1A8060Config {
+/* gModelMorphConfigs: the morph vertex set of one model kind (game_1A8060). actor_blend_morph_vertices and
+ * actor_spawn of game_AEB40 look a kind up by its set number. */
+typedef struct ModelMorphConfig {
     u8 set;
     u8 slots;
     u16 vertexCounts[3];
-} Game1A8060Config;
+} ModelMorphConfig;
 
-/* D_800A1C40: the two selectors that func_150F9720 of game_126BD0 sends as message 0x42 for one number. */
-typedef struct Game126BD0LookupRecord {
+/* damage_stages_finish_pair sends both selectors in a row of gDamageStageSelectorPairs with event 0x42. */
+typedef struct DamageStageSelectorPair {
     u8 first;
     u8 second;
-} Game126BD0LookupRecord;
+} DamageStageSelectorPair;
 
-/* D_800A0D00: two particle kinds; func_150DE7C0 of game_10BC70 copies both to a local and picks one at random. */
-typedef struct Game10BC70Pair {
+/* The Canyon emitter copies both texture indices before choosing one at random. */
+typedef struct CanyonBeamTextures {
     s32 value[2];
-} Game10BC70Pair;
+} CanyonBeamTextures;
 
-/* D_800AA7A8 and D_80089BAC: four numbers that func_151BE6CC of game_1EB6C0 and ground_stain_create_growing of blood copy to a
- * local. */
-typedef struct Game1EB6C0Choices {
+/* gTwinJetGlowTextures and gGrowingStainTextures hold four texture indices each.
+ * twin_jet_glow_update and ground_stain_create_growing copy a whole list, then pick one with two random bits. */
+typedef struct EffectTextureChoices {
     s32 values[4];
-} Game1EB6C0Choices;
+} EffectTextureChoices;
 
-/* D_80088984: three indices that func_150DF8C0 of game_10CD70 copies to a local; D_8008FBC0: the same in
- * func_151BEEE0 of game_1EC390. */
-typedef struct Game10CD70Indices {
+/* harbour_texture_zone_disabled copies gHarbourTextureZones.
+ * life_pickup_create_model in game_1EC390 makes the same three-byte copy of gLifePickupModelCallbackSets. */
+typedef struct ThreeByteIndices {
     u8 values[3];
-} Game10CD70Indices;
+} ThreeByteIndices;
 
 /* Placed-object tables shared with the data unit at 0x80089320.
  * The morph updater reads a bank and frame count. Texture animation selects a sequence by
@@ -979,9 +982,9 @@ typedef struct PlacedObjectTextureSequence {
     u8 pad9[3];
 } PlacedObjectTextureSequence;
 
-typedef struct Game1483E0SoundSet {
+typedef struct PlacedGroupPanSounds {
     u16 id[3];
-} Game1483E0SoundSet;
+} PlacedGroupPanSounds;
 
 typedef struct PlacedObjectScrollPreset {
     f32 rate;

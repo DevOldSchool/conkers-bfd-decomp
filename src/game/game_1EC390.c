@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-typedef struct Game1EC390Spawn {
+typedef struct LifePickupModelPrefix {
     f32 unk_00;
     f32 unk_04;
     f32 unk_08;
@@ -17,10 +17,10 @@ typedef struct Game1EC390Spawn {
     f32 rotationY;
     f32 rotationZ;
     f32 scaleX;
-    f32 scale20;
-    f32 scale24;
+    f32 scaleY;
+    f32 scaleZ;
     Vec3f position;
-    f32 zeros[7];
+    f32 velocitySpinGravity[7];
     s32 flags;
     s16 timer;
     s16 modelIndex;
@@ -44,20 +44,20 @@ typedef struct Game1EC390Spawn {
     u8 unk_71;
     s16 fadeTime;
     s16 fadeRate;
-} Game1EC390Spawn;
+} LifePickupModelPrefix;
 
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
-                   u8 arg3, u8 arg4, u8 arg5, s32 visibility,
-                   u8 arg7, s32 group) {
+void *life_pickup_create_model(f32 rotationY, Vec3f *position, s32 maxLights,
+                   u8 lightMask, u8 variant, u8 alternate, s32 visibility,
+                   u8 eventKey, s32 group) {
     f32 scale;
-    Game10CD70Indices selectors;
+    ThreeByteIndices callbackSets;
     u8 *object;
-    Game1EC390Spawn spawn;
+    LifePickupModelPrefix spawn;
 
-    selectors = D_8008FBC0;
-    if (arg4 >= 3) {
+    callbackSets = gLifePickupModelCallbackSets;
+    if (variant >= 3) {
         return 0;
     }
     scale = 0.92300004f;
@@ -74,17 +74,17 @@ void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
         spawn.rotationY = rotationY;
         spawn.rotationZ = 0.0f;
         spawn.scaleX = 1.0f;
-        spawn.scale20 = 1.0f;
-        spawn.scale24 = 1.0f;
-        spawn.position = *arg1;
-        spawn.zeros[0] = 0.0f;
-        spawn.zeros[1] = 0.0f;
-        spawn.zeros[2] = 0.0f;
-        spawn.zeros[3] = 0.0f;
-        spawn.zeros[4] = 0.0f;
-        spawn.zeros[5] = 0.0f;
-        spawn.zeros[6] = 0.0f;
-        if (arg5 != 0) {
+        spawn.scaleY = 1.0f;
+        spawn.scaleZ = 1.0f;
+        spawn.position = *position;
+        spawn.velocitySpinGravity[0] = 0.0f;
+        spawn.velocitySpinGravity[1] = 0.0f;
+        spawn.velocitySpinGravity[2] = 0.0f;
+        spawn.velocitySpinGravity[3] = 0.0f;
+        spawn.velocitySpinGravity[4] = 0.0f;
+        spawn.velocitySpinGravity[5] = 0.0f;
+        spawn.velocitySpinGravity[6] = 0.0f;
+        if (alternate != 0) {
             flags = 0x4000;
         } else {
             flags = 0;
@@ -92,7 +92,7 @@ void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
         spawn.flags = flags | 0x1D00 | 0x80000 | 0x40000;
         spawn.timer = 0x12C;
         spawn.modelIndex = 0x26;
-        spawn.callbackSet = selectors.values[arg4];
+        spawn.callbackSet = callbackSets.values[variant];
         spawn.visibility = visibility;
         spawn.alpha = 0xFF;
         if (gLevel == LEVEL_W1_DOG_FISH) {
@@ -112,7 +112,7 @@ void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
         spawn.actorKey = 0;
         spawn.fadeTime = 1;
         spawn.fadeRate = 0xFF;
-        object = model_effect_create((ModelEffectParams *)&spawn, arg2, arg3, 0, arg7, group);
+        object = model_effect_create((ModelEffectParams *)&spawn, maxLights, lightMask, 0, eventKey, group);
         if (object != 0) {
             for (i = 0; i < 2; i++) {
                 transform = object + 0x90 + i * 0x40;
@@ -124,136 +124,136 @@ void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
 }
 typedef struct {
     s16 countBase, countRange;
-    u8 kind, pad5;
-    u16 texture;
-    s32 flags, zeroC;
-    s16 field10, field12;
-    s32 zero14, zero18;
-    u8 field1C, field1D, field1E, field1F, field20;
-    u8 field21, field22, field23, field24, field25;
-    s16 field26, field28, field2A;
-    f32 field2C, field30, field34;
+    u8 texture, unk_5;
+    u16 renderModes;
+    s32 geometrySet, geometryClear;
+    s16 lifeBase, lifeRange;
+    s32 frameSpeedBase, frameSpeedRange;
+    u8 red, green, blue, colorAlpha, red2;
+    u8 green2, blue2, alphaBase, alphaRange, intensity;
+    s16 fadeTime, fadeRate, unk_2A;
+    f32 unk_2C, sizeBase, sizeRange;
     Vec3f position;
-    s16 angleBase, angleRange, pitchBase, pitchRange;
-    f32 field4C, field50, field54, field58;
-    s32 field5C;
-    u8 field60;
-    s8 field61;
-    u8 field62, field63, field64;
-    u8 pad65[3];
-    f32 field68;
-} GameBF0C8Burst;
-void func_15150F90(ParticleBurstConfig *, u8, u8, s32);
-void sprite_effect_emit(GameBF0C8Burst *, u8, u8, s32);
+    s16 yawBase, pitchBase, yawRange, pitchRange;
+    f32 speedBase, speedRange, gravityBase, gravityRange;
+    s32 spriteFlags;
+    u8 updateCallback;
+    s8 expiredCallback;
+    u8 unk_62, unk_63, spawnKind;
+    u8 unk_65[3];
+    f32 extra;
+} LifePickupSpriteBurst;
+void display_list_debris_emit(ParticleBurstConfig *, u8, u8, s32);
+void sprite_effect_emit(LifePickupSpriteBurst *, u8, u8, s32);
 
-void func_151BF0C8(f32 *arg0) {
-    ParticleBurstConfig first;
-    GameBF0C8Burst second;
+void life_pickup_emit_burst(f32 *position) {
+    ParticleBurstConfig debris;
+    LifePickupSpriteBurst sprites;
 
-    first.countBase = 24;
-    first.countRange = 10;
-    first.position = *(Vec3f *)arg0;
-    first.angleBase = 0;
-    first.angleRange = 255;
-    first.pitchBase = -50;
-    first.pitchRange = 60;
-    first.speedBase = 13.0f;
-    first.speedRange = 13.0f;
-    first.kind = 3;
-    first.lifeBase = 65;
-    first.lifeRange = 30;
-    first.scaleBase = 0.0626f;
-    first.scaleRange = 0.0581f;
-    first.spin = 10.376f;
-    first.gravityBase = -1.0480001f;
-    first.gravityRange = 0.99500006f;
-    first.damping = 0.942411f;
-    func_15150F90(&first, 1, 255, 1);
-    second.countBase = 20;
-    second.countRange = 8;
-    second.kind = 108;
-    second.texture = 0x5103;
-    second.flags = 0x200005;
-    second.field10 = 40;
-    second.field12 = 40;
-    second.field1F = 255;
-    second.field1C = 255;
-    second.zeroC = 0;
-    second.zero14 = 0;
-    second.zero18 = 0;
-    second.field1D = 145;
-    second.field1E = 6;
-    second.field20 = 255;
-    second.field21 = 255;
-    second.field22 = 0;
-    second.field23 = 20;
-    second.field24 = 200;
-    second.field25 = 255;
-    second.field26 = 50;
-    second.field28 = 5;
-    second.field2A = 50;
-    second.field2C = 1.017731f;
-    second.field30 = 175.0f;
-    second.field34 = 160.0f;
-    second.position = *(Vec3f *)arg0;
-    second.angleBase = 0;
-    second.angleRange = -51;
-    second.pitchBase = 255;
-    second.pitchRange = 80;
-    second.field5C = 0x840E07;
-    second.field60 = 16;
-    second.field61 = -1;
-    second.field62 = 8;
-    second.field63 = 6;
-    second.field64 = 1;
-    second.field4C = 4.0f;
-    second.field50 = 13.0f;
-    second.field54 = -0.007f;
-    second.field58 = -0.006f;
-    second.field68 = 0.941177f;
-    sprite_effect_emit(&second, 255, 255, 1);
+    debris.countBase = 24;
+    debris.countRange = 10;
+    debris.position = *(Vec3f *)position;
+    debris.angleBase = 0;
+    debris.angleRange = 255;
+    debris.pitchBase = -50;
+    debris.pitchRange = 60;
+    debris.speedBase = 13.0f;
+    debris.speedRange = 13.0f;
+    debris.kind = 3;
+    debris.lifeBase = 65;
+    debris.lifeRange = 30;
+    debris.scaleBase = 0.0626f;
+    debris.scaleRange = 0.0581f;
+    debris.spin = 10.376f;
+    debris.gravityBase = -1.0480001f;
+    debris.gravityRange = 0.99500006f;
+    debris.damping = 0.942411f;
+    display_list_debris_emit(&debris, 1, 255, 1);
+    sprites.countBase = 20;
+    sprites.countRange = 8;
+    sprites.texture = 108;
+    sprites.renderModes = 0x5103;
+    sprites.geometrySet = 0x200005;
+    sprites.lifeBase = 40;
+    sprites.lifeRange = 40;
+    sprites.colorAlpha = 255;
+    sprites.red = 255;
+    sprites.geometryClear = 0;
+    sprites.frameSpeedBase = 0;
+    sprites.frameSpeedRange = 0;
+    sprites.green = 145;
+    sprites.blue = 6;
+    sprites.red2 = 255;
+    sprites.green2 = 255;
+    sprites.blue2 = 0;
+    sprites.alphaBase = 20;
+    sprites.alphaRange = 200;
+    sprites.intensity = 255;
+    sprites.fadeTime = 50;
+    sprites.fadeRate = 5;
+    sprites.unk_2A = 50;
+    sprites.unk_2C = 1.017731f;
+    sprites.sizeBase = 175.0f;
+    sprites.sizeRange = 160.0f;
+    sprites.position = *(Vec3f *)position;
+    sprites.yawBase = 0;
+    sprites.pitchBase = -51;
+    sprites.yawRange = 255;
+    sprites.pitchRange = 80;
+    sprites.spriteFlags = 0x840E07;
+    sprites.updateCallback = 16;
+    sprites.expiredCallback = -1;
+    sprites.unk_62 = 8;
+    sprites.unk_63 = 6;
+    sprites.spawnKind = 1;
+    sprites.speedBase = 4.0f;
+    sprites.speedRange = 13.0f;
+    sprites.gravityBase = -0.007f;
+    sprites.gravityRange = -0.006f;
+    sprites.extra = 0.941177f;
+    sprite_effect_emit(&sprites, 255, 255, 1);
 }
 
-typedef struct Game1EC390Animation {
-    AnimatedModelEffect *primary;
-    ScreenEffect *secondary[2];
+typedef struct LivesDisplayState {
+    AnimatedModelEffect *icon;
+    ScreenEffect *digitSprites[2];
     f32 timer;
     f32 amount;
     u8 flags;
-} Game1EC390Animation;
+} LivesDisplayState;
 
-typedef struct Game1EC390AnimationOwner {
+typedef struct LivesDisplay {
     u8 unk_0[0x28];
-    Game1EC390Animation animation;
-} Game1EC390AnimationOwner;
+    LivesDisplayState animation;
+} LivesDisplay;
 
-typedef struct Game1EC390Model {
+typedef struct LivesIconParams {
     u8 flags;
-    s8 mode;
-    u8 type, extra, field04, unk_5;
-    s16 id;
-    s32 field08, field0C, field10, field14, field18;
-    s32 field1C, field20, field24, field28;
-    u8 field2C, field2D, unk_2E[2];
+    s8 updateCallback;
+    u8 updateCallback2, preCallback, postCallback, unk_5;
+    s16 timer;
+    s32 modelId, animationSet, state, geometrySet, geometryClear;
+    s32 presetIndex, combineWord, modeBits1, modeBits2;
+    u8 primColorMode, envColorMode, unk_2E[2];
     u8 colors[8];
-    u8 field38, unk_39[3];
-    s32 field3C;
-    u8 field40, field41, unk_42[2];
+    u8 unk_38, unk_39[3];
+    s32 actor;
+    u8 actorKey, attachmentMode, unk_42[2];
     Vec3f position;
-    s32 field50;
-    s16 field54, field56;
-} Game1EC390Model;
+    s32 visibility;
+    s16 fadeTime, fadeRate;
+} LivesIconParams;
 
-typedef struct Game1EC390Placement {
-    Vec3f position;
-    f32 scaleX;
+typedef struct LivesIconTransform {
+    Vec3f angles;
+    f32 scaleXZ;
     f32 scaleY;
-} Game1EC390Placement;
+} LivesIconTransform;
 
-typedef struct Game1EC390ModelObject {
+typedef struct LivesIconEffect {
     u8 unk_0[0x120];
-    Game1EC390Placement placement;
-} Game1EC390ModelObject;
+    LivesIconTransform placement;
+} LivesIconEffect;
 
 s32 player_get_stat(s16, s16);
 void bzero(void *, s32);
@@ -261,12 +261,12 @@ void *memcpy(void *, const void *, u32);
 s32 animated_model_effect_create(s32, s32, f32, s32, s32, s32, s32, s32);
 f32 sinf(f32);
 
-void lives_display_create(u8 arg0, s32 group) {
-    Game1EC390Animation animation;
+void lives_display_create(u8 eventKey, s32 group) {
+    LivesDisplayState animation;
     s32 count;
-    Game1EC390AnimationOwner *object;
+    LivesDisplay *object;
     s32 digits[2];
-    Game1EC390Animation *resources;
+    LivesDisplayState *resources;
 
     timed_effect_send_event(NULL, 0x57);
     count = player_get_stat(0, 3);
@@ -278,39 +278,39 @@ void lives_display_create(u8 arg0, s32 group) {
     }
     digits[0] = count / 10;
     digits[1] = count % 10;
-    animation.primary = NULL;
-    bzero(animation.secondary, 8);
+    animation.icon = NULL;
+    bzero(animation.digitSprites, 8);
     animation.timer = 110.0f;
     animation.amount = sinf(1.9050001f);
     animation.flags = 0;
-    object = timer_callback_object_create(300, -1, 0x60, -1, 0, 0x49, 0x18, arg0, group);
+    object = timer_callback_object_create(300, -1, 0x60, -1, 0, 0x49, 0x18, eventKey, group);
     if (object == NULL) {
         return;
     }
     resources = &object->animation;
     memcpy(resources, &animation, 0x18);
     {
-        Game1EC390Model model;
-        Game1EC390Placement placement;
+        LivesIconParams model;
+        LivesIconTransform placement;
 
         model.flags = 0xC0;
-        model.mode = -1;
-        model.type = 5;
-        model.extra = 3;
-        model.id = 300;
-        model.field08 = 0xA3;
-        model.field0C = 8;
-        model.field10 = 0x100000;
-        model.field18 = 0x60601;
-        model.field2D = 8;
-        model.field1C = 1;
-        model.field20 = 0x38;
-        model.field24 = 0x80;
-        model.field38 = 0;
-        model.field04 = 0;
-        model.field14 = 0x200004;
-        model.field2C = 0;
-        model.field28 = 0x20;
+        model.updateCallback = -1;
+        model.updateCallback2 = 5;
+        model.preCallback = 3;
+        model.timer = 300;
+        model.modelId = 0xA3;
+        model.animationSet = 8;
+        model.state = 0x100000;
+        model.geometryClear = 0x60601;
+        model.envColorMode = 8;
+        model.presetIndex = 1;
+        model.combineWord = 0x38;
+        model.modeBits1 = 0x80;
+        model.unk_38 = 0;
+        model.postCallback = 0;
+        model.geometrySet = 0x200004;
+        model.primColorMode = 0;
+        model.modeBits2 = 0x20;
         model.colors[0] = 0xFF;
         model.colors[1] = 0xFF;
         model.colors[2] = 0xFF;
@@ -319,11 +319,11 @@ void lives_display_create(u8 arg0, s32 group) {
         model.colors[5] = 0xFF;
         model.colors[6] = 0xFF;
         model.colors[7] = 0xFF;
-        model.field3C = 0;
-        model.field40 = 0;
-        model.field41 = 1;
-        model.field54 = 1;
-        model.field56 = 0xFF;
+        model.actor = 0;
+        model.actorKey = 0;
+        model.attachmentMode = 1;
+        model.fadeTime = 1;
+        model.fadeRate = 0xFF;
         model.position.x = 300.0f;
         if (gTimerDisplayEnabled != 0) {
             model.position.y = 32.0f;
@@ -331,19 +331,19 @@ void lives_display_create(u8 arg0, s32 group) {
             model.position.y = 79.0f;
         }
         model.position.z = 0.0f;
-        placement.position = gVectorZero;
-        placement.scaleX = 0.30100003f;
+        placement.angles = gVectorZero;
+        placement.scaleXZ = 0.30100003f;
         placement.scaleY = 0.30100003f;
-        resources->primary = (void *)animated_model_effect_create((s32)&model, 0, 1, 0, 0, 0x14, arg0, group);
-        if (resources->primary != NULL) {
-            memcpy(&((Game1EC390ModelObject *)resources->primary)->placement, &placement, 0x14);
+        resources->icon = (void *)animated_model_effect_create((s32)&model, 0, 1, 0, 0, 0x14, eventKey, group);
+        if (resources->icon != NULL) {
+            memcpy(&((LivesIconEffect *)resources->icon)->placement, &placement, 0x14);
         }
         {
             u8 i;
             ScreenEffectParams sprite;
-            Game1EC390Kinds kinds;
+            LivesDigitTextures textures;
 
-            kinds = D_800AA8B4;
+            textures = gLivesDigitTextures;
             sprite.x = -500.0f;
             if (gTimerDisplayEnabled != 0) {
                 sprite.y = -15.0f;
@@ -363,7 +363,7 @@ void lives_display_create(u8 arg0, s32 group) {
             sprite.prim[1] = 0xFF;
             sprite.prim[2] = 0xFF;
             sprite.prim[3] = 0xFF;
-            sprite.unk_23 = 0xFF;
+            sprite.intensity = 0xFF;
             sprite.renderFlags = 0;
             sprite.geometrySet = 0x200004;
             sprite.geometryClear = 0x9F0601;
@@ -381,14 +381,14 @@ void lives_display_create(u8 arg0, s32 group) {
             sprite.scaleS = 1.0f;
             sprite.scaleT = 1.0f;
             if (digits[0] == 0) {
-                sprite.texture = kinds.values[digits[1]];
-                resources->secondary[0] = screen_effect_create(&sprite, 0, 0, 0, 0, arg0, group);
-                resources->secondary[1] = NULL;
+                sprite.texture = textures.values[digits[1]];
+                resources->digitSprites[0] = screen_effect_create(&sprite, 0, 0, 0, 0, eventKey, group);
+                resources->digitSprites[1] = NULL;
                 return;
             }
             for (i = 0; i < 2; i++) {
-                sprite.texture = kinds.values[digits[i]];
-                resources->secondary[i] = screen_effect_create(&sprite, 0, 0, 0, 0, arg0, group);
+                sprite.texture = textures.values[digits[i]];
+                resources->digitSprites[i] = screen_effect_create(&sprite, 0, 0, 0, 0, eventKey, group);
             }
         }
     }
@@ -397,13 +397,13 @@ void lives_display_create(u8 arg0, s32 group) {
 s32 fade_get_opacity(s32);
 s32 wipe_is_open(s32);
 
-void lives_display_update(TimedEffect *arg0) {
+void lives_display_update(TimedEffect *effect) {
     f32 amount;
-    Game1EC390Animation *animation;
+    LivesDisplayState *animation;
 
-    if (gPauseRequested != 0 || (animation = (Game1EC390Animation *)(arg0 + 1), gPaused != 0)) {
-        arg0->timer = -1;
-        arg0->flags |= 1;
+    if (gPauseRequested != 0 || (animation = (LivesDisplayState *)(effect + 1), gPaused != 0)) {
+        effect->timer = -1;
+        effect->flags |= 1;
         return;
     }
     if (!(animation->flags & 1)) {
@@ -419,60 +419,60 @@ void lives_display_update(TimedEffect *arg0) {
     } else {
         amount = animation->amount;
     }
-    if (animation->primary != NULL) {
-        animation->primary->position.x = amount * -85.0f + 150.0f;
-        if (gTimerDisplayEnabled != 0) animation->primary->position.y = 32.0f;
-        else animation->primary->position.y = 79.0f;
+    if (animation->icon != NULL) {
+        animation->icon->position.x = amount * -85.0f + 150.0f;
+        if (gTimerDisplayEnabled != 0) animation->icon->position.y = 32.0f;
+        else animation->icon->position.y = 79.0f;
     }
-    if (animation->secondary[0] != NULL) {
-        animation->secondary[0]->x = ((amount * -85.0f + 150.0f) / 1.0f + 48.0f) - 12.0f;
-        if (gTimerDisplayEnabled != 0) animation->secondary[0]->y = -15.0f;
-        else animation->secondary[0]->y = -62.0f;
+    if (animation->digitSprites[0] != NULL) {
+        animation->digitSprites[0]->x = ((amount * -85.0f + 150.0f) / 1.0f + 48.0f) - 12.0f;
+        if (gTimerDisplayEnabled != 0) animation->digitSprites[0]->y = -15.0f;
+        else animation->digitSprites[0]->y = -62.0f;
     }
-    if (animation->secondary[1] != NULL) {
-        animation->secondary[1]->x = ((amount * -85.0f + 150.0f) / 1.0f + 48.0f) + 12.0f;
-        if (gTimerDisplayEnabled != 0) animation->secondary[1]->y = -15.0f;
-        else animation->secondary[1]->y = -62.0f;
+    if (animation->digitSprites[1] != NULL) {
+        animation->digitSprites[1]->x = ((amount * -85.0f + 150.0f) / 1.0f + 48.0f) + 12.0f;
+        if (gTimerDisplayEnabled != 0) animation->digitSprites[1]->y = -15.0f;
+        else animation->digitSprites[1]->y = -62.0f;
     }
     animation->timer -= gFrameTimeStep;
     if (animation->timer < 0.0f) {
-        arg0->timer = -1;
-        arg0->flags |= 1;
+        effect->timer = -1;
+        effect->flags |= 1;
     }
 }
 
-typedef struct Game1EC390Resources {
-    AnimatedModelEffect *primary;
-    ScreenEffect *secondary[2];
-} Game1EC390Resources;
+typedef struct LivesDisplayParts {
+    AnimatedModelEffect *icon;
+    ScreenEffect *digitSprites[2];
+} LivesDisplayParts;
 
-typedef struct Game1EC390ResourceOwner {
-    u8 pad0[0x28];
-    Game1EC390Resources resources;
-} Game1EC390ResourceOwner;
+typedef struct LivesDisplayOwner {
+    u8 unk_0[0x28];
+    LivesDisplayParts resources;
+} LivesDisplayOwner;
 
-void lives_display_destroy_parts(Game1EC390ResourceOwner *arg0) {
+void lives_display_destroy_parts(LivesDisplayOwner *effect) {
     u8 i;
-    Game1EC390Resources *resources = &arg0->resources;
+    LivesDisplayParts *resources = &effect->resources;
 
-    if (resources->primary != NULL) {
-        effect_destroy(resources->primary);
+    if (resources->icon != NULL) {
+        effect_destroy(resources->icon);
     }
     for (i = 0; i < 2; i++) {
-        if (resources->secondary[i] != NULL) {
-            effect_destroy(resources->secondary[i]);
+        if (resources->digitSprites[i] != NULL) {
+            effect_destroy(resources->digitSprites[i]);
         }
     }
 }
 
-void lives_display_free_later(void *arg0) {
-    lives_display_destroy_parts(arg0);
-    timed_effect_free_later(arg0);
+void lives_display_free_later(void *effect) {
+    lives_display_destroy_parts(effect);
+    timed_effect_free_later(effect);
 }
 
 /*
  * This unit's complete .data section, 0x8008FBC0-0x8008FBC3 plus end-of-object
- * padding to 0x8008FBD0: the three selector bytes func_151BEEE0 copies whole.
+ * padding to 0x8008FBD0: the three selector bytes life_pickup_create_model copies whole.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game10CD70Indices D_8008FBC0 = { { 4, 2, 3 } };
+ThreeByteIndices gLifePickupModelCallbackSets = { { 4, 2, 3 } };

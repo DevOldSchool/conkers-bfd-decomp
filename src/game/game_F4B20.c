@@ -10,16 +10,16 @@
  */
 
 
-s32 func_150C7670(void *arg0) {
+s32 spark_model_alpha_from_light(void *model) {
     {
-        f32 range = (f32)(*(LightEffect **)((ModelEffect *)arg0 + 1))->light->range;
-        ((ModelEffect *)arg0)->alpha = (u32)(range * 2.2970002f);
+        f32 range = (f32)(*(LightEffect **)((ModelEffect *)model + 1))->light->range;
+        ((ModelEffect *)model)->alpha = (u32)(range * 2.2970002f);
     }
     return 1;
 }
 void *memcpy(void *, const void *, u32);
 
-s32 func_150C773C(void *arg0, s32 arg1) {
-    memcpy(arg0, &gMatrixIdentity, sizeof(Mtx));
+s32 model_effect_set_identity_matrix(void *matrix, s32 model) {
+    memcpy(matrix, &gMatrixIdentity, sizeof(Mtx));
     return 1;
 }

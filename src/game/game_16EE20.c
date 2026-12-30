@@ -15,18 +15,18 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_state_callback_helper_groups.md
  */
 
-/* The six ids that func_151420F8 looks for on a character.
+/* The six ids that actor_in_molehole_ground_effect_zone looks for on a character.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const s32 D_800A5200[6] = { 0x402E, 0x402F, 0x4030, 0x4031, 0x4032, 0x4033 };
+const s32 gMoleholeGroundEffectZones[6] = { 0x402E, 0x402F, 0x4030, 0x4031, 0x4032, 0x4033 };
 
 /* A second run, after the unit's first switch tables in the ROM: the zero vector that 39 other units
  * copy or pass (this unit does not read it; it stands in one object with the table after it), and
- * the height of a quarter circle, sqrt(1 - (i / 100)^2) for i from 0 to 100 and a last 0, which
- * func_15145A0C reads.
+ * the quarter-circle heights (step 0.01f, index 100 still 0.001145f) and a last zero, which
+ * math_quarter_circle_height reads.
  */
 const Vec3f gVectorZero = { 0.0f, 0.0f, 0.0f };
-const f32 D_800A548C[102] = {
+const f32 gQuarterCircleHeights[102] = {
     1.0f, 0.99995f, 0.9998f, 0.99955f, 0.9992f, 0.998749f, 0.998198f, 0.997547f,
     0.996795f, 0.995942f, 0.994987f, 0.993932f, 0.992774f, 0.991514f, 0.990152f, 0.988686f,
     0.987117f, 0.985444f, 0.983667f, 0.981784f, 0.979796f, 0.977701f, 0.9755f, 0.973191f,
@@ -45,36 +45,36 @@ const f32 D_800A548C[102] = {
 typedef struct Game118400Record Game118400Record;
 typedef struct GameEEE70State GameEEE70State;
 
-s32 func_15146970(u32 arg0, void *arg1);
-s32 func_150C1A2C(s32 arg0, s32 arg1);
-s32 func_150D8A20(s32 arg0, s32 arg1);
-s32 func_150BAA00(s32 arg0, s32 arg1);
-s32 func_150B2480(s32 arg0, s32 arg1);
-s32 func_150CB1E0(s32 arg0, s32 arg1);
-s32 func_151AF6C0(s32 arg0, s32 arg1);
-s32 func_150EB030(s32 arg0, Game118400Record *arg1);
-s32 func_150F237C(s32 arg0, s32 arg1);
-s32 func_150BEAA8(s32 arg0, s32 arg1);
-s32 func_150BED28(s32 arg0, s32 arg1);
-void func_15146BB8(s32 arg0, s32 arg1, s32 arg2);
-void func_15146BD8(s32 arg0, s32 arg1, s32 arg2);
-void func_15146A98(Actor *arg0, s32 arg1, s32 arg2);
-void func_15146D60(Actor *arg0, s32 arg1, s32 arg2);
-void func_15146E84(void *arg0, s32 arg1, s32 arg2);
-void func_15147040(Actor *arg0, s32 arg1, s32 arg2);
-void func_15147318(Actor *arg0, s32 arg1, s32 arg2);
-void func_150C1A40(GameEEE70State *arg0, s32 arg1, s32 arg2);
-void func_150D8A34(Actor *arg0, s32 arg1, s32 arg2);
-void func_150BAA14(Actor *arg0, u8 arg1, s32 arg2);
-void func_150B2494(Actor *arg0, s32 arg1, s32 arg2);
-void func_150CB1F4(Actor *arg0, s32 arg1, s32 arg2);
-void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2);
-void func_150EB090(Actor *arg0, s32 arg1, s32 arg2);
-void func_150F2390(void *arg0, s32 arg1, void *arg2);
-void func_15147478(Actor *arg0, s32 arg1, s32 arg2);
-void func_151475D8(Actor *arg0, s32 arg1, s32 arg2);
-void func_150BEACC(Actor *arg0, s32 arg1, s32 arg2);
-void func_150BED4C(Actor *arg0, s32 arg1, s32 arg2);
+s32 conker_select_ground_effect(u32 arg0, void *arg1);
+s32 rock_select_ground_effect(s32 arg0, s32 arg1);
+s32 big_big_guy_select_ground_effect(s32 arg0, s32 arg1);
+s32 hay_covered_haybot_select_ground_effect(s32 arg0, s32 arg1);
+s32 haybot_select_ground_effect(s32 arg0, s32 arg1);
+s32 buga_select_ground_effect(s32 arg0, s32 arg1);
+s32 dinosaur_select_ground_effect(s32 arg0, s32 arg1);
+s32 shc_soldier_select_ground_effect(s32 arg0, Game118400Record *arg1);
+s32 experiment_select_ground_effect(s32 arg0, s32 arg1);
+s32 bugger_lugs_select_ground_effect(s32 arg0, s32 arg1);
+s32 cow_select_ground_effect(s32 arg0, s32 arg1);
+void conker_ground_decal_11(s32 arg0, s32 arg1, s32 arg2);
+void conker_ground_decal_12(s32 arg0, s32 arg1, s32 arg2);
+void conker_ground_particle_burst(Actor *arg0, s32 arg1, s32 arg2);
+void conker_ground_decal_10(Actor *arg0, s32 arg1, s32 arg2);
+void conker_ground_liquid_splash(void *arg0, s32 arg1, s32 arg2);
+void conker_ground_dust_ring(Actor *arg0, s32 arg1, s32 arg2);
+void conker_ground_liquid_decal_0(Actor *arg0, s32 arg1, s32 arg2);
+void rock_ground_effect(GameEEE70State *arg0, s32 arg1, s32 arg2);
+void big_big_guy_ground_effect(Actor *arg0, s32 arg1, s32 arg2);
+void hay_covered_haybot_ground_effect(Actor *arg0, u8 arg1, s32 arg2);
+void haybot_ground_effect(Actor *arg0, s32 arg1, s32 arg2);
+void buga_ground_effect(Actor *arg0, s32 arg1, s32 arg2);
+void dinosaur_ground_effect(Actor *arg0, s32 arg1, s32 arg2);
+void ground_decal_at_joint_33_or_29(Actor *arg0, s32 arg1, s32 arg2);
+void experiment_ground_sparks(void *arg0, s32 arg1, void *arg2);
+void conker_ground_liquid_decal_6(Actor *arg0, s32 arg1, s32 arg2);
+void conker_ground_liquid_decal_11(Actor *arg0, s32 arg1, s32 arg2);
+void bugger_lugs_ground_decal(Actor *arg0, s32 arg1, s32 arg2);
+void cow_ground_decal(Actor *arg0, s32 arg1, s32 arg2);
 
 /*
  * This unit's .data, 0x8008A080-0x8008A1CB, plus four zero bytes to 0x8008A1D0.
@@ -87,66 +87,66 @@ void func_150BED4C(Actor *arg0, s32 arg1, s32 arg2);
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
-/* One zero word. This unit does not read it. func_151742EC of game_1A11B0 indexes it as a table of colour
- * callbacks, in a call that never runs: the GAME code has no call to func_151745F0, the only function that sets
+/* One zero word. This unit does not read it. depth_samples_process of game_1A11B0 indexes it as a table of colour
+ * callbacks, in a call that never runs: the GAME code has no call to depth_sample_queue, the only function that sets
  * the index, and the GAME data no pointer to it. Whether the word is an object of its own or entry 0 of one
- * 13-entry table with D_8008A084 the ROM does not show; the callbacks from D_8008A084 on take other arguments
+ * 13-entry table with gActorGroundEffectSelectors the ROM does not show; the callbacks from gActorGroundEffectSelectors on take other arguments
  * than that call passes. */
-void (*D_8008A080[1])(void *, s32, s32, s32) = { NULL };
+void (*gDepthSampleColorCallbacks[1])(void *, s32, s32, s32) = { NULL };
 
 /* The effect selector of each kind of actor model: actor_get_effect_selector_callback_index gives the index, 0 to 11, and entry 11 is null.
  * actor_start_ground_effect calls an entry with the value of ground_material_get_effect_kind and the actor; the result is an index into
- * D_8008A0B4, or -1 for no effect. The table has no parameter list: the caller passes the actor as the second
- * argument, the one selector that reads it (func_150EB030) takes a pointer, func_15146970 takes void *, and the
+ * gActorGroundEffectHandlers, or -1 for no effect. The table has no parameter list: the caller passes the actor as the second
+ * argument, the one selector that reads it (shc_soldier_select_ground_effect) takes a pointer, conker_select_ground_effect takes void *, and the
  * nine that do not read it are defined with an s32. */
-s32 (*D_8008A084[12])() = {
-    func_15146970,
-    func_150C1A2C,
-    func_150D8A20,
-    func_150BAA00,
-    func_150B2480,
-    func_150CB1E0,
-    func_151AF6C0,
-    func_150EB030,
-    func_150F237C,
-    func_150BEAA8,
-    func_150BED28,
+s32 (*gActorGroundEffectSelectors[12])() = {
+    conker_select_ground_effect,
+    rock_select_ground_effect,
+    big_big_guy_select_ground_effect,
+    hay_covered_haybot_select_ground_effect,
+    haybot_select_ground_effect,
+    buga_select_ground_effect,
+    dinosaur_select_ground_effect,
+    shc_soldier_select_ground_effect,
+    experiment_select_ground_effect,
+    bugger_lugs_select_ground_effect,
+    cow_select_ground_effect,
     NULL,
 };
 
 /* The 20 effects a selector can return; actor_request_timed_effect_handler tests the index against 20, and entry 19 is null. The
  * member has no parameter list, because the ROM calls it with three arguments in one place and four in
  * another (actor_start_ground_effect), and six handlers are defined with other parameter types than the rest. */
-ActorEffectHandler D_8008A0B4[20] = {
-    { func_15146BB8, 130 },
-    { func_15146BD8, 130 },
-    { func_15146A98, 85 },
-    { func_15146D60, 85 },
-    { func_15146E84, 80 },
-    { func_15147040, -1 },
-    { func_15147318, 130 },
-    { func_150C1A40, -1 },
-    { func_150D8A34, -1 },
-    { (void (*)())func_150BAA14, -1 }, /* its second parameter is a u8, which an unprototyped pointer does not take without the cast */
-    { func_150B2494, -1 },
-    { func_150CB1F4, -1 },
-    { func_151AF6D4, -1 },
-    { func_150EB090, 85 },
-    { func_150F2390, -1 },
-    { func_15147478, 130 },
-    { func_151475D8, 130 },
-    { func_150BEACC, 85 },
-    { func_150BED4C, 85 },
+ActorEffectHandler gActorGroundEffectHandlers[20] = {
+    { conker_ground_decal_11, 130 },
+    { conker_ground_decal_12, 130 },
+    { conker_ground_particle_burst, 85 },
+    { conker_ground_decal_10, 85 },
+    { conker_ground_liquid_splash, 80 },
+    { conker_ground_dust_ring, -1 },
+    { conker_ground_liquid_decal_0, 130 },
+    { rock_ground_effect, -1 },
+    { big_big_guy_ground_effect, -1 },
+    { (void (*)())hay_covered_haybot_ground_effect, -1 }, /* its second parameter is a u8, which an unprototyped pointer does not take without the cast */
+    { haybot_ground_effect, -1 },
+    { buga_ground_effect, -1 },
+    { dinosaur_ground_effect, -1 },
+    { ground_decal_at_joint_33_or_29, 85 },
+    { experiment_ground_sparks, -1 },
+    { conker_ground_liquid_decal_6, 130 },
+    { conker_ground_liquid_decal_11, 130 },
+    { bugger_lugs_ground_decal, 85 },
+    { cow_ground_decal, 85 },
     { NULL, -1 },
 };
 
 /* Twelve zero bytes that no code reads and no data word points to. Three words is one way to write them: a
- * 21st record of D_8008A0B4 and one word fit the bytes as well. */
+ * 21st record of gActorGroundEffectHandlers and one word fit the bytes as well. */
 s32 D_8008A154[3] = { 0, 0, 0 };
 
 /* Four shades of each of nine colours, read by color_palette_random, which picks one of the four at random. The callers
  * pass rows 0, 1, 3, 4 and 8; nothing bounds the row, and nine is what stands before the end of the section. */
-ColorRgb D_8008A160[9][4] = {
+ColorRgb gRandomColorPalettes[9][4] = {
     { { 0x83, 0x94, 0xAA }, { 0x50, 0x5E, 0x76 }, { 0x28, 0x34, 0x40 }, { 0x1A, 0x24, 0x30 } },
     { { 0xFF, 0xFF, 0xDE }, { 0xCA, 0xAA, 0x7A }, { 0xE9, 0xD4, 0x9F }, { 0xD5, 0xBC, 0x8A } },
     { { 0xFF, 0xFF, 0x00 }, { 0xF0, 0xDC, 0x00 }, { 0xFF, 0xDC, 0x14 }, { 0xF5, 0xEB, 0x0A } },
@@ -188,39 +188,39 @@ enum {
     MODEL_RED_DINOSAUR = 165
 };
 
-void func_15141970(void **arg0) {
-    actor_detach_effect(arg0, arg0[0xB]);
+void ground_effect_timer_detach(void **timer) {
+    actor_detach_effect(timer, timer[0xB]);
 }
-void func_15141990(void **arg0) {
-    func_15141970(arg0);
+void ground_effect_timer_free_later(void **timer) {
+    ground_effect_timer_detach(timer);
 }
-void func_151419B0(void **arg0) {
-    func_15141970(arg0);
+void ground_effect_timer_free(void **timer) {
+    ground_effect_timer_detach(timer);
 }
 
 /* The payload of the timed effect that actor_start_effect_handler makes and attaches to the actor as kind 0x1A. */
-typedef struct Game16EE20ActorTimer {
-    s32 handlerIndex;       // row of D_8008A0B4
+typedef struct GroundEffectTimerData {
+    s32 handlerIndex;       // row of gActorGroundEffectHandlers
     EffectOwner owner;
-} Game16EE20ActorTimer;
+} GroundEffectTimerData;
 
-void timed_effect_actor_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Game16EE20ActorTimer *payload;
+void timed_effect_actor_event(TimedEffect *timer, EffectEvent *event, u8 eventType) {
+    GroundEffectTimerData *payload;
     s32 first;
 
-    payload = (Game16EE20ActorTimer *)(arg0 + 1);
-    if (arg2 == 0) {
-        first = arg1->subject.address;
-        if ((first == (s32)payload->owner.actor) || (arg1->unk_04.key == payload->owner.actorKey)) {
-            effect_destroy(arg0);
+    payload = (GroundEffectTimerData *)(timer + 1);
+    if (eventType == 0) {
+        first = event->subject.address;
+        if ((first == (s32)payload->owner.actor) || (event->unk_04.key == payload->owner.actorKey)) {
+            effect_destroy(timer);
         }
-    } else if (arg2 == 0x2D) {
-        if (payload->owner.actor == arg1->subject.actor) {
-            payload->owner.actor = arg1->unk_04.actor;
-            payload->owner.actorKey = arg1->unk_09;
-        } else if (payload->owner.actor == arg1->unk_04.actor) {
-            payload->owner.actor = arg1->subject.actor;
-            payload->owner.actorKey = arg1->unk_08;
+    } else if (eventType == 0x2D) {
+        if (payload->owner.actor == event->subject.actor) {
+            payload->owner.actor = event->unk_04.actor;
+            payload->owner.actorKey = event->unk_09;
+        } else if (payload->owner.actor == event->unk_04.actor) {
+            payload->owner.actor = event->subject.actor;
+            payload->owner.actorKey = event->unk_08;
         }
     }
 }
@@ -230,7 +230,7 @@ s32 ground_material_get_effect_kind(u32);
 void actor_start_effect_handler(Actor *, s32);
 s32 attached_effect_find(void *, s16, void **);
 
-void actor_start_ground_effect(Actor *actor, s32 arg1) {
+void actor_start_ground_effect(Actor *actor, s32 eventParam) {
     s32 result;
     ActorEffectHandler *entry;
     AttachedEffect *current;
@@ -242,17 +242,17 @@ void actor_start_ground_effect(Actor *actor, s32 arg1) {
     {
         s32 index = actor_get_effect_selector_callback_index(actor);
 
-        if (D_8008A084[index] != NULL) {
-            result = D_8008A084[index](ground_material_get_effect_kind(material_get_kind(actor->groundMaterial)), actor);
+        if (gActorGroundEffectSelectors[index] != NULL) {
+            result = gActorGroundEffectSelectors[index](ground_material_get_effect_kind(material_get_kind(actor->groundMaterial)), actor);
 
             if (result != -1) {
-                entry = &D_8008A0B4[result];
+                entry = &gActorGroundEffectHandlers[result];
                 if (entry->handler != NULL) {
                     if (entry->timer > 0) {
                         actor_start_effect_handler(actor, result);
                     } else {
                         // The ROM passes a fourth argument here, the effect index (or $a3,$v0,$zero at 0x15141B08, kept to the jalr at 0x15141B58); the loop below passes three.
-                        entry->handler(actor, arg1, 0, result);
+                        entry->handler(actor, eventParam, 0, result);
                     }
                 }
             }
@@ -263,17 +263,18 @@ void actor_start_ground_effect(Actor *actor, s32 arg1) {
         TimedEffect *obj = current->object;
 
         // RULE-EXCEPTION: two names, the test reads current->object directly so the call reloads the handlerIndex of obj at 0x15141BA8 (lw $t4,0x28($v0)); testing it through obj scores 1643; direct read at the call index instead (test through obj) scores 20, an unused obj 1706; obj->timer may equally be read directly
-        if (D_8008A0B4[((Game16EE20ActorTimer *)((TimedEffect *)current->object + 1))->handlerIndex].handler != NULL) {
-            D_8008A0B4[((Game16EE20ActorTimer *)(obj + 1))->handlerIndex].handler(actor, arg1, obj->timer);
+        if (gActorGroundEffectHandlers[((GroundEffectTimerData *)((TimedEffect *)current->object + 1))->handlerIndex].handler != NULL) {
+            gActorGroundEffectHandlers[((GroundEffectTimerData *)(obj + 1))->handlerIndex].handler(actor,
+                                        eventParam, obj->timer);
         }
         current = current->next;
     }
 }
 /*
  * Descriptive role: actor_get_effect_selector_callback_index.
- * Actor model byte +0x04 selects one of 12 callbacks in D_8008A084;
+ * Actor model byte +0x04 selects one of 12 callbacks in gActorGroundEffectSelectors;
  * default 11 is the null slot. A selected callback returns a separate
- * D_8008A0B4 effect-handler index, or -1 when no handler is selected.
+ * gActorGroundEffectHandlers effect-handler index, or -1 when no handler is selected.
  */
 s32 actor_get_effect_selector_callback_index(Actor *actor) {
     switch (actor->id) {
@@ -364,8 +365,9 @@ void actor_request_timed_effect_handler(s32 actorAddress, s32 selectorCallbackIn
     ActorEffectHandler *handlerRecord;
 
     if ((selectorCallbackIndex < 0xC) && (selectorCallbackIndex >= 0) && (effectHandlerIndex < 0x14) && (effectHandlerIndex >= 0) &&
-        (gMultiplayer == 0) && (D_8008A084[selectorCallbackIndex] != NULL) && (effectHandlerIndex != -1)) {
-        handlerRecord = &D_8008A0B4[effectHandlerIndex];
+        (gMultiplayer == 0) && (gActorGroundEffectSelectors[selectorCallbackIndex] != NULL) &&
+         (effectHandlerIndex != -1)) {
+        handlerRecord = &gActorGroundEffectHandlers[effectHandlerIndex];
         if ((handlerRecord->handler != NULL) && (handlerRecord->timer > 0)) {
             actor_start_effect_handler((Actor *)actorAddress, effectHandlerIndex);
         }
@@ -386,8 +388,8 @@ void actor_start_effect_handler(Actor *actor, s32 handlerIndex) {
             ActorEffectHandler *entry;
 
             obj = current->object;
-            if (handlerIndex == ((Game16EE20ActorTimer *)(obj + 1))->handlerIndex) {
-                entry = &D_8008A0B4[handlerIndex];
+            if (handlerIndex == ((GroundEffectTimerData *)(obj + 1))->handlerIndex) {
+                entry = &gActorGroundEffectHandlers[handlerIndex];
                 found = current;
                 obj->timer = entry->timer;
             }
@@ -396,12 +398,12 @@ void actor_start_effect_handler(Actor *actor, s32 handlerIndex) {
     }
     if (found == NULL) {
         TimedEffect *created;
-        Game16EE20ActorTimer packet;
+        GroundEffectTimerData packet;
 
         packet.handlerIndex = handlerIndex;
         packet.owner.actor = actor;
         packet.owner.actorKey = actor->unique_id;
-        created = timer_callback_object_create((s16)D_8008A0B4[handlerIndex].timer, -1, -1, -1,
+        created = timer_callback_object_create((s16)gActorGroundEffectHandlers[handlerIndex].timer, -1, -1, -1,
                                1, 0x32, 0xC, 0xFF, 1);
         if (created != NULL) {
             memcpy(created + 1, &packet, sizeof(packet));
@@ -462,77 +464,77 @@ void ground_decal_create(u8 arg0, Game71820Hit *arg1, f32 arg2, u8 arg3,
 }
 u32 zone_find_first_actor_hit(u32, s32, s32 *, s32);
 
-s32 func_151420F8(s32 arg0) {
+s32 actor_in_molehole_ground_effect_zone(s32 actorAddress) {
     typedef struct { s32 words[6]; } Copy6;
-    Copy6 sp18;
+    Copy6 zones;
 
-    sp18 = *(Copy6 *)D_800A5200;
-    if (zone_find_first_actor_hit((arg0 - (s32)gActors) / 0x32C, 6, sp18.words, arg0) == -1) {
+    zones = *(Copy6 *)gMoleholeGroundEffectZones;
+    if (zone_find_first_actor_hit((actorAddress - (s32)gActors) / 0x32C, 6, zones.words, actorAddress) == -1) {
         return 0;
     }
     return 1;
 }
 void liquid_trail_emit(s16 *, void *, s32, u8, s32);
 
-typedef struct Game16EE20EffectPacket {
-    s16 field00;
-    s16 field02;
-    s16 field04;
-    s16 field06;
+typedef struct GroundEffectTrailParams {
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
     Vec3i position;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    s16 field2C;
-    s16 field2E;
-    s16 field30;
-    s16 field32;
-    s16 field34;
-    s16 field36;
-    s16 field38;
-    s16 field3A;
-    u8 field3C;
-    u8 pad3D[3];
-    f32 field40;
-    s16 field44;
-    s16 field46;
-    s32 field48;
-} Game16EE20EffectPacket;
+    f32 widthBase;
+    f32 widthRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    f32 speedBase;
+    f32 speedRange;
+    s16 countBase;
+    s16 countRange;
+    s16 capacityBase;
+    s16 capacityRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    s16 alphaBase;
+    s16 alphaRange;
+    u8 kind;
+    u8 unk_3D[3];
+    f32 chance;
+    s16 fadeOutStart;
+    s16 fadeOutRate;
+    s32 groundObject;
+} GroundEffectTrailParams;
 
-void func_15142180(u8 arg0, s32 *arg1, s32 arg2, f32 arg3, f32 arg4) {
-    Game16EE20EffectPacket packet;
+void ground_effect_emit_liquid_trails(u8 kind, s32 *point, s32 groundObject, f32 widthScale, f32 speedScale) {
+    GroundEffectTrailParams packet;
 
-    packet.position = *(Vec3i *)arg1;
-    packet.field14 = 2.5f * arg3;
-    packet.field18 = 2 * arg3;
-    packet.field1C = 0.108f;
-    packet.field20 = 0.20500001f;
-    packet.field2C = 3;
-    packet.field2E = 3;
-    packet.field02 = 0xFF;
-    packet.field04 = -0x19;
-    packet.field06 = 0xA;
-    packet.field30 = 3;
-    packet.field24 = 3.0f * arg4;
-    packet.field28 = 3.5f * arg4;
-    packet.field00 = 0;
-    packet.field32 = 1;
-    packet.field34 = 9;
-    packet.field36 = 0xF;
-    packet.field38 = 0xB4;
-    packet.field3A = 0x4B;
-    packet.field44 = 0xC;
-    packet.field46 = 0x15;
-    packet.field40 = 0.0f;
-    packet.field48 = arg2;
-    packet.field3C = arg0;
-    liquid_trail_emit(&packet.field00, &packet.position, 0, 0xFF, 1);
+    packet.position = *(Vec3i *)point;
+    packet.widthBase = 2.5f * widthScale;
+    packet.widthRange = 2 * widthScale;
+    packet.gravityBase = 0.108f;
+    packet.gravityRange = 0.20500001f;
+    packet.countBase = 3;
+    packet.countRange = 3;
+    packet.yawRange = 0xFF;
+    packet.pitchBase = -0x19;
+    packet.pitchRange = 0xA;
+    packet.capacityBase = 3;
+    packet.speedBase = 3.0f * speedScale;
+    packet.speedRange = 3.5f * speedScale;
+    packet.yawBase = 0;
+    packet.capacityRange = 1;
+    packet.lifeBase = 9;
+    packet.lifeRange = 0xF;
+    packet.alphaBase = 0xB4;
+    packet.alphaRange = 0x4B;
+    packet.fadeOutStart = 0xC;
+    packet.fadeOutRate = 0x15;
+    packet.chance = 0.0f;
+    packet.groundObject = groundObject;
+    packet.kind = kind;
+    liquid_trail_emit(&packet.yawBase, &packet.position, 0, 0xFF, 1);
 }
-s32 func_151422C0(s32 arg0, void *arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5) {
-    return (arg3 + arg2) >> 1;
+s32 tuning_value_midpoint(s32 arg0, void *name, s32 lower, s32 upper, void *file, s32 line) {
+    return (upper + lower) >> 1;
 }
 s32 tuning_value_get(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, void *arg5, s32 arg6) {
     return arg4;
@@ -542,69 +544,69 @@ s32 func_151422F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 /* One joint matrix, in the RSP's fixed-point layout (integer halves, then fractions) or as floats. */
-typedef struct Game16EE20FixedMatrix {
+typedef struct FixedJointMatrix {
     s16 whole[4][4];
     s16 fraction[4][4];
-} Game16EE20FixedMatrix;
+} FixedJointMatrix;
 
-typedef struct Game16EE20FloatMatrix {
+typedef struct FloatJointMatrix {
     f32 m[4][4];
-} Game16EE20FloatMatrix;
+} FloatJointMatrix;
 
-void matrix_get_position(void *arg0, s32 arg1, f32 *arg2) {
+void matrix_get_position(void *matrices, s32 index, f32 *position) {
     if (gActorMatricesFixed != 0) {
-        Game16EE20FixedMatrix *matrix = &((Game16EE20FixedMatrix *)arg0)[arg1];
+        FixedJointMatrix *matrix = &((FixedJointMatrix *)matrices)[index];
 
-        arg2[0] = ((f32)(matrix->whole[3][0] << 16) + (f32)matrix->fraction[3][0]) * 0.000015258789f;
-        arg2[1] = ((f32)(matrix->whole[3][1] << 16) + (f32)matrix->fraction[3][1]) * 0.000015258789f;
-        arg2[2] = ((f32)(matrix->whole[3][2] << 16) + (f32)matrix->fraction[3][2]) * 0.000015258789f;
+        position[0] = ((f32)(matrix->whole[3][0] << 16) + (f32)matrix->fraction[3][0]) * 0.000015258789f;
+        position[1] = ((f32)(matrix->whole[3][1] << 16) + (f32)matrix->fraction[3][1]) * 0.000015258789f;
+        position[2] = ((f32)(matrix->whole[3][2] << 16) + (f32)matrix->fraction[3][2]) * 0.000015258789f;
     } else {
-        Game16EE20FloatMatrix *matrix = &((Game16EE20FloatMatrix *)arg0)[arg1];
+        FloatJointMatrix *matrix = &((FloatJointMatrix *)matrices)[index];
 
-        arg2[0] = matrix->m[3][0];
-        arg2[1] = matrix->m[3][1];
-        arg2[2] = matrix->m[3][2];
+        position[0] = matrix->m[3][0];
+        position[1] = matrix->m[3][1];
+        position[2] = matrix->m[3][2];
     }
 }
 
-f32 effect_cos_byte(u8 arg0) {
-    u8 temp_t0;
-    s32 temp_v0;
-    s32 var_v1;
+f32 effect_cos_byte(u8 angle) {
+    u8 quadrant;
+    s32 phase;
+    s32 index;
 
-    temp_v0 = arg0;
-    if (temp_v0 & 0x40) {
-        var_v1 = 0x40 - (temp_v0 & 0x3F);
+    phase = angle;
+    if (phase & 0x40) {
+        index = 0x40 - (phase & 0x3F);
     } else {
-        var_v1 = temp_v0 & 0x3F;
+        index = phase & 0x3F;
     }
-    temp_t0 = temp_v0 & 0xC0;
-    if ((temp_t0 == 0) || (temp_t0 == 0xC0)) {
-        return gMathCosTable[var_v1];
+    quadrant = phase & 0xC0;
+    if ((quadrant == 0) || (quadrant == 0xC0)) {
+        return gMathCosTable[index];
     }
-    return -gMathCosTable[var_v1];
+    return -gMathCosTable[index];
 }
 /* Call context: actor_find_by_id: unique active project prototype */
 void * actor_find_by_id(u8);
 
-Actor *actor_find_with_joints(u8 arg0, Actor *arg1) {
-    Actor *temp_v0;
+Actor *actor_find_with_joints(u8 actorKey, Actor *actor) {
+    Actor *found;
 
-    if (arg0 == 0xFF) {
-        if (arg1->jointMatrices != NULL) {
-            return arg1;
+    if (actorKey == 0xFF) {
+        if (actor->jointMatrices != NULL) {
+            return actor;
         }
         return NULL;
     }
-    if ((arg1 != NULL) && (arg1->interaction_state != 0) && (arg1->unique_id == arg0)) {
-        if (arg1->jointMatrices != NULL) {
-            return arg1;
+    if ((actor != NULL) && (actor->interaction_state != 0) && (actor->unique_id == actorKey)) {
+        if (actor->jointMatrices != NULL) {
+            return actor;
         }
         return NULL;
     }
-    temp_v0 = actor_find_by_id(arg0);
-    if ((temp_v0 != NULL) && (temp_v0->jointMatrices != NULL)) {
-        return temp_v0;
+    found = actor_find_by_id(actorKey);
+    if ((found != NULL) && (found->jointMatrices != NULL)) {
+        return found;
     }
     return NULL;
 }
@@ -612,127 +614,131 @@ Actor *actor_find_with_joints(u8 arg0, Actor *arg1) {
 void matrix_to_fixed(void *, s32);
 void matrix_rotate(void *, f32, f32, f32);
 
-void matrix_build_fixed_scaled(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, f32 arg11) {
+void matrix_build_fixed_scaled(void *matrix, f32 xzScale, f32 yScale, f32 rotationX, f32 rotationY, f32 rotationZ,
+                               f32 scaleX, f32 scaleY, f32 scaleZ, f32 x, f32 y, f32 z) {
     f32 mtx[4][4];
 
-    matrix_rotate(mtx, arg3, arg4, arg5);
-    mtx[3][0] = arg9;
-    mtx[3][1] = arg10;
-    mtx[3][2] = arg11;
-    mtx[0][0] *= arg6 * arg1;
-    mtx[0][1] *= arg7 * arg1;
-    mtx[0][2] *= arg8 * arg1;
-    mtx[1][0] *= arg6 * arg2;
-    mtx[1][1] *= arg7 * arg2;
-    mtx[1][2] *= arg8 * arg2;
-    mtx[2][0] *= arg6 * arg1;
-    mtx[2][1] *= arg7 * arg1;
-    mtx[2][2] *= arg8 * arg1;
-    matrix_to_fixed(mtx, (s32)arg0);
+    matrix_rotate(mtx, rotationX, rotationY, rotationZ);
+    mtx[3][0] = x;
+    mtx[3][1] = y;
+    mtx[3][2] = z;
+    mtx[0][0] *= scaleX * xzScale;
+    mtx[0][1] *= scaleY * xzScale;
+    mtx[0][2] *= scaleZ * xzScale;
+    mtx[1][0] *= scaleX * yScale;
+    mtx[1][1] *= scaleY * yScale;
+    mtx[1][2] *= scaleZ * yScale;
+    mtx[2][0] *= scaleX * xzScale;
+    mtx[2][1] *= scaleY * xzScale;
+    mtx[2][2] *= scaleZ * xzScale;
+    matrix_to_fixed(mtx, (s32)matrix);
 }
 /* Call context: matrix_to_fixed: unique active declaration in the allowed source */
 f32 sqrtf(f32);
 
 #pragma intrinsic(sqrtf)
-void matrix_build_look_along(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, f32 arg11) {
-    f32 mtx[4][4];
-    f32 inv;
-    f32 fx;
-    f32 fy;
-    f32 fz;
-    f32 rx;
-    f32 rz;
-    f32 ux;
-    f32 uy;
-    f32 uz;
+void matrix_build_look_along(s32 matrix, f32 xzScale, f32 yScale, f32 scaleX, f32 scaleY, f32 scaleZ, f32 x, f32 y,
+                             f32 z, f32 targetX, f32 targetY, f32 targetZ) {
+    f32 transform[4][4];
+    f32 inverseLength;
+    f32 forwardX;
+    f32 forwardY;
+    f32 forwardZ;
+    f32 rightX;
+    f32 rightZ;
+    f32 upX;
+    f32 upY;
+    f32 upZ;
 
-    fx = arg9 - arg6;
-    fy = arg10 - arg7;
-    fz = arg11 - arg8;
-    inv = 1.0f / sqrtf((fx * fx) + (fy * fy) + (fz * fz));
-    fx *= inv;
-    fy *= inv;
-    fz *= inv;
-    rx = fz;
-    rz = -fx;
-    inv = 1.0f / sqrtf((rx * rx) + (rz * rz));
-    rx *= inv;
-    rz *= inv;
-    ux = fy * rz;
-    uy = (fz * rx) - (fx * rz);
-    uz = -fy * rx;
-    inv = 1.0f / sqrtf((ux * ux) + (uy * uy) + (uz * uz));
-    mtx[0][0] = rx * arg3 * arg1;
-    mtx[1][0] = ux * inv * arg3 * arg2;
-    mtx[2][0] = fx * arg3 * arg1;
-    mtx[3][0] = arg6;
-    mtx[0][1] = 0.0f;
-    mtx[1][1] = uy * inv * arg4 * arg2;
-    mtx[2][1] = fy * arg4 * arg1;
-    mtx[3][1] = arg7;
-    mtx[0][2] = rz * arg5 * arg1;
-    mtx[1][2] = uz * inv * arg5 * arg2;
-    mtx[2][2] = fz * arg5 * arg1;
-    mtx[3][2] = arg8;
-    mtx[0][3] = 0.0f;
-    mtx[1][3] = 0.0f;
-    mtx[2][3] = 0.0f;
-    mtx[3][3] = 1.0f;
-    matrix_to_fixed(mtx, arg0);
+    forwardX = targetX - x;
+    forwardY = targetY - y;
+    forwardZ = targetZ - z;
+    inverseLength = 1.0f / sqrtf((forwardX * forwardX) + (forwardY * forwardY) + (forwardZ * forwardZ));
+    forwardX *= inverseLength;
+    forwardY *= inverseLength;
+    forwardZ *= inverseLength;
+    rightX = forwardZ;
+    rightZ = -forwardX;
+    inverseLength = 1.0f / sqrtf((rightX * rightX) + (rightZ * rightZ));
+    rightX *= inverseLength;
+    rightZ *= inverseLength;
+    upX = forwardY * rightZ;
+    upY = (forwardZ * rightX) - (forwardX * rightZ);
+    upZ = -forwardY * rightX;
+    inverseLength = 1.0f / sqrtf((upX * upX) + (upY * upY) + (upZ * upZ));
+    transform[0][0] = rightX * scaleX * xzScale;
+    transform[1][0] = upX * inverseLength * scaleX * yScale;
+    transform[2][0] = forwardX * scaleX * xzScale;
+    transform[3][0] = x;
+    transform[0][1] = 0.0f;
+    transform[1][1] = upY * inverseLength * scaleY * yScale;
+    transform[2][1] = forwardY * scaleY * xzScale;
+    transform[3][1] = y;
+    transform[0][2] = rightZ * scaleZ * xzScale;
+    transform[1][2] = upZ * inverseLength * scaleZ * yScale;
+    transform[2][2] = forwardZ * scaleZ * xzScale;
+    transform[3][2] = z;
+    transform[0][3] = 0.0f;
+    transform[1][3] = 0.0f;
+    transform[2][3] = 0.0f;
+    transform[3][3] = 1.0f;
+    matrix_to_fixed(transform, matrix);
 }
 /* Call context: matrix_to_fixed: unique active project prototype */
 void matrix_to_fixed(void *, s32);
 void matrix_rotate(void *, f32, f32, f32);
 
-void matrix_build_fixed(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
+void matrix_build_fixed(s32 matrix, f32 xzScale, f32 yScale, f32 rotationX, f32 rotationY, f32 rotationZ, f32 x,
+                        f32 y, f32 z) {
     f32 transform[4][4];
 
-    matrix_rotate(transform, arg3, arg4, arg5);
-    transform[3][0] = arg6;
-    transform[3][1] = arg7;
-    transform[3][2] = arg8;
-    transform[0][0] *= arg1;
-    transform[0][1] *= arg1;
-    transform[0][2] *= arg1;
-    transform[1][0] *= arg2;
-    transform[1][1] *= arg2;
-    transform[1][2] *= arg2;
-    transform[2][0] *= arg1;
-    transform[2][1] *= arg1;
-    transform[2][2] *= arg1;
-    matrix_to_fixed(transform, arg0);
+    matrix_rotate(transform, rotationX, rotationY, rotationZ);
+    transform[3][0] = x;
+    transform[3][1] = y;
+    transform[3][2] = z;
+    transform[0][0] *= xzScale;
+    transform[0][1] *= xzScale;
+    transform[0][2] *= xzScale;
+    transform[1][0] *= yScale;
+    transform[1][1] *= yScale;
+    transform[1][2] *= yScale;
+    transform[2][0] *= xzScale;
+    transform[2][1] *= xzScale;
+    transform[2][2] *= xzScale;
+    matrix_to_fixed(transform, matrix);
 }
 /* Call context: matrix_rotate: unique active project prototype */
 void matrix_rotate(void *, f32, f32, f32);
 
-void matrix_build(f32 (*arg0)[4], f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
-    matrix_rotate(arg0, arg3, arg4, arg5);
-    arg0[3][0] = arg6;
-    arg0[3][1] = arg7;
-    arg0[3][2] = arg8;
-    arg0[0][0] *= arg1;
-    arg0[0][1] *= arg1;
-    arg0[0][2] *= arg1;
-    arg0[1][0] *= arg2;
-    arg0[1][1] *= arg2;
-    arg0[1][2] *= arg2;
-    arg0[2][0] *= arg1;
-    arg0[2][1] *= arg1;
-    arg0[2][2] *= arg1;
+void matrix_build(f32 (*matrix)[4], f32 xzScale, f32 yScale, f32 rotationX, f32 rotationY, f32 rotationZ, f32 x,
+                  f32 y, f32 z) {
+    matrix_rotate(matrix, rotationX, rotationY, rotationZ);
+    matrix[3][0] = x;
+    matrix[3][1] = y;
+    matrix[3][2] = z;
+    matrix[0][0] *= xzScale;
+    matrix[0][1] *= xzScale;
+    matrix[0][2] *= xzScale;
+    matrix[1][0] *= yScale;
+    matrix[1][1] *= yScale;
+    matrix[1][2] *= yScale;
+    matrix[2][0] *= xzScale;
+    matrix[2][1] *= xzScale;
+    matrix[2][2] *= xzScale;
 }
 
-void color_palette_random(u8 arg0, u8 *arg1, u8 *arg2, u8 *arg3) {
+void color_palette_random(u8 palette, u8 *red, u8 *green, u8 *blue) {
     ColorRgb *entry;
 
-    entry = D_8008A160[arg0] + (random_u32() & 3);
-    *arg1 = entry->red;
-    *arg2 = entry->green;
-    *arg3 = entry->blue;
+    entry = gRandomColorPalettes[palette] + (random_u32() & 3);
+    *red = entry->red;
+    *green = entry->green;
+    *blue = entry->blue;
 }
-s32 func_15142A5C(Actor *arg0) {
-    s16 *state = (s16 *)arg0->animation;
+s32 actor_animation_is_blending(Actor *actor) {
+    s16 *animationHalfwords = (s16 *)actor->animation;
 
-    if (state[0x1E] > 0) {
+    if (animationHalfwords[0x1E] > 0) {
         return 1;
     }
     return 0;
@@ -767,60 +773,65 @@ Gfx *render_set_geometry_mode(Gfx *gdl, s32 arg1, s32 arg2) {
 
 Gfx *render_set_env_color(Gfx *gdl, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 *arg5) {
 
-    if ((arg1 != D_800DD1C8) || (arg2 != D_800DD1CA) || (arg3 != D_800DD1CC) || (arg4 != D_800DD1CE)) {
+    if ((arg1 != gRenderEnvRed) || (arg2 != gRenderEnvGreen) || (arg3 != gRenderEnvBlue) ||
+         (arg4 != gRenderEnvAlpha)) {
         if (*arg5 == 1) {
             gDPPipeSync(gdl++);
             *arg5 = 0;
         }
         gDPSetEnvColor(gdl++, arg1, arg2, arg3, arg4);
-        D_800DD1C8 = arg1;
-        D_800DD1CA = arg2;
-        D_800DD1CC = arg3;
-        D_800DD1CE = arg4;
+        gRenderEnvRed = arg1;
+        gRenderEnvGreen = arg2;
+        gRenderEnvBlue = arg3;
+        gRenderEnvAlpha = arg4;
     }
     return gdl;
 }
 
 Gfx *render_set_prim_color(Gfx *gdl, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, u8 *arg7) {
 
-    if ((arg1 != D_800DD204) || (arg2 != D_800DD206) || (arg3 != D_800DD1C0) || (arg4 != D_800DD1C2) || (arg5 != D_800DD1C4) || (arg6 != D_800DD1C6)) {
+    if ((arg1 != gRenderPrimMinLevel) || (arg2 != gRenderPrimLodFraction) || (arg3 != gRenderPrimRed) ||
+         (arg4 != gRenderPrimGreen) || (arg5 != gRenderPrimBlue) || (arg6 != gRenderPrimAlpha)) {
         if (*arg7 == 1) {
             gDPPipeSync(gdl++);
             *arg7 = 0;
         }
         gDPSetPrimColor(gdl++, arg1, arg2, arg3, arg4, arg5, arg6);
-        D_800DD204 = arg1;
-        D_800DD206 = arg2;
-        D_800DD1C0 = arg3;
-        D_800DD1C2 = arg4;
-        D_800DD1C4 = arg5;
-        D_800DD1C6 = arg6;
+        gRenderPrimMinLevel = arg1;
+        gRenderPrimLodFraction = arg2;
+        gRenderPrimRed = arg3;
+        gRenderPrimGreen = arg4;
+        gRenderPrimBlue = arg5;
+        gRenderPrimAlpha = arg6;
     }
     return gdl;
 }
-s32 func_15094FE8();
+s32 texture_source_load_with_offset();
 u32 texture_get_image(s32, s32, s32, u8);               /* extern */
 
-s32 render_load_texture(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, u8 arg7, s32 arg8, u8 *arg9, s32 arg10) {
-    u32 texture;
+s32 render_load_texture(s32 gdl, s32 source, s32 frame, s32 wrapMode, s32 offsetS, s32 offsetT,
+                        s32 textureIndex, u8 mode, s32 owner, u8 *sync, s32 minUsers) {
+    u32 image;
 
-    texture = texture_get_image(arg1, arg6, arg2 >> 16, arg7);
-    if ((texture != D_800DD1B0) || (arg3 != D_800DD208) || (arg4 != D_800DD20C) || (arg5 != D_800DD210) || (arg8 != D_800DD214)) {
-        if (*arg9 == 1) {
-            *arg9 = 0;
+    image = texture_get_image(source, textureIndex, frame >> 16, mode);
+    if ((image != gRenderLastTexture) || (wrapMode != gRenderTextureWrapMode) || (offsetS != gRenderTextureOffsetS) ||
+         (offsetT != gRenderTextureOffsetT) || (owner != gRenderTextureOwnerKey)) {
+        if (*sync == 1) {
+            *sync = 0;
         }
         if ((gLevel == LEVEL_W5_THRONE_ROOM) || (gLevel == LEVEL_W2_HARBOUR) || (gLevel == LEVEL_THE_WINDMILL) || (gLevel == LEVEL_W1_WINDMILL_EXPLODED) || (gLevel == LEVEL_W1_BRONTO_CAVERN) || (gMultiplayer != 0)) {
-            arg10 = 3;
+            minUsers = 3;
         }
-        arg0 = func_15094FE8(arg0, arg1, arg2 >> 8, arg8, 0, 0, 0, arg3, arg4, arg5, arg10);
-        D_800DD1B0 = texture;
-        D_800DD208 = arg3;
-        D_800DD20C = arg4;
-        D_800DD210 = arg5;
-        // rom-evidence: lw $t7,0x0($a0) at 0x15142F9C and sw $t7,0x0($a0) at 0x15142FA4 load and store D_800DD214 itself; arg8 scores 610
-        D_800DD214 = D_800DD214;
+        gdl = texture_source_load_with_offset(gdl, source, frame >> 8, owner, 0, 0, 0, wrapMode, offsetS, offsetT,
+                                              minUsers);
+        gRenderLastTexture = image;
+        gRenderTextureWrapMode = wrapMode;
+        gRenderTextureOffsetS = offsetS;
+        gRenderTextureOffsetT = offsetT;
+        // rom-evidence: lw $t7,0x0($a0) at 0x15142F9C and sw $t7,0x0($a0) at 0x15142FA4. Using owner here scores 610.
+        gRenderTextureOwnerKey = gRenderTextureOwnerKey;
     }
-    return arg0;
+    return gdl;
 }
 
 Gfx *render_set_other_mode(Gfx *gdl, s32 arg1, s32 arg2, u8 *arg3) {
@@ -836,77 +847,78 @@ Gfx *render_set_other_mode(Gfx *gdl, s32 arg1, s32 arg2, u8 *arg3) {
     }
     return gdl;
 }
-s16 func_15143044(u8 arg0, s32 arg1) {
-    return (s16) (0x7FFF - arg0);
+s16 render_combine_mode_key(u8 mode, s32 arg1) {
+    return (s16) (0x7FFF - mode);
 }
 
-u32 texture_get_image(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
-    u32 value;
+u32 texture_get_image(s32 source, s32 index, s32 frame, u8 mode) {
+    u32 image;
     u32 *table;
 
-    switch (arg3) {
+    switch (mode) {
     case 4:
-        value = D_800915B0.image;
+        image = gFlameJetTexture.image;
         break;
     case 3:
-        value = D_80091514.image;
+        image = gEffectMode3Texture.image;
         break;
     case 1:
-        value = 0;
+        image = 0;
         break;
     case 2:
-        value = D_80091564[arg1];
+        image = gTrailMotionTextureIds[index];
         break;
     case 5:
-        value = arg1;
+        image = index;
         break;
     case 6:
-        // RULE-EXCEPTION: once-used copy, the reference copies the slot word (0x151430DC lw $v0,0($a0); 0x151430F0 or $a1,$v0,$zero); image.table[arg2] directly scores 565
-        table = ((TextureSource *)arg0)->image.table;
-        if (((TextureSource *)arg0)->image.id >= 0x10000000U) {
-            value = table[arg2];
+        // RULE-EXCEPTION: once-used copy, the reference copies the slot word. Direct image.table[frame] scores 565.
+        // 0x151430DC lw $v0,0($a0), 0x151430F0 or $a1,$v0,$zero
+        table = ((TextureSource *)source)->image.table;
+        if (((TextureSource *)source)->image.id >= 0x10000000U) {
+            image = table[frame];
         } else {
-            value = ((TextureSource *)arg0)->image.id;
+            image = ((TextureSource *)source)->image.id;
         }
         break;
     default:
-        value = gTextureSources[arg1].image.table[arg2];
+        image = gTextureSources[index].image.table[frame];
         break;
     }
-    return value;
+    return image;
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void guMtxL2F(void *, s32);
 
-void matrix_transform_offset(const f32 *arg0, f32 *arg1, s32 arg2) {
-    D_800DCA00 = 1;
-    if (arg0 != 0 && (arg0[0] != 0.0f || arg0[1] != 0.0f || arg0[2] != 0.0f)) {
-        D_800DCA00 = 2;
-        D_800DCA08 = arg0[0];
-        D_800DCA0C = arg0[1];
-        D_800DCA10 = arg0[2];
+void matrix_transform_offset(const f32 *offset, f32 *position, s32 matrix) {
+    gMatrixOffsetStage = 1;
+    if (offset != 0 && (offset[0] != 0.0f || offset[1] != 0.0f || offset[2] != 0.0f)) {
+        gMatrixOffsetStage = 2;
+        gMatrixOffsetX = offset[0];
+        gMatrixOffsetY = offset[1];
+        gMatrixOffsetZ = offset[2];
         if (gActorMatricesFixed != 0) {
             u8 transform[0x40];
 
-            D_800DCA00 = 3;
-            D_800DCA04 = arg2;
-            guMtxL2F(transform, arg2);
-            matrix_transform_point(transform, arg0[0], arg0[1], arg0[2],
-                          &arg1[0], &arg1[1], &arg1[2]);
-            D_800DCA00 = 4;
+            gMatrixOffsetStage = 3;
+            gMatrixOffsetSourceMatrix = matrix;
+            guMtxL2F(transform, matrix);
+            matrix_transform_point(transform, offset[0], offset[1], offset[2],
+                          &position[0], &position[1], &position[2]);
+            gMatrixOffsetStage = 4;
         } else {
-            D_800DCA00 = 5;
-            D_800DCA04 = arg2;
-            matrix_transform_point((void *)arg2, arg0[0], arg0[1], arg0[2],
-                          &arg1[0], &arg1[1], &arg1[2]);
-            D_800DCA00 = 6;
+            gMatrixOffsetStage = 5;
+            gMatrixOffsetSourceMatrix = matrix;
+            matrix_transform_point((void *)matrix, offset[0], offset[1], offset[2],
+                          &position[0], &position[1], &position[2]);
+            gMatrixOffsetStage = 6;
         }
     } else {
-        D_800DCA00 = 7;
-        matrix_get_position(arg2, 0, arg1);
-        D_800DCA00 = 8;
+        gMatrixOffsetStage = 7;
+        matrix_get_position(matrix, 0, position);
+        gMatrixOffsetStage = 8;
     }
-    D_800DCA00 = 0;
+    gMatrixOffsetStage = 0;
 }
 typedef struct Game16EE20Emitter {
     s16 x;
@@ -1013,32 +1025,32 @@ void math_polar_to_xz(f32 arg0, f32 arg1, f32 *arg2, f32 *arg3) {
 }
 /* Call context: effect_cos_byte: unique active project prototype */
 
-void math_spherical_to_vector(s16 arg0, s16 arg1, f32 arg2, Vec3f *arg3) {
-    f32 sp24;
-    f32 sp20;
-    f32 sp1C;
-    f32 temp_fv1;
-    f32 temp_ft4;
-    f32 fourth;
-    s32 angle0;
-    s32 angle1;
+void math_spherical_to_vector(s16 yaw, s16 pitch, f32 distance, Vec3f *vector) {
+    f32 yawCos;
+    f32 yawSin;
+    f32 pitchCos;
+    f32 horizontal;
+    f32 vertical;
+    f32 pitchSin;
+    s32 yawOffset;
+    s32 pitchOffset;
 
-    sp24 = effect_cos_byte(arg0);
-    angle0 = arg0;
-    angle0 -= 0x40;
-    sp20 = effect_cos_byte(angle0);
-    sp1C = effect_cos_byte(arg1);
-    angle1 = arg1;
-    angle1 -= 0x40;
-    fourth = effect_cos_byte(angle1);
-    temp_ft4 = -arg2 * fourth;
-    temp_fv1 = arg2 * sp1C;
-    arg3->x = temp_fv1 * sp20;
-    arg3->y = temp_ft4;
-    arg3->z = temp_fv1 * sp24;
+    yawCos = effect_cos_byte(yaw);
+    yawOffset = yaw;
+    yawOffset -= 0x40;
+    yawSin = effect_cos_byte(yawOffset);
+    pitchCos = effect_cos_byte(pitch);
+    pitchOffset = pitch;
+    pitchOffset -= 0x40;
+    pitchSin = effect_cos_byte(pitchOffset);
+    vertical = -distance * pitchSin;
+    horizontal = distance * pitchCos;
+    vector->x = horizontal * yawSin;
+    vector->y = vertical;
+    vector->z = horizontal * yawCos;
 }
-void func_15143834(s16 arg0, s16 arg1, f32 arg2, Vec3f *arg3) {
-    math_spherical_to_vector(arg0, arg1, arg2, arg3);
+void math_spherical_to_vector_wrapper(s16 yaw, s16 pitch, f32 distance, Vec3f *vector) {
+    math_spherical_to_vector(yaw, pitch, distance, vector);
 }
 
 void math_polar_to_xy(s16 arg0, f32 arg1, f32 *arg2, f32 *arg3) {
@@ -1056,174 +1068,174 @@ void math_polar_to_xy(s16 arg0, f32 arg1, f32 *arg2, f32 *arg3) {
 
 void range_clamp(s32 *, s32 *, s32, s32);
 
-Zone *func_151438D8(s32 arg0, s32 arg1, u16 arg2, Zone *arg3) {
+Zone *zone_find_last_matching(s32 start, s32 end, u16 matchMask, Zone *pattern) {
     s32 i;
     Zone *result;
-    u16 flags;
-    u16 matched;
+    u16 satisfiedMask;
+    u16 matchedMask;
 
     result = 0;
-    if (arg3 == NULL) {
+    if (pattern == NULL) {
         return 0;
     }
-    range_clamp(&arg0, &arg1, 0, gZoneCount);
-    for (i = arg0; i < arg1; i++) {
-        flags = 0;
-        matched = 0;
-        if (arg2 & 1) {
-            if (arg3->x == gZones[i].x &&
-                arg3->y == gZones[i].y &&
-                arg3->z == gZones[i].z) {
-                flags = 1;
-                matched = 1;
+    range_clamp(&start, &end, 0, gZoneCount);
+    for (i = start; i < end; i++) {
+        satisfiedMask = 0;
+        matchedMask = 0;
+        if (matchMask & 1) {
+            if (pattern->x == gZones[i].x &&
+                pattern->y == gZones[i].y &&
+                pattern->z == gZones[i].z) {
+                satisfiedMask = 1;
+                matchedMask = 1;
             }
         } else {
-            flags = 1;
+            satisfiedMask = 1;
         }
-        if (arg2 & 2) {
-            if (arg3->halfWidth == gZones[i].halfWidth &&
-                arg3->height == gZones[i].height &&
-                arg3->halfDepth == gZones[i].halfDepth) {
-                flags |= 2;
-                matched |= 2;
+        if (matchMask & 2) {
+            if (pattern->halfWidth == gZones[i].halfWidth &&
+                pattern->height == gZones[i].height &&
+                pattern->halfDepth == gZones[i].halfDepth) {
+                satisfiedMask |= 2;
+                matchedMask |= 2;
             }
         } else {
-            flags |= 2;
+            satisfiedMask |= 2;
         }
-        if (arg2 & 4) {
-            if (arg3->pitch == gZones[i].pitch) {
-                flags |= 4;
-                matched |= 4;
+        if (matchMask & 4) {
+            if (pattern->pitch == gZones[i].pitch) {
+                satisfiedMask |= 4;
+                matchedMask |= 4;
             }
         } else {
-            flags |= 4;
+            satisfiedMask |= 4;
         }
-        if (arg2 & 8) {
-            if (arg3->yaw == gZones[i].yaw) {
-                flags |= 8;
-                matched |= 8;
+        if (matchMask & 8) {
+            if (pattern->yaw == gZones[i].yaw) {
+                satisfiedMask |= 8;
+                matchedMask |= 8;
             }
         } else {
-            flags |= 8;
+            satisfiedMask |= 8;
         }
-        if (arg2 & 0x10) {
-            if (arg3->disabled == gZones[i].disabled) {
-                flags |= 0x10;
-                matched |= 0x10;
+        if (matchMask & 0x10) {
+            if (pattern->disabled == gZones[i].disabled) {
+                satisfiedMask |= 0x10;
+                matchedMask |= 0x10;
             }
         } else {
-            flags |= 0x10;
+            satisfiedMask |= 0x10;
         }
-        if (arg2 & 0x20) {
-            if (arg3->kindAndShape == gZones[i].kindAndShape >> 2) {
-                flags |= 0x20;
-                matched |= 0x20;
+        if (matchMask & 0x20) {
+            if (pattern->kindAndShape == gZones[i].kindAndShape >> 2) {
+                satisfiedMask |= 0x20;
+                matchedMask |= 0x20;
             }
         } else {
-            flags |= 0x20;
+            satisfiedMask |= 0x20;
         }
-        if (arg2 & 0x40) {
-            if (arg3->flags == gZones[i].flags) {
-                flags |= 0x40;
-                matched |= 0x40;
+        if (matchMask & 0x40) {
+            if (pattern->flags == gZones[i].flags) {
+                satisfiedMask |= 0x40;
+                matchedMask |= 0x40;
             }
         } else {
-            flags |= 0x40;
+            satisfiedMask |= 0x40;
         }
-        if (arg2 & 0x80) {
-            if (arg3->subType == gZones[i].subType) {
-                flags |= 0x80;
-                matched |= 0x80;
+        if (matchMask & 0x80) {
+            if (pattern->subType == gZones[i].subType) {
+                satisfiedMask |= 0x80;
+                matchedMask |= 0x80;
             }
         } else {
-            flags |= 0x80;
+            satisfiedMask |= 0x80;
         }
-        if (arg2 & 0x100) {
-            if (arg3->unk_18.w == gZones[i].unk_18.w) {
-                flags |= 0x100;
-                matched |= 0x100;
+        if (matchMask & 0x100) {
+            if (pattern->unk_18.w == gZones[i].unk_18.w) {
+                satisfiedMask |= 0x100;
+                matchedMask |= 0x100;
             }
         } else {
-            flags |= 0x100;
+            satisfiedMask |= 0x100;
         }
-        if (arg2 & 0x200) {
-            if (arg3->unk_1C.w == gZones[i].unk_1C.w) {
-                flags |= 0x200;
-                matched |= 0x200;
+        if (matchMask & 0x200) {
+            if (pattern->unk_1C.w == gZones[i].unk_1C.w) {
+                satisfiedMask |= 0x200;
+                matchedMask |= 0x200;
             }
         } else {
-            flags |= 0x200;
+            satisfiedMask |= 0x200;
         }
-        if (arg2 & 0x400) {
-            if (arg3->unk_20 == gZones[i].unk_20) {
-                flags |= 0x400;
-                matched |= 0x400;
+        if (matchMask & 0x400) {
+            if (pattern->unk_20 == gZones[i].unk_20) {
+                satisfiedMask |= 0x400;
+                matchedMask |= 0x400;
             }
         } else {
-            flags |= 0x400;
+            satisfiedMask |= 0x400;
         }
-        if (arg2 & 0x1000) {
-            if (flags == 0x7FF) {
+        if (matchMask & 0x1000) {
+            if (satisfiedMask == 0x7FF) {
                 result = &gZones[i];
             }
-        } else if (matched != 0) {
+        } else if (matchedMask != 0) {
             result = &gZones[i];
         }
     }
     return result;
 }
 
-void range_clamp(s32 *arg0, s32 *arg1, s32 arg2, s32 arg3) {
+void range_clamp(s32 *start, s32 *end, s32 lower, s32 upper) {
     s32 diff;
     s32 swapped;
     s32 hi;
     s32 lo;
 
-    if (arg3 < arg2) {
-        diff = arg2 ^ arg3;
-        swapped = arg3 ^ diff;
-        arg3 = swapped;
-        arg2 = diff ^ swapped;
+    if (upper < lower) {
+        diff = lower ^ upper;
+        swapped = upper ^ diff;
+        upper = swapped;
+        lower = diff ^ swapped;
     }
-    hi = *arg1;
-    lo = *arg0;
+    hi = *end;
+    lo = *start;
     diff = lo ^ hi;
     if (hi < lo) {
-        *arg0 = diff;
-        swapped = *arg1 ^ diff;
-        *arg1 = swapped;
-        lo = (*arg0 ^= swapped);
+        *start = diff;
+        swapped = *end ^ diff;
+        *end = swapped;
+        lo = (*start ^= swapped);
     }
-    if (lo < arg2) {
-        *arg0 = arg2;
+    if (lo < lower) {
+        *start = lower;
     }
-    if (arg3 < *arg1) {
-        *arg1 = arg3;
+    if (upper < *end) {
+        *end = upper;
     }
 }
-s32 func_15143DA8(s32 *arg0, s32 arg1, s32 arg2) {
-    s32 temp_a3;
-    s32 temp_v0;
+s32 math_clamp_s32_in_place(s32 *value, s32 lower, s32 upper) {
+    s32 swappedUpper;
+    s32 current;
 
-    if (arg2 < arg1) {
-        s32 temp_v1 = arg1 ^ arg2;
-        temp_a3 = arg2 ^ temp_v1;
-        arg2 = temp_a3;
-        arg1 = temp_v1 ^ temp_a3;
+    if (upper < lower) {
+        s32 boundsXor = lower ^ upper;
+        swappedUpper = upper ^ boundsXor;
+        upper = swappedUpper;
+        lower = boundsXor ^ swappedUpper;
     }
-    temp_v0 = *arg0;
-    if (temp_v0 < arg1) {
-        *arg0 = arg1;
+    current = *value;
+    if (current < lower) {
+        *value = lower;
         return 1;
     }
-    if (arg2 < temp_v0) {
-        *arg0 = arg2;
+    if (upper < current) {
+        *value = upper;
         return 2;
     }
     return 0;
 }
-s32 func_15143E08(u16 *arg0) {
-    return (((s32)arg0[0x3D] >> 8) + 0x40) & 0xFF;
+s32 actor_facing_byte_plus_quarter_turn(u16 *actorHalfwords) {
+    return (((s32)actorHalfwords[0x3D] >> 8) + 0x40) & 0xFF;
 }
 s16 actor_get_aim_heading(Actor *arg0) {
     ActorExtension *extension;
@@ -1287,7 +1299,7 @@ u8 camera_shake_unless_in_zone(s32 arg0, s32 arg1) {
             if (effect_found != 0) {
                 Game143E94Packet packet;
 
-                camera_shake(&gCameras[D_800BE9E8], arg0, 1);
+                camera_shake(&gCameras[gPlayerViewLastIndex], arg0, 1);
                 packet.flags = 1;
                 packet.lifetime = (random_u32() & 0xF) + 0x14;
                 packet.strength = (random_u32() & 3) + 4;
@@ -1301,176 +1313,180 @@ u8 camera_shake_unless_in_zone(s32 arg0, s32 arg1) {
     return success;
 }
 
-s32 texture_animate_frame(u8 arg0, s32 *arg1, s32 *arg2, u8 arg3) {
+s32 texture_animate_frame(u8 textureIndex, s32 *frameStep, s32 *framePosition, u8 flags) {
     s32 boundary;
     s32 result = 0;
-    u8 w;
+    u8 frameCount;
 
-    w = gTextureSources[arg0].frames;
-    boundary = (w << 16) - 1;
-    *arg2 += *arg1 * gFrameTicks;
-    if (boundary < *arg2) {
-        if (arg3 & 1) {
+    frameCount = gTextureSources[textureIndex].frames;
+    boundary = (frameCount << 16) - 1;
+    *framePosition += *frameStep * gFrameTicks;
+    if (boundary < *framePosition) {
+        if (flags & 1) {
             result = 1;
-        } else if (arg3 & 2) {
-            *arg1 = 0;
-            *arg2 = boundary;
-        } else if (arg3 & 4) {
-            *arg2 = boundary - (*arg2 % boundary);
-            *arg1 = -*arg1;
+        } else if (flags & 2) {
+            *frameStep = 0;
+            *framePosition = boundary;
+        } else if (flags & 4) {
+            *framePosition = boundary - (*framePosition % boundary);
+            *frameStep = -*frameStep;
         } else {
             do {
-                *arg2 -= boundary;
-            } while (boundary < *arg2);
+                *framePosition -= boundary;
+            } while (boundary < *framePosition);
         }
-    } else if (*arg2 < 0 && !(arg3 & 8)) {
-        if (arg3 & 0x10) {
-            *arg1 = 0;
-            *arg2 = 0;
-        } else if (arg3 & 4) {
-            *arg2 = -*arg2 % boundary;
-            *arg1 = -*arg1;
+    } else if (*framePosition < 0 && !(flags & 8)) {
+        if (flags & 0x10) {
+            *frameStep = 0;
+            *framePosition = 0;
+        } else if (flags & 4) {
+            *framePosition = -*framePosition % boundary;
+            *frameStep = -*frameStep;
         } else {
             do {
-                *arg2 += boundary;
-            } while (*arg2 < 0);
+                *framePosition += boundary;
+            } while (*framePosition < 0);
         }
     }
     return result;
 }
-void effect_get_prim_color(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13) {
-    s16 temp_v0;
-    s16 temp_v0_2;
+void effect_get_prim_color(s16 *outRed, s16 *outGreen, s16 *outBlue, s16 *outAlpha, u8 red, u8 green, u8 blue,
+                           s32 colorAlpha, u8 secondRed, u8 secondGreen, u8 secondBlue, u8 alpha, u8 intensity,
+                           u8 mode) {
+    s16 zeroAlpha;
+    s16 zeroBlue;
 
-    switch (arg13) {
+    switch (mode) {
     case 2:
-        *arg0 = (s16) arg8;
-        *arg1 = (s16) arg9;
-        *arg2 = (s16) arg10;
-        *arg3 = (s16) arg11;
+        *outRed = (s16) secondRed;
+        *outGreen = (s16) secondGreen;
+        *outBlue = (s16) secondBlue;
+        *outAlpha = (s16) alpha;
         return;
     case 0:
-        *arg3 = 0;
-        temp_v0 = *arg3;
-        *arg2 = temp_v0;
-        *arg1 = temp_v0;
-        *arg0 = temp_v0;
+        *outAlpha = 0;
+        zeroAlpha = *outAlpha;
+        *outBlue = zeroAlpha;
+        *outGreen = zeroAlpha;
+        *outRed = zeroAlpha;
         return;
     case 1:
-        *arg2 = 0;
-        temp_v0_2 = *arg2;
-        *arg1 = temp_v0_2;
-        *arg0 = temp_v0_2;
-        *arg3 = (s16) arg11;
+        *outBlue = 0;
+        zeroBlue = *outBlue;
+        *outGreen = zeroBlue;
+        *outRed = zeroBlue;
+        *outAlpha = (s16) alpha;
         return;
     case 3:
-        *arg0 = (s16) ((s32) (arg4 * arg12) >> 8);
-        *arg1 = (s16) ((s32) (arg5 * arg12) >> 8);
-        *arg2 = (s16) ((s32) (arg6 * arg12) >> 8);
-        *arg3 = 0;
+        *outRed = (s16) ((s32) (red * intensity) >> 8);
+        *outGreen = (s16) ((s32) (green * intensity) >> 8);
+        *outBlue = (s16) ((s32) (blue * intensity) >> 8);
+        *outAlpha = 0;
         return;
     case 4:
-        *arg0 = (s16) ((s32) (arg4 * arg12) >> 8);
-        *arg1 = (s16) ((s32) (arg5 * arg12) >> 8);
-        *arg2 = (s16) ((s32) (arg6 * arg12) >> 8);
-        *arg3 = 0;
+        *outRed = (s16) ((s32) (red * intensity) >> 8);
+        *outGreen = (s16) ((s32) (green * intensity) >> 8);
+        *outBlue = (s16) ((s32) (blue * intensity) >> 8);
+        *outAlpha = 0;
         return;
     default:
-        *arg0 = (s16) ((s32) (arg4 * arg12) >> 8);
-        *arg1 = (s16) ((s32) (arg5 * arg12) >> 8);
-        *arg2 = (s16) ((s32) (arg6 * arg12) >> 8);
-        *arg3 = 0;
+        *outRed = (s16) ((s32) (red * intensity) >> 8);
+        *outGreen = (s16) ((s32) (green * intensity) >> 8);
+        *outBlue = (s16) ((s32) (blue * intensity) >> 8);
+        *outAlpha = 0;
         return;
     }
 }
-void effect_get_env_color(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13) {
-    s16 temp_v0;
-    s16 temp_v0_2;
-    s16 temp_v0_3;
+void effect_get_env_color(s16 *outRed, s16 *outGreen, s16 *outBlue, s16 *outAlpha, u8 red, u8 green, u8 blue,
+                          u8 colorAlpha, u8 secondRed, u8 secondGreen, u8 secondBlue, u8 alpha, u8 intensity,
+                          u8 mode) {
+    s16 zeroAlpha;
+    s16 zeroBlue;
+    s16 black;
 
-    switch (arg13) {
+    switch (mode) {
     case 2:
     case 3:
-        *arg0 = (s16) arg4;
-        *arg1 = (s16) arg5;
-        *arg2 = (s16) arg6;
-        *arg3 = (s16) arg7;
+        *outRed = (s16) red;
+        *outGreen = (s16) green;
+        *outBlue = (s16) blue;
+        *outAlpha = (s16) colorAlpha;
         return;
     case 13:
-        *arg0 = (s16) arg4;
-        *arg1 = (s16) arg5;
-        *arg2 = (s16) arg6;
-        *arg3 = 0;
+        *outRed = (s16) red;
+        *outGreen = (s16) green;
+        *outBlue = (s16) blue;
+        *outAlpha = 0;
         return;
     case 0:
-        *arg3 = 0;
-        temp_v0 = *arg3;
-        *arg2 = temp_v0;
-        *arg1 = temp_v0;
-        *arg0 = temp_v0;
+        *outAlpha = 0;
+        zeroAlpha = *outAlpha;
+        *outBlue = zeroAlpha;
+        *outGreen = zeroAlpha;
+        *outRed = zeroAlpha;
         return;
     case 1:
-        *arg2 = (s16) arg12;
-        *arg1 = (s16) arg12;
-        *arg0 = (s16) arg12;
-        *arg3 = 0;
+        *outBlue = (s16) intensity;
+        *outGreen = (s16) intensity;
+        *outRed = (s16) intensity;
+        *outAlpha = 0;
         return;
     case 7:
     case 12:
-        *arg2 = 0;
-        temp_v0_2 = *arg2;
-        *arg1 = temp_v0_2;
-        *arg0 = temp_v0_2;
-        *arg3 = (s16) arg11;
+        *outBlue = 0;
+        zeroBlue = *outBlue;
+        *outGreen = zeroBlue;
+        *outRed = zeroBlue;
+        *outAlpha = (s16) alpha;
         return;
     case 8:
-        *arg2 = 0;
-        temp_v0_3 = *arg2;
-        *arg1 = temp_v0_3;
-        *arg0 = temp_v0_3;
-        *arg3 = (s16) arg7;
+        *outBlue = 0;
+        black = *outBlue;
+        *outGreen = black;
+        *outRed = black;
+        *outAlpha = (s16) colorAlpha;
         return;
     case 4:
-        *arg2 = (s16) arg12;
-        *arg1 = (s16) arg12;
-        *arg0 = (s16) arg12;
-        *arg3 = (s16) ((s32) (arg7 * arg11) >> 8);
+        *outBlue = (s16) intensity;
+        *outGreen = (s16) intensity;
+        *outRed = (s16) intensity;
+        *outAlpha = (s16) ((s32) (colorAlpha * alpha) >> 8);
         return;
     case 5:
-        *arg2 = (s16) arg12;
-        *arg1 = (s16) arg12;
-        *arg0 = (s16) arg12;
-        *arg3 = (s16) ((s32) (arg7 * arg11) >> 8);
+        *outBlue = (s16) intensity;
+        *outGreen = (s16) intensity;
+        *outRed = (s16) intensity;
+        *outAlpha = (s16) ((s32) (colorAlpha * alpha) >> 8);
         return;
     case 6:
-        *arg0 = (s16) arg4;
-        *arg1 = (s16) arg5;
-        *arg2 = (s16) arg6;
-        *arg3 = (s16) arg11;
+        *outRed = (s16) red;
+        *outGreen = (s16) green;
+        *outBlue = (s16) blue;
+        *outAlpha = (s16) alpha;
         return;
     case 10:
-        *arg0 = (s16) arg8;
-        *arg1 = (s16) arg9;
-        *arg2 = (s16) arg10;
-        *arg3 = (s16) arg11;
+        *outRed = (s16) secondRed;
+        *outGreen = (s16) secondGreen;
+        *outBlue = (s16) secondBlue;
+        *outAlpha = (s16) alpha;
         return;
     case 11:
-        *arg0 = (s16) arg8;
-        *arg1 = (s16) arg9;
-        *arg2 = (s16) arg10;
-        *arg3 = (s16) arg7;
+        *outRed = (s16) secondRed;
+        *outGreen = (s16) secondGreen;
+        *outBlue = (s16) secondBlue;
+        *outAlpha = (s16) colorAlpha;
         return;
     case 9:
-        *arg2 = (s16) arg12;
-        *arg1 = (s16) arg12;
-        *arg0 = (s16) arg12;
-        *arg3 = (s16) arg11;
+        *outBlue = (s16) intensity;
+        *outGreen = (s16) intensity;
+        *outRed = (s16) intensity;
+        *outAlpha = (s16) alpha;
         return;
     default:
-        *arg2 = (s16) arg12;
-        *arg1 = (s16) arg12;
-        *arg0 = (s16) arg12;
-        *arg3 = (s16) ((s32) (arg7 * arg11) >> 8);
+        *outBlue = (s16) intensity;
+        *outGreen = (s16) intensity;
+        *outRed = (s16) intensity;
+        *outAlpha = (s16) ((s32) (colorAlpha * alpha) >> 8);
         return;
     }
 }
@@ -1689,21 +1705,21 @@ f32 math_wrap_degrees(f32 arg0) {
     }
     return var_fv1;
 }
-s16 func_15144C2C(s16 arg0) {
-    s16 var_v1;
+s16 math_wrap_by_255(s16 value) {
+    s16 wrapped;
 
-    var_v1 = arg0;
-    if (arg0 >= 0x100) {
+    wrapped = value;
+    if (value >= 0x100) {
         do {
-            var_v1 -= 0xFF;
-        } while (var_v1 >= 0x100);
+            wrapped -= 0xFF;
+        } while (wrapped >= 0x100);
     }
-    if (var_v1 < 0) {
+    if (wrapped < 0) {
         do {
-            var_v1 += 0xFF;
-        } while (var_v1 < 0);
+            wrapped += 0xFF;
+        } while (wrapped < 0);
     }
-    return var_v1;
+    return wrapped;
 }
 f32 math_wrap_two_pi(f32);
 f32 fabsf(f32);
@@ -1751,10 +1767,10 @@ s32 view_project_point(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3,
     } else {
         return 0;
     }
-    sx = gViews[arg5].field0C;
-    sy = gViews[arg5].field10;
-    arg1[0] = gViews[arg5].center_x + (arg1[0] * (sx + 5.0f) * *arg4);
-    arg1[1] = gViews[arg5].center_y - (arg1[1] * (sy + 5.0f) * *arg4);
+    sx = gViews[arg5].halfWidth;
+    sy = gViews[arg5].halfHeight;
+    arg1[0] = gViews[arg5].centerX + (arg1[0] * (sx + 5.0f) * *arg4);
+    arg1[1] = gViews[arg5].centerY - (arg1[1] * (sy + 5.0f) * *arg4);
     return 1;
 }
 
@@ -1857,8 +1873,8 @@ s32 ray_intersect_sphere_within(void *arg0, void *arg1, Vec3f *arg2, f32 arg3, f
 }
 f32 vec3f_dot(Vec3f *, Vec3f *);
 
-s32 ray_intersect_sphere(void *arg0, void *arg1, Vec3f *arg2, f32 arg3,
-                  Vec3f *arg4, Vec3f *arg5, f32 *arg6, f32 *arg7) {
+s32 ray_intersect_sphere(void *rayOrigin, void *rayDirection, Vec3f *center, f32 radius,
+                  Vec3f *firstPoint, Vec3f *secondPoint, f32 *firstDistance, f32 *secondDistance) {
     f32 dx;
     f32 dy;
     f32 dz;
@@ -1871,37 +1887,37 @@ s32 ray_intersect_sphere(void *arg0, void *arg1, Vec3f *arg2, f32 arg3,
     f32 farDistance;
     f32 dot;
 
-    dx = arg2->x - ((Vec3f *)arg0)->x;
-    dy = arg2->y - ((Vec3f *)arg0)->y;
-    dz = arg2->z - ((Vec3f *)arg0)->z;
-    direction = *(Vec3f *)arg1;
-    origin = *(Vec3f *)arg0;
+    dx = center->x - ((Vec3f *)rayOrigin)->x;
+    dy = center->y - ((Vec3f *)rayOrigin)->y;
+    dz = center->z - ((Vec3f *)rayOrigin)->z;
+    direction = *(Vec3f *)rayDirection;
+    origin = *(Vec3f *)rayOrigin;
     projection = dx * direction.x + dy * direction.y + dz * direction.z;
     lenSq = dx * dx + dy * dy + dz * dz;
-    if (arg3 * arg3 < lenSq - projection * projection) {
+    if (radius * radius < lenSq - projection * projection) {
         return 0;
     }
-    root = sqrtf(arg3 * arg3 - (lenSq - projection * projection));
+    root = sqrtf(radius * radius - (lenSq - projection * projection));
     if (projection < root) {
         root = -root;
     }
     nearDistance = projection - root;
     farDistance = projection + root;
-    arg4->x = nearDistance * direction.x + origin.x;
-    arg4->y = nearDistance * direction.y + origin.y;
-    arg4->z = nearDistance * direction.z + origin.z;
-    *arg6 = nearDistance;
-    arg5->x = farDistance * direction.x + origin.x;
-    arg5->y = farDistance * direction.y + origin.y;
-    arg5->z = farDistance * direction.z + origin.z;
-    *arg7 = farDistance;
+    firstPoint->x = nearDistance * direction.x + origin.x;
+    firstPoint->y = nearDistance * direction.y + origin.y;
+    firstPoint->z = nearDistance * direction.z + origin.z;
+    *firstDistance = nearDistance;
+    secondPoint->x = farDistance * direction.x + origin.x;
+    secondPoint->y = farDistance * direction.y + origin.y;
+    secondPoint->z = farDistance * direction.z + origin.z;
+    *secondDistance = farDistance;
     {
         Vec3f delta;
 
-        delta.x = arg4->x - ((Vec3f *)arg0)->x;
-        delta.y = arg4->y - ((Vec3f *)arg0)->y;
-        delta.z = arg4->z - ((Vec3f *)arg0)->z;
-        dot = vec3f_dot(&delta, arg1);
+        delta.x = firstPoint->x - ((Vec3f *)rayOrigin)->x;
+        delta.y = firstPoint->y - ((Vec3f *)rayOrigin)->y;
+        delta.z = firstPoint->z - ((Vec3f *)rayOrigin)->z;
+        dot = vec3f_dot(&delta, rayDirection);
     }
     if (dot < 0.0f) {
         return 0;
@@ -1970,8 +1986,8 @@ s32 line_closest_point(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, f32 *
 
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 
-void actor_get_aim_vectors(Actor *arg0, Vec3f *arg1,
-                   Vec3f *arg2, Vec3f *arg3, f32 arg4) {
+void actor_get_aim_vectors(Actor *actor, Vec3f *direction,
+                   Vec3f *pitchAxis, Vec3f *tiltedAxis, f32 pitchStep) {
     s16 yaw;
     s16 pitchScale = 200;
     f32 pitch;
@@ -1979,12 +1995,12 @@ void actor_get_aim_vectors(Actor *arg0, Vec3f *arg1,
     f32 radius;
     f32 yawRadians;
 
-    if (arg0->id == 0x96 && arg0->extension->matrix_physics != 0) {
-        yaw = arg0->facingAngle + arg0->extension->unk80;
-    } else if (arg0->extension != NULL) {
-        yaw = arg0->facingAngle - arg0->extension->aimYawOffset;
+    if (actor->id == 0x96 && actor->extension->matrix_physics != 0) {
+        yaw = actor->facingAngle + actor->extension->unk80;
+    } else if (actor->extension != NULL) {
+        yaw = actor->facingAngle - actor->extension->aimYawOffset;
     } else {
-        yaw = arg0->facingAngle;
+        yaw = actor->facingAngle;
     }
     // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
     // so its wording and position are a guess, as is the name pitchScale; other always-true tests give the same bytes.
@@ -1994,27 +2010,27 @@ void actor_get_aim_vectors(Actor *arg0, Vec3f *arg1,
     if (pitchScale != 0) {
         s16 pitchUnits;
 
-        if (arg0->id == 0x96 && arg0->extension->matrix_physics != 0) {
-            pitchUnits = arg0->extension->unk82 + 0x400;
+        if (actor->id == 0x96 && actor->extension->matrix_physics != 0) {
+            pitchUnits = actor->extension->unk82 + 0x400;
         } else {
-            pitchUnits = arg0->aimPitch * pitchScale;
+            pitchUnits = actor->aimPitch * pitchScale;
         }
         pitch = pitchUnits * 0.0054931640625f;
     }
     yawRadians = yaw * 0.0000958738f;
     pitchRadians = pitch * 0.017453292f;
-    math_heading_offset(yaw, 2000.0f, pitch, &arg1->x, &arg1->z, &arg1->y);
-    if (arg2 != NULL) {
-        arg2->y = cosf(pitchRadians) * 1000.0f;
+    math_heading_offset(yaw, 2000.0f, pitch, &direction->x, &direction->z, &direction->y);
+    if (pitchAxis != NULL) {
+        pitchAxis->y = cosf(pitchRadians) * 1000.0f;
         radius = sinf(pitchRadians) * 1000.0f;
-        arg2->x = cosf(yawRadians) * radius;
-        arg2->z = sinf(yawRadians) * -radius;
-        if (arg3 != NULL) {
-            pitchRadians += arg4;
-            arg3->y = cosf(pitchRadians) * 1000.0f;
+        pitchAxis->x = cosf(yawRadians) * radius;
+        pitchAxis->z = sinf(yawRadians) * -radius;
+        if (tiltedAxis != NULL) {
+            pitchRadians += pitchStep;
+            tiltedAxis->y = cosf(pitchRadians) * 1000.0f;
             radius = sinf(pitchRadians) * 1000.0f;
-            arg3->x = cosf(yawRadians) * radius;
-            arg3->z = sinf(yawRadians) * -radius;
+            tiltedAxis->x = cosf(yawRadians) * radius;
+            tiltedAxis->z = sinf(yawRadians) * -radius;
         }
     }
 }
@@ -2034,8 +2050,8 @@ void vector_to_yaw_pitch(Vec3f *arg0, f32 *arg1, f32 *arg2) {
     }
 }
 
-f32 func_15145A0C(f32 arg0, f32 arg1, f32 arg2) {
-    return D_800A548C[(s32) (arg0 * arg2 * 100.0f)] * arg1;
+f32 math_quarter_circle_height(f32 coordinate, f32 radius, f32 inverseRadius) {
+    return gQuarterCircleHeights[(s32) (coordinate * inverseRadius * 100.0f)] * radius;
 }
 void actor_die_with_fade(Actor *);
 
@@ -2127,94 +2143,96 @@ s32 actor_ray_hits_ellipsoid(Vec3f *arg0, Vec3f *arg1, Game145AD8Actor *arg2, Ve
     }
 }
 
-s32 func_15145C90(s32 arg0) {
-    if (arg0 < 0) {
+s32 placed_object_allows_surface_mark(s32 objectIndex) {
+    if (objectIndex < 0) {
         return 1;
     }
-    return ((gPlacedObjects[arg0].viewMask & 0x80) == 0x80) & 0xFF;
+    return ((gPlacedObjects[objectIndex].viewMask & 0x80) == 0x80) & 0xFF;
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-void placed_object_transform_point_list(PlacedObject *arg0, f32 **arg1, f32 **arg2, s32 arg3) {
+void placed_object_transform_point_list(PlacedObject *object, f32 **offsets, f32 **positions, s32 count) {
     f32 matrix[4][4];
     f32 **src;
     f32 **dst;
     f32 *in;
     f32 *out;
 
-    matrix_rotate(matrix, arg0->angleX, arg0->angleY, arg0->angleZ);
-    matrix[3][0] = arg0->x;
-    matrix[3][1] = arg0->y;
-    matrix[3][2] = arg0->z;
-    if (arg3 <= 0) {
+    matrix_rotate(matrix, object->angleX, object->angleY, object->angleZ);
+    matrix[3][0] = object->x;
+    matrix[3][1] = object->y;
+    matrix[3][2] = object->z;
+    if (count <= 0) {
         return;
     }
-    src = arg1;
-    dst = arg2;
+    src = offsets;
+    dst = positions;
     do {
         in = *src;
         out = *dst;
         matrix_transform_point(matrix, in[0], in[1], in[2], out, out + 1, out + 2);
-        arg3--;
+        count--;
         src++;
         dst++;
-    } while (arg3 > 0);
+    } while (count > 0);
 }
-void placed_object_transform_points(PlacedObject *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
+void placed_object_transform_points(PlacedObject *object, Vec3f *offsets, Vec3f *positions, s32 count) {
     f32 matrix[4][4];
     s32 i;
 
-    matrix_rotate(matrix, arg0->angleX, arg0->angleY, arg0->angleZ);
-    matrix[3][0] = arg0->x;
-    matrix[3][1] = arg0->y;
-    matrix[3][2] = arg0->z;
-    for (i = 0; arg3 > 0; i++) {
-        matrix_transform_point(matrix, arg1[i].x, arg1[i].y, arg1[i].z, &arg2[i].x, &arg2[i].y, &arg2[i].z);
-        arg3--;
+    matrix_rotate(matrix, object->angleX, object->angleY, object->angleZ);
+    matrix[3][0] = object->x;
+    matrix[3][1] = object->y;
+    matrix[3][2] = object->z;
+    for (i = 0; count > 0; i++) {
+        matrix_transform_point(matrix, offsets[i].x, offsets[i].y, offsets[i].z, &positions[i].x, &positions[i].y,
+                               &positions[i].z);
+        count--;
     }
 }
-void matrix_transform_offsets(const f32 **arg0, f32 **arg1, s32 arg2, s32 arg3) {
+void matrix_transform_offsets(const f32 **offsets, f32 **positions, s32 matrix, s32 count) {
     const f32 *input;
     f32 transform[4][4];
     f32 *output;
     f32 **outputs;
 
     if (gActorMatricesFixed != 0) {
-        guMtxL2F(transform, arg2);
-        if (arg3 > 0) {
-            const f32 **inputs = arg0;
+        guMtxL2F(transform, matrix);
+        if (count > 0) {
+            const f32 **inputs = offsets;
 
-            outputs = arg1;
+            outputs = positions;
             do {
                 input = *inputs;
                 if (input != NULL && (input[0] != 0.0f || input[1] != 0.0f || input[2] != 0.0f)) {
                     output = *outputs;
                     matrix_transform_point(transform, input[0], input[1], input[2], output, output + 1, output + 2);
                 } else {
-                    matrix_get_position(arg2, 0, *outputs);
+                    matrix_get_position(matrix, 0, *outputs);
                 }
-                arg3--;
+                count--;
                 inputs++;
                 outputs++;
-            } while (arg3 > 0);
+            } while (count > 0);
         }
     } else {
-        if (arg3 > 0) {
-            const f32 **inputs = arg0;
+        if (count > 0) {
+            const f32 **inputs = offsets;
 
-            outputs = arg1;
+            outputs = positions;
             do {
                 input = *inputs;
                 if (input != NULL && (input[0] != 0.0f || input[1] != 0.0f || input[2] != 0.0f)) {
                     output = *outputs;
-                    matrix_transform_point((void *)arg2, input[0], input[1], input[2], output, output + 1, output + 2);
+                    matrix_transform_point((void *)matrix, input[0], input[1], input[2], output, output + 1,
+                                           output + 2);
                 } else {
-                    matrix_get_position(arg2, 0, *outputs);
+                    matrix_get_position(matrix, 0, *outputs);
                 }
-                arg3--;
+                count--;
                 inputs++;
                 outputs++;
-            } while (arg3 > 0);
+            } while (count > 0);
         }
     }
 }
@@ -2302,29 +2320,29 @@ Gfx *lights_draw_nearest(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightO
                    Ambient *, u8 *, s32, u8 *, s32, PointLight **);
 Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
 
-s32 effect_draw_lights(s32 gdl, EffectLights *arg1, u8 arg2, Actor *arg3,
-                   u8 arg4, s16 viewport, f32 *arg6, u8 arg7, s32 arg8) {
+s32 effect_draw_lights(s32 gdl, EffectLights *lights, u8 mode, Actor *actor,
+                   u8 actorKey, s16 viewport, f32 *position, u8 flags, s32 groundMaterial) {
     struct Game18A8F0LightOutput *model;
     Ambient *data;
 
-    model = arg1->lights[viewport];
+    model = lights->lights[viewport];
     if (model != 0) {
-        data = arg1->ambient;
+        data = lights->ambient;
         if (data != 0) {
-            if (arg2 == 1) {
-                if (arg3 != NULL) {
-                    if (arg3->interaction_state == 0 || arg3->unique_id != arg4 ||
-                        arg3->id == 0xFF || arg3->lightCounts[1] == 0) {
-                        arg2 = 2;
+            if (mode == 1) {
+                if (actor != NULL) {
+                    if (actor->interaction_state == 0 || actor->unique_id != actorKey ||
+                        actor->id == 0xFF || actor->lightCounts[1] == 0) {
+                        mode = 2;
                     }
                 } else {
-                    arg2 = 0;
+                    mode = 0;
                 }
             }
-            switch (arg2) {
+            switch (mode) {
                 case 1:
-                    gdl = (s32)lights_write_commands((Gfx *)gdl, arg3->viewLights[viewport],
-                        arg3->lightCounts[0], arg3->lightCounts[1], arg3->ambientLight);
+                    gdl = (s32)lights_write_commands((Gfx *)gdl, actor->viewLights[viewport],
+                        actor->lightCounts[0], actor->lightCounts[1], actor->ambientLight);
                     break;
                 case 2:
                     gdl = (s32)lights_write_commands((Gfx *)gdl, (struct Game18A8F0LightOutput *)gLevelLightBuffers[viewport],
@@ -2332,10 +2350,10 @@ s32 effect_draw_lights(s32 gdl, EffectLights *arg1, u8 arg2, Actor *arg3,
                     break;
                 default:
                 case 0:
-                    gdl = (s32)lights_draw_nearest((Gfx *)gdl, viewport, (s32)arg6[0],
-                        (s32)arg6[1], (s32)arg6[2], arg8, model,
-                        arg1->maxLights, data, &arg1->count, arg1->mask,
-                        NULL, 8 | ((arg7 & 1) ? 2 : 0) | ((arg7 & 2) ? 0x10 : 0), NULL);
+                    gdl = (s32)lights_draw_nearest((Gfx *)gdl, viewport, (s32)position[0],
+                        (s32)position[1], (s32)position[2], groundMaterial, model,
+                        lights->maxLights, data, &lights->count, lights->mask,
+                        NULL, 8 | ((flags & 1) ? 2 : 0) | ((flags & 2) ? 0x10 : 0), NULL);
                     break;
             }
         }
@@ -2374,8 +2392,8 @@ s32 attachment_resolve_matrices(ActorAttachment *, Actor *, s32 *, s32 *);
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 
-s32 attachment_transform_points(Actor *arg0, ActorAttachment *arg1, s32 arg2,
-                   const f32 **arg3, f32 **arg4, s32 arg5) {
+s32 attachment_transform_points(Actor *actor, ActorAttachment *attachment, s32 joint,
+                   const f32 **offsets, f32 **positions, s32 count) {
     f32 (*base)[4][4];
     s32 matrix;
     s32 i;
@@ -2383,41 +2401,41 @@ s32 attachment_transform_points(Actor *arg0, ActorAttachment *arg1, s32 arg2,
     s32 auxiliary;
     f32 transform[4][4];
 
-    if ((arg0 == 0) || (arg1 == 0) ||
-        ((base = arg0->jointMatrices) == 0)) {
+    if ((actor == 0) || (attachment == 0) ||
+        ((base = actor->jointMatrices) == 0)) {
         return 0;
     }
-    if (arg1->model != 0) {
-        if (arg1->model->matricesReady == 0) {
+    if (attachment->model != 0) {
+        if (attachment->model->matricesReady == 0) {
             return 0;
         }
-        matrix = (s32)arg1->model->matrices[gFrameBufferIndex] + (arg2 << 6);
-    } else if (arg1->parentId) {
+        matrix = (s32)attachment->model->matrices[gFrameBufferIndex] + (joint << 6);
+    } else if (attachment->parentId) {
         ActorAttachment *parent;
 
-        parent = actor_find_attachment(arg0, arg1->parentId, 0);
+        parent = actor_find_attachment(actor, attachment->parentId, 0);
         if (parent == 0) {
             return 0;
         }
-        if (attachment_resolve_matrices(parent, arg0, &selected, &auxiliary) == 0) {
+        if (attachment_resolve_matrices(parent, actor, &selected, &auxiliary) == 0) {
             return 0;
         }
         if (parent->model != 0) {
-            matrix = (arg1->parentJoint << 6) + selected;
+            matrix = (attachment->parentJoint << 6) + selected;
         } else {
             matrix = selected;
         }
-    } else if (arg1->matrices != 0) {
-        matrix = (s32)arg1->matrices + (gFrameBufferIndex << 6);
+    } else if (attachment->matrices != 0) {
+        matrix = (s32)attachment->matrices + (gFrameBufferIndex << 6);
     } else {
-        matrix_transform_offsets(arg3, arg4, (s32)base[arg1->joint], arg5);
+        matrix_transform_offsets(offsets, positions, (s32)base[attachment->joint], count);
         return 1;
     }
     if (matrix != 0) {
         guMtxL2F(transform, matrix);
-        for (i = 0; i < arg5; i++) {
-            matrix_transform_point(transform, arg3[i][0], arg3[i][1], arg3[i][2],
-                          arg4[i], arg4[i] + 1, arg4[i] + 2);
+        for (i = 0; i < count; i++) {
+            matrix_transform_point(transform, offsets[i][0], offsets[i][1], offsets[i][2],
+                          positions[i], positions[i] + 1, positions[i] + 2);
         }
     } else {
         return 0;
@@ -2439,16 +2457,17 @@ s32 vector_is_in_world(struct17 *arg0) {
 }
 f32 random_fraction();                                /* extern */
 
-void func_151467A4(f32 *arg0, f32 arg1, f32 *arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 *arg7) {
+void effect_update_flicker_value(f32 *timer, f32 maxInterval, f32 *target, f32 low, f32 split, f32 high, f32 blend,
+                                 f32 *value) {
 
-    *arg0 -= gFrameTimeStep;
-    if (*arg0 < 0.0f) {
-        *arg0 = random_fraction() * arg1;
-        if (random_u32(arg0) & 3) {
-            *arg2 = (random_fraction() * (arg4 - arg3)) + arg3;
+    *timer -= gFrameTimeStep;
+    if (*timer < 0.0f) {
+        *timer = random_fraction() * maxInterval;
+        if (random_u32(timer) & 3) {
+            *target = (random_fraction() * (split - low)) + low;
         } else {
-            *arg2 = (random_fraction() * (arg5 - arg4)) + arg4;
+            *target = (random_fraction() * (high - split)) + split;
         }
     }
-    *arg7 = (*arg2 - *arg7) * arg6 + *arg7;
+    *value = (*target - *value) * blend + *value;
 }

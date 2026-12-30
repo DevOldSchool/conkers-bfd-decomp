@@ -136,18 +136,18 @@ void placed_object_scroll_bound_texture(PlacedObject *object) {
     placed_object_add_texture_binding((s32)object, result, adjustment, 4, 5);
 }
 
-void func_150C522C(void) {
-    void **var_s0;
-    void **var_s1;
-    void *temp_a0;
+void dog_fish_destroy_animated_quads(void) {
+    void **entry;
+    void **end;
+    void *quad;
 
-    var_s1 = (var_s0 = D_800D98D0, &D_800D98E0);
+    end = (entry = gDogFishAnimatedQuads, &gBugaGroundMarkQueue);
     do {
-        temp_a0 = *var_s0;
-        if (temp_a0 != 0) {
-            effect_destroy(temp_a0);
+        quad = *entry;
+        if (quad != 0) {
+            effect_destroy(quad);
         }
-        var_s0++;
-        var_s0[-1] = 0;
-    } while (var_s0 != var_s1);
+        entry++;
+        entry[-1] = 0;
+    } while (entry != end);
 }

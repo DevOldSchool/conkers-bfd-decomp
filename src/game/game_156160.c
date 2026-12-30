@@ -29,7 +29,7 @@ f32 cosf(f32);
 f32 sinf(f32);
 f32 math_angle_difference(f32, f32);
 void view_set_field_of_view(s32, f32, f32, f32, f32);
-void func_1501B320(s32);
+void view_update_light_direction(s32);
 void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void camera_update_special_flags(u8 *);
 
@@ -41,7 +41,7 @@ void camera_update_special_flags(u8 *);
 s32 gCameraIgnoredSceneEnds = 0;
 s32 gCameraSceneFirstPersonView[] = { 0, 0, 0, 0 };
 s32 gCameraSceneAimState[] = { 0, 0, 0, 0 };
-Vec3f D_80089544 = { 0.0f, 0.0f, -400.0f };
+Vec3f gCameraShotInitialOffset = { 0.0f, 0.0f, -400.0f };
 
 void camera_process_commands(Camera *camera) {
     ViewCommand *command;
@@ -214,7 +214,7 @@ void camera_process_commands(Camera *camera) {
                     camera->yawOffset = 0.0f;
                     camera->addedPitch = 0.0f;
                 } else {
-                    offset = D_80089544;
+                    offset = gCameraShotInitialOffset;
                     while (shot->unk_20 > 180.0f) {
                         shot->unk_20 -= 360.0f;
                     }
@@ -262,7 +262,7 @@ void camera_process_commands(Camera *camera) {
                     view_set_field_of_view(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY, 1.0f, 0.0f);
                 }
                 if (gCameraSnapFrames[0] != 0) {
-                    func_1501B320(0);
+                    view_update_light_direction(0);
                 }
                 if (gPaused == 0) {
                     collision_query_ground_in_range((s32)&camera->floorTriangle, (s32)&camera->floorVertices, &surface,

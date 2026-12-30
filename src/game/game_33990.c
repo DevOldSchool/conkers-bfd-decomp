@@ -154,8 +154,8 @@ void save_load_record(s32 arg0) {
             gSaveSlots[slotIndex].unk_0E = arg0;
             if (gSaveSlots[slotIndex].count >= gSaveMostTasks) {
                 gSaveMostTasks = gSaveSlots[slotIndex].count;
-                if (D_800D2E68 & 0x20) {
-                    D_800BE3DE = 1;
+                if (gKnownActionsLastByte & 0x20) {
+                    gChapter8Task3Unlocked = 1;
                 }
             } else {
                 for (i = 0; i < 27; i++) {
@@ -402,7 +402,7 @@ void options_load(void) {
     gOptions[0x10] = saved;
     options_reset_invalid();
     menu_check_code();
-    D_8008FE30 = 1;
+    gOptionsLoaded = 1;
 }
 
 
@@ -476,7 +476,7 @@ void save_reset_state(void) {
     gSaveSlots[1].unk_0E = -1;
     gSaveSlots[2].unk_0E = -1;
     gSaveMostTasks = -1;
-    D_800BE3DE = 0;
+    gChapter8Task3Unlocked = 0;
     gSaveScanning = 1;
     for (i = 0; i < 27; i++) {
         gTaskDoneBits[i] = 0;
@@ -500,5 +500,5 @@ u8 D_80082BB0[4] = { 0xFF, 0, 0, 0 };
 s8 gSaveRequest = 0;
 /* Unreferenced by native code: one zero word. */
 u8 D_80082BB8[4] = { 0 };
-MatchSettings *gMatchSettings = D_800BE2F2;
+MatchSettings *gMatchSettings = gMatchSettingsRecords;
 u8 gSaveScanning = 0;

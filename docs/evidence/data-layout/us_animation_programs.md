@@ -90,8 +90,8 @@ Every function below is guarded by SHA-1 in one of the three families.
   table slots against the ROM data section.
 - `func_1507BB28` (`0x1507BB28`, `src/game/game_A28B0.c:2343`) selects a
   program. If the map pointer at route base `-0x10` is null it returns the
-  built-in `D_8009A120`; if the map is present but has no record with the
-  requested key it searches the built-in table `D_80086A88`. An absent map
+  built-in `gActorDefaultScript`; if the map is present but has no record with the
+  requested key it searches the built-in table `gActorFallbackScriptEntries`. An absent map
   (header word 0) and a present map whose first record is the zero sentinel
   are therefore different native states.
 - `func_1505E7CC` (`src/game/game_83300.c:3703`) and `func_1505959C` (`:1475`)

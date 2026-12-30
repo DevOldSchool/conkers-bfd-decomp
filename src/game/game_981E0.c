@@ -9,12 +9,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  */
 
-typedef struct Game981E0SpawnOffset {
+typedef struct ThrownObjectSpawnOffset {
     s16 x;
     s16 y;
     s16 z;
     s16 bone;
-} Game981E0SpawnOffset;
+} ThrownObjectSpawnOffset;
 
 /* Front tables: the event ids that actor_run_animation_events's loop looks for (ended by 0), the turn table, two lists of
  * eight animation ids from which player_pick_drunk_walk picks one at random, and one move number for each of the 19 thrown
@@ -27,10 +27,10 @@ typedef struct Game981E0SpawnOffset {
  * name, the element noted here. They stay because the ROM loads each of those addresses on its own; with the
  * elements written D_80099A3C[0][2] and D_80099A3C[0][7], the compiler keeps the table's address in a register
  * and actor_play_turn_to_player compiles to other code. For the same reason that function reads row 0 by its column as
- * D_80099A30[index + 12], past the end of the id list and its three alignment bytes: any read of the column
+ * gAnimationEventFilterIds[index + 12], past the end of the id list and its three alignment bytes: any read of the column
  * through the turn table's own name shares the address with the read of column 0. A form to replace if a natural
  * one is found: docs/evidence/data-layout/game_981e0_front_tables.md. */
-const u8 D_80099A30[9] = { 105, 106, 157, 148, 126, 127, 122, 41, 0 };
+const u8 gAnimationEventFilterIds[9] = { 105, 106, 157, 148, 126, 127, 122, 41, 0 };
 const u8 D_80099A3C[12][10] = {
     { 16, 0, 48, 4, 5, 2, 3, 255, 2, 3 },  /* [0][2], also named D_80099A3E; [0][7], also named D_80099A43 */
     { 32, 3, 255, 6, 5, 6, 5, 255, 6, 5 },
@@ -45,8 +45,8 @@ const u8 D_80099A3C[12][10] = {
     { 32, 0, 255, 9, 8, 9, 8, 80, 18, 18 },
     { 96, 255, 96, 13, 16, 13, 16, 255, 13, 16 },
 };
-const u8 D_80099AB4[8] = { 166, 167, 166, 166, 166, 167, 166, 168 };
-const u8 D_80099ABC[8] = { 172, 173, 172, 172, 172, 173, 172, 169 };
+const u8 gDrunkWalkAnimations[8] = { 166, 167, 166, 166, 166, 167, 166, 168 };
+const u8 gHangoverWalkAnimations[8] = { 172, 173, 172, 172, 172, 173, 172, 169 };
 const u8 D_80099AC4[19] = {
     0, 0, 16, 16, 0, 19, 16, 18, 35, 36, 37, 16, 16,
     16,  /* [13], also named D_80099AD1 */
@@ -59,7 +59,7 @@ const u8 D_80099AC4[19] = {
  * actor_callback_wound_spray_and_pieces. The name passed by actor_impact_smoke_create follows them as a string literal.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game981E0SpawnOffset D_80099AD8[19] = {
+const ThrownObjectSpawnOffset gThrownObjectSpawnOffsets[19] = {
     { -2, -14, 60, 4 },
     { -2, -14, 60, 4 },
     { -1, -22, 77, 9 },
@@ -80,68 +80,68 @@ const Game981E0SpawnOffset D_80099AD8[19] = {
     { 0, 0, 0, 9 },
     { -1, -22, 77, 9 },
 };
-const Vec3f D_80099B70 = { 0.0f, 12.0f, 120.0f };
-const Vec3f D_80099B7C = { 0.0f, 27.0f, 215.0f };
-const Vec3f D_80099B88 = { 0.0f, 0.0f, 544.0f };
-const Vec3f D_80099B94 = { 0.0f, 0.0f, 700.0f };
-const Vec3f D_80099BA0 = { 0.0f, 0.0f, 278.0f };
-const Vec3f D_80099BAC = { 0.0f, 0.0f, 556.0f };
+const Vec3f gActorRocketFlashStart = { 0.0f, 12.0f, 120.0f };
+const Vec3f gActorRocketFlashEnd = { 0.0f, 27.0f, 215.0f };
+const Vec3f gActorMuzzleFlashStart = { 0.0f, 0.0f, 544.0f };
+const Vec3f gActorMuzzleFlashEnd = { 0.0f, 0.0f, 700.0f };
+const Vec3f gActorTwinFlashStart = { 0.0f, 0.0f, 278.0f };
+const Vec3f gActorTwinFlashEnd = { 0.0f, 0.0f, 556.0f };
 
 typedef struct {
     f32 time;
-    u8 pad4[3];
+    u8 unk_4[3];
     u8 id;
     s32 parameter;
-} Game6AD30Event;
+} AnimationEventRecord;
 
 typedef struct {
-    u8 pad0[8];
+    u8 unk_0[8];
     f32 time;
-    u8 padC[0x1C];
+    u8 unk_C[0x1C];
     s32 token;
-} Game6AD30State;
+} AnimationEventState;
 
 typedef struct {
-    u8 pad0[5];
+    u8 unk_0[5];
     u8 kind;
-    u8 pad6[0xAE];
+    u8 unk_6[0xAE];
     f32 previousTime;
-    u8 padB8[0x80];
+    u8 unk_B8[0x80];
     u8 index;
-    u8 pad139[0x8B];
-    Game6AD30Event *events;
-    u8 pad1C8[0x108];
-    Game6AD30State *state;
-} Game6AD30Actor;
+    u8 unk_139[0x8B];
+    AnimationEventRecord *events;
+    u8 unk_1C8[0x108];
+    AnimationEventState *state;
+} AnimationEventActor;
 
-typedef void Game6AD30Callback(void);
+typedef void ActorEventCallback(void);
 
-f32 actor_run_animation_events(Game6AD30Actor *arg0, f32 arg1, u8 arg2) {
+f32 actor_run_animation_events(AnimationEventActor *actor, f32 time, u8 filtered) {
     s32 token;
     u8 id;
 
-    if (arg0->kind == 4) {
+    if (actor->kind == 4) {
         return 0.0f;
     }
     gActorEventNewTime = 0.0f;
-    if (arg1 < arg0->previousTime) {
-        arg0->index = 0;
+    if (time < actor->previousTime) {
+        actor->index = 0;
     }
     gActorEventsContinue = 1;
-    while (arg0->events != 0 && arg0->events[arg0->index].time <= arg1 && gActorEventsContinue != 0) {
-        if (arg0->events[arg0->index].time < 900.0f) {
-            gActorEventParameter = arg0->events[arg0->index].parameter;
+    while (actor->events != 0 && actor->events[actor->index].time <= time && gActorEventsContinue != 0) {
+        if (actor->events[actor->index].time < 900.0f) {
+            gActorEventParameter = actor->events[actor->index].parameter;
             gActorEventParameterFloat = *(f32 *)&gActorEventParameter;
-            token = arg0->state->token;
+            token = actor->state->token;
             if (gCutsceneState[0] == 0 || gCutsceneAllowAnimationEvents[0] != 0) {
-                id = arg0->events[arg0->index].id;
-                if (arg2) {
+                id = actor->events[actor->index].id;
+                if (filtered) {
                     s32 i;
-                    for (i = 0; arg2; i++) {
-                        if (D_80099A30[i] == 0) {
+                    for (i = 0; filtered; i++) {
+                        if (gAnimationEventFilterIds[i] == 0) {
                             id = 0;
                         }
-                        if (id == D_80099A30[i]) {
+                        if (id == gAnimationEventFilterIds[i]) {
                             break;
                         }
                     }
@@ -150,10 +150,10 @@ f32 actor_run_animation_events(Game6AD30Actor *arg0, f32 arg1, u8 arg2) {
                     gActorEventCallbacks[id]();
                 }
             }
-            if (token != arg0->state->token) {
-                arg1 = arg0->state->time;
+            if (token != actor->state->token) {
+                time = actor->state->time;
             } else {
-                arg0->index++;
+                actor->index++;
             }
         }
     }
@@ -168,12 +168,12 @@ void player_pick_drunk_walk(s32 arg0);
 void animation_end_play_38(void) {
     s32 var_v1;
 
-    var_v1 = gActorCurrent->unk100;
+    var_v1 = gActorCurrent->movementAnimationFlags;
     if (var_v1 & 8) {
-        gActorCurrent->unk100 = (u8) (var_v1 | 4);
-        var_v1 = gActorCurrent->unk100;
+        gActorCurrent->movementAnimationFlags = (u8) (var_v1 | 4);
+        var_v1 = gActorCurrent->movementAnimationFlags;
     }
-    gActorCurrent->unk100 = (u8) (var_v1 & 0xF7);
+    gActorCurrent->movementAnimationFlags = (u8) (var_v1 & 0xF7);
     actor_play_animation(gActorCurrent, 0x38, 1.0f, 5.0f, 0.0f, 0.0f, 0);
 }
 void player_lose_life(s32 arg0);
@@ -188,7 +188,7 @@ void animation_end_play_39(void) {
     gActorCurrent->unk1CB = 1;
     actor_play_animation(gActorCurrent, 0x39, 1.0f, 5.0f, 0.0f, 0.0f, 0);
 }
-void func_1506B070(void) {
+void animation_end_noop_5(void) {
 
 }
 /* Call context: actor_event_play_animation: unique active project prototype */
@@ -253,14 +253,14 @@ void animation_end_carry_player(void) {
 void animation_end_play_3e(void) {
     actor_play_animation(gActorCurrent, 0x3E, 1.0f, 5.0f, 0.0f, 0.0f, 0);
 }
-void func_1506B368(void) {
+void animation_end_noop_15(void) {
 
 }
 void animation_end_lose_life(void) {
     player_lose_life(gActorCurrent - gActors);
     return;
 }
-void func_1506B3B0(void) {
+void animation_end_noop_29(void) {
 }
 /* Call context: math_heading: unique active declaration in the allowed source */
 u16 math_heading(f32, f32, s32);
@@ -293,8 +293,8 @@ void actor_play_turn_to_player(void) {
         }
     }
     gActorCurrent->specialCounter = 0;
-    gActorCurrent->wantedAnimation = D_80099A30[index + 12];
-    gActorCurrent->unk21C = 20000;
+    gActorCurrent->wantedAnimation = gAnimationEventFilterIds[index + 12];
+    gActorCurrent->scriptTimer = 20000;
 }
 
 void actor_event_turn_to_player(void) {
@@ -306,7 +306,7 @@ void player_play_idle(void);
 void camera_shake(Camera *arg0, s32 arg1, s32 arg2);
 
 void animation_end_finish_script_wait(void) {
-    gActorCurrent->unk21C = 0;
+    gActorCurrent->scriptTimer = 0;
 }
 void player_die(void *, s32);
 
@@ -330,14 +330,14 @@ void animation_end_get_up_or_die(void) {
     }
     player_die(gActorCurrent, 1);
 }
-void func_1506B5A4(void) {
+void animation_end_noop_19(void) {
 }
-void func_1506B5AC(void) {
+void animation_end_noop_20(void) {
 }
-void func_1506B5B4(void) {
+void animation_end_21_set_flag(void) {
     gActorCurrent->unk1CB = 1;
 }
-void func_1506B5CC(void) {
+void animation_end_22_set_flag(void) {
     gActorCurrent->unk1CB = 1;
 }
 void actor_fade(Actor *, u8, u8, u8, u8);
@@ -349,21 +349,21 @@ void animation_end_fade_out(void) {
 }
 void actor_event_play_channel1_to_1800(void);
 
-void player_pick_drunk_walk(s32 arg0) {
-    u8 var_a0;
-    u32 temp_hi;
+void player_pick_drunk_walk(s32 choiceCount) {
+    u8 hangoverChoice;
+    u32 choice;
     ActorExtension *extension;
 
-    temp_hi = (u32)random_u32() % (u8)arg0;
-    var_a0 = temp_hi;
+    choice = (u32)random_u32() % (u8)choiceCount;
+    hangoverChoice = choice;
     extension = gActorCurrent->extension;
     if (extension->hangover != 0) {
-        if ((gLevel == LEVEL_W1_TRAINING) && ((temp_hi & 0xFF) == 7)) {
-            var_a0 = 0;
+        if ((gLevel == LEVEL_W1_TRAINING) && ((choice & 0xFF) == 7)) {
+            hangoverChoice = 0;
         }
-        extension->drunkWalk = D_80099ABC[var_a0];
+        extension->drunkWalk = gHangoverWalkAnimations[hangoverChoice];
     } else {
-        extension->drunkWalk = D_80099AB4[temp_hi & 0xFF];
+        extension->drunkWalk = gDrunkWalkAnimations[choice & 0xFF];
     }
     if (gActorCurrent->extension->drunkWalk == 0xA7) {
         gActorEventParameter = 0xFF020144;
@@ -459,7 +459,7 @@ void animation_end_learn_action(void) {
     if (extension != 0) {
         extension->currentAction = 0;
         temp_v1 = gKnownActions;
-        temp_d1940 = D_800D1940;
+        temp_d1940 = gActionDialogueId;
         temp_v1 += temp_d1940 >> 3;
         *temp_v1 |= 1 << (temp_d1940 & 7);
     }
@@ -495,7 +495,7 @@ void actor_event_play_channel1(s32 arg0, s32 arg1) {
 }
 extern void voice_play_at_actor(u16 arg0, u8 *arg1, s32 arg2, s16 arg3, s32 arg4);
 void actor_play_current_voice(s32 arg0, s32 arg1) {
-    voice_play_at_actor(D_800D1582, (u8 *)gActorCurrent, 0x6D60, (s16) arg0, arg1);
+    voice_play_at_actor(gActorEventParameterLowHalf, (u8 *)gActorCurrent, 0x6D60, (s16) arg0, arg1);
 }
 /* Call context: sound_play_at_actor_channel2: unique active project prototype */
 void sound_play_at_actor_channel2(s32, u8 *, u32, s32, s32);
@@ -506,10 +506,10 @@ void actor_event_play_channel2_quiet(s32 arg0, s32 arg1) {
 
     sp24 = gActorCurrent;
     if (sp24->camera == 0) {
-        sound_play_at_actor_channel2((s32) D_800D1582, (u8 *)sp24, 0x36B0, (s32) (s16) arg0, arg1);
+        sound_play_at_actor_channel2((s32) gActorEventParameterLowHalf, (u8 *)sp24, 0x36B0, (s32) (s16) arg0, arg1);
         return;
     }
-    sound_play_at_actor_channel2((s32) D_800D1582, (u8 *)sp24, 0x2EE0, 0x1F4, 0x9C4);
+    sound_play_at_actor_channel2((s32) gActorEventParameterLowHalf, (u8 *)sp24, 0x2EE0, 0x1F4, 0x9C4);
 }
 /* Call context: sound_play_at_actor: unique active project prototype */
 s32 sound_play_at_actor(s32, u8 *, u32, s16, s32);
@@ -519,10 +519,10 @@ void actor_event_play_channel1_quiet(s32 arg0, s32 arg1) {
 
     sp24 = gActorCurrent;
     if (sp24->camera == 0) {
-        sound_play_at_actor((s32) D_800D1582, (u8 *)sp24, 0x36B0U, (s16) arg0, arg1);
+        sound_play_at_actor((s32) gActorEventParameterLowHalf, (u8 *)sp24, 0x36B0U, (s16) arg0, arg1);
         return;
     }
-    sound_play_at_actor((s32) D_800D1582, (u8 *)sp24, 0x2EE0U, 0x1F4, 0x9C4);
+    sound_play_at_actor((s32) gActorEventParameterLowHalf, (u8 *)sp24, 0x2EE0U, 0x1F4, 0x9C4);
 }
 void actor_event_set_y_velocity(void) {
     gActorCurrent->y_velocity = (f32) gActorEventParameter;
@@ -609,7 +609,7 @@ void actor_event_play_surface_sound(void) {
     type = gActorCurrent->id;
     definition = gModelDescriptors[type];
     requestedKind = (u32)gActorEventParameter >> 24;
-    kind = (definition->linkedCount != 0) ? *D_80086CAC[definition->linkedList] : type;
+    kind = (definition->linkedCount != 0) ? *gActorRepresentationModelLists[definition->linkedList] : type;
     gActorEventPendingSound = 0;
     switch (gActorEventParameter & 0xC000) {
     case 0x4000:
@@ -678,7 +678,7 @@ void actor_event_play_surface_sound(void) {
         sound_play_at_actor((u16)sound, (u8 *)gActorCurrent, 32000, 500, 2500);
         return;
     case 0x3800:
-        if (sound_get_id(gActorCurrent->unk8E) != sound) {
+        if (sound_get_id(gActorCurrent->soundHandle2) != sound) {
             sound_play_at_actor_channel2((u16)sound, (u8 *)gActorCurrent, volume, 500, 2500);
             return;
         }
@@ -734,13 +734,14 @@ s32 actor_find_target_in_front(void *, u16 *, u8, u8, u8);
 f32 math_atan2(f32, f32);
 void *memory_alloc(s32, s32, s32, s32);
 void bzero(void *, s32);
-void func_1506AC8C(void *, s32, s32);
+void actor_dispatch_projectile_effect(void *, s32, s32);
 u8 *actor_state_effect_create(void *, u8, s32);
 void sound_play_at_actor_channel2(s32, u8 *, u32, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s32 arg5, f32 arg6, f32 arg7, f32 *arg8, s32 arg9, s32 arg10)
+void *thrown_object_create(f32 yaw, f32 horizontalSpeed, f32 verticalSpeed, f32 gravity, u8 initialCounter,
+                           s32 kind, f32 minimumHeight, f32 scale, f32 *position, s32 launchFlags, s32 skipAttack)
 {
     Actor *actor;
     u16 direction;
@@ -801,11 +802,11 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
     actor->interaction_state = 4;
     actor->health = 1;
     actor->facingAngle = gActorCurrent->facingAngle;
-    if (arg8 != 0)
+    if (position != 0)
     {
-        actor->x_position = arg8[0];
-        actor->y_position = arg8[1];
-        actor->z_position = arg8[2];
+        actor->x_position = position[0];
+        actor->y_position = position[1];
+        actor->z_position = position[2];
     }
     else
         if (gActorCurrent->jointMatrices == 0)
@@ -819,25 +820,26 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
         bones = gActorCurrent->jointMatrices;
         if (gActorMatricesFixed != 0)
         {
-            guMtxL2F(matrix, (s32) (bones + D_80099AD8[arg5].bone));
+            guMtxL2F(matrix, (s32) (bones + gThrownObjectSpawnOffsets[kind].bone));
             bones = &matrix;
         }
         else
         {
-            bones = bones + D_80099AD8[arg5].bone;
+            bones = bones + gThrownObjectSpawnOffsets[kind].bone;
         }
-        matrix_transform_point(bones, D_80099AD8[arg5].x, D_80099AD8[arg5].y, D_80099AD8[arg5].z, &x, &y, &z);
+        matrix_transform_point(bones, gThrownObjectSpawnOffsets[kind].x, gThrownObjectSpawnOffsets[kind].y,
+                               gThrownObjectSpawnOffsets[kind].z, &x, &y, &z);
         actor->x_position = x;
         actor->y_position = y;
         actor->z_position = z;
     }
-    if ((arg6 != 0.0f) && (actor->y_position < (gActorCurrent->y_position + arg6)))
+    if ((minimumHeight != 0.0f) && (actor->y_position < (gActorCurrent->y_position + minimumHeight)))
     {
-        actor->y_position = gActorCurrent->y_position + arg6;
+        actor->y_position = gActorCurrent->y_position + minimumHeight;
     }
     actor->shadowSize = 0x6E;
     actor->unique_id = 0xFF - (actor - gActors);
-    if ((arg5 == 0) || (arg5 == 1))
+    if ((kind == 0) || (kind == 1))
     {
         actor->drawType = 2;
         actor->unk103 = 1;
@@ -855,7 +857,7 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
             actor->lightCounts[0] = 1;
         }
         actor->ambientLight = light_alloc_ambient();
-        switch (arg5)
+        switch (kind)
         {
             case 2:
                 animation = 0x2A;
@@ -901,10 +903,11 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
 
         actor_add_attachment_set(actor, animation, 1.0f, 0);
     }
-    angle = ((s16) (arg0 * 182.04445f)) - 0x4000;
-    if ((((((gMultiplayer != 0) && (!(arg9 & 1))) && (arg5 != 5)) && (arg5 != 9)) && (arg5 != 10)) && (arg5 != 4))
+    angle = ((s16) (yaw * 182.04445f)) - 0x4000;
+    if ((((((gMultiplayer != 0) && (!(launchFlags & 1))) && (kind != 5)) && (kind != 9)) && (kind != 10)) &&
+         (kind != 4))
     {
-        heading = math_heading(arg1, arg2, 0);
+        heading = math_heading(horizontalSpeed, verticalSpeed, 0);
         direction = heading;
         found = actor_find_target_in_front(actor, &direction, heading >> 8, 0xFF, 0x14);
         index = found & 0xFF;
@@ -912,32 +915,33 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
         {
             target = &gActors[index];
             targetY = target->y_position;
-            time = actor_distance_xz(gActorCurrent, target) / arg1;
+            time = actor_distance_xz(gActorCurrent, target) / horizontalSpeed;
             angle = direction;
-            if ((arg5 == 2) || (arg5 == 18))
+            if ((kind == 2) || (kind == 18))
             {
                 targetY -= 30.0f;
             }
-            arg2 = (targetY - gActorCurrent->y_position) / time;
+            verticalSpeed = (targetY - gActorCurrent->y_position) / time;
             gravity = 0.0f;
         }
     }
-    if (arg9 & 2)
+    if (launchFlags & 2)
     {
         angle = math_heading(gActors[0].x_position - actor->x_position, actor->z_position - gActors[0].z_position, 0);
     }
-    if (arg9 & 4)
+    if (launchFlags & 4)
     {
-        arg2 = ((gActors[0].y_position + 60.0f) - actor->y_position) / (actor_distance_xz(actor, gActors) / arg1);
+        verticalSpeed = ((gActors[0].y_position + 60.0f) - actor->y_position) / (actor_distance_xz(actor,
+                         gActors) / horizontalSpeed);
     }
-    if (arg9 & 8)
+    if (launchFlags & 8)
     {
         spread = (u16)(random_u32() % 4608);
         angle = (angle + spread) - 0x900;
     }
-    if (arg9 & 0x10)
+    if (launchFlags & 0x10)
     {
-        leader = &gActors[gActorCurrent->unk222];
+        leader = &gActors[gActorCurrent->scriptTarget];
         math_heading_offset(leader->moveAngle, leader->xz_velocity * 4.0f, 0.0f, &offsetX, &offsetZ, &offsetY);
         destX = leader->x_position + offsetX;
         destZ = leader->z_position + offsetZ;
@@ -948,27 +952,27 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
         horizontal = sqrtf((delta.z * delta.z) + (delta.x * delta.x));
         pitch = math_atan2(height, horizontal) * 10430.378f;
         angle = math_heading(delta.z, -delta.x, 0);
-        math_heading_offset((s16) pitch, arg1, 0.0f, &arg1, &arg2, &unusedOut);
-        arg2 = -arg2;
+        math_heading_offset((s16) pitch, horizontalSpeed, 0.0f, &horizontalSpeed, &verticalSpeed, &unusedOut);
+        verticalSpeed = -verticalSpeed;
     }
     actor->facingAngle = angle;
     actor->moveAngle = angle;
     actor->yaw = ((s16) ((u16) angle + 0x4000)) * 0.005493164f;
     actor->gravity = gravity;
-    actor->y_velocity = arg2;
-    actor->xz_velocity = arg1;
-    actor->counter5 = arg4;
+    actor->y_velocity = verticalSpeed;
+    actor->xz_velocity = horizontalSpeed;
+    actor->counter5 = initialCounter;
     actor->counter3 = 0;
     actor->groundedUpdates = 0;
     actor->counter2 = 0xFF;
-    if (arg9 & 0x20)
+    if (launchFlags & 0x20)
     {
-        actor->homingTarget = (actor->counter2 = gActorCurrent->unk222);
+        actor->homingTarget = (actor->counter2 = gActorCurrent->scriptTarget);
     }
     actor->homingHalfAngle = 0x26;
-    if (arg10 == 0)
+    if (skipAttack == 0)
     {
-        actor->attackMoveIndexPlusOne = D_80099AC4[arg5] + 1;
+        actor->attackMoveIndexPlusOne = D_80099AC4[kind] + 1;
     }
     actor->heightAboveGround = 100.0f;
     actor->attackMoveTimeLeft = 255.0f;
@@ -983,31 +987,31 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
     actor->scriptKey = 0;
     actor->immune = 0xFF;
     actor->noShoveFlags = 0x100E;
-    if (arg10 != 0)
+    if (skipAttack != 0)
     {
         actor->noShoveFlags |= 0x8000;
         actor->extension = memory_alloc(0x1C0, 1, 0, 0);
         bzero(actor->extension, 0x1C0);
         actor->unk103 = 1;
     }
-    actor->xz_scale = arg7;
-    actor->y_scale = arg7;
+    actor->xz_scale = scale;
+    actor->y_scale = scale;
     actor->drawFlags = gActorCurrent->drawFlags & 0xC;
-    actor->unk278 = arg5;
-    actor->unk284 = arg10;
-    if ((arg5 == 2) || (arg5 == 18))
+    actor->unk278 = kind;
+    actor->unk284 = skipAttack;
+    if ((kind == 2) || (kind == 18))
     {
         actor->unk282 = 0x3C;
     }
-    switch (arg5)
+    switch (kind)
     {
         case 1:
-            func_1506AC8C(actor, 1, 0);
+            actor_dispatch_projectile_effect(actor, 1, 0);
             actor_attach_effect((s32) actor_state_effect_create(actor, 1, 0), (s32) actor, 0x13);
             break;
 
         case 15:
-            func_1506AC8C(actor, 0xD, 0);
+            actor_dispatch_projectile_effect(actor, 0xD, 0);
             break;
 
         case 13:
@@ -1018,11 +1022,11 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
         case 9:
 
         case 10:
-            func_1506AC8C(actor, 0xC, 0);
+            actor_dispatch_projectile_effect(actor, 0xC, 0);
             break;
 
         case 0:
-            func_1506AC8C(actor, 8, 0);
+            actor_dispatch_projectile_effect(actor, 8, 0);
             actor_attach_effect((s32) actor_state_effect_create(actor, 1, 0), (s32) actor, 0x13);
             break;
 
@@ -1125,10 +1129,10 @@ void actor_event_throw_object(void) {
         break;
     case 3:
         dist = 500.0f;
-        vector_to_yaw_pitch(D_800CC5EC->unk_E8, &rotY, &rotX);
-        pos.x = D_800CC5EC->unk_DC[0];
-        pos.y = D_800CC5EC->unk_DC[1];
-        pos.z = D_800CC5EC->unk_DC[2];
+        vector_to_yaw_pitch(gFirstActorExtension->unk_E8, &rotY, &rotX);
+        pos.x = gFirstActorExtension->unk_DC[0];
+        pos.y = gFirstActorExtension->unk_DC[1];
+        pos.z = gFirstActorExtension->unk_DC[2];
         flag = 1;
         target = &pos;
         rotX = -rotX;
@@ -1207,7 +1211,7 @@ void actor_event_launch_missile(void) {
         actor->y_scale = 0.5f;
     }
 }
-void func_1506D4EC(void) {
+void actor_event_noop_16(void) {
 }
 void actor_event_freeze_animation(void) {
     actor_play_animation(gActorCurrent, gActorCurrent->animationId.uh,
@@ -1257,7 +1261,7 @@ void actor_event_set_underwater_expression(void)
   {
     return;
   }
-  if (waterY < ((f32) v0->unk1A6))
+  if (waterY < ((f32) v0->boxFrontY))
   {
     return;
   }
@@ -1291,7 +1295,7 @@ void actor_event_finish_climb_up(void) {
     actor_play_animation(gActorCurrent, 0xF, 1.0f, 0.0f, 0.0f, 0.0f, 0);
     gActorCurrent->x_position += sp34;
     gActorCurrent->z_position += sp30;
-    gActorCurrent->unk100 |= 2;
+    gActorCurrent->movementAnimationFlags |= 2;
     gActorCurrent->heightAboveGround = 0.0f;
     gActorCurrent->counter5 = 0x14;
     gActorCurrent->extension->cameraJolt = 0xC;
@@ -1300,7 +1304,7 @@ void actor_event_finish_climb_up(void) {
 void animation_end_start_climb_down(void) {
     gActorCurrent->y_position = (f32) (gActorCurrent->y_position - 80.0f);
     actor_play_animation(gActorCurrent, 0x297, 1.0f, 0.0f, 0.0f, 0.0f, 0);
-    gActorCurrent->unk100 = (u8) (gActorCurrent->unk100 & 0xFFDF);
+    gActorCurrent->movementAnimationFlags = (u8) (gActorCurrent->movementAnimationFlags & 0xFFDF);
     gActorCurrent->counter5 = 0;
     gActorCurrent->disable_run = 0;
     gActorCurrent->extension->climbFromTop = 0;
@@ -1309,7 +1313,7 @@ void animation_end_start_climb_down(void) {
 void actor_event_allow_restart(void) {
     gActorCurrent->unk103 = (s8)gActorEventParameter;
 }
-void func_1506D950(void) {
+void actor_animation_shared_noop(void) {
 }
 
 void actor_event_set_child_flag(void) {
@@ -1337,11 +1341,11 @@ void actor_event_ground_puff(void) {
     }
     actor_create_ground_puff(gDebugActorIndex, 0, 0x18, 0, 0x199, 4, 0xAA, 0xFF, 0);
 }
-void func_15076760(void);
+void actor_script_noop_70(void);
 
-void func_1506DB30(void) {
+void actor_event_copy_script_argument(void) {
     gActorScriptArgument0 = (s8) gActorEventParameter;
-    func_15076760();
+    actor_script_noop_70();
 }
 void actor_event_set_xz_velocity(void) {
     gActorCurrent->xz_velocity = (f32) gActorEventParameter;
@@ -1392,7 +1396,7 @@ void actor_event_set_work_word_2(void) {
 void actor_event_set_health(void) {
     gActorCurrent->health = (s8)gActorEventParameter;
 }
-void func_1506DCF8(void) {
+void actor_event_noop_45(void) {
 }
 void actor_event_add_no_shove_flags(void) {
     if (gActorEventParameter == 0) {
@@ -1415,14 +1419,14 @@ void actor_event_set_matrix_physics(void) {
         gActorCurrent->moveAngle = (u16) gActorCurrent->facingAngle;
     }
 }
-void func_1506DDB8(void) {
+void actor_event_noop_50(void) {
 }
-extern s32 func_15178E50(s32 arg0);
-void func_1516EED4(s32 arg0, s32 arg1, u8 arg2, s32 arg3);
+extern s32 scene_camera_above_threshold(s32 arg0);
+void particle_emitter_create_if_ready(s32 arg0, s32 arg1, u8 arg2, s32 arg3);
 
-void func_1506DDC0(void) {
-    if (func_15178E50(gLevel) != 0) {
-        func_1516EED4(gDebugActorIndex, gActorEventParameter, 0xFF, 0);
+void actor_event_emit_above_threshold(void) {
+    if (scene_camera_above_threshold(gLevel) != 0) {
+        particle_emitter_create_if_ready(gDebugActorIndex, gActorEventParameter, 0xFF, 0);
     }
 }
 void actor_create_ground_puff(u8, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -1434,11 +1438,11 @@ void actor_event_two_ground_puffs(void) {
         actor_create_ground_puff(gDebugActorIndex, 0xA, 0x12, 0xC, 0x199, 4, 0xAA, 0xFF, 0);
     }
 }
-void func_1516F1C0(s32, s32, u8, s32);
-void func_1516F2F8(s32, s32, s32, s32, u8, s32);
-void func_151875E0(f32, f32, f32, s32, s32, s32, f32, f32);
-void func_150AFDB0(void);
-void func_150AFE64(s32);
+void particle_emitter_create_ground_single(s32, s32, u8, s32);
+void particle_emitter_create_ground_pair(s32, s32, s32, s32, u8, s32);
+void radial_spikes_create(f32, f32, f32, s32, s32, s32, f32, f32);
+void actor_destroy_group_zero_particle_emitters(void);
+void actor_fire_joint_2_or_3_tracers(s32);
 void actor_create_large_square_effect(void);
 void actor_create_small_square_effect(void);
 
@@ -1446,7 +1450,7 @@ void actor_event_ground_effect(void) {
     switch (gActorEventParameter) {
     case 0:
         if (gActorCurrent->heightAboveGround == 0.0f) {
-            func_151875E0(gActorCurrent->x_position,
+            radial_spikes_create(gActorCurrent->x_position,
                           gActorCurrent->y_position,
                           gActorCurrent->z_position,
                           30, 30, 7, 0.1f, 0.1f);
@@ -1454,7 +1458,7 @@ void actor_event_ground_effect(void) {
         return;
     case 1:
         if ((u32)(random_u32() & 0xFF) < 0x40U) {
-            func_151875E0(gActorCurrent->x_position,
+            radial_spikes_create(gActorCurrent->x_position,
                           gActorCurrent->y_position,
                           gActorCurrent->z_position,
                           10, 20, 7, 0.03f, 0.02f);
@@ -1463,47 +1467,47 @@ void actor_event_ground_effect(void) {
         }
         return;
     case 2:
-        func_1516F1C0(gDebugActorIndex, 0x10, 0xFF, 0);
+        particle_emitter_create_ground_single(gDebugActorIndex, 0x10, 0xFF, 0);
         return;
     case 3:
-        func_1516F1C0(gDebugActorIndex, 0x28, 0xFF, 0);
+        particle_emitter_create_ground_single(gDebugActorIndex, 0x28, 0xFF, 0);
         return;
     case 4:
-        func_1516F1C0(gDebugActorIndex, 0x28, 0xFF, 0);
+        particle_emitter_create_ground_single(gDebugActorIndex, 0x28, 0xFF, 0);
         return;
     case 5:
-        func_1516F2F8(gDebugActorIndex, 30, 20, 2, 0xFF, 0);
+        particle_emitter_create_ground_pair(gDebugActorIndex, 30, 20, 2, 0xFF, 0);
         return;
     case 6:
-        func_1516F2F8(gDebugActorIndex, 18, 12, 2, 0xFF, 0);
+        particle_emitter_create_ground_pair(gDebugActorIndex, 18, 12, 2, 0xFF, 0);
         return;
     case 7:
-        func_1516F2F8(gDebugActorIndex, 60, 120, 2, 0xFF, 0);
+        particle_emitter_create_ground_pair(gDebugActorIndex, 60, 120, 2, 0xFF, 0);
         return;
     case 8:
         actor_create_large_square_effect();
         return;
     case 9:
-        func_150AFE64(0);
+        actor_fire_joint_2_or_3_tracers(0);
         return;
     case 10:
-        func_150AFE64(1);
+        actor_fire_joint_2_or_3_tracers(1);
         return;
     case 11:
         actor_create_small_square_effect();
         return;
     case 12:
-        func_1516F2F8(gDebugActorIndex, 18, 12, 0, 0xFF, 0);
+        particle_emitter_create_ground_pair(gDebugActorIndex, 18, 12, 0, 0xFF, 0);
         return;
     case 13:
-        func_150AFDB0();
+        actor_destroy_group_zero_particle_emitters();
         break;
     }
 }
 
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_151700D8(f32 (*)[3], f32, f32, s32, f32, s32, s32, s32, u8, s32);
-void func_151875E0(f32, f32, f32, s32, s32, s32, f32, f32);
+void particle_sprite_scatter_on_square(f32 (*)[3], f32, f32, s32, f32, s32, s32, s32, u8, s32);
+void radial_spikes_create(f32, f32, f32, s32, s32, s32, f32, f32);
 
 void actor_create_large_square_effect(void) {
     f32 x;
@@ -1529,7 +1533,7 @@ void actor_create_large_square_effect(void) {
             vertices[i][0] = x;
             vertices[i][1] = height;
             vertices[i][2] = z;
-            func_151875E0(x, y, z, 0x1E, 0x14, 7, 0.13f, 0.1f);
+            radial_spikes_create(x, y, z, 0x1E, 0x14, 7, 0.13f, 0.1f);
             if (i == 0) {
                 z = depth;
                 x = -width;
@@ -1543,7 +1547,7 @@ void actor_create_large_square_effect(void) {
         }
         pos_x = gActorCurrent->x_position;
         pos_z = gActorCurrent->z_position;
-        func_151700D8(vertices, pos_x, pos_z, 4, gActorCurrent->xz_scale, 0, 4, 4, 0xFF, 0);
+        particle_sprite_scatter_on_square(vertices, pos_x, pos_z, 4, gActorCurrent->xz_scale, 0, 4, 4, 0xFF, 0);
     }
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
@@ -1585,7 +1589,7 @@ void actor_create_small_square_effect(void) {
         }
         pos_x = gActorCurrent->x_position;
         pos_z = gActorCurrent->z_position;
-        func_151700D8(vertices, pos_x, pos_z, 5, gActorCurrent->xz_scale * 0.5f, 0, 4, 4, 0xFF, 0);
+        particle_sprite_scatter_on_square(vertices, pos_x, pos_z, 5, gActorCurrent->xz_scale * 0.5f, 0, 4, 4, 0xFF, 0);
     }
 }
 s32 sound_actor_is_playing(s32);
@@ -1626,7 +1630,7 @@ s32 actor_event_resolve_sound(Actor *arg0, s32 *arg1, s32 arg2) {
         // linked addresses and one member offset, and a separate entry grows its stack frame from 48 to 56 bytes. The US ROM
         // alone does not show it, it has the masked id in $v1 and the entry in $v0 (0x1506E54C). With a variable of its own
         // the mask at 0x1506E48C sinks below the switch (score 2030); without index one spill slot moves (score 36).
-        id = D_800BE5A8[arg0->soundTableIndex][index];
+        id = gActorSoundTables[arg0->soundTableIndex][index];
         if (id == 0) {
             return 0;
         }
@@ -1710,7 +1714,8 @@ void actor_event_play_sound_on_ground(void) {
 s32 sound_id_is_playing(u16);                             /* extern */
 
 void actor_event_play_sound_if_not_playing(void) {
-    if ((actor_event_resolve_sound(gActorCurrent, &gActorEventParameter, 0) != 0) && (sound_id_is_playing(D_800D1582) == 0)) {
+    if ((actor_event_resolve_sound(gActorCurrent, &gActorEventParameter, 0) != 0) &&
+         (sound_id_is_playing(gActorEventParameterLowHalf) == 0)) {
         actor_event_play_channel2(0x50, 0x320);
     }
 }
@@ -1818,7 +1823,8 @@ void actor_event_drop_carried(void) {
 }
 
 void actor_event_loop_in_air(void) {
-    if ((0.2f < gActorCurrent->heightAboveGround) && (!(gActorEventParameter & 0x8000) || (D_800CC2E8 < gActorCurrent->y_position))) {
+    if ((0.2f < gActorCurrent->heightAboveGround) && (!(gActorEventParameter & 0x8000) ||
+         (gFirstActorY < gActorCurrent->y_position))) {
         gActorEventNewTime = (f32) (gActorEventParameter & 0xFF);
         gActorEventsContinue = 0;
         gActorCurrent->specialCounter = (u8) (gActorCurrent->specialCounter - 1);
@@ -1834,18 +1840,18 @@ void actor_event_set_hop_velocity(void) {
 }
 void actor_event_start_jump(void) {
     gActorCurrent->counter5 = (s8) gActorEventParameter;
-    gActorCurrent->unk100 = (s8) (gActorCurrent->unk100 | 0x10);
+    gActorCurrent->movementAnimationFlags = (s8) (gActorCurrent->movementAnimationFlags | 0x10);
     gActorCurrent->extension->jumpStage = 1;
 }
-void func_1506ED4C(void) {
-    gActorCurrent->unk100 = (s8)gActorEventParameter;
+void actor_event_set_movement_animation_flags(void) {
+    gActorCurrent->movementAnimationFlags = (s8)gActorEventParameter;
 }
 void actor_event_block_hover_and_slam(void) {
     gActorCurrent->unkA9 = 5;
     gActorCurrent->extension->jumpStage = 0;
 }
 void actor_event_set_script_time(void) {
-    gActorCurrent->unk21C = (s16)gActorEventParameter;
+    gActorCurrent->scriptTimer = (s16)gActorEventParameter;
 }
 void actor_event_set_movement_control(void) {
     gActorCurrent->movementControl = gActorEventParameter;
@@ -2247,41 +2253,41 @@ void actor_callback_flamethrower_joint_13(s32 arg0) {
     descriptor.field_11A = 17;
     flamethrower_trail_create(0, &descriptor, 0xFF, 0);
 }
-/* Call context: func_1519EF70: unique active project prototype */
-void func_1519EF70(s32, s32, s32);
+/* Call context: actor_callback_11_noop: unique active project prototype */
+void actor_callback_11_noop(s32, s32, s32);
 
-void func_1506F8C0(s32 arg0) {
-    func_1519EF70((s32) gActorCurrent, 0, 0);
+void actor_callback_11_pass_zeros(s32 parameter) {
+    actor_callback_11_noop((s32) gActorCurrent, 0, 0);
 }
 f32 random_fraction(void);
 
-void func_1506F8F0(s32 owner) {
+void actor_callback_tracer_joint_20_x482(s32 owner) {
     register f32 random;
 
     random = random_fraction();
     owner = (s32)gActorCurrent;
-    func_150E2EA4(owner, *(u8 *)(owner + 0x3B), 0x14, -1, 482.0f,
+    shot_tracer_attach_sized(owner, *(u8 *)(owner + 0x3B), 0x14, -1, 482.0f,
                   -127.0f, -45.0f, 659.0f, -211.0f, -114.0f,
                   3, 3, 5, 20.0f, (random * 10.0f) + 40.0f,
                   0, 0.0f);
 }
-void func_1506F9C0(s32 owner) {
+void actor_callback_tracer_joint_20_x241(s32 owner) {
     register f32 random;
 
     random = random_fraction();
     owner = (s32)gActorCurrent;
-    func_150E2EA4(owner, *(u8 *)(owner + 0x3B), 0x14, -1, 241.0f,
+    shot_tracer_attach_sized(owner, *(u8 *)(owner + 0x3B), 0x14, -1, 241.0f,
                   -127.0f, -45.0f, 418.0f, -211.0f, -114.0f,
                   3, 3, 5, 20.0f, (random * 10.0f) + 40.0f,
                   0, 0.0f);
 }
 
-void func_1506FA90(s32 owner) {
+void actor_callback_tracer_joint_26(s32 owner) {
     register f32 random;
 
     random = random_fraction();
     owner = (s32)gActorCurrent;
-    func_150E2EA4(owner, *(u8 *)(owner + 0x3B), 0x1A, -1, -181.0f,
+    shot_tracer_attach_sized(owner, *(u8 *)(owner + 0x3B), 0x1A, -1, -181.0f,
                   -218.0f, -1.0f, -681.0f, -584.0f, -2.0f,
                   3, 3, 5, 20.0f, (random * 10.0f) + 40.0f,
                   0, 0.0f);
@@ -2328,13 +2334,13 @@ void actor_callback_flame_jet_5(s32 arg0) {
 }
 f32 random_fraction(void);
 
-void func_1506FD30(s32 arg0) {
+void actor_callback_tracer_joint_1(s32 arg0) {
     register f32 random;
 
     random = random_fraction();
     // RULE-EXCEPTION: value-neutral (s32) round trip, it makes the ID read share the pointer the first argument loads into $a0 (0x1506FD58
     // lui $a0; lbu $a1,0x3B($a0)); a plain gActorCurrent->unique_id loads it into $v0 and moves it to $a0 (8 instruction diff lines)
-    func_150E2EA4((s32)gActorCurrent, ((Actor *)(s32)gActorCurrent)->unique_id, 1, -1,
+    shot_tracer_attach_sized((s32)gActorCurrent, ((Actor *)(s32)gActorCurrent)->unique_id, 1, -1,
                   0.0f, 0, 345.0f, 0.0f, 0, 414.0f,
                   3, 3, 5, 20.0f, (random * 10.0f) + 40.0f,
                   1, 50.0f);
@@ -2366,16 +2372,16 @@ void actor_callback_four_foot_ripple_2(s32 arg0) {
 void actor_callback_four_foot_ripple_3(s32 arg0) {
     actor_create_foot_ripple((u8 *)gActorCurrent, 3);
 }
-/* Call context: func_151AB920: unique active project prototype */
-void func_151AB920(s32, s32);
+/* Call context: actor_callback_41_42_noop: unique active project prototype */
+void actor_callback_41_42_noop(s32, s32);
 
-void func_1506FEF8(s32 arg0) {
-    func_151AB920((s32) gActorCurrent, 0);
+void actor_callback_41_pass_zero(s32 parameter) {
+    actor_callback_41_42_noop((s32) gActorCurrent, 0);
 }
-/* Call context: func_151AB920: unique active project prototype */
+/* Call context: actor_callback_41_42_noop: unique active project prototype */
 
-void func_1506FF24(s32 arg0) {
-    func_151AB920((s32) gActorCurrent, 1);
+void actor_callback_42_pass_one(s32 parameter) {
+    actor_callback_41_42_noop((s32) gActorCurrent, 1);
 }
 
 void actor_callback_liquid_spray(s32 arg0) {
@@ -2420,26 +2426,26 @@ void actor_callback_joint_10_pieces(s32 arg0) {
     actor_create_joint_10_pieces((u8 *)gActorCurrent, 0xFF, 1);
 }
 
-void actor_callback_joint_4_blood_spray(s32 arg0) {
-    actor_create_joint_4_blood_spray(gActorCurrent, 0xFF, 1);
+void actor_callback_joint_0_blood_spray(s32 arg0) {
+    actor_create_joint_0_blood_spray(gActorCurrent, 0xFF, 1);
 }
 void rocket_create(u8 *, s32, s32 *, u8, u8, s32);
 void actor_callback_fire_rocket(s32 arg0) {
-    struct { s32 flags; u8 *owner; s32 zero8; s32 zeroC; } packet;
-    s32 var_v0;
+    struct { s32 ignoredCount; u8 *owner; s32 zero8; s32 zeroC; } packet;
+    s32 kind;
     u8 *owner;
 
     owner = (u8 *)gActorCurrent;
-    packet.flags = 1;
+    packet.ignoredCount = 1;
     packet.zero8 = 0;
     packet.zeroC = 0;
     packet.owner = owner;
     if (gLevel == LEVEL_WMP_BEACH) {
-        var_v0 = 3;
+        kind = 3;
     } else {
-        var_v0 = 0;
+        kind = 0;
     }
-    rocket_create(owner, 0, &packet.flags, var_v0, 0xFF, 1);
+    rocket_create(owner, 0, &packet.ignoredCount, kind, 0xFF, 1);
     rocket_launch_rumble(gActorCurrent);
 }
 void attached_gun_fire(void *arg0, u8 arg1, s32 arg2);
@@ -2484,7 +2490,7 @@ typedef struct Game981E0NestedState {
     u8 unk_11B[0xD];
     u8 unk_128;
     u8 unk_129[0x3];
-    u16 unk_12C;
+    u16 matchItemCharge;
     u8 unk_12E[0x69];
     u8 unk_197;
 } Game981E0NestedState;
@@ -2495,13 +2501,13 @@ void actor_callback_launch_rocket(s32 arg0) {
     u8 mode;
     Actor *partner;
     Actor *self;
-    struct { s32 flags; Actor *owner; Actor *partner; u8 *source; } request;
-    Vec3f input;
-    Vec3f second;
+    struct { s32 ignoredCount; Actor *owner; Actor *partner; u8 *source; } request;
+    Vec3f flashStart;
+    Vec3f flashEnd;
     f32 ranges[2];
     f32 transformed[3];
-    f32 *inputPointer;
-    f32 *outputPointer;
+    f32 *startPointer;
+    f32 *positionPointer;
     s32 index;
     u32 secondRandom;
     u32 firstRandom;
@@ -2542,10 +2548,10 @@ void actor_callback_launch_rocket(s32 arg0) {
     }
     if (gMultiplayer != 0) {
         self = gActorCurrent;
-        if (self->extension->unk128 & 0x10) {
+        if (self->extension->matchItemFlags & 0x10) {
             gActorEventParameter = 10;
             mode = 2;
-            ((struct Game981E0NestedState *)self->extension)->unk_12C--;
+            ((struct Game981E0NestedState *)self->extension)->matchItemCharge--;
         } else {
             gActorEventParameter = 9;
         }
@@ -2553,27 +2559,27 @@ void actor_callback_launch_rocket(s32 arg0) {
         gActorEventParameter = 5;
     }
     if (active != 0) {
-        request.flags = 3;
+        request.ignoredCount = 3;
         request.owner = owner;
         request.partner = partner;
         request.source = (u8 *)gActorCurrent;
-        rocket_create((u8 *)owner, (s32)partner, &request.flags, mode, 0xFF, 1);
+        rocket_create((u8 *)owner, (s32)partner, &request.ignoredCount, mode, 0xFF, 1);
     } else {
         actor_event_throw_object();
     }
     self = gActorCurrent;
     if (self->jointMatrices != NULL && (self->hiddenViews & 0xF) != 0xF) {
-        input = D_80099B70;
-        second = D_80099B7C;
+        flashStart = gActorRocketFlashStart;
+        flashEnd = gActorRocketFlashEnd;
         ranges[0] = random_fraction() * 30.0f + 40.0f;
         ranges[1] = random_fraction() * 2.512f + 3.5900002f;
-        inputPointer = &input.x;
-        outputPointer = transformed;
-        matrix_transform_offsets((s32 *)&inputPointer, (s32 *)&outputPointer,
+        startPointer = &flashStart.x;
+        positionPointer = transformed;
+        matrix_transform_offsets((s32 *)&startPointer, (s32 *)&positionPointer,
                       (s32)&gActorCurrent->jointMatrices[4], 1);
         firstRandom = random_u32();
         secondRandom = random_u32();
-        muzzle_flash_create((s32)gActorCurrent, 4, (s32)&input, (s32)&second,
+        muzzle_flash_create((s32)gActorCurrent, 4, (s32)&flashStart, (s32)&flashEnd,
                       ranges, firstRandom % 5U + 5, secondRandom % 56U + 200,
                       random_fraction() * 510.0f + 1296.0f,
                       (s32)transformed, 0xFF, 0, -1, 0xFF, 1);
@@ -2595,17 +2601,17 @@ void *actor_fire_side_bullet(Actor *, s32, s32, s32);
 
 void actor_callback_fire_side_bullets(s32 arg0) {
     s32 hiddenParts;
-    Actor *temp_a0;
+    Actor *actor;
 
-    temp_a0 = gActorCurrent;
-    hiddenParts = temp_a0->hiddenParts;
+    actor = gActorCurrent;
+    hiddenParts = actor->hiddenParts;
     if (!(hiddenParts & 0x10)) {
-        actor_fire_side_bullet(temp_a0, 0, 0xFF, 1);
-        temp_a0 = gActorCurrent;
-        hiddenParts = temp_a0->hiddenParts;
+        actor_fire_side_bullet(actor, 0, 0xFF, 1);
+        actor = gActorCurrent;
+        hiddenParts = actor->hiddenParts;
     }
     if (!(hiddenParts & 8)) {
-        actor_fire_side_bullet(temp_a0, 1, 0xFF, 1);
+        actor_fire_side_bullet(actor, 1, 0xFF, 1);
     }
 }
 s32 actor_fire_scattered_bullet(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -2617,20 +2623,20 @@ void actor_callback_fire_scattered_bullet_1(s32 arg0) {
     actor_fire_scattered_bullet((u8 *)gActorCurrent, 1, 0xFF, 1);
 }
 
-void func_150707C8(s32 arg0) {
-    func_150FDDA0(gActorCurrent, 0xFF, 1);
+void actor_callback_fire_gun_slot_3(s32 arg0) {
+    gun_slot_3_fire(gActorCurrent, 0xFF, 1);
 }
 
-void func_150707F8(s32 arg0) {
-    func_150FDF38(gActorCurrent, 0xFF, 1, 0, 0);
+void actor_callback_blast_gun_slot_3(s32 arg0) {
+    gun_slot_3_blast(gActorCurrent, 0xFF, 1, 0, 0);
 }
 
-void func_15070830(s32 arg0) {
-    func_150FE320(gActorCurrent, 0xFF, 1);
+void actor_callback_fire_gun_slot_2(s32 arg0) {
+    gun_slot_2_fire(gActorCurrent, 0xFF, 1);
 }
 
-void func_15070860(s32 arg0) {
-    func_150FE49C(gActorCurrent, 0xFF, 1, 0, 0);
+void actor_callback_blast_gun_slot_2(s32 arg0) {
+    gun_slot_2_blast(gActorCurrent, 0xFF, 1, 0, 0);
 }
 
 void actor_callback_flamethrower_joint_9(s32 arg0) {
@@ -2758,22 +2764,22 @@ void matrix_transform_offset(const f32 *, f32 *, s32);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
 void actor_callback_muzzle_flash(s32 arg0) {
-    Vec3f input;
-    Vec3f second;
+    Vec3f flashStart;
+    Vec3f flashEnd;
     f32 ranges[2];
     f32 transformed[3];
     LightSettings descriptor;
     s32 position[3];
 
-    input = D_80099B88;
-    second = D_80099B94;
+    flashStart = gActorMuzzleFlashStart;
+    flashEnd = gActorMuzzleFlashEnd;
     if ((gActorCurrent->jointMatrices != 0) &&
         ((gActorCurrent->hiddenViews & 0xF) != 0xF)) {
         ranges[0] = random_fraction() * 101.0f + 151.0f;
         ranges[1] = random_fraction() * 4.0f + 4.0f;
-        matrix_transform_offset(&input.x, transformed,
+        matrix_transform_offset(&flashStart.x, transformed,
                       (s32)&gActorCurrent->jointMatrices[1]);
-        muzzle_flash_create((s32)gActorCurrent, 1, (s32)&input, (s32)&second,
+        muzzle_flash_create((s32)gActorCurrent, 1, (s32)&flashStart, (s32)&flashEnd,
                       ranges, random_u32() % 6U + 5,
                       random_u32() % 156U + 100,
                       random_fraction() * 2496.0f + 3496.0f,
@@ -2794,24 +2800,24 @@ void actor_create_twin_muzzle_flash(s32 arg0);
 
 void explosion_shake_views(f32 *, f32, f32, f32, u8, u8, s32);
 
-void actor_create_twin_muzzle_flash(s32 arg0) {
-    Vec3f input;
-    Vec3f second;
+void actor_create_twin_muzzle_flash(s32 firstJoint) {
+    Vec3f flashStart;
+    Vec3f flashEnd;
     f32 ranges[2];
     Vec3f transformed;
     LightSettings descriptor;
     s32 position[3];
 
-    input = D_80099BA0;
-    second = D_80099BAC;
+    flashStart = gActorTwinFlashStart;
+    flashEnd = gActorTwinFlashEnd;
     if ((gActorCurrent->jointMatrices != 0) &&
         ((gActorCurrent->hiddenViews & 0xF) != 0xF)) {
         ranges[0] = random_fraction() * 180.0f + 150.0f;
         ranges[1] = 2.0f * random_fraction() + 2.5f;
-        matrix_transform_offset(&input.x, (f32 *)&transformed,
-                      (s32)&gActorCurrent->jointMatrices[((u8 *)&arg0)[3] != 0 ? 1 : 2]);
-        muzzle_flash_create((s32)gActorCurrent, ((u8 *)&arg0)[3] != 0 ? 1 : 2,
-                      (s32)&input, (s32)&second, ranges,
+        matrix_transform_offset(&flashStart.x, (f32 *)&transformed,
+                      (s32)&gActorCurrent->jointMatrices[((u8 *)&firstJoint)[3] != 0 ? 1 : 2]);
+        muzzle_flash_create((s32)gActorCurrent, ((u8 *)&firstJoint)[3] != 0 ? 1 : 2,
+                      (s32)&flashStart, (s32)&flashEnd, ranges,
                       random_u32() % 5U + 5,
                       random_u32() % 156U + 100,
                       random_fraction() * 4000.0f + 4000.0f,
@@ -2843,13 +2849,13 @@ void actor_gunfire_create(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3);
 void actor_callback_start_gunfire(s32 arg0) {
     actor_gunfire_create(gActorCurrent, 0, 1, gActorCurrent->animationId.ub[1]);
 }
-void func_150FE860(u8 *, s32, s32);
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void gun_slot_5_fire(u8 *, s32, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
-void func_150712AC(s32 arg0) {
-    Game205C90EffectParams packet;
+void actor_callback_fire_gun_slot_5(s32 arg0) {
+    RumbleEffectParams packet;
 
-    func_150FE860((u8 *)gActorCurrent, 0xFF, 1);
+    gun_slot_5_fire((u8 *)gActorCurrent, 0xFF, 1);
     if (gActorCurrent->camera != 0) {
         packet.flags = 1;
         packet.timer = (s16) ((random_u32() % 7U) + 0xA);
@@ -2864,7 +2870,7 @@ void actor_gun_fire_bullet(u8 *, s32, s32);
 void actor_gun_fire_slow_bullet(u8 *, s32, s32);
 
 void actor_callback_fire_carried_gun(s32 arg0) {
-    Game205C90EffectParams packet;
+    RumbleEffectParams packet;
 
     if (player_get_matrix_physics() != 0) {
         actor_gun_fire_slow_bullet((u8 *)gActorCurrent, 0xFF, 1);
@@ -2894,7 +2900,8 @@ void actor_callback_shotgun_last(s32 arg0) {
 void shell_casing_create_at_joint(void *, void *, void *, u8, f32, u8, s32);
 
 void actor_callback_shotgun_casing(s32 arg0) {
-    shell_casing_create_at_joint(gActorCurrent, &D_800A2148, &D_800A2154, D_80088BB0, 1.0f, 0xFF, 1);
+    shell_casing_create_at_joint(gActorCurrent, &gShotgunCasingOffset, &gShotgunCasingEndOffset, gShotgunJoint,
+                                 1.0f, 0xFF, 1);
 }
 extern void gun_smoke_stop(void *arg0);
 void gun_smoke_create(u8 *, u8, s16, u8, s32);
@@ -2911,12 +2918,12 @@ void actor_callback_gun_smoke_3(s32 arg0) {
     gun_smoke_stop(gActorCurrent);
     gun_smoke_create((u8 *)gActorCurrent, 3, 0x78, 0xFF, 1);
 }
-void func_1507161C(s32 arg0) {
+void actor_callback_noop_91(s32 parameter) {
 
 }
 
-void actor_callback_start_joint_strand(s32 arg0) {
-    joint_strand_create(gActorCurrent, arg0 - 0x55, 0xFF, 1);
+void actor_callback_start_joint_strand(s32 code) {
+    joint_strand_create(gActorCurrent, code - 0x55, 0xFF, 1);
 }
 
 void actor_callback_stop_joint_strands(s32 arg0) {
@@ -2926,11 +2933,11 @@ void actor_get_joint_5_point(void *, f32 *);
 void spark_trail_burst_create_large();
 
 void actor_callback_large_spark_trail_burst(s32 arg0) {
-    f32 sp1C[3];
+    f32 position[3];
 
     if ((gActorCurrent->jointMatrices != 0) && ((gActorCurrent->hiddenViews & 0xF) != 0xF)) {
-        actor_get_joint_5_point(gActorCurrent, &sp1C[0]);
-        spark_trail_burst_create_large(&sp1C[0], 0xFF, 1);
+        actor_get_joint_5_point(gActorCurrent, &position[0]);
+        spark_trail_burst_create_large(&position[0], 0xFF, 1);
     }
 }
 
@@ -2962,19 +2969,19 @@ void actor_callback_start_glow_of_actor_18(s32 arg0) {
 
 void actor_callback_stop_glow_of_actor_18(s32 arg0) {
     struct {
-        Actor *ptr;
-        u8 id;
-        u8 pad[3];
-    } sp20;
-    void *temp_v0 = actor_find_by_id(0x12);
-    if (temp_v0 != 0) {
-        sp20.ptr = temp_v0;
-        sp20.id = ((Actor *)temp_v0)->unique_id;
-        /* Both callees take pointers, but the integer address (s32)&sp20 is
-         * what IDO saves once and reloads for the second call; a plain &sp20
+        Actor *actor;
+        u8 actorKey;
+        u8 unk_5[3];
+    } event;
+    void *actor = actor_find_by_id(0x12);
+    if (actor != 0) {
+        event.actor = actor;
+        event.actorKey = ((Actor *)actor)->unique_id;
+        /* Both callees take pointers, but the integer address (s32)&event is
+         * what IDO saves once and reloads for the second call; a plain &event
          * is recomputed per call (CURRENT 300). */
-        sprite_effect_send_event((void *)(s32)&sp20, 0x43);
-        timed_effect_send_event((void *)(s32)&sp20, 0x43);
+        sprite_effect_send_event((void *)(s32)&event, 0x43);
+        timed_effect_send_event((void *)(s32)&event, 0x43);
     }
 }
 void twin_jets_create_timed(u8 *arg0, u8 arg1, s32 arg2);
@@ -2989,7 +2996,8 @@ void actor_callback_stop_particle_emitters(s32 arg0) {
 }
 
 void actor_callback_small_casing(s32 arg0) {
-    shell_casing_create_at_joint(gActorCurrent, &D_800A1FB0, &D_800A1FBC, D_80088B90, 0.7f, 0xFF, 1);
+    shell_casing_create_at_joint(gActorCurrent, &gSmallCasingOffset, &gSmallCasingEndOffset, gSmallCasingJoint,
+                                 0.7f, 0xFF, 1);
 }
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void spark_burst_create(f32 *, u8, s32);
@@ -3008,10 +3016,10 @@ void actor_callback_sparks_at_foot(s32 arg0) {
 }
 
 /* The tables of the next functions; they stand after the four joint numbers above in the ROM. */
-const f32 D_80099BBC[3] = { 0.0f, 17.0f, 7.0f };
+const f32 gActorStunnedDripOffset[3] = { 0.0f, 17.0f, 7.0f };
 const f32 gWoundSprayAndPiecesOffsets[3][3] = { { 0.0f, 2.0f, 145.0f }, { 62.0f, 11.0f, 114.0f }, { -62.0f, 11.0f, 114.0f } };
-const s32 D_80099BEC[6] = { 57, 17, 18, 19, 20, 21 };
-const f32 D_80099C04[6] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
+const s32 gActorWoundPieceModels[6] = { 57, 17, 18, 19, 20, 21 };
+const f32 gActorWoundPieceScales[6] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 void actor_create_joint_5_splash(u8 *arg0, u8 arg1, u8 arg2, s32 arg3);
 
 void actor_callback_joint_5_splash_0(s32 arg0) {
@@ -3045,13 +3053,13 @@ void actor_callback_drip_over_stunned_player(s32 arg0) {
         (gActors[0].stunned != 0) &&
         (gActors[0].health > 0)) {
         collision_get_actor_ground(locals.packet, gActorCurrent);
-        matrix_transform_offset(D_80099BBC, &locals.result,
+        matrix_transform_offset(gActorStunnedDripOffset, &locals.result,
                       (s32)&gActorCurrent->jointMatrices[15]);
         liquid_wound_spray_create_small(&locals.result, locals.packet, 0, 0xFF, 1);
     }
 }
 void liquid_wound_spray_create(f32 *, void *, u8, u8, s32);
-void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void actor_callback_wound_spray_and_pieces(s32 arg0) {
     Vec3f point;
@@ -3070,7 +3078,7 @@ void actor_callback_wound_spray_and_pieces(s32 arg0) {
             }
         }
         if (random_u32() & 1) {
-            Game152190Config config;
+            RandomModelBurst config;
 
             config.countBase = 8;
             config.countRange = 5;
@@ -3088,7 +3096,7 @@ void actor_callback_wound_spray_and_pieces(s32 arg0) {
             config.sizeBase = 0.096f;
             config.sizeRange = 0.07f;
             config.spinRange = 21.892f;
-            model_effect_emit(&config, D_80099BEC, D_80099C04,
+            model_effect_emit(&config, gActorWoundPieceModels, gActorWoundPieceScales,
                           6, 25.0f, 0, 0xFF, 1);
         }
     }
@@ -3196,8 +3204,8 @@ void actor_event_throw_rider(void) {
         } else {
             mode = 0x32;
             base->moveAngle = gActorCurrent->moveAngle;
-            if (gActorCurrent->unk251 != 0) {
-                base->fallStartY = D_800CC2E8 + 800.0f;
+            if (gActorCurrent->scriptState != 0) {
+                base->fallStartY = gFirstActorY + 800.0f;
             }
             visible = 0;
         }
@@ -3208,7 +3216,7 @@ void actor_event_throw_rider(void) {
     base->xz_velocity = gActorCurrent->unk_2D8[2];
     base->counter3 = 1;
     actor_play_animation(base, mode & 0xFFFF, 1.0f, 2.0f, 6.0f, 0.0f, 0);
-    D_800CC5EC->jumpStage = visible;
+    gFirstActorExtension->jumpStage = visible;
     if (base->camera != 0) {
         base->camera->specialFlags |= 0x400;
     }
@@ -3277,7 +3285,7 @@ void * actor_find_by_id(u8);
 void actor_event_remove_actor(void) {
     u8 *temp_v0;
 
-    temp_v0 = actor_find_by_id(D_800D1583);
+    temp_v0 = actor_find_by_id(gActorEventParameterLowByte);
     if (temp_v0 != 0) {
         actor_remove(temp_v0, 0);
     }
@@ -3288,7 +3296,7 @@ void actor_event_remove_actor(void) {
 void actor_event_remove_attached_actor(void) {
     Actor *temp_v0;
 
-    temp_v0 = actor_find_by_id(D_800D1583);
+    temp_v0 = actor_find_by_id(gActorEventParameterLowByte);
     if ((temp_v0 != 0) && (temp_v0->parentIndexPlusOne != 0)) {
         actor_remove((u8 *)temp_v0, 0);
     }
@@ -3353,7 +3361,7 @@ void actor_event_spawn_child(void) {
                 actor->y_position = gActorCurrent->y_position;
                 actor->z_position = gActorCurrent->z_position;
                 if (gMultiplayer != 0 && gActorCurrent->id == 0x53) {
-                    gActorCurrent->unk222 = actor - gActors;
+                    gActorCurrent->scriptTarget = actor - gActors;
                 }
                 if (gLevel == LEVEL_WMP_RAPTOR && actor->id == 0x16) {
                     actor->hiddenParts |= 2;
@@ -3362,20 +3370,20 @@ void actor_event_spawn_child(void) {
         }
     }
 }
-struct Game1E3050Data;
-void func_151B5BA0(struct Game1E3050Data *, struct Game1E3050Data *);
+struct GrabDripActor;
+void actor_maybe_create_grab_drip(struct GrabDripActor *, struct GrabDripActor *);
 
 void actor_event_grab_target(void) {
     s32 high_value;
     u8 value;
     Actor *actor;
 
-    if ((gMultiplayer == 0) && (gActorCurrent->unk222 == 0)) {
+    if ((gMultiplayer == 0) && (gActorCurrent->scriptTarget == 0)) {
         return;
     }
     value = gActorEventParameter;
     high_value = gActorEventParameter >> 16;
-    actor = &gActors[gActorCurrent->unk222];
+    actor = &gActors[gActorCurrent->scriptTarget];
     actor->parentIndexPlusOne = gDebugActorIndex + 1;
     actor->parentJoint = high_value;
     actor->unk101 = 4;
@@ -3389,13 +3397,13 @@ void actor_event_grab_target(void) {
     actor->collisionHeightOverRadius = 1.0f;
     actor->hitRadiusOverHeight = 1.0f;
     actor->hitHeightOverRadius = 1.0f;
-    func_151B5BA0((struct Game1E3050Data *) &gActors[gDebugActorIndex], (struct Game1E3050Data *) actor);
+    actor_maybe_create_grab_drip((struct GrabDripActor *) &gActors[gDebugActorIndex], (struct GrabDripActor *) actor);
 }
 void actor_event_attach_target(void);
 
 void actor_event_attach_target(void) {
     s32 value = gActorEventParameter >> 16;
-    Actor *record = &gActors[gActorCurrent->unk222];
+    Actor *record = &gActors[gActorCurrent->scriptTarget];
 
     record->parentIndexPlusOne = gDebugActorIndex + 1;
     record->parentJoint = value;
@@ -3441,8 +3449,8 @@ void animation_end_nearly_sober(void) {
     actor_set_default_expression(gActorCurrent, 0x15);
     animation_end_unblock_run();
 }
-void func_15072A14(void) {
-    gActorCurrent->extension->unk66 = 0;
+void animation_end_restart_idle(void) {
+    gActorCurrent->extension->bodyDripTicks = 0;
     player_play_idle();
 }
 void animation_end_finish_grenade_throw(void) {
@@ -3560,9 +3568,9 @@ void animation_end_play_follow_up(void) {
         actor_play_animation(gActorCurrent, next & 0xFFFF, 1.0f, 4.0f, 0.0f, 0.0f, 0);
     }
 }
-void func_15072DA0(void) {
-    gActorCurrent->unk2F8 = (u16) (gActorCurrent->unk2F8 & 0xFFF8);
-    gActorCurrent->unk2F8 = (u16) (gActorCurrent->unk2F8 | gActorEventParameter);
+void actor_event_set_look_mode(void) {
+    gActorCurrent->lookAndAnimationFlags = (u16) (gActorCurrent->lookAndAnimationFlags & 0xFFF8);
+    gActorCurrent->lookAndAnimationFlags = (u16) (gActorCurrent->lookAndAnimationFlags | gActorEventParameter);
 }
 /* Call context: actor_add_attachment_set: unique active project prototype */
 s32 actor_add_attachment_set(void *, s32, f32, s32);
@@ -3630,7 +3638,7 @@ void actor_event_fire_shot(void) {
                       gActorCurrent->hitCenterY,
                   gActorCurrent->z_position, x, y, z, gDebugActorIndex, 0x12);
 }
-void func_1507304C(void) {
+void actor_event_noop_120(void) {
 }
 void actor_event_set_sight_delay(void) {
     gActorCurrent->sightDelay = (s16)gActorEventParameter;
@@ -3645,12 +3653,12 @@ void func_150730A4(void) {
     gActorCurrent->unk1FF = 3;
     gActorCurrent->unk200 = (s8) gActorEventParameter;
 }
-void func_150730D0(void) {
+void actor_event_set_primary_look_override(void) {
     if (gActorEventParameter == 1) {
-        gActorCurrent->unk2F8 = (u16) (gActorCurrent->unk2F8 | 0x100);
+        gActorCurrent->lookAndAnimationFlags = (u16) (gActorCurrent->lookAndAnimationFlags | 0x100);
         return;
     }
-    gActorCurrent->unk2F8 = (u16) (gActorCurrent->unk2F8 & 0xFEFF);
+    gActorCurrent->lookAndAnimationFlags = (u16) (gActorCurrent->lookAndAnimationFlags & 0xFEFF);
 }
 u8 *actor_find_free(void);
 void guMtxL2F(void *, s32);
@@ -3857,23 +3865,24 @@ void actor_event_hit_grabbed(void) {
         (gActors + index)->moveAngle = gActorCurrent->facingAngle + flags;
     }
 }
-void func_15073B38(void) {
-    f32 a;
-    f32 b;
-    Actor **p = &gActorCurrent;
-    a = (f32)(gActorEventParameter & 0xFFFF);
-    (*p)->extension->unkA8 = a;
-    b = (f32)((gActorEventParameter >> 0x10) & 0xFF);
-    (*p)->extension->unkAC = (u8)((u32)b);
-    (*p)->extension->unkAD = (char)((u8)(gActorEventParameter >> 0x18));
+void actor_event_set_rope_swing(void) {
+    f32 speed;
+    f32 angle;
+    Actor **actor = &gActorCurrent;
+    speed = (f32)(gActorEventParameter & 0xFFFF);
+    (*actor)->extension->ropeSwingSpeed = speed;
+    angle = (f32)((gActorEventParameter >> 0x10) & 0xFF);
+    (*actor)->extension->ropeSwingAngle = (u8)((u32)angle);
+    (*actor)->extension->ropeSwingTimer = (char)((u8)(gActorEventParameter >> 0x18));
 }
 void animation_end_play_idle(void) {
     player_play_idle();
 }
-void func_15073C48(void) {
+void animation_end_noop_50(void) {
 }
 void actor_event_fly_at_target_height(void) {
-    gActorCurrent->unk224 = (s16) (s32) (*(f32 *)((u8 *) &D_800CC2E8 + (gActorCurrent->unk222 * 0x32C)) + (f32) gActorEventParameter);
+    gActorCurrent->unk224 = (s16) (s32) (*(f32 *)((u8 *) &gFirstActorY + (gActorCurrent->scriptTarget * 0x32C)) +
+                                             (f32) gActorEventParameter);
 }
 /* Call context: actor_find_active_by_id: unique active project prototype */
 Actor *actor_find_active_by_id(s32);
@@ -3883,7 +3892,7 @@ void actor_event_release_fangy(void) {
 
     temp_v0 = actor_find_active_by_id(0x53U);
     if ((temp_v0 != 0) && (temp_v0->wantedAnimation == 0x1F)) {
-        temp_v0->unk21C = 0;
+        temp_v0->scriptTimer = 0;
     }
 }
 /* Call context: actor_set_collision_radius: unique active project prototype */
@@ -3903,7 +3912,7 @@ void *actor_find_by_id(u8);                            /* extern */
 void actor_event_detach_actor(void) {
     Actor *temp_v0;
 
-    temp_v0 = actor_find_by_id(D_800D1583);
+    temp_v0 = actor_find_by_id(gActorEventParameterLowByte);
     if (temp_v0 != 0) {
         temp_v0->parentIndexPlusOne = 0;
     }
@@ -3939,7 +3948,7 @@ void actor_event_set_attachment_3c_time(void) {
         temp_v0->unk_38 = 0x960;
     }
 }
-void func_15073F54(void) {
+void animation_end_noop_53(void) {
 }
 void actor_event_set_bounce_factor(void) {
     gActorCurrent->bounceFactor = (s8)gActorEventParameter;
@@ -3948,10 +3957,10 @@ void actor_event_clear_action_flags(void) {
     gActorCurrent->unk10B = (u8) (gActorCurrent->unk10B & ~gActorEventParameter);
 }
 s32 attachment_update_dynamic_sound(void *, s32, s32 *, s32, s32, s32, s16 *);
-s32 D_1000EE70(void *, s32, s32 *, s32, s32, s32 *, s32);
+s32 sound_callback_follow_actor_runtime(void *, s32, s32 *, s32, s32, s32 *, s32);
 void sound_change_dynamic_owner(void *, void *, void *, void *, void *, s32);
-void func_150F16DC(void *, u8, u8, u8, s32);
-void func_1506AC8C(void *, s32, s32);
+void actor_create_side_muzzle_flash(void *, u8, u8, u8, s32);
+void actor_dispatch_projectile_effect(void *, s32, s32);
 
 #define PATH_POINTS(o) (gSpawnPaths[(o)->spawnIndex])
 
@@ -4058,8 +4067,9 @@ void actor_event_spawn_projectile(void) {
             model = actor_find_attachment(actor, 0x2C, 0);
         }
         if (model != NULL) {
-            gActors[index].unk8E = model->unk_3C;
-            sound_change_dynamic_owner(attachment_update_dynamic_sound, model, gActorCurrent, D_1000EE70,
+            gActors[index].soundHandle2 = model->unk_3C;
+            sound_change_dynamic_owner(attachment_update_dynamic_sound, model, gActorCurrent,
+                                       sound_callback_follow_actor_runtime,
                                        &gActors[index], gActors[index].unique_id);
         }
         actor = gActorCurrent;
@@ -4076,20 +4086,20 @@ void actor_event_spawn_projectile(void) {
         state = 5;
         gActors[index].xz_velocity = 0.0f;
         missile_effects_create(&gActors[index], 0xFF);
-        PATH_POINTS(&gActors[index])[1].x = D_800CC2E4;
-        PATH_POINTS(&gActors[index])[1].z = D_800CC2EC;
+        PATH_POINTS(&gActors[index])[1].x = gFirstActorX;
+        PATH_POINTS(&gActors[index])[1].z = gFirstActorZ;
     } else if (actor->id == 0x7B) {
         if (mode == 0x10) {
             state = 7;
-            PATH_POINTS(&gActors[index])[1].x = D_800CC2E4;
+            PATH_POINTS(&gActors[index])[1].x = gFirstActorX;
             PATH_POINTS(&gActors[index])[1].y = 0x3D4;
-            PATH_POINTS(&gActors[index])[1].z = D_800CC2EC;
+            PATH_POINTS(&gActors[index])[1].z = gFirstActorZ;
             gActors[index].unique_id = 0xFF - index;
-            func_1506AC8C(&gActors[index], 0xC, 0);
+            actor_dispatch_projectile_effect(&gActors[index], 0xC, 0);
             {
                 s32 random = random_u32();
 
-                func_150F16DC(gActorCurrent, random & 1, random_u32() & 3, 0xFF, 1);
+                actor_create_side_muzzle_flash(gActorCurrent, random & 1, random_u32() & 3, 0xFF, 1);
             }
         } else if (mode == 0xA) {
             state = 0xE;
@@ -4112,7 +4122,7 @@ void actor_event_spawn_projectile(void) {
         gActors[index].y_velocity = actor->y_velocity;
         gActors[index].immune = 0xFF;
         gActors[index].y_position = actor->y_position - 40.0f;
-        gActors[index].unk222 = actor->unk222;
+        gActors[index].scriptTarget = actor->scriptTarget;
     }
     gActors[index].scriptKey = state;
     gActors[index].health |= 0x80;
@@ -4214,7 +4224,7 @@ void actor_event_skip_by_work_word(void) {
 }
 
 void actor_event_set_player_has_hit(void) {
-    D_800CC3D7 = (u8)gActorEventParameter;
+    gActorFirstHasHit = (u8)gActorEventParameter;
 }
 void actor_event_set_carried_script(void) {
     u8 kind;
@@ -4293,32 +4303,32 @@ void actor_event_go_to_time(void) {
         gActorCurrent->specialCounter = 0;
     }
 }
-void func_15074BD8(s32 arg0, s32 arg1, s32 arg2) {
+void actor_impact_noop_0(s32 attacker, s32 target, s32 action) {
 }
-void func_15074BEC(s32 arg0, s32 arg1, s32 arg2) {
+void actor_impact_noop_1(s32 attacker, s32 target, s32 action) {
 }
-typedef struct Game981E0SightActor {
-    u8 pad0[0x239];
+typedef struct ImpactRuleTarget {
+    u8 unk_0[0x239];
     u8 hitRuleSet;
-} Game981E0SightActor;
+} ImpactRuleTarget;
 
 void collision_get_actor_ground(void *, void *);
-void func_150C04C0(void *, s32, s32, u8, u8, s32);
+void impact_create_splitting_debris(void *, s32, s32, u8, u8, s32);
 
-void func_15074C00(s32 arg0, Game981E0SightActor *arg1, s32 arg2) {
-    f32 sp44[3];
-    u8 sp20[0x24];
+void actor_impact_rule_5_debris(s32 attacker, ImpactRuleTarget *target, s32 action) {
+    f32 position[3];
+    u8 ground[0x24];
 
-    if ((arg1->hitRuleSet & 0x7F) == 5) {
-        collision_get_actor_ground(sp20, arg1);
-        sp44[0] = D_800CC2C0;
-        sp44[1] = D_800CC2C4;
-        sp44[2] = D_800CC2C8;
-        func_150C04C0(sp44, (s32) sp20, 0x16, 1, 0xFF, 0);
+    if ((target->hitRuleSet & 0x7F) == 5) {
+        collision_get_actor_ground(ground, target);
+        position[0] = D_800CC2C0;
+        position[1] = D_800CC2C4;
+        position[2] = D_800CC2C8;
+        impact_create_splitting_debris(position, (s32) ground, 0x16, 1, 0xFF, 0);
     }
 }
 f32 math_atan2(f32, f32);
-void func_15166118(s32, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void expanding_quad_create_rotated(s32, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 void actor_impact_thrown_object(Actor *arg0, Actor *arg1, s32 arg2) {
     s32 effect;
@@ -4342,17 +4352,20 @@ void actor_impact_thrown_object(Actor *arg0, Actor *arg1, s32 arg2) {
         arg0->health = 0;
     }
     if (arg1->interaction_state == 0x19) {
-        func_15166118((s32)(256.0f - (math_atan2(arg0->y_velocity, arg0->xz_velocity) * 40.743664f)), 0xC0 - ((s32)arg0->moveAngle >> 8), (s32)arg0->x_position, (s32)arg0->y_position, (s32)arg0->z_position, 0x10, 0x14, 0, 0xFF, 0);
+        expanding_quad_create_rotated((s32)(256.0f - (math_atan2(arg0->y_velocity,
+                                      arg0->xz_velocity) * 40.743664f)), 0xC0 - ((s32)arg0->moveAngle >> 8),
+                                      (s32)arg0->x_position, (s32)arg0->y_position, (s32)arg0->z_position, 0x10,
+                                      0x14, 0, 0xFF, 0);
     }
 }
-void func_15074DEC(Actor *arg0, s32 arg1, s32 arg2) {
-    arg0->unk2E8 = 1;
+void actor_impact_set_attacker_word_1(Actor *attacker, s32 target, s32 action) {
+    attacker->unk2E8 = 1;
 }
-void func_1516FE1C(s32, s32, u8, s32);
+void particle_emitter_create_impact_pair(s32, s32, u8, s32);
 void *joint_emitter_create_preset(void *, s16, s16, u8, u8, s32, const void *);
 
 void actor_impact_smoke_create(s32 arg0, void *owner, s32 arg2) {
-    func_1516FE1C((Actor *)owner - gActors, 0xB4, 0xFF, 0);
+    particle_emitter_create_impact_pair((Actor *)owner - gActors, 0xB4, 0xFF, 0);
     joint_emitter_create_preset(owner, 0xB, 0, 1, 0xFF, 0, "mvmt_imp_set_up_smoke");
 }
 
@@ -4389,9 +4402,9 @@ void actor_impact_set_attacker_script(Actor *arg0, Actor *arg1, s32 arg2) {
     arg0->scriptCommand = 0;
 }
 /* Call context: math_heading: unique active project prototype */
-/* Call context: func_15194408: unique active project prototype */
+/* Call context: actor_impact_create_drip_and_trails: unique active project prototype */
 u16 math_heading(f32, f32, s32);
-void func_15194408(s32, s32);
+void actor_impact_create_drip_and_trails(s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void actor_impact_throw_to_spot(Actor *arg0, Actor *arg1, s32 arg2) {
@@ -4402,7 +4415,7 @@ void actor_impact_throw_to_spot(Actor *arg0, Actor *arg1, s32 arg2) {
     temp_fa1 = arg0->z_position - 3039.0f;
     arg1->moveAngle = math_heading(temp_fa0, temp_fa1, 0);
     arg1->xz_velocity = (f32) (sqrtf((temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1)) * 0.03f);
-    func_15194408((s32)arg0, (s32)arg1);
+    actor_impact_create_drip_and_trails((s32)arg0, (s32)arg1);
 }
 /* Call context: actor_event_attach_target: unique active project prototype */
 
@@ -4426,8 +4439,8 @@ void actor_impact_recoil(Actor *arg0, s32 arg1, s32 arg2) {
     arg0->gravity = 5.0f;
     arg0->y_velocity = 12.0f;
 }
-void func_150750A4(f32 *arg0, s32 arg1, s32 arg2) {
-    arg0[9] = 5.0f;
+void actor_impact_set_gravity_5(f32 *attacker, s32 target, s32 action) {
+    attacker[9] = 5.0f;
 }
 /* Call context: actor_hide_body: unique active project prototype */
 void actor_hide_body(u8 *);
@@ -4460,7 +4473,7 @@ s32 *actor_find_rider(s32 arg0) {
 
 void animation_end_play_follow_up(void);
 
-typedef void (*Game981E0ActionHandler)(void *, void *, u8 *);
+typedef void (*ActorImpactCallback)(void *, void *, u8 *);
 
 /*
  * This unit's complete .data section, 0x80086150-0x80086728 plus
@@ -4473,27 +4486,33 @@ typedef void (*Game981E0ActionHandler)(void *, void *, u8 *);
 void (*gActorCallbacks[])(s32) = {
     actor_callback_shed_piece_ahead, actor_callback_shed_piece_aside, NULL, actor_callback_debris_burst,
     actor_callback_liquid_stream_50, NULL, actor_callback_heavy_step_left, actor_callback_heavy_step_right,
-    actor_callback_trail_ring_burst, actor_callback_flamethrower_joint_12, actor_callback_stop_flame_jet, func_1506F8C0,
-    actor_callback_flamethrower_joint_13, actor_callback_stop_flamethrower, NULL, func_1506F8F0,
-    func_1506F9C0, func_1506FA90, NULL, actor_callback_fire_twin_gun,
+    actor_callback_trail_ring_burst, actor_callback_flamethrower_joint_12, actor_callback_stop_flame_jet,
+        actor_callback_11_pass_zeros,
+    actor_callback_flamethrower_joint_13, actor_callback_stop_flamethrower, NULL, actor_callback_tracer_joint_20_x482,
+    actor_callback_tracer_joint_20_x241, actor_callback_tracer_joint_26, NULL, actor_callback_fire_twin_gun,
     actor_callback_fire_twin_gun, NULL, NULL, actor_callback_ground_bits_ring_70,
     actor_callback_joint_trail_pair_stop, actor_callback_ground_bits_ring_40, NULL, actor_callback_heavy_footstep_0,
     actor_callback_heavy_footstep_1, actor_callback_joint_25_impact, NULL, actor_callback_stop_flame_jet,
-    func_1506FD30, actor_callback_flame_jet_5, actor_callback_joint_trail_pair_watch, actor_callback_foot_ripple_0,
+    actor_callback_tracer_joint_1, actor_callback_flame_jet_5, actor_callback_joint_trail_pair_watch,
+        actor_callback_foot_ripple_0,
     actor_callback_foot_ripple_1, actor_callback_four_foot_ripple_0, actor_callback_four_foot_ripple_1, actor_callback_four_foot_ripple_2,
-    actor_callback_four_foot_ripple_3, func_1506FEF8, func_1506FF24, actor_callback_liquid_spray,
+    actor_callback_four_foot_ripple_3, actor_callback_41_pass_zero, actor_callback_42_pass_one,
+        actor_callback_liquid_spray,
     actor_callback_ground_impact_0, actor_callback_ground_impact_1, actor_callback_ground_impact_2, actor_callback_stomp,
     actor_callback_bite_blood, actor_callback_wide_splatter, actor_callback_ground_splatter, actor_callback_flame_jet_6,
-    actor_callback_stop_flame_jet, actor_callback_joint_10_pieces, actor_callback_joint_4_blood_spray, actor_callback_fire_rocket,
+    actor_callback_stop_flame_jet, actor_callback_joint_10_pieces, actor_callback_joint_0_blood_spray,
+        actor_callback_fire_rocket,
     actor_callback_fire_attached_gun, NULL, NULL, actor_callback_explosion,
     actor_callback_flicker_light, actor_callback_launch_rocket, actor_callback_fire_lightning_beam, actor_callback_fire_lightning_beam,
     actor_callback_stop_lightning_beam, actor_callback_stop_lightning_beam, actor_callback_fire_side_bullets, actor_callback_fire_scattered_bullet_0,
-    actor_callback_fire_scattered_bullet_1, func_150707C8, func_150707F8, func_15070830,
-    func_15070860, actor_callback_flamethrower_joint_9, actor_callback_explode_as_missile_1, actor_callback_explode_as_missile_0,
+    actor_callback_fire_scattered_bullet_1, actor_callback_fire_gun_slot_3, actor_callback_blast_gun_slot_3,
+        actor_callback_fire_gun_slot_2,
+    actor_callback_blast_gun_slot_2, actor_callback_flamethrower_joint_9, actor_callback_explode_as_missile_1,
+        actor_callback_explode_as_missile_0,
     actor_callback_muzzle_flash, actor_callback_twin_muzzle_flash_joint_2, actor_callback_twin_muzzle_flash_joint_1, NULL,
-    NULL, actor_callback_start_gunfire, func_150712AC, actor_callback_fire_carried_gun,
+    NULL, actor_callback_start_gunfire, actor_callback_fire_gun_slot_5, actor_callback_fire_carried_gun,
     actor_callback_shotgun_far, actor_callback_start_joint_strand, actor_callback_start_joint_strand, actor_callback_stop_joint_strands,
-    actor_callback_gun_smoke_4, actor_callback_gun_smoke_2, actor_callback_gun_smoke_3, func_1507161C,
+    actor_callback_gun_smoke_4, actor_callback_gun_smoke_2, actor_callback_gun_smoke_3, actor_callback_noop_91,
     actor_callback_shotgun, actor_callback_shotgun_last, actor_callback_shotgun_casing, actor_callback_large_spark_trail_burst,
     actor_callback_rumble, actor_callback_start_glow_of_actor_18, actor_callback_stop_glow_of_actor_18, actor_callback_twin_jets,
     actor_callback_stop_particle_emitters, actor_callback_small_casing, actor_callback_sparks_at_foot, actor_callback_joint_5_splash_0,
@@ -4502,42 +4521,46 @@ void (*gActorCallbacks[])(s32) = {
 };
 /* Handlers game_83300 stores by event id. */
 void (*gAnimationEndCallbacks[])(void) = {
-    func_1506D950, player_play_idle, animation_end_play_38, animation_end_play_48,
-    animation_end_play_39, func_1506B070, animation_end_play_d1, func_1506D950,
+    actor_animation_shared_noop, player_play_idle, animation_end_play_38, animation_end_play_48,
+    animation_end_play_39, animation_end_noop_5, animation_end_play_d1, actor_animation_shared_noop,
     actor_event_next_animation, animation_end_play_next_and_hold, animation_end_play_3c, animation_end_play_54,
-    animation_end_play_0f, animation_end_play_3e, animation_end_carry_player, func_1506B368,
-    animation_end_play_next, animation_end_lose_life, NULL, func_1506B5A4,
-    func_1506B5AC, func_1506B5B4, func_1506B5CC, NULL,
-    animation_end_fade_out, func_1506D950, func_1506D950, func_1506D950,
-    NULL, func_1506B3B0, NULL, actor_play_turn_to_player,
+    animation_end_play_0f, animation_end_play_3e, animation_end_carry_player, animation_end_noop_15,
+    animation_end_play_next, animation_end_lose_life, NULL, animation_end_noop_19,
+    animation_end_noop_20, animation_end_21_set_flag, animation_end_22_set_flag, NULL,
+    animation_end_fade_out, actor_animation_shared_noop, actor_animation_shared_noop, actor_animation_shared_noop,
+    NULL, animation_end_noop_29, NULL, actor_play_turn_to_player,
     animation_end_finish_script_wait, animation_end_get_up_or_die, animation_end_play_59, animation_end_play_24,
     animation_end_drunk_walk, animation_end_unblock_run, animation_end_resume_drunk_walk, animation_end_remove,
-    animation_end_play_2c, animation_end_nearly_sober, animation_end_play_follow_up, func_15072A14,
+    animation_end_play_2c, animation_end_nearly_sober, animation_end_play_follow_up, animation_end_restart_idle,
     animation_end_play_b5, animation_end_play_b6, animation_end_finish_action, animation_end_play_bf,
-    animation_end_play_af, animation_end_play_idle, func_15073C48, animation_end_play_c5,
-    animation_end_play_de, func_15073F54, animation_end_clear_wanted, animation_end_learn_action,
+    animation_end_play_af, animation_end_play_idle, animation_end_noop_50, animation_end_play_c5,
+    animation_end_play_de, animation_end_noop_53, animation_end_clear_wanted, animation_end_learn_action,
     animation_end_finish_grenade_throw, animation_end_play_18a_at_random, animation_end_remove_mode_1, animation_end_start_climb_down,
 };
 /* Event handlers, indexed by event id (actor_run_animation_events). */
-Game6AD30Callback *gActorEventCallbacks[] = {
-    func_1506D950, actor_event_set_y_velocity, actor_event_bounce, actor_event_set_gravity,
+ActorEventCallback *gActorEventCallbacks[] = {
+    actor_animation_shared_noop, actor_event_set_y_velocity, actor_event_bounce, actor_event_set_gravity,
     actor_event_clear_disable_run, actor_event_set_target_speed, actor_event_set_disable_run, actor_event_start_attack_move,
     actor_event_play_surface_sound_above_water, actor_event_play_surface_sound, actor_event_play_sound_variant, actor_event_throw_object,
-    actor_event_set_expression, actor_event_blink, actor_event_set_tile_offset, func_1506D950,
-    func_1506D4EC, actor_event_stop_tile_motion, actor_event_freeze_animation, actor_event_lose_life,
-    actor_event_set_turn_animation_set, func_1506D950, actor_event_finish_climb_up, actor_event_set_gravity_tenths,
-    actor_event_set_carried_script, actor_event_drop_carried, actor_event_allow_restart, func_1506D950,
-    func_15155F3C, actor_event_set_child_flag, actor_event_set_player_has_hit, actor_event_set_immune,
-    actor_event_ground_puff, actor_event_mark_near_players, func_1506DB30, actor_event_set_break_stun,
+    actor_event_set_expression, actor_event_blink, actor_event_set_tile_offset, actor_animation_shared_noop,
+    actor_event_noop_16, actor_event_stop_tile_motion, actor_event_freeze_animation, actor_event_lose_life,
+    actor_event_set_turn_animation_set, actor_animation_shared_noop, actor_event_finish_climb_up,
+        actor_event_set_gravity_tenths,
+    actor_event_set_carried_script, actor_event_drop_carried, actor_event_allow_restart, actor_animation_shared_noop,
+    action_marker_actor_event, actor_event_set_child_flag, actor_event_set_player_has_hit, actor_event_set_immune,
+    actor_event_ground_puff, actor_event_mark_near_players, actor_event_copy_script_argument,
+        actor_event_set_break_stun,
     actor_event_set_xz_velocity, actor_event_set_work_word_2, actor_event_set_hit_rule_set, actor_event_set_turn_steps,
     actor_event_play_effort_voice, actor_event_remove_child, actor_event_set_collision_half_height, actor_event_set_work_word_1,
-    actor_event_set_health, func_1506DCF8, actor_event_skip_if_not_carrying, actor_event_scale_by_distance,
-    actor_event_add_no_shove_flags, actor_event_set_matrix_physics, func_1506DDB8, func_1506DDC0,
+    actor_event_set_health, actor_event_noop_45, actor_event_skip_if_not_carrying, actor_event_scale_by_distance,
+    actor_event_add_no_shove_flags, actor_event_set_matrix_physics, actor_event_noop_50,
+        actor_event_emit_above_threshold,
     actor_event_two_ground_puffs, actor_event_play_channel2_to_1800, actor_event_throw_carried, actor_event_play_channel1_to_8000,
     actor_event_play_channel2_to_8000, actor_event_go_to_time, NULL, NULL,
     actor_event_loop_in_air, actor_event_hold_last_frame, NULL, actor_event_set_hop_velocity,
     NULL, NULL, actor_event_start_jump, NULL,
-    func_1506ED4C, actor_event_block_hover_and_slam, actor_event_set_script_time, actor_event_turn_to_player,
+    actor_event_set_movement_animation_flags, actor_event_block_hover_and_slam, actor_event_set_script_time,
+        actor_event_turn_to_player,
     actor_event_set_movement_control, actor_event_add_task_attributes, actor_event_clear_task_attributes, actor_event_clear_movement_control,
     actor_event_play_sound_on_ground, actor_event_play_channel2_quiet_to_1800, actor_event_ground_effect, actor_event_motion_trail,
     actor_event_play_channel2_to_800, actor_event_set_wall_script, actor_event_play_channel1_to_1800, actor_event_play_channel1_to_800,
@@ -4546,15 +4569,17 @@ Game6AD30Callback *gActorEventCallbacks[] = {
     actor_event_finish_death, actor_event_end_action_phase_on_ground, actor_event_throw_rider, actor_event_fade_child,
     actor_event_grab_target, actor_event_start_ground_effect, actor_event_start_surface_effect, actor_event_set_animation_speed,
     actor_event_set_children_script, actor_event_run_callback_on_child, actor_event_set_underwater_expression, actor_event_set_work_word_0,
-    func_15072DA0, actor_event_add_attachment_set, actor_event_remove_attachment_set, actor_event_stop_sound,
+    actor_event_set_look_mode, actor_event_add_attachment_set, actor_event_remove_attachment_set,
+        actor_event_stop_sound,
     actor_event_stop_sound_channel2, actor_event_play_sound_if_not_playing, actor_event_play_channel2_to_3000, actor_event_play_channel2_quiet_to_3000,
     actor_event_fade, actor_event_set_action_time, actor_event_scale_animation_speed, actor_event_end_action_phase_at_slow_animation,
     actor_event_set_stunned, actor_event_fire_shot, actor_event_set_y_velocity_deep, actor_event_launch_missile,
-    func_1507304C, actor_event_set_sight_delay, actor_event_spawn_child, actor_event_show_only_parts,
+    actor_event_noop_120, actor_event_set_sight_delay, actor_event_spawn_child, actor_event_show_only_parts,
     actor_event_show_parts, actor_event_hide_parts, actor_event_remove_actor, actor_event_remove_attached_actor,
-    actor_event_shake_camera, func_150730A4, actor_event_throw_sprite, func_150730D0,
+    actor_event_shake_camera, func_150730A4, actor_event_throw_sprite, actor_event_set_primary_look_override,
     actor_event_launch_carried, actor_event_set_loop_time, actor_event_loop_for_time, actor_event_set_stick_speed,
-    actor_event_hit_grabbed, actor_event_hide_trail_parts, func_15073B38, actor_event_fly_at_target_height,
+    actor_event_hit_grabbed, actor_event_hide_trail_parts, actor_event_set_rope_swing,
+        actor_event_fly_at_target_height,
     actor_event_attach_target, actor_event_play_channel1_to_3000, actor_event_release_fangy, actor_event_play_channel1_to_4000,
     actor_event_play_channel2_to_4000, actor_event_play_channel2_to_1300, actor_event_play_channel1_to_1300, actor_event_set_collision_radius,
     actor_event_detach_actor, actor_event_throw_object_row_2_or_18, animation_end_unblock_run, actor_event_set_bounce_factor,
@@ -4567,41 +4592,41 @@ Game6AD30Callback *gActorEventCallbacks[] = {
 u32 D_80086690[] = { 0x0FA10CDF };
 /* Action handlers game_83300 calls by handler index. */
 void (*gActorImpactCallbacks[])(void *, void *, u8 *) = {
-    (Game981E0ActionHandler)func_15074BD8,
-    (Game981E0ActionHandler)func_15074BEC,
-    (Game981E0ActionHandler)effect_impact_lava_boulder,
-    (Game981E0ActionHandler)func_15074C00,
-    (Game981E0ActionHandler)actor_impact_thrown_object,
-    (Game981E0ActionHandler)effect_impact_fire_imp,
-    (Game981E0ActionHandler)func_15074DEC,
-    (Game981E0ActionHandler)actor_impact_smoke_create,
-    (Game981E0ActionHandler)actor_impact_attacker_blood_sprays,
-    (Game981E0ActionHandler)actor_impact_bite_and_grab,
-    (Game981E0ActionHandler)actor_impact_blood_ahead,
-    (Game981E0ActionHandler)actor_impact_blood_burst,
-    (Game981E0ActionHandler)actor_impact_grab_joint_7,
-    (Game981E0ActionHandler)actor_impact_set_attacker_script,
-    (Game981E0ActionHandler)actor_impact_throw_to_spot,
-    (Game981E0ActionHandler)actor_impact_grab,
-    (Game981E0ActionHandler)func_151949E0,
-    (Game981E0ActionHandler)actor_impact_recoil,
-    (Game981E0ActionHandler)actor_impact_gib,
-    (Game981E0ActionHandler)actor_impact_fire_with_damage,
-    (Game981E0ActionHandler)actor_impact_lose_head,
-    (Game981E0ActionHandler)actor_impact_throw_pieces,
-    (Game981E0ActionHandler)actor_impact_burst_upper_body,
-    (Game981E0ActionHandler)actor_impact_flash_and_gib,
-    (Game981E0ActionHandler)actor_impact_explode,
-    (Game981E0ActionHandler)actor_impact_white_sparks,
-    (Game981E0ActionHandler)actor_impact_fire,
-    (Game981E0ActionHandler)actor_impact_hit_from_side,
-    (Game981E0ActionHandler)actor_impact_wound_spray,
-    (Game981E0ActionHandler)func_150750A4,
-    (Game981E0ActionHandler)actor_impact_kill,
-    (Game981E0ActionHandler)func_150FFD2C,
-    (Game981E0ActionHandler)actor_impact_bite_blood,
-    (Game981E0ActionHandler)actor_impact_wound_spray_small,
-    (Game981E0ActionHandler)func_15195698,
-    (Game981E0ActionHandler)effect_impact_lava,
-    (Game981E0ActionHandler)func_15195738,
+    (ActorImpactCallback)actor_impact_noop_0,
+    (ActorImpactCallback)actor_impact_noop_1,
+    (ActorImpactCallback)effect_impact_lava_boulder,
+    (ActorImpactCallback)actor_impact_rule_5_debris,
+    (ActorImpactCallback)actor_impact_thrown_object,
+    (ActorImpactCallback)effect_impact_fire_imp,
+    (ActorImpactCallback)actor_impact_set_attacker_word_1,
+    (ActorImpactCallback)actor_impact_smoke_create,
+    (ActorImpactCallback)actor_impact_attacker_blood_sprays,
+    (ActorImpactCallback)actor_impact_bite_and_grab,
+    (ActorImpactCallback)actor_impact_blood_ahead,
+    (ActorImpactCallback)actor_impact_blood_burst,
+    (ActorImpactCallback)actor_impact_grab_joint_7,
+    (ActorImpactCallback)actor_impact_set_attacker_script,
+    (ActorImpactCallback)actor_impact_throw_to_spot,
+    (ActorImpactCallback)actor_impact_grab,
+    (ActorImpactCallback)actor_impact_noop_16,
+    (ActorImpactCallback)actor_impact_recoil,
+    (ActorImpactCallback)actor_impact_gib,
+    (ActorImpactCallback)actor_impact_fire_with_damage,
+    (ActorImpactCallback)actor_impact_lose_head,
+    (ActorImpactCallback)actor_impact_throw_pieces,
+    (ActorImpactCallback)actor_impact_burst_upper_body,
+    (ActorImpactCallback)actor_impact_flash_and_gib,
+    (ActorImpactCallback)actor_impact_explode,
+    (ActorImpactCallback)actor_impact_white_sparks,
+    (ActorImpactCallback)actor_impact_fire,
+    (ActorImpactCallback)actor_impact_hit_from_side,
+    (ActorImpactCallback)actor_impact_wound_spray,
+    (ActorImpactCallback)actor_impact_set_gravity_5,
+    (ActorImpactCallback)actor_impact_kill,
+    (ActorImpactCallback)actor_impact_damage_part_4,
+    (ActorImpactCallback)actor_impact_bite_blood,
+    (ActorImpactCallback)actor_impact_wound_spray_small,
+    (ActorImpactCallback)actor_impact_burst_dead_player,
+    (ActorImpactCallback)effect_impact_lava,
+    (ActorImpactCallback)actor_impact_rumble_view_0,
 };

@@ -71,8 +71,8 @@ void green_vapor_vent_update(TimedEffect *arg0) {
         packet.fadeTime = 0x46;
         packet.fadeRate = 3;
         packet.flags = 0x80DE07;
-        packet.unk_60 = 8;
-        packet.unk_61 = 6;
+        packet.primMode = 8;
+        packet.envMode = 6;
         extension.field0 = 0;
         extension.field1 = 0;
         packet.geometryClear = 0;
@@ -82,7 +82,7 @@ void green_vapor_vent_update(TimedEffect *arg0) {
         packet.expiredCallback = -1;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        packet.unk_22 = 0x46;
+        packet.resizeTime = 0x46;
         packet.red = 0x47;
         packet.green = 0xC2;
         packet.blue = 0;
@@ -91,7 +91,7 @@ void green_vapor_vent_update(TimedEffect *arg0) {
         packet.green2 = 0x49;
         packet.blue2 = 0;
         packet.intensity = 0xFF;
-        packet.unk_24 = 1.021029f;
+        packet.resizeRate = 1.021029f;
         packet.position = state->position;
         packet.offset.x = 0.0f;
         packet.offset.y = 0.0f;
@@ -188,16 +188,16 @@ void actor_splash_and_tint_green(void *actor, u8 arg1, s32 group) {
     actor_create_water_splash(actor, arg1, group);
     actor_tint_effect_create(actor, 0, 0xFF, 0, 0xFF, 4, -1, arg1, group);
 }
-typedef struct Game1199D0Camera {
-    u8 pad00[0x84];
-    s32 flags;
-    u8 pad88[0xAC];
-    s32 field134;
-    u8 pad138[0x58];
-    f32 field190;
-    u8 pad194[0x620];
-    f32 delta;
-} Game1199D0Camera;
+typedef struct WarbossZoneCamera {
+    u8 unk_0[0x84];
+    s32 availableModes;
+    u8 unk_88[0xAC];
+    s32 angleOffsetPreset;
+    u8 unk_138[0x58];
+    f32 targetVerticalOffset;
+    u8 unk_194[0x620];
+    f32 timeStep;
+} WarbossZoneCamera;
 
 /* Call context: math_spring_to_target: unique active project prototype */
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
@@ -207,85 +207,88 @@ s32 event_script_command(s32, s32, s32, ...);
  * padding to 0x80088B00.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-f32 D_80088AD0 = 255.0f;
-f32 D_80088AD4 = 255.0f;
-f32 D_80088AD8 = 255.0f;
-f32 D_80088ADC = 255.0f;
-f32 D_80088AE0 = 255.0f;
-f32 D_80088AE4 = 255.0f;
-f32 D_80088AE8 = 0.0f;
-f32 D_80088AEC = 0.0f;
-f32 D_80088AF0 = 0.0f;
+f32 gWarbossObjectF3Alpha = 255.0f;
+f32 gWarbossObjectF4Alpha = 255.0f;
+f32 gWarbossObjectF5Alpha = 255.0f;
+f32 gWarbossObjectF3AlphaTarget = 255.0f;
+f32 gWarbossObjectF4AlphaTarget = 255.0f;
+f32 gWarbossObjectF5AlphaTarget = 255.0f;
+f32 gWarbossObjectF3AlphaVelocity = 0.0f;
+f32 gWarbossObjectF4AlphaVelocity = 0.0f;
+f32 gWarbossObjectF5AlphaVelocity = 0.0f;
 
-void level_w2_warboss_camera_update(Game1199D0Camera *arg0) {
-    s32 value;
-    s32 width;
+void level_w2_warboss_camera_update(WarbossZoneCamera *camera) {
+    s32 heading;
+    s32 distance;
     s32 height;
 
     if (event_script_query(1, 0x403B, 6, 0x2000) != 0) {
-        s32 mode;
+        s32 actorDescriptor;
 
         event_script_command(0, 0x4031, 1);
         event_script_command(0, 0x4032, 1);
         event_script_command(0, 0x4033, 1);
-        arg0->flags = (s32) (arg0->flags | 0x80021200);
+        camera->availableModes = (s32) (camera->availableModes | 0x80021200);
         if (event_script_query(1, 0x4038, 6, 0x2000) != 0) {
-            D_80088ADC = 128.0f;
-            D_80088AE0 = 255.0f;
-            D_80088AE4 = 255.0f;
+            gWarbossObjectF3AlphaTarget = 128.0f;
+            gWarbossObjectF4AlphaTarget = 255.0f;
+            gWarbossObjectF5AlphaTarget = 255.0f;
         } else if (event_script_query(1, 0x4039, 6, 0x2000) != 0) {
-            D_80088ADC = 255.0f;
-            D_80088AE0 = 128.0f;
-            D_80088AE4 = 255.0f;
+            gWarbossObjectF3AlphaTarget = 255.0f;
+            gWarbossObjectF4AlphaTarget = 128.0f;
+            gWarbossObjectF5AlphaTarget = 255.0f;
         } else if (event_script_query(1, 0x403A, 6, 0x2000) != 0) {
-            D_80088ADC = 255.0f;
-            D_80088AE0 = 255.0f;
-            D_80088AE4 = 128.0f;
+            gWarbossObjectF3AlphaTarget = 255.0f;
+            gWarbossObjectF4AlphaTarget = 255.0f;
+            gWarbossObjectF5AlphaTarget = 128.0f;
         } else {
-            D_80088ADC = 255.0f;
-            D_80088AE0 = 255.0f;
-            D_80088AE4 = 255.0f;
+            gWarbossObjectF3AlphaTarget = 255.0f;
+            gWarbossObjectF4AlphaTarget = 255.0f;
+            gWarbossObjectF5AlphaTarget = 255.0f;
         }
-        mode = event_script_query(0, 0x2007, 0xB7) | 0x2000;
+        actorDescriptor = event_script_query(0, 0x2007, 0xB7) | 0x2000;
         if (event_script_query(1, 0x4010, 6, 0x2000) == 0) {
-            arg0->field134 = 0;
-            arg0->field190 = 0.0f;
+            camera->angleOffsetPreset = 0;
+            camera->targetVerticalOffset = 0.0f;
             return;
         }
-        if (mode == 0) {
+        if (actorDescriptor == 0) {
             return;
         }
-        arg0->field134 = 1;
-        value = event_script_query(1, mode, 0x9C, 0x2000);
-        event_script_command(1, 0x9000, 0x17, value);
-        width = event_script_query(1, mode, 0x9A, 0x2000);
-        height = width >> 1;
-        if (width < 900) {
-            width = 900;
-        } else if (width > 1190) {
-            width = 1190;
+        camera->angleOffsetPreset = 1;
+        heading = event_script_query(1, actorDescriptor, 0x9C, 0x2000);
+        event_script_command(1, 0x9000, 0x17, heading);
+        distance = event_script_query(1, actorDescriptor, 0x9A, 0x2000);
+        height = distance >> 1;
+        if (distance < 900) {
+            distance = 900;
+        } else if (distance > 1190) {
+            distance = 1190;
         }
         if (height < 180) {
             height = 180;
         } else if (height > 231) {
             height = 231;
         }
-        event_script_command(2, 0x9000, 8, width, height);
-        arg0->field190 = 220.0f;
+        event_script_command(2, 0x9000, 8, distance, height);
+        camera->targetVerticalOffset = 220.0f;
     } else {
-        D_80088ADC = 255.0f;
-        D_80088AE0 = 255.0f;
-        D_80088AE4 = 255.0f;
+        gWarbossObjectF3AlphaTarget = 255.0f;
+        gWarbossObjectF4AlphaTarget = 255.0f;
+        gWarbossObjectF5AlphaTarget = 255.0f;
         event_script_command(0, 0x4031, 0);
         event_script_command(0, 0x4032, 0);
         event_script_command(0, 0x4033, 0);
-        arg0->flags &= 0x7FFDEDFF;
-        arg0->flags |= 8;
+        camera->availableModes &= 0x7FFDEDFF;
+        camera->availableModes |= 8;
     }
-    math_spring_to_target(&D_80088AD0, D_80088ADC, &D_80088AE8, 4.0f, 6.0f, arg0->delta);
-    math_spring_to_target(&D_80088AD4, D_80088AE0, &D_80088AEC, 4.0f, 6.0f, arg0->delta);
-    math_spring_to_target(&D_80088AD8, D_80088AE4, &D_80088AF0, 4.0f, 6.0f, arg0->delta);
-    event_script_command(1, 0x30F3, 0x12, (u32) D_80088AD0 & 0xFF);
-    event_script_command(1, 0x30F4, 0x12, (u32) D_80088AD4 & 0xFF);
-    event_script_command(1, 0x30F5, 0x12, (u32) D_80088AD8 & 0xFF);
+    math_spring_to_target(&gWarbossObjectF3Alpha, gWarbossObjectF3AlphaTarget, &gWarbossObjectF3AlphaVelocity, 4.0f,
+                          6.0f, camera->timeStep);
+    math_spring_to_target(&gWarbossObjectF4Alpha, gWarbossObjectF4AlphaTarget, &gWarbossObjectF4AlphaVelocity, 4.0f,
+                          6.0f, camera->timeStep);
+    math_spring_to_target(&gWarbossObjectF5Alpha, gWarbossObjectF5AlphaTarget, &gWarbossObjectF5AlphaVelocity, 4.0f,
+                          6.0f, camera->timeStep);
+    event_script_command(1, 0x30F3, 0x12, (u32) gWarbossObjectF3Alpha & 0xFF);
+    event_script_command(1, 0x30F4, 0x12, (u32) gWarbossObjectF4Alpha & 0xFF);
+    event_script_command(1, 0x30F5, 0x12, (u32) gWarbossObjectF5Alpha & 0xFF);
 }

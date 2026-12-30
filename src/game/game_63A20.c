@@ -13,43 +13,43 @@
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
 
-void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
+void slingshot_update_band_anchor(s32 index, void *firstTransform, void *secondTransform) {
     f32 x;
     f32 y;
     f32 z;
     f32 targetX;
     f32 targetY;
     f32 targetZ;
-    Vtx *model;
+    Vtx *vertices;
     f32 frame;
     s16 *position;
-    s32 anim;
+    s32 animationId;
     // RULE-EXCEPTION: reuse, delta holds each axis difference in turn (sub.s $fv0 at 0x150367E4/0x1503680C/0x15036830, frame 0x60); no local scores 779 (frame 0x58), per-axis locals 2136 (frame 0x68)
     f32 delta;
     f32 blend;
 
-    model = D_800C3FC0[index];
-    anim = gActors[index].animationId.uh;
+    vertices = gSlingshotBandVertexSets[index];
+    animationId = gActors[index].animationId.uh;
     frame = gActors[index].animation->animationTime;
-    position = (s16 *)(D_800C3FC4 + index * 6);
-    if (anim == 0x3E || anim == 0x41 ||
-        (anim == 0x138 && frame >= 36.0f) ||
-        ((anim == 0x3D || anim == 0xD9) && frame > 21.0f)) {
+    position = (s16 *)(gSlingshotBandAnchorPositions + index * 6);
+    if (animationId == 0x3E || animationId == 0x41 ||
+        (animationId == 0x138 && frame >= 36.0f) ||
+        ((animationId == 0x3D || animationId == 0xD9) && frame > 21.0f)) {
         matrix_transform_point(firstTransform, -7.0f, -17.0f, -7.0f, &x, &y, &z);
         position[0] = x;
         position[1] = y;
         position[2] = z;
     } else {
-        if (((anim == 0x3D || anim == 0xD9) && frame > 7.0f) ||
-            anim == 0x138 || anim == 0x139) {
+        if (((animationId == 0x3D || animationId == 0xD9) && frame > 7.0f) ||
+            animationId == 0x138 || animationId == 0x139) {
             blend = 1.0f;
         } else {
             blend = 0.7f;
         }
         // RULE-EXCEPTION: reuse, x/y/z hold the centre and then the final position (swc1 to 0x5C/0x58/0x54 at 0x15036738 and 0x15036850); separate centre locals score 4219 (frame 0x68)
-        x = (model[2].v.ob[0] + model[3].v.ob[0]) * 0.5f;
-        y = (model[2].v.ob[1] + model[3].v.ob[1]) * 0.5f;
-        z = (model[2].v.ob[2] + model[3].v.ob[2]) * 0.5f;
+        x = (vertices[2].v.ob[0] + vertices[3].v.ob[0]) * 0.5f;
+        y = (vertices[2].v.ob[1] + vertices[3].v.ob[1]) * 0.5f;
+        z = (vertices[2].v.ob[2] + vertices[3].v.ob[2]) * 0.5f;
         matrix_transform_point(secondTransform, x, y, z, &targetX, &targetY, &targetZ);
         delta = targetX - position[0];
         position[0] += delta * blend;
@@ -61,80 +61,80 @@ void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
         y = position[1];
         z = position[2];
     }
-    model[0].v.ob[0] = x;
-    model[0].v.ob[1] = y;
-    model[0].v.ob[2] = z;
+    vertices[0].v.ob[0] = x;
+    vertices[0].v.ob[1] = y;
+    vertices[0].v.ob[2] = z;
 }
 
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
-void func_15036570(s32, void *, void *);
+void slingshot_update_band_anchor(s32, void *, void *);
 struct Game18A8F0LightOutput;
 Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
-struct GameC2350Owner;
-s32 texture_source_load(s32, TextureSource *, s32, struct GameC2350Owner *, s32, s32, s32, s32, s32);
+struct SpriteDrawState;
+s32 texture_source_load(s32, TextureSource *, s32, struct SpriteDrawState *, s32, s32, s32, s32, s32);
 
-typedef struct Game63A20Command {
+typedef struct SlingshotBandCommand {
     u32 w0;
     u32 w1;
-} Game63A20Command;
+} SlingshotBandCommand;
 
-Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
-    f32 (*transform)[4][4];
-    ActorAttachment *effect;
-    u8 *colors;
-    s32 index;
+SlingshotBandCommand *slingshot_draw_bands(SlingshotBandCommand *gdl, s32 actorIndex, s32 view) {
+    f32 (*matrices)[4][4];
+    ActorAttachment *attachment;
+    u8 *vertexColorSource;
+    s32 vertex;
 
-    if (gActors[arg1].extension->availableAction != 2 &&
-        gActors[arg1].extension->availableAction != 0x13) {
-        return arg0;
+    if (gActors[actorIndex].extension->availableAction != 2 &&
+        gActors[actorIndex].extension->availableAction != 0x13) {
+        return gdl;
     }
-    effect = actor_find_attachment(&gActors[arg1], 8, 0);
-    if (effect == NULL) {
-        return arg0;
+    attachment = actor_find_attachment(&gActors[actorIndex], 8, 0);
+    if (attachment == NULL) {
+        return gdl;
     }
-    if (arg1 > 0) {
-        return arg0;
+    if (actorIndex > 0) {
+        return gdl;
     }
-    colors = (u8 *)((Vtx *)effect->vertices[gFrameBufferIndex] + 0x30);
-    for (index = 0; index < 5; index++) {
-        D_800C3FC0[arg1][index].v.cn[0] = colors[0xC];
-        D_800C3FC0[arg1][index].v.cn[1] = colors[0xD];
-        D_800C3FC0[arg1][index].v.cn[2] = colors[0xE];
+    vertexColorSource = (u8 *)((Vtx *)attachment->vertices[gFrameBufferIndex] + 0x30);
+    for (vertex = 0; vertex < 5; vertex++) {
+        gSlingshotBandVertexSets[actorIndex][vertex].v.cn[0] = vertexColorSource[0xC];
+        gSlingshotBandVertexSets[actorIndex][vertex].v.cn[1] = vertexColorSource[0xD];
+        gSlingshotBandVertexSets[actorIndex][vertex].v.cn[2] = vertexColorSource[0xE];
     }
-    transform = gActors[arg1].jointMatrices;
-    if (transform == NULL) {
-        return arg0;
+    matrices = gActors[actorIndex].jointMatrices;
+    if (matrices == NULL) {
+        return gdl;
     }
-    func_15036570(arg1, transform[9], transform[4]);
-    { Game63A20Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80084350; }
-    arg0 = (Game63A20Command *)lights_write_commands((Gfx *)arg0, gActors[arg1].viewLights[arg2],
-        gActors[arg1].lightCounts[0], gActors[arg1].lightCounts[1],
-        (Ambient *)gActors[arg1].ambientLight + gFrameBufferIndex);
-    if ((gActors[arg1].drawFlags & 0xC) == 0xC) {
-        { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
-    } else if ((gActors[arg1].drawFlags & 0xC) != 8 && !(effect->flags & 1)) {
-        { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
+    slingshot_update_band_anchor(actorIndex, matrices[9], matrices[4]);
+    { SlingshotBandCommand *command = gdl++; command->w0 = 0xDE000000; command->w1 = (u32)gSlingshotBandSetupDL; }
+    gdl = (SlingshotBandCommand *)lights_write_commands((Gfx *)gdl, gActors[actorIndex].viewLights[view],
+        gActors[actorIndex].lightCounts[0], gActors[actorIndex].lightCounts[1],
+        (Ambient *)gActors[actorIndex].ambientLight + gFrameBufferIndex);
+    if ((gActors[actorIndex].drawFlags & 0xC) == 0xC) {
+        { SlingshotBandCommand *command = gdl++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
+    } else if ((gActors[actorIndex].drawFlags & 0xC) != 8 && !(attachment->flags & 1)) {
+        { SlingshotBandCommand *command = gdl++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
     } else if (gAmbientLightChanged != 0) {
-        { Game63A20Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x20000; }
+        { SlingshotBandCommand *command = gdl++; command->w0 = 0xD9FFFFFF; command->w1 = 0x20000; }
     } else {
-        { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
+        { SlingshotBandCommand *command = gdl++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
     }
-    arg0 = (Game63A20Command *)texture_source_load((s32)arg0, &D_800903BC, 0, NULL, 0, 0, 0, 2, 3);
-    { Game63A20Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&gMatrixIdentity; }
-    { Game63A20Command *command = arg0++; command->w0 = 0x01001002; command->w1 = (u32)D_800C3FC0[arg1]; }
-    { Game63A20Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)transform[4]; }
-    { Game63A20Command *command = arg0++; command->w0 = 0x0100400A; command->w1 = (u32)(D_800C3FC0[arg1] + 1); }
-    { Game63A20Command *command = arg0++; command->w0 = 0x05000204; command->w1 = 0; }
-    { Game63A20Command *command = arg0++; command->w0 = 0x05000608; command->w1 = 0; }
-    return arg0;
+    gdl = (SlingshotBandCommand *)texture_source_load((s32)gdl, &gSlingshotBandTexture, 0, NULL, 0, 0, 0, 2, 3);
+    { SlingshotBandCommand *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)&gMatrixIdentity; }
+    { SlingshotBandCommand *command = gdl++; command->w0 = 0x01001002; command->w1 = (u32)gSlingshotBandVertexSets[actorIndex]; }
+    { SlingshotBandCommand *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)matrices[4]; }
+    { SlingshotBandCommand *command = gdl++; command->w0 = 0x0100400A; command->w1 = (u32)(gSlingshotBandVertexSets[actorIndex] + 1); }
+    { SlingshotBandCommand *command = gdl++; command->w0 = 0x05000204; command->w1 = 0; }
+    { SlingshotBandCommand *command = gdl++; command->w0 = 0x05000608; command->w1 = 0; }
+    return gdl;
 }
 
 /*
- * This unit's .data section from 0x80084350: the display list func_150368C4 calls
+ * This unit's .data section from 0x80084350: the display list slingshot_draw_bands calls
  * before drawing (texture on, z-buffered opaque, shade-modulated texture).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Gfx D_80084350[] = {
+Gfx gSlingshotBandSetupDL[] = {
     gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
     gsDPPipeSync(),
     gsSPClearGeometryMode(G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_LOD),

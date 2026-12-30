@@ -14,34 +14,34 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
  */
 
-void func_151B2950(u8 *arg0) {
+void reins_clear_rope_slot(u8 *rope) {
     TimedEffect *owner;
 
-    owner = ((Game1DF510Pair *)&((HoltenRopeEffect *)arg0)->link)->owner;
+    owner = ((ReinRopeLink *)&((HoltenRopeEffect *)rope)->link)->owner;
     if (owner != 0) {
-        ((Game1DF510Grip *)(owner + 1))->effects[((Game1DF510Pair *)&((HoltenRopeEffect *)arg0)->link)->active] = 0;
+        ((ReinsController *)(owner + 1))->effects[((ReinRopeLink *)&((HoltenRopeEffect *)rope)->link)->slot] = 0;
     }
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-typedef struct Game1DFE00Link {
+typedef struct ReinLineLink {
     Actor *target;
-    u8 id;
-    u8 bone;
-    u8 pad6[2];
+    u8 actorKey;
+    u8 jointIndex;
+    u8 unk_6[2];
     Vec3f start;
     Vec3f end;
     f32 width;
-} Game1DFE00Link;
+} ReinLineLink;
 
-typedef struct Game1DFE00Beam {
-    u8 pad0[0xE];
-    s16 state;
-    u8 pad10[4];
+typedef struct ReinLineEffect {
+    u8 unk_0[0xE];
+    s16 timer;
+    u8 unk_10[4];
     u8 buffers[0x14];
-    Game1DFE00Link link;
-} Game1DFE00Beam;
+    ReinLineLink link;
+} ReinLineEffect;
 
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 void matrix_transform_offset(const f32 *, f32 *, s32);
@@ -52,8 +52,8 @@ Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *rein_line_draw(Gfx *gdl, Game1DFE00Beam *arg1, s16 arg2) {
-    Game1DFE00Link *link;
+Gfx *rein_line_draw(Gfx *gdl, ReinLineEffect *line, s16 view) {
+    ReinLineLink *link;
     u8 done;
     u8 flag;
     Vtx_t *vtx;
@@ -68,20 +68,20 @@ Gfx *rein_line_draw(Gfx *gdl, Game1DFE00Beam *arg1, s16 arg2) {
     f32 scale;
 
     done = 0;
-    link = &arg1->link;
-    if (link->target->interaction_state == 0 || link->target->unique_id != link->id) {
+    link = &line->link;
+    if (link->target->interaction_state == 0 || link->target->unique_id != link->actorKey) {
         done = 1;
     }
     if (!done && link->target->jointMatrices != NULL) {
-        double_buffer_get(arg1->buffers, arg2, 4 * sizeof(Vtx_t), (void **)&vtx, NULL);
+        double_buffer_get(line->buffers, view, 4 * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx == NULL) {
             return gdl;
         }
-        matrix = (s32)&link->target->jointMatrices[link->bone];
+        matrix = (s32)&link->target->jointMatrices[link->jointIndex];
         matrix_transform_offset((f32 *)&link->start, (f32 *)&start, matrix);
         matrix_transform_offset((f32 *)&link->end, (f32 *)&end, matrix);
         flag = 1;
-        camera = &gCameras[arg2].position;
+        camera = &gCameras[view].position;
         gdl = render_set_geometry_mode(gdl, 0x200005, 0x60600);
         gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
         gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
@@ -137,46 +137,46 @@ Gfx *rein_line_draw(Gfx *gdl, Game1DFE00Beam *arg1, s16 arg2) {
         gSP1Triangle(gdl++, 0, 2, 3, 0);
     }
     if (done) {
-        arg1->state = -1;
+        line->timer = -1;
     }
     return gdl;
 }
-void rein_line_event(s32 arg0, s32 arg1, u8 arg2) {
-    effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+void rein_line_event(s32 line, s32 event, u8 code) {
+    effect_follow_owner_event(event, code, line + 0x28, line + 0x2C, line);
 }
-void reins_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void reins_event(TimedEffect *controller, EffectEvent *event, u8 code) {
     s32 actor;
-    s32 temp_v1;
+    s32 subject;
     s32 replacement;
-    EffectOwner *temp_v0;
+    EffectOwner *owners;
 
-    temp_v0 = (EffectOwner *)(arg0 + 1);
-    if (arg2 == 0x2D) {
-        temp_v1 = arg1->subject.address;
-        actor = (s32)temp_v0[0].actor;
-        if (temp_v1 == actor) {
-            temp_v0[0].actor = (Actor *)arg1->unk_04.address;
-            temp_v0[0].actorKey = arg1->unk_09;
-        } else if ((replacement = arg1->unk_04.address) == actor) {
-            temp_v0[0].actor = (Actor *)temp_v1;
-            temp_v0[0].actorKey = arg1->unk_08;
+    owners = (EffectOwner *)(controller + 1);
+    if (code == 0x2D) {
+        subject = event->subject.address;
+        actor = (s32)owners[0].actor;
+        if (subject == actor) {
+            owners[0].actor = (Actor *)event->unk_04.address;
+            owners[0].actorKey = event->unk_09;
+        } else if ((replacement = event->unk_04.address) == actor) {
+            owners[0].actor = (Actor *)subject;
+            owners[0].actorKey = event->unk_08;
         }
-        replacement = arg1->unk_04.address;
-        temp_v1 = arg1->subject.address;
-        actor = (s32)temp_v0[1].actor;
-        if (temp_v1 == actor) {
-            temp_v0[1].actor = (Actor *)replacement;
-            temp_v0[1].actorKey = arg1->unk_09;
+        replacement = event->unk_04.address;
+        subject = event->subject.address;
+        actor = (s32)owners[1].actor;
+        if (subject == actor) {
+            owners[1].actor = (Actor *)replacement;
+            owners[1].actorKey = event->unk_09;
             return;
         }
         if (replacement == actor) {
-            temp_v0[1].actor = (Actor *)temp_v1;
-            temp_v0[1].actorKey = arg1->unk_08;
+            owners[1].actor = (Actor *)subject;
+            owners[1].actorKey = event->unk_08;
         }
     }
 }
-s32 func_151B47D8(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
+s32 holten_rope_resolve_joint_end(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
-void func_151B2FA0(s32 arg0, s32 arg1, u8 arg2) {
-    func_151B47D8(arg0, arg0 + 0x150, arg1, arg2);
+void reins_resolve_rope_end(s32 rope, s32 position, u8 primary) {
+    holten_rope_resolve_joint_end(rope, rope + 0x150, position, primary);
 }

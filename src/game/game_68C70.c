@@ -11,15 +11,15 @@
  * five values and the two id lists that animationId is compared with.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const f32 D_800986F0[4] = { 52.26f, 55.3f, 50.0f, 26.0f };
-const f32 D_80098700[4] = { 40.32f, 66.96f, 53.7f, 59.4f };
-const f32 D_80098710[4] = { 0.3f, 0.2f, 0.1f, 0.05f };
-const f32 D_80098720[4] = { 0.225f, 0.15f, 0.75f, 0.8f };
-const f32 D_80098730[4] = { 45.0f, 45.0f, 45.0f, 45.0f };
-const f32 D_80098740[5] = { 0.4f, 5.6f, -0.6f, -0.64f, 1.0f };
-const f32 D_80098754[5] = { -0.4f, 0.0f, 0.0f, 0.0f, 0.0f };
-const f32 D_80098768[5] = { 0.16f, 0.66f, -0.62f, -0.42f, 0.98f };
-const u16 D_8009877C[90] = {
+const f32 gJointChainLengths[4] = { 52.26f, 55.3f, 50.0f, 26.0f };
+const f32 gJointChainAltLengths[4] = { 40.32f, 66.96f, 53.7f, 59.4f };
+const f32 gJointChainXZResponse[4] = { 0.3f, 0.2f, 0.1f, 0.05f };
+const f32 gJointChainYResponse[4] = { 0.225f, 0.15f, 0.75f, 0.8f };
+const f32 gJointChainBendThresholds[4] = { 45.0f, 45.0f, 45.0f, 45.0f };
+const f32 gJointChainGroundLift[5] = { 0.4f, 5.6f, -0.6f, -0.64f, 1.0f };
+const f32 gJointChainWalkLift[5] = { -0.4f, 0.0f, 0.0f, 0.0f, 0.0f };
+const f32 gJointChainAltGroundLift[5] = { 0.16f, 0.66f, -0.62f, -0.42f, 0.98f };
+const u16 gChainBlendAnimations[90] = {
     206, 233, 11, 48, 240, 241, 242, 88, 89, 19, 7, 40,
     36, 44, 45, 246, 97, 112, 162, 140, 163, 82, 174, 185,
     208, 212, 194, 260, 263, 303, 394, 296, 414, 445, 438, 437,
@@ -29,110 +29,110 @@ const u16 D_8009877C[90] = {
     512, 517, 461, 462, 463, 464, 801, 802, 796, 797, 361, 765,
     767, 766, 764, 768, 245, 39,
 };
-const u16 D_80098830[3] = { 233, 72, 75 };
+const u16 gChainImmediateAnimations[3] = { 233, 72, 75 };
 
-typedef struct Game68C70Leaf {
+typedef struct ActorJointChain {
     f32 points[5][3];
-    f32 field_3C;
-    f32 field_40;
-    f32 field_44;
-    f32 field_48;
-    s16 field_4C;
-    u8 field_4E;
-} Game68C70Leaf;
+    f32 runPhase;
+    f32 swayPhase;
+    f32 swayStep;
+    f32 swayAmount;
+    s16 swayDelay;
+    u8 blendTicks;
+} ActorJointChain;
 
-typedef struct Game68C70Nested {
-    u8 pad0[0x78];
-    u8 field_78;
-    u8 pad79[0xA3];
-    Game68C70Leaf *field_11C;
-} Game68C70Nested;
+typedef struct JointChainExtension {
+    u8 unk_0[0x78];
+    u8 currentAction;
+    u8 unk_79[0xA3];
+    ActorJointChain *chain;
+} JointChainExtension;
 
-typedef struct Game68C70Target {
-    u8 pad0[0x2C];
-    s32 field_2C;
-    u8 pad30[0x2C8];
-    f32 field_2F8;
-    u8 pad2FC[4];
-    f32 field_300;
-    u8 pad304[0x84];
-    f32 field_388;
-    u8 pad38C[0x3C0];
-    f32 field_74C;
-    u8 pad750[4];
-    f32 field_754;
-} Game68C70Target;
+typedef struct JointChainCamera {
+    u8 unk_0[0x2C];
+    s32 movementMode;
+    u8 unk_30[0x2C8];
+    f32 positionX;
+    u8 unk_2FC[4];
+    f32 positionZ;
+    u8 unk_304[0x84];
+    f32 pitch;
+    u8 unk_38C[0x3C0];
+    f32 offsetX;
+    u8 unk_750[4];
+    f32 offsetZ;
+} JointChainCamera;
 
 void *memory_alloc(s32, s32, s32, s32);
 void bzero(void *, s32);
 
-void func_1503B7C0(Actor *arg0) {
-    ((Game68C70Nested *)arg0->extension)->field_11C = memory_alloc(0x50, 1, 0, 0);
-    bzero(((Game68C70Nested *)arg0->extension)->field_11C, 0x50);
-    ((Game68C70Nested *)arg0->extension)->field_11C->field_44 = 30.0f;
-    ((Game68C70Nested *)arg0->extension)->field_11C->field_4C = (s16)(random_u32() % 30U);
+void actor_alloc_joint_chain(Actor *actor) {
+    ((JointChainExtension *)actor->extension)->chain = memory_alloc(0x50, 1, 0, 0);
+    bzero(((JointChainExtension *)actor->extension)->chain, 0x50);
+    ((JointChainExtension *)actor->extension)->chain->swayStep = 30.0f;
+    ((JointChainExtension *)actor->extension)->chain->swayDelay = (s16)(random_u32() % 30U);
 }
 
-typedef struct Game68C70Status {
+typedef struct JointChainPose {
     s32 interactionState;
-    u8 pad4[0x80];
+    u8 unk_4[0x80];
     u16 animationId;
-    u8 pad86[0x275];
-    u8 field_2FB;
-} Game68C70Status;
+    u8 unk_86[0x275];
+    u8 poseFlags;
+} JointChainPose;
 
-void func_1503B840(Game68C70Status *arg0) {
+void actor_check_chain_suppression(JointChainPose *actor) {
     s32 i;
 
-    if (arg0->interactionState == 1) {
+    if (actor->interactionState == 1) {
         for (i = 0; i < 3; i++) {
-            if (arg0->animationId == D_80098830[i]) {
-                arg0->field_2FB |= 2;
+            if (actor->animationId == gChainImmediateAnimations[i]) {
+                actor->poseFlags |= 2;
                 return;
             }
         }
         for (i = 0; i < 90; i++) {
-            if (arg0->animationId == D_8009877C[i]) {
-                arg0->field_2FB |= 1;
+            if (actor->animationId == gChainBlendAnimations[i]) {
+                actor->poseFlags |= 1;
                 return;
             }
         }
     }
 }
 
-s32 func_1503B95C(s32 arg0, Game68C70Leaf *arg1) {
-    s32 temp_v0;
+s32 actor_chain_is_enabled(s32 actorIndex, ActorJointChain *chain) {
+    s32 poseFlags;
 
-    temp_v0 = *(u8 *)((u8 *)&D_800CC5CB + (arg0 * 0x32C));
-    if (temp_v0 & 2) {
-        arg1->field_4E = 0;
+    poseFlags = *(u8 *)((u8 *)&gFirstActorPoseFlags + (actorIndex * 0x32C));
+    if (poseFlags & 2) {
+        chain->blendTicks = 0;
         return 0;
     }
-    if (temp_v0 & 1) {
+    if (poseFlags & 1) {
         return 0;
     }
     return 1;
 }
-s32 func_1503B95C(s32, struct Game68C70Leaf *);
+s32 actor_chain_is_enabled(s32, struct ActorJointChain *);
 f32 cosf(f32);
 f32 sinf(f32);
 f32 math_acos_clamped(f32);
 f32 math_atan2(f32, f32);
 f32 math_angle_difference(f32, f32);
-void func_1503CB98(s32 arg0, s32 arg1, f32 arg2, Game68C70Leaf *arg3);
+void actor_apply_joint_chain(s32 arg0, s32 arg1, f32 arg2, ActorJointChain *arg3);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 // Moves a character's five-point chain (joints 24 to 27): bob, steering, sway, then one constrained update per point.
-void func_1503B9BC(s32 arg0) {
+void actor_update_joint_chain(s32 actorIndex) {
     Actor *actor;
     s32 i;
     s32 j;
     f32 dir[3];
     f32 offsets[5][3];
-    Game68C70Leaf *leaf;
+    ActorJointChain *chain;
     f32 goal[3];
     f32 cosH;
     f32 sinH;
@@ -155,7 +155,7 @@ void func_1503B9BC(s32 arg0) {
     s32 state;
     s32 reset;
     f32 factor;
-    Game68C70Target *target;
+    JointChainCamera *camera;
     f32 *lengths;
     f32 *table;
     f32 (*mtx)[4][4];
@@ -167,22 +167,22 @@ void func_1503B9BC(s32 arg0) {
     s32 mask;
     s32 offset;
 
-    actor = &gActors[arg0];
+    actor = &gActors[actorIndex];
     steered = 0;
     first = 24;
     if (actor->extension != NULL) {
-        if (((Game68C70Nested *)actor->extension)->field_11C == NULL) {
-            func_1503B7C0(actor);
+        if (((JointChainExtension *)actor->extension)->chain == NULL) {
+            actor_alloc_joint_chain(actor);
         }
-        leaf = ((Game68C70Nested *)actor->extension)->field_11C;
-        state = func_1503B95C(arg0, leaf);
-        mask = 1 << arg0;
+        chain = ((JointChainExtension *)actor->extension)->chain;
+        state = actor_chain_is_enabled(actorIndex, chain);
+        mask = 1 << actorIndex;
         if (actor->jointMatrices == NULL) {
-            D_800C4000 |= mask;
+            gJointChainResetMask |= mask;
             return;
         }
-        if (D_800C4000 & mask) {
-            D_800C4000 &= ~mask;
+        if (gJointChainResetMask & mask) {
+            gJointChainResetMask &= ~mask;
             reset = 1;
         } else {
             reset = 0;
@@ -191,45 +191,45 @@ void func_1503B9BC(s32 arg0) {
             reset = 1;
         }
         if (reset) {
-            leaf->field_44 = 30.0f;
-            leaf->field_3C = 0.0f;
-            leaf->field_40 = 0.0f;
-            leaf->field_48 = 100.0f;
-            leaf->field_4C = random_u32() % 30U;
+            chain->swayStep = 30.0f;
+            chain->runPhase = 0.0f;
+            chain->swayPhase = 0.0f;
+            chain->swayAmount = 100.0f;
+            chain->swayDelay = random_u32() % 30U;
         }
         if (state == 0) {
-            if (leaf->field_4E > gFrameTicks) {
+            if (chain->blendTicks > gFrameTicks) {
                 if (gPaused == 0) {
-                    leaf->field_4E -= gFrameTicks;
+                    chain->blendTicks -= gFrameTicks;
                 }
                 state = 2;
             } else {
-                leaf->field_4E = 0;
+                chain->blendTicks = 0;
             }
         }
         mtx = actor->jointMatrices;
-        D_800C4008[0] = (*mtx)[3][0];
-        D_800C4008[1] = (*mtx)[3][1];
-        D_800C4008[2] = (*mtx)[3][2];
+        gJointChainAnchor[0] = (*mtx)[3][0];
+        gJointChainAnchor[1] = (*mtx)[3][1];
+        gJointChainAnchor[2] = (*mtx)[3][2];
         if (state == 0) {
             for (k = first; k < 28; k++) {
                 // RULE-EXCEPTION: byte offset, &actor->jointMatrices[k] renames the temporaries from the start of the function (0x1503B9DC lw $t8,0x150($sp) becomes $t7)
                 offset = k * sizeof(f32 [4][4]);
                 mtx = (f32 (*)[4][4])((u8 *)actor->jointMatrices + offset);
-                leaf->points[k - first][0] = (*mtx)[3][0];
-                leaf->points[k - first][1] = (*mtx)[3][1];
-                leaf->points[k - first][2] = (*mtx)[3][2];
+                chain->points[k - first][0] = (*mtx)[3][0];
+                chain->points[k - first][1] = (*mtx)[3][1];
+                chain->points[k - first][2] = (*mtx)[3][2];
             }
             return;
         }
         mtx = &actor->jointMatrices[24];
-        leaf->points[0][0] = (*mtx)[3][0];
-        leaf->points[0][1] = (*mtx)[3][1];
-        leaf->points[0][2] = (*mtx)[3][2];
+        chain->points[0][0] = (*mtx)[3][0];
+        chain->points[0][1] = (*mtx)[3][1];
+        chain->points[0][2] = (*mtx)[3][2];
         if (actor->id == 0x80 || actor->id == 0xB0) {
-            lengths = (f32 *)D_80098700;
+            lengths = (f32 *)gJointChainAltLengths;
         } else {
-            lengths = (f32 *)D_800986F0;
+            lengths = (f32 *)gJointChainLengths;
         }
         for (j = 0; j < 5; j++) {
             offsets[j][0] = 0.0f;
@@ -241,25 +241,25 @@ void func_1503B9BC(s32 arg0) {
         if (actor->heightAboveGround > 3.0f) {
             x *= 0.5f;
         }
-        bob = sinf(leaf->field_3C * 0.017453292f) * x;
+        bob = sinf(chain->runPhase * 0.017453292f) * x;
         if (gPaused == 0 && gFrameTimeDivisor == 0) {
-            leaf->field_3C += x;
-            if (leaf->field_3C >= 360.0f) {
-                leaf->field_3C -= 360.0f;
+            chain->runPhase += x;
+            if (chain->runPhase >= 360.0f) {
+                chain->runPhase -= 360.0f;
             }
         }
         // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): z holds this second bob, then the
         // segment z. It is only in temporaries here (0x1503BF14); the one trace is that the loop's z gets
         // $f18 and its y $f20 (0x1503C76C, 0x1503C760), which needs z to appear first. The ROM does not show which local
         // was shared: amount, lift or heading in its place scores 120, a separate local 1158 (frame 0x158, not 0x150).
-        z = sinf((leaf->field_3C + 180.0f) * 0.017453292f) * x;
+        z = sinf((chain->runPhase + 180.0f) * 0.017453292f) * x;
         offsets[0][1] += bob;
         offsets[4][1] += z;
-        target = (Game68C70Target *)actor->camera;
-        if (target != NULL && target->field_2C == 0x100 && target->field_388 > -17.0f) {
+        camera = (JointChainCamera *)actor->camera;
+        if (camera != NULL && camera->movementMode == 0x100 && camera->pitch > -17.0f) {
             snapped = 0;
-            angle = math_atan2((target->field_2F8 + target->field_74C) - actor->x_position,
-                                  (target->field_300 + target->field_754) - actor->z_position) * 57.295776f + 90.0f;
+            angle = math_atan2((camera->positionX + camera->offsetX) - actor->x_position,
+                                  (camera->positionZ + camera->offsetZ) - actor->z_position) * 57.295776f + 90.0f;
             wrapped = angle;
             if (angle >= 360.0f) {
                 wrapped = angle - 360.0f;
@@ -281,12 +281,12 @@ void func_1503B9BC(s32 arg0) {
                     snapped = 1;
                 }
                 if (snapped) {
-                    turn = diff - leaf->field_40;
-                    diff = leaf->field_40 + turn * 0.6f;
+                    turn = diff - chain->swayPhase;
+                    diff = chain->swayPhase + turn * 0.6f;
                 }
-                leaf->field_40 = diff;
-                leaf->field_4C = 60;
-                leaf->field_48 = 200.0f;
+                chain->swayPhase = diff;
+                chain->swayDelay = 60;
+                chain->swayAmount = 200.0f;
                 steered = 1;
             }
         }
@@ -296,12 +296,12 @@ void func_1503B9BC(s32 arg0) {
         }
         sinH = sinf(heading);
         cosH = cosf(heading);
-        anim = gActors[arg0].animationId.uh;
+        anim = gActors[actorIndex].animationId.uh;
         if (anim == 0x24 || anim == 0x22 || anim == 0xD1) {
-            D_800C4008[1] = leaf->points[0][1];
+            gJointChainAnchor[1] = chain->points[0][1];
             if (actor->pitch > 0.0f) {
-                D_800C4008[0] = leaf->points[0][0] + sinH;
-                D_800C4008[2] = leaf->points[0][2] + cosH;
+                gJointChainAnchor[0] = chain->points[0][0] + sinH;
+                gJointChainAnchor[2] = chain->points[0][2] + cosH;
             }
             offsets[0][1] -= bob;
             offsets[1][1] += bob;
@@ -309,22 +309,23 @@ void func_1503B9BC(s32 arg0) {
             x = actor->xz_velocity;
             x = (x < 0.0f) ? 0.0f : ((x > 30.0f) ? 30.0f : x);
             amount = 60.0f - 2.0f * x;
-            if (gCutsceneState[0] == 1 && D_800C3C9D < 100) {
-                amount *= D_800C3C9D;
+            if (gCutsceneState[0] == 1 && gCutsceneChainLiftPercent < 100) {
+                amount *= gCutsceneChainLiftPercent;
                 amount *= 0.01f;
             }
             if (actor->id == 0x80 || actor->id == 0xB0) {
-                table = (f32 *)D_80098768;
+                table = (f32 *)gJointChainAltGroundLift;
             } else if (anim == 0x1B || anim == 0x18B) {
-                table = (f32 *)D_80098754;
+                table = (f32 *)gJointChainWalkLift;
                 for (j = 0; j < 5; j++) {
                     offsets[j][1] = 0.0f;
                 }
                 amount = 60.0f;
             } else {
-                table = (f32 *)D_80098740;
+                table = (f32 *)gJointChainGroundLift;
             }
-            if (actor->extension->currentAction == 0x3B && target != NULL && target->field_2C == 0x100 && target->field_388 > -17.0f) {
+            if (actor->extension->currentAction == 0x3B && camera != NULL && camera->movementMode == 0x100 &&
+                 camera->pitch > -17.0f) {
                 amount = 0;
             }
             offsets[0][1] += amount * table[0];
@@ -333,53 +334,53 @@ void func_1503B9BC(s32 arg0) {
             offsets[3][1] += amount * table[3];
             offsets[4][1] += amount * table[4];
             if (x == 0.0f) {
-                if (leaf->field_4C != 0 && !steered) {
-                    leaf->field_4C -= gFrameTicks;
-                    if (leaf->field_4C <= 0) {
-                        leaf->field_40 = 0.0f;
-                        leaf->field_48 = random_u32() % 100U;
+                if (chain->swayDelay != 0 && !steered) {
+                    chain->swayDelay -= gFrameTicks;
+                    if (chain->swayDelay <= 0) {
+                        chain->swayPhase = 0.0f;
+                        chain->swayAmount = random_u32() % 100U;
                         // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): amount holds the lift
                         // scale (0x1503C2A8), then this drift rate (0x1503C4B4), both in $f24. A separate local
                         // grows the 0x150 frame to 0x158 (score 1148). The ROM does not show which local was
                         // shared: bob in its place scores 85.
                         amount = random_u32() % 10U + 10;
                         if (random_u32() & 1) {
-                            leaf->field_44 = amount;
+                            chain->swayStep = amount;
                         } else {
-                            leaf->field_44 = -amount;
+                            chain->swayStep = -amount;
                         }
-                        leaf->field_4C = 0;
+                        chain->swayDelay = 0;
                     }
                 } else {
-                    bob = sinf(leaf->field_40 * 0.017453292f) * leaf->field_48;
-                    lift = sinf((leaf->field_40 + 30.0f) * 0.017453292f) * leaf->field_48 * 5.0f;
+                    bob = sinf(chain->swayPhase * 0.017453292f) * chain->swayAmount;
+                    lift = sinf((chain->swayPhase + 30.0f) * 0.017453292f) * chain->swayAmount * 5.0f;
                     offsets[4][0] += cosH * lift;
                     offsets[0][0] += cosH * bob;
                     offsets[4][2] += -sinH * lift;
                     offsets[0][2] += -sinH * bob;
                     if (gPaused == 0 && gFrameTimeDivisor == 0 && !steered) {
-                        leaf->field_40 += leaf->field_44;
-                        if (leaf->field_40 > 360.0f || leaf->field_40 < -360.0f) {
-                            if (fabsf(leaf->field_44) > 15.0f) {
-                                leaf->field_44 *= 0.5f;
-                                leaf->field_48 *= 0.5f;
-                                if (leaf->field_40 > 360.0f) {
-                                    leaf->field_40 -= 360.0f;
+                        chain->swayPhase += chain->swayStep;
+                        if (chain->swayPhase > 360.0f || chain->swayPhase < -360.0f) {
+                            if (fabsf(chain->swayStep) > 15.0f) {
+                                chain->swayStep *= 0.5f;
+                                chain->swayAmount *= 0.5f;
+                                if (chain->swayPhase > 360.0f) {
+                                    chain->swayPhase -= 360.0f;
                                 } else {
-                                    leaf->field_40 += 360.0f;
+                                    chain->swayPhase += 360.0f;
                                 }
                             } else {
-                                leaf->field_4C = random_u32() % 200U;
+                                chain->swayDelay = random_u32() % 200U;
                             }
                         }
                     }
                 }
             } else if (gPaused == 0 && gFrameTimeDivisor == 0) {
-                leaf->field_4C = 200;
+                chain->swayDelay = 200;
             }
         }
         if (state == 2) {
-            blend = (30 - leaf->field_4E) / 30.0f;
+            blend = (30 - chain->blendTicks) / 30.0f;
         }
         for (j = 1; j < 5; j++) {
             i = j - 1;
@@ -387,83 +388,83 @@ void func_1503B9BC(s32 arg0) {
             // (0x1503BDF8, 0x1503C244), then this segment x (0x1503C74C), all in $f22. A separate local grows
             // the 0x150 frame to 0x158 (score 5084). The ROM does not show which local was shared: the speed in
             // heading instead scores 420.
-            x = leaf->points[i][0] + offsets[i][0] * actor->xz_scale;
-            y = leaf->points[i][1] + offsets[i][1] * actor->y_scale;
-            z = leaf->points[i][2] + offsets[i][2] * actor->xz_scale;
+            x = chain->points[i][0] + offsets[i][0] * actor->xz_scale;
+            y = chain->points[i][1] + offsets[i][1] * actor->y_scale;
+            z = chain->points[i][2] + offsets[i][2] * actor->xz_scale;
             if (i == 0) {
-                x -= D_800C4008[0];
-                y -= D_800C4008[1];
-                z -= D_800C4008[2];
+                x -= gJointChainAnchor[0];
+                y -= gJointChainAnchor[1];
+                z -= gJointChainAnchor[2];
             } else {
-                x -= leaf->points[i - 1][0];
-                y -= leaf->points[i - 1][1];
-                z -= leaf->points[i - 1][2];
+                x -= chain->points[i - 1][0];
+                y -= chain->points[i - 1][1];
+                z -= chain->points[i - 1][2];
             }
             inv = 1.0f / sqrtf(x * x + y * y + z * z);
             x *= inv;
             y *= inv;
             z *= inv;
-            goal[0] = leaf->points[i][0] + lengths[i] * x * actor->xz_scale;
-            goal[1] = leaf->points[i][1] + lengths[i] * y * actor->y_scale;
-            goal[2] = leaf->points[i][2] + lengths[i] * z * actor->xz_scale;
+            goal[0] = chain->points[i][0] + lengths[i] * x * actor->xz_scale;
+            goal[1] = chain->points[i][1] + lengths[i] * y * actor->y_scale;
+            goal[2] = chain->points[i][2] + lengths[i] * z * actor->xz_scale;
             if (gPaused == 0 && gFrameTimeDivisor == 0) {
-                delta = goal[0] - leaf->points[j][0];
+                delta = goal[0] - chain->points[j][0];
                 if (!reset) {
-                    delta *= D_80098710[i];
+                    delta *= gJointChainXZResponse[i];
                 }
-                leaf->points[j][0] += delta;
-                delta = goal[1] - leaf->points[j][1];
+                chain->points[j][0] += delta;
+                delta = goal[1] - chain->points[j][1];
                 if (!reset) {
-                    delta *= D_80098720[i];
+                    delta *= gJointChainYResponse[i];
                 }
-                leaf->points[j][1] += delta;
-                delta = goal[2] - leaf->points[j][2];
+                chain->points[j][1] += delta;
+                delta = goal[2] - chain->points[j][2];
                 if (!reset) {
-                    delta *= D_80098710[i];
+                    delta *= gJointChainXZResponse[i];
                 }
-                leaf->points[j][2] += delta;
+                chain->points[j][2] += delta;
             }
-            dir[0] = leaf->points[j][0] - leaf->points[i][0];
-            dir[1] = leaf->points[j][1] - leaf->points[i][1];
-            dir[2] = leaf->points[j][2] - leaf->points[i][2];
+            dir[0] = chain->points[j][0] - chain->points[i][0];
+            dir[1] = chain->points[j][1] - chain->points[i][1];
+            dir[2] = chain->points[j][2] - chain->points[i][2];
             inv = 1.0f / sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
             dir[0] *= inv;
             dir[1] *= inv;
             dir[2] *= inv;
             bend = math_acos_clamped(x * dir[0] + y * dir[1] + z * dir[2]);
             bend = fabsf(bend * 57.295776f);
-            if (gPaused == 0 && gFrameTimeDivisor == 0 && D_80098730[i] < bend) {
-                factor = D_80098730[i] / bend;
+            if (gPaused == 0 && gFrameTimeDivisor == 0 && gJointChainBendThresholds[i] < bend) {
+                factor = gJointChainBendThresholds[i] / bend;
                 factor = 1.0f - factor;
                 if (reset) {
                     factor = 1.0f;
                 }
-                delta = goal[0] - leaf->points[j][0];
-                leaf->points[j][0] += delta * factor;
-                delta = goal[1] - leaf->points[j][1];
-                leaf->points[j][1] += delta * factor;
-                delta = goal[2] - leaf->points[j][2];
-                leaf->points[j][2] += delta * factor;
+                delta = goal[0] - chain->points[j][0];
+                chain->points[j][0] += delta * factor;
+                delta = goal[1] - chain->points[j][1];
+                chain->points[j][1] += delta * factor;
+                delta = goal[2] - chain->points[j][2];
+                chain->points[j][2] += delta * factor;
             }
-            dir[0] = leaf->points[j][0] - leaf->points[i][0];
-            dir[1] = leaf->points[j][1] - leaf->points[i][1];
-            dir[2] = leaf->points[j][2] - leaf->points[i][2];
+            dir[0] = chain->points[j][0] - chain->points[i][0];
+            dir[1] = chain->points[j][1] - chain->points[i][1];
+            dir[2] = chain->points[j][2] - chain->points[i][2];
             inv = 1.0f / sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
             dir[0] *= inv;
             dir[1] *= inv;
             dir[2] *= inv;
-            leaf->points[j][0] = leaf->points[i][0] + dir[0] * lengths[i] * actor->xz_scale;
-            leaf->points[j][1] = leaf->points[i][1] + dir[1] * lengths[i] * actor->y_scale;
-            leaf->points[j][2] = leaf->points[i][2] + dir[2] * lengths[i] * actor->xz_scale;
+            chain->points[j][0] = chain->points[i][0] + dir[0] * lengths[i] * actor->xz_scale;
+            chain->points[j][1] = chain->points[i][1] + dir[1] * lengths[i] * actor->y_scale;
+            chain->points[j][2] = chain->points[i][2] + dir[2] * lengths[i] * actor->xz_scale;
         }
-        func_1503CB98(arg0, state, blend, leaf);
+        actor_apply_joint_chain(actorIndex, state, blend, chain);
     }
 }
 void matrix_scale_translate(void *, f32, f32, f32, f32, f32, f32);
 void matrix_look_at_transform(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_150A9B0C(f32 *, f32, f32, f32, f32, f32, f32);
 
-void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
+void actor_apply_joint_chain(s32 actorIndex, s32 mode, f32 blend, ActorJointChain *chain) {
     f32 length;
     f32 normal[3];
     f32 x, y, z, nextX, nextY, nextZ;
@@ -482,7 +483,7 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
     s32 k;
     s32 offset;
 
-    body = &gActors[arg0];
+    body = &gActors[actorIndex];
     func_150A9B0C(matrix[0], body->pitch, body->yaw, body->roll, 1.0f, 1.0f, 1.0f);
     // RULE-EXCEPTION: byte offset, the reference steps it in its own register (0x1503CC50 li $s1,0x600); indexing by joint + 24 drops it
     offset = 24 * sizeof(f32 [4][4]);
@@ -548,6 +549,6 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
         i++;
     } while (&chain->points[i] < &chain->points[4]);
     if (mode != 2) {
-        chain->field_4E = 30;
+        chain->blendTicks = 30;
     }
 }

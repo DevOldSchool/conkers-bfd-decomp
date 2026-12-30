@@ -59,47 +59,47 @@ void placed_object_scroll_with_cog_speed(PlacedObject *object) {
 }
 void music_change(s32, s32, s32);
 void music_stop(s32, s32);
-void func_15179FE0(u8, s16, s16, s16, s8, u16, u16, u8, u8, u8, s32);
+void tumbling_strip_create(u8, s16, s16, s16, s8, u16, u16, u8, u8, u8, s32);
 /* This unit's complete .data section, 0x800887F0-0x800887F8 plus end-of-object
  * padding to 0x80088800.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 /* Unreferenced by native code: one zero word before the state flag. */
 u32 D_800887F0[1] = { 0 };
-s32 D_800887F4 = 0;
+s32 gCogLandUpperMusicActive = 0;
 
-void level_w1_cog_land_update(s32 arg0) {
+void level_w1_cog_land_update(s32 view) {
     s32 x;
     s32 z;
     s32 dy;
     s32 distance;
-    s32 yaw;
+    s32 textureFrame;
     u8 angle;
 
-    x = (s32)gCameras[arg0].position.x + 0x972;
-    dy = (s32)gCameras[arg0].position.y - 0x9C4;
-    z = (s32)gCameras[arg0].position.z - 0x6EF;
+    x = (s32)gCameras[view].position.x + 0x972;
+    dy = (s32)gCameras[view].position.y - 0x9C4;
+    z = (s32)gCameras[view].position.z - 0x6EF;
     if (dy >= -0xC7 && x * x + z * z < 0x15F900) {
-        if (D_800887F4 == 0) {
+        if (gCogLandUpperMusicActive == 0) {
             music_change(0x5F, 0xF, 6);
             music_stop(0x10, 4);
-            D_800887F4 = 1;
+            gCogLandUpperMusicActive = 1;
         }
-    } else if (D_800887F4 != 0) {
+    } else if (gCogLandUpperMusicActive != 0) {
         music_change(0xF, 0x5F, 4);
         music_change(0x10, 0, 3);
-        D_800887F4 = 0;
+        gCogLandUpperMusicActive = 0;
     }
     // RULE-EXCEPTION: reuse, dy holds the height above 0x62F after 0x150C7A78 (addiu $v1,$a1,-0x62F shares dy's $v1); a separate local scores 53 (45 block-scoped)
-    dy = (s32)gCameras[arg0].position.y - 0x62F;
+    dy = (s32)gCameras[view].position.y - 0x62F;
     if (dy < 0 && x * x + z * z < 0xC5C10 && (random_u32() & 0xFFFF) < 0x2000) {
         distance = random_u32() % 900U;
         angle = random_u32();
         // RULE-EXCEPTION: reuse, x and z hold the spawn position after 0x150C7BB4/0x150C7BD8 (mfc1 $s0,$ft2 / mfc1 $s1,$ft0 overwrite the offset registers); separate spawn locals score 5179
         x = math_cos_byte(angle) * (f32)distance + -2418.0f;
         z = math_sin_byte(angle) * (f32)distance + 1775.0f;
-        yaw = (random_u32() & 0xFFFF) * 2 * (1.0f / 65536.0f);
-        func_15179FE0(yaw, x, 0x62F, z, 7, 0x4B0, 0x25, 0xA, 0x1E, 3, 8);
+        textureFrame = (random_u32() & 0xFFFF) * 2 * (1.0f / 65536.0f);
+        tumbling_strip_create(textureFrame, x, 0x62F, z, 7, 0x4B0, 0x25, 0xA, 0x1E, 3, 8);
     }
 }
 

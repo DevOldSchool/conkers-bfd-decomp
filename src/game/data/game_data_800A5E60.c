@@ -18,74 +18,74 @@
  */
 
 /* Rows of action numbers for the 22 level slots, one array each: actor_create_start_effects calls
- * gActorStartEffectCallbacks[gActorStartEffectsByLevel[second][first]], and actor_get_start_effects sets both indices. It gives rows 0, 1 and 7
- * four, nine and two values of first, and every other row it reaches only 0. This one is row 3, for which
- * actor_get_start_effects sets no first index, so it is not read; its count of one is the least it can be and rests
- * on the space (four bytes with alignment). */
-const u8 D_800A5E60[1] = { 0 };
+ * gActorStartEffectCallbacks[gActorStartEffectsByLevel[levelSlot][column]].
+ * actor_get_start_effects selects four columns for row 0, nine for 1 and two for 7.
+ * Other rows use only column zero, if any. Row 3 has no selected column. Its declared
+ * count of one is the minimum that fits the four bytes including alignment. */
+const u8 gStartEffectsBarnOutside[1] = { 0 };
 /* Row 0. */
-const u8 D_800A5E64[4] = { 1, 2, 8, 11 };
+const u8 gStartEffectsBrontoCavern[4] = { 1, 2, 8, 11 };
 /* Row 1. */
-const u8 D_800A5E68[9] = { 3, 7, 7, 7, 7, 4, 5, 6, 9 };
+const u8 gStartEffectsBoilerRoom[9] = { 3, 7, 7, 7, 7, 4, 5, 6, 9 };
 /* Row 2: not read, for the same reason as row 3; its count of one rests on the space in the same way. */
-const u8 D_800A5E74[1] = { 0 };
+const u8 gStartEffectsTheWindmill[1] = { 0 };
 /* Rows 4 to 21. */
-const u8 D_800A5E78[1] = { 12 };
-const u8 D_800A5E7C[1] = { 16 };
-const u8 D_800A5E80[1] = { 14 };
-const u8 D_800A5E84[2] = { 15, 31 };
-const u8 D_800A5E88[1] = { 0 };
-const u8 D_800A5E8C[1] = { 21 };
-const u8 D_800A5E90[1] = { 24 };
-const u8 D_800A5E94[1] = { 25 };
-const u8 D_800A5E98[1] = { 26 };
-const u8 D_800A5E9C[1] = { 27 };
-const u8 D_800A5EA0[1] = { 32 };
-const u8 D_800A5EA4[1] = { 33 };
-const u8 D_800A5EA8[1] = { 34 };
-const u8 D_800A5EAC[1] = { 35 };
-const u8 D_800A5EB0[1] = { 37 };
-const u8 D_800A5EB4[1] = { 40 };
-const u8 D_800A5EB8[1] = { 44 };
-const u8 D_800A5EBC[1] = { 57 };
-/* Action numbers by second (0 to 21), for an actor on a level that has a row; all are 0, which means no
+const u8 gStartEffectsBarnArena[1] = { 12 };
+const u8 gStartEffectsDogFish[1] = { 16 };
+const u8 gStartEffectsOutsideMolehole[1] = { 14 };
+const u8 gStartEffectsTankFactory[2] = { 15, 31 };
+const u8 gStartEffectsDinoArena[1] = { 0 };
+const u8 gStartEffectsDogFishNurseryPart1[1] = { 21 };
+const u8 gStartEffectsLiftTunnel[1] = { 24 };
+const u8 gStartEffectsFlameTunnel[1] = { 25 };
+const u8 gStartEffectsMachineGunNest[1] = { 26 };
+const u8 gStartEffectsCanyon[1] = { 27 };
+const u8 gStartEffectsTankTunnel[1] = { 32 };
+const u8 gStartEffectsWarBoss[1] = { 33 };
+const u8 gStartEffectsBullPaddock[1] = { 34 };
+const u8 gStartEffectsPooCabin[1] = { 35 };
+const u8 gStartEffectsLab[1] = { 37 };
+const u8 gStartEffectsPooBoss[1] = { 40 };
+const u8 gStartEffectsFrontend[1] = { 44 };
+const u8 gStartEffectsMultiplayerBeach[1] = { 57 };
+/* Action numbers by levelSlot (0 to 21), for an actor on a level that has a row; all are 0, which means no
  * action. */
-const u8 D_800A5EC0[22] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-/* Action numbers by third (0 to 27), which actor_get_start_effects sets from the actor id. */
+const u8 gActorStartEffectLevelDefaults[22] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+/* Action numbers by modelSlot (0 to 27), which actor_get_start_effects sets from the actor id. */
 const u8 gActorStartEffectsByModel[28] = {
     10, 13, 17, 18, 19, 20, 22, 28, 29, 30, 36, 38,
     39, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 52,
     53, 54, 55, 56,
 };
 /* One record for each of the 28 effect kinds, reached through gAttachedEffectKinds, which lists them in kind order:
- * index of the query (gAttachedEffectControlCallbacks) and of the signal (gAttachedEffectDestroyCallbacks), then two parent kinds; -1 is none. Here
+ * the control and destroy callback indices, then the child and sibling links. A value of -1 means none. Here
  * in address order: kinds 27 to 21, 8, 9, 10, 18, 11, 16, 17, 19, 20, 15, 12, 13, 14, 7, 6, 4, 3, 5, 2, 1
  * and 0. */
-const s16 D_800A5EF4[4] = { 7, 0, -1, -1 };
-const s16 D_800A5EFC[4] = { 7, 0, -1, 27 };
-const s16 D_800A5F04[4] = { 6, 0, -1, 26 };
-const s16 D_800A5F0C[4] = { 0, 2, -1, 25 };
-const s16 D_800A5F14[4] = { 0, 0, -1, -1 };
-const s16 D_800A5F1C[4] = { 0, 0, -1, 23 };
-const s16 D_800A5F24[4] = { 0, 0, -1, 22 };
-const s16 D_800A5F2C[4] = { 1, 0, 9, -1 };
-const s16 D_800A5F34[4] = { 1, 0, -1, -1 };
-const s16 D_800A5F3C[4] = { 1, 0, -1, 10 };
-const s16 D_800A5F44[4] = { 0, 0, -1, 19 };
-const s16 D_800A5F4C[4] = { 3, 1, 12, 16 };
-const s16 D_800A5F54[4] = { 0, 0, 17, 18 };
-const s16 D_800A5F5C[4] = { 0, 0, -1, -1 };
-const s16 D_800A5F64[4] = { 0, 0, -1, 20 };
-const s16 D_800A5F6C[4] = { 5, 0, -1, 21 };
-const s16 D_800A5F74[4] = { 3, 0, -1, -1 };
-const s16 D_800A5F7C[4] = { 3, 1, 14, 15 };
-const s16 D_800A5F84[4] = { 4, 1, -1, -1 };
-const s16 D_800A5F8C[4] = { 3, 1, -1, 13 };
-const s16 D_800A5F94[4] = { 1, 0, -1, 8 };
-const s16 D_800A5F9C[4] = { 2, 0, -1, 7 };
-const s16 D_800A5FA4[4] = { 1, 0, -1, -1 };
-const s16 D_800A5FAC[4] = { 1, 0, -1, 4 };
-const s16 D_800A5FB4[4] = { 1, 0, 6, -1 };
-const s16 D_800A5FBC[4] = { 1, 0, 3, 5 };
-const s16 D_800A5FC4[4] = { 1, 0, 2, 11 };
-const s16 D_800A5FCC[4] = { 0, -1, 1, -1 };
+const s16 gAttachedEffectKind27[4] = { 7, 0, -1, -1 };
+const s16 gAttachedEffectKind26[4] = { 7, 0, -1, 27 };
+const s16 gAttachedEffectKind25[4] = { 6, 0, -1, 26 };
+const s16 gAttachedEffectKind24[4] = { 0, 2, -1, 25 };
+const s16 gAttachedEffectKind23[4] = { 0, 0, -1, -1 };
+const s16 gAttachedEffectKind22[4] = { 0, 0, -1, 23 };
+const s16 gAttachedEffectKind21[4] = { 0, 0, -1, 22 };
+const s16 gAttachedEffectKind8[4] = { 1, 0, 9, -1 };
+const s16 gAttachedEffectKind9[4] = { 1, 0, -1, -1 };
+const s16 gAttachedEffectKind10[4] = { 1, 0, -1, 10 };
+const s16 gAttachedEffectKind18[4] = { 0, 0, -1, 19 };
+const s16 gAttachedEffectKind11[4] = { 3, 1, 12, 16 };
+const s16 gAttachedEffectKind16[4] = { 0, 0, 17, 18 };
+const s16 gAttachedEffectKind17[4] = { 0, 0, -1, -1 };
+const s16 gAttachedEffectKind19[4] = { 0, 0, -1, 20 };
+const s16 gAttachedEffectKind20[4] = { 5, 0, -1, 21 };
+const s16 gAttachedEffectKind15[4] = { 3, 0, -1, -1 };
+const s16 gAttachedEffectKind12[4] = { 3, 1, 14, 15 };
+const s16 gAttachedEffectKind13[4] = { 4, 1, -1, -1 };
+const s16 gAttachedEffectKind14[4] = { 3, 1, -1, 13 };
+const s16 gAttachedEffectKind7[4] = { 1, 0, -1, 8 };
+const s16 gAttachedEffectKind6[4] = { 2, 0, -1, 7 };
+const s16 gAttachedEffectKind4[4] = { 1, 0, -1, -1 };
+const s16 gAttachedEffectKind3[4] = { 1, 0, -1, 4 };
+const s16 gAttachedEffectKind5[4] = { 1, 0, 6, -1 };
+const s16 gAttachedEffectKind2[4] = { 1, 0, 3, 5 };
+const s16 gAttachedEffectKind1[4] = { 1, 0, 2, 11 };
+const s16 gAttachedEffectKind0[4] = { 0, -1, 1, -1 };

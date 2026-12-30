@@ -12,76 +12,76 @@
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u8 gSmokeEmitterObjectIds[2] = { 247, 246 };
-const f32 D_800A0FE4[2][3] = { { -26.08121f, 28.21353f, 482.1082f }, { 22.96786f, 28.15965f, 437.60574f } };
-const f32 D_800A0FFC[2][3] = { { -25.56817f, 28.21346f, 536.2602f }, { 22.96786f, 80.0f, 480.60574f } };
+const f32 gSmokeEmitterOrigins[2][3] = { { -26.08121f, 28.21353f, 482.1082f }, { 22.96786f, 28.15965f, 437.60574f } };
+const f32 gSmokeEmitterAimPoints[2][3] = { { -25.56817f, 28.21346f, 536.2602f }, { 22.96786f, 80.0f, 480.60574f } };
 
-typedef struct Game10E510Object1060 {
-    u8 pad0[0x10];
+typedef struct SmokeEmitterObject {
+    u8 unk_0[0x10];
     s16 x;
-    u8 pad12[2];
+    u8 unk_12[2];
     s16 z;
-} Game10E510Object1060;
+} SmokeEmitterObject;
 
-typedef struct Game10E510Payload1060 {
+typedef struct SmokeEmitterState {
     u8 index;
-    u8 pad1[3];
-    Game10E510Object1060 *object;
-    s32 value;
-    f32 zero;
-} Game10E510Payload1060;
+    u8 unk_1[3];
+    SmokeEmitterObject *object;
+    s32 leaf;
+    f32 accumulator;
+} SmokeEmitterState;
 
 void *memcpy(void *, const void *, u32);
 void collision_select_layer(s32);
 s32 spatial_tree_find_leaf(s32, s32);
 
-s32 placed_object_smoke_emitter_create(u8 arg0, u8 arg1, s32 group) {
+s32 placed_object_smoke_emitter_create(u8 index, u8 eventKey, s32 group) {
     TimedEffect *result;
-    Game10E510Payload1060 payload;
+    SmokeEmitterState payload;
 
-    if (arg0 < 0) {
+    if (index < 0) {
         return 0;
     }
-    if (arg0 >= 2) {
+    if (index >= 2) {
         return 0;
     }
-    payload.index = arg0;
-    payload.object = placed_object_find_by_id(gSmokeEmitterObjectIds[arg0]);
+    payload.index = index;
+    payload.object = placed_object_find_by_id(gSmokeEmitterObjectIds[index]);
     if (payload.object == 0) {
         return 0;
     }
     collision_select_layer(0);
-    payload.value = spatial_tree_find_leaf(payload.object->x, payload.object->z);
-    payload.zero = 0.0f;
-    result = timer_callback_object_create(0x12C, -1, 0x1F, -1, 0, 0x1F, 0x10, arg1, group);
+    payload.leaf = spatial_tree_find_leaf(payload.object->x, payload.object->z);
+    payload.accumulator = 0.0f;
+    result = timer_callback_object_create(0x12C, -1, 0x1F, -1, 0, 0x1F, 0x10, eventKey, group);
     if (result != 0) {
         memcpy(result + 1, &payload, 0x10U);
     }
     return (s32)result;
 }
 f32 random_fraction(void);
-void placed_object_transform_point_list(Game10E510Object1060 *, f32 **, f32 **, s32);
+void placed_object_transform_point_list(SmokeEmitterObject *, f32 **, f32 **, s32);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
-void placed_object_smoke_emitter_update(TimedEffect *arg0) {
-    Game10E510Payload1060 *payload;
+void placed_object_smoke_emitter_update(TimedEffect *effect) {
+    SmokeEmitterState *payload;
     s32 i;
     s16 mask;
     SpriteEffectParams descriptor;
     f32 extra;
     f32 offset[3];
 
-    payload = (Game10E510Payload1060 *)(arg0 + 1);
-    payload->zero += (204.0f + random_fraction() * 159.0f) * 0.001f * gFrameTimeStep;
-    if (payload->zero > 1.0f) {
+    payload = (SmokeEmitterState *)(effect + 1);
+    payload->accumulator += (204.0f + random_fraction() * 159.0f) * 0.001f * gFrameTimeStep;
+    if (payload->accumulator > 1.0f) {
         i = 0;
         mask = 0;
         for (; i <= gViewLastIndex; i++) {
             mask |= 1 << i;
         }
-        if (!(((s16 *)payload->value)[1] & mask)) {
+        if (!(((s16 *)payload->leaf)[1] & mask)) {
             do {
-                payload->zero -= 1.0f;
-            } while (payload->zero > 1.0f);
+                payload->accumulator -= 1.0f;
+            } while (payload->accumulator > 1.0f);
             return;
         }
         {
@@ -94,8 +94,8 @@ void placed_object_smoke_emitter_update(TimedEffect *arg0) {
             descriptor.fadeTime = 0x21;
             descriptor.fadeRate = 7;
             descriptor.flags = 0x1CE05;
-            descriptor.unk_60 = 6;
-            descriptor.unk_61 = 8;
+            descriptor.primMode = 6;
+            descriptor.envMode = 8;
             descriptor.updateCallback = 0x10;
             descriptor.expiredCallback = -1;
             descriptor.geometryClear = 0;
@@ -104,7 +104,7 @@ void placed_object_smoke_emitter_update(TimedEffect *arg0) {
             descriptor.gravity = 0.0f;
             descriptor.drawCallback = -1;
             descriptor.callbackSet = 0;
-            descriptor.unk_22 = 0x27;
+            descriptor.resizeTime = 0x27;
             descriptor.red = 0xDD;
             descriptor.green = 0xD3;
             descriptor.blue = 0xCD;
@@ -114,9 +114,9 @@ void placed_object_smoke_emitter_update(TimedEffect *arg0) {
             descriptor.blue2 = 0x5A;
             descriptor.intensity = 0xFF;
             extra = 0.962339f;
-            descriptor.unk_24 = 1.011462f;
-            sources[0] = D_800A0FE4[payload->index];
-            sources[1] = D_800A0FFC[payload->index];
+            descriptor.resizeRate = 1.011462f;
+            sources[0] = gSmokeEmitterOrigins[payload->index];
+            sources[1] = gSmokeEmitterAimPoints[payload->index];
             targets[0] = &descriptor.position.x;
             targets[1] = offset;
             placed_object_transform_point_list(payload->object, sources, targets, 2);
@@ -145,11 +145,11 @@ void placed_object_smoke_emitter_update(TimedEffect *arg0) {
             descriptor.velocity.x = offset[0] * speed;
             descriptor.velocity.y = offset[1] * speed;
             descriptor.velocity.z = offset[2] * speed;
-            object = sprite_effect_create(&descriptor, 1, 4, arg0->unk_0C, arg0->link.group);
+            object = sprite_effect_create(&descriptor, 1, 4, effect->unk_0C, effect->link.group);
             if (object != NULL) {
                 memcpy(object + 1, &extra, 4);
             }
-            payload->zero -= 1.0f;
-        } while (payload->zero > 1.0f);
+            payload->accumulator -= 1.0f;
+        } while (payload->accumulator > 1.0f);
     }
 }

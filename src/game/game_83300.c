@@ -14,17 +14,17 @@
  */
 
 /* Three tables of this unit's own functions.
- * D_80099420: the run time of animations 20 to 23 of character 0x92, which animation_start reads by
+ * gModel92AnimationDurations: the run time of animations 20 to 23 of character 0x92, which animation_start reads by
  * the animation id less 20. The index has no check; four entries reach the next table.
- * D_80099428: the animation list, ended by 0, that player_choose_animation hands to the sound callback
- * D_1000EFB4.
- * D_8009942C: the eye texture of each blink step (0 to 2) of character 0x5B, which actors_scroll_textures
+ * gSound61EAnimations: the animation list, ended by 0, that player_choose_animation hands to the sound callback
+ * sound_callback_follow_actor_animation_runtime.
+ * gModel5BBlinkTextures: the eye texture of each blink step (0 to 2) of character 0x5B, which actors_scroll_textures
  * reads.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u16 D_80099420[4] = { 533, 270, 264, 585 };
-const u16 D_80099428[2] = { 0xE9, 0 };
-const s32 D_8009942C[3] = { 18, 11, 19 };
+const u16 gModel92AnimationDurations[4] = { 533, 270, 264, 585 };
+const u16 gSound61EAnimations[2] = { 0xE9, 0 };
+const s32 gModel5BBlinkTextures[3] = { 18, 11, 19 };
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -144,16 +144,16 @@ void bullshark_keep_in_range(Actor *arg0) {
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_15056258(void *arg) {
-    f32 *arg0 = arg;
-    f32 cur;
+void actor_follow_water_height(void *actor) {
+    f32 *values = actor;
+    f32 waterY;
     f32 delta;
     f32 scale;
 
-    cur = arg0[0x118 / 4];
-    delta = cur - arg0[0x11C / 4];
-    arg0[0x11C / 4] = cur;
-    scale = 2.0f * (arg0[0x18 / 4] - ((cur - 60.0f) - 170.0f));
+    waterY = values[0x118 / 4];
+    delta = waterY - values[0x11C / 4];
+    values[0x11C / 4] = waterY;
+    scale = 2.0f * (values[0x18 / 4] - ((waterY - 60.0f) - 170.0f));
     if (scale < 0.0f) {
         return;
     }
@@ -163,7 +163,7 @@ void func_15056258(void *arg) {
     if (scale > 300.0f) {
         scale = 300.0f;
     }
-    arg0[0x18 / 4] += scale * delta * 0.002997f;
+    values[0x18 / 4] += scale * delta * 0.002997f;
 }
 
 // A joint matrix as fixed-point Mtx (matrix_array_to_fixed converts them in place): the integer half of the y translation.
@@ -189,7 +189,7 @@ typedef struct Game83300RiderRecord562FC {
 struct Game83300State585F0;
 u8 actor_turn_towards(struct Game83300State585F0 *, u8, u16);
 u32 actor_find_action_by_kind(s32, Actor *);
-void func_150649A0(u32, u32);
+void actor_copy_animation_time(u32, u32);
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 void actor_play_animation(Actor *, u16, f32, f32, f32, f32, s32);
 
@@ -222,12 +222,12 @@ void actor_update_carried(Actor *self) {
     self->fallStartY = self->y_position;
     self->gravity = 4.5f;
     self->y_velocity = 0.0f;
-    if (self->unk21C < 30) {
-        self->unk21C += gFrameSteps;
+    if (self->scriptTimer < 30) {
+        self->scriptTimer += gFrameSteps;
     }
     if (self->id == 0x57) {
         self->parentJoint = 9;
-        if (self->unk21C < 10) {
+        if (self->scriptTimer < 10) {
             return;
         }
         linked = 1;
@@ -240,10 +240,10 @@ void actor_update_carried(Actor *self) {
         if (gActors[index].animationId.uh == 0x117) {
             variant = 2;
         }
-        func_150649A0(index, gDebugActorIndex);
+        actor_copy_animation_time(index, gDebugActorIndex);
     } else if (self->id == 0x8C) {
         self->parentJoint = 4;
-        if (self->unk21C < 10) {
+        if (self->scriptTimer < 10) {
             return;
         }
         linked = 1;
@@ -253,7 +253,7 @@ void actor_update_carried(Actor *self) {
         if (gActors[index].animationId.uh == 0x1A7) {
             variant = 2;
         }
-        func_150649A0(index, gDebugActorIndex);
+        actor_copy_animation_time(index, gDebugActorIndex);
     } else if (self->id == 0xA8 || self->id == 0xA9) {
         self->parentJoint = 9;
         linked = 1;
@@ -284,8 +284,8 @@ void actor_update_carried(Actor *self) {
         }
         linked = 1;
     }
-    if (self->unk21C < 20) {
-        lerp = (f32)self->unk21C / 50.0f;
+    if (self->scriptTimer < 20) {
+        lerp = (f32)self->scriptTimer / 50.0f;
         if (gLevelStartKind != 0) {
             lerp = 1.0f;
         }
@@ -299,12 +299,12 @@ void actor_update_carried(Actor *self) {
         mtx = (struct Game83300RiderMtx562FC *)gActors[index].jointMatrices;
         offset = self->unk10C / 100;
         if (gActors[index].interaction_state != 0x15) {
-            // RULE-EXCEPTION: in-place update, 0x150566A8 addiu $a0,$v1,0x240 is computed before the unk21C test; mtx = (struct Game83300RiderMtx562FC *)gActors[index].jointMatrices + 9 scores 485, &mtx[9] also scores 0
+            // RULE-EXCEPTION: in-place update, 0x150566A8 addiu $a0,$v1,0x240 is computed before the scriptTimer test; mtx = (struct Game83300RiderMtx562FC *)gActors[index].jointMatrices + 9 scores 485, &mtx[9] also scores 0
             mtx += 9;
-            if (self->unk21C >= 7) {
+            if (self->scriptTimer >= 7) {
                 self->y_position = mtx->transY;
-                if (self->unk21C < 14) {
-                    offset = (f32)self->unk21C / 14.0f * offset;
+                if (self->scriptTimer < 14) {
+                    offset = (f32)self->scriptTimer / 14.0f * offset;
                 }
                 self->y_position += offset;
             }
@@ -320,7 +320,7 @@ void actor_update_carried(Actor *self) {
         animIndex = actor_find_action_by_kind(0x39, self);
         self->facingAngle = gActors[index].facingAngle;
         self->y_position = gActors[index].y_position - 10.0f;
-        if (self->heightAboveGround > 100.0f && self->unk21C >= 21) {
+        if (self->heightAboveGround > 100.0f && self->scriptTimer >= 21) {
             variant = 1;
         } else {
             rate = 0.0f;
@@ -393,7 +393,7 @@ void actor_start_turn_animation(Actor *arg0, u8 arg1, u8 arg2) {
     entry = &D_80099A3C[arg2][index];
     if (*entry != 0xFF) {
         arg0->scriptCommand -= 1;
-        arg0->unk21C = 0x4E20;
+        arg0->scriptTimer = 0x4E20;
         arg0->moveMode = 0xD;
         arg0->stickSpeed = 0.0f;
         arg0->wantedAnimation = *entry;
@@ -414,10 +414,10 @@ void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 math_heading(f32, f32, s32);
 s32 actor_turn_move_angle(Actor *, u16);
 u8 actor_turn_towards(struct Game83300State585F0 *, u8, u16);
-void func_1504C9E4(Actor *, s8, u8);
+void actor_approach_aim_pitch(Actor *, s8, u8);
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 void actor_approach_speed(f32, void *, f32, f32, u8);
-void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_look_at_view(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 s32 matrix_depth_in_bounds(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 void actor_run_script_movement(Actor *arg0) {
@@ -469,14 +469,14 @@ void actor_run_script_movement(Actor *arg0) {
     canAct = 1;
     if (arg0->unk23A) {
         arg0->scriptCommand = (struct216 *)actor_find_script_command(4, arg0->unk23A);
-        arg0->unk21C = 0;
+        arg0->scriptTimer = 0;
         arg0->unk23A = 0;
     }
     if (gCutsceneActorsOnly != 0 && cutscene_controls_actor(arg0) != 0) {
         return;
     }
     if ((arg0->movementControl & 0x1000) && arg0->heightAboveGround < 0.2f) {
-        arg0->unk21C = 0;
+        arg0->scriptTimer = 0;
     }
     actor_script_run(arg0);
     mode = arg0->moveMode;
@@ -509,14 +509,14 @@ void actor_run_script_movement(Actor *arg0) {
         targetZ = route->z - arg0->z_position;
     }
     if ((arg0->taskAttributes & 4) && !(arg0->taskAttributes & 1) && (mode == 1 || mode == 3)) {
-        arg0->unk21C = 0;
+        arg0->scriptTimer = 0;
     }
     if ((arg0->taskAttributes & 1) && (mode == 0 || mode == 5)) {
         if (actor_path_area_contains(arg0, arg0->unk_25B) != 0) {
             arg0->scriptCommand = (struct216 *)actor_find_script_command(1, arg0->sightScriptKey);
-            arg0->unk21C = 0;
+            arg0->scriptTimer = 0;
             arg0->unkA8 = arg0->unk_25B | 0x80;
-            arg0->unk222 = arg0->unk_25B;
+            arg0->scriptTarget = arg0->unk_25B;
         }
     }
     if (arg0->unk_25A != 0) {
@@ -524,7 +524,7 @@ void actor_run_script_movement(Actor *arg0) {
     }
     if (mode == 1 || mode == 0xC || mode == 2 || mode == 3 || mode == 9 || mode == 0xA ||
         (mode == 6 && !(arg0->moveFlags & 1))) {
-        targetIndex = arg0->unk222;
+        targetIndex = arg0->scriptTarget;
         target = &gActors[targetIndex];
         targetX = target->x_position;
         targetZ = target->z_position;
@@ -540,7 +540,7 @@ void actor_run_script_movement(Actor *arg0) {
         dz = targetZ - arg0->z_position;
         dist = sqrtf(dx * dx + dz * dz);
         if (mode == 1 && arg0->stickSpeed > 1.0f && sqrtf(rangeSq) < dist * 0.8f) {
-            arg0->unk21C = 0;
+            arg0->scriptTimer = 0;
         }
         if (arg0->id != 0x16) {
             if (mode == 1 && arg0->nearScriptKey != 0 && (dist < 370.0f || arg0->id == 0x21) &&
@@ -562,11 +562,11 @@ void actor_run_script_movement(Actor *arg0) {
             }
             if ((arg0->moveFlags & 0x80) &&
                 fabsf((arg0->y_position - arg0->heightAboveGround) - (target->y_position - target->heightAboveGround)) > 30.0f) {
-                arg0->unk21C = 0;
+                arg0->scriptTimer = 0;
             }
             if (arg0->moveMode != 0xF) {
-                if (actor_path_area_contains(arg0, arg0->unk222) == 0) {
-                    arg0->unk21C = 0;
+                if (actor_path_area_contains(arg0, arg0->scriptTarget) == 0) {
+                    arg0->scriptTimer = 0;
                 }
             }
             if (arg0->sightDelay != 0) {
@@ -588,7 +588,7 @@ void actor_run_script_movement(Actor *arg0) {
                 }
                 if (arg0->nearBlockedHeight != 0) {
                     lookDist = arg0->nearBlockedHeight * 8.0f;
-                    if (gDebugActorIndex != 0 && fabsf(arg0->y_position - D_800CC2E8) < lookDist) {
+                    if (gDebugActorIndex != 0 && fabsf(arg0->y_position - gFirstActorY) < lookDist) {
                         allowed = 0;
                     }
                 }
@@ -598,7 +598,7 @@ void actor_run_script_movement(Actor *arg0) {
                         tolerance = arg0->nearAngle;
                         if (((((arg0->moveAngle - heading) >> 8) + tolerance / 2) & 0xFF) < tolerance) {
                             arg0->scriptCommand = (struct216 *)actor_find_script_command(2, arg0->nearScriptKey);
-                            arg0->unk21C = 0;
+                            arg0->scriptTimer = 0;
                         }
                     }
                 }
@@ -640,15 +640,15 @@ void actor_run_script_movement(Actor *arg0) {
             }
             if (best != 0) {
                 arg0->scriptCommand = (struct216 *)actor_find_script_command(0, arg0->foundScriptKey);
-                arg0->unk21C = 0;
-                arg0->unk222 = best - 1;
+                arg0->scriptTimer = 0;
+                arg0->scriptTarget = best - 1;
                 arg0->unkA8 = best + 0x7F;
                 arg0->sightDelay = 5;
                 if (arg0->foundActorScriptKey != 0) {
                     gActorCurrent = gActors + best - 1;
                     (gActors + best - 1)->scriptCommand = (struct216 *)actor_find_script_command(0, arg0->foundActorScriptKey);
-                    (gActors + best - 1)->unk21C = 0;
-                    (gActors + best - 1)->unk222 = gDebugActorIndex;
+                    (gActors + best - 1)->scriptTimer = 0;
+                    (gActors + best - 1)->scriptTarget = gDebugActorIndex;
                     gActorCurrent = arg0;
                 }
             }
@@ -659,8 +659,8 @@ void actor_run_script_movement(Actor *arg0) {
             if (info->minSpeed <= arg0->xz_velocity) {
                 if (actor_path_area_contains(arg0, 0) != 0) {
                     found = 0;
-                    ddx = D_800CC2E4 - arg0->unk_1A4;
-                    ddz = arg0->unk_1A8 - D_800CC2EC;
+                    ddx = gFirstActorX - arg0->boxFrontX;
+                    ddz = arg0->boxFrontZ - gFirstActorZ;
                     if (arg0->id == 0x9E && arg0->unk2E4.w == 0) {
                         rangeSq = 129600.0f;
                     }
@@ -673,7 +673,7 @@ void actor_run_script_movement(Actor *arg0) {
                                 height = arg0->sightHeight * 8.0f;
                             }
                             if (gDebugActorIndex != 0 &&
-                                (!arg0->sightHeight || fabsf(arg0->y_position - D_800CC2E8) < height)) {
+                                (!arg0->sightHeight || fabsf(arg0->y_position - gFirstActorY) < height)) {
                                 if (arg0->id == 0x9E) {
                                     f32 matrix[16];
                                     f32 aimX;
@@ -684,9 +684,11 @@ void actor_run_script_movement(Actor *arg0) {
                                     aimX += arg0->x_position;
                                     aimZ += arg0->z_position;
                                     aimY += arg0->y_position;
-                                    func_15047390(matrix, arg0->x_position, arg0->y_position, arg0->z_position, aimX, aimY, aimZ,
+                                    matrix_look_at_view(matrix, arg0->x_position, arg0->y_position,
+                                        arg0->z_position, aimX, aimY, aimZ,
                                                   0.0f, 1.0f, 0.0f);
-                                    if (matrix_depth_in_bounds(matrix, D_800CC2E4, D_800CC2E8, D_800CC2EC, 80.0f, 80.0f,
+                                    if (matrix_depth_in_bounds(matrix, gFirstActorX, gFirstActorY, gFirstActorZ,
+                                         80.0f, 80.0f,
                                                       0.0f, 4000.0f, 320.0f, 320.0f) != 0) {
                                         found = 1;
                                     }
@@ -711,8 +713,8 @@ void actor_run_script_movement(Actor *arg0) {
                         } else {
                             arg0->scriptCommand = (struct216 *)actor_find_script_command(1, arg0->sightScriptKey);
                         }
-                        arg0->unk21C = 0;
-                        arg0->unk222 = found - 1;
+                        arg0->scriptTimer = 0;
+                        arg0->scriptTarget = found - 1;
                         arg0->unkA8 = found + 0x7F;
                     }
                 }
@@ -720,9 +722,9 @@ void actor_run_script_movement(Actor *arg0) {
         }
         if (mode != 9) {
             if (mode == 6 || mode == 0xC) {
-                targetX = gActors[arg0->unk222].x_position;
-                targetZ = gActors[arg0->unk222].z_position;
-                targetY = gActors[arg0->unk222].y_position;
+                targetX = gActors[arg0->scriptTarget].x_position;
+                targetZ = gActors[arg0->scriptTarget].z_position;
+                targetY = gActors[arg0->scriptTarget].y_position;
             } else {
                 targetX = gSpawnPaths[arg0->spawnIndex][arg0->pathPointIndex + 1].x;
                 targetZ = gSpawnPaths[arg0->spawnIndex][arg0->pathPointIndex + 1].z;
@@ -734,7 +736,7 @@ void actor_run_script_movement(Actor *arg0) {
                 f32 offY;
 
                 if (mode == 6 && (arg0->moveFlags & 1)) {
-                    arg0->unk86 = gActors[arg0->unk222].facingAngle >> 8;
+                    arg0->unk86 = gActors[arg0->scriptTarget].facingAngle >> 8;
                 }
                 arg0->unk86 += arg0->orbitStep;
                 offX = arg0->orbitRadius * 16.0f;
@@ -751,8 +753,8 @@ void actor_run_script_movement(Actor *arg0) {
         targetY = arg0->y_position - targetY;
         if (mode == 6 && (arg0->moveFlags & 1) && fabsf(targetX) + fabsf(targetZ) < 100.0f) {
             speed = 0.0f;
-            targetX = gActors[arg0->unk222].x_position - arg0->x_position;
-            targetZ = arg0->z_position - gActors[arg0->unk222].z_position;
+            targetX = gActors[arg0->scriptTarget].x_position - arg0->x_position;
+            targetZ = arg0->z_position - gActors[arg0->scriptTarget].z_position;
             arg0->targetAngle = math_heading(targetX, targetZ, 0);
         } else if (arg0->stickSpeed >= 0.5f && !(arg0->movementControl & 0x40)) {
             arg0->targetAngle = math_heading(targetX, targetZ, 0);
@@ -774,11 +776,11 @@ void actor_run_script_movement(Actor *arg0) {
         if (mode == 2) {
             arg0->targetAngle ^= 0x8000;
             if (!(arg0->movementControl & 0x4000)) {
-                arg0->targetAngle += ((arg0->unk21C / 100 & 0x20) - 0x10) << 8;
+                arg0->targetAngle += ((arg0->scriptTimer / 100 & 0x20) - 0x10) << 8;
             }
         }
         if (arg0->moveMode == 0x11) {
-            arg0->targetAngle += ((arg0->unk21C / 100 & 0x10) - 8) << 9;
+            arg0->targetAngle += ((arg0->scriptTimer / 100 & 0x10) - 8) << 9;
         }
         if ((arg0->movementControl & 0x200) && arg0->unk1F4 < 3.0f) {
             turnSpeed = 0;
@@ -802,8 +804,8 @@ void actor_run_script_movement(Actor *arg0) {
             speed = 0.0f;
             if (arg0->sharpTurnScriptKey && arg0->xz_velocity > 15.0f) {
                 arg0->scriptCommand = (struct216 *)actor_find_script_command(6, arg0->sharpTurnScriptKey);
-                arg0->unk21C = 0;
-                arg0->unk222 = 0;
+                arg0->scriptTimer = 0;
+                arg0->scriptTarget = 0;
             }
         }
         if ((mode == 0 || mode == 0xA) && distance < arriveDist) {
@@ -822,9 +824,9 @@ void actor_run_script_movement(Actor *arg0) {
                 }
             }
             if (!(arg0->movementControl & 0x10)) {
-                arg0->unk21C = 0;
+                arg0->scriptTimer = 0;
             }
-            arg0->pathPointIndex += arg0->unk221;
+            arg0->pathPointIndex += arg0->pathStep;
             arg0->pathPointIndex += count;
             arg0->pathPointIndex %= count;
             if (arg0->pathPointIndex < arg0->firstPathPoint) {
@@ -833,11 +835,13 @@ void actor_run_script_movement(Actor *arg0) {
         }
         angle = arg0->targetAngle;
         if (arg0->movementControl & 0x20000) {
-            angle = math_heading(gActors[arg0->unk222].x_position - arg0->x_position, arg0->z_position - gActors[arg0->unk222].z_position, 0);
+            angle = math_heading(gActors[arg0->scriptTarget].x_position - arg0->x_position,
+                                 arg0->z_position - gActors[arg0->scriptTarget].z_position, 0);
         }
         turnResult = actor_turn_towards((struct Game83300State585F0 *)arg0, accel, angle);
         rate2 = arg0->deceleration / 10.0f;
-        if (arg0->hopVelocity != 0 && arg0->heightAboveGround == 0.0f && !(arg0->hopVelocity & 3 & D_800D1548)) {
+        if (arg0->hopVelocity != 0 && arg0->heightAboveGround == 0.0f &&
+             !(arg0->hopVelocity & 3 & gActorUpdateCount)) {
             arg0->animationId.uh = 0xFF;
             arg0->y_velocity = arg0->hopVelocity;
         }
@@ -857,9 +861,10 @@ void actor_run_script_movement(Actor *arg0) {
             if (gLevel == LEVEL_W2_MACHINEGUNNEST) {
                 pitch -= 45.0f * arg0->y_scale;
             }
-            func_1504C9E4(arg0, (s16)math_heading(sqrtf(targetX * targetX + targetZ * targetZ), pitch, 0) / 200, 0);
+            actor_approach_aim_pitch(arg0, (s16)math_heading(sqrtf(targetX * targetX + targetZ * targetZ), pitch,
+                                     0) / 200, 0);
         } else if (arg0->aimPitch != 0) {
-            func_1504C9E4(arg0, 0, 0);
+            actor_approach_aim_pitch(arg0, 0, 0);
         }
         if (arg0->noShoveFlags & 0x40000) {
             f32 velX;
@@ -939,7 +944,7 @@ void actor_update_wanted_animation(Actor *arg0, f32 arg1) {
         rate = 0.0f;
     }
     actor_play_animation(arg0, arg0->wantedAnimation, rate,
-                 (f32)arg0->unk1D0, 0.0f, 0.0f, 0);
+                 (f32)arg0->wantedBlendTime, 0.0f, 0.0f, 0);
     if (arg0->animationRateControl == 0xFF) {
         fade = (f32)gMusicBeatLevels[gMusicBeatPlayer][0];
         if (fade >= 0.0f) {
@@ -1091,7 +1096,7 @@ f32 collision_get_placed_object_height(f32, f32, f32);
 void collision_query_ground_with_fallback_mode(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32,
                                                u16, Actor *, f32, f32, s32);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
-void func_150B9ED0(void *, f32, f32, u8, s32);
+void actor_create_wall_mark_and_spray(void *, f32, f32, u8, s32);
 s32 actor_find_target_in_front(Actor *, u16 *, u8, u8, u8);
 void actor_event_play_channel2_to_1800(void);
 
@@ -1144,17 +1149,17 @@ void actor_update_ground(Actor *actor, f32 arg1) {
             f32 oldZ = actor->z_position;
 
             if (actor->id == 0x1B || actor->id == 0x7E) {
-                D_800CBDD3 = 1;
+                gCollisionExtraPushTest = 1;
             }
             actor_collide_with_triangles(actor->old_x_position, actor->old_y_position, actor->old_z_position, actor, 1, 0);
             if (actor->id == 0x1B || actor->id == 0x7E) {
-                D_800CBDD3 = 0;
+                gCollisionExtraPushTest = 0;
             }
             if (oldX != actor->x_position || oldZ != actor->z_position) {
                 actor->movementControl |= 0x10000;
                 if (actor->wallScriptKey != 0) {
                     if (actor->id == 0xC) {
-                        func_150B9ED0(actor, oldX, oldZ, 0xFF, 0);
+                        actor_create_wall_mark_and_spray(actor, oldX, oldZ, 0xFF, 0);
                     }
                     actor->scriptKey = actor->wallScriptKey;
                     actor->wallScriptKey = 0;
@@ -1206,31 +1211,32 @@ void actor_update_ground(Actor *actor, f32 arg1) {
         actor->gravity = 0.0f;
         actor->xz_velocity = 0.0f;
         actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->dropScriptKey);
-        actor->unk21C = 0;
+        actor->scriptTimer = 0;
         actor->dropScriptKey = 0;
     } else {
         actor->groundY = height;
     }
 }
-void actor_keep_height_between(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
-    f32 temp_fv0;
-    f32 temp_fv1;
+void actor_keep_height_between(Actor *actor, f32 upperY, f32 gravityAbove, f32 lowerY, f32 gravityBelow,
+                               f32 maxRiseSpeed, f32 minVelocityY) {
+    f32 heightOrLimit;
+    f32 velocityY;
 
-    temp_fv0 = arg0->y_position;
-    if (arg1 < temp_fv0) {
-        arg0->gravity = arg2;
-    } else if (temp_fv0 < arg3) {
-        arg0->gravity = arg4;
+    heightOrLimit = actor->y_position;
+    if (upperY < heightOrLimit) {
+        actor->gravity = gravityAbove;
+    } else if (heightOrLimit < lowerY) {
+        actor->gravity = gravityBelow;
     }
-    temp_fv0 = arg5;
-    temp_fv1 = arg0->y_velocity;
-    if (temp_fv0 < temp_fv1) {
-        arg0->y_velocity = temp_fv0;
+    heightOrLimit = maxRiseSpeed;
+    velocityY = actor->y_velocity;
+    if (heightOrLimit < velocityY) {
+        actor->y_velocity = heightOrLimit;
         return;
     }
-    temp_fv0 = arg6;
-    if (temp_fv1 < temp_fv0) {
-        arg0->y_velocity = temp_fv0;
+    heightOrLimit = minVelocityY;
+    if (velocityY < heightOrLimit) {
+        actor->y_velocity = heightOrLimit;
     }
 }
 void actor_update_floating(Actor *arg0, f32 arg1, f32 scale) {
@@ -1294,10 +1300,10 @@ void actor_update_floating(Actor *arg0, f32 arg1, f32 scale) {
         }
     }
 }
-void func_150511E8(u8 *);
+void actor_apply_ground_slope(u8 *);
 void actor_keep_in_zone_set(Actor *, s32);
 void bullshark_keep_in_range(Actor *);
-void func_15056258(void *);
+void actor_follow_water_height(void *);
 void actor_update_ground(Actor *, f32);
 void actor_update_water_current(s32);
 void actor_move(Actor *);
@@ -1315,7 +1321,7 @@ void actor_update_physics(Actor *arg0) {
 
     scale = 0.5f;
     gActorTouchMask = 0;
-    if ((arg0->carrierActor == 0 || arg0->unk21C < 16) &&
+    if ((arg0->carrierActor == 0 || arg0->scriptTimer < 16) &&
         arg0->moveMode != 8) {
         actor_move(arg0);
         actor_apply_gravity(arg0);
@@ -1330,14 +1336,14 @@ void actor_update_physics(Actor *arg0) {
     }
     flags = arg0->movementControl;
     if ((flags & 0x40000) && ((flags & 0x12000) || gActorTouchMask != 0)) {
-        arg0->unk21C = 0;
+        arg0->scriptTimer = 0;
     }
     value = arg0->floatWeight;
     if (value != 0) {
         actor_update_floating(arg0, (f32)value * 0.01f, 1.0f);
     }
     if (arg0->noShoveFlags & 0x20000) {
-        func_15056258(arg0);
+        actor_follow_water_height(arg0);
     }
     if (arg0->in_water != 0) {
         actor_update_water_current((s32)arg0);
@@ -1346,7 +1352,7 @@ void actor_update_physics(Actor *arg0) {
         arg0->groundY = -5000.0f;
     }
     if (arg0->noShoveFlags & 0x180000) {
-        func_150511E8((u8 *)arg0);
+        actor_apply_ground_slope((u8 *)arg0);
     }
     actor_update_landing(arg0, arg0->groundY);
     if ((arg0->movementControl & 0x1000) &&
@@ -1467,62 +1473,62 @@ typedef struct Game83300AnimationRecord {
  * passed to actor_find_action_by_kind), then the four morph offsets of actors_scroll_textures, defined below.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u16 D_800860C0[6] = { 0xD5, 0x114, 0x17, 0x288, 0x34, 0x1FA };
-f32 D_800860CC[6] = { 3.0f, 1.0f, 1.0f, 1.0f, 1.5f, 1.0f };
-u16 D_800860E4[6] = { 0xD, 0xD, 0x39, 0xD, 0xD, 0xD };
+u16 gCarrierAnimations[6] = { 0xD5, 0x114, 0x17, 0x288, 0x34, 0x1FA };
+f32 gCarrierAnimationSpeeds[6] = { 3.0f, 1.0f, 1.0f, 1.0f, 1.5f, 1.0f };
+u16 gCarriedActionKinds[6] = { 0xD, 0xD, 0x39, 0xD, 0xD, 0xD };
 u16 math_heading(f32, f32, s32);
 u32 actor_find_action_by_kind(s32, Actor *);
 void actor_start_action_phase(s32, void *);
 
-void actor_attach_to_carrier(Actor *arg0, s32 arg1, void *arg2) {
-    Actor *other;
+void actor_attach_to_carrier(Actor *carried, s32 carrierIndex, void *carriedModel) {
+    Actor *carrier;
     Game83300AnimationRecord *animations;
     s32 selection;
 
-    arg0->noShoveFlags &= 0xFF7FFFFF;
-    arg0->carrierActor = arg1 + 0x64;
-    arg0->unk21C = 0;
-    other = &gActors[arg1];
-    arg0->gravity = 4.0f;
-    arg0->taskAttributes &= ~8;
-    other->counter5 = 0xFF;
-    other->disable_run = 0xFF;
-    arg2 = (void *)(u32)arg0->id;
+    carried->noShoveFlags &= 0xFF7FFFFF;
+    carried->carrierActor = carrierIndex + 0x64;
+    carried->scriptTimer = 0;
+    carrier = &gActors[carrierIndex];
+    carried->gravity = 4.0f;
+    carried->taskAttributes &= ~8;
+    carrier->counter5 = 0xFF;
+    carrier->disable_run = 0xFF;
+    carriedModel = (void *)(u32)carried->id;
     selection = 0;
-    if ((u32)arg2 == 0x57) selection = 1;
-    if (other->id == 0x9B) selection = 2;
-    if ((u32)arg2 == 0x5E) selection = 3;
-    if ((u32)arg2 == 0x3C) {
-        other->carriedActor = 0;
+    if ((u32)carriedModel == 0x57) selection = 1;
+    if (carrier->id == 0x9B) selection = 2;
+    if ((u32)carriedModel == 0x5E) selection = 3;
+    if ((u32)carriedModel == 0x3C) {
+        carrier->carriedActor = 0;
         selection = 4;
-        other->moveAngle = math_heading(
-            arg0->x_position - other->x_position,
-            other->z_position - arg0->z_position, 0);
+        carrier->moveAngle = math_heading(
+            carried->x_position - carrier->x_position,
+            carrier->z_position - carried->z_position, 0);
     }
-    arg2 = (void *)(u32)arg0->id;
-    if ((u32)arg2 == 0x89) selection = 5;
-    actor_play_animation(other, D_800860C0[selection], D_800860CC[selection],
+    carriedModel = (void *)(u32)carried->id;
+    if ((u32)carriedModel == 0x89) selection = 5;
+    actor_play_animation(carrier, gCarrierAnimations[selection], gCarrierAnimationSpeeds[selection],
         0.0f, 0.0f, 0.0f, 0);
-    arg0->stunned = 0xFE;
-    arg0->actionPhase = 0;
-    arg0->actionIndex = actor_find_action_by_kind(D_800860E4[selection], arg0);
-    arg0->animationId.uh = 0xFFFF;
-    actor_start_action_phase(gDebugActorIndex, arg0);
-    if (gModelAnimationRoutes[arg0->id] != 0) {
-        animations = ((GameA28B0RouteHeader *)gModelAnimationRoutes[arg0->id] - 1)->records;
-        if (animations != 0 && (animations[arg0->actionIndex].phases[2].flags & 2)) {
-            arg0->facingAngle = other->facingAngle;
+    carried->stunned = 0xFE;
+    carried->actionPhase = 0;
+    carried->actionIndex = actor_find_action_by_kind(gCarriedActionKinds[selection], carried);
+    carried->animationId.uh = 0xFFFF;
+    actor_start_action_phase(gDebugActorIndex, carried);
+    if (gModelAnimationRoutes[carried->id] != 0) {
+        animations = ((ModelRouteHeader *)gModelAnimationRoutes[carried->id] - 1)->records;
+        if (animations != 0 && (animations[carried->actionIndex].phases[2].flags & 2)) {
+            carried->facingAngle = carrier->facingAngle;
         }
-        if (animations == 0 || !(animations[arg0->actionIndex].phases[2].flags & 1)) {
-            arg0->yawFromCarrier = (s32)(arg0->facingAngle -
-                other->facingAngle) >> 8;
+        if (animations == 0 || !(animations[carried->actionIndex].phases[2].flags & 1)) {
+            carried->yawFromCarrier = (s32)(carried->facingAngle -
+                carrier->facingAngle) >> 8;
             return;
         }
-        arg0->yawFromCarrier = 0;
+        carried->yawFromCarrier = 0;
         return;
     }
-    arg0->yawFromCarrier = (s32)(arg0->facingAngle -
-        other->facingAngle) >> 8;
+    carried->yawFromCarrier = (s32)(carried->facingAngle -
+        carrier->facingAngle) >> 8;
 }
 
 void actor_attach_to_carrier(Actor *, s32, void *);
@@ -1646,7 +1652,7 @@ typedef struct Game83300Triangle {
     Game83300Point vertices[3];
 } Game83300Triangle;
 
-void func_15049350(Game83300Triangle);
+void collision_compute_triangle_plane(Game83300Triangle);
 
 void actor_move(Actor *arg0) {
     f32 x;
@@ -1662,7 +1668,7 @@ void actor_move(Actor *arg0) {
 
     speed = arg0->xz_velocity;
     angle = arg0->moveAngle;
-    if (D_800D1548 == 1) {
+    if (gActorUpdateCount == 1) {
         return;
     }
     if (arg0->motionFlags & 8) {
@@ -1723,9 +1729,9 @@ void actor_move(Actor *arg0) {
             triangle.vertices[i].values[1] = arg0->groundVertices[i][1];
             triangle.vertices[i].values[2] = arg0->groundVertices[i][2];
         }
-        func_15049350(triangle);
-        if (D_800CC214 != 0.0f) {
-            vertical = (-D_800CC210 * x - D_800CC218 * z) / D_800CC214;
+        collision_compute_triangle_plane(triangle);
+        if (gTrianglePlaneY != 0.0f) {
+            vertical = (-gTrianglePlaneX * x - gTrianglePlaneZ * z) / gTrianglePlaneY;
             if (vertical > 4.0f || arg0->interaction_state != 1 ||
                 arg0->extension->transport != 2) {
                 length = sqrtf(x * x + z * z + vertical * vertical);
@@ -1812,7 +1818,7 @@ void actor_approach_speed(f32 arg0, void *arg1, f32 arg2, f32 arg3, u8 arg4) {
 
     arg2 *= gActorTimeStep;
     arg3 = decel * gActorTimeStep;
-    if ((D_800CC27C != 0) && (actor->heightAboveGround < 5.0f) && (actor->kind != 0x1E)) {
+    if ((gSlideClass != 0) && (actor->heightAboveGround < 5.0f) && (actor->kind != 0x1E)) {
         arg2 = 0.0f;
     }
     if (actor->kind == 1) {
@@ -1988,7 +1994,7 @@ typedef struct Game83300ActorState {
     u8 unk_95;
     u8 pad96;
     s8 unk_97;
-    u8 unk_98;
+    u8 climbRopeId;
     u8 pad99[0x7B];
     s16 unk_114;
     u8 pad116[0x4];
@@ -2006,10 +2012,10 @@ typedef struct {
     void *field_318;
 } Game83300DispatchState;
 
-void func_15055C88(Actor *);
+void player_begin_shrinking_death(Actor *);
 void actor_create_ground_puff(u8, s32, s32, s32, s32, s32, s32, s32, s32);
 void player_die(void *, s32);
-void func_15060B70(u16, s32);
+void actor_play_landing_sound(u16, s32);
 void actor_play_voice_sound(s32, Game83300DispatchState *);
 void player_burst_on_ground(void *, u8, s32);
 
@@ -2078,14 +2084,14 @@ void player_update_landing(Actor *actor, f32 floor) {
                 ((struct Game83300ActorState *)actor->extension)->unk_51 = 1;
                 actor->extension->jumpStage = 0;
             }
-            actor->unk100 &= 0xFD;
+            actor->movementAnimationFlags &= 0xFD;
             if (((actor->groundMaterial >> 12) & 0xF) == 1) {
                 if (gLevel == LEVEL_W1_DINO_ARENA) {
                     player_burst_on_ground(actor, 0xFF, 1);
                     player_die(actor, 8);
                     return;
                 }
-                func_15055C88(actor);
+                player_begin_shrinking_death(actor);
                 return;
             }
             // RULE-EXCEPTION: interchangeable, this switch and those on unkA9 and type emit the same code as if/else but add uopt blocks,
@@ -2117,7 +2123,7 @@ void player_update_landing(Actor *actor, f32 floor) {
                         // RULE-EXCEPTION: mask, the reference masks the comparison result (xori, sltiu, andi 0x1F at 0x1505AD24)
                         if (((actor->groundMaterial >> 12) & 0xF) == 2 || ((actor->groundMaterial == 0x13) & 0x1F)) {
                             animation = 0xC8;
-                            func_15060B70(0x1B8, (s32)actor);
+                            actor_play_landing_sound(0x1B8, (s32)actor);
                             rate = 1.0f;
                         } else {
                             if (actor->health != 0) {
@@ -2178,7 +2184,7 @@ void player_update_landing(Actor *actor, f32 floor) {
                     }
                     actor->heightAboveGround = 0.0f;
                     actor->moveAngle = actor->facingAngle;
-                    actor->unk100 &= 0x8B;
+                    actor->movementAnimationFlags &= 0x8B;
                     actor->y_position = floor;
                     actor->unkA9 = 0;
                     actor->y_velocity = -4.0f;
@@ -2227,7 +2233,7 @@ void player_update_landing(Actor *actor, f32 floor) {
                         recoil = 0xFF;
                         actor_play_animation(actor, 0x4B, 1.0f, 2.0f, 0.0f, 0.0f, 0);
                         if (gDebugActorIndex < 4) {
-                            actor->extension->unk57 = 1;
+                            actor->extension->slamLanded = 1;
                         }
                         if (!woken) {
                             actor_play_voice_sound(0x19, (Game83300DispatchState *)actor);
@@ -2240,17 +2246,18 @@ void player_update_landing(Actor *actor, f32 floor) {
                         animation = 0;
                         if ((s32)actor->heightAboveGround > 0) {
                             if (actor->extension->actionStage != 1 && actor->extension->actionStage != 3 && actor->extension->transport == 0 &&
-                                ((actor->unk100 & 0x10) ||
-                                 (!(actor->unk100 & 8) &&
-                                  ((actor->stickSpeed == 0.0f && actor->unkA8 == 0) || (actor->unk100 & 4))))) {
-                                if (actor->unk100 & 0x10) {
+                                ((actor->movementAnimationFlags & 0x10) ||
+                                 (!(actor->movementAnimationFlags & 8) &&
+                                  ((actor->stickSpeed == 0.0f && actor->unkA8 == 0) ||
+                                   (actor->movementAnimationFlags & 4))))) {
+                                if (actor->movementAnimationFlags & 0x10) {
                                     actor->counter5 = 8;
-                                    if (!(actor->unk100 & 0x40)) {
+                                    if (!(actor->movementAnimationFlags & 0x40)) {
                                         actor->xz_velocity = 0.0f;
                                         actor->counter5 = 0xD;
                                         recoil = 5;
                                     }
-                                } else if (actor->unk100 & 4) {
+                                } else if (actor->movementAnimationFlags & 4) {
                                     actor->xz_velocity *= 0.7f;
                                     actor->counter5 = 0x14;
                                 } else {
@@ -2273,7 +2280,7 @@ void player_update_landing(Actor *actor, f32 floor) {
                             actor->counter5 = 0xFF;
                             if (type == 0xA || type == 0xB || type == 0xC || type == 0xF || type == 0x13) {
                                 animation = 0xC8;
-                                func_15060B70(0x1B8, (s32)actor);
+                                actor_play_landing_sound(0x1B8, (s32)actor);
                             } else {
                                 switch (type) {
                                     case 1:
@@ -2281,28 +2288,28 @@ void player_update_landing(Actor *actor, f32 floor) {
                                     case 7:
                                     case 0x11:
                                         animation = 0xC8;
-                                        func_15060B70(0xA7, (s32)actor);
+                                        actor_play_landing_sound(0xA7, (s32)actor);
                                         break;
                                     default:
                                         animation = 0x27;
-                                        func_15060B70(0xA7, (s32)actor);
+                                        actor_play_landing_sound(0xA7, (s32)actor);
                                         break;
                                 }
                             }
                         }
-                        if (animation != 0 && !(actor->unk100 & 0x20)) {
+                        if (animation != 0 && !(actor->movementAnimationFlags & 0x20)) {
                             actor_play_animation(actor, animation, 1.0f, 2.0f, 0.0f, 0.0f, 0);
                         }
-                        if (!(actor->unk100 & 0x80)) {
-                            actor->unk100 = 1;
+                        if (!(actor->movementAnimationFlags & 0x80)) {
+                            actor->movementAnimationFlags = 1;
                         }
                         if (!resetFlags) {
-                            actor->unk100 = 0x90;
+                            actor->movementAnimationFlags = 0x90;
                         }
                     } break;
                 }
-                if (actor->heightAboveGround > 0.0f && !(actor->unk100 & 8)) {
-                    if (D_800CC27C != 0) {
+                if (actor->heightAboveGround > 0.0f && !(actor->movementAnimationFlags & 8)) {
+                    if (gSlideClass != 0) {
                         if (actor->xz_velocity > 20.0f) {
                             actor->xz_velocity = 20.0f;
                         }
@@ -2317,7 +2324,7 @@ void player_update_landing(Actor *actor, f32 floor) {
                 }
                 actor->unkA9 = 0;
             }
-            if (!(actor->unk100 & 8)) {
+            if (!(actor->movementAnimationFlags & 8)) {
                 drop = 0.0f;
             } else {
                 drop = 0.1f;
@@ -2344,7 +2351,7 @@ void player_update_landing(Actor *actor, f32 floor) {
             if (actor->groundedUpdates < 250) {
                 actor->groundedUpdates = actor->groundedUpdates + 1;
             }
-            actor->unk100 &= 0x9F;
+            actor->movementAnimationFlags &= 0x9F;
         } else if (drop < 1.0f && actor->heightAboveGround > 0.0f) {
             drop = 1.0f;
         }
@@ -2447,81 +2454,81 @@ typedef struct {
 } Game83300TeamNotice;
 
 f32 actor_run_animation_events(void *, f32, u8);
-void func_151AE264(void *);
+void rope_rider_release(void *);
 void match_record_hit(void *, void *, s32);
 void effect_send_event_to_types(s32, s32, s32, u8);
 s32 actor_event_resolve_sound(void *, s32 *, s32);
 
-void actor_apply_hit(Actor *arg0, Actor *arg1, const Game83300Move *arg2, const Game83300Move *arg3,
-                   u8 arg4, s32 arg5, u8 arg6) {
+void actor_apply_hit(Actor *attacker, Actor *victim, const Game83300Move *moves, const Game83300Move *reactions,
+                   u8 moveIndex, s32 targetNumber, u8 damageMask) {
     u8 action;
     u8 handler;
     s32 index;
 
-    if (arg3[arg4].action & 0x80) {
-        action = arg3[arg4].action & 0x7F;
+    if (reactions[moveIndex].action & 0x80) {
+        action = reactions[moveIndex].action & 0x7F;
     } else {
-        action = arg2[arg4].action & 0x7F;
+        action = moves[moveIndex].action & 0x7F;
     }
-    arg1->unk10B = 0;
-    if ((arg2[arg4].traits & 1) && arg1->stunned != 0) {
-        arg6 = 0;
+    victim->unk10B = 0;
+    if ((moves[moveIndex].traits & 1) && victim->stunned != 0) {
+        damageMask = 0;
     }
-    if (!(arg3[arg4].flags & 0x40)) {
-        arg1->moveAngle = arg0->moveAngle + (arg3[arg4].angle << 8);
-        if (arg2[arg4].traits & 0x10) {
-            arg1->moveAngle = math_heading(arg1->x_position - arg0->x_position,
-                                                  arg0->z_position - arg1->z_position, 0);
+    if (!(reactions[moveIndex].flags & 0x40)) {
+        victim->moveAngle = attacker->moveAngle + (reactions[moveIndex].angle << 8);
+        if (moves[moveIndex].traits & 0x10) {
+            victim->moveAngle = math_heading(victim->x_position - attacker->x_position,
+                                                  attacker->z_position - victim->z_position, 0);
         }
-        if (arg0->id == 0x44) {
-            arg1->moveAngle = 0;
+        if (attacker->id == 0x44) {
+            victim->moveAngle = 0;
         }
     }
-    if ((arg2[arg4].flags | arg3[arg4].flags) & 0x20) {
-        arg1->unk10B |= 2;
+    if ((moves[moveIndex].flags | reactions[moveIndex].flags) & 0x20) {
+        victim->unk10B |= 2;
     }
-    arg1->hopVelocity = 0;
-    arg1->unk109 = arg3[arg4].field_20;
-    arg1->y_velocity = arg3[arg4].lift;
-    arg1->xz_velocity = arg3[arg4].forward;
-    arg1->gravity = arg3[arg4].side;
-    arg1->unk100 &= 0xD6;
-    if ((arg3[arg4].flags & arg6) < arg1->health) {
-        arg1->health -= arg3[arg4].flags & arg6;
+    victim->hopVelocity = 0;
+    victim->unk109 = reactions[moveIndex].field_20;
+    victim->y_velocity = reactions[moveIndex].lift;
+    victim->xz_velocity = reactions[moveIndex].forward;
+    victim->gravity = reactions[moveIndex].side;
+    victim->movementAnimationFlags &= 0xD6;
+    if ((reactions[moveIndex].flags & damageMask) < victim->health) {
+        victim->health -= reactions[moveIndex].flags & damageMask;
     } else {
-        arg1->health = 0;
+        victim->health = 0;
     }
-    if (arg1->interaction_state == 1) {
+    if (victim->interaction_state == 1) {
         void *savedActor;
         s32 savedIndex;
 
         savedActor = gActorCurrent;
         savedIndex = gDebugActorIndex;
-        gActorCurrent = arg1;
-        gDebugActorIndex = arg1 - gActors;
+        gActorCurrent = victim;
+        gDebugActorIndex = victim - gActors;
         if (gActors[gDebugActorIndex].extension->transport != 2) {
             gActors[gDebugActorIndex].extension->transport = 0;
         }
-        actor_run_animation_events(arg1, 800.0f, 1);
+        actor_run_animation_events(victim, 800.0f, 1);
         gActorCurrent = savedActor;
         gDebugActorIndex = savedIndex;
-        arg1->noShoveFlags &= 0xFEFF7FFF;
-        ((struct Game83300ActorState *)arg1->extension)->unk_95 = 0;
-        arg1->extension->unk6B = 0;
-        if (((struct Game83300ActorState *)arg1->extension)->unk_98 != 0) {
-            func_151AE264(arg1);
+        victim->noShoveFlags &= 0xFEFF7FFF;
+        ((struct Game83300ActorState *)victim->extension)->unk_95 = 0;
+        victim->extension->liftMode = 0;
+        if (((struct Game83300ActorState *)victim->extension)->climbRopeId != 0) {
+            rope_rider_release(victim);
         }
-        ((struct Game83300ActorState *)arg1->extension)->unk_54 = 0;
-        arg1->unk137 = 0;
-        if (arg1->parentIndexPlusOne != 0) {
+        ((struct Game83300ActorState *)victim->extension)->unk_54 = 0;
+        victim->unk137 = 0;
+        if (victim->parentIndexPlusOne != 0) {
             u8 id;
             Actor *other;
             s8 mode;
 
-            id = arg1->parentIndexPlusOne - 1;
+            id = victim->parentIndexPlusOne - 1;
             other = &gActors[id];
-            if ((other->id != 0x8A && other->id != 0x23) || arg1->health == 0 ||
-                (gMultiplayer != 0 && arg1->y_velocity > 30.0f)) {
+            if ((other->id != 0x8A && other->id != 0x23) || victim->health == 0 ||
+                (gMultiplayer != 0 && victim->y_velocity > 30.0f)) {
                 mode = 0;
                 if (other->id == 0x8A) {
                     mode = 1;
@@ -2538,98 +2545,100 @@ void actor_apply_hit(Actor *arg0, Actor *arg1, const Game83300Move *arg2, const 
                 }
                 other->forcedHiddenViews = 0;
                 other->carriedActor = 0;
-                arg1->hitRuleSet = 0;
-                arg1->parentIndexPlusOne = 0;
+                victim->hitRuleSet = 0;
+                victim->parentIndexPlusOne = 0;
             }
         }
     }
-    handler = arg3[arg4].handler;
+    handler = reactions[moveIndex].handler;
     if (handler == 0) {
-        handler = arg2[arg4].handler;
+        handler = moves[moveIndex].handler;
     }
     if (action != 0x27) {
-        gActorImpactCallbacks[handler](arg0, arg1, &action);
+        gActorImpactCallbacks[handler](attacker, victim, &action);
     }
     if (gMultiplayer != 0) {
         Actor *owner;
 
-        if (arg0->owner != 0) {
-            owner = &gActors[arg0->owner - 1];
+        if (attacker->owner != 0) {
+            owner = &gActors[attacker->owner - 1];
         } else {
-            owner = arg0;
+            owner = attacker;
         }
-        match_record_hit(owner, arg1, action);
+        match_record_hit(owner, victim, action);
     }
     {
         Game83300TeamNotice notice;
 
-        notice.actor = arg0;
-        notice.team = arg0->unique_id;
+        notice.actor = attacker;
+        notice.team = attacker->unique_id;
         effect_send_event_to_types(0, 0x68, (s32)&notice, 2);
-        notice.actor = arg1;
-        notice.team = arg1->unique_id;
+        notice.actor = victim;
+        notice.team = victim->unique_id;
         effect_send_event_to_types(0, 0x68, (s32)&notice, 2);
     }
-    if (arg2[arg4].sound != 0) {
-        gActorEventParameter = arg2[arg4].sound;
-        if (actor_event_resolve_sound(arg1, &gActorEventParameter, 0) != 0) {
-            sound_play_at_actor_overlap(D_800D1582, (Game83300DispatchState *)arg1, 0x6D60, 0x12C, 0x708);
+    if (moves[moveIndex].sound != 0) {
+        gActorEventParameter = moves[moveIndex].sound;
+        if (actor_event_resolve_sound(victim, &gActorEventParameter, 0) != 0) {
+            sound_play_at_actor_overlap(gActorEventParameterLowHalf, (Game83300DispatchState *)victim, 0x6D60,
+                                        0x12C, 0x708);
         }
-    } else if (arg3[arg4].sound != 0) {
-        gActorEventParameter = arg3[arg4].sound;
-        if (actor_event_resolve_sound(arg1, &gActorEventParameter, 0) != 0) {
-            sound_play_at_actor_overlap(D_800D1582, (Game83300DispatchState *)arg1, 0x6D60, 0x12C, 0x708);
-        }
-    }
-    arg0->hasHit = 0x3C;
-    if (gMultiplayer == 0 || arg1->interaction_state != 1) {
-        arg1->unk21C = 0;
-        if (arg2[arg4].traits & 0x100) {
-            arg1->scriptCommand = 0;
+    } else if (reactions[moveIndex].sound != 0) {
+        gActorEventParameter = reactions[moveIndex].sound;
+        if (actor_event_resolve_sound(victim, &gActorEventParameter, 0) != 0) {
+            sound_play_at_actor_overlap(gActorEventParameterLowHalf, (Game83300DispatchState *)victim, 0x6D60,
+                                        0x12C, 0x708);
         }
     }
-    index = arg5 - 1;
-    arg1->attackMoveIndexPlusOne = 0;
-    if (arg0->owner != 0) {
-        arg1->lastHitBy = arg0->owner + 0x7F;
+    attacker->hasHit = 0x3C;
+    if (gMultiplayer == 0 || victim->interaction_state != 1) {
+        victim->scriptTimer = 0;
+        if (moves[moveIndex].traits & 0x100) {
+            victim->scriptCommand = 0;
+        }
+    }
+    index = targetNumber - 1;
+    victim->attackMoveIndexPlusOne = 0;
+    if (attacker->owner != 0) {
+        victim->lastHitBy = attacker->owner + 0x7F;
     } else {
-        arg1->lastHitBy = gDebugActorIndex | 0x80;
+        victim->lastHitBy = gDebugActorIndex | 0x80;
     }
-    arg0->lastHitActor = index | 0x80;
+    attacker->lastHitActor = index | 0x80;
     if (action != 0x27) {
-        if ((arg2[arg4].traits & 0x40) && arg1->interaction_state == 1) {
+        if ((moves[moveIndex].traits & 0x40) && victim->interaction_state == 1) {
             ((struct Game83300ActorState *)gActors[index].extension)->unk_46 = 0x1F40;
         } else {
-            if (arg1->hitActionOverride != 0) {
-                action = arg1->hitActionOverride;
+            if (victim->hitActionOverride != 0) {
+                action = victim->hitActionOverride;
             }
-            arg1->stunned = 0xFE;
-            arg1->actionPhase = 0;
-            arg1->actionIndex = actor_find_action_by_kind(action, arg1);
-            arg1->animationId.uh = 0xFFFF;
-            actor_start_action_phase(index, arg1);
-            if (arg2[arg4].traits & 0x200) {
-                arg1->unk10B |= 0x20;
+            victim->stunned = 0xFE;
+            victim->actionPhase = 0;
+            victim->actionIndex = actor_find_action_by_kind(action, victim);
+            victim->animationId.uh = 0xFFFF;
+            actor_start_action_phase(index, victim);
+            if (moves[moveIndex].traits & 0x200) {
+                victim->unk10B |= 0x20;
             }
-            if (arg1->y_velocity > 0.0f) {
-                arg1->heightAboveGround += 0.1f;
+            if (victim->y_velocity > 0.0f) {
+                victim->heightAboveGround += 0.1f;
             }
-            if (arg2[arg4].traits & 8) {
-                arg1->unk10B |= 0x40;
-                D_800CC270 = arg0->x_position;
-                D_800CC274 = arg0->z_position;
-                D_800CC278 = arg0->y_position;
+            if (moves[moveIndex].traits & 8) {
+                victim->unk10B |= 0x40;
+                gHitPullOriginX = attacker->x_position;
+                gHitPullOriginZ = attacker->z_position;
+                gHitPullOriginY = attacker->y_position;
             }
         }
-        if (arg2[arg4].traits & 2) {
-            arg1->unk10B |= 0x80;
+        if (moves[moveIndex].traits & 2) {
+            victim->unk10B |= 0x80;
         }
     }
-    if ((arg2[arg4].traits & 0x400) || (arg3[arg4].traits & 0x400)) {
-        arg1->unk10B |= 4;
+    if ((moves[moveIndex].traits & 0x400) || (reactions[moveIndex].traits & 0x400)) {
+        victim->unk10B |= 4;
     }
-    if (arg2[arg4].field_22 & 0x80) {
-        arg1->immune = arg2[arg4].field_22 & 0x3F;
+    if (moves[moveIndex].field_22 & 0x80) {
+        victim->immune = moves[moveIndex].field_22 & 0x3F;
     }
 }
 
@@ -2648,14 +2657,14 @@ s32 actor_get_angle_from_facing(const Actor *arg0, const Actor *arg1) {
     return var_v1;
 }
 
-const Game83300Move *actor_get_moves(Actor *arg0) {
+const Game83300Move *actor_get_moves(Actor *actor) {
     const Game83300Move *result;
     Game83300Move **moves;
-    u8 index;
+    u8 modelId;
 
-    index = arg0->id;
-    if ((index != 0xFF) && (gModelAnimationRoutes[index] != 0)) {
-        moves = &((GameA28B0RouteHeader *)gModelAnimationRoutes[index] - 1)->unk_04;
+    modelId = actor->id;
+    if ((modelId != 0xFF) && (gModelAnimationRoutes[modelId] != 0)) {
+        moves = &((ModelRouteHeader *)gModelAnimationRoutes[modelId] - 1)->moves;
         result = *moves;
     } else {
         result = gDefaultMoves;
@@ -2665,157 +2674,157 @@ const Game83300Move *actor_get_moves(Actor *arg0) {
 
 void actor_play_voice_sound_at_volume(s32, Game83300DispatchState *, s32);
 
-s32 actor_receive_attack(Actor *arg0, Actor *arg1, const Game83300Move *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+s32 actor_receive_attack(Actor *attacker, Actor *victim, const Game83300Move *moves, s32 moveIndex, s32 targetNumber, s32 hitMask, s32 damageMask) {
     s32 i;
-    u8 done;
-    u8 id;
+    u8 handled;
+    u8 actionId;
     u8 count;
     // RULE-EXCEPTION: biased base, actions 5 to 7 pass the alternate table shifted by
-    // (param - arg3) rows. This can form a pointer before the array when param < arg3.
+    // (param - moveIndex) rows. This can form a pointer before the array when param < moveIndex.
     // US 0x1505C450, 0x1505C48C and 0x1505C4E8 form the base. actor_apply_hit adds the
     // original index back at 0x1505B9E8. Separate address arithmetic changes both functions.
-    const Game83300Move *next;
+    const Game83300Move *reactions;
     s32 angle;
 
-    done = 0;
-    id = arg2[arg3].action & 0x7F;
-    next = arg2;
-    if (arg1->hitRuleSet & 0x7F) {
-        const Game83300Rule *rules;
+    handled = 0;
+    actionId = moves[moveIndex].action & 0x7F;
+    reactions = moves;
+    if (victim->hitRuleSet & 0x7F) {
+        const ActorHitRule *rules;
 
-        count = D_8009A6A0[arg1->hitRuleSet & 0x7F];
-        rules = D_80086AA0[arg1->hitRuleSet & 0x7F];
+        count = gActorHitRuleCounts[victim->hitRuleSet & 0x7F];
+        rules = gActorHitRuleSets[victim->hitRuleSet & 0x7F];
         for (i = 0; i < count; i++) {
-            if ((!(rules[i].action & 0x80) && id == rules[i].id) || ((rules[i].action & 0x80) && id != rules[i].id)) {
+            if ((!(rules[i].action & 0x80) && actionId == rules[i].id) || ((rules[i].action & 0x80) && actionId != rules[i].id)) {
                 u8 action = rules[i].action & 0x7F;
 
-                if (rules[i].kind == 1 && actor_get_angle_from_facing(arg0, arg1) > 0x4000) {
+                if (rules[i].kind == 1 && actor_get_angle_from_facing(attacker, victim) > 0x4000) {
                     action = 0xFF;
                 }
-                if (rules[i].kind == 2 && actor_get_angle_from_facing(arg0, arg1) < 0x4000) {
+                if (rules[i].kind == 2 && actor_get_angle_from_facing(attacker, victim) < 0x4000) {
                     action = 0xFF;
                 }
-                if (rules[i].kind == 3 && arg1->stunned == 0) {
+                if (rules[i].kind == 3 && victim->stunned == 0) {
                     action = 0xFF;
                 }
-                if (rules[i].kind == 4 && arg1->stunned != 0) {
+                if (rules[i].kind == 4 && victim->stunned != 0) {
                     action = 0xFF;
                 }
                 if (action < 2) {
-                    angle = math_heading(arg0->x_position - arg1->x_position, arg1->z_position - arg0->z_position, 0) - arg1->facingAngle + 0x4000;
+                    angle = math_heading(attacker->x_position - victim->x_position, victim->z_position - attacker->z_position, 0) - victim->facingAngle + 0x4000;
                     if ((angle >> 15 & 0xFFFF) == action) {
-                        arg3 = rules[i].scriptKey;
+                        moveIndex = rules[i].scriptKey;
                     }
                     break;
                 } else if (action == 2) {
-                    arg3 = rules[i].scriptKey;
+                    moveIndex = rules[i].scriptKey;
                     break;
                 } else if (action == 3) {
-                    done = 1;
+                    handled = 1;
                     break;
                 } else if (action == 4) {
                     if (rules[i].scriptKey != 0xFF) {
-                        arg3 = rules[i].scriptKey;
+                        moveIndex = rules[i].scriptKey;
                     }
-                    arg6 = 0;
+                    damageMask = 0;
                     break;
                 } else if (action == 5) {
                     u8 param = rules[i].scriptKey;
 
-                    next = &D_8009A6D8[param - arg3];
+                    reactions = &gHitReactionMoves[param - moveIndex];
                     break;
                 } else if (action == 6) {
                     u8 param = rules[i].scriptKey;
 
-                    arg6 = 0;
-                    next = &D_8009A6D8[param - arg3];
+                    damageMask = 0;
+                    reactions = &gHitReactionMoves[param - moveIndex];
                     break;
                 } else if (action == 7) {
-                    if ((arg2[arg3].flags & arg6) >= arg1->health) {
+                    if ((moves[moveIndex].flags & damageMask) >= victim->health) {
                         u8 param = rules[i].scriptKey;
 
-                        next = &D_8009A6D8[param - arg3];
-                        arg1->health = 0;
+                        reactions = &gHitReactionMoves[param - moveIndex];
+                        victim->health = 0;
                         break;
                     }
                 } else if (action == 8) {
-                    done = 1;
-                    arg1->movementControl &= 0xFFFBFFBF;
-                    arg5 |= 1U << (arg4 - 1);
-                    arg0->lastHitActor = arg4 + 0x7F;
-                    arg0->hasHit = 0x3C;
-                    arg1->events = 0;
-                    arg1->scriptKey = rules[i].scriptKey;
-                    arg1->scriptCommand = 0;
-                    arg1->disable_run = 1;
-                    arg1->attackMoveIndexPlusOne = 0;
-                    if ((gActorEventParameter = arg2[arg3].sound) != 0) {
+                    handled = 1;
+                    victim->movementControl &= 0xFFFBFFBF;
+                    hitMask |= 1U << (targetNumber - 1);
+                    attacker->lastHitActor = targetNumber + 0x7F;
+                    attacker->hasHit = 0x3C;
+                    victim->events = 0;
+                    victim->scriptKey = rules[i].scriptKey;
+                    victim->scriptCommand = 0;
+                    victim->disable_run = 1;
+                    victim->attackMoveIndexPlusOne = 0;
+                    if ((gActorEventParameter = moves[moveIndex].sound) != 0) {
                         actor_event_play_channel2_to_1800();
                     }
-                    if (arg1->interaction_state == 1) {
-                        if (arg1->extension->transport == 2 && arg1->extension->computerControlled == 0) {
-                            ((struct Game83300ActorState *)arg1->extension)->unk_50 = 0x1E;
-                            arg1->counter3 = 0;
-                            arg1->y_velocity = 50.0f;
-                            arg1->gravity = 2.0f;
+                    if (victim->interaction_state == 1) {
+                        if (victim->extension->transport == 2 && victim->extension->computerControlled == 0) {
+                            ((struct Game83300ActorState *)victim->extension)->unk_50 = 0x1E;
+                            victim->counter3 = 0;
+                            victim->y_velocity = 50.0f;
+                            victim->gravity = 2.0f;
                         }
                     }
                     break;
                 } else if (action == 9) {
                     break;
                 } else if (action == 10) {
-                    if (arg1->animationId.uh == 0x283) {
-                        arg1->moveAngle = arg0->facingAngle;
-                        arg1->xz_velocity = 25.0f;
+                    if (victim->animationId.uh == 0x283) {
+                        victim->moveAngle = attacker->facingAngle;
+                        victim->xz_velocity = 25.0f;
                         gActorEventParameter = 0xFF0102E2;
                         actor_event_play_channel2_to_1800();
-                        arg0->attackMoveIndexPlusOne = 0;
-                        arg0->scriptKey = 0xD;
-                        arg0->scriptCommand = 0;
-                        done = 1;
+                        attacker->attackMoveIndexPlusOne = 0;
+                        attacker->scriptKey = 0xD;
+                        attacker->scriptCommand = 0;
+                        handled = 1;
                     }
                     break;
                 } else if (action == 11) {
-                    if (arg1->heightAboveGround > 8.0f) {
-                        done = 1;
+                    if (victim->heightAboveGround > 8.0f) {
+                        handled = 1;
                     }
                     break;
                 } else if (action == 12) {
-                    if (arg1->heightAboveGround == 0.0f) {
-                        arg0->unk2EC = 0x64;
-                        arg0->attackMoveIndexPlusOne = 0;
+                    if (victim->heightAboveGround == 0.0f) {
+                        attacker->unk2EC = 0x64;
+                        attacker->attackMoveIndexPlusOne = 0;
                     }
-                    done = 1;
+                    handled = 1;
                     break;
                 } else if (action == 13) {
                     u8 out[4];
                     u8 handler;
                     s32 target;
 
-                    handler = arg2[arg3].handler;
-                    if ((gActorEventParameter = arg2[arg3].sound) != 0) {
+                    handler = moves[moveIndex].handler;
+                    if ((gActorEventParameter = moves[moveIndex].sound) != 0) {
                         actor_event_play_channel2_to_1800();
                     }
-                    gActorImpactCallbacks[handler](arg0, arg1, out);
-                    if (arg1->unkFC != 0) {
-                        target = arg1->unkFC;
-                        if (actor_event_resolve_sound(arg0, &target, 1) != 0) {
-                            actor_play_voice_sound_at_volume(target, (Game83300DispatchState *)arg1, 0x5DC0);
+                    gActorImpactCallbacks[handler](attacker, victim, out);
+                    if (victim->hitVoice != 0) {
+                        target = victim->hitVoice;
+                        if (actor_event_resolve_sound(attacker, &target, 1) != 0) {
+                            actor_play_voice_sound_at_volume(target, (Game83300DispatchState *)victim, 0x5DC0);
                         }
                     }
-                    arg5 |= 1U << (arg4 - 1);
-                    done = 1;
+                    hitMask |= 1U << (targetNumber - 1);
+                    handled = 1;
                     break;
                 }
             }
         }
     }
-    if (done) {
-        return arg5;
+    if (handled) {
+        return hitMask;
     }
-    actor_apply_hit(arg0, arg1, arg2, next, arg3, arg4, arg6);
-    arg5 |= 1U << (arg4 - 1);
-    return arg5;
+    actor_apply_hit(attacker, victim, moves, reactions, moveIndex, targetNumber, damageMask);
+    hitMask |= 1U << (targetNumber - 1);
+    return hitMask;
 }
 f32 collision_rotate_offset(f32, f32, f32, f32, f32 *);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
@@ -3037,7 +3046,7 @@ s32 actor_test_attack(Actor *actor, s32 attacker) {
             }
         }
         if (!(moves[index].traits & 4)) {
-            actor->unk21C = 0;
+            actor->scriptTimer = 0;
         }
         if (!(moves[index].traits & 0x800)) {
             actor->attackMoveIndexPlusOne = 0;
@@ -3046,90 +3055,90 @@ s32 actor_test_attack(Actor *actor, s32 attacker) {
     return result;
 }
 
-s32 actor_take_hit(Actor *actor, s32 arg1, u16 arg2, s32 arg3) {
+s32 actor_take_hit(Actor *actor, s32 attackFlags, u16 angle, s32 ownerIndex) {
     s32 index;
     s32 result;
     s32 mask;
-    const Game83300Move *record;
+    const Game83300Move *moves;
 
-    record = gDefaultMoves;
+    moves = gDefaultMoves;
     if (gCutsceneState[0] == 1) {
         return 0;
     }
-    if (arg1 & 0x20000) {
+    if (attackFlags & 0x20000) {
         if (actor->immune) {
             return 0;
         }
     }
-    if (arg1 & 0x40000) {
+    if (attackFlags & 0x40000) {
         if (actor->stunned) {
             return 0;
         }
     }
-    if (!(arg1 & 0x100000)) {
+    if (!(attackFlags & 0x100000)) {
         if (!actor->health) {
             return 0;
         }
     }
-    if (arg3 == -1) {
-        D_800D1340 = 0;
+    if (ownerIndex == -1) {
+        gAreaAttackOwner = 0;
     } else {
-        D_800D1340 = arg3 + 1;
+        gAreaAttackOwner = ownerIndex + 1;
     }
-    D_800D1292 = arg2;
-    D_800D1296 = arg2;
-    if (arg1 & 0x10000) {
-        record = actor_get_moves(gActorCurrent);
+    gAreaAttackMoveAngle = angle;
+    gAreaAttackFacingAngle = angle;
+    if (attackFlags & 0x10000) {
+        moves = actor_get_moves(gActorCurrent);
     }
     index = actor - gActors;
     mask = 1 << index;
     result = mask;
-    if (arg1 & 0x80000) {
-        result = actor_receive_attack(&D_800D121C, actor, record, arg1 & 0xFF, index + 1, 0, 7);
+    if (attackFlags & 0x80000) {
+        result = actor_receive_attack(&gAreaAttackActor, actor, moves, attackFlags & 0xFF, index + 1, 0, 7);
     } else {
-        actor_apply_hit(&D_800D121C, actor, record, record, arg1 & 0xFF, index + 1, 7);
+        actor_apply_hit(&gAreaAttackActor, actor, moves, moves, attackFlags & 0xFF, index + 1, 7);
     }
     return result;
 }
 void actor_reset(Actor *);
 s32 actor_test_attack(Actor *, s32);
 
-void area_attack_apply(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, u16 arg5, s32 arg6, s32 arg7) {
-    Actor *obj = &D_800D121C;
-    s32 saved_state;
+void area_attack_apply(f32 x, f32 y, f32 z, s32 attackFlags, s32 ownerIndex, u16 moveAngle, s32 carrier, s32 rayOrigin) {
+    Actor *attackActor = &gAreaAttackActor;
+    s32 savedActorIndex;
 
-    saved_state = gDebugActorIndex;
-    actor_reset(obj);
-    D_800D1230 = arg0;
-    D_800D1234 = arg1;
-    D_800D1238 = arg2;
-    D_800D1340 = arg4 + 1;
-    D_800D1359 = arg6;
-    D_800D1292 = arg5;
+    savedActorIndex = gDebugActorIndex;
+    actor_reset(attackActor);
+    gAreaAttackX = x;
+    gAreaAttackY = y;
+    gAreaAttackZ = z;
+    gAreaAttackOwner = ownerIndex + 1;
+    gAreaAttackCarrier = carrier;
+    gAreaAttackMoveAngle = moveAngle;
     gDebugActorIndex = 0x19;
-    D_800D1510 = (struct17 *)arg7;
-    D_800D1330 = 100.0f;
-    D_800D12EC = (arg3 & 0xFF) + 1;
-    D_800D1368 = 0.5f;
-    D_800D136C = 0.5f;
-    actor_test_attack(obj, 0x19);
-    gDebugActorIndex = saved_state;
+    gAreaAttackRayOrigin = (struct17 *)rayOrigin;
+    gAreaAttackTimeLeft = 100.0f;
+    gAreaAttackMoveIndexPlusOne = (attackFlags & 0xFF) + 1;
+    gAreaAttackXZScale = 0.5f;
+    gAreaAttackYScale = 0.5f;
+    actor_test_attack(attackActor, 0x19);
+    gDebugActorIndex = savedActorIndex;
 }
 u32 actor_find_action_by_kind(s32, Actor *);
 void actor_start_action_phase(s32, void *);
 
-void actor_start_death_action(Actor *arg0, u8 arg1) {
-    const Game83300Move *temp_v0;
+void actor_start_death_action(Actor *actor, u8 reactionIndex) {
+    const Game83300Move *reaction;
 
-    temp_v0 = &D_8009A6D8[arg1];
-    arg0->y_velocity = temp_v0->lift;
-    arg0->xz_velocity = temp_v0->forward;
-    arg0->gravity = temp_v0->side;
-    arg0->stunned = 0xFE;
-    arg0->actionPhase = 0;
-    arg0->actionIndex = actor_find_action_by_kind((arg0->unk10E & 0x7F), arg0);
-    arg0->unk10E = 0xFF;
-    actor_start_action_phase(gDebugActorIndex, arg0);
+    reaction = &gHitReactionMoves[reactionIndex];
+    actor->y_velocity = reaction->lift;
+    actor->xz_velocity = reaction->forward;
+    actor->gravity = reaction->side;
+    actor->stunned = 0xFE;
+    actor->actionPhase = 0;
+    actor->actionIndex = actor_find_action_by_kind((actor->deathActionKind & 0x7F), actor);
+    actor->deathActionKind = 0xFF;
+    actor_start_action_phase(gDebugActorIndex, actor);
 }
 f32 math_cos(f32);                             /* extern */
 f32 math_sin(f32);                             /* extern */
@@ -3150,58 +3159,59 @@ f32 collision_rotate_offset(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 *arg4) {
     return (arg1 * sine) + (arg2 * cosine);
 }
 
-void actor_push_out_of_actor(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, s32 arg7) {
+void actor_push_out_of_actor(Actor *actor, Actor *other, f32 dx, f32 dy, f32 dz, f32 distanceSquared,
+                             f32 combinedRadius, s32 otherIndex) {
     f32 scale;
     f32 dist;
     f32 inv;
-    u8 rankA;
-    u8 rankB;
+    u8 actorRank;
+    u8 otherRank;
 
     scale = 0.4f;
-    rankA = 0;
-    rankB = 0;
-    if (arg5 < 1.0f) {
-        arg5 = 1.2f;
+    actorRank = 0;
+    otherRank = 0;
+    if (distanceSquared < 1.0f) {
+        distanceSquared = 1.2f;
     }
-    if ((arg2 == 0.0f) && (arg4 == 0.0f)) {
-        arg2 = 1.0f;
+    if ((dx == 0.0f) && (dz == 0.0f)) {
+        dx = 1.0f;
     }
-    gActorTouchMask |= 1 << arg7;
-    if (arg1->noShoveFlags & 0x10) {
-        D_800CC26C = arg7;
+    gActorTouchMask |= 1 << otherIndex;
+    if (other->noShoveFlags & 0x10) {
+        gPushActorIndex = otherIndex;
         scale = 0.8f;
-        if ((arg1->id == 0x61) && (arg0->interaction_state == 1)) {
+        if ((other->id == 0x61) && (actor->interaction_state == 1)) {
             return;
         }
     }
-    if (arg0->noShoveFlags & 1) {
-        rankA = 1;
+    if (actor->noShoveFlags & 1) {
+        actorRank = 1;
     }
-    if (arg0->noShoveFlags & 0x200) {
-        rankA |= 2;
+    if (actor->noShoveFlags & 0x200) {
+        actorRank |= 2;
     }
-    if (arg1->noShoveFlags & 1) {
-        rankB = 1;
+    if (other->noShoveFlags & 1) {
+        otherRank = 1;
     }
-    if (arg1->noShoveFlags & 0x200) {
-        rankB |= 2;
+    if (other->noShoveFlags & 0x200) {
+        otherRank |= 2;
     }
-    if (rankB < rankA) {
+    if (otherRank < actorRank) {
         return;
     }
-    if ((arg1->noShoveFlags & 0x400) && (arg1->heightAboveGround == 0.0f)) {
-        D_800CC26D = arg7 + 0x64;
+    if ((other->noShoveFlags & 0x400) && (other->heightAboveGround == 0.0f)) {
+        gCarryCandidateCode = otherIndex + 0x64;
     }
-    dist = sqrtf(arg5);
+    dist = sqrtf(distanceSquared);
     inv = 1.0f / dist;
-    arg2 *= inv;
-    arg3 *= inv;
-    arg4 *= inv;
-    arg6 -= dist;
-    arg6 *= scale;
-    arg0->x_position += arg6 * arg2;
-    arg0->z_position += arg6 * arg4;
-    arg0->y_position += arg6 * arg3;
+    dx *= inv;
+    dy *= inv;
+    dz *= inv;
+    combinedRadius -= dist;
+    combinedRadius *= scale;
+    actor->x_position += combinedRadius * dx;
+    actor->z_position += combinedRadius * dz;
+    actor->y_position += combinedRadius * dy;
 }
 void actor_collide_with_volume(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, s32 arg7, f32 arg8, f32 arg9, f32 arg10, f32 arg11, f32 arg12) {
     f32 offset;
@@ -3250,11 +3260,11 @@ void actor_collide_with_actors(u8 *arg0, s32 arg1) {
 
     self = (Actor *)arg0;
     gActorTouchMask = 0;
-    D_800CC26C = 0;
-    D_800CC26D = 0;
+    gPushActorIndex = 0;
+    gCarryCandidateCode = 0;
     count = 25;
     if (self->interaction_state == 1) {
-        initialDetail = *(ActorExtension **)((u8 *)&D_800CC5EC + arg1 * 0x32C);
+        initialDetail = *(ActorExtension **)((u8 *)&gFirstActorExtension + arg1 * 0x32C);
         if (initialDetail->transport != 0 || initialDetail->jumpOnActor != 0) {
             return;
         }
@@ -3302,7 +3312,7 @@ void actor_collide_with_actors(u8 *arg0, s32 arg1) {
                     actor_push_out_of_actor(self, other, dx, dy, dz, distance, combinedRadius, index);
                 }
                 if (other->id == 0x34) {
-                    if (other->unk251 == 2) {
+                    if (other->scriptState == 2) {
                         actor_collide_with_volume(self, other, x, y, z, scale, radius, index,
                                        120.0f, 250.0f, 120.0f, -130.0f, 0.0f);
                     } else {
@@ -3450,11 +3460,11 @@ void animation_save_for_blend(struct197 *arg0) {
     arg0->unk_2C = arg0->unk_28;
     bcopy(&arg0->unk_40, &arg0->unk_210, 0x1D0);
 }
-s32 func_1502AF04(u8 *, s32, s32, s32);
-s32 func_1502B110(u8 *, s32, s32, u32, ...);
+s32 asset_read_directory_slice(u8 *, s32, s32, s32);
+s32 asset_read_directory_slice_by_path(u8 *, s32, s32, u32, ...);
 void rom_read_direct(s32, s32, s32);
 void rom_read(s32, s32, s32, s32);
-void func_150627D4(Actor *);
+void actor_update_pose_flags(Actor *);
 
 void animation_start(Actor *arg0, AnimationRoute *arg1, struct197 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 animationSpeed, f32 arg8, f32 animationTime, f32 arg10, s32 arg11) {
     s32 index;
@@ -3499,9 +3509,9 @@ void animation_start(Actor *arg0, AnimationRoute *arg1, struct197 *arg2, s32 arg
             arg0->animationTime = 0.0f;
             if (index < gPlayerCountWithBots) {
                 Actor *p = &gActors[index];
-                p->extension->unk58 = 0;
-                p->extension->unk_5A = 0;
-                p->extension->unk59 = 0;
+                p->extension->idleMode = 0;
+                p->extension->idleTicks = 0;
+                p->extension->idlePlaybackDelay = 0;
             }
         }
         if (arg2->unk_28 != 0) {
@@ -3541,9 +3551,9 @@ void animation_start(Actor *arg0, AnimationRoute *arg1, struct197 *arg2, s32 arg
             arg2->unk_0 = NULL;
         }
         if (arg0 != NULL && arg0->unk_58 != NULL) {
-            v0 = (s32 *)func_1502AF04(arg0->unk_58, (s32)sp48, descriptor, 2);
+            v0 = (s32 *)asset_read_directory_slice(arg0->unk_58, (s32)sp48, descriptor, 2);
         } else {
-            v0 = (s32 *)func_1502B110(NULL, 2, (s32)sp48, 3, t1, arg6, descriptor);
+            v0 = (s32 *)asset_read_directory_slice_by_path(NULL, 2, (s32)sp48, 3, t1, arg6, descriptor);
         }
         if (v0 != NULL) {
             sp84 = v0[1];
@@ -3566,7 +3576,7 @@ void animation_start(Actor *arg0, AnimationRoute *arg1, struct197 *arg2, s32 arg
         if (arg2->unk_43 == 0xFF && arg0 != NULL) {
             switch (arg0->id) {
             case 0x92:
-                arg2->duration = (u32)D_80099420[arg0->animationId.uh - 20];
+                arg2->duration = (u32)gModel92AnimationDurations[arg0->animationId.uh - 20];
                 break;
             case 0xB7:
             case 0xB8:
@@ -3612,7 +3622,7 @@ void animation_start(Actor *arg0, AnimationRoute *arg1, struct197 *arg2, s32 arg
         }
     }
     if (arg0 != NULL && flag != 0) {
-        func_150627D4(arg0);
+        actor_update_pose_flags(arg0);
     }
 }
 
@@ -3675,12 +3685,12 @@ u32 actor_find_action_by_kind(s32 arg0, Actor *arg1) {
     if (temp_v1 == 0) {
         return 0U;
     }
-    recordsSize = ((GameA28B0RouteHeader *)temp_v1 - 1)->recordsSize;
+    recordsSize = ((ModelRouteHeader *)temp_v1 - 1)->recordsSize;
     if (recordsSize == 0) {
         return 0U;
     }
     recordsSize /= sizeof(Game83300AnimationRecord);
-    records = ((GameA28B0RouteHeader *)temp_v1 - 1)->records;
+    records = ((ModelRouteHeader *)temp_v1 - 1)->records;
     if (records == 0) {
         return 0U;
     }
@@ -3946,7 +3956,7 @@ Actor *actor_find_active_by_id(s32 arg0) {
     }
     return NULL;
 }
-void func_150615DC(void *);
+void actor_reset_opacity(void *);
 
 void actor_reset(Actor *arg0) {
     s32 *p;
@@ -3976,7 +3986,7 @@ void actor_reset(Actor *arg0) {
     arg0->bounceFactor = 0x32;
     arg0->timeScale = one;
     arg0->blinkTimer = (random_u32() % 50U) + 0x32;
-    func_150615DC(arg0);
+    actor_reset_opacity(arg0);
     arg0->ambientColor[0] = 0xFF;
     arg0->ambientColor[1] = 0xFF;
     arg0->ambientColor[2] = 0xFF;
@@ -3991,14 +4001,14 @@ void actor_reset(Actor *arg0) {
     arg0->groundVertices[2][2] = 0;
 }
 
-void func_15052408(void *);
+void player_leave_water(void *);
 void player_update_context_action(Actor *, s32, s32, f32, s32);
-void func_15052F58(s32, s32);
+void actor_clear_passenger_and_set_script(s32, s32);
 void actor_fade(Actor *, u8, u8, u8, u8);
 void animation_end_play_38(void);
 void sound_stop_actor_channel2(s32);
-void func_151C6EA0(void *, u8, s32);
-s32 D_1000EFB4(void *, s32, s32 *, u8 *, s32, s32 *, u16 *);
+void player_create_animation_e9_model(void *, u8, s32);
+s32 sound_callback_follow_actor_animation_runtime(void *, s32, s32 *, u8 *, s32, s32 *, u16 *);
 
 void player_choose_animation(Actor *actor, OSContPad *input) {
     s32 anim;
@@ -4025,7 +4035,8 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
         actor->target_speed = 0.0f;
         return;
     }
-    if (((struct Game83300ActorState *)actor->extension)->unk_46 > 0 || actor->extension->overEdge >= 100 || actor->extension->unk6B != 0) {
+    if (((struct Game83300ActorState *)actor->extension)->unk_46 > 0 || actor->extension->overEdge >= 100 ||
+         actor->extension->liftMode != 0) {
         return;
     }
     height = actor->heightAboveGround;
@@ -4047,7 +4058,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
             anim = 0;
             if ((gActorButtonsPressed & 0x8000) && (gLevel != LEVEL_W1_TRAINING || ((struct Game83300ActorState *)actor->extension)->unk_8 <= 0) &&
                 actor->waterY - 60.0f - 30.0f < actor->y_position) {
-                func_15052408(actor);
+                player_leave_water(actor);
                 actor->extension->jumpStage = 0;
                 if (((struct Game83300ActorState *)actor->extension)->unk_7B != 7 && ((struct Game83300ActorState *)actor->extension)->unk_7B != 8) {
                     actor->extension->jumpStage = 1;
@@ -4057,7 +4068,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
                     actor->xz_velocity = 0.0f;
                     actor->disable_run = 0xFF;
                 }
-                actor->unkAE = 0xC;
+                actor->coastUpdates = 0xC;
                 actor->y_velocity = 46.0f;
                 actor->gravity = 3.3f;
                 actor->counter3 = 2;
@@ -4160,7 +4171,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
             (kind != 0 || (actor->carriedActor < 100 && actor->disable_jump == 0 && actor->disable_run != 0xFF))) {
             started = 1;
             blend = 15.0f;
-            actor->unk100 &= 0xFE;
+            actor->movementAnimationFlags &= 0xFE;
             if (linked != 0) {
                 actor_fade(actor, 1, 0xFF, 0, 0);
             }
@@ -4223,7 +4234,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
                         anim = 0x32;
                         actor->y_velocity *= 0.55f;
                     }
-                    if (D_800CC27C != 0) {
+                    if (gSlideClass != 0) {
                         mode = started ? 0x82 : 2;
                         actor->counter3 = mode;
                     } else {
@@ -4233,7 +4244,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
                     // RULE-EXCEPTION: self-restore, the ROM loads xz_velocity at 0x1505FC38 and stores it back at 0x1505FC84 (without it
                     // score 490).
                     prevSpeed = actor->xz_velocity;
-                    if (D_800CC27C == 0) {
+                    if (gSlideClass == 0) {
                         actor->counter3 = 1;
                     } else {
                         actor->counter3 = 0x81;
@@ -4243,7 +4254,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
                     actor->disable_run = 0x17;
                     actor->counter5 = 0x64;
                     anim = 0xEB;
-                    if (D_800CC27C != 0) {
+                    if (gSlideClass != 0) {
                         actor->xz_velocity = prevSpeed;
                         actor->y_velocity *= 1.4f;
                         actor->gravity = 3.8f;
@@ -4259,9 +4270,9 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
             if (kind != 0) {
                 actor->xz_velocity = 20.0f;
                 if (kind == 0x29) {
-                    func_15052F58(actor->parentIndexPlusOne - 1, 0xE);
+                    actor_clear_passenger_and_set_script(actor->parentIndexPlusOne - 1, 0xE);
                 } else if (kind == 0x8B) {
-                    func_15052F58(actor->parentIndexPlusOne - 1, 5);
+                    actor_clear_passenger_and_set_script(actor->parentIndexPlusOne - 1, 5);
                     actor->xz_velocity = 30.0f;
                     if (gMultiplayer != 0) {
                         actor->facingAngle = 0x3000;
@@ -4270,7 +4281,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
                         }
                     }
                 } else if (kind == 0x24) {
-                    func_15052F58(actor->parentIndexPlusOne - 1, 0xE);
+                    actor_clear_passenger_and_set_script(actor->parentIndexPlusOne - 1, 0xE);
                     actor->xz_velocity = 27.0f;
                 }
                 ((struct Game83300ActorState *)actor->extension)->unk_30 = 0;
@@ -4296,7 +4307,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
             height = 25.0f;
             actor->pitch = 0.0f;
             actor->unk_110 = 0;
-            actor->unk100 &= 0x53;
+            actor->movementAnimationFlags &= 0x53;
         }
         anim = 0;
     }
@@ -4306,14 +4317,16 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
         u8 count;
 
         speed = 2.0f;
-        if ((((struct Game83300ActorState *)actor->extension)->unk_98 != 0 || ((struct Game83300ActorState *)actor->extension)->unk_95 != 0) && actor->disable_jump == 0 && (gActorButtonsPressed & 0x8000)) {
+        if ((((struct Game83300ActorState *)actor->extension)->climbRopeId != 0 ||
+             ((struct Game83300ActorState *)actor->extension)->unk_95 != 0) &&
+            actor->disable_jump == 0 && (gActorButtonsPressed & 0x8000)) {
             actor->moveAngle = actor->facingAngle = actor->extension->wantedHeading;
             actor->extension->jumpStage = 1;
             actor->counter2 = 10;
             actor->counter5 = 0;
-            actor->unk100 |= 8;
+            actor->movementAnimationFlags |= 8;
             actor->disable_run = 0;
-            actor->unk100 &= 0xDE;
+            actor->movementAnimationFlags &= 0xDE;
             anim = 0x37;
             rate = 1.3f;
             if (actor->in_water == 0) {
@@ -4326,8 +4339,8 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
             }
             ((struct Game83300ActorState *)actor->extension)->unk_95 = 0;
             ((struct Game83300ActorState *)actor->extension)->unk_97 = 0;
-            if (((struct Game83300ActorState *)actor->extension)->unk_98 != 0) {
-                func_151AE264(actor);
+            if (((struct Game83300ActorState *)actor->extension)->climbRopeId != 0) {
+                rope_rider_release(actor);
             }
             ((struct Game83300ActorState *)actor->extension)->unk_54 = 0;
         } else if ((gActorButtonsPressed & 0x8000) && actor->extension->transport == 0 && actor->animationId.uh != 0x3B &&
@@ -4359,9 +4372,10 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
                         actor->gravity = 1.0f;
                         if (actor->animationId.uh != 0xE9) {
                             sound_stop_actor_channel2((s32)actor);
-                            sound_start_dynamic(0x61E, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 500, 200, D_1000EFB4,
-                                          (s32)actor, (s32)D_80099428, 0, 0);
-                            func_151C6EA0((u8 *)actor, 0xFF, 1);
+                            sound_start_dynamic(0x61E, actor->x_position, actor->y_position, actor->z_position,
+                                0x7FFF, 500, 200, sound_callback_follow_actor_animation_runtime,
+                                          (s32)actor, (s32)gSound61EAnimations, 0, 0);
+                            player_create_animation_e9_model((u8 *)actor, 0xFF, 1);
                         }
                     }
                     goto dispatch;
@@ -4381,7 +4395,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
                 ((struct Game83300ActorState *)actor->extension)->unk_3C = 6;
                 if ((!(input->button & A_BUTTON) && actor->extension->jumpStage >= 19) || actor->extension->jumpStage >= 62) {
                     actor->disable_run = 0xFF;
-                    actor->unk100 = 0x55;
+                    actor->movementAnimationFlags = 0x55;
                     actor->extension->jumpStage = 0;
                     actor->gravity = 4.5f;
                     animation_end_play_38();
@@ -4410,11 +4424,11 @@ dispatch:
     }
 }
 
-s32 func_15080738(s32);
-s32 func_15065A5C(void *, s32, s32, f32, s32, s32, s32, s32, s32);
-void func_150642AC(void *, s32, f32, s32, s32);
+s32 action_has_dialogue(s32);
+s32 player_dispatch_context_action(void *, s32, s32, f32, s32, s32, s32, s32, s32);
+void player_handle_instant_context(void *, s32, f32, s32, s32);
 
-void player_update_context_action(Actor *actor, s32 held, s32 pressed, f32 delay, s32 arg4) {
+void player_update_context_action(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset) {
     s32 flag;
     s32 desired;
     s32 expired;
@@ -4426,7 +4440,7 @@ void player_update_context_action(Actor *actor, s32 held, s32 pressed, f32 delay
         special = 0;
         flag = 0;
         expired = 0;
-        if (actor->extension->contextExcludeTime != 0 && arg4 == 0) {
+        if (actor->extension->contextExcludeTime != 0 && reset == 0) {
             if (gFrameTicks < actor->extension->contextExcludeTime) {
                 actor->extension->contextExcludeTime -= gFrameTicks;
             } else {
@@ -4441,7 +4455,7 @@ void player_update_context_action(Actor *actor, s32 held, s32 pressed, f32 delay
         }
         if (gLevel != LEVEL_W1_TRAINING && gLevel != LEVEL_W1_TRAINING_CAVE &&
             actor->extension->currentAction == 0 && (gActorPad->button & 0x20)) {
-            if (func_15080738(desired)) {
+            if (action_has_dialogue(desired)) {
                 desired = 0x1A;
             }
         }
@@ -4452,13 +4466,13 @@ void player_update_context_action(Actor *actor, s32 held, s32 pressed, f32 delay
             desired = 0x2A;
         }
         if (actor->carriedActor != 0 || actor->unk137 != 0) {
-            if (arg4 == 0) {
+            if (reset == 0) {
                 desired = 0;
             } else {
                 special = 1;
             }
         }
-        if (actor->parentIndexPlusOne != 0 && arg4 == 0) {
+        if (actor->parentIndexPlusOne != 0 && reset == 0) {
             switch (gActors[actor->parentIndexPlusOne - 1].id) {
             case 0x23:
             case 0x8A: desired = 0x1B; break;
@@ -4470,7 +4484,7 @@ void player_update_context_action(Actor *actor, s32 held, s32 pressed, f32 delay
         if (actor->extension->environmentSuit != 0) {
             desired = 0x3C;
         }
-        if (arg4 == 0 && actor->extension->currentAction &&
+        if (reset == 0 && actor->extension->currentAction &&
             desired != (actor->extension->currentAction & ~0x80)) {
             saved = actor->extension->availableAction;
             actor->extension->availableAction = actor->extension->currentAction;
@@ -4484,10 +4498,11 @@ void player_update_context_action(Actor *actor, s32 held, s32 pressed, f32 delay
             held = 0;
         }
         if (desired != 0 && actor->extension->transport == 0) {
-            result = func_15065A5C(actor, held, pressed, delay, arg4, desired, flag, expired, special);
+            result = player_dispatch_context_action(actor, held, pressed, delay, reset, desired, flag, expired,
+                special);
         }
         if (actor->extension->instantContext != 0 || (pressed & 0x4000)) {
-            func_150642AC(actor, pressed, delay, special, result);
+            player_handle_instant_context(actor, pressed, delay, special, result);
         }
     }
 }
@@ -4582,8 +4597,8 @@ void actor_play_voice_sound_at_volume(s32 arg0, Game83300DispatchState *arg1, s3
 }
 void sound_play_at_actor_channel2(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void func_15060B70(u16 arg0, s32 arg1) {
-    sound_play_at_actor_channel2(arg0, arg1, 0x6D60, 0x1F4, 0x9C4);
+void actor_play_landing_sound(u16 sound, s32 actor) {
+    sound_play_at_actor_channel2(sound, actor, 0x6D60, 0x1F4, 0x9C4);
 }
 s32 player_add_health(Actor *arg0, s32 arg1) {
     s32 health;
@@ -4598,57 +4613,57 @@ s32 player_add_health(Actor *arg0, s32 arg1) {
     }
     return 1;
 }
-void func_15060BE0(Actor *arg0) {
+void actor_update_joint_point(Actor *actor) {
     f32 pad0;
     f32 pad1;
     f32 pad2;
     f32 pad3;
-    f32 sp4;
-    f32 temp_f0;
-    f32 temp_f12;
-    f32 temp_f14;
-    f32 temp_f16;
-    f32 temp_f2;
-    f32 var_f0;
-    f32 var_f18;
-    f32 var_f2;
-    s32 var_v0;
-    ModelDescriptor *temp_v0;
+    f32 offsetZ;
+    f32 length;
+    f32 axisX;
+    f32 axisY;
+    f32 axisZ;
+    f32 distance;
+    f32 offsetY;
+    f32 scale;
+    f32 offsetX;
+    s32 haveMatrix;
+    ModelDescriptor *model;
     f32 (*jointMatrices)[4][4];
 
-    var_v0 = 0;
-    if (arg0->id != 0xFF) {
-        if ((arg0->jointMatrices != 0) && (gActorMatricesFixed == 0)) {
-            temp_v0 = gModelDescriptors[arg0->id];
-            jointMatrices = arg0->jointMatrices;
-            jointMatrices += temp_v0->unk_27;
-            temp_f2 = (f32) temp_v0->unk_14 * arg0->y_scale;
-            if (temp_f2) {
-                temp_f12 = (*jointMatrices)[1][0];
-                temp_f14 = (*jointMatrices)[1][1];
-                temp_f16 = (*jointMatrices)[1][2];
-                temp_f0 = sqrtf((temp_f12 * temp_f12) + (temp_f14 * temp_f14) + (temp_f16 * temp_f16));
-                var_f18 = temp_f0;
-                if (temp_f0) {
-                    var_f18 = temp_f2 / temp_f0;
+    haveMatrix = 0;
+    if (actor->id != 0xFF) {
+        if ((actor->jointMatrices != 0) && (gActorMatricesFixed == 0)) {
+            model = gModelDescriptors[actor->id];
+            jointMatrices = actor->jointMatrices;
+            jointMatrices += model->jointPointIndex;
+            distance = (f32) model->jointPointOffset * actor->y_scale;
+            if (distance) {
+                axisX = (*jointMatrices)[1][0];
+                axisY = (*jointMatrices)[1][1];
+                axisZ = (*jointMatrices)[1][2];
+                length = sqrtf((axisX * axisX) + (axisY * axisY) + (axisZ * axisZ));
+                scale = length;
+                if (length) {
+                    scale = distance / length;
                 }
-                var_f2 = temp_f12 * var_f18;
-                var_f0 = temp_f14 * var_f18;
-                sp4 = temp_f16 * var_f18;
+                offsetX = axisX * scale;
+                offsetY = axisY * scale;
+                offsetZ = axisZ * scale;
             } else {
-                var_f0 = (sp4 = 0.0f);
-                var_f2 = var_f0;
+                offsetY = (offsetZ = 0.0f);
+                offsetX = offsetY;
             }
-            var_v0 = 1;
-            arg0->unk_1BC = (*jointMatrices)[3][0] + var_f2;
-            arg0->unk_1BE = (*jointMatrices)[3][1] + var_f0;
-            arg0->unk_1C0 = (*jointMatrices)[3][2] + sp4;
+            haveMatrix = 1;
+            actor->jointPointX = (*jointMatrices)[3][0] + offsetX;
+            actor->jointPointY = (*jointMatrices)[3][1] + offsetY;
+            actor->jointPointZ = (*jointMatrices)[3][2] + offsetZ;
         }
     }
-    if (var_v0 == 0) {
-        arg0->unk_1BC = arg0->x_position;
-        arg0->unk_1BE = arg0->y_position;
-        arg0->unk_1C0 = arg0->z_position;
+    if (haveMatrix == 0) {
+        actor->jointPointX = actor->x_position;
+        actor->jointPointY = actor->y_position;
+        actor->jointPointZ = actor->z_position;
     }
 }
 void actor_detach_riders(Actor *arg0) {
@@ -4695,7 +4710,7 @@ s32 actor_destroy_attached_effects(void *);
 void effect_send_actor_event_to_all(void *, u8);
 void actor_release_model_resources(void *);
 void actor_remove_children(s32, s32);
-void func_1504AF10(void *, s32, s32);
+void actor_update_placed_object_link(void *, s32, s32);
 void detached_parts_release(s32);
 void memory_free(s32);
 void memory_set_tag(s32, s32);
@@ -4714,7 +4729,7 @@ void actor_remove(u8 *arg0, s32 arg1) {
         actor_remove_children((s32)arg0, arg1);
     }
     if (arg1 == 1) {
-        func_1504AF10(arg0, 1, 0);
+        actor_update_placed_object_link(arg0, 1, 0);
         detached_parts_release((Actor *)arg0 - gActors);
     }
     if (((Game83300CleanupActor *)arg0)->slot != 0xFF) {
@@ -4859,71 +4874,71 @@ void actor_apply_current_along_path(u8 *arg0, s32 arg1) {
         }
     }
 }
-void func_150615DC(void *arg0) {
-    u8 *p = arg0;
+void actor_reset_opacity(void *actor) {
+    u8 *bytes = actor;
 
-    p[7] = 0xFF;
-    p[8] = 0xFF;
-    p[0xF] = p[0xA] = p[9] = 0;
-    p[0xE] = 0xFF;
-    p[0xD] = 0xFF;
-    p[0xC] = 0xFF;
-    p[0xB] = 0xFF;
+    bytes[7] = 0xFF;
+    bytes[8] = 0xFF;
+    bytes[0xF] = bytes[0xA] = bytes[9] = 0;
+    bytes[0xE] = 0xFF;
+    bytes[0xD] = 0xFF;
+    bytes[0xC] = 0xFF;
+    bytes[0xB] = 0xFF;
 }
 
-void actor_fade(Actor *arg0, u8 fadeMode, u8 arg2, u8 opacityStep, u8 arg4) {
-    s32 temp_a3;
-    s32 var_v1;
-    s32 var_a2;
+void actor_fade(Actor *actor, u8 fadeMode, u8 targetOpacity, u8 opacityStep, u8 view) {
+    s32 snapBit;
+    s32 fadeBit;
+    s32 viewTarget;
 
     if (fadeMode >= 8) {
         if (fadeMode != 0xA) {
             if (fadeMode == 8) {
-                var_v1 = 1 << arg4;
-                arg0->unkF |= var_v1;
-                var_a2 = 0;
+                fadeBit = 1 << view;
+                actor->viewFadeFlags |= fadeBit;
+                viewTarget = 0;
             } else {
-                var_v1 = 1 << arg4;
-                arg0->unkF &= ~var_v1;
-                var_a2 = 0xFF;
+                fadeBit = 1 << view;
+                actor->viewFadeFlags &= ~fadeBit;
+                viewTarget = 0xFF;
             }
-            temp_a3 = var_v1 * 0x10;
-            if (arg0->unkF & temp_a3) {
-                arg0->unkB[arg4] = var_a2;
+            snapBit = fadeBit * 0x10;
+            if (actor->viewFadeFlags & snapBit) {
+                actor->viewOpacity[view] = viewTarget;
             }
-            arg0->unkF &= ~temp_a3;
+            actor->viewFadeFlags &= ~snapBit;
         } else {
-            arg0->unkF |= (1 << arg4) * 0x10;
-            var_a2 = 0;
+            actor->viewFadeFlags |= (1 << view) * 0x10;
+            viewTarget = 0;
         }
-        if ((arg0->snapUpdates != 0) || (gCameraSnapFrames[arg4] != 0)) {
-            arg0->unkB[arg4] = var_a2;
+        if ((actor->snapUpdates != 0) || (gCameraSnapFrames[view] != 0)) {
+            actor->viewOpacity[view] = viewTarget;
         }
-    } else if (fadeMode >= arg0->fadeMode) {
+    } else if (fadeMode >= actor->fadeMode) {
         if (fadeMode == 4) {
-            arg0->fadeMode = fadeMode;
-            arg0->opacity = 0U;
-            arg0->targetOpacity = 0xFFU;
-            arg0->opacityStep = 0x20;
+            actor->fadeMode = fadeMode;
+            actor->opacity = 0U;
+            actor->targetOpacity = 0xFFU;
+            actor->opacityStep = 0x20;
         } else if (fadeMode == 5) {
-            arg0->fadeMode = fadeMode;
-            arg0->targetOpacity = 0U;
-            arg0->opacityStep = 0x20;
+            actor->fadeMode = fadeMode;
+            actor->targetOpacity = 0U;
+            actor->opacityStep = 0x20;
         } else if (fadeMode == 6) {
-            arg0->fadeMode = fadeMode;
-            arg0->targetOpacity = 0U;
-            arg0->opacityStep = 8;
+            actor->fadeMode = fadeMode;
+            actor->targetOpacity = 0U;
+            actor->opacityStep = 8;
         } else if (fadeMode == 2) {
-            arg0->fadeMode = fadeMode;
-            arg0->targetOpacity = arg2;
-            arg0->opacityStep = opacityStep;
+            actor->fadeMode = fadeMode;
+            actor->targetOpacity = targetOpacity;
+            actor->opacityStep = opacityStep;
         } else if (fadeMode == 1) {
-            arg0->fadeMode = 0U;
-            arg0->opacity = arg2;
-            arg0->targetOpacity = arg2;
+            actor->fadeMode = 0U;
+            actor->opacity = targetOpacity;
+            actor->targetOpacity = targetOpacity;
         }
         if (*(s32 *)gCameraSnapFrames != 0) {
-            arg0->opacity = arg0->targetOpacity;
+            actor->opacity = actor->targetOpacity;
         }
     }
 }
@@ -4992,16 +5007,16 @@ void actor_update_view_opacity(u8 *arg0) {
         }
     }
 }
-s32 actor_get_view_opacity(Actor *arg0, s32 arg1) {
-    s32 var_v1;
+s32 actor_get_view_opacity(Actor *actor, s32 view) {
+    s32 opacity;
 
-    var_v1 = arg0->opacity * arg0->unkB[arg1];
-    if (var_v1 == 0xFE01) {
-        var_v1 = 0xFF;
+    opacity = actor->opacity * actor->viewOpacity[view];
+    if (opacity == 0xFE01) {
+        opacity = 0xFF;
     } else {
-        var_v1 >>= 8;
+        opacity >>= 8;
     }
-    return var_v1;
+    return opacity;
 }
 s32 actor_should_update(Actor *);                            /* extern */
 void *actor_find_by_id(u8);                            /* extern */
@@ -5056,17 +5071,17 @@ void actors_update_visibility(void) {
  * model 75 (Haybot); within that branch +0x69 is its selector phase.
  * Do not name this entire routine or the shared actor field after Haybot.
  */
-typedef struct Game83300MorphOffsets {
+typedef struct ModelColorAngleSteps {
     u8 values[4];
-} Game83300MorphOffsets;
+} ModelColorAngleSteps;
 
 void model_scroll_texture(s32, s32, s32, s32, s32, s32);
 void actors_scroll_model_texture(s32, s32, s32, s32, s32, s32, s32);
 void actor_scroll_texture(Actor *, s32, s32, s32, s32, s32, s32, s32);
-void func_1501B660(void *, f32 *, s32);
-void func_150F1CB0(void *);
-/* The unit's last .data object, 0x800860F0 (see D_800860C0). */
-Game83300MorphOffsets D_800860F0 = { { 4, 6, 4, 5 } };
+void actor_apply_vertex_color_ramps(void *, f32 *, s32);
+void model_7b_update_textures(void *);
+/* The unit's last .data object, 0x800860F0 (see gCarrierAnimations). */
+ModelColorAngleSteps gModel3AColorAngleSteps = { { 4, 6, 4, 5 } };
 
 void actors_scroll_textures(void) {
     Actor *actor;
@@ -5094,43 +5109,45 @@ void actors_scroll_textures(void) {
                 done[1] = 1;
             } else if (kind == 0x24 && done[2] == 0) {
                 if (random_u32() % 1000 < 300) {
-                    D_800CC298.jitter = random_u32() % 5 - 2;
+                    gModelAnimationState.jitter = random_u32() % 5 - 2;
                 }
-                model_scroll_texture(kind, 4, -4, D_800CC298.jitter, 0, 0);
+                model_scroll_texture(kind, 4, -4, gModelAnimationState.jitter, 0, 0);
                 if (gModelVertexOffsets[kind] != NULL) {
-                    actors_scroll_model_texture(kind, gModelVertexOffsets[kind][0], 0x37, 0, D_800CC298.slowSpin, 2, 1);
-                    actors_scroll_model_texture(kind, gModelVertexOffsets[kind][1], 0x27, 0x37, D_800CC298.spin, 1, 0);
+                    actors_scroll_model_texture(kind, gModelVertexOffsets[kind][0], 0x37, 0,
+                        gModelAnimationState.slowSpin, 2, 1);
+                    actors_scroll_model_texture(kind, gModelVertexOffsets[kind][1], 0x27, 0x37,
+                        gModelAnimationState.spin, 1, 0);
                 }
-                D_800CC298.spin += -4.0f * gFrameTicks;
-                if (D_800CC298.spin <= 0.0f) {
-                    D_800CC298.spin += 360.0f;
+                gModelAnimationState.spin += -4.0f * gFrameTicks;
+                if (gModelAnimationState.spin <= 0.0f) {
+                    gModelAnimationState.spin += 360.0f;
                 }
-                D_800CC298.slowSpin += -0.5f * gFrameTicks;
-                if (D_800CC298.slowSpin <= 0.0f) {
-                    D_800CC298.slowSpin += 360.0f;
+                gModelAnimationState.slowSpin += -0.5f * gFrameTicks;
+                if (gModelAnimationState.slowSpin <= 0.0f) {
+                    gModelAnimationState.slowSpin += 360.0f;
                 }
                 done[2] = 1;
             } else if (kind == 0x2C && done[3] == 0) {
-                if (D_800CC298.scroll > 0x28) {
-                    D_800CC298.scrollStep = -1;
-                } else if (D_800CC298.scroll <= 0) {
-                    D_800CC298.scrollStep = 1;
+                if (gModelAnimationState.scroll > 0x28) {
+                    gModelAnimationState.scrollStep = -1;
+                } else if (gModelAnimationState.scroll <= 0) {
+                    gModelAnimationState.scrollStep = 1;
                 }
-                D_800CC298.scroll += D_800CC298.scrollStep;
-                model_scroll_texture(kind, 0xAA, D_800CC298.scroll, 0, 0, 1);
+                gModelAnimationState.scroll += gModelAnimationState.scrollStep;
+                model_scroll_texture(kind, 0xAA, gModelAnimationState.scroll, 0, 0, 1);
                 done[3] = 1;
             } else if (kind == 0x3A && done[4] == 0) {
                 f32 weights[4];
                 s32 i;
-                Game83300MorphOffsets offsets;
+                ModelColorAngleSteps offsets;
 
-                offsets = D_800860F0;
+                offsets = gModel3AColorAngleSteps;
                 if (actor->jointMatrices != 0) {
                     for (i = 0; i < 4; i++) {
-                        weights[i] = (math_cos_byte(D_800CC298.colorAngle[i]) + 1.0f) * 0.5f;
-                        D_800CC298.colorAngle[i] += offsets.values[i];
+                        weights[i] = (math_cos_byte(gModelAnimationState.colorAngle[i]) + 1.0f) * 0.5f;
+                        gModelAnimationState.colorAngle[i] += offsets.values[i];
                     }
-                    func_1501B660(actor, weights, 1);
+                    actor_apply_vertex_color_ramps(actor, weights, 1);
                     done[4] = 1;
                 }
             } else if (kind == 0x3F && done[5] == 0) {
@@ -5143,8 +5160,8 @@ void actors_scroll_textures(void) {
                     model_scroll_texture(kind, 0x175, -2, 0, 0, 0);
                     model_scroll_texture(kind, 0x177, -1, 0, 0, 0);
                 }
-                if (D_800CC298.timer >= 4) {
-                    D_800CC298.timer = 0;
+                if (gModelAnimationState.timer >= 4) {
+                    gModelAnimationState.timer = 0;
                     if (actor->textureIndex[1] == 5) {
                         actor->textureIndex[1] = 0;
                     } else {
@@ -5157,7 +5174,7 @@ void actors_scroll_textures(void) {
                     }
                     actor->textureIndex[0] += 0xF;
                 } else {
-                    D_800CC298.timer += gFrameTicks;
+                    gModelAnimationState.timer += gFrameTicks;
                 }
             } else if (kind == 0x45) {
                 s32 level = actor->blinkCode[1];
@@ -5177,7 +5194,7 @@ void actors_scroll_textures(void) {
                     if (level >= 10) {
                         level -= 10;
                     } else {
-                        level = D_8009942C[level];
+                        level = gModel5BBlinkTextures[level];
                     }
                     actor->textureIndex[i] = level;
                 }
@@ -5185,20 +5202,20 @@ void actors_scroll_textures(void) {
                 f32 fade;
 
                 if (actor->unk2EC != 0) {
-                    if (D_800CC298.fade < 0xEB) {
-                        D_800CC298.fade += 20;
+                    if (gModelAnimationState.fade < 0xEB) {
+                        gModelAnimationState.fade += 20;
                     } else {
-                        D_800CC298.fade = 0xFF;
+                        gModelAnimationState.fade = 0xFF;
                     }
                 } else {
-                    if (D_800CC298.fade > 20) {
-                        D_800CC298.fade -= 20;
+                    if (gModelAnimationState.fade > 20) {
+                        gModelAnimationState.fade -= 20;
                     } else {
-                        D_800CC298.fade = 0;
+                        gModelAnimationState.fade = 0;
                     }
                 }
-                fade = (u32)D_800CC298.fade * 0.003921569f;
-                func_1501B660(actor, &fade, 0);
+                fade = (u32)gModelAnimationState.fade * 0.003921569f;
+                actor_apply_vertex_color_ramps(actor, &fade, 0);
             } else if (kind == 0x8A) {
                 if (gLevel != LEVEL_WMP_BEACH_WAR) {
                     if (actor->animationId.uh == 1) {
@@ -5233,7 +5250,7 @@ void actors_scroll_textures(void) {
                     actor->textureIndex[0] = 0xD;
                 }
             } else if (kind == 0x7B) {
-                func_150F1CB0(actor);
+                model_7b_update_textures(actor);
             } else if (kind == 0x92 && done[9] == 0) {
                 model_scroll_texture(kind, 4, 0, -2, 0, 0);
                 model_scroll_texture(kind, 0x13B, 0, -2, 0, 0);
@@ -5271,7 +5288,7 @@ s32 actor_should_update(Actor *actor) {
     }
     sum = 0;
     for (i = 0; i <= gViewLastIndex; i++) {
-        sum += actor->unkB[i];
+        sum += actor->viewOpacity[i];
     }
     if (sum == 0) {
         return 0;
@@ -5322,20 +5339,20 @@ void actor_remove_children(s32 arg0, s32 arg1) {
         }
     }
 }
-void func_1503B840(void *arg0);
+void actor_check_chain_suppression(void *arg0);
 void actor_look_check_suppression(void *arg0);
 
-void func_150627D4(Actor *arg0) {
-    arg0->unk2FB = 0;
-    func_1503B840(arg0);
-    actor_look_check_suppression(arg0);
+void actor_update_pose_flags(Actor *actor) {
+    actor->poseFlags = 0;
+    actor_check_chain_suppression(actor);
+    actor_look_check_suppression(actor);
 }
 
 /* Whole actor copies (Actor, 0x32C) and bank arithmetic (this view, 0x9A0) prove the strides. */
 
 void effect_send_actors_swapped_event(void *, void *);
 void attachment_swap_actor_ids(s32, s32);
-void func_150615DC(void *);
+void actor_reset_opacity(void *);
 
 void actors_swap(Actor *arg0, Actor *arg1) {
     SpawnRecord *header;
@@ -5373,7 +5390,7 @@ void actors_swap(Actor *arg0, Actor *arg1) {
         effect_destroy(arg0->groundShadow);
         arg0->groundShadow = NULL;
     }
-    func_150615DC(arg1);
+    actor_reset_opacity(arg1);
     for (i = 0; i < 25; i++) {
         if (i == secondIndex || i == firstIndex) {
             continue;
@@ -5398,7 +5415,7 @@ void actors_swap(Actor *arg0, Actor *arg1) {
 
         gActors[index].carrierActor = secondIndex + 100;
     }
-    func_150627D4(arg1);
+    actor_update_pose_flags(arg1);
 }
 
 void actor_update_collision_ratios(Actor *arg0) {
@@ -5584,24 +5601,24 @@ void actor_scroll_texture(Actor *arg0, s32 arg1, s32 arg2,
         target[i].v.tc[1] = source[i].v.tc[1] + arg7;
     }
 }
-typedef struct Game83300Nested63168 {
-    u8 pad0[0x1AC];
+typedef struct ContactFireState {
+    u8 unk_0[0x1AC];
     u8 active;
-} Game83300Nested63168;
+} ContactFireState;
 
-void func_15194FF4(Actor *, Actor *, u8);
+void actor_start_impact_fire(Actor *, Actor *, u8);
 
-void func_15063168(Actor *arg0) {
+void actor_burn_touching_players(Actor *source) {
     s32 i;
-    Actor *other;
-    Game83300Nested63168 *nested;
+    Actor *target;
+    ContactFireState *fireState;
 
     for (i = 0; i < gPlayerCountWithBots; i++) {
-        if ((i != ((s32)arg0 - (s32)gActors) / 0x32C) && ((1 << i) & gActorTouchMask)) {
-            other = &gActors[i];
-            nested = (Game83300Nested63168 *)other->extension;
-            if ((nested != 0) && (nested->active == 0)) {
-                func_15194FF4(arg0, other, 1);
+        if ((i != ((s32)source - (s32)gActors) / 0x32C) && ((1 << i) & gActorTouchMask)) {
+            target = &gActors[i];
+            fireState = (ContactFireState *)target->extension;
+            if ((fireState != 0) && (fireState->active == 0)) {
+                actor_start_impact_fire(source, target, 1);
             }
         }
     }

@@ -7,29 +7,30 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-typedef struct Game113480Impact {
+typedef struct TracerBeamImpact {
     u8 flags;
-    u8 pad1[3];
+    u8 unk_1[3];
     Vec3f point;
-    u8 surface[4];
-    s16 surfaceIndex;
-    u8 pad16[0x12];
-    f32 side;
-    s8 variant;
-    u8 pad2D[3];
-} Game113480Impact;
+    u8 trianglePointer[4];
+    s16 firstVertexX;
+    u8 unk_16[0x12];
+    f32 initialSign;
+    s8 callback;
+    u8 unk_2D[3];
+} TracerBeamImpact;
 
 void *memcpy(void *, const void *, u32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 f32 vec3f_dot(Vec3f *, Vec3f *);
-s32 func_15145C90(s32);
+s32 placed_object_allows_surface_mark(s32);
 
-void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 width, f32 height, u8 arg5, s32 group, u8 arg7, u8 alpha,
-                    s16 life, s8 arg10) {
+void *tracer_beam_create(Vec3f *position, Vec3f *direction, f32 speedScale, f32 width, f32 length, u8 eventKey,
+                         s32 group, u8 testSurface, u8 alpha,
+                         s16 life, s8 impactCallback) {
     BeamEffect *result;
     BeamEffectParams packet;
-    Game113480Impact impact;
+    TracerBeamImpact impact;
     s32 hitObject;
     Vec3f offset;
     s32 flipX;
@@ -47,27 +48,28 @@ void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 width, f32 height, u
     packet.alpha = alpha;
     packet.intensity = 0xFF;
     packet.width = width;
-    packet.height = height;
-    packet.position = *arg0;
-    packet.unk_28 = *arg1;
+    packet.height = length;
+    packet.position = *position;
+    packet.unk_28 = *direction;
     packet.unk_34.x = 0.0f;
-    packet.unk_34.y = arg2;
+    packet.unk_34.y = speedScale;
     packet.unk_34.z = 0.0f;
     packet.flags = 1;
     impact.flags = 0;
-    impact.variant = arg10;
-    if ((arg7 != 0) &&
-        (collision_cast_ray(arg0->x, arg0->y, arg0->z, arg1->x, arg1->y, arg1->z, impact.surface, &impact.surfaceIndex,
-                       &impact.point.x, &impact.point.y, &impact.point.z, NULL, &hitObject, NULL, 0.0f) != 0) &&
-        (func_15145C90(hitObject) != 0)) {
+    impact.callback = impactCallback;
+    if ((testSurface != 0) &&
+        (collision_cast_ray(position->x, position->y, position->z, direction->x, direction->y, direction->z,
+                            impact.trianglePointer, &impact.firstVertexX,
+                            &impact.point.x, &impact.point.y, &impact.point.z, NULL, &hitObject, NULL, 0.0f) != 0) &&
+        (placed_object_allows_surface_mark(hitObject) != 0)) {
         impact.flags |= 1;
         offset.x = impact.point.x - packet.position.x;
         offset.y = impact.point.y - packet.position.y;
         offset.z = impact.point.z - packet.position.z;
         if (vec3f_dot(&offset, &impact.point) < 0.0f) {
-            impact.side = -1.0f;
+            impact.initialSign = -1.0f;
         } else {
-            impact.side = 1.0f;
+            impact.initialSign = 1.0f;
         }
     }
     if (random_u32() & 1) {
@@ -80,7 +82,7 @@ void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 width, f32 height, u
     } else {
         flipX = 0;
     }
-    result = beam_effect_create(&packet, 0xF, 0x15, 0, 0xF, flipX | flipY, 0x30, arg5, group);
+    result = beam_effect_create(&packet, 0xF, 0x15, 0, 0xF, flipX | flipY, 0x30, eventKey, group);
     if (result != NULL) {
         memcpy((u8 *)(result + 1), &impact, 0x30);
     }

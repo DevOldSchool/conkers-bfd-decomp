@@ -530,17 +530,29 @@ by name, the link has no other definition of them, and its two words at
 `0x2BDF8` point to the section itself. The link map shows each of the twelve
 ranges supplied by its member alone.
 
+The [sequence table in main](evidence/data-layout/main_unit_data.md#init_b1b0-sequence-table)
+has 16 callback words recorded by runtime address in
+`config/relocs/main-data-us.txt`. For these `D_<address>` operands the
+reference uses the function name at the exact runtime address in
+`config/symbols/us.txt` when present. A renamed target must agree with the
+original word. Code references keep their linker addresses.
+
 Two corrections apply to the independent GAME data reference before it is
-assembled, both decided by ROM values alone
+assembled. The original word determines which correction applies
 ([`objdiff_data_targets.py`](../scripts/objdiff_data_targets.py)). A row splat
 wrote as a symbol stays a plain word when its ROM value lies outside every
 linked address range (RDRAM through KSEG0, the main, GAME and debugger code):
 splat names any word that equals some known symbol, such as `D_88C` for a
 sprite id or `D_A0000000` for three colour bytes. A plain word whose value
 lies in the GAME data image or the BSS after it (up to `0x80200000`) is
-spelled `D_<address>`, the name the compiled object relocates against; splat
-names such a pointer only when it already knows a symbol there. The linked
-reference image is still compared with the ROM.
+spelled with the reviewed data name at that exact address in
+[`config/symbols/game-us.txt`](../config/symbols/game-us.txt), or
+`D_<address>` if there is none. Splat can leave such a pointer numeric
+even when the map names it. For example, the draw-list pointer at
+`0x80089244` names `gPlacedObjectDrawListView1` at `0x800DBED4`.
+Using the address label after a rename costs the whole section its native
+match because objdiff compares relocation names. The reference uses no
+candidate names and its linked image must still equal the ROM.
 
 A third correction is reviewed word by word, because no ROM value decides it:
 a word that holds the value of an address without being one, such as a byte

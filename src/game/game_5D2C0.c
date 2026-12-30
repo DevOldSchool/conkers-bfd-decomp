@@ -424,16 +424,16 @@ void attachment_update_all(void) {
 s32 attachment_load_model(ActorAttachment *, Actor *);
 void attachment_apply_actor_effects(ActorAttachment *, Actor *);
 
-ActorAttachment *attachment_create(Actor *arg0, s32 arg1, s32 joint, s32 flags,
-                           s32 arg4, s32 arg5, s32 lifetime, s32 arg7,
-                           s32 callback, u16 *arg9, s32 animationSet, s32 parentId,
+ActorAttachment *attachment_create(Actor *actor, s32 modelIndex, s32 joint, s32 flags,
+                           s32 arg4, s32 arg5, s32 lifetime, s32 setId,
+                           s32 callback, u16 *animations, s32 animationSet, s32 parentId,
                            s32 parentJoint) {
     ActorAttachment *node;
     ActorAttachment *next;
     s32 failed;
     s32 owner;
 
-    owner = arg0->unique_id;
+    owner = actor->unique_id;
     if (owner == 0) {
         return 0;
     }
@@ -441,8 +441,8 @@ ActorAttachment *attachment_create(Actor *arg0, s32 arg1, s32 joint, s32 flags,
         node = gActorAttachments;
         while (node != 0) {
             next = node->next;
-            if ((owner == node->actorId) && (arg7 == node->id) &&
-                (arg1 == node->type)) {
+            if ((owner == node->actorId) && (setId == node->id) &&
+                (modelIndex == node->type)) {
                 return 0;
             }
             node = next;
@@ -459,8 +459,8 @@ ActorAttachment *attachment_create(Actor *arg0, s32 arg1, s32 joint, s32 flags,
     node->next = gActorAttachments;
     node->previous = 0;
     gActorAttachments = node;
-    node->actorId = arg0->unique_id;
-    node->type = arg1;
+    node->actorId = actor->unique_id;
+    node->type = modelIndex;
     node->joint = joint;
     node->displayLists = 0;
     node->vertices[0] = 0;
@@ -469,7 +469,7 @@ ActorAttachment *attachment_create(Actor *arg0, s32 arg1, s32 joint, s32 flags,
     node->opacity = 0xFF;
     node->placement = 0;
     node->flags = flags;
-    node->id = arg7;
+    node->id = setId;
     node->scale = 1.0f;
     node->callback = callback;
     node->unk_38 = 0;
@@ -478,9 +478,9 @@ ActorAttachment *attachment_create(Actor *arg0, s32 arg1, s32 joint, s32 flags,
     node->loaded = 0;
     node->textures[0] = 0;
     node->textures[1] = 0;
-    node->animations[0] = arg9[0];
-    node->animations[1] = arg9[1];
-    node->animations[2] = arg9[2];
+    node->animations[0] = animations[0];
+    node->animations[1] = animations[1];
+    node->animations[2] = animations[2];
     node->animationSet = animationSet;
     node->model = 0;
     node->unk_15 = arg4;
@@ -506,13 +506,13 @@ ActorAttachment *attachment_create(Actor *arg0, s32 arg1, s32 joint, s32 flags,
         node->lifetime = lifetime;
     }
     if (failed == 0) {
-        failed |= attachment_load_model(node, arg0);
+        failed |= attachment_load_model(node, actor);
     }
     if (failed != 0) {
         attachment_destroy(node, 1);
         return 0;
     }
-    attachment_apply_actor_effects(node, arg0);
+    attachment_apply_actor_effects(node, actor);
     return node;
 }
 extern void *memory_alloc(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -678,9 +678,9 @@ s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s3
         alpha = (scale * alpha) >> 8;
     }
     if (alpha < 0xFF) {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xDB060020; g->w1 = (u32)D_80082FC0; }
+        { Game5D2C0Command *g = dl++; g->w0 = 0xDB060020; g->w1 = (u32)gActorFadedRenderLists; }
     } else {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xDB060020; g->w1 = (u32)D_80083140; }
+        { Game5D2C0Command *g = dl++; g->w0 = 0xDB060020; g->w1 = (u32)gActorFullAlphaRenderLists; }
     }
     if (attachment_resolve_matrices(arg1, arg2, &matrix, &parent) == 0) {
         return (s32)dl;
@@ -732,7 +732,7 @@ s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s3
     if (fogMode == 0) {
         { Game5D2C0Command *g = dl++; g->w0 = 0xF8000000; g->w1 = (SHL(fogR, 24, 8) | SHL(fogG, 16, 8) | SHL(fogB, 8, 8) | SHL(fogA, 0, 8)); }
     } else {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xF8000000; g->w1 = (SHL(D_800DD2E4[0], 24, 8) | SHL(D_800DD2E4[1], 16, 8) | SHL(D_800DD2E4[2], 8, 8) | SHL(fogA, 0, 8)); }
+        { Game5D2C0Command *g = dl++; g->w0 = 0xF8000000; g->w1 = (SHL(gFogColor[0], 24, 8) | SHL(gFogColor[1], 16, 8) | SHL(gFogColor[2], 8, 8) | SHL(fogA, 0, 8)); }
     }
     { Game5D2C0Command *g = dl++; g->w0 = 0xF8000000; g->w1 = (SHL(fogR, 24, 8) | SHL(fogG, 16, 8) | SHL(fogB, 8, 8) | SHL(fogA, 0, 8)); }
     { Game5D2C0Command *g = dl++; g->w0 = 0xFA00F200; g->w1 = (SHL(primR, 24, 8) | SHL(primG, 16, 8) | SHL(primB, 8, 8) | SHL(0, 0, 8)); }
@@ -831,7 +831,7 @@ ActorAttachment *attachment_find_by_id(s32 attachmentId, Actor *preferredActor) 
 }
 s32 player_get_stat(s16, s16);
 void actor_ground_spray_create(Actor *, u8, s32);
-void func_150D3360(Actor *, u8, s32);
+void attachment_trail_create(Actor *, u8, s32);
 void actor_view_timer_create();
 void twin_jets_create(void *, u8, s32);
 
@@ -859,7 +859,7 @@ void attachment_apply_actor_effects(ActorAttachment *attachment, Actor *actor) {
         light_effect_create_swing_at_joint(actor, 0xFF, 1);
         break;
     case 0x5D:
-        func_150D3360(actor, 0xFF, 1);
+        attachment_trail_create(actor, 0xFF, 1);
         actor_ground_spray_create(actor, 0xFF, 1);
         break;
     case 0x3D:
@@ -874,9 +874,9 @@ void attachment_apply_actor_effects(ActorAttachment *attachment, Actor *actor) {
         break;
     case 0x8D:
         if (player_get_stat(0, 6) < 0x64) {
-            attachment->textures[0] = D_80090228;
+            attachment->textures[0] = gAttachment8DBelow100Texture;
         } else {
-            attachment->textures[0] = D_8009022C;
+            attachment->textures[0] = gAttachment8DAtLeast100Texture;
         }
         break;
     case 0x82:
@@ -891,12 +891,12 @@ typedef struct {
 
 void sound_stop_dynamic(void *, void *, s32);
 s32 attachment_update_dynamic_sound();
-void func_15100180(void *);
+void actor_view_timer_send_cancel(void *);
 void beam_effect_send_owner_event(void *);
 void trail_effect_send_event(void *, u8);
-void func_151BD7F4(void *);
+void twin_jets_request_removal(void *);
 void gun_smoke_stop(void *);
-void func_151D747C(void *);
+void actor_point_trails_send_stop(void *);
 
 void attachment_clear_actor_effects(ActorAttachment *attachment) {
     Actor *object;
@@ -922,7 +922,7 @@ void attachment_clear_actor_effects(ActorAttachment *attachment) {
         case 0x4C:
             sound_stop_dynamic((void *)&attachment_update_dynamic_sound, attachment, (s32)object);
             if (attachment->type == 0x37) {
-                func_15100180(object);
+                actor_view_timer_send_cancel(object);
             }
             break;
         case 0x49:
@@ -937,7 +937,7 @@ void attachment_clear_actor_effects(ActorAttachment *attachment) {
             timed_effect_send_event((s32 *)(s32)&second, 0x2F);
             break;
         case 0x3D:
-            func_151BD7F4(object);
+            twin_jets_request_removal(object);
             break;
         case 0x1A:
         case 0x1B:
@@ -948,7 +948,7 @@ void attachment_clear_actor_effects(ActorAttachment *attachment) {
             break;
         case 0x1D:
         case 0x82:
-            func_151D747C(object);
+            actor_point_trails_send_stop(object);
             break;
         case 0x5E:
         case 0x85:

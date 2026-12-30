@@ -8,7 +8,7 @@
 
 void func_10023790(OSMesgQueue *, void *, s32);
 void scheduler_init(void *);
-void func_100051E8(void);
+void scheduler_notify_game(void);
 void audio_init(void);
 void music_init(void);
 void flat_assets_read_sizes(void);
@@ -19,10 +19,10 @@ void game_start_at_level(s16, s16, s16);
 void level_load(void);
 void fades_reset(void);
 void font_load(s16);
-void func_15016588(void);
+void action_dialogue_index_language(void);
 void player_state_reset(void);
 void game_run_level(void);
-void func_15042D50(void);
+void hud_init_layouts(void);
 void task_move_done_bits(void);
 void random_set_seed(s32);
 void options_reset(void);
@@ -31,17 +31,17 @@ void cheat_flags_clear(void);
 
 void game_main(void) {
     game_clear_bss();
-    D_800D2C28[0] = 0;
-    func_10023790(&gGameQueue, D_800BEA28, 0x10);
-    D_800BEA68[0][0] = 2;
-    D_800BEA68[1][0] = 2;
-    D_800BE617 = 0;
+    gCollisionSegmentBases[0] = 0;
+    func_10023790(&gGameQueue, gGameQueueMessages, 0x10);
+    gGraphicsDoneMessages[0][0] = 2;
+    gGraphicsDoneMessages[1][0] = 2;
+    gViewCountPending = 0;
     scheduler_init(&gGameQueue);
     flat_assets_read_sizes();
     gLanguage = 0;
     audio_init();
     music_init();
-    func_15016588();
+    action_dialogue_index_language();
     cheat_flags_clear();
     gPendingFrames = 0;
     serial_init();
@@ -49,11 +49,11 @@ void game_main(void) {
     options_reset();
     font_load(0);
     fades_reset();
-    func_15042D50();
+    hud_init_layouts();
     gLevelChange = 5;
-    D_800BEA04 = 0;
-    D_800BEA00 = 1;
-    D_800BEAAA = 1;
+    gNextViewMode = 0;
+    gNextPlayerMask = 1;
+    gLevelTreeDrawEnabled = 1;
     task_move_done_bits();
     while (1) {
         switch (gLevelChange) {
@@ -66,7 +66,7 @@ void game_main(void) {
             if (gMenuScreen == 2) {
                 random_set_seed(0x81280783);
             }
-            game_start_at_level(((s16 *)&D_800BEA04)[1], ((s16 *)&D_800BEA00)[1], ((s16 *)&gNextLevel)[1]);
+            game_start_at_level(((s16 *)&gNextViewMode)[1], ((s16 *)&gNextPlayerMask)[1], ((s16 *)&gNextLevel)[1]);
             /* fallthrough */
         case 3:
             level_load();
@@ -75,8 +75,8 @@ void game_main(void) {
         case 4:
             break;
         }
-        func_100051E8();
-        D_800BE9E8 = 0;
+        scheduler_notify_game();
+        gPlayerViewLastIndex = 0;
         game_run_level();
     }
 }

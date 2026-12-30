@@ -8,30 +8,30 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-typedef struct Game108320Vertex {
+typedef struct JointRingVertex {
     s16 x, y, z, flag;
     u8 attributes[8];
-} Game108320Vertex;
+} JointRingVertex;
 
-typedef struct Game108320BeamMotion {
+typedef struct JointRingMotion {
     Vec3f delta;
-    f32 field11C, field120, field124, field128;
-    f32 field12C, field130, field134;
-    u8 field138;
-} Game108320BeamMotion;
+    f32 baseSize, growthRate, widthScale, heightScale;
+    f32 widthRate, heightRate, velocityFactor;
+    u8 alphaStep;
+} JointRingMotion;
 
-typedef struct Game108320Geometry {
-    u8 pad0[0x2C];
+typedef struct JointRingGeometry {
+    u8 unk_0[0x2C];
     f32 width, height, x, y, z, directionX;
-    u8 pad44[4];
+    u8 unk_44[4];
     f32 directionZ;
-    u8 pad4C[0x10];
-    u8 field5C;
-    u8 pad5D[0x63];
-    Game108320Vertex templateVertices[4];
-    Game108320Vertex *buffers[4];
-    Game108320BeamMotion motion;
-} Game108320Geometry;
+    u8 unk_4C[0x10];
+    u8 alpha;
+    u8 unk_5D[0x63];
+    JointRingVertex templateVertices[4];
+    JointRingVertex *buffers[4];
+    JointRingMotion motion;
+} JointRingGeometry;
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
@@ -39,33 +39,33 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void func_150DAE70(Actor *arg0, s32 arg1, u8 arg2, s32 group) {
+void cutscene_create_joint_ring(Actor *actor, s32 preset, u8 eventKey, s32 group) {
     s32 transform;
     Vec3f first;
     Vec3f second;
     Vec3f delta;
     BeamEffectParams packet;
-    Game108320Geometry *result;
+    JointRingGeometry *result;
     f32 squared;
     f32 inverse;
 
-    if (arg0 != NULL && arg0->jointMatrices != NULL) {
-        transform = (s32)&arg0->jointMatrices[D_80088928[arg1]];
-        matrix_transform_offset(D_80088910[arg1], &first.x, transform);
-        matrix_transform_offset(D_8008891C[arg1], &second.x, transform);
-        delta.x = D_8008892C[arg1] * (second.x - first.x);
-        delta.y = D_8008892C[arg1] * (second.y - first.y);
-        delta.z = D_8008892C[arg1] * (second.z - first.z);
+    if (actor != NULL && actor->jointMatrices != NULL) {
+        transform = (s32)&actor->jointMatrices[gJointRingJoints[preset]];
+        matrix_transform_offset(gJointRingOrigins[preset], &first.x, transform);
+        matrix_transform_offset(gJointRingTargets[preset], &second.x, transform);
+        delta.x = gJointRingDeltaScales[preset] * (second.x - first.x);
+        delta.y = gJointRingDeltaScales[preset] * (second.y - first.y);
+        delta.z = gJointRingDeltaScales[preset] * (second.z - first.z);
         squared = delta.x * delta.x + delta.z * delta.z;
         if (!(fabsf(squared) < 0.0001f)) {
             packet.texture = 0x17;
             packet.frameSpeed = 0x243A;
             packet.frame = 0;
             packet.flags = 0x401;
-            packet.timer = D_80088930[arg1];
+            packet.timer = gJointRingLifetimes[preset];
             packet.alpha = 0xFF;
             packet.intensity = 0xFF;
-            // RULE-EXCEPTION: layout, the three stores must share a line (47 when split; as in func_150DB518).
+            // RULE-EXCEPTION: layout, the three stores must share a line (47 when split; as in cutscene_create_track_ring).
             packet.blue = 0xC8, packet.green = 0xC8, packet.red = 0xC8;
             packet.colorAlpha = 0xC8;
             packet.modes = 0x401;
@@ -77,107 +77,107 @@ void func_150DAE70(Actor *arg0, s32 arg1, u8 arg2, s32 group) {
             packet.unk_28.x = delta.z * inverse;
             packet.unk_28.y = 0.0f;
             packet.unk_28.z = delta.x * inverse;
-            result = beam_effect_create(&packet, 9, 0, 0, 7, 0, 0x2C, arg2, group);
+            result = beam_effect_create(&packet, 9, 0, 0, 7, 0, 0x2C, eventKey, group);
             if (result != NULL) {
                 result->motion.delta = delta;
-                result->motion.field11C = D_80088934[arg1];
-                result->motion.field120 = D_80088938[arg1];
-                result->motion.field12C = D_80088944[arg1];
-                result->motion.field130 = D_80088948[arg1];
-                result->motion.field124 = 1.0f;
-                result->motion.field128 = 1.0f;
-                result->motion.field134 = D_8008893C[arg1];
-                result->motion.field138 = D_80088940[arg1];
+                result->motion.baseSize = gJointRingInitialSizes[preset];
+                result->motion.growthRate = gJointRingGrowthRates[preset];
+                result->motion.widthRate = gJointRingWidthRates[preset];
+                result->motion.heightRate = gJointRingHeightRates[preset];
+                result->motion.widthScale = 1.0f;
+                result->motion.heightScale = 1.0f;
+                result->motion.velocityFactor = gJointRingVelocityFactors[preset];
+                result->motion.alphaStep = gJointRingAlphaSteps[preset];
             }
         }
     }
 }
 
-s32 func_150DB114(Game108320Geometry *arg0) {
-    Game108320BeamMotion *motion = &arg0->motion;
-    s16 remaining = arg0->field5C;
+s32 cutscene_joint_ring_update(JointRingGeometry *ring) {
+    JointRingMotion *motion = &ring->motion;
+    s16 remaining = ring->alpha;
 
-    motion->delta.x *= motion->field134;
-    motion->delta.y *= motion->field134;
-    motion->delta.z *= motion->field134;
-    arg0->x += motion->delta.x * gFrameTimeStep;
-    arg0->y += motion->delta.y * gFrameTimeStep;
-    arg0->z += motion->delta.z * gFrameTimeStep;
-    motion->field124 += motion->field12C * gFrameTimeStep;
-    if (motion->field124 > 1.2f) {
-        motion->field124 = 1.2f;
-        motion->field12C = -motion->field12C;
-    } else if (motion->field124 < 0.8f) {
-        motion->field124 = 0.8f;
-        motion->field12C = -motion->field12C;
+    motion->delta.x *= motion->velocityFactor;
+    motion->delta.y *= motion->velocityFactor;
+    motion->delta.z *= motion->velocityFactor;
+    ring->x += motion->delta.x * gFrameTimeStep;
+    ring->y += motion->delta.y * gFrameTimeStep;
+    ring->z += motion->delta.z * gFrameTimeStep;
+    motion->widthScale += motion->widthRate * gFrameTimeStep;
+    if (motion->widthScale > 1.2f) {
+        motion->widthScale = 1.2f;
+        motion->widthRate = -motion->widthRate;
+    } else if (motion->widthScale < 0.8f) {
+        motion->widthScale = 0.8f;
+        motion->widthRate = -motion->widthRate;
     }
-    motion->field128 += motion->field130 * gFrameTimeStep;
-    if (motion->field128 > 1.2f) {
-        motion->field128 = 1.2f;
-        motion->field130 = -motion->field130;
-    } else if (motion->field128 < 0.8f) {
-        motion->field128 = 0.8f;
-        motion->field130 = -motion->field130;
+    motion->heightScale += motion->heightRate * gFrameTimeStep;
+    if (motion->heightScale > 1.2f) {
+        motion->heightScale = 1.2f;
+        motion->heightRate = -motion->heightRate;
+    } else if (motion->heightScale < 0.8f) {
+        motion->heightScale = 0.8f;
+        motion->heightRate = -motion->heightRate;
     }
-    motion->field11C += motion->field120 * gFrameTimeStep;
-    arg0->width = motion->field11C * motion->field124;
-    arg0->height = motion->field11C * motion->field128;
-    remaining -= motion->field138;
+    motion->baseSize += motion->growthRate * gFrameTimeStep;
+    ring->width = motion->baseSize * motion->widthScale;
+    ring->height = motion->baseSize * motion->heightScale;
+    remaining -= motion->alphaStep;
     if (remaining < 0) {
-        arg0->field5C = 0;
+        ring->alpha = 0;
         return 0;
     }
-    arg0->field5C = remaining;
+    ring->alpha = remaining;
     return 1;
 }
 
 void *memcpy(void *, const void *, u32);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 
-void *func_150DB2D8(Game108320Geometry *arg0, s16 arg1) {
+void *cutscene_joint_ring_vertices(JointRingGeometry *ring, s16 bufferIndex) {
     void *vertices;
-    Game108320Vertex *result;
+    JointRingVertex *result;
     f32 offsetX;
     f32 offsetZ;
     u8 created;
 
-    double_buffer_get(arg0->buffers, arg1, 0x40,
+    double_buffer_get(ring->buffers, bufferIndex, 0x40,
                  &vertices, &created);
     result = vertices;
     if (vertices != 0) {
         if (created != 0) {
-            memcpy(arg0->buffers[arg1], arg0->templateVertices, 0x40U);
-            memcpy(arg0->buffers[arg1] + 4, arg0->templateVertices, 0x40U);
+            memcpy(ring->buffers[bufferIndex], ring->templateVertices, 0x40U);
+            memcpy(ring->buffers[bufferIndex] + 4, ring->templateVertices, 0x40U);
         }
     } else {
         return 0;
     }
     {
-        offsetX = arg0->width * arg0->directionX;
-        offsetZ = -arg0->width * arg0->directionZ;
-        ((Game108320Vertex *)vertices)[0].x = (s32)(arg0->x + offsetX);
-        ((Game108320Vertex *)vertices)[0].y = (s32)(arg0->y + arg0->height);
-        ((Game108320Vertex *)vertices)[0].z = (s32)(arg0->z + offsetZ);
-        ((Game108320Vertex *)vertices)[0].flag = 0;
-        ((Game108320Vertex *)vertices)[1].x = (s32)(arg0->x + offsetX);
-        ((Game108320Vertex *)vertices)[1].y = (s32)(arg0->y - arg0->height);
-        ((Game108320Vertex *)vertices)[1].z = (s32)(arg0->z + offsetZ);
-        ((Game108320Vertex *)vertices)[1].flag = 0;
-        ((Game108320Vertex *)vertices)[2].x = (s32)(arg0->x - offsetX);
-        ((Game108320Vertex *)vertices)[2].y = (s32)(arg0->y - arg0->height);
-        ((Game108320Vertex *)vertices)[2].z = (s32)(arg0->z - offsetZ);
-        ((Game108320Vertex *)vertices)[2].flag = 0;
-        ((Game108320Vertex *)vertices)[3].x = (s32)(arg0->x - offsetX);
-        ((Game108320Vertex *)vertices)[3].y = (s32)(arg0->y + arg0->height);
-        ((Game108320Vertex *)vertices)[3].z = (s32)(arg0->z - offsetZ);
-        ((Game108320Vertex *)vertices)[3].flag = 0;
+        offsetX = ring->width * ring->directionX;
+        offsetZ = -ring->width * ring->directionZ;
+        ((JointRingVertex *)vertices)[0].x = (s32)(ring->x + offsetX);
+        ((JointRingVertex *)vertices)[0].y = (s32)(ring->y + ring->height);
+        ((JointRingVertex *)vertices)[0].z = (s32)(ring->z + offsetZ);
+        ((JointRingVertex *)vertices)[0].flag = 0;
+        ((JointRingVertex *)vertices)[1].x = (s32)(ring->x + offsetX);
+        ((JointRingVertex *)vertices)[1].y = (s32)(ring->y - ring->height);
+        ((JointRingVertex *)vertices)[1].z = (s32)(ring->z + offsetZ);
+        ((JointRingVertex *)vertices)[1].flag = 0;
+        ((JointRingVertex *)vertices)[2].x = (s32)(ring->x - offsetX);
+        ((JointRingVertex *)vertices)[2].y = (s32)(ring->y - ring->height);
+        ((JointRingVertex *)vertices)[2].z = (s32)(ring->z - offsetZ);
+        ((JointRingVertex *)vertices)[2].flag = 0;
+        ((JointRingVertex *)vertices)[3].x = (s32)(ring->x - offsetX);
+        ((JointRingVertex *)vertices)[3].y = (s32)(ring->y + ring->height);
+        ((JointRingVertex *)vertices)[3].z = (s32)(ring->z - offsetZ);
+        ((JointRingVertex *)vertices)[3].flag = 0;
         return result;
     }
 }
 void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 
-void func_150DB518(s32 position, s32 yaw, s32 halfWidth, s32 alpha, s32 halfHeight,
-                   s16 timer, u8 arg6, s32 group) {
+void cutscene_create_track_ring(s32 position, s32 yaw, s32 halfWidth, s32 alpha, s32 halfHeight,
+                   s16 timer, u8 eventKey, s32 group) {
     BeamEffectParams config;
     BeamEffect *result;
 
@@ -195,13 +195,13 @@ void func_150DB518(s32 position, s32 yaw, s32 halfWidth, s32 alpha, s32 halfHeig
         config.colorAlpha = 0xC8;
         config.modes = 0x401;
         result = beam_effect_create(&config, 0, 0xA, 0, 8, 0, 0x14,
-                               arg6, group);
+                               eventKey, group);
         if (result != 0) {
-            ((Game108320Payload *)(result + 1))->position = (Vec3f *)position;
-            ((Game108320Payload *)(result + 1))->yaw = (f32 *)yaw;
-            ((Game108320Payload *)(result + 1))->halfWidth = (f32 *)halfWidth;
-            ((Game108320Payload *)(result + 1))->halfHeight = (f32 *)halfHeight;
-            ((Game108320Payload *)(result + 1))->alpha = (f32 *)alpha;
+            ((TrackRingValues *)(result + 1))->position = (Vec3f *)position;
+            ((TrackRingValues *)(result + 1))->yaw = (f32 *)yaw;
+            ((TrackRingValues *)(result + 1))->halfWidth = (f32 *)halfWidth;
+            ((TrackRingValues *)(result + 1))->halfHeight = (f32 *)halfHeight;
+            ((TrackRingValues *)(result + 1))->alpha = (f32 *)alpha;
         }
     }
 }
@@ -210,14 +210,14 @@ void func_150DB518(s32 position, s32 yaw, s32 halfWidth, s32 alpha, s32 halfHeig
  * This unit's complete .data section, 0x80088910-0x80088950.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-f32 D_80088910[][3] = { { 0.0f, -33.0f, 40.0f } };
-f32 D_8008891C[][3] = { { 0.0f, -74.0f, 98.0f } };
-s32 D_80088928[] = { 15 };
-f32 D_8008892C[] = { 0.108f };
-s16 D_80088930[] = { 100 };
-f32 D_80088934[] = { 8.11f };
-f32 D_80088938[] = { 0.7f };
-f32 D_8008893C[] = { 0.948f };
-u8 D_80088940[] = { 4 };
-f32 D_80088944[] = { 0.007f };
-f32 D_80088948[] = { 0.012f };
+f32 gJointRingOrigins[][3] = { { 0.0f, -33.0f, 40.0f } };
+f32 gJointRingTargets[][3] = { { 0.0f, -74.0f, 98.0f } };
+s32 gJointRingJoints[] = { 15 };
+f32 gJointRingDeltaScales[] = { 0.108f };
+s16 gJointRingLifetimes[] = { 100 };
+f32 gJointRingInitialSizes[] = { 8.11f };
+f32 gJointRingGrowthRates[] = { 0.7f };
+f32 gJointRingVelocityFactors[] = { 0.948f };
+u8 gJointRingAlphaSteps[] = { 4 };
+f32 gJointRingWidthRates[] = { 0.007f };
+f32 gJointRingHeightRates[] = { 0.012f };

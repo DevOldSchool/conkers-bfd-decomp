@@ -73,58 +73,58 @@ void *bullet_hole_create(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 lifetime, 
     return result;
 }
 
-typedef struct Game12FDD0Object {
-    u8 pad0[0x3B];
-    u8 kind;
-} Game12FDD0Object;
+typedef struct MuzzleFlashActor {
+    u8 unk_0[0x3B];
+    u8 actorKey;
+} MuzzleFlashActor;
 
-typedef struct Game12FDD0Copy3 {
+typedef struct MuzzleFlashPoint {
     s32 words[3];
-} Game12FDD0Copy3;
+} MuzzleFlashPoint;
 
-typedef struct Game12FDD0Copy2 {
+typedef struct MuzzleFlashSize {
     s32 words[2];
-} Game12FDD0Copy2;
+} MuzzleFlashSize;
 
-typedef struct Game12FDD0Effect {
+typedef struct MuzzleFlashBeamParams {
     u8 texture;
     u8 callbackSet;
     s16 modes;
     s16 timer;
-    u8 pad6[2];
+    u8 unk_6[2];
     s32 frame;
     s32 frameSpeed;
     u8 color[4];
-    Game12FDD0Copy2 size;
-    Game12FDD0Copy3 position;
-    Game12FDD0Copy3 unk_28;
-    f32 field34;
-    f32 field38;
-    f32 field3C;
+    MuzzleFlashSize size;
+    MuzzleFlashPoint start;
+    MuzzleFlashPoint end;
+    f32 unk_34;
+    f32 unk_38;
+    f32 unk_3C;
     s32 flags;
     u8 alpha;
     u8 intensity;
     u8 unk_46;
     u8 unk_47;
-    u8 pad48[4];
+    u8 unk_48[4];
     u8 viewMask;
     u8 unk_4D[3];
     s32 unk_50;
     s16 fadeTime;
     s16 fadeRate;
-} Game12FDD0Effect;
+} MuzzleFlashBeamParams;
 
 void *memcpy(void *, const void *, u32);
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void func_15103254(s32, s32, f32, s32, s32, u8, s32);
+void muzzle_flash_sprite_create(s32, s32, f32, s32, s32, u8, s32);
 
-void *muzzle_flash_create(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg2,
-    Game12FDD0Copy3 *arg3, Game12FDD0Copy2 *arg4, s16 lifetime, u8 alpha,
-    f32 arg7, s32 arg8, u8 viewMask, s32 arg10, s16 part, u8 arg12,
+void *muzzle_flash_create(MuzzleFlashActor *actor, u8 joint, MuzzleFlashPoint *start,
+    MuzzleFlashPoint *end, MuzzleFlashSize *size, s16 lifetime, u8 alpha,
+    f32 halfSize, s32 spritePosition, u8 viewMask, s32 extraSize, s16 part, u8 eventKey,
     s32 group) {
     BeamEffect *result;
-    Game12FDD0Effect effect;
-    Game130240Link extra;
+    MuzzleFlashBeamParams effect;
+    MuzzleFlashLink extra;
 
     if (actor == 0) {
         return 0;
@@ -132,11 +132,11 @@ void *muzzle_flash_create(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg
     extra.flags = 0;
     extra.points[0] = gVectorZero;
     extra.points[1] = gVectorZero;
-    extra.unk_10 = arg1;
+    extra.joint = joint;
     extra.owner.actor = (Actor *) actor;
     extra.part = part;
-    extra.owner.actorKey = actor->kind;
-    extra.matrixOffset = arg1 << 6;
+    extra.owner.actorKey = actor->actorKey;
+    extra.matrixOffset = joint << 6;
     effect.texture = 0x5F;
     effect.callbackSet = 5;
     effect.modes = 0x2203;
@@ -147,13 +147,13 @@ void *muzzle_flash_create(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg
     effect.color[1] = 0xFF;
     effect.color[2] = 0xFF;
     effect.color[3] = 0xFF;
-    effect.size = *arg4;
-    effect.position = *arg2;
-    effect.unk_28 = *arg3;
+    effect.size = *size;
+    effect.start = *start;
+    effect.end = *end;
     effect.flags = 0x40CC0009;
-    effect.field34 = 0.0f;
-    effect.field38 = 0.0f;
-    effect.field3C = 0.0f;
+    effect.unk_34 = 0.0f;
+    effect.unk_38 = 0.0f;
+    effect.unk_3C = 0.0f;
     effect.alpha = alpha;
     effect.intensity = 0xFF;
     effect.unk_46 = 0;
@@ -161,10 +161,10 @@ void *muzzle_flash_create(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg
     effect.viewMask = viewMask;
     result = beam_effect_create_with_colors((BeamEffectParams *)&effect, (s32)&gBeamDefaultColors, 0x29, 0, 0,
         0x16, ((random_u32() & 1) ? 2 : 0) + 1, 0, 0,
-        arg10 + 0x30, arg12, group);
+        extraSize + 0x30, eventKey, group);
     if (result != 0) {
         memcpy((u8 *)(result + 1), &extra, 0x30);
     }
-    func_15103254(lifetime, alpha, arg7, arg8, viewMask, arg12, group);
+    muzzle_flash_sprite_create(lifetime, alpha, halfSize, spritePosition, viewMask, eventKey, group);
     return result;
 }

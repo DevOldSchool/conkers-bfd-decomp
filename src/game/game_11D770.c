@@ -6,37 +6,37 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
  */
 
-typedef struct Game11D770Inner {
-    u8 pad0[0x134];
-    s32 field_134;
-} Game11D770Inner;
+typedef struct LightningSparksParent {
+    u8 unk_0[0x134];
+    s32 sparks;
+} LightningSparksParent;
 
-typedef struct Game11D770Object {
-    u8 pad0[0x28];
-    Game11D770Inner *inner;
-} Game11D770Object;
+typedef struct LightningSparksObject {
+    u8 unk_0[0x28];
+    LightningSparksParent *parent;
+} LightningSparksObject;
 
-Game11D770Inner *lightning_beam_sparks_unlink(Game11D770Object *arg0);
+LightningSparksParent *lightning_beam_sparks_unlink(LightningSparksObject *arg0);
 
-void lightning_beam_sparks_free_later(Game11D770Object *arg0) {
-    lightning_beam_sparks_unlink(arg0);
-    timed_effect_free_later(arg0);
+void lightning_beam_sparks_free_later(LightningSparksObject *emitter) {
+    lightning_beam_sparks_unlink(emitter);
+    timed_effect_free_later(emitter);
 }
-void lightning_beam_sparks_free(Game11D770Object *arg0) {
-    lightning_beam_sparks_unlink(arg0);
-    timed_effect_free(arg0);
+void lightning_beam_sparks_free(LightningSparksObject *emitter) {
+    lightning_beam_sparks_unlink(emitter);
+    timed_effect_free(emitter);
 }
-Game11D770Inner *lightning_beam_sparks_unlink(Game11D770Object *arg0) {
-    Game11D770Inner *inner = arg0->inner;
+LightningSparksParent *lightning_beam_sparks_unlink(LightningSparksObject *emitter) {
+    LightningSparksParent *parent = emitter->parent;
 
-    inner->field_134 = 0;
-    return inner;
+    parent->sparks = 0;
+    return parent;
 }
-void func_150F0328(void *arg0) {
-    func_150F0380(arg0);
-    flare_beam_free_later(arg0);
+void lightning_beam_flare_free_later(void *flare) {
+    lightning_beam_flare_unlink(flare);
+    flare_beam_free_later(flare);
 }
-void func_150F0354(void *arg0) {
-    func_150F0380(arg0);
-    flare_beam_free(arg0);
+void lightning_beam_flare_free(void *flare) {
+    lightning_beam_flare_unlink(flare);
+    flare_beam_free(flare);
 }

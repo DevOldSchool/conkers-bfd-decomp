@@ -16,7 +16,7 @@ void level_w1_training_camera_update(Camera *arg0) {
             if (camera_save_mode(arg0, arg0->movementMode, 0,
                                arg0->angleOffsetPreset, CAMERA_SLOT_PICKED_UP) != 0) {
                 arg0->availableModes |= 0x01000000;
-                camera_enter_aim(arg0, D_800CC335 - 1);
+                camera_enter_aim(arg0, gFirstActorParentIndexPlusOne - 1);
                 arg0->targetVerticalOffset = 100.0f;
             }
         } else if (camera_restore_mode(arg0, CAMERA_SLOT_PICKED_UP) != 0) {

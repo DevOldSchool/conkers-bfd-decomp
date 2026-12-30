@@ -54,9 +54,9 @@ void level_w1_dino_arena_init(void) {
 
         second[0] = 0.0f;
         second[1] = 0.0f;
-        D_80088870 = (s32)timer_callback_object_create(0x12C, -1, 0x17, -1, 0, 0x14, 8, 0xFF, 1);
-        if (D_80088870 != 0) {
-            memcpy((TimedEffect *)D_80088870 + 1, second, 8);
+        gDinoArenaParticleTimer = (s32)timer_callback_object_create(0x12C, -1, 0x17, -1, 0, 0x14, 8, 0xFF, 1);
+        if (gDinoArenaParticleTimer != 0) {
+            memcpy((TimedEffect *)gDinoArenaParticleTimer + 1, second, 8);
         }
     }
 }

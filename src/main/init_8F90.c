@@ -16,16 +16,16 @@ typedef struct AudioBufferState {
     s32 savedValue;
     s32 *ownerSlot;
     void *buffer;
-    s8 count;
+    s8 refCount;
     u8 state;
-    u8 field16;
+    u8 fetchMode;
 } AudioBufferState;
 
 typedef struct {
     u8 initialized;
-    u8 pad1[3];
+    u8 unk_1[3];
     AudioBufferState *active;
-    void *base;
+    void *available;
     AudioBufferState *pending;
     AudioBufferState *freeAnchor;
 } AudioBankManager;
@@ -73,9 +73,9 @@ typedef struct {
 u8 gAudioStarted = 0;
 u32 gAudioFrameCount = 0;
 u32 gAudioDmaReadCount = 0;
-s32 D_8002AE4C = 0;
+s32 gAudioCommandIndex = 0;
 u32 gAudioBankReadCount = 0;
-AudioEffectParameters D_8002AE54 = { {
+AudioEffectParameters gAudioEffectParameters = { {
     {
         8, 0x1A38,
         0, 192, 0x2666, -0x2666, 0, 0, 0, 0,
@@ -99,12 +99,12 @@ void func_80018DA0(void *, AudioDriverConfig *);
 void osStartThread(OSThread *);
 s32 osAiSetFrequency(u32);
 void func_800037F0(OSThread *, s32, void (*)(void *), void *, void *, s32);
-void D_10009400(void *);
-ALDMAproc D_10009980(void *);
-ConkerBankFetch D_10009FFC(void);
-void D_10009B2C(void *);
-void D_10009B90(void *);
-void D_10009B4C(void *);
+void audio_thread_runtime(void *);
+ALDMAproc audio_dma_new_runtime(void *);
+ConkerBankFetch audio_bank_fetch_new_runtime(void);
+void audio_bank_release_runtime(void *);
+void audio_bank_retain_runtime(void *);
+void audio_bank_release_now_runtime(void *);
 void bzero(void *, s32);
 extern AudioTaskRecord *gAudioTaskRecords[3];
 extern AudioDmaNode gAudioDmaBuffers[];
@@ -129,13 +129,13 @@ void audio_create_manager(AudioDriverConfig *c, s32 pri, AudioDeviceConfig *amc)
     u32 i;
     f32 fsize;
 
-    voice_init((s32)&D_8003E370);
-    c->dma = D_10009980;
+    voice_init((s32)&gAudioHeap);
+    c->dma = audio_dma_new_runtime;
     c->outputRate = osAiSetFrequency(amc->frequency);
-    c->fetch = D_10009FFC;
-    c->release = D_10009B2C;
-    c->retain = D_10009B90;
-    c->releaseNow = D_10009B4C;
+    c->fetch = audio_bank_fetch_new_runtime;
+    c->release = audio_bank_release_runtime;
+    c->retain = audio_bank_retain_runtime;
+    c->releaseNow = audio_bank_release_now_runtime;
     fsize = (f32)amc->frames * c->outputRate / 30.0f;
     gAudioFrameSamples = (s32)fsize;
     if (gAudioFrameSamples < fsize) {
@@ -143,16 +143,16 @@ void audio_create_manager(AudioDriverConfig *c, s32 pri, AudioDeviceConfig *amc)
     }
     gAudioFrameSamples = (gAudioFrameSamples / 184) * 184 + 184;
     gAudioShortFrameSamples = gAudioFrameSamples - 184;
-    D_80040F90 = gAudioFrameSamples + 0x54;
+    gAudioBufferSampleCapacity = gAudioFrameSamples + 0x54;
     gAudioShortFrameCooldown = 0;
     {
-        AudioEffectParameters effects = D_8002AE54;
+        AudioEffectParameters effects = gAudioEffectParameters;
 
         c->params[0] = effects.values[0];
         c->params[1] = effects.values[1];
-        func_80018DA0(D_8003E640, c);
+        func_80018DA0(gAudioDriverGlobals, c);
     }
-    D_8003E380 = D_8003E640;
+    gAudioDriverGlobalsPtr = gAudioDriverGlobals;
     gAudioDmaBuffers[0].prev = NULL;
     gAudioDmaBuffers[0].next = NULL;
     for (i = 0; i < 51; i++) {
@@ -179,21 +179,22 @@ void audio_create_manager(AudioDriverConfig *c, s32 pri, AudioDeviceConfig *amc)
     }
     gAudioBankBuffers[i].buffer = NULL;
     for (i = 0; i < 2; i++) {
-        ((AudioWorkSlots *)D_8003E388)->commands[i] =
+        ((AudioWorkSlots *)gAudioSlots)->commands[i] =
             alHeapDBAlloc(0, 0, c->heap, 1, amc->maxCommands * sizeof(Acmd));
     }
-    D_80040F94 = amc->maxCommands;
+    gAudioMaxCommands = amc->maxCommands;
     for (i = 0; i < 3; i++) {
-        ((AudioWorkSlots *)D_8003E388)->tasks[i] = alHeapDBAlloc(0, 0, c->heap, 1, 0x90);
-        ((AudioWorkSlots *)D_8003E388)->tasks[i]->completion.type = 2;
-        ((AudioWorkSlots *)D_8003E388)->tasks[i]->completion.record = ((AudioWorkSlots *)D_8003E388)->tasks[i];
-        ((AudioWorkSlots *)D_8003E388)->tasks[i]->buffer = alHeapDBAlloc(0, 0, c->heap, 1, D_80040F90 * 4);
+        ((AudioWorkSlots *)gAudioSlots)->tasks[i] = alHeapDBAlloc(0, 0, c->heap, 1, 0x90);
+        ((AudioWorkSlots *)gAudioSlots)->tasks[i]->completion.type = 2;
+        ((AudioWorkSlots *)gAudioSlots)->tasks[i]->completion.record = ((AudioWorkSlots *)gAudioSlots)->tasks[i];
+        ((AudioWorkSlots *)gAudioSlots)->tasks[i]->buffer = alHeapDBAlloc(0, 0, c->heap, 1,
+         gAudioBufferSampleCapacity * 4);
     }
-    osCreateMesgQueue(&gAudioCompletionQueue, D_8003E620, 8);
-    osCreateMesgQueue(&gAudioQueue, D_8003E5E8, 8);
-    osCreateMesgQueue(&gAudioDmaQueue, D_800412B0, 0x20);
-    osCreateMesgQueue(&gAudioBankQueue, D_80041708, 0x28);
-    func_800037F0((OSThread *)gAudioThread, 4, D_10009400, 0, &gAudioBankState, pri);
+    osCreateMesgQueue(&gAudioCompletionQueue, gAudioCompletionMessages, 8);
+    osCreateMesgQueue(&gAudioQueue, gAudioMessages, 8);
+    osCreateMesgQueue(&gAudioDmaQueue, gAudioDmaMessages, 0x20);
+    osCreateMesgQueue(&gAudioBankQueue, gAudioBankMessages, 0x28);
+    func_800037F0((OSThread *)gAudioThread, 4, audio_thread_runtime, 0, &gAudioBankState, pri);
     gAudioStarted = 1;
     osStartThread((OSThread *)gAudioThread);
 }
@@ -254,7 +255,7 @@ void audio_thread(s32 arg0) {
             break;
         }
     }
-    func_80018E0C(D_8003E640);
+    func_80018E0C(gAudioDriverGlobals);
     for (;;) {
         osRecvMesg(&gAudioQueue, &message, 1);
     }
@@ -297,7 +298,7 @@ s32 audio_make_frame(AudioTaskRecord *info, AudioTaskRecord *lastInfo) {
     } else {
         info->adjustedBuffer = info->buffer;
     }
-    cmdp = func_80019498(D_8003E388[D_8002AE4C], &cmdLen, audioPtr, info->samples);
+    cmdp = func_80019498(gAudioSlots[gAudioCommandIndex], &cmdLen, audioPtr, info->samples);
     if (cmdLen == 0) {
         return 0;
     }
@@ -307,34 +308,34 @@ s32 audio_make_frame(AudioTaskRecord *info, AudioTaskRecord *lastInfo) {
     t->completionMessage = &info->completion;
     t->flags = 2;
     t->framebuffer = NULL;
-    t->task.t.data_ptr = (u64 *)D_8003E388[D_8002AE4C];
-    t->task.t.data_size = (cmdp - D_8003E388[D_8002AE4C]) * sizeof(Acmd);
+    t->task.t.data_ptr = (u64 *)gAudioSlots[gAudioCommandIndex];
+    t->task.t.data_size = (cmdp - gAudioSlots[gAudioCommandIndex]) * sizeof(Acmd);
     t->task.t.type = 2;
-    t->task.t.ucode_boot = (u64 *)D_100290D0;
-    t->task.t.ucode_boot_size = (s32)D_100291A0 - (s32)D_100290D0;
+    t->task.t.ucode_boot = (u64 *)rspbootTextStart;
+    t->task.t.ucode_boot_size = (s32)rspbootTextEnd - (s32)rspbootTextStart;
     t->task.t.flags = 0;
     /* aspMain text begins where the 0xD0-byte rspboot text ends. */
-    t->task.t.ucode = (u64 *)(D_100290D0 + 0xD0);
-    t->task.t.ucode_data = (u64 *)D_8002C960;
+    t->task.t.ucode = (u64 *)(rspbootTextStart + 0xD0);
+    t->task.t.ucode_data = (u64 *)aspMainDataStart;
     t->task.t.ucode_data_size = 0x800;
     t->task.t.yield_data_ptr = NULL;
     t->task.t.yield_data_size = 0x400;
     osWritebackDCacheAll();
-    osSendMesg(&D_8003B200, t, 1);
-    D_8002AE4C ^= 1;
+    osSendMesg(&gAudioTaskQueue, t, 1);
+    gAudioCommandIndex ^= 1;
     return 1;
 }
 /* SDK ALDMAproc contract, using the project scalar aliases. */
 
 typedef struct {
     u8 initialized;
-    u8 pad1[3];
-    s32 field4;
-    void *base;
+    u8 unk_1[3];
+    s32 active;
+    void *available;
 } AudioDmaManager;
 
 extern AudioDmaManager gAudioDmaState;
-s32 D_100097CC(s32, s32, void *);
+s32 audio_dma_read_runtime(s32, s32, void *);
 
 s32 osPiStartDma(OSIoMesg *, s32, s32, u32, void *, u32,
                  OSMesgQueue *);
@@ -348,7 +349,7 @@ s32 audio_dma_read(s32 addr, s32 len, void *state) {
     AudioDmaNode *lastDmaPtr;
 
     lastDmaPtr = 0;
-    dmaPtr = (AudioDmaNode *)gAudioDmaState.field4;
+    dmaPtr = (AudioDmaNode *)gAudioDmaState.active;
     addrEnd = addr + len;
     while (dmaPtr != 0) {
         buffEnd = dmaPtr->address + 0x800;
@@ -362,11 +363,11 @@ s32 audio_dma_read(s32 addr, s32 len, void *state) {
         lastDmaPtr = dmaPtr;
         dmaPtr = dmaPtr->next;
     }
-    dmaPtr = gAudioDmaState.base;
+    dmaPtr = gAudioDmaState.available;
     if (dmaPtr == 0 || gAudioDmaReadCount >= 0x20) {
         return 0;
     }
-    gAudioDmaState.base = dmaPtr->next;
+    gAudioDmaState.available = dmaPtr->next;
     if (dmaPtr->next != 0) {
         dmaPtr->next->prev = dmaPtr->prev;
     }
@@ -383,14 +384,14 @@ s32 audio_dma_read(s32 addr, s32 len, void *state) {
             linkAfter->next->prev = linkNode;
         }
         linkAfter->next = linkNode;
-    } else if (gAudioDmaState.field4 != 0) {
-        lastDmaPtr = (AudioDmaNode *)gAudioDmaState.field4;
-        gAudioDmaState.field4 = (s32)dmaPtr;
+    } else if (gAudioDmaState.active != 0) {
+        lastDmaPtr = (AudioDmaNode *)gAudioDmaState.active;
+        gAudioDmaState.active = (s32)dmaPtr;
         dmaPtr->next = lastDmaPtr;
         dmaPtr->prev = 0;
         lastDmaPtr->prev = dmaPtr;
     } else {
-        gAudioDmaState.field4 = (s32)dmaPtr;
+        gAudioDmaState.active = (s32)dmaPtr;
         dmaPtr->next = 0;
         dmaPtr->prev = 0;
     }
@@ -399,19 +400,19 @@ s32 audio_dma_read(s32 addr, s32 len, void *state) {
     addr -= delta;
     dmaPtr->address = addr;
     dmaPtr->frame = gAudioFrameCount;
-    osPiStartDma(&D_80040F98[gAudioDmaReadCount++], 1, 0, addr, foundBuffer, 0x800,
+    osPiStartDma(&gAudioDmaRequests[gAudioDmaReadCount++], 1, 0, addr, foundBuffer, 0x800,
                   &gAudioDmaQueue);
     return (s32)(osVirtualToPhysical(foundBuffer) + delta);
 }
 
 ALDMAproc audio_dma_new(void *state) {
     if (gAudioDmaState.initialized == 0) {
-        gAudioDmaState.field4 = 0;
-        gAudioDmaState.base = gAudioDmaBuffers;
+        gAudioDmaState.active = 0;
+        gAudioDmaState.available = gAudioDmaBuffers;
         gAudioDmaState.initialized = 1;
     }
     *(void **)state = 0;
-    return D_100097CC;
+    return audio_dma_read_runtime;
 }
 void audio_dma_release_old(void) {
     u32 i;
@@ -429,13 +430,13 @@ void audio_dma_release_old(void) {
             i++;
         } while (i < gAudioDmaReadCount);
     }
-    record = (AudioDmaNode *)gAudioDmaState.field4;
+    record = (AudioDmaNode *)gAudioDmaState.active;
     if (record != 0) {
         do {
             next = record->next;
             if (record->frame + 1 < gAudioFrameCount) {
-                if (record == (AudioDmaNode *)gAudioDmaState.field4) {
-                    gAudioDmaState.field4 = (s32)next;
+                if (record == (AudioDmaNode *)gAudioDmaState.active) {
+                    gAudioDmaState.active = (s32)next;
                 }
                 {
                     AudioDmaNode *element = record;
@@ -447,9 +448,9 @@ void audio_dma_release_old(void) {
                         element->prev->next = element->next;
                     }
                 }
-                if (gAudioDmaState.base != 0) {
+                if (gAudioDmaState.available != 0) {
                     AudioDmaNode *linkNode = record;
-                    AudioDmaNode *linkAfter = gAudioDmaState.base;
+                    AudioDmaNode *linkAfter = gAudioDmaState.available;
 
                     linkNode->next = linkAfter->next;
                     linkNode->prev = linkAfter;
@@ -458,7 +459,7 @@ void audio_dma_release_old(void) {
                     }
                     linkAfter->next = linkNode;
                 } else {
-                    gAudioDmaState.base = record;
+                    gAudioDmaState.available = record;
                     record->next = 0;
                     record->prev = 0;
                 }
@@ -469,39 +470,39 @@ void audio_dma_release_old(void) {
     gAudioDmaReadCount = 0;
     gAudioFrameCount++;
 }
-void audio_bank_release(void *arg0) {
-    if (((u32)arg0 & 1) == 0) {
-        ((AudioBufferState *)arg0)->count--;
+void audio_bank_release(void *handle) {
+    if (((u32)handle & 1) == 0) {
+        ((AudioBufferState *)handle)->refCount--;
     }
 }
 void audio_bank_free(void *);
 
-void audio_bank_release_now(void *arg0) {
-    if (((u32)arg0 & 1) == 0) {
-        ((AudioBufferState *)arg0)->count--;
-        if (((AudioBufferState *)arg0)->count == 0) {
-            audio_bank_free(arg0);
+void audio_bank_release_now(void *handle) {
+    if (((u32)handle & 1) == 0) {
+        ((AudioBufferState *)handle)->refCount--;
+        if (((AudioBufferState *)handle)->refCount == 0) {
+            audio_bank_free(handle);
         }
     }
 }
-void audio_bank_retain(void *arg0) {
-    if (((u32)arg0 & 1) == 0) {
-        if (((AudioBufferState *)arg0)->state == 1) {
-            if (((AudioBufferState *)arg0)->field16 == 1) {
-                ((AudioBufferState *)arg0)->count++;
+void audio_bank_retain(void *handle) {
+    if (((u32)handle & 1) == 0) {
+        if (((AudioBufferState *)handle)->state == 1) {
+            if (((AudioBufferState *)handle)->fetchMode == 1) {
+                ((AudioBufferState *)handle)->refCount++;
             }
-            ((AudioBufferState *)arg0)->state = 2;
+            ((AudioBufferState *)handle)->state = 2;
             return;
         }
-        ((AudioBufferState *)arg0)->count++;
+        ((AudioBufferState *)handle)->refCount++;
     }
 }
 void func_850AD770(void);
 
-void audio_bank_free(void *arg0) {
-    AudioBufferState *record = arg0;
+void audio_bank_free(void *handle) {
+    AudioBufferState *record = handle;
 
-    if ((u32)arg0 & 1) {
+    if ((u32)handle & 1) {
         gLastActivity = ACTIVITY_AUDIO_TIMER | 4;
         func_850AD770();
         return;
@@ -541,7 +542,7 @@ void memory_set_tag(void *, s32);
 void osInvalDCache(void *, s32);
 void osWritebackDCache(void *, s32);
 
-void *audio_bank_fetch(void *arg0, s32 mode) {
+void *audio_bank_fetch(void *entrySlot, s32 mode) {
     AudioBufferState *record;
     AudioBufferState *reuse;
     s32 size;
@@ -551,18 +552,18 @@ void *audio_bank_fetch(void *arg0, s32 mode) {
     s32 *ownerSlot;
 
     reuse = 0;
-    value = *(u32 *)arg0;
+    value = *(u32 *)entrySlot;
     if (value & 1) {
         if (mode == 0) {
             size = (value & 0xFF) + 1;
         } else {
             size = (value & 0xFF & ~1) << 6;
         }
-        record = gAudioBankState.base;
+        record = gAudioBankState.available;
         if (record == 0) {
             record = gAudioBankState.active;
             while (record != 0) {
-                if (record->count == 0 && record->field16 == 0 && record->state == 2) {
+                if (record->refCount == 0 && record->fetchMode == 0 && record->state == 2) {
                     reuse = record;
                 }
                 record = record->next;
@@ -589,7 +590,7 @@ void *audio_bank_fetch(void *arg0, s32 mode) {
                 }
             }
         } else {
-            gAudioBankState.base = record->next;
+            gAudioBankState.available = record->next;
             {
                 AudioBufferState *element = record;
 
@@ -620,9 +621,9 @@ void *audio_bank_fetch(void *arg0, s32 mode) {
                 record->prev = 0;
             }
             record->savedValue = value;
-            record->count = 0;
-            record->field16 = mode;
-            record->ownerSlot = arg0;
+            record->refCount = 0;
+            record->fetchMode = mode;
+            record->ownerSlot = entrySlot;
             record->state = 0;
             if (gAudioBankReadCount < 0x28U) {
                 alignedSize = (size + 0xF) & ~0xF;
@@ -634,22 +635,22 @@ void *audio_bank_fetch(void *arg0, s32 mode) {
             if (record->buffer != 0) {
                 osWritebackDCache(record->buffer, alignedSize);
                 osInvalDCache(record->buffer, alignedSize);
-                osPiStartDma(&D_80041330[gAudioBankReadCount++], 1, 0,
+                osPiStartDma(&gAudioBankRequests[gAudioBankReadCount++], 1, 0,
                              (value >> 5) & ~7U, record->buffer, alignedSize,
                              &gAudioBankQueue);
-                *(u32 *)arg0 = (u32)record;
+                *(u32 *)entrySlot = (u32)record;
             }
         }
         return 0;
     }
-    *(u32 *)arg0 = value;
+    *(u32 *)entrySlot = value;
     record = (AudioBufferState *)value;
     if (record->state != 0) {
         if (mode == 1) {
             if (record->state == 1) {
                 record->state = 2;
             } else {
-                record->count++;
+                record->refCount++;
             }
         }
         return record->buffer;
@@ -657,17 +658,17 @@ void *audio_bank_fetch(void *arg0, s32 mode) {
     return 0;
 }
 
-void *D_10009CBC(void *, s32);
+void *audio_bank_fetch_runtime(void *, s32);
 
 ConkerBankFetch audio_bank_fetch_new(void) {
     if (gAudioBankState.initialized == 0) {
         gAudioBankState.active = 0;
-        gAudioBankState.base = gAudioBankBuffers;
+        gAudioBankState.available = gAudioBankBuffers;
         gAudioBankState.pending = 0;
         gAudioBankState.freeAnchor = 0;
         gAudioBankState.initialized = 1;
     }
-    return D_10009CBC;
+    return audio_bank_fetch_runtime;
 }
 typedef struct {
     u8 pad0[0xA];
@@ -739,7 +740,7 @@ void audio_bank_finish_reads(void) {
                         record->next = 0;
                         record->prev = 0;
                     }
-                    if (record->field16 == 1) {
+                    if (record->fetchMode == 1) {
                         instrument = record->buffer;
                         for (sound = 0; sound < (u32)instrument->soundCount; sound++) {
                             instrument->sounds[sound] = (AudioBankSound *)
@@ -747,7 +748,7 @@ void audio_bank_finish_reads(void) {
                         }
                     }
                     record->state = 1;
-                    record->count++;
+                    record->refCount++;
                     found = 1;
                 } else {
                     record = record->next;
@@ -761,7 +762,7 @@ void audio_bank_finish_reads(void) {
         do {
             busy = 0;
             next = record->next;
-            if (record->field16 == 1) {
+            if (record->fetchMode == 1) {
                 AudioInstrument *cleanupInstrument = record->buffer;
                 for (sound = 0; sound < (u32)cleanupInstrument->soundCount; sound++) {
                     wave = cleanupInstrument->sounds[sound]->wave;
@@ -772,7 +773,7 @@ void audio_bank_finish_reads(void) {
                 }
             }
             if (busy == 0) {
-                record->count = 0;
+                record->refCount = 0;
                 record->state = 0;
                 memory_free((s32)record->buffer);
                 record->ownerSlot = 0;
@@ -789,9 +790,9 @@ void audio_bank_finish_reads(void) {
                         element->prev->next = element->next;
                     }
                 }
-                if (gAudioBankState.base != 0) {
+                if (gAudioBankState.available != 0) {
                     AudioBufferState *linkNode = record;
-                    AudioBufferState *linkAfter = gAudioBankState.base;
+                    AudioBufferState *linkAfter = gAudioBankState.available;
 
                     linkNode->next = linkAfter->next;
                     linkNode->prev = linkAfter;
@@ -802,7 +803,7 @@ void audio_bank_finish_reads(void) {
                     record = next;
                     continue;
                 } else {
-                    gAudioBankState.base = record;
+                    gAudioBankState.available = record;
                     record->next = 0;
                     record->prev = 0;
                 }
@@ -810,9 +811,9 @@ void audio_bank_finish_reads(void) {
             record = next;
         } while (next != 0);
     }
-    if (D_8003E384 != 0) {
+    if (gAudioFreeUnusedBanksRequested != 0) {
         audio_bank_free_unused();
-        D_8003E384 = 0;
+        gAudioFreeUnusedBanksRequested = 0;
     }
 }
 void audio_bank_free_unused(void) {
@@ -825,7 +826,7 @@ void audio_bank_free_unused(void) {
     if (record != 0) {
         do {
             next = record->next;
-            if ((record->count == 0) && (record->field16 == 0)) {
+            if ((record->refCount == 0) && (record->fetchMode == 0)) {
                 ownerSlot = record->ownerSlot;
                 *ownerSlot = record->savedValue;
                 record->ownerSlot = 0;

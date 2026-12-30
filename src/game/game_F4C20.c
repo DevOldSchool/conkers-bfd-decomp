@@ -8,19 +8,19 @@
 s32 event_script_query(s32, s32, s32, ...);
 s32 event_script_command(s32, s32, s32, ...);
 
-void level_w1_cog_land_camera_update(Camera *arg0) {
+void level_w1_cog_land_camera_update(Camera *camera) {
     if (event_script_query(3, 0x2000, 0xAC, 0x401B, 0x401C, 0x401D) != 0) {
         event_script_command(1, 0x2000, 0x3B, 2);
     }
     if (event_script_query(1, 0x4006, 6, 0x2000) != 0) {
-        arg0->availableModes |= 0x400000;
+        camera->availableModes |= 0x400000;
     } else {
-        arg0->availableModes &= 0xFFBFFFFF;
+        camera->availableModes &= 0xFFBFFFFF;
     }
-    arg0->availableModes |= 0x400000;
+    camera->availableModes |= 0x400000;
     if (event_script_query(1, 0x4030, 6, 0x2000) != 0) {
-        arg0->availableModes |= 0x01000000;
+        camera->availableModes |= 0x01000000;
         return;
     }
-    arg0->availableModes &= 0xFEFFFFFF;
+    camera->availableModes &= 0xFEFFFFFF;
 }

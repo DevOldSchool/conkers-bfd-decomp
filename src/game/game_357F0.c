@@ -6,24 +6,24 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-typedef struct Game357F0Region {
+typedef struct ZoneSampleBounds {
     s16 x, y, z;
-    s16 radiusX, radiusY, radiusZ;
-    u8 pad0C[4];
-    f32 angle;
-    u8 disabled, flags;
-} Game357F0Region;
+    s16 halfWidth, height, halfDepth;
+    u8 unk_C[4];
+    f32 yaw;
+    u8 disabled, kindAndShape;
+} ZoneSampleBounds;
 f32 cosf(f32);
 f32 sinf(f32);
 u32 osGetCount(void);
 
-void func_15008340(Game357F0Region *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
-    switch (arg0->flags & 3) {
+void zone_sample_xz_and_heights(ZoneSampleBounds *zone, f32 *x, f32 *z, f32 *top, f32 *bottom) {
+    switch (zone->kindAndShape & 3) {
     default:
-        *arg1 = (f32) arg0->x;
-        *arg2 = (f32) arg0->z;
-        *arg3 = (f32) arg0->y + (f32) arg0->radiusY;
-        *arg4 = (f32) arg0->y - (f32) arg0->radiusY;
+        *x = (f32) zone->x;
+        *z = (f32) zone->z;
+        *top = (f32) zone->y + (f32) zone->height;
+        *bottom = (f32) zone->y - (f32) zone->height;
         return;
     case 2:
         {
@@ -33,15 +33,15 @@ void func_15008340(Game357F0Region *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *
             f32 offsetX;
             f32 offsetZ;
 
-            angle2 = arg0->angle * 0.017453292f;
+            angle2 = zone->yaw * 0.017453292f;
             sine2 = sinf(angle2);
             cosine2 = cosf(angle2);
-            offsetX = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * (2.0f * (f32) arg0->radiusX) + (f32) -arg0->radiusX;
-            offsetZ = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * (2.0f * (f32) arg0->radiusZ) + (f32) -arg0->radiusZ;
-            *arg1 = (f32) arg0->x + (offsetX * cosine2 + offsetZ * sine2);
-            *arg2 = (f32) arg0->z + (offsetZ * cosine2 - offsetX * sine2);
-            *arg3 = (f32) arg0->y + (f32) arg0->radiusY;
-            *arg4 = (f32) arg0->y;
+            offsetX = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * (2.0f * (f32) zone->halfWidth) + (f32) -zone->halfWidth;
+            offsetZ = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * (2.0f * (f32) zone->halfDepth) + (f32) -zone->halfDepth;
+            *x = (f32) zone->x + (offsetX * cosine2 + offsetZ * sine2);
+            *z = (f32) zone->z + (offsetZ * cosine2 - offsetX * sine2);
+            *top = (f32) zone->y + (f32) zone->height;
+            *bottom = (f32) zone->y;
         }
         break;
     case 0:
@@ -54,11 +54,11 @@ void func_15008340(Game357F0Region *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *
             angle0 = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * 2.0f * 3.1415927f;
             sine0 = sinf(angle0);
             cosine0 = cosf(angle0);
-            distance0 = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * (f32) arg0->radiusX;
-            *arg1 = (f32) arg0->x + distance0 * cosine0;
-            *arg2 = (f32) arg0->z - distance0 * sine0;
-            *arg3 = (f32) arg0->y + (f32) arg0->radiusY;
-            *arg4 = (f32) arg0->y;
+            distance0 = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * (f32) zone->halfWidth;
+            *x = (f32) zone->x + distance0 * cosine0;
+            *z = (f32) zone->z - distance0 * sine0;
+            *top = (f32) zone->y + (f32) zone->height;
+            *bottom = (f32) zone->y;
         }
         break;
     case 1:
@@ -71,11 +71,11 @@ void func_15008340(Game357F0Region *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *
             angle1 = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * 2.0f * 3.1415927f;
             sine1 = sinf(angle1);
             cosine1 = cosf(angle1);
-            distance1 = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * (f32) arg0->radiusX;
-            *arg1 = (f32) arg0->x + distance1 * cosine1;
-            *arg2 = (f32) arg0->z - distance1 * sine1;
-            *arg3 = (f32) arg0->y + (f32) arg0->radiusX;
-            *arg4 = (f32) arg0->y - (f32) arg0->radiusX;
+            distance1 = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * (f32) zone->halfWidth;
+            *x = (f32) zone->x + distance1 * cosine1;
+            *z = (f32) zone->z - distance1 * sine1;
+            *top = (f32) zone->y + (f32) zone->halfWidth;
+            *bottom = (f32) zone->y - (f32) zone->halfWidth;
         }
         return;
     }

@@ -10,59 +10,60 @@
 
 typedef struct {
     s32 value[3];
-} Blood38424Ids3;
+} HeadTriple;
 
 typedef struct {
     s32 value[4];
-} Blood38424Ids4;
+} HeadFourParts;
 
 typedef struct {
     s32 value[2];
-} Blood38424Ids2;
+} HeadTwoParts;
 
-typedef struct BloodA24CLookup {
+typedef struct FragmentTeamTextures {
     u16 values[4];
-} BloodA24CLookup;
+} FragmentTeamTextures;
 
 /* Tables of the fragment and burst effects. The ROM has them in two runs, with the two strings of
  * blood_spray_power_from_tuning and then the 20 fragment profiles at D_800A3FD8 between them. The compiler writes
  * tables and string literals in source order, so the second run is defined after blood_spray_power_from_tuning.
  * Only the profiles are not defined here.
  *
- * First run, indexed by the profile number actor_get_fragment_effect_profile_index gives an actor's model (0 to 19): D_80089A20
- * points to the 20 lists of fragment model ids, D_800A3F14 gives their lengths and D_800A3F64 the
- * variant passed on with each; D_800A3C30 holds the fragment scales, all 1.0 (actor_burst_into_parts,
- * player_burst_on_ground; game_1028F0 reads the lists and lengths as well).
+ * First run, indexed by the actor fragment profile (0 to 19). gFragmentModelsByProfile
+ * points to the fragment model lists. gFragmentModelCounts and gFragmentGroundCallbacks give the lengths
+ * and ground callbacks. gFragmentScales holds the unit scales for actor_burst_into_parts and
+ * player_burst_on_ground. game_1028F0 reads the lists and lengths as well.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const f32 D_800A3C30[15] = {
+const f32 gFragmentScales[15] = {
     1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
     1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
 };
-const s32 D_800A3C6C[10] = { 2, 3, 58, 59, 59, 61, 61, 62, 60, 60 };
-const s32 D_800A3C94[8] = { 2, 3, 48, 146, 146, 145, 49, 49 };
-const s32 D_800A3CB4[8] = { 2, 3, 68, 70, 70, 71, 69, 69 };
-const s32 D_800A3CD4[8] = { 2, 3, 73, 73, 75, 76, 74, 74 };
-const s32 D_800A3CF4[8] = { 2, 3, 129, 128, 127, 127, 126, 126 };
-const s32 D_800A3D14[8] = { 2, 3, 178, 160, 160, 161, 159, 159 };
-const s32 D_800A3D34[8] = { 2, 3, 178, 157, 157, 158, 156, 156 };
-const s32 D_800A3D54[10] = { 2, 3, 58, 142, 142, 61, 61, 143, 144, 144 };
-const s32 D_800A3D7C[8] = { 2, 3, 187, 172, 172, 174, 173, 173 };
-const s32 D_800A3D9C[8] = { 2, 3, 188, 175, 175, 177, 176, 176 };
-const s32 D_800A3DBC[12] = { 149, 149, 150, 151, 149, 149, 45, 46, 45, 46, 149, 149 };
-const s32 D_800A3DEC[8] = { 2, 3, 152, 153, 153, 155, 154, 154 };
-const s32 D_800A3E0C[8] = { 2, 3, 192, 192, 194, 195, 193, 193 };
-const s32 D_800A3E2C[7] = { 231, 231, 216, 216, 231, 215, 215 };
-const s32 D_800A3E48[10] = { 2, 3, 220, 220, 219, 219, 219, 218, 217, 217 };
-const s32 D_800A3E70[8] = { 2, 3, 222, 222, 232, 68, 221, 221 };
-const s32 D_800A3E90[9] = { 226, 226, 225, 225, 223, 227, 229, 224, 224 };
-const s32 D_800A3EB4[8] = { 226, 226, 213, 213, 211, 214, 212, 212 };
-const s32 D_800A3ED4[7] = { 14, 14, 14, 14, 14, 14, 14 };
-const s32 D_800A3EF0[9] = { 2, 3, 50, 23, 23, 51, 51, 26, 26 };
-const s32 D_800A3F14[20] = { 10, 8, 8, 8, 8, 8, 8, 10, 8, 8, 12, 8, 8, 7, 10, 8, 9, 8, 7, 9 };
-const s32 D_800A3F64[20] = { 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 11, 11, 13, 11, 11, 11, 11, 10, 11 };
+const s32 gConkerFragmentModels[10] = { 2, 3, 58, 59, 59, 61, 61, 62, 60, 60 };
+const s32 gWeaselFragmentModels[8] = { 2, 3, 48, 146, 146, 145, 49, 49 };
+const s32 gTedizFragmentModels[8] = { 2, 3, 68, 70, 70, 71, 69, 69 };
+const s32 gSoldierFragmentModels[8] = { 2, 3, 73, 73, 75, 76, 74, 74 };
+const s32 gUgaBugaFragmentModels[8] = { 2, 3, 129, 128, 127, 127, 126, 126 };
+const s32 gBrownHatFragmentModels[8] = { 2, 3, 178, 160, 160, 161, 159, 159 };
+const s32 gBonnetFragmentModels[8] = { 2, 3, 178, 157, 157, 158, 156, 156 };
+const s32 gBlackOutfitFragmentModels[10] = { 2, 3, 58, 142, 142, 61, 61, 143, 144, 144 };
+const s32 gPurpleDressZombieFragmentModels[8] = { 2, 3, 187, 172, 172, 174, 173, 173 };
+const s32 gDarkSuitZombieFragmentModels[8] = { 2, 3, 188, 175, 175, 177, 176, 176 };
+const s32 gRoboSpiderFragmentModels[12] = { 149, 149, 150, 151, 149, 149, 45, 46, 45, 46, 149, 149 };
+const s32 gTntImpFragmentModels[8] = { 2, 3, 152, 153, 153, 155, 154, 154 };
+const s32 gHelmetWeaselFragmentModels[8] = { 2, 3, 192, 192, 194, 195, 193, 193 };
+const s32 gRockFragmentModels[7] = { 231, 231, 216, 216, 231, 215, 215 };
+const s32 gDecoratedSoldierFragmentModels[10] = { 2, 3, 220, 220, 219, 219, 219, 218, 217, 217 };
+const s32 gBroadShoulderTedizFragmentModels[8] = { 2, 3, 222, 222, 232, 68, 221, 221 };
+const s32 gUnrobedGreggFragmentModels[9] = { 226, 226, 225, 225, 223, 227, 229, 224, 224 };
+const s32 gHoodedGreggFragmentModels[8] = { 226, 226, 213, 213, 211, 214, 212, 212 };
+const s32 gModelABFragmentModels[7] = { 14, 14, 14, 14, 14, 14, 14 };
+const s32 gModel9AFragmentModels[9] = { 2, 3, 50, 23, 23, 51, 51, 26, 26 };
+const s32 gFragmentModelCounts[20] = { 10, 8, 8, 8, 8, 8, 8, 10, 8, 8, 12, 8, 8, 7, 10, 8, 9, 8, 7, 9 };
+const s32 gFragmentGroundCallbacks[20] = { 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 11, 11, 13, 11, 11, 11, 11,
+    10, 11 };
 
-void func_151BC5A4(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2);
+void blood_trail_owner_event(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2);
 void fragment_small_bits_burst(s32 arg0, u8 arg1, s32 arg2);
 
 enum {
@@ -108,10 +109,10 @@ enum {
  * Descriptive role: actor_get_fragment_effect_profile_index.
  * Actor model byte +0x04 selects a shared 20-entry descriptor/fragment
  * profile, or 99 when unsupported. The profile indexes D_800A3FD8,
- * D_80089A20 and D_800A3F14; it is not a bank or model ID.
+ * gFragmentModelsByProfile and gFragmentModelCounts; it is not a bank or model ID.
  */
-s32 actor_get_fragment_effect_profile_index(Actor *arg0) {
-    switch (arg0->id) {
+s32 actor_get_fragment_effect_profile_index(Actor *actor) {
+    switch (actor->id) {
     case MODEL_SHC_SOLDIER_DECORATED_UNIFORM:
     case MODEL_SHC_SOLDIER_DECORATED_UNIFORM_VARIANT:
         return 0xE;
@@ -357,59 +358,59 @@ void blood_drip_call_free(BloodDripEffect *arg0) {
     }
     gBloodDripFreeCallbacks[temp_v0]();
 }
-typedef struct Blood347CCState {
-    u8 pad00[0x18];
-    u8 field18;
-    u8 pad19[3];
-    s32 field1C;
-    u8 pad20[0x1D];
-    u8 field3D;
-} Blood347CCState;
+typedef struct DripEventTarget {
+    u8 unk_0[0x18];
+    u8 actorKey;
+    u8 unk_19[3];
+    s32 actor;
+    u8 unk_20[0x1D];
+    u8 callbackSet;
+} DripEventTarget;
 
-typedef struct Blood347CCEvent {
-    s32 field00;
+typedef struct DripActorEvent {
+    s32 actor;
     union {
         s32 word;
         u8 bytes[4];
-    } field04;
-    u8 field08;
-    u8 field09;
-} Blood347CCEvent;
+    } keyOrActor;
+    u8 firstKey;
+    u8 secondKey;
+} DripActorEvent;
 
-void blood_drip_event(Blood347CCState *arg0, Blood347CCEvent *arg1, u8 arg2) {
-    s32 temp_v0;
+void blood_drip_event(DripEventTarget *drip, DripActorEvent *event, u8 code) {
+    s32 codeOrActor;
 
-    temp_v0 = arg2;
-    if ((arg2 == 0) || (arg2 == 3)) {
-        if ((arg1->field00 == arg0->field1C) ||
-            (arg0->field18 == arg1->field04.bytes[0])) {
-            effect_destroy(arg0);
+    codeOrActor = code;
+    if ((code == 0) || (code == 3)) {
+        if ((event->actor == drip->actor) ||
+            (drip->actorKey == event->keyOrActor.bytes[0])) {
+            effect_destroy(drip);
         }
-    } else if (temp_v0 == 0x11) {
-        if ((arg0->field3D == 5) &&
-            ((arg1->field00 == arg0->field1C) ||
-             (arg0->field18 == arg1->field04.bytes[0]))) {
-            effect_destroy(arg0);
+    } else if (codeOrActor == 0x11) {
+        if ((drip->callbackSet == 5) &&
+            ((event->actor == drip->actor) ||
+             (drip->actorKey == event->keyOrActor.bytes[0]))) {
+            effect_destroy(drip);
         }
-    } else if (temp_v0 == 0x16) {
-        if ((s32)arg1 == arg0->field1C) {
-            effect_destroy(arg0);
+    } else if (codeOrActor == 0x16) {
+        if ((s32)event == drip->actor) {
+            effect_destroy(drip);
         }
-    } else if (temp_v0 == 0x2D) {
-        temp_v0 = arg1->field00;
-        if (temp_v0 == arg0->field1C) {
-            arg0->field1C = arg1->field04.word;
-            arg0->field18 = arg1->field09;
+    } else if (codeOrActor == 0x2D) {
+        codeOrActor = event->actor;
+        if (codeOrActor == drip->actor) {
+            drip->actor = event->keyOrActor.word;
+            drip->actorKey = event->secondKey;
             return;
         }
-        if (arg0->field1C != arg1->field04.word) {
+        if (drip->actor != event->keyOrActor.word) {
             return;
         }
-        arg0->field1C = temp_v0;
-        arg0->field18 = arg1->field08;
+        drip->actor = codeOrActor;
+        drip->actorKey = event->firstKey;
     }
 }
-void func_151348F0(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
+void blood_drip_emit_none(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
 
 }
 
@@ -500,10 +501,10 @@ void blood_trail_update(BloodTrailEffect *trail) {
 }
 void blood_trail_event(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg0->callbackSet == 1) {
-        func_151BC5A4(arg0, arg1, arg2);
+        blood_trail_owner_event(arg0, arg1, arg2);
     }
 }
-void func_15134CD4(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
+void blood_trail_emit_none(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
 
 }
 
@@ -513,22 +514,24 @@ typedef struct BloodScreenDrip {
     f32 heightSpeed;
 } BloodScreenDrip;
 
-s32 blood_screen_drip_update(ScreenEffect *arg0) {
+s32 blood_screen_drip_update(ScreenEffect *sprite) {
     s32 temp_v1;
 
-    temp_v1 = arg0->env[3];
-    ((BloodScreenDrip *)(arg0 + 1))->velocityY = (f32) (((BloodScreenDrip *)(arg0 + 1))->velocityY + (0.125f * gFrameTimeStep));
-    ((BloodScreenDrip *)(arg0 + 1))->heightSpeed = (f32) (((BloodScreenDrip *)(arg0 + 1))->heightSpeed + (0.08f * gFrameTimeStep));
-    arg0->y += ((BloodScreenDrip *)(arg0 + 1))->velocityY * gFrameTimeStep;
-    arg0->halfHeight += ((BloodScreenDrip *)(arg0 + 1))->heightSpeed * gFrameTimeStep;
-    if (arg0->y > 130.0f) {
+    temp_v1 = sprite->env[3];
+    ((BloodScreenDrip *)(sprite + 1))->velocityY =
+        (f32) (((BloodScreenDrip *)(sprite + 1))->velocityY + (0.125f * gFrameTimeStep));
+    ((BloodScreenDrip *)(sprite + 1))->heightSpeed =
+        (f32) (((BloodScreenDrip *)(sprite + 1))->heightSpeed + (0.08f * gFrameTimeStep));
+    sprite->y += ((BloodScreenDrip *)(sprite + 1))->velocityY * gFrameTimeStep;
+    sprite->halfHeight += ((BloodScreenDrip *)(sprite + 1))->heightSpeed * gFrameTimeStep;
+    if (sprite->y > 130.0f) {
         return 0;
     }
     temp_v1 -= gFrameTicks * 2;
     if (temp_v1 < 0) {
         return 0;
     }
-    arg0->env[3] = (u8) temp_v1;
+    sprite->env[3] = (u8) temp_v1;
     return 1;
 }
 /* Call context: memcpy: unique active declaration in the allowed source */
@@ -561,34 +564,34 @@ typedef struct BloodSpray {
     u8 unk_0[0x10];
     s32 flags;
     u8 unk_14[4];
-    u8 unk18;
+    u8 actorKey;
     u8 unk_19[3];
     Actor *owner;
-    u8 unk20;
+    u8 joint;
     u8 unk_21[3];
-    Vec3f unk24;
-    Vec3f unk30;
-    u8 unk3C;
+    Vec3f startOffset;
+    Vec3f endOffset;
+    u8 cycleFlags;
     u8 unk_3D;
-    s16 unk3E;
-    s16 unk40;
-    s16 unk42;
+    s16 onTime;
+    s16 offTime;
+    s16 timer;
     u8 unk_44[2];
-    s8 unk46;
-    s8 unk47;
-    s8 unk48;
+    s8 cycleCallback;
+    s8 shapeCallback;
+    s8 scaleCallback;
     u8 unk_49[3];
-    f32 unk4C;
+    f32 rate;
     u8 unk_50;
-    s8 unk51;
+    s8 updateCallback;
     u8 unk_52[2];
-    s16 unk54;
+    s16 cycleTimer;
     u8 unk_56[2];
-    Vec3f unk58;
-    Vec3f unk64;
-    f32 unk70;
-    f32 unk74;
-    f32 unk78;
+    Vec3f startPoint;
+    Vec3f endPoint;
+    f32 accumulator;
+    f32 power;
+    f32 sampleAge;
 } BloodSpray;
 
 typedef s32 (*BloodSprayCallback)(BloodSpray *);
@@ -598,44 +601,46 @@ typedef f32 (*BloodSprayScale)(BloodSpray *);
 extern BloodSprayCallback gBloodSprayUpdateCallbacks[];
 extern BloodSprayShape gBloodSprayEmitCallbacks[];
 extern BloodSprayScale gBloodSprayPowerCallbacks[];
-extern BloodSprayCallback D_80089B6C[];
-void blood_spray_transform_points(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern BloodSprayCallback gBloodSprayActiveCallbacks[];
+void blood_spray_transform_points(s32 matrix, s32 startOffset, s32 endOffset, s32 start, s32 end);
 
-void blood_spray_update(void *arg0) {
-    BloodSpray *spray = arg0;
+void blood_spray_update(void *effect) {
+    BloodSpray *spray = effect;
     u8 remove;
     u8 *bone;
 
     remove = 0;
-    if ((spray->owner->interaction_state == 0) || (spray->owner->unique_id != spray->unk18)) {
+    if ((spray->owner->interaction_state == 0) || (spray->owner->unique_id != spray->actorKey)) {
         remove = 1;
     }
     if (spray->flags & 1) {
         if (remove == 0) {
             if ((spray->owner->jointMatrices != NULL) && ((spray->owner->hiddenViews & 0xF) != 0xF)) {
-                bone = (u8 *)&spray->owner->jointMatrices[spray->unk20];
-                spray->unk54 -= gFrameTicks;
-                if (spray->unk54 < -spray->unk40) {
-                    spray->unk54 = spray->unk3E;
-                    blood_spray_transform_points((s32)bone, (s32)&spray->unk24, (s32)&spray->unk30, (s32)&spray->unk58, (s32)&spray->unk64);
-                    if ((spray->unk46 != -1) && (gBloodSprayUpdateCallbacks[spray->unk46](spray) == 0)) {
+                bone = (u8 *)&spray->owner->jointMatrices[spray->joint];
+                spray->cycleTimer -= gFrameTicks;
+                if (spray->cycleTimer < -spray->offTime) {
+                    spray->cycleTimer = spray->onTime;
+                    blood_spray_transform_points((s32)bone, (s32)&spray->startOffset, (s32)&spray->endOffset,
+                        (s32)&spray->startPoint, (s32)&spray->endPoint);
+                    if ((spray->cycleCallback != -1) &&
+                         (gBloodSprayUpdateCallbacks[spray->cycleCallback](spray) == 0)) {
                         remove = 1;
-                        spray->unk54 = -1;
+                        spray->cycleTimer = -1;
                     }
                 }
-                if (spray->unk54 > 0) {
-                    if (spray->unk48 != -1) {
-                        spray->unk74 = gBloodSprayPowerCallbacks[spray->unk48](spray);
+                if (spray->cycleTimer > 0) {
+                    if (spray->scaleCallback != -1) {
+                        spray->power = gBloodSprayPowerCallbacks[spray->scaleCallback](spray);
                     }
-                    spray->unk70 += spray->unk4C * gFrameTimeStep;
-                    if (spray->unk70 > 1.0f) {
+                    spray->accumulator += spray->rate * gFrameTimeStep;
+                    if (spray->accumulator > 1.0f) {
                         Vec3f target1;
                         Vec3f target2;
-                        Vec3f scale1;
-                        Vec3f scale2;
+                        Vec3f startVelocity;
+                        Vec3f endVelocity;
                         f32 inv;
-                        f32 progress;
-                        f32 step;
+                        f32 age;
+                        f32 ageStep;
                         Vec3f pos1;
                         Vec3f pos2;
                         f32 dz;
@@ -651,33 +656,35 @@ void blood_spray_update(void *arg0) {
                         f32 stepEY;
                         f32 stepEZ;
 
-                        inv = 1.0f / spray->unk70;
-                        progress = spray->unk78 + gFrameTimeStep;
-                        step = progress * inv;
-                        pos1 = spray->unk58;
-                        pos2 = spray->unk64;
-                        blood_spray_transform_points((s32)bone, (s32)&spray->unk24, (s32)&spray->unk30, (s32)&target1, (s32)&target2);
-                        dx = target1.x - spray->unk58.x;
-                        dy = target1.y - spray->unk58.y;
-                        dz = target1.z - spray->unk58.z;
-                        ex = target2.x - spray->unk64.x;
-                        ey = target2.y - spray->unk64.y;
-                        ez = target2.z - spray->unk64.z;
+                        inv = 1.0f / spray->accumulator;
+                        age = spray->sampleAge + gFrameTimeStep;
+                        ageStep = age * inv;
+                        pos1 = spray->startPoint;
+                        pos2 = spray->endPoint;
+                        blood_spray_transform_points((s32)bone, (s32)&spray->startOffset, (s32)&spray->endOffset,
+                            (s32)&target1, (s32)&target2);
+                        dx = target1.x - spray->startPoint.x;
+                        dy = target1.y - spray->startPoint.y;
+                        dz = target1.z - spray->startPoint.z;
+                        ex = target2.x - spray->endPoint.x;
+                        ey = target2.y - spray->endPoint.y;
+                        ez = target2.z - spray->endPoint.z;
                         stepX = dx * inv;
                         stepY = dy * inv;
                         stepZ = dz * inv;
                         stepEX = ex * inv;
                         stepEY = ey * inv;
                         stepEZ = ez * inv;
-                        scale1.x = dx * gFrameTimeStepInverse;
-                        scale1.y = dy * gFrameTimeStepInverse;
-                        scale1.z = dz * gFrameTimeStepInverse;
-                        scale2.x = ex * gFrameTimeStepInverse;
-                        scale2.y = ey * gFrameTimeStepInverse;
-                        scale2.z = ez * gFrameTimeStepInverse;
+                        startVelocity.x = dx * gFrameTimeStepInverse;
+                        startVelocity.y = dy * gFrameTimeStepInverse;
+                        startVelocity.z = dz * gFrameTimeStepInverse;
+                        endVelocity.x = ex * gFrameTimeStepInverse;
+                        endVelocity.y = ey * gFrameTimeStepInverse;
+                        endVelocity.z = ez * gFrameTimeStepInverse;
                         do {
-                            if (spray->unk47 != -1) {
-                                gBloodSprayEmitCallbacks[spray->unk47](&pos1, &pos2, &scale1, &scale2, progress, spray);
+                            if (spray->shapeCallback != -1) {
+                                gBloodSprayEmitCallbacks[spray->shapeCallback](&pos1, &pos2, &startVelocity,
+                                    &endVelocity, age, spray);
                             }
                             pos1.x += stepX;
                             pos1.y += stepY;
@@ -685,22 +692,22 @@ void blood_spray_update(void *arg0) {
                             pos2.x += stepEX;
                             pos2.y += stepEY;
                             pos2.z += stepEZ;
-                            progress -= step;
-                            spray->unk70 -= 1.0f;
-                        } while (spray->unk70 > 1.0f);
-                        spray->unk58 = pos1;
-                        spray->unk64 = pos2;
-                        spray->unk78 = progress;
+                            age -= ageStep;
+                            spray->accumulator -= 1.0f;
+                        } while (spray->accumulator > 1.0f);
+                        spray->startPoint = pos1;
+                        spray->endPoint = pos2;
+                        spray->sampleAge = age;
                     }
                 }
             }
         }
-        if ((spray->unk51 != -1) && (D_80089B6C[spray->unk51](spray) == 0)) {
+        if ((spray->updateCallback != -1) && (gBloodSprayActiveCallbacks[spray->updateCallback](spray) == 0)) {
             remove = 1;
         }
-        if (spray->unk3C & 2) {
-            spray->unk42 -= gFrameTicks;
-            if (spray->unk42 < 0) {
+        if (spray->cycleFlags & 2) {
+            spray->timer -= gFrameTicks;
+            if (spray->timer < 0) {
                 remove = 1;
             }
         }
@@ -718,52 +725,52 @@ void blood_spray_free(void *arg0) {
 /* extern */
 
 void sound_stop(u16 arg0);
-void blood_spray_call_free_later(BloodSprayEffect *arg0) {
-    void (**tbl)(BloodSprayEffect *) = gBloodSprayFreeLaterCallbacks;
-    s32 idx = arg0->callbackSet;
-    u16 tmp;
+void blood_spray_call_free_later(BloodSprayEffect *spray) {
+    void (**callbacks)(BloodSprayEffect *) = gBloodSprayFreeLaterCallbacks;
+    s32 callbackSet = spray->callbackSet;
+    u16 sound;
 
-    if (idx < 0) {
-        idx = 0;
-    } else if (idx >= 6) {
-        idx = 0;
+    if (callbackSet < 0) {
+        callbackSet = 0;
+    } else if (callbackSet >= 6) {
+        callbackSet = 0;
     }
-    tmp = arg0->unk_44;
-    if (tmp != 0) {
-        sound_stop(tmp);
-        arg0->unk_44 = 0;
+    sound = spray->sound;
+    if (sound != 0) {
+        sound_stop(sound);
+        spray->sound = 0;
     }
-    tbl[idx](arg0);
+    callbacks[callbackSet](spray);
 }
 
-void blood_spray_call_free(BloodSprayEffect *arg0) {
-    void (**tbl)(BloodSprayEffect *) = gBloodSprayFreeCallbacks;
-    s32 idx = arg0->callbackSet;
-    u16 tmp;
+void blood_spray_call_free(BloodSprayEffect *spray) {
+    void (**callbacks)(BloodSprayEffect *) = gBloodSprayFreeCallbacks;
+    s32 callbackSet = spray->callbackSet;
+    u16 sound;
 
-    if (idx < 0) {
-        idx = 0;
-    } else if (idx >= 6) {
-        idx = 0;
+    if (callbackSet < 0) {
+        callbackSet = 0;
+    } else if (callbackSet >= 6) {
+        callbackSet = 0;
     }
-    tmp = arg0->unk_44;
-    if (tmp != 0) {
-        sound_stop(tmp);
-        arg0->unk_44 = 0;
+    sound = spray->sound;
+    if (sound != 0) {
+        sound_stop(sound);
+        spray->sound = 0;
     }
-    tbl[idx](arg0);
+    callbacks[callbackSet](spray);
 }
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 
-void blood_spray_transform_points(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    s32 sp20[2];
-    s32 sp18[2];
+void blood_spray_transform_points(s32 matrix, s32 startOffset, s32 endOffset, s32 start, s32 end) {
+    s32 inputs[2];
+    s32 outputs[2];
 
-    sp20[0] = arg1;
-    sp20[1] = arg2;
-    sp18[0] = arg3;
-    sp18[1] = arg4;
-    matrix_transform_offsets(sp20, sp18, arg0, 2);
+    inputs[0] = startOffset;
+    inputs[1] = endOffset;
+    outputs[0] = start;
+    outputs[1] = end;
+    matrix_transform_offsets(inputs, outputs, matrix, 2);
 }
 void blood_spray_event_set_2(BloodSprayEffect *, EffectEvent *, u8);
 void blood_spray_event_set_1(struct102 *, s32 *, u8);
@@ -877,202 +884,204 @@ const FragmentProfile D_800A3FD8[20] = {
  * In the order of the functions that read it: model ids and part masks of actor_throw_head,
  * then for each of head_burst_create_profile_3_5_6, head_burst_create_profile_2_15, head_burst_create_profile_1_12_13, head_burst_create_profile_0_7, head_burst_create_profile_8_9 and
  * head_burst_create_profile_16 the masks of the parts that stay on, the model ids of both sets of parts and the
- * joint-space points the parts start from; between them the sound lookup of actor_emit_fragments and the
+ * joint-space points the parts start from; between them the team texture lookup of actor_emit_fragments and the
  * ids and scales that fragment_large_bits_burst and fragment_small_bits_burst pass on.
  */
-const Blood38424Ids3 D_800A4118 = { { 118, 119, 120 } };
-const Blood38424Ids3 D_800A4124 = { { 132, 131, 130 } };
-const Blood38424Ids4 D_800A4130 = { { 2, 8, 16, 32 } };
-const Blood38424Ids4 D_800A4140 = { { 135, 136, 137, 138 } };
-const Blood38424Ids2 D_800A4150 = { { 2, 8 } };
-const Blood38424Ids2 D_800A4158 = { { 141, 139 } };
-const u8 D_800A4160[6] = { 8, 12, 10, 14, 13, 0 };
-const s32 D_800A4168[4] = { 89, 90, 91, 92 };
-const s32 D_800A4178[4] = { 78, 79, 80, 81 };
-const Vec3f D_800A4188[4] = {
+const HeadTriple gUgaBugaHeadAttachmentKinds = { { 118, 119, 120 } };
+const HeadTriple gUgaBugaHeadExtraModels = { { 132, 131, 130 } };
+const HeadFourParts gBrownHatHeadHiddenMasks = { { 2, 8, 16, 32 } };
+const HeadFourParts gBrownHatHeadExtraModels = { { 135, 136, 137, 138 } };
+const HeadTwoParts gBonnetHeadHiddenMasks = { { 2, 8 } };
+const HeadTwoParts gBonnetHeadExtraModels = { { 141, 139 } };
+const u8 gSoldierHeadPartMasks[6] = { 8, 12, 10, 14, 13, 0 };
+const s32 gSoldierHeadAttachedModels[4] = { 89, 90, 91, 92 };
+const s32 gSoldierHeadFlyingModels[4] = { 78, 79, 80, 81 };
+const Vec3f gSoldierHeadPartOffsets[4] = {
     { -7.2473803f, 40.4506f, 6.7134f },
     { 10.305f, 37.725998f, 5.6588f },
     { -18.678f, 15.5406f, 0.3136f },
     { 4.6474f, 13.705f, 17.1138f },
 };
-const Vec3f D_800A41B8 = { -0.2532f, 47.663998f, -2.545f };
-const u8 D_800A41C4[4] = { 8, 12, 10, 0 };
-const s32 D_800A41C8[4] = { 97, 98, 99, 100 };
-const s32 D_800A41D8[4] = { 93, 94, 95, 96 };
-const Vec3f D_800A41E8[4] = {
+const Vec3f gSoldierHeadExtraOffset = { -0.2532f, 47.663998f, -2.545f };
+const u8 gTedizHeadPartMasks[4] = { 8, 12, 10, 0 };
+const s32 gTedizHeadAttachedModels[4] = { 97, 98, 99, 100 };
+const s32 gTedizHeadFlyingModels[4] = { 93, 94, 95, 96 };
+const Vec3f gTedizHeadPartOffsets[4] = {
     { -15.082999f, 50.3348f, 3.2628f },
     { 14.2554f, 52.1254f, 4.4064f },
     { -14.681799f, 17.8482f, -1.3326f },
     { 9.2282f, 23.578999f, 8.4736f },
 };
-const u8 D_800A4218[3] = { 0, 4, 0 };
-const s32 D_800A421C[3] = { 105, 106, 107 };
-const s32 D_800A4228[3] = { 102, 103, 104 };
-const Vec3f D_800A4234[3] = {
+const u8 gWeaselRockHeadPartMasks[3] = { 0, 4, 0 };
+const s32 gWeaselRockHeadAttachedModels[3] = { 105, 106, 107 };
+const s32 gWeaselRockHeadFlyingModels[3] = { 102, 103, 104 };
+const Vec3f gWeaselRockHeadPartOffsets[3] = {
     { 0.06725f, 14.119f, 66.579254f },
     { 4.36975f, 22.8435f, 17.31975f },
     { -2.76875f, 8.011f, 10.78625f },
 };
-const BloodA24CLookup D_800A4258 = { { 131, 129, 130, 132 } };
-const s32 D_800A4260[1] = { 57 };
-const f32 D_800A4264[1] = { 1.0f };
-const s32 D_800A4268[2] = { 57, 101 };
-const f32 D_800A4270[2] = { 1.0f, 4.0f };
-const u8 D_800A4278[6] = { 4, 12, 6, 7, 13, 0 };
-const s32 D_800A4280[4] = { 122, 123, 124, 125 };
-const s32 D_800A4290[4] = { 118, 119, 120, 121 };
-const Vec3f D_800A42A0[4] = {
+const FragmentTeamTextures gWeaselFragmentTeamTextures = { { 131, 129, 130, 132 } };
+const s32 gLargeBitModels[1] = { 57 };
+const f32 gLargeBitScales[1] = { 1.0f };
+const s32 gSmallBitModels[2] = { 57, 101 };
+const f32 gSmallBitScales[2] = { 1.0f, 4.0f };
+const u8 gConkerHeadPartMasks[6] = { 4, 12, 6, 7, 13, 0 };
+const s32 gConkerHeadAttachedModels[4] = { 122, 123, 124, 125 };
+const s32 gConkerHeadFlyingModels[4] = { 118, 119, 120, 121 };
+const Vec3f gConkerHeadPartOffsets[4] = {
     { 14.159599f, 51.866f, 11.1582f },
     { -16.682f, 45.5596f, 13.6838f },
     { -8.215199f, 13.5648f, 26.177399f },
     { 16.7724f, 15.549001f, 19.3364f },
 };
-const u8 D_800A42D0[3] = { 0, 1, 2 };
-const s32 D_800A42D4[2][2] = { { 179, 180 }, { 183, 184 } };
-const s32 D_800A42E4[2][2] = { { 181, 182 }, { 185, 186 } };
-const Vec3f D_800A42F4[2][2] = {
+const u8 gZombieHeadPartMasks[3] = { 0, 1, 2 };
+const s32 gZombieHeadAttachedModels[2][2] = { { 179, 180 }, { 183, 184 } };
+const s32 gZombieHeadFlyingModels[2][2] = { { 181, 182 }, { 185, 186 } };
+const Vec3f gZombieHeadPartOffsets[2][2] = {
     { { 12.4256f, 18.9344f, 17.148f }, { -17.1182f, 32.8964f, 4.2846003f } },
     { { 11.5694f, 18.168f, 18.0524f }, { -13.6272f, 34.7778f, 7.015f } },
 };
-const u8 D_800A4324[3] = { 0, 1, 2 };
-const s32 D_800A4328[2] = { 227, 229 };
-const s32 D_800A4330[2] = { 228, 230 };
-const f32 D_800A4338[2][3] = { { -15.369999f, 15.095f, 13.3182f }, { -0.0834f, -19.5498f, 23.541f } };
+const u8 gGreggHeadPartMasks[3] = { 0, 1, 2 };
+const s32 gGreggHeadAttachedModels[2] = { 227, 229 };
+const s32 gGreggHeadFlyingModels[2] = { 228, 230 };
+const f32 gGreggHeadPartOffsets[2][3] = { { -15.369999f, 15.095f, 13.3182f }, { -0.0834f, -19.5498f, 23.541f } };
 
 typedef struct {
     f32 x, y;
-} Blood356D4Position;
+} BloodSplatPosition;
 
 typedef struct {
-    Blood356D4Position position;
-    f32 width, height;
+    BloodSplatPosition position;
+    f32 halfWidth, halfHeight;
     u8 texture;
-    u8 pad11;
-    s16 lifetime;
+    u8 unk_11;
+    s16 timer;
     u16 flags;
-    s16 duration, period;
-    u8 mode, red, green, blue, alpha, maximum;
-    u8 endRed, endGreen, endBlue, endAlpha;
-    s32 zero24, zero28, zero2C;
-    s32 field30, field34, field38, field3C;
-    u8 field40, field41;
-    u8 pad42[0x16];
-} Blood356D4Particle;
+    s16 fadeTime, fadeRate;
+    u8 eventCallback, envRed, envGreen, envBlue, envAlpha, primRed;
+    u8 primGreen, primBlue, primAlpha, intensity;
+    s32 renderFlags, geometrySet, geometryClear;
+    s32 renderMode, combineMode, renderFlags2, renderFlags3;
+    u8 primMode, envMode;
+    u8 unk_42[0x16];
+} BloodScreenParams;
 
 typedef struct {
-    s16 owner;
-    f32 growth, velocityX, velocityY, field10, field14;
-} Blood356D4Motion;
+    s16 growthTimer;
+    f32 growth, velocityX, velocityY, accelerationY, growthScale;
+} BloodSplatInitialMotion;
 
 typedef struct {
     u8 value[2];
-} Blood356D4Kinds;
+} BloodScreenTexturePair;
 
-extern Blood356D4Kinds D_80089BA0;
-extern Blood356D4Kinds D_80089BA8;
+extern BloodScreenTexturePair gBloodScreenSplatTextures;
+extern BloodScreenTexturePair gBloodScreenFleckTextures;
 
-void *blood_screen_splat_create(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 alpha, u8 endAlpha, s16 arg6, s16 lifetime, s16 duration, s16 period, u8 arg10, s32 group) {
+void *blood_screen_splat_create(BloodSplatPosition *position, f32 halfSize, f32 accelerationY, f32 growthScale,
+                                u8 alpha, u8 intensity, s16 growthTime, s16 lifetime, s16 fadeTime, s16 fadeRate,
+                                u8 eventKey, s32 group) {
     ScreenEffect *result;
-    Blood356D4Particle particle;
-    Blood356D4Motion motion;
-    Blood356D4Kinds kinds;
-    s32 data;
+    BloodScreenParams splat;
+    BloodSplatInitialMotion motion;
+    BloodScreenTexturePair textures;
+    s32 overlapEvent;
     f32 scale;
     f32 count;
-    Blood356D4Particle spark;
-    Blood356D4Kinds sparkKinds;
+    BloodScreenParams fleck;
+    BloodScreenTexturePair fleckTextures;
     s32 flip;
 
-    kinds = D_80089BA0;
-    data = D_80089BA4;
-    motion.owner = arg6;
-    motion.growth = (random_fraction() * 100.0f + 100.0f) * arg1 * 0.001f;
-    motion.velocityX = random_fraction() * 6.0f * arg0->x * 0.001f;
-    motion.velocityY = random_fraction() * 6.0f * arg0->y * 0.001f;
-    motion.field10 = arg2;
-    motion.field14 = arg3;
-    particle.position = *arg0;
-    particle.width = arg1;
-    particle.height = arg1;
-    particle.texture = kinds.value[random_u32() & 1];
-    particle.lifetime = lifetime;
+    textures = gBloodScreenSplatTextures;
+    overlapEvent = gBloodScreenOverlapEvent;
+    motion.growthTimer = growthTime;
+    motion.growth = (random_fraction() * 100.0f + 100.0f) * halfSize * 0.001f;
+    motion.velocityX = random_fraction() * 6.0f * position->x * 0.001f;
+    motion.velocityY = random_fraction() * 6.0f * position->y * 0.001f;
+    motion.accelerationY = accelerationY;
+    motion.growthScale = growthScale;
+    splat.position = *position;
+    splat.halfWidth = halfSize;
+    splat.halfHeight = halfSize;
+    splat.texture = textures.value[random_u32() & 1];
+    splat.timer = lifetime;
     flip = (random_u32() & 1) ? 2 : 0;
-    particle.flags = ((particle.texture == 0x3A) ? ((random_u32() & 1) ? 4 : 0) : 0) | 9 | flip;
-    particle.duration = duration;
-    particle.period = period;
-    particle.mode = 2;
-    particle.red = 0xFF;
-    particle.green = 0xFF;
-    particle.blue = 0xFF;
-    particle.maximum = 0xFF;
-    particle.endRed = 0xFF;
-    particle.endGreen = 0xFF;
-    particle.endBlue = 0xFF;
-    particle.zero24 = 0;
-    particle.zero28 = 0;
-    particle.zero2C = 0;
-    particle.field40 = 0;
-    particle.field41 = 9;
-    particle.field30 = 7;
-    particle.field34 = 0x3C;
-    particle.field38 = 0x80;
-    particle.field3C = 0x20;
-    particle.alpha = alpha;
-    particle.endAlpha = endAlpha;
-    result = screen_effect_create(&particle, 3, (s32)&data, 1, 0x18, arg10, group);
+    splat.flags = ((splat.texture == 0x3A) ? ((random_u32() & 1) ? 4 : 0) : 0) | 9 | flip;
+    splat.fadeTime = fadeTime;
+    splat.fadeRate = fadeRate;
+    splat.eventCallback = 2;
+    splat.envRed = 0xFF;
+    splat.envGreen = 0xFF;
+    splat.envBlue = 0xFF;
+    splat.primRed = 0xFF;
+    splat.primGreen = 0xFF;
+    splat.primBlue = 0xFF;
+    splat.primAlpha = 0xFF;
+    splat.renderFlags = 0;
+    splat.geometrySet = 0;
+    splat.geometryClear = 0;
+    splat.primMode = 0;
+    splat.envMode = 9;
+    splat.renderMode = 7;
+    splat.combineMode = 0x3C;
+    splat.renderFlags2 = 0x80;
+    splat.renderFlags3 = 0x20;
+    splat.envAlpha = alpha;
+    splat.intensity = intensity;
+    result = screen_effect_create(&splat, 3, (s32)&overlapEvent, 1, 0x18, eventKey, group);
     if (result != NULL) {
         memcpy(result + 1, &motion, 0x18);
-        scale = (particle.width + particle.height) * 0.5f;
-        count = (random_fraction() * 300.0f + 100.0f) * arg1 * 0.001f;
-        spark.lifetime = 0x32;
-        spark.flags = 9;
-        spark.duration = 0x10;
-        spark.period = 0xF;
-        spark.mode = 3;
-        spark.red = 0xFF;
-        spark.green = 0xFF;
-        spark.blue = 0xFF;
-        spark.alpha = alpha;
-        spark.maximum = 0xFF;
-        spark.endRed = 0xFF;
-        spark.endGreen = 0xFF;
-        spark.endBlue = 0xFF;
-        spark.endAlpha = endAlpha;
-        spark.zero24 = 0;
-        spark.zero28 = 0;
-        spark.zero2C = 0;
-        spark.field40 = 0;
-        spark.field41 = 9;
-        spark.field30 = 7;
-        spark.field34 = 0x3C;
-        spark.field38 = 0x40;
-        spark.field3C = 0;
-        spark.width = (random_fraction() * 120.0f + 80.0f) * (arg1 * scale) * 0.0001f;
-        spark.height = (random_fraction() * 120.0f + 80.0f) * (arg1 * scale) * 0.0001f;
+        scale = (splat.halfWidth + splat.halfHeight) * 0.5f;
+        count = (random_fraction() * 300.0f + 100.0f) * halfSize * 0.001f;
+        fleck.timer = 0x32;
+        fleck.flags = 9;
+        fleck.fadeTime = 0x10;
+        fleck.fadeRate = 0xF;
+        fleck.eventCallback = 3;
+        fleck.envRed = 0xFF;
+        fleck.envGreen = 0xFF;
+        fleck.envBlue = 0xFF;
+        fleck.envAlpha = alpha;
+        fleck.primRed = 0xFF;
+        fleck.primGreen = 0xFF;
+        fleck.primBlue = 0xFF;
+        fleck.primAlpha = 0xFF;
+        fleck.intensity = intensity;
+        fleck.renderFlags = 0;
+        fleck.geometrySet = 0;
+        fleck.geometryClear = 0;
+        fleck.primMode = 0;
+        fleck.envMode = 9;
+        fleck.renderMode = 7;
+        fleck.combineMode = 0x3C;
+        fleck.renderFlags2 = 0x40;
+        fleck.renderFlags3 = 0;
+        fleck.halfWidth = (random_fraction() * 120.0f + 80.0f) * (halfSize * scale) * 0.0001f;
+        fleck.halfHeight = (random_fraction() * 120.0f + 80.0f) * (halfSize * scale) * 0.0001f;
         while (count > 1.0f) {
-            sparkKinds = D_80089BA8;
+            fleckTextures = gBloodScreenFleckTextures;
             {
                 s16 angle;
-                f32 cosine;
-                f32 sine;
+                f32 offsetY;
+                f32 offsetX;
                 f32 distance;
 
                 angle = random_u32() & 0xFF;
-                cosine = effect_cos_byte(angle - 0x40);
-                sine = effect_cos_byte(angle);
+                offsetY = effect_cos_byte(angle - 0x40);
+                offsetX = effect_cos_byte(angle);
                 distance = (random_fraction() * 300.0f + 1300.0f) * scale * 0.001f;
-                spark.position.x = arg0->x + distance * sine;
-                spark.position.y = arg0->y + distance * cosine;
+                fleck.position.x = position->x + distance * offsetX;
+                fleck.position.y = position->y + distance * offsetY;
             }
-            spark.texture = sparkKinds.value[random_u32() & 1];
-            spark.flags &= ~6;
+            fleck.texture = fleckTextures.value[random_u32() & 1];
+            fleck.flags &= ~6;
             if (random_u32() & 1) {
-                spark.flags |= 2;
+                fleck.flags |= 2;
             }
             if (random_u32() & 1) {
-                spark.flags |= 4;
+                fleck.flags |= 4;
             }
-            screen_effect_create(&spark, 0, 0, 0, 0, arg10, group);
+            screen_effect_create(&fleck, 0, 0, 0, 0, eventKey, group);
             count -= 1.0f;
         }
     }
@@ -1084,47 +1093,47 @@ f32 fabsf(f32);
 typedef struct {
     f32 x;
     f32 y;
-} Blood135BF8Vec2;
+} BloodSplatVelocity;
 
 typedef struct {
-    s16 timer;
-    f32 spin;
-    Blood135BF8Vec2 velocity;
-    f32 gravity;
-    f32 spinScale;
-} Blood135BF8Motion;
+    s16 growthTimer;
+    f32 growth;
+    BloodSplatVelocity velocity;
+    f32 accelerationY;
+    f32 growthScale;
+} BloodSplatMotion;
 
-s32 blood_screen_splat_update(ScreenEffect *arg0) {
+s32 blood_screen_splat_update(ScreenEffect *sprite) {
     s32 inBounds = 1;
-    Blood135BF8Motion *motion;
+    BloodSplatMotion *motion;
 
-    motion = (Blood135BF8Motion *)(arg0 + 1);
-    if (motion->timer > 0) {
-        motion->timer -= gFrameTicks;
-        arg0->x += motion->velocity.x * gFrameTimeStep;
-        arg0->y += motion->velocity.y * gFrameTimeStep;
-        arg0->halfWidth += motion->spin * gFrameTimeStep;
-        arg0->halfHeight += motion->spin * gFrameTimeStep;
+    motion = (BloodSplatMotion *)(sprite + 1);
+    if (motion->growthTimer > 0) {
+        motion->growthTimer -= gFrameTicks;
+        sprite->x += motion->velocity.x * gFrameTimeStep;
+        sprite->y += motion->velocity.y * gFrameTimeStep;
+        sprite->halfWidth += motion->growth * gFrameTimeStep;
+        sprite->halfHeight += motion->growth * gFrameTimeStep;
     } else {
-        Blood135BF8Vec2 average;
+        BloodSplatVelocity average;
 
         average = motion->velocity;
-        arg0->y += motion->velocity.y * gFrameTimeStep +
-                                 motion->gravity * gFrameTimeStep * gFrameTimeStep * 0.5f;
-        motion->velocity.y += motion->gravity * gFrameTimeStep;
+        sprite->y += motion->velocity.y * gFrameTimeStep +
+                                 motion->accelerationY * gFrameTimeStep * gFrameTimeStep * 0.5f;
+        motion->velocity.y += motion->accelerationY * gFrameTimeStep;
         average.x += motion->velocity.x;
         average.y += motion->velocity.y;
         average.x *= 0.5f;
         average.y *= 0.5f;
         {
-            f32 spin = fabsf(average.x) * motion->spinScale;
+            f32 growth = fabsf(average.x) * motion->growthScale;
 
-            arg0->halfWidth += spin * gFrameTimeStep;
-            arg0->halfHeight += spin * gFrameTimeStep;
+            sprite->halfWidth += growth * gFrameTimeStep;
+            sprite->halfHeight += growth * gFrameTimeStep;
         }
     }
-    if (arg0->x > 200.0f || arg0->x < -200.0f ||
-        arg0->y > 200.0f || arg0->y < -200.0f) {
+    if (sprite->x > 200.0f || sprite->x < -200.0f ||
+        sprite->y > 200.0f || sprite->y < -200.0f) {
         inBounds = 0;
     }
     return inBounds;
@@ -1268,57 +1277,58 @@ void blood_splat_around_actor(Blood364Actor *actor, f32 radius, u8 kind, s32 mod
 }
 
 typedef struct {
-    u8 kind;
-    u8 pad01;
-    s16 mode;
-    s16 lifetime;
-    u8 pad06[2];
-    s32 field08;
-    s32 field0C;
+    u8 texture;
+    u8 unk_1;
+    s16 modes;
+    s16 timer;
+    u8 unk_6[2];
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
-    f32 scale14;
-    f32 scale18;
+    f32 width;
+    f32 height;
     Vec3f position;
     Vec3f velocity;
     Vec3f scale;
     s32 flags;
-    u8 field44;
-    u8 field45;
-    u8 unknown46[0x12];
-} Blood36698Descriptor;
+    u8 alpha;
+    u8 intensity;
+    u8 unk_46[0x12];
+} GrowingStainParams;
 
 void *beam_effect_create_on_ground_with_lights(s32, s32, u8, u8, u8, u8, s16, f32, f32,
                     s32, s32, s32, s32, u8, s32, u8, s32);
 
-void *ground_stain_create_growing(f32 arg0, f32 arg1, u8 arg2, u8 arg3, s16 arg4, s32 arg5, void *arg6, u8 arg7, u8 arg8, u8 arg9, s32 group) {
+void *ground_stain_create_growing(f32 size, f32 growthRate, u8 alpha, u8 colorIntensity, s16 lifetime,
+                                  s32 coordinates, void *position, u8 arg7, u8 lit, u8 eventKey, s32 group) {
     u8 *result;
-    Blood36698Descriptor descriptor;
+    GrowingStainParams descriptor;
     f32 rate;
-    Game1EB6C0Choices kinds;
-    s32 option;
-    s32 intensity;
+    EffectTextureChoices textures;
+    s32 maxLights;
+    s32 lightMask;
     s32 mode;
     u32 random1;
     u32 random0;
 
-    kinds = D_80089BAC;
-    rate = arg1;
-    descriptor.kind = kinds.values[random_u32() & 3];
+    textures = gGrowingStainTextures;
+    rate = growthRate;
+    descriptor.texture = textures.values[random_u32() & 3];
     if (arg7 != 0) {
         mode = 2;
     } else {
         mode = 1;
     }
-    descriptor.mode = mode + 0x300;
-    descriptor.field08 = 0;
-    descriptor.field0C = 0;
+    descriptor.modes = mode + 0x300;
+    descriptor.frame = 0;
+    descriptor.frameSpeed = 0;
     descriptor.color[0] = 0;
     descriptor.color[1] = 0;
     descriptor.color[2] = 0;
     descriptor.color[3] = 0xFF;
-    descriptor.scale18 = arg0;
-    descriptor.scale14 = arg0;
-    descriptor.position = *(Vec3f *)arg6;
+    descriptor.height = size;
+    descriptor.width = size;
+    descriptor.position = *(Vec3f *)position;
     descriptor.flags = 0;
     descriptor.velocity.x = 0.0f;
     descriptor.velocity.y = 0.0f;
@@ -1326,97 +1336,97 @@ void *ground_stain_create_growing(f32 arg0, f32 arg1, u8 arg2, u8 arg3, s16 arg4
     descriptor.scale.x = 1.0f;
     descriptor.scale.y = 1.0f;
     descriptor.scale.z = 1.0f;
-    if (arg4 == -1) {
-        descriptor.lifetime = 0x12C;
+    if (lifetime == -1) {
+        descriptor.timer = 0x12C;
     } else {
-        descriptor.lifetime = arg4 + 0x20;
+        descriptor.timer = lifetime + 0x20;
         descriptor.flags = 1;
     }
-    descriptor.field44 = arg2;
-    descriptor.field45 = arg3;
-    if (arg8 != 0) {
-        option = 3;
-        intensity = 0xFF;
+    descriptor.alpha = alpha;
+    descriptor.intensity = colorIntensity;
+    if (lit != 0) {
+        maxLights = 3;
+        lightMask = 0xFF;
     } else {
-        option = 0;
-        intensity = 0;
+        maxLights = 0;
+        lightMask = 0;
     }
     random0 = random_u32();
     random1 = random_u32();
     result = beam_effect_create_on_ground_with_lights((s32)&descriptor, 0, 0, 0x1A, 0,
                           (random1 & 1) + (random0 & 1),
                           random_u32() & 0xFF, 500.0f, 500.0f, 0,
-                          arg5, option, intensity, 0, 4, arg9, group);
+                          coordinates, maxLights, lightMask, 0, 4, eventKey, group);
     if (result != 0) {
         memcpy(result + 0x128, &rate, 4);
     }
     return result;
 }
 
-s32 ground_stain_update_growing(struct102 *arg0) {
-    s16 tmp = *(s16 *)((s32)arg0 + 0x1C);
-    f32 *ptr = (f32 *)((s32)arg0 + 0x128);
+s32 ground_stain_update_growing(struct102 *stain) {
+    s16 timer = *(s16 *)((s32)stain + 0x1C);
+    f32 *growthRate = (f32 *)((s32)stain + 0x128);
 
-    if (tmp < 0x20) {
-        s32 value = tmp * 8;
-        if (value < *(u8 *)((s32)arg0 + 0x5C)) {
-            *(u8 *)((s32)arg0 + 0x5C) = value;
+    if (timer < 0x20) {
+        s32 alpha = timer * 8;
+        if (alpha < *(u8 *)((s32)stain + 0x5C)) {
+            *(u8 *)((s32)stain + 0x5C) = alpha;
         }
     }
-    *(f32 *)((s32)arg0 + 0x2C) += *ptr * gFrameTimeStep;
-    *(f32 *)((s32)arg0 + 0x30) += *ptr * gFrameTimeStep;
+    *(f32 *)((s32)stain + 0x2C) += *growthRate * gFrameTimeStep;
+    *(f32 *)((s32)stain + 0x30) += *growthRate * gFrameTimeStep;
     return 1;
 }
 typedef struct {
-    s32 field00;
-    s16 field04;
-    s8 field06;
-    u8 pad07;
-    s32 field08;
-    s32 field0C;
-    u8 bytes10[8];
-    s32 field18;
-    u8 tailPad[0xC];
-} Blood6918Packet;
+    s32 flags;
+    s16 timer;
+    s8 texture;
+    u8 unk_7;
+    s32 frame;
+    s32 frameSpeed;
+    u8 colorsAndFlags[8];
+    s32 unk_18;
+    u8 unk_1C[0xC];
+} BloodGroundQuadParams;
 
 
-void blood_quad_create_on_triangle(f32 arg0, u8 arg1, u8 arg2, s16 arg3, s16 arg4,
-                   void *arg5, f32 *arg6, u8 arg7, s32 group) {
-    Blood6918Packet packet;
+void blood_quad_create_on_triangle(f32 size, u8 alpha, u8 intensity, s16 lifetime, s16 angle,
+                   void *coordinates, f32 *source, u8 eventKey, s32 group) {
+    BloodGroundQuadParams packet;
     f32 *position;
     f32 scale;
 
-    position = arg6;
-    scale = arg0;
-    packet.field06 = 0x55;
-    packet.field00 = 0x300;
-    packet.field08 = 0;
-    packet.field0C = 0;
-    packet.bytes10[0] = arg1;
-    packet.bytes10[1] = arg2;
-    packet.bytes10[2] = 0;
-    packet.bytes10[3] = 0;
-    packet.bytes10[4] = 0;
-    packet.bytes10[5] = 0;
-    packet.field18 = 0x280001;
-    packet.bytes10[6] = 1;
-    packet.bytes10[7] = 1;
-    if (arg3 == -1) {
-        packet.field04 = 0x12C;
+    position = source;
+    scale = size;
+    packet.texture = 0x55;
+    packet.flags = 0x300;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
+    packet.colorsAndFlags[0] = alpha;
+    packet.colorsAndFlags[1] = intensity;
+    packet.colorsAndFlags[2] = 0;
+    packet.colorsAndFlags[3] = 0;
+    packet.colorsAndFlags[4] = 0;
+    packet.colorsAndFlags[5] = 0;
+    packet.unk_18 = 0x280001;
+    packet.colorsAndFlags[6] = 1;
+    packet.colorsAndFlags[7] = 1;
+    if (lifetime == -1) {
+        packet.timer = 0x12C;
     } else {
-        packet.field00 = 0x301;
-        packet.field04 = arg3 + 0x20;
+        packet.flags = 0x301;
+        packet.timer = lifetime + 0x20;
     }
-    quad_effect_create_on_triangle((s32) &packet.field00, 0xD, 0, (s32) arg5, position[0], position[1],
-                  position[2], scale, scale, arg4, 0, 0, arg7, group);
+    quad_effect_create_on_triangle((s32) &packet.flags, 0xD, 0, (s32) coordinates, position[0], position[1],
+                  position[2], scale, scale, angle, 0, 0, eventKey, group);
 }
-s32 quad_effect_fade_out(QuadEffect *arg0) {
-    s16 timer = arg0->timer;
+s32 quad_effect_fade_out(QuadEffect *quad) {
+    s16 timer = quad->timer;
 
     if (timer < 0x20) {
-        s32 temp_v1 = timer * 8;
-        if (temp_v1 < arg0->alpha) {
-            arg0->alpha = temp_v1;
+        s32 alpha = timer * 8;
+        if (alpha < quad->alpha) {
+            quad->alpha = alpha;
         }
     }
     return 1;
@@ -1513,42 +1523,42 @@ void actor_emit_fragments(Vec3f *, const s32 *, const f32 *, s32, f32, u8, u8, u
                    u8, s32);
 void liquid_splat_emit_by_rays(Blood36C3CSpray *, u8, s32);
 void ground_points_run_callback(Vec3f *, f32, f32, void *, s32, u8, s8 *, u8, s32);
-void func_151C61A0(s32, s32, u8, s32);
+void stuffing_create_burst(s32, s32, u8, s32);
 void fragment_large_bits_burst(Vec3i *, u8, s32);
 
-void actor_burst_into_parts(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
-                   u8 arg5, u8 arg6, s32 group) {
+void actor_burst_into_parts(Actor *actor, u8 emitSplats, u8 emitGroundPoints, u8 emitModels, u8 emitBits,
+                            u8 trimLastTwo, u8 eventKey, s32 group) {
     Vec3f position;
     f32 unused0;
     f32 unused1;
-    f32 halfHeight;
+    f32 meanScale;
     Blood36C3CHit hit;
-    s32 kind;
+    s32 profile;
     Blood36C3CSpray spray;
     s8 heavy;
 
-    if (arg0 == NULL) {
+    if (actor == NULL) {
         return;
     }
-    halfHeight = (arg0->xz_scale + arg0->y_scale) * 0.5f;
-    actor_get_collision_cylinder(arg0, &position, &unused0, &unused1);
-    kind = actor_get_fragment_effect_profile_index(arg0);
-    if (kind == 0x63) {
+    meanScale = (actor->xz_scale + actor->y_scale) * 0.5f;
+    actor_get_collision_cylinder(actor, &position, &unused0, &unused1);
+    profile = actor_get_fragment_effect_profile_index(actor);
+    if (profile == 0x63) {
         return;
     }
-    collision_get_actor_ground(&hit, arg0);
-    if (arg3 != 0) {
-        actor_emit_fragments(&position, D_80089A20[kind], D_800A3C30,
-                      ((arg5 != 0) || ((kind == 4) && (arg0->id != 0x16)))
-                          ? D_800A3F14[kind] - 2
-                          : D_800A3F14[kind],
-                      halfHeight, kind, D_800A3F64[kind], (u8 *)arg0, &hit, arg6,
+    collision_get_actor_ground(&hit, actor);
+    if (emitModels != 0) {
+        actor_emit_fragments(&position, gFragmentModelsByProfile[profile], gFragmentScales,
+                      ((trimLastTwo != 0) || ((profile == 4) && (actor->id != 0x16)))
+                          ? gFragmentModelCounts[profile] - 2
+                          : gFragmentModelCounts[profile],
+                      meanScale, profile, gFragmentGroundCallbacks[profile], (u8 *)actor, &hit, eventKey,
                       group);
     }
-    if (D_800A3FD8[kind].variant == 2) {
+    if (D_800A3FD8[profile].variant == 2) {
         return;
     }
-    if (arg1 != 0) {
+    if (emitSplats != 0) {
         spray.countBase = 0xC;
         spray.countRange = 3;
         spray.origin = position;
@@ -1561,36 +1571,36 @@ void actor_burst_into_parts(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
         spray.maxDistance = 998.0f;
         spray.sizeBase = 25.0f;
         spray.sizeRange = 10.0f;
-        if ((&D_800A3FF8 == &D_800A3FD8[kind]) || (&D_800A40C8 == &D_800A3FD8[kind]) ||
-            (&D_800A40F8 == &D_800A3FD8[kind])) {
+        if ((&D_800A3FF8 == &D_800A3FD8[profile]) || (&D_800A40C8 == &D_800A3FD8[profile]) ||
+            (&D_800A40F8 == &D_800A3FD8[profile])) {
             spray.kind = 1;
         } else {
             spray.kind = 0;
         }
-        liquid_splat_emit_by_rays(&spray, arg6, group);
+        liquid_splat_emit_by_rays(&spray, eventKey, group);
     }
-    if (arg2 != 0) {
-        if ((&D_800A3FF8 == &D_800A3FD8[kind]) || (&D_800A40C8 == &D_800A3FD8[kind]) ||
-            (&D_800A40F8 == &D_800A3FD8[kind])) {
+    if (emitGroundPoints != 0) {
+        if ((&D_800A3FF8 == &D_800A3FD8[profile]) || (&D_800A40C8 == &D_800A3FD8[profile]) ||
+            (&D_800A40F8 == &D_800A3FD8[profile])) {
             heavy = 1;
         } else {
             heavy = 0;
         }
         ground_points_run_callback(&position, position.y - 300.0f, 300.0f, &hit,
-                      (random_u32() % 6U) + 0x12, 0, &heavy, arg6, group);
+                      (random_u32() % 6U) + 0x12, 0, &heavy, eventKey, group);
     }
-    if (arg4 != 0) {
-        if ((&D_800A3FF8 == &D_800A3FD8[kind]) || (&D_800A40C8 == &D_800A3FD8[kind])) {
-            func_151C61A0((s32)&position, (s32)&hit, arg6, group);
+    if (emitBits != 0) {
+        if ((&D_800A3FF8 == &D_800A3FD8[profile]) || (&D_800A40C8 == &D_800A3FD8[profile])) {
+            stuffing_create_burst((s32)&position, (s32)&hit, eventKey, group);
         } else {
-            fragment_large_bits_burst((Vec3i *)&position, arg6, group);
+            fragment_large_bits_burst((Vec3i *)&position, eventKey, group);
         }
     }
 }
 s32 blood_get_hit_axes(Vec3f *, Vec3f *, Vec3f *, s32, s32, Vec3f *, Vec3f *, Vec3f *);
 void liquid_hit_sprite_create(Vec3f *, f32, u8, s16, u8, u8, s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-s32 func_15145C90(s32);
+s32 placed_object_allows_surface_mark(s32);
 
 void blood_create_hit(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 group) {
     Vec3f start;
@@ -1673,7 +1683,7 @@ void blood_create_hit(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s
                                (dir.y * 100) + (side.y * splatX) + (up.y * splatZ),
                                (dir.z * 100) + (side.z * splatX) + (up.z * splatZ),
                                NULL, vertices, &position.x, &position.y, &position.z, &height, &surface, NULL, 0.0f) != 0) &&
-                (func_15145C90(surface) != 0) && (height < 1999.0f)) {
+                (placed_object_allows_surface_mark(surface) != 0) && (height < 1999.0f)) {
                 liquid_splat_create(kind, (random_fraction() * 16) + 25, (random_u32() % 156U) + 0x64,
                               vertices, &position.x, (random_u32() % 101U) + 0x64, 1, 1, 1, arg4, group);
             }
@@ -1707,7 +1717,7 @@ void actor_create_hit_effects(Actor *arg0, Vec3f *arg1, Vec3f *arg2,
             case 0xA6:
             case 0xB2:
             case 0xB4:
-                func_151036B4(arg1, arg4, group);
+                fragment_model_226_burst(arg1, arg4, group);
                 mode = 2;
                 break;
             case 0x28:
@@ -1785,14 +1795,14 @@ void actor_hide_body(void *);
 void *pulsing_model_2_create(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
 void *pulsing_model_3_create(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
 
-void player_burst_on_ground(Blood36C3CActor *arg0, u8 arg1, s32 group) {
+void player_burst_on_ground(Blood36C3CActor *actor, u8 eventKey, s32 group) {
     Vec3f position;
     f32 unused0;
     f32 unused1;
-    f32 halfHeight;
+    f32 meanScale;
     Vec3f probe;
     Blood3783CHit hit;
-    s32 kind;
+    s32 profile;
     u8 heavy;
     Vec3f origin;
     Vec3f velocity;
@@ -1800,16 +1810,16 @@ void player_burst_on_ground(Blood36C3CActor *arg0, u8 arg1, s32 group) {
     Vec3f spin;
     Blood3783CSpawn spawn;
 
-    if (arg0 == NULL) {
+    if (actor == NULL) {
         return;
     }
-    kind = actor_get_fragment_effect_profile_index((Actor *)arg0);
-    if (kind == 0x63) {
+    profile = actor_get_fragment_effect_profile_index((Actor *)actor);
+    if (profile == 0x63) {
         return;
     }
-    halfHeight = (arg0->xzScale + arg0->yScale) * 0.5f;
-    actor_get_collision_cylinder(arg0, &position, &unused0, &unused1);
-    collision_get_actor_ground(&hit, arg0);
+    meanScale = (actor->xzScale + actor->yScale) * 0.5f;
+    actor_get_collision_cylinder(actor, &position, &unused0, &unused1);
+    collision_get_actor_ground(&hit, actor);
     probe.x = position.x;
     probe.y = position.y + 100.0f;
     probe.z = position.z;
@@ -1827,18 +1837,18 @@ void player_burst_on_ground(Blood36C3CActor *arg0, u8 arg1, s32 group) {
         heavy = 0;
         probe = position;
     }
-    actor_emit_fragments(&position, D_80089A20[kind] + 2, D_800A3C30,
-                  D_800A3F14[kind] - 2, halfHeight, kind, D_800A3F64[kind],
-                  (u8 *)arg0, &hit, arg1, group);
-    if (D_800A3FD8[kind].variant != 2) {
-        fragment_large_bits_burst((Vec3i *)&position, arg1, group);
+    actor_emit_fragments(&position, gFragmentModelsByProfile[profile] + 2, gFragmentScales,
+                  gFragmentModelCounts[profile] - 2, meanScale, profile, gFragmentGroundCallbacks[profile],
+                  (u8 *)actor, &hit, eventKey, group);
+    if (D_800A3FD8[profile].variant != 2) {
+        fragment_large_bits_burst((Vec3i *)&position, eventKey, group);
         if (heavy != 0) {
             ground_stain_create_growing(((random_fraction() * 25.0f) + 75.0f) * 0.001f,
                           ((random_fraction() * 106.0f) + 75.0f) * 0.00001f,
                           (random_u32() % 101U) + 0x9B,
                           (random_u32() % 101U) + 0x64,
                           (random_u32() % 56U) + 0xCB, (s32)hit.geometry,
-                          &probe, 1, 1, arg1, group);
+                          &probe, 1, 1, eventKey, group);
             if (random_u32() & 1) {
                 spawn = pulsing_model_2_create;
             } else {
@@ -1858,10 +1868,10 @@ void player_burst_on_ground(Blood36C3CActor *arg0, u8 arg1, s32 group) {
             spin.z = 0.0f;
             spawn(&origin, &velocity,
                   ((random_fraction() * 101.0f) + 600.0f) * 0.001f, &rotation,
-                  &spin, 0.0f, 1000, 0xFF, 0xFF, 1.0f, 3, 0, arg1, group);
+                  &spin, 0.0f, 1000, 0xFF, 0xFF, 1.0f, 3, 0, eventKey, group);
         }
     }
-    actor_hide_body(arg0);
+    actor_hide_body(actor);
 }
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 s32 vector_get_perpendiculars(void *, void *, void *);
@@ -1902,7 +1912,7 @@ s32 blood_get_hit_axes(Vec3f *arg0, Vec3f *arg1, Vec3f *direction,
 f32 random_fraction();                                /* extern */
 
 s32 blood_spray_update_random_power(BloodSprayEffect *arg0) {
-    arg0->unk_74 = (f32) (((random_fraction() * 50.0f) + 580.0f) * 0.001f);
+    arg0->power = (f32) (((random_fraction() * 50.0f) + 580.0f) * 0.001f);
     return 1;
 }
 typedef struct BloodStruct259 { u8 pad0[0x74]; f32 unk74; } struct259;
@@ -2034,7 +2044,7 @@ void actor_create_neck_spray(Actor *arg0, s32 arg1, u8 arg2) {
         (s16)(s32)arg0->x_position,
         (s16)(s32)arg0->y_position,
         (s16)(s32)arg0->z_position,
-        0x5DC0, 0x258, 0x12C, &D_1000EBC4, 0x78, 0, 0, 0);
+        0x5DC0, 0x258, 0x12C, &sound_callback_fade_out_runtime, 0x78, 0, 0, 0);
     blood_spray_create(&packet.color, 0);
 }
 
@@ -2107,29 +2117,29 @@ void actor_create_head_trail_burst(f32 *arg0, s32 arg1, void *arg2, u8 arg3, s32
     }
 }
 typedef struct {
-    f32 first, second, width, height;
-    Vec3f angles, scale, position, velocity;
-    f32 field40, field44, field48, field4C;
+    f32 groundOffset, bounce, xzScale, yScale;
+    Vec3f rotation, scale, position, velocity;
+    f32 spinX, spinY, spinZ, gravity;
     s32 flags;
-    s16 life;
-    u16 kind;
-    u8 byte58, pad59[3];
-    s32 word5C;
-    u8 colors[9], pad69, variant, pad6B;
-    Actor *parent;
-    u8 parentKind, pad71;
-    s16 value72, value74;
-    u8 pad76[6];
-} Blood38424Burst;
+    s16 timer;
+    u16 modelIndex;
+    u8 callbackSet, unk_59[3];
+    s32 visibility;
+    u8 alphaAndCallbacks[9], unk_69, unk_6A, unk_6B;
+    Actor *actor;
+    u8 actorKey, unk_71;
+    s16 fadeTime, fadeRate;
+    u8 unk_76[6];
+} ThrownHeadParams;
 void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *actor_find_attachment(void *, s32, s32);
 void *model_effect_create_with_params(void *, s32, s32, s32, s32, u8, s32);
 void *model_effect_create(void *, s32, s32, s32, u8, s32);
 
-void actor_throw_head(Actor *parent, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 group) {
+void actor_throw_head(Actor *parent, f32 *position, s32 profile, void *ground, u8 eventKey, s32 group) {
     Vec3f angles;
-    Blood38424Burst burst;
+    ThrownHeadParams burst;
     Vec3f first;
     Vec3f second;
 
@@ -2137,125 +2147,125 @@ void actor_throw_head(Actor *parent, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s
                   (s32)&angles.x, (s32)&angles.y, (s32)&angles.z, (s32)&second.x,
                   (s32)&second.y, (s32)&second.z);
     burst.scale.x = 1.0f;
-    burst.first = 20.0f;
-    burst.second = 0.56100005f;
-    if (D_800A3FD8[arg2].variant == 1) {
+    burst.groundOffset = 20.0f;
+    burst.bounce = 0.56100005f;
+    if (D_800A3FD8[profile].variant == 1) {
         burst.scale.y = 1.0f;
     } else {
         burst.scale.y = 0.0f;
     }
-    if (D_800A3FD8[arg2].variant == 2) {
+    if (D_800A3FD8[profile].variant == 2) {
         burst.scale.y = 2.0f;
     }
     burst.scale.z = 1.0f;
     burst.flags = 0x39E9;
-    burst.field44 = 0.0f;
-    burst.life = (random_u32() % 51U) + 0xFA;
-    burst.kind = D_800A3FD8[arg2].kind;
-    burst.height = ((parent->xz_scale + parent->y_scale) * 0.5f) *
-                   ((&D_800A40C8 == &D_800A3FD8[arg2]) ? 0.6f : 1.0f);
-    burst.width = burst.height;
-    burst.field4C = ((random_fraction() * 292.0f) + -1099.0f) * 0.001f;
-    burst.position = *(Vec3f *)arg1;
+    burst.spinY = 0.0f;
+    burst.timer = (random_u32() % 51U) + 0xFA;
+    burst.modelIndex = D_800A3FD8[profile].kind;
+    burst.yScale = ((parent->xz_scale + parent->y_scale) * 0.5f) *
+                   ((&D_800A40C8 == &D_800A3FD8[profile]) ? 0.6f : 1.0f);
+    burst.xzScale = burst.yScale;
+    burst.gravity = ((random_fraction() * 292.0f) + -1099.0f) * 0.001f;
+    burst.position = *(Vec3f *)position;
     math_spherical_to_vector(random_u32() & 0xFF, (random_u32() % 21U) - 0x53,
                   (random_fraction() * 8.0f) + 9.0f, &burst.velocity);
-    burst.angles = angles;
-    burst.field40 = ((random_fraction() * 24496.0f) + -12248.0f) * 0.001f;
-    burst.field48 = ((random_fraction() * 24496.0f) + -12248.0f) * 0.001f;
-    burst.byte58 = 0;
-    burst.word5C = 0;
-    burst.colors[0] = 0xFF;
-    burst.colors[1] = 0xD;
-    burst.colors[2] = 0;
-    burst.colors[3] = 8;
-    burst.colors[4] = 0;
-    burst.colors[5] = 0;
-    burst.colors[6] = 0;
-    burst.colors[7] = 0;
-    burst.colors[8] = 2;
-    burst.variant = 1;
-    burst.parent = parent;
-    burst.parentKind = parent->unique_id;
-    burst.value72 = 0xC;
-    burst.value74 = 0x15;
-    model_effect_create_with_params(&burst, 3, 0xFF, (s32)arg3, 0, arg4, group);
-    if (&D_800A4018 == &D_800A3FD8[arg2]) {
-        Blood38424Ids3 checks = D_800A4118;
+    burst.rotation = angles;
+    burst.spinX = ((random_fraction() * 24496.0f) + -12248.0f) * 0.001f;
+    burst.spinZ = ((random_fraction() * 24496.0f) + -12248.0f) * 0.001f;
+    burst.callbackSet = 0;
+    burst.visibility = 0;
+    burst.alphaAndCallbacks[0] = 0xFF;
+    burst.alphaAndCallbacks[1] = 0xD;
+    burst.alphaAndCallbacks[2] = 0;
+    burst.alphaAndCallbacks[3] = 8;
+    burst.alphaAndCallbacks[4] = 0;
+    burst.alphaAndCallbacks[5] = 0;
+    burst.alphaAndCallbacks[6] = 0;
+    burst.alphaAndCallbacks[7] = 0;
+    burst.alphaAndCallbacks[8] = 2;
+    burst.unk_6A = 1;
+    burst.actor = parent;
+    burst.actorKey = parent->unique_id;
+    burst.fadeTime = 0xC;
+    burst.fadeRate = 0x15;
+    model_effect_create_with_params(&burst, 3, 0xFF, (s32)ground, 0, eventKey, group);
+    if (&D_800A4018 == &D_800A3FD8[profile]) {
+        HeadTriple attachmentKinds = gUgaBugaHeadAttachmentKinds;
         u8 i;
         u8 found;
 
         i = 0;
         found = 0;
         while (i < 3 && found == 0) {
-            if (actor_find_attachment(parent, checks.value[i], 0) != NULL) {
+            if (actor_find_attachment(parent, attachmentKinds.value[i], 0) != NULL) {
                 found = 1;
             } else {
                 i++;
             }
         }
         if (found) {
-            Blood38424Ids3 sounds = D_800A4124;
+            HeadTriple extraModels = gUgaBugaHeadExtraModels;
 
-            burst.kind = sounds.value[i];
-            model_effect_create(&burst, 3, 0xFF, 0, arg4, group);
+            burst.modelIndex = extraModels.value[i];
+            model_effect_create(&burst, 3, 0xFF, 0, eventKey, group);
         }
-    } else if (&D_800A4028 == &D_800A3FD8[arg2]) {
-        Blood38424Ids4 masks = D_800A4130;
+    } else if (&D_800A4028 == &D_800A3FD8[profile]) {
+        HeadFourParts masks = gBrownHatHeadHiddenMasks;
         u8 i;
-        Blood38424Ids4 kinds = D_800A4140;
+        HeadFourParts partModels = gBrownHatHeadExtraModels;
 
         for (i = 0; i < 4; i++) {
             if (!(parent->hiddenParts & masks.value[i])) {
-                burst.kind = kinds.value[i];
-                model_effect_create(&burst, 3, 0xFF, 0, arg4, group);
+                burst.modelIndex = partModels.value[i];
+                model_effect_create(&burst, 3, 0xFF, 0, eventKey, group);
             }
         }
-    } else if (&D_800A4038 == &D_800A3FD8[arg2]) {
-        Blood38424Ids2 masks = D_800A4150;
+    } else if (&D_800A4038 == &D_800A3FD8[profile]) {
+        HeadTwoParts masks = gBonnetHeadHiddenMasks;
         u8 i;
-        Blood38424Ids2 kinds = D_800A4158;
+        HeadTwoParts partModels = gBonnetHeadExtraModels;
 
         for (i = 0; i < 2; i++) {
             if (!(parent->hiddenParts & masks.value[i])) {
-                burst.kind = kinds.value[i];
-                model_effect_create(&burst, 3, 0xFF, 0, arg4, group);
+                burst.modelIndex = partModels.value[i];
+                model_effect_create(&burst, 3, 0xFF, 0, eventKey, group);
             }
         }
     }
 }
 void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
-s32 head_model_land(ModelEffect *arg0, s32 arg1, s32 arg2,
-                  s32 arg3, f32 arg4, s32 arg5) {
+s32 head_model_land(ModelEffect *effect, s32 previousX, s32 previousY,
+                  s32 previousZ, f32 groundHeight, s32 triangle) {
     Vec3f position;
     f32 bounce;
     u32 random;
     f32 randomScale;
     s32 mode;
 
-    bounce = arg0->unk_14;
-    arg0->position.y = arg0->unk_10 + arg4;
-    arg0->velocity.x *= bounce;
-    arg0->velocity.y *= -bounce;
-    arg0->velocity.z *= bounce;
-    arg0->rotationSpeed.x *= bounce;
-    arg0->rotationSpeed.y *= bounce;
-    arg0->rotationSpeed.z *= bounce;
-    if (fabsf(arg0->velocity.y) < 4.0f) {
-        arg0->velocity.x = 0.0f;
-        arg0->flags &= ~0x69;
-        arg0->velocity.y = 0.0f;
-        arg0->velocity.z = 0.0f;
-        arg0->rotationSpeed.x = 0.0f;
-        arg0->rotationSpeed.y = 0.0f;
-        arg0->rotationSpeed.z = 0.0f;
-        arg0->gravity = 0.0f;
+    bounce = effect->bounce;
+    effect->position.y = effect->groundOffset + groundHeight;
+    effect->velocity.x *= bounce;
+    effect->velocity.y *= -bounce;
+    effect->velocity.z *= bounce;
+    effect->rotationSpeed.x *= bounce;
+    effect->rotationSpeed.y *= bounce;
+    effect->rotationSpeed.z *= bounce;
+    if (fabsf(effect->velocity.y) < 4.0f) {
+        effect->velocity.x = 0.0f;
+        effect->flags &= ~0x69;
+        effect->velocity.y = 0.0f;
+        effect->velocity.z = 0.0f;
+        effect->rotationSpeed.x = 0.0f;
+        effect->rotationSpeed.y = 0.0f;
+        effect->rotationSpeed.z = 0.0f;
+        effect->gravity = 0.0f;
     }
-    if (arg0->scale.y != 2.0f) {
-        position.x = arg0->position.x;
-        position.y = arg4;
-        position.z = arg0->position.z;
-        if (arg0->scale.y) {
+    if (effect->scale.y != 2.0f) {
+        position.x = effect->position.x;
+        position.y = groundHeight;
+        position.z = effect->position.z;
+        if (effect->scale.y) {
             mode = 1;
         } else {
             mode = 0;
@@ -2264,11 +2274,11 @@ s32 head_model_land(ModelEffect *arg0, s32 arg1, s32 arg2,
         random = random_u32();
         liquid_splat_create((u8)mode,
             ((randomScale * 25.4f) + 39.8f) *
-                ((arg0->unk_18 + arg0->unk_1C) * 0.5f),
-            (random % 101U) + 0x64, (void *)arg5, &position.x,
+                ((effect->xzScale + effect->yScale) * 0.5f),
+            (random % 101U) + 0x64, (void *)triangle, &position.x,
             (random_u32() % 101U) + 0x50, 1, 1, 0,
-            arg0->unk_0C, arg0->link.group);
-        arg0->scale.x = 0.0f;
+            effect->eventKey, effect->link.group);
+        effect->scale.x = 0.0f;
     }
     return 1;
 }
@@ -2277,26 +2287,26 @@ void actor_create_neck_spray(Actor *, s32, u8);
 void actor_create_head_trail_burst(f32 *, s32, void *, u8, s32);
 void actor_throw_head(Actor *, f32 *, s32, void *, u8, s32);
 
-void actor_create_head_loss(s32 arg0, u8 arg1, s32 group) {
-    s32 sp50[4];
+void actor_create_head_loss(s32 actor, u8 eventKey, s32 group) {
+    s32 position[4];
     u8 sp28[0x20];
-    s32 temp_v0;
-    u8 *a1p = &arg1;
-    temp_v0 = actor_get_fragment_effect_profile_index((Actor *)arg0);
-    if (temp_v0 != 0x63) {
-        sp28[0x1F] = actor_transform_effect_profile_offset((Actor *)arg0, temp_v0, (f32 *)sp50);
-        actor_create_neck_spray((Actor *)arg0, temp_v0, 1);
+    s32 profile;
+    u8 *key = &eventKey;
+    profile = actor_get_fragment_effect_profile_index((Actor *)actor);
+    if (profile != 0x63) {
+        sp28[0x1F] = actor_transform_effect_profile_offset((Actor *)actor, profile, (f32 *)position);
+        actor_create_neck_spray((Actor *)actor, profile, 1);
         if (sp28[0x1F] != 0) {
-            collision_get_actor_ground(sp28 - 8, (void *)arg0);
-            actor_create_head_trail_burst((f32 *)sp50, temp_v0, (void *)(sp28 - 8), *a1p, group);
-            actor_throw_head((Actor *)arg0, (f32 *)sp50, temp_v0, sp28 - 8, *a1p, group);
+            collision_get_actor_ground(sp28 - 8, (void *)actor);
+            actor_create_head_trail_burst((f32 *)position, profile, (void *)(sp28 - 8), *key, group);
+            actor_throw_head((Actor *)actor, (f32 *)position, profile, sp28 - 8, *key, group);
         }
     }
 }
 typedef struct {
     f32 height;
     u8 geometry[0x20];
-} BloodHitRecord;
+} HeadBurstGround;
 
 void collision_get_actor_ground(void *, void *);
 void actor_create_head_trail_burst(f32 *, s32, void *, u8, s32);
@@ -2308,49 +2318,49 @@ void head_burst_create_profile_8_9(Actor *, f32 *, u8, void *, u8, s32);
 void head_burst_create_profile_16(Actor *, f32 *, void *, u8, s32);
 void head_burst_create_profile_4(Actor *, f32 *, void *, u8, s32);
 
-void actor_create_head_burst(Actor *actor, u8 arg1, s32 group) {
-    s32 kind;
+void actor_create_head_burst(Actor *actor, u8 eventKey, s32 group) {
+    s32 profile;
     Vec3f position;
     u8 valid;
-    BloodHitRecord hit;
+    HeadBurstGround hit;
 
-    kind = actor_get_fragment_effect_profile_index(actor);
-    if (kind != 0x63) {
-        valid = actor_transform_effect_profile_offset(actor, kind, &position.x);
-        actor_create_neck_spray(actor, kind, 1);
+    profile = actor_get_fragment_effect_profile_index(actor);
+    if (profile != 0x63) {
+        valid = actor_transform_effect_profile_offset(actor, profile, &position.x);
+        actor_create_neck_spray(actor, profile, 1);
         if (valid != 0) {
             collision_get_actor_ground(&hit, actor);
-            actor_create_head_trail_burst(&position.x, kind, &hit, arg1, group);
-            switch (kind) {
+            actor_create_head_trail_burst(&position.x, profile, &hit, eventKey, group);
+            switch (profile) {
             case 16:
-                head_burst_create_profile_16(actor, &position.x, &hit, arg1, group);
+                head_burst_create_profile_16(actor, &position.x, &hit, eventKey, group);
                 return;
             case 17:
-                func_151036B4(&position.x, arg1, group);
+                fragment_model_226_burst(&position.x, eventKey, group);
                 return;
             case 0:
             case 7:
-                head_burst_create_profile_0_7(actor, &position.x, &hit, arg1, group);
+                head_burst_create_profile_0_7(actor, &position.x, &hit, eventKey, group);
                 return;
             case 3:
-                head_burst_create_profile_3_5_6(actor, &position.x, 1, &hit, arg1, group);
+                head_burst_create_profile_3_5_6(actor, &position.x, 1, &hit, eventKey, group);
                 return;
             case 5:
             case 6:
-                head_burst_create_profile_3_5_6(actor, &position.x, 0, &hit, arg1, group);
+                head_burst_create_profile_3_5_6(actor, &position.x, 0, &hit, eventKey, group);
                 return;
             case 15:
-                head_burst_create_profile_2_15(actor, &position.x, 0.6f, &hit, arg1, group);
+                head_burst_create_profile_2_15(actor, &position.x, 0.6f, &hit, eventKey, group);
                 return;
             case 2:
-                head_burst_create_profile_2_15(actor, &position.x, 1.0f, &hit, arg1, group);
+                head_burst_create_profile_2_15(actor, &position.x, 1.0f, &hit, eventKey, group);
                 return;
             case 4:
-                head_burst_create_profile_4(actor, &position.x, &hit, arg1, group);
+                head_burst_create_profile_4(actor, &position.x, &hit, eventKey, group);
                 return;
             case 8:
             case 9:
-                head_burst_create_profile_8_9(actor, &position.x, kind == 9, &hit, arg1, group);
+                head_burst_create_profile_8_9(actor, &position.x, profile == 9, &hit, eventKey, group);
                 return;
             case 10:
             case 11:
@@ -2362,53 +2372,53 @@ void actor_create_head_burst(Actor *actor, u8 arg1, s32 group) {
             case 12:
             case 13:
             default:
-                head_burst_create_profile_1_12_13(actor, &position.x, &hit, arg1, group);
+                head_burst_create_profile_1_12_13(actor, &position.x, &hit, eventKey, group);
                 break;
             }
         }
     }
 }
-typedef struct BloodParticlePacket {
-    f32 field0, field4, field8, fieldC;
-    Vec3f angles, scale, position, velocity, rotationSpeed;
+typedef struct HeadPartParams {
+    f32 groundOffset, bounce, xzScale, yScale;
+    Vec3f rotation, scale, position, velocity, rotationSpeed;
     f32 gravity;
     s32 flags;
-    s16 timer, field56;
-    u8 callbackSet, pad59[3];
+    s16 timer, modelIndex;
+    u8 callbackSet, unk_59[3];
     s32 visibility;
     u8 alpha, updateCallback, updateCallback2, groundCallback;
-    u8 field64, wallCallback, expiredCallback, field67;
-    u8 matrixCallback, pad69, field6A, pad6B;
+    u8 unk_64, wallCallback, expiredCallback, unk_67;
+    u8 matrixCallback, unk_69, unk_6A, unk_6B;
     void *owner;
-    u8 actorKey, pad71;
+    u8 actorKey, unk_71;
     s16 fadeTime, fadeRate;
-    u8 pad76[2];
+    u8 unk_76[2];
     s32 soundHandle;
-} BloodParticlePacket;
+} HeadPartParams;
 
 void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void *model_effect_create(void *, s32, s32, s32, u8, s32);
 void *model_effect_create_with_params(void *, s32, s32, s32, s32, u8, s32);
 
-void head_burst_create_profile_3_5_6(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 group) {
+void head_burst_create_profile_3_5_6(Actor *owner, f32 *origin, u8 addExtra, void *ground, u8 eventKey, s32 group) {
     u8 index;
     Vec3f position;
 
     index = random_u32() % 6U;
     {
-        BloodParticlePacket burst;
+        HeadPartParams burst;
         u8 tag[1];
         ModelEffect *result;
         u8 i;
         u8 mask;
 
         tag[0] = 0xC;
-        burst.field0 = 1.0f;
-        burst.field4 = 1.0f;
-        burst.field8 = burst.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
-        burst.angles.x = 0.0f;
-        burst.angles.y = 0.0f;
-        burst.angles.z = 0.0f;
+        burst.groundOffset = 1.0f;
+        burst.bounce = 1.0f;
+        burst.xzScale = burst.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
+        burst.rotation.x = 0.0f;
+        burst.rotation.y = 0.0f;
+        burst.rotation.z = 0.0f;
         burst.scale.x = 1.0f;
         burst.scale.y = 1.0f;
         burst.scale.z = 1.0f;
@@ -2430,22 +2440,22 @@ void head_burst_create_profile_3_5_6(Actor *owner, f32 *arg1, u8 arg2, void *arg
         burst.updateCallback = 0;
         burst.updateCallback2 = 0;
         burst.groundCallback = 0;
-        burst.field64 = 0;
+        burst.unk_64 = 0;
         burst.wallCallback = 0;
         burst.expiredCallback = 0;
-        burst.field67 = 0;
+        burst.unk_67 = 0;
         burst.matrixCallback = 5;
-        burst.field6A = 1;
+        burst.unk_6A = 1;
         burst.owner = owner;
         burst.actorKey = owner->unique_id;
         burst.fadeTime = 0xC;
         burst.fadeRate = 0x15;
         for (i = 0, mask = 1; i < 4; i++, mask <<= 1) {
-            if (!(D_800A4160[index] & mask)) {
+            if (!(gSoldierHeadPartMasks[index] & mask)) {
                 continue;
             }
-            burst.field56 = D_800A4168[i];
-            result = model_effect_create(&burst, 3, 0xFF, 1, arg4, group);
+            burst.modelIndex = gSoldierHeadAttachedModels[i];
+            result = model_effect_create(&burst, 3, 0xFF, 1, eventKey, group);
             if (result != NULL) {
                 memcpy((u8 *)(result + 1), tag, 1);
             }
@@ -2457,24 +2467,24 @@ void head_burst_create_profile_3_5_6(Actor *owner, f32 *arg1, u8 arg2, void *arg
     if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    fragment_small_bits_burst((s32)arg1, arg4, group);
+    fragment_small_bits_burst((s32)origin, eventKey, group);
     {
         f32 first[3];
         f32 second[3];
-        BloodParticlePacket packet;
+        HeadPartParams packet;
         u8 j;
         u8 bit;
-        BloodParticlePacket spray;
+        HeadPartParams spray;
         u32 yaw;
         u32 pitch;
 
         actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
-        packet.field0 = 1.0f;
-        packet.field4 = 0.64900005f;
-        packet.field8 = packet.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
-        packet.angles = position;
+        packet.groundOffset = 1.0f;
+        packet.bounce = 0.64900005f;
+        packet.xzScale = packet.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
+        packet.rotation = position;
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
         packet.scale.z = 1.0f;
@@ -2483,11 +2493,11 @@ void head_burst_create_profile_3_5_6(Actor *owner, f32 *arg1, u8 arg2, void *arg
         packet.visibility = 0;
         packet.alpha = 0xFF;
         packet.updateCallback2 = 0;
-        packet.field64 = 0;
+        packet.unk_64 = 0;
         packet.wallCallback = 0;
         packet.expiredCallback = 0;
-        packet.field67 = 0;
-        packet.field6A = 1;
+        packet.unk_67 = 0;
+        packet.unk_6A = 1;
         packet.owner = owner;
         packet.actorKey = owner->unique_id;
         packet.fadeTime = 0xC;
@@ -2497,9 +2507,10 @@ void head_burst_create_profile_3_5_6(Actor *owner, f32 *arg1, u8 arg2, void *arg
         packet.matrixCallback = 2;
         packet.groundCallback = 9;
         for (j = 0, bit = 1; j < 4; j++, bit <<= 1) {
-            if (!(D_800A4160[index] & bit)) {
-                packet.field56 = D_800A4178[j];
-                matrix_transform_offset(&D_800A4188[j].x, &packet.position.x, (s32)&owner->jointMatrices[0xC]);
+            if (!(gSoldierHeadPartMasks[index] & bit)) {
+                packet.modelIndex = gSoldierHeadFlyingModels[j];
+                matrix_transform_offset(&gSoldierHeadPartOffsets[j].x, &packet.position.x,
+                                        (s32)&owner->jointMatrices[0xC]);
                 yaw = random_u32();
                 pitch = random_u32();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), random_fraction() * 6.12f + 3.0f,
@@ -2508,16 +2519,16 @@ void head_burst_create_profile_3_5_6(Actor *owner, f32 *arg1, u8 arg2, void *arg
                 packet.rotationSpeed.z = random_fraction() * 30.746002f + -15.373001f;
                 packet.gravity = random_fraction() * 0.208f + -0.708f;
                 packet.timer = random_u32() % 101U + 60;
-                model_effect_create_with_params(&packet, 3, 0xFF, (s32)arg3, 0, arg4, group);
+                model_effect_create_with_params(&packet, 3, 0xFF, (s32)ground, 0, eventKey, group);
             }
         }
-        if (arg2 == 0) {
+        if (addExtra == 0) {
             return;
         }
-        spray.field0 = 1.0f;
-        spray.field4 = 0.64900005f;
-        spray.field8 = spray.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
-        spray.angles = position;
+        spray.groundOffset = 1.0f;
+        spray.bounce = 0.64900005f;
+        spray.xzScale = spray.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
+        spray.rotation = position;
         spray.scale.x = 1.0f;
         spray.scale.y = 1.0f;
         spray.scale.z = 1.0f;
@@ -2526,11 +2537,11 @@ void head_burst_create_profile_3_5_6(Actor *owner, f32 *arg1, u8 arg2, void *arg
         spray.visibility = 0;
         spray.alpha = 0xFF;
         spray.updateCallback2 = 0;
-        spray.field64 = 0;
+        spray.unk_64 = 0;
         spray.wallCallback = 0;
         spray.expiredCallback = 0;
-        spray.field67 = 0;
-        spray.field6A = 1;
+        spray.unk_67 = 0;
+        spray.unk_6A = 1;
         spray.owner = owner;
         spray.actorKey = owner->unique_id;
         spray.fadeTime = 0xC;
@@ -2539,8 +2550,8 @@ void head_burst_create_profile_3_5_6(Actor *owner, f32 *arg1, u8 arg2, void *arg
         spray.updateCallback = 0xD;
         spray.matrixCallback = 2;
         spray.groundCallback = 0xB;
-        spray.field56 = 0x48;
-        matrix_transform_offset(&D_800A41B8.x, &spray.position.x, (s32)&owner->jointMatrices[0xC]);
+        spray.modelIndex = 0x48;
+        matrix_transform_offset(&gSoldierHeadExtraOffset.x, &spray.position.x, (s32)&owner->jointMatrices[0xC]);
         yaw = random_u32();
         pitch = random_u32();
         math_spherical_to_vector((u8)yaw, (s16)(pitch % 16U - 0x3C), random_fraction() * 7.1499996f + 10.889999f,
@@ -2549,41 +2560,41 @@ void head_burst_create_profile_3_5_6(Actor *owner, f32 *arg1, u8 arg2, void *arg
         spray.rotationSpeed.z = random_fraction() * 48.158f + -24.079f;
         spray.gravity = random_fraction() * 0.323f + -1.4210001f;
         spray.timer = random_u32() % 61U + 100;
-        model_effect_create_with_params(&spray, 3, 0xFF, (s32)arg3, 0, arg4, group);
+        model_effect_create_with_params(&spray, 3, 0xFF, (s32)ground, 0, eventKey, group);
     }
 }
 
-s32 head_part_land(ModelEffect *arg0, s32 arg1, s32 arg2,
-                   s32 arg3, f32 arg4, s32 arg5) {
+s32 head_part_land(ModelEffect *effect, s32 previousX, s32 previousY,
+                   s32 previousZ, f32 groundHeight, s32 triangle) {
     Vec3f position;
     f32 bounce;
     u32 random;
     f32 randomScale;
     s32 mode;
 
-    bounce = arg0->unk_14;
-    arg0->position.y = arg0->unk_10 + arg4;
-    arg0->velocity.x *= bounce;
-    arg0->velocity.y *= -bounce;
-    arg0->velocity.z *= bounce;
-    arg0->rotationSpeed.x *= bounce;
-    arg0->rotationSpeed.y *= bounce;
-    arg0->rotationSpeed.z *= bounce;
-    if (fabsf(arg0->velocity.y) < 4.0f) {
-        arg0->velocity.x = 0.0f;
-        arg0->flags &= ~0x69;
-        arg0->velocity.y = 0.0f;
-        arg0->velocity.z = 0.0f;
-        arg0->rotationSpeed.x = 0.0f;
-        arg0->rotationSpeed.y = 0.0f;
-        arg0->rotationSpeed.z = 0.0f;
-        arg0->gravity = 0.0f;
+    bounce = effect->bounce;
+    effect->position.y = effect->groundOffset + groundHeight;
+    effect->velocity.x *= bounce;
+    effect->velocity.y *= -bounce;
+    effect->velocity.z *= bounce;
+    effect->rotationSpeed.x *= bounce;
+    effect->rotationSpeed.y *= bounce;
+    effect->rotationSpeed.z *= bounce;
+    if (fabsf(effect->velocity.y) < 4.0f) {
+        effect->velocity.x = 0.0f;
+        effect->flags &= ~0x69;
+        effect->velocity.y = 0.0f;
+        effect->velocity.z = 0.0f;
+        effect->rotationSpeed.x = 0.0f;
+        effect->rotationSpeed.y = 0.0f;
+        effect->rotationSpeed.z = 0.0f;
+        effect->gravity = 0.0f;
     }
-    if (arg0->scale.y != 2.0f) {
-        position.x = arg0->position.x;
-        position.y = arg4;
-        position.z = arg0->position.z;
-        if (arg0->scale.y) {
+    if (effect->scale.y != 2.0f) {
+        position.x = effect->position.x;
+        position.y = groundHeight;
+        position.z = effect->position.z;
+        if (effect->scale.y) {
             mode = 1;
         } else {
             mode = 0;
@@ -2592,34 +2603,34 @@ s32 head_part_land(ModelEffect *arg0, s32 arg1, s32 arg2,
         random = random_u32();
         liquid_splat_create((u8)mode,
             ((randomScale * 27.6f) + 19.7f) *
-                ((arg0->unk_18 + arg0->unk_1C) * 0.5f),
-            (random % 101U) + 100, (void *)arg5, &position.x,
-            (random_u32() % 144U) + 80, 1, 1, 0, arg0->unk_0C, arg0->link.group);
+                ((effect->xzScale + effect->yScale) * 0.5f),
+            (random % 101U) + 100, (void *)triangle, &position.x,
+            (random_u32() % 144U) + 80, 1, 1, 0, effect->eventKey, effect->link.group);
     }
     return 1;
 }
 
 s32 stuffing_sprite_create(f32 *, Vec3f *, f32, f32, u8, s16, f32, u8, void *, u8, s32);
 
-void head_burst_create_profile_2_15(Actor *owner, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s32 group) {
+void head_burst_create_profile_2_15(Actor *owner, f32 *origin, f32 scaleFactor, void *ground, u8 eventKey, s32 group) {
     u8 index;
     Vec3f position;
 
     index = random_u32() & 3;
     {
-        BloodParticlePacket burst;
+        HeadPartParams burst;
         u8 tag[1];
         ModelEffect *result;
         u8 i;
         u8 mask;
 
         tag[0] = 0xC;
-        burst.field0 = 1.0f;
-        burst.field4 = 1.0f;
-        burst.field8 = burst.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f * arg2;
-        burst.angles.x = 0.0f;
-        burst.angles.y = 0.0f;
-        burst.angles.z = 0.0f;
+        burst.groundOffset = 1.0f;
+        burst.bounce = 1.0f;
+        burst.xzScale = burst.yScale = (owner->xz_scale + owner->y_scale) * 0.5f * scaleFactor;
+        burst.rotation.x = 0.0f;
+        burst.rotation.y = 0.0f;
+        burst.rotation.z = 0.0f;
         burst.position.x = 0.0f;
         burst.position.y = 0.0f;
         burst.position.z = 0.0f;
@@ -2638,12 +2649,12 @@ void head_burst_create_profile_2_15(Actor *owner, f32 *arg1, f32 arg2, void *arg
         burst.updateCallback = 0;
         burst.updateCallback2 = 0;
         burst.groundCallback = 0;
-        burst.field64 = 0;
+        burst.unk_64 = 0;
         burst.wallCallback = 0;
         burst.expiredCallback = 0;
-        burst.field67 = 0;
+        burst.unk_67 = 0;
         burst.matrixCallback = 5;
-        burst.field6A = 1;
+        burst.unk_6A = 1;
         burst.owner = owner;
         burst.scale.x = 1.0f;
         burst.scale.y = 1.0f;
@@ -2652,9 +2663,9 @@ void head_burst_create_profile_2_15(Actor *owner, f32 *arg1, f32 arg2, void *arg
         burst.fadeTime = 0xC;
         burst.fadeRate = 0x15;
         for (i = 0, mask = 1; i < 4; i++, mask <<= 1) {
-            if (D_800A41C4[index] & mask) {
-                burst.field56 = D_800A41C8[i];
-                result = model_effect_create(&burst, 3, 0xFF, 1, arg4, group);
+            if (gTedizHeadPartMasks[index] & mask) {
+                burst.modelIndex = gTedizHeadAttachedModels[i];
+                result = model_effect_create(&burst, 3, 0xFF, 1, eventKey, group);
                 if (result != NULL) {
                     memcpy((u8 *)(result + 1), tag, 1);
                 }
@@ -2676,36 +2687,36 @@ void head_burst_create_profile_2_15(Actor *owner, f32 *arg1, f32 arg2, void *arg
 
             math_spherical_to_vector(random_u32() & 0xFF, random_u32() % 71U - 0x3C, random_fraction() * 6.0f + 6.0f,
                           &direction);
-            stuffing_sprite_create(arg1, &direction, random_fraction() * 0.117000006f + -0.19700001f, 0.950865f,
+            stuffing_sprite_create(origin, &direction, random_fraction() * 0.117000006f + -0.19700001f, 0.950865f,
                           random_u32() % 66U + 0xBE, random_u32() % 45U + 0x2C, random_fraction() * 20.0f + 50.0f,
-                          0, arg3, arg4, group);
+                          0, ground, eventKey, group);
             count--;
         }
     }
     {
         f32 first[3];
         f32 second[3];
-        BloodParticlePacket packet;
+        HeadPartParams packet;
         u8 j;
         u8 bit;
 
         actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
-        packet.field0 = 1.0f;
-        packet.field4 = 0.64900005f;
-        packet.field8 = packet.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f * arg2;
-        packet.angles = position;
+        packet.groundOffset = 1.0f;
+        packet.bounce = 0.64900005f;
+        packet.xzScale = packet.yScale = (owner->xz_scale + owner->y_scale) * 0.5f * scaleFactor;
+        packet.rotation = position;
         packet.rotationSpeed.y = 0.0f;
         packet.callbackSet = 0;
         packet.visibility = 0;
         packet.alpha = 0xFF;
         packet.updateCallback2 = 0;
-        packet.field64 = 0;
+        packet.unk_64 = 0;
         packet.wallCallback = 0;
         packet.expiredCallback = 0;
-        packet.field67 = 0;
-        packet.field6A = 1;
+        packet.unk_67 = 0;
+        packet.unk_6A = 1;
         packet.owner = owner;
         packet.scale.x = 1.0f;
         packet.scale.y = 1.0f;
@@ -2718,40 +2729,41 @@ void head_burst_create_profile_2_15(Actor *owner, f32 *arg1, f32 arg2, void *arg
         packet.matrixCallback = 2;
         packet.groundCallback = 9;
         for (j = 0, bit = 1; j < 4; j++, bit <<= 1) {
-            if (!(D_800A41C4[index] & bit)) {
-                packet.field56 = D_800A41D8[j];
-                matrix_transform_offset(&D_800A41E8[j].x, &packet.position.x, (s32)&owner->jointMatrices[0xC]);
+            if (!(gTedizHeadPartMasks[index] & bit)) {
+                packet.modelIndex = gTedizHeadFlyingModels[j];
+                matrix_transform_offset(&gTedizHeadPartOffsets[j].x, &packet.position.x,
+                                        (s32)&owner->jointMatrices[0xC]);
                 math_spherical_to_vector(random_u32() & 0xFF, random_u32() % 35U - 0x54, random_fraction() * 6.12f + 3.0f,
                               &packet.velocity);
                 packet.rotationSpeed.x = random_fraction() * 30.746002f + -15.373001f;
                 packet.rotationSpeed.z = random_fraction() * 30.746002f + -15.373001f;
                 packet.gravity = random_fraction() * 0.208f + -0.708f;
                 packet.timer = random_u32() % 101U + 60;
-                model_effect_create_with_params(&packet, 3, 0xFF, (s32)arg3, 0, arg4, group);
+                model_effect_create_with_params(&packet, 3, 0xFF, (s32)ground, 0, eventKey, group);
             }
         }
     }
 }
 
-void head_burst_create_profile_1_12_13(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
+void head_burst_create_profile_1_12_13(Actor *owner, f32 *origin, void *ground, u8 eventKey, s32 group) {
     u8 index;
     Vec3f position;
 
     index = random_u32() % 3U;
     {
-        BloodParticlePacket burst;
+        HeadPartParams burst;
         u8 tag[1];
         ModelEffect *result;
         u8 i;
         u8 mask;
 
         tag[0] = 0xC;
-        burst.field0 = 1.0f;
-        burst.field4 = 1.0f;
-        burst.field8 = burst.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
-        burst.angles.x = 0.0f;
-        burst.angles.y = 0.0f;
-        burst.angles.z = 0.0f;
+        burst.groundOffset = 1.0f;
+        burst.bounce = 1.0f;
+        burst.xzScale = burst.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
+        burst.rotation.x = 0.0f;
+        burst.rotation.y = 0.0f;
+        burst.rotation.z = 0.0f;
         burst.scale.x = 1.0f;
         burst.scale.y = 1.0f;
         burst.scale.z = 1.0f;
@@ -2773,22 +2785,22 @@ void head_burst_create_profile_1_12_13(Actor *owner, f32 *arg1, void *arg2, u8 a
         burst.updateCallback = 0;
         burst.updateCallback2 = 0;
         burst.groundCallback = 0;
-        burst.field64 = 0;
+        burst.unk_64 = 0;
         burst.wallCallback = 0;
         burst.expiredCallback = 0;
-        burst.field67 = 0;
+        burst.unk_67 = 0;
         burst.matrixCallback = 5;
-        burst.field6A = 1;
+        burst.unk_6A = 1;
         burst.owner = owner;
         burst.actorKey = owner->unique_id;
         burst.fadeTime = 0xC;
         burst.fadeRate = 0x15;
         for (i = 0, mask = 1; i < 3; i++, mask <<= 1) {
-            if (!(D_800A4218[index] & mask)) {
+            if (!(gWeaselRockHeadPartMasks[index] & mask)) {
                 continue;
             }
-            burst.field56 = D_800A421C[i];
-            result = model_effect_create(&burst, 3, 0xFF, 1, arg3, group);
+            burst.modelIndex = gWeaselRockHeadAttachedModels[i];
+            result = model_effect_create(&burst, 3, 0xFF, 1, eventKey, group);
             if (result != NULL) {
                 memcpy((u8 *)(result + 1), tag, 1);
             }
@@ -2800,11 +2812,11 @@ void head_burst_create_profile_1_12_13(Actor *owner, f32 *arg1, void *arg2, u8 a
     if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    fragment_small_bits_burst((s32)arg1, arg3, group);
+    fragment_small_bits_burst((s32)origin, eventKey, group);
     {
         f32 first[3];
         f32 second[3];
-        BloodParticlePacket packet;
+        HeadPartParams packet;
         u32 yaw;
         u32 pitch;
         u8 j;
@@ -2813,10 +2825,10 @@ void head_burst_create_profile_1_12_13(Actor *owner, f32 *arg1, void *arg2, u8 a
         actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
-        packet.field0 = 1.0f;
-        packet.field4 = 0.64900005f;
-        packet.field8 = packet.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
-        packet.angles = position;
+        packet.groundOffset = 1.0f;
+        packet.bounce = 0.64900005f;
+        packet.xzScale = packet.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
+        packet.rotation = position;
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
         packet.scale.z = 1.0f;
@@ -2825,11 +2837,11 @@ void head_burst_create_profile_1_12_13(Actor *owner, f32 *arg1, void *arg2, u8 a
         packet.visibility = 0;
         packet.alpha = 0xFF;
         packet.updateCallback2 = 0;
-        packet.field64 = 0;
+        packet.unk_64 = 0;
         packet.wallCallback = 0;
         packet.expiredCallback = 0;
-        packet.field67 = 0;
-        packet.field6A = 1;
+        packet.unk_67 = 0;
+        packet.unk_6A = 1;
         packet.owner = owner;
         packet.actorKey = owner->unique_id;
         packet.fadeTime = 0xC;
@@ -2839,9 +2851,10 @@ void head_burst_create_profile_1_12_13(Actor *owner, f32 *arg1, void *arg2, u8 a
         packet.matrixCallback = 2;
         packet.groundCallback = 9;
         for (j = 0, bit = 1; j < 3; j++, bit <<= 1) {
-            if (!(D_800A4218[index] & bit)) {
-                packet.field56 = D_800A4228[j];
-                matrix_transform_offset(&D_800A4234[j].x, &packet.position.x, (s32)&owner->jointMatrices[0xC]);
+            if (!(gWeaselRockHeadPartMasks[index] & bit)) {
+                packet.modelIndex = gWeaselRockHeadFlyingModels[j];
+                matrix_transform_offset(&gWeaselRockHeadPartOffsets[j].x, &packet.position.x,
+                                        (s32)&owner->jointMatrices[0xC]);
                 yaw = random_u32();
                 pitch = random_u32();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), random_fraction() * 6.12f + 3.0f,
@@ -2850,222 +2863,223 @@ void head_burst_create_profile_1_12_13(Actor *owner, f32 *arg1, void *arg2, u8 a
                 packet.rotationSpeed.z = random_fraction() * 30.746002f + -15.373001f;
                 packet.gravity = random_fraction() * 0.208f + -0.708f;
                 packet.timer = random_u32() % 101U + 60;
-                model_effect_create_with_params(&packet, 3, 0xFF, (s32)arg2, 0, arg3, group);
+                model_effect_create_with_params(&packet, 3, 0xFF, (s32)ground, 0, eventKey, group);
             }
         }
     }
 }
 
-typedef struct BloodA24CDescriptor {
+typedef struct FragmentBurst {
     s32 countBase, countRange;
     Vec3f position;
     s16 yawBase, yawRange, pitchBase, pitchRange;
-    f32 magnitude, magnitudeRange, gravityBase, gravityRange;
-    s16 lifetime, lifetimeRange;
-    f32 sizeBase, sizeRange, spinRange, probability;
-    u8 variant;
-    u8 pad41[3];
-} BloodA24CDescriptor;
+    f32 speedBase, speedRange, gravityBase, gravityRange;
+    s16 lifeBase, lifeRange;
+    f32 sizeBase, sizeRange, spinRange, chance;
+    u8 groundCallback;
+    u8 unk_41[3];
+} FragmentBurst;
 
-typedef struct BloodA24CHeader {
-    s32 tag;                // events 0x45 left, counted down by fragment_model_event
-    u16 value;
-    u8 kind, pad7;
-    s32 mode;
-} BloodA24CHeader;
+typedef struct FragmentPayload {
+    s32 eventsLeft;                // events 0x45 left, counted down by fragment_model_event
+    u16 texture;
+    u8 segment, unk_7;
+    s32 minUsers;
+} FragmentPayload;
 
 void model_effect_send_event(s32, u8);
-void model_effect_emit_each(BloodA24CDescriptor *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
+void model_effect_emit_each(FragmentBurst *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32,
+                            u8, u8, u8, s32);
 
-void actor_emit_fragments(Vec3f *arg0, const s32 *arg1, const f32 *arg2, s32 arg3,
-                   f32 arg4, u8 arg5, u8 arg6, u8 *arg7, void *arg8,
-                   u8 arg9, s32 group) {
-    BloodA24CDescriptor descriptor;
-    BloodA24CHeader header;
-    s32 mode;
+void actor_emit_fragments(Vec3f *position, const s32 *models, const f32 *scales, s32 modelCount,
+                          f32 meanScale, u8 profile, u8 groundCallback, u8 *actor, void *ground,
+                          u8 eventKey, s32 group) {
+    FragmentBurst descriptor;
+    FragmentPayload header;
+    s32 drawCallback;
 
     descriptor.countBase = 0x28;
     descriptor.countRange = 0;
-    descriptor.position = *arg0;
-    descriptor.sizeBase = 1 * arg4;
+    descriptor.position = *position;
+    descriptor.sizeBase = 1 * meanScale;
     descriptor.yawBase = 0;
     descriptor.yawRange = 0xFF;
-    descriptor.lifetime = 0x1E0;
-    descriptor.lifetimeRange = 0xF0;
-    descriptor.variant = arg6;
-    descriptor.sizeRange = 0 * arg4;
-    header.tag = 4;
-    mode = -1;
+    descriptor.lifeBase = 0x1E0;
+    descriptor.lifeRange = 0xF0;
+    descriptor.groundCallback = groundCallback;
+    descriptor.sizeRange = 0 * meanScale;
+    header.eventsLeft = 4;
+    drawCallback = -1;
     descriptor.pitchBase = -0x40;
     descriptor.pitchRange = 0xC;
-    descriptor.magnitudeRange = 5.0f;
-    descriptor.probability = 1.0f;
-    descriptor.magnitude = 13.0f;
+    descriptor.speedRange = 5.0f;
+    descriptor.chance = 1.0f;
+    descriptor.speedBase = 13.0f;
     descriptor.gravityBase = -1.0070001f;
     descriptor.gravityRange = 0.252f;
     descriptor.spinRange = 16.102001f;
-    if (arg5 != 1) {
-        if (arg5 != 0xD) {
-            if (arg5 == 0x13 && gLevel == LEVEL_W3_HAUNTED_HOUSE) {
-                descriptor.probability = 0.0f;
+    if (profile != 1) {
+        if (profile != 0xD) {
+            if (profile == 0x13 && gLevel == LEVEL_W3_HAUNTED_HOUSE) {
+                descriptor.chance = 0.0f;
             }
         } else {
             descriptor.pitchBase = -0x2E;
             descriptor.pitchRange = 0x14;
-            descriptor.magnitude = 15.0f;
-            descriptor.magnitudeRange = 8.0f;
+            descriptor.speedBase = 15.0f;
+            descriptor.speedRange = 8.0f;
             descriptor.gravityBase = -1.2620001f;
             descriptor.gravityRange = 0.49f;
             descriptor.spinRange = 12.911f;
         }
     } else {
-        BloodA24CLookup lookup;
-        u8 index;
+        FragmentTeamTextures lookup;
+        u8 team;
 
-        lookup = D_800A4258;
-        index = arg7[0x128];
-        if (index >= 4) {
-            index = 3;
+        lookup = gWeaselFragmentTeamTextures;
+        team = actor[0x128];
+        if (team >= 4) {
+            team = 3;
         }
-        header.value = lookup.values[index];
-        header.kind = 6;
-        header.mode = 3;
-        mode = 1;
+        header.texture = lookup.values[team];
+        header.segment = 6;
+        header.minUsers = 3;
+        drawCallback = 1;
     }
     {
-        s32 enabled;
+        s32 multiplayer;
 
         if (gMultiplayer != 0) {
-            enabled = 1;
+            multiplayer = 1;
         } else {
-            enabled = 0;
+            multiplayer = 0;
         }
-        model_effect_emit_each(&descriptor, arg1, arg2, arg3, &header, 0xC,
-                      6, 1, mode, arg8, 5.0f, 1, enabled, arg9, group);
+        model_effect_emit_each(&descriptor, models, scales, modelCount, &header, 0xC,
+                      6, 1, drawCallback, ground, 5.0f, 1, multiplayer, eventKey, group);
     }
     model_effect_send_event(0, 0x45);
 }
 
 typedef struct {
-    s32 field_0;
-    s32 field_4;
+    s32 countBase;
+    s32 countRange;
     Vec3i position;
-    s16 field_14;
-    s16 field_16;
-    s16 field_18;
-    s16 field_1A;
-    f32 field_1C;
-    f32 field_20;
-    f32 field_24;
-    f32 field_28;
-    s16 field_2C;
-    s16 field_2E;
-    f32 field_30;
-    f32 field_34;
-    f32 field_38;
-} BloodA48CConfig;
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
+    f32 speedBase;
+    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 spinRange;
+} LargeBitBurst;
 
 void model_effect_emit(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
-void fragment_large_bits_burst(Vec3i *arg0, u8 arg1, s32 group) {
-    BloodA48CConfig config;
+void fragment_large_bits_burst(Vec3i *origin, u8 eventKey, s32 group) {
+    LargeBitBurst config;
 
-    config.field_0 = 8;
-    config.field_4 = 4;
-    config.position = *arg0;
-    config.field_14 = 0;
-    config.field_16 = 0xFF;
-    config.field_18 = -0x37;
-    config.field_1A = 0x20;
-    config.field_2C = 0x28;
-    config.field_2E = 0x14;
-    config.field_30 = 0.07f;
-    config.field_34 = 0.07f;
-    config.field_1C = 10.0f;
-    config.field_20 = 9.0f;
-    config.field_24 = -1.0040001f;
-    config.field_28 = 0.254f;
-    config.field_38 = 23.446001f;
-    model_effect_emit(&config, D_800A4260, D_800A4264, 1, 0.0f, 1,
-                  (s32)arg1, group);
+    config.countBase = 8;
+    config.countRange = 4;
+    config.position = *origin;
+    config.yawBase = 0;
+    config.yawRange = 0xFF;
+    config.pitchBase = -0x37;
+    config.pitchRange = 0x20;
+    config.lifeBase = 0x28;
+    config.lifeRange = 0x14;
+    config.sizeBase = 0.07f;
+    config.sizeRange = 0.07f;
+    config.speedBase = 10.0f;
+    config.speedRange = 9.0f;
+    config.gravityBase = -1.0040001f;
+    config.gravityRange = 0.254f;
+    config.spinRange = 23.446001f;
+    model_effect_emit(&config, gLargeBitModels, gLargeBitScales, 1, 0.0f, 1,
+                  (s32)eventKey, group);
 }
-void head_burst_create_profile_4(Actor *arg0, f32 *arg1, void *arg2, u8 arg3, s32 group) {
-    fragment_small_bits_burst((s32)arg1, arg3, group);
+void head_burst_create_profile_4(Actor *owner, f32 *origin, void *ground, u8 eventKey, s32 group) {
+    fragment_small_bits_burst((s32)origin, eventKey, group);
     // RULE-EXCEPTION: return-only guard, the reference tests jointMatrices at 0x1513A5CC/0x1513A5D0 (lw, beqz) with an empty branch
-    if (arg0->jointMatrices == NULL) {
+    if (owner->jointMatrices == NULL) {
         return;
     }
     // RULE-EXCEPTION: test of twin head_burst_create_profile_3_5_6 (ruling of 2026-12-25): the ROM shows no test here,
     // but it runs the same guard pair in the twin (0x1513909C-0x151390AC). It changes the
-    // argument homing and reloads before 0x1513A5C4; without it 789; `arg0 == NULL` also scores 0.
-    if ((arg0->hiddenViews & 0xF) == 0xF) {
+    // argument homing and reloads before 0x1513A5C4; without it 789; `owner == NULL` also scores 0.
+    if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
 }
 
 typedef struct {
-    s32 field_0;
-    s32 field_4;
+    s32 countBase;
+    s32 countRange;
     Vec3i position;
-    s16 field_14;
-    s16 field_16;
-    s16 field_18;
-    s16 field_1A;
-    f32 field_1C;
-    f32 field_20;
-    f32 field_24;
-    f32 field_28;
-    s16 field_2C;
-    s16 field_2E;
-    f32 field_30;
-    f32 field_34;
-    f32 field_38;
-} BloodA5E0Config;
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
+    f32 speedBase;
+    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 spinRange;
+} SmallBitBurst;
 
 void model_effect_emit(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
-void fragment_small_bits_burst(s32 arg0, u8 arg1, s32 group) {
-    BloodA5E0Config config;
+void fragment_small_bits_burst(s32 origin, u8 eventKey, s32 group) {
+    SmallBitBurst config;
 
-    config.field_0 = 7;
-    config.field_4 = 7;
-    config.position = *(Vec3i *)arg0;
-    config.field_14 = 0;
-    config.field_16 = 0xFF;
-    config.field_18 = -0x32;
-    config.field_1A = 0x1B;
-    config.field_1C = 4.0f;
-    config.field_20 = 4.0f;
-    config.field_2C = 0x19;
-    config.field_2E = 0x28;
-    config.field_30 = 0.0201f;
-    config.field_34 = 0.0201f;
-    config.field_24 = -0.43f;
-    config.field_28 = 0.272f;
-    config.field_38 = 20.187f;
-    model_effect_emit(&config, D_800A4268, D_800A4270, 2, 0.0f, 1,
-                  arg1, group);
+    config.countBase = 7;
+    config.countRange = 7;
+    config.position = *(Vec3i *)origin;
+    config.yawBase = 0;
+    config.yawRange = 0xFF;
+    config.pitchBase = -0x32;
+    config.pitchRange = 0x1B;
+    config.speedBase = 4.0f;
+    config.speedRange = 4.0f;
+    config.lifeBase = 0x19;
+    config.lifeRange = 0x28;
+    config.sizeBase = 0.0201f;
+    config.sizeRange = 0.0201f;
+    config.gravityBase = -0.43f;
+    config.gravityRange = 0.272f;
+    config.spinRange = 20.187f;
+    model_effect_emit(&config, gSmallBitModels, gSmallBitScales, 2, 0.0f, 1,
+                  eventKey, group);
 }
 
-void head_burst_create_profile_0_7(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
+void head_burst_create_profile_0_7(Actor *owner, f32 *origin, void *ground, u8 eventKey, s32 group) {
     u8 index;
     Vec3f position;
 
     index = random_u32() % 6U;
     {
-        BloodParticlePacket burst;
+        HeadPartParams burst;
         u8 tag[1];
         ModelEffect *result;
         u8 i;
         u8 mask;
 
         tag[0] = 0xC;
-        burst.field0 = 1.0f;
-        burst.field4 = 1.0f;
-        burst.field8 = burst.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
-        burst.angles.x = 0.0f;
-        burst.angles.y = 0.0f;
-        burst.angles.z = 0.0f;
+        burst.groundOffset = 1.0f;
+        burst.bounce = 1.0f;
+        burst.xzScale = burst.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
+        burst.rotation.x = 0.0f;
+        burst.rotation.y = 0.0f;
+        burst.rotation.z = 0.0f;
         burst.scale.x = 1.0f;
         burst.scale.y = 1.0f;
         burst.scale.z = 1.0f;
@@ -3087,22 +3101,22 @@ void head_burst_create_profile_0_7(Actor *owner, f32 *arg1, void *arg2, u8 arg3,
         burst.updateCallback = 0;
         burst.updateCallback2 = 0;
         burst.groundCallback = 0;
-        burst.field64 = 0;
+        burst.unk_64 = 0;
         burst.wallCallback = 0;
         burst.expiredCallback = 0;
-        burst.field67 = 0;
+        burst.unk_67 = 0;
         burst.matrixCallback = 5;
-        burst.field6A = 1;
+        burst.unk_6A = 1;
         burst.owner = owner;
         burst.actorKey = owner->unique_id;
         burst.fadeTime = 0xC;
         burst.fadeRate = 0x15;
         for (i = 0, mask = 1; i < 4; i++, mask <<= 1) {
-            if (!(D_800A4278[index] & mask)) {
+            if (!(gConkerHeadPartMasks[index] & mask)) {
                 continue;
             }
-            burst.field56 = D_800A4280[i];
-            result = model_effect_create(&burst, 3, 0xFF, 1, arg3, group);
+            burst.modelIndex = gConkerHeadAttachedModels[i];
+            result = model_effect_create(&burst, 3, 0xFF, 1, eventKey, group);
             if (result != NULL) {
                 memcpy((u8 *)(result + 1), tag, 1);
             }
@@ -3114,11 +3128,11 @@ void head_burst_create_profile_0_7(Actor *owner, f32 *arg1, void *arg2, u8 arg3,
     if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    fragment_small_bits_burst((s32)arg1, arg3, group);
+    fragment_small_bits_burst((s32)origin, eventKey, group);
     {
         f32 first[3];
         f32 second[3];
-        BloodParticlePacket packet;
+        HeadPartParams packet;
         u32 yaw;
         u32 pitch;
         u8 j;
@@ -3127,10 +3141,10 @@ void head_burst_create_profile_0_7(Actor *owner, f32 *arg1, void *arg2, u8 arg3,
         actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
-        packet.field0 = 1.0f;
-        packet.field4 = 0.64900005f;
-        packet.field8 = packet.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
-        packet.angles = position;
+        packet.groundOffset = 1.0f;
+        packet.bounce = 0.64900005f;
+        packet.xzScale = packet.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
+        packet.rotation = position;
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
         packet.scale.z = 1.0f;
@@ -3139,11 +3153,11 @@ void head_burst_create_profile_0_7(Actor *owner, f32 *arg1, void *arg2, u8 arg3,
         packet.visibility = 0;
         packet.alpha = 0xFF;
         packet.updateCallback2 = 0;
-        packet.field64 = 0;
+        packet.unk_64 = 0;
         packet.wallCallback = 0;
         packet.expiredCallback = 0;
-        packet.field67 = 0;
-        packet.field6A = 1;
+        packet.unk_67 = 0;
+        packet.unk_6A = 1;
         packet.owner = owner;
         packet.actorKey = owner->unique_id;
         packet.fadeTime = 0xC;
@@ -3153,9 +3167,10 @@ void head_burst_create_profile_0_7(Actor *owner, f32 *arg1, void *arg2, u8 arg3,
         packet.matrixCallback = 2;
         packet.groundCallback = 9;
         for (j = 0, bit = 1; j < 4; j++, bit <<= 1) {
-            if (!(D_800A4278[index] & bit)) {
-                packet.field56 = D_800A4290[j];
-                matrix_transform_offset(&D_800A42A0[j].x, &packet.position.x, (s32)&owner->jointMatrices[0xC]);
+            if (!(gConkerHeadPartMasks[index] & bit)) {
+                packet.modelIndex = gConkerHeadFlyingModels[j];
+                matrix_transform_offset(&gConkerHeadPartOffsets[j].x, &packet.position.x,
+                                        (s32)&owner->jointMatrices[0xC]);
                 yaw = random_u32();
                 pitch = random_u32();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), random_fraction() * 6.12f + 3.0f,
@@ -3164,31 +3179,31 @@ void head_burst_create_profile_0_7(Actor *owner, f32 *arg1, void *arg2, u8 arg3,
                 packet.rotationSpeed.z = random_fraction() * 30.746002f + -15.373001f;
                 packet.gravity = random_fraction() * 0.208f + -0.708f;
                 packet.timer = random_u32() % 101U + 60;
-                model_effect_create_with_params(&packet, 3, 0xFF, (s32)arg2, 0, arg3, group);
+                model_effect_create_with_params(&packet, 3, 0xFF, (s32)ground, 0, eventKey, group);
             }
         }
     }
 }
 
-void head_burst_create_profile_8_9(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 group) {
+void head_burst_create_profile_8_9(Actor *owner, f32 *origin, u8 darkSuit, void *ground, u8 eventKey, s32 group) {
     u8 index;
     Vec3f position;
 
     index = random_u32() % 3U;
     {
-        BloodParticlePacket burst;
+        HeadPartParams burst;
         u8 tag[1];
         ModelEffect *result;
         u8 i;
         u8 mask;
 
         tag[0] = 0xC;
-        burst.field0 = 1.0f;
-        burst.field4 = 1.0f;
-        burst.field8 = burst.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
-        burst.angles.x = 0.0f;
-        burst.angles.y = 0.0f;
-        burst.angles.z = 0.0f;
+        burst.groundOffset = 1.0f;
+        burst.bounce = 1.0f;
+        burst.xzScale = burst.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
+        burst.rotation.x = 0.0f;
+        burst.rotation.y = 0.0f;
+        burst.rotation.z = 0.0f;
         burst.scale.x = 1.0f;
         burst.scale.y = 1.0f;
         burst.scale.z = 1.0f;
@@ -3210,22 +3225,22 @@ void head_burst_create_profile_8_9(Actor *owner, f32 *arg1, u8 arg2, void *arg3,
         burst.updateCallback = 0;
         burst.updateCallback2 = 0;
         burst.groundCallback = 0;
-        burst.field64 = 0;
+        burst.unk_64 = 0;
         burst.wallCallback = 0;
         burst.expiredCallback = 0;
-        burst.field67 = 0;
+        burst.unk_67 = 0;
         burst.matrixCallback = 5;
-        burst.field6A = 1;
+        burst.unk_6A = 1;
         burst.owner = owner;
         burst.actorKey = owner->unique_id;
         burst.fadeTime = 0xC;
         burst.fadeRate = 0x15;
         for (i = 0, mask = 1; i < 2; i++, mask <<= 1) {
-            if (!(D_800A42D0[index] & mask)) {
+            if (!(gZombieHeadPartMasks[index] & mask)) {
                 continue;
             }
-            burst.field56 = D_800A42D4[arg2][i];
-            result = model_effect_create(&burst, 3, 0xFF, 1, arg4, group);
+            burst.modelIndex = gZombieHeadAttachedModels[darkSuit][i];
+            result = model_effect_create(&burst, 3, 0xFF, 1, eventKey, group);
             if (result != NULL) {
                 memcpy((u8 *)(result + 1), tag, 1);
             }
@@ -3237,11 +3252,11 @@ void head_burst_create_profile_8_9(Actor *owner, f32 *arg1, u8 arg2, void *arg3,
     if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    fragment_small_bits_burst((s32)arg1, arg4, group);
+    fragment_small_bits_burst((s32)origin, eventKey, group);
     {
         f32 first[3];
         f32 second[3];
-        BloodParticlePacket packet;
+        HeadPartParams packet;
         u32 yaw;
         u32 pitch;
         u8 j;
@@ -3250,10 +3265,10 @@ void head_burst_create_profile_8_9(Actor *owner, f32 *arg1, u8 arg2, void *arg3,
         actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
-        packet.field0 = 1.0f;
-        packet.field4 = 0.64900005f;
-        packet.field8 = packet.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
-        packet.angles = position;
+        packet.groundOffset = 1.0f;
+        packet.bounce = 0.64900005f;
+        packet.xzScale = packet.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
+        packet.rotation = position;
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
         packet.scale.z = 1.0f;
@@ -3262,11 +3277,11 @@ void head_burst_create_profile_8_9(Actor *owner, f32 *arg1, u8 arg2, void *arg3,
         packet.visibility = 0;
         packet.alpha = 0xFF;
         packet.updateCallback2 = 0;
-        packet.field64 = 0;
+        packet.unk_64 = 0;
         packet.wallCallback = 0;
         packet.expiredCallback = 0;
-        packet.field67 = 0;
-        packet.field6A = 1;
+        packet.unk_67 = 0;
+        packet.unk_6A = 1;
         packet.owner = owner;
         packet.actorKey = owner->unique_id;
         packet.fadeTime = 0xC;
@@ -3276,9 +3291,10 @@ void head_burst_create_profile_8_9(Actor *owner, f32 *arg1, u8 arg2, void *arg3,
         packet.matrixCallback = 2;
         packet.groundCallback = 9;
         for (j = 0, bit = 1; j < 2; j++, bit <<= 1) {
-            if (!(D_800A42D0[index] & bit)) {
-                packet.field56 = D_800A42E4[arg2][j];
-                matrix_transform_offset(&D_800A42F4[arg2][j].x, &packet.position.x, (s32)&owner->jointMatrices[0xC]);
+            if (!(gZombieHeadPartMasks[index] & bit)) {
+                packet.modelIndex = gZombieHeadFlyingModels[darkSuit][j];
+                matrix_transform_offset(&gZombieHeadPartOffsets[darkSuit][j].x, &packet.position.x,
+                                        (s32)&owner->jointMatrices[0xC]);
                 yaw = random_u32();
                 pitch = random_u32();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), random_fraction() * 6.12f + 3.0f,
@@ -3287,26 +3303,26 @@ void head_burst_create_profile_8_9(Actor *owner, f32 *arg1, u8 arg2, void *arg3,
                 packet.rotationSpeed.z = random_fraction() * 30.746002f + -15.373001f;
                 packet.gravity = random_fraction() * 0.208f + -0.708f;
                 packet.timer = random_u32() % 101U + 60;
-                model_effect_create_with_params(&packet, 3, 0xFF, (s32)arg3, 0, arg4, group);
+                model_effect_create_with_params(&packet, 3, 0xFF, (s32)ground, 0, eventKey, group);
             }
         }
     }
 }
 
-void fragment_model_event(ModelEffect *arg0, s32 arg1, u8 arg2) {
-    s32 *counter = &((BloodA24CHeader *)(arg0 + 1))->tag;
+void fragment_model_event(ModelEffect *effect, s32 event, u8 code) {
+    s32 *counter = &((FragmentPayload *)(effect + 1))->eventsLeft;
 
-    if (arg2 == 0x45) {
+    if (code == 0x45) {
         if (--*counter < 0) {
-            arg0->flags |= 0x80;
+            effect->flags |= 0x80;
         }
     }
 }
 
-void head_burst_create_profile_16(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
+void head_burst_create_profile_16(Actor *owner, f32 *origin, void *ground, u8 eventKey, s32 group) {
     u8 index;
     Vec3f rotation;
-    BloodParticlePacket spawn;
+    HeadPartParams spawn;
     u8 i;
     u8 mask;
     u8 bit;
@@ -3315,21 +3331,21 @@ void head_burst_create_profile_16(Actor *owner, f32 *arg1, void *arg2, u8 arg3, 
     u32 pitch;
     f32 first[3];
     f32 second[3];
-    BloodParticlePacket drop;
+    HeadPartParams drop;
 
-    func_151036B4((Vec3i *)arg1, arg3, group);
+    fragment_model_226_burst((Vec3i *)origin, eventKey, group);
     {
         u32 random = random_u32();
 
         index = random % 3;
     }
     tag = 0xC;
-    spawn.field0 = 1.0f;
-    spawn.field4 = 1.0f;
-    spawn.field8 = spawn.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
-    spawn.angles.x = 0.0f;
-    spawn.angles.y = 0.0f;
-    spawn.angles.z = 0.0f;
+    spawn.groundOffset = 1.0f;
+    spawn.bounce = 1.0f;
+    spawn.xzScale = spawn.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
+    spawn.rotation.x = 0.0f;
+    spawn.rotation.y = 0.0f;
+    spawn.rotation.z = 0.0f;
     spawn.scale.x = 1.0f;
     spawn.scale.y = 1.0f;
     spawn.scale.z = 1.0f;
@@ -3351,22 +3367,22 @@ void head_burst_create_profile_16(Actor *owner, f32 *arg1, void *arg2, u8 arg3, 
     spawn.updateCallback = 0;
     spawn.updateCallback2 = 0;
     spawn.groundCallback = 0;
-    spawn.field64 = 0;
+    spawn.unk_64 = 0;
     spawn.wallCallback = 0;
     spawn.expiredCallback = 0;
-    spawn.field67 = 0;
+    spawn.unk_67 = 0;
     spawn.matrixCallback = 5;
-    spawn.field6A = 1;
+    spawn.unk_6A = 1;
     spawn.owner = owner;
     spawn.actorKey = owner->unique_id;
     spawn.fadeTime = 0xC;
     spawn.fadeRate = 0x15;
     for (i = 0, mask = 1; i < 2; i++, mask <<= 1) {
-        if (D_800A4324[index] & mask) {
+        if (gGreggHeadPartMasks[index] & mask) {
             ModelEffect *particle;
 
-            spawn.field56 = D_800A4328[i];
-            particle = model_effect_create(&spawn, 3, 0xFF, 1, arg3, group);
+            spawn.modelIndex = gGreggHeadAttachedModels[i];
+            particle = model_effect_create(&spawn, 3, 0xFF, 1, eventKey, group);
             if (particle != NULL) {
                 memcpy((u8 *)(particle + 1), &tag, 1);
             }
@@ -3381,10 +3397,10 @@ void head_burst_create_profile_16(Actor *owner, f32 *arg1, void *arg2, u8 arg3, 
     actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                   (s32)&rotation.x, (s32)&rotation.y, (s32)&rotation.z,
                   (s32)&second[0], (s32)&second[1], (s32)&second[2]);
-    drop.field0 = 1.0f;
-    drop.field4 = 0.64900005f;
-    drop.field8 = drop.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
-    drop.angles = rotation;
+    drop.groundOffset = 1.0f;
+    drop.bounce = 0.64900005f;
+    drop.xzScale = drop.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
+    drop.rotation = rotation;
     drop.scale.x = 1.0f;
     drop.scale.y = 2.0f;
     drop.scale.z = 1.0f;
@@ -3393,11 +3409,11 @@ void head_burst_create_profile_16(Actor *owner, f32 *arg1, void *arg2, u8 arg3, 
     drop.visibility = 0;
     drop.alpha = 0xFF;
     drop.updateCallback2 = 0;
-    drop.field64 = 0;
+    drop.unk_64 = 0;
     drop.wallCallback = 0;
     drop.expiredCallback = 0;
-    drop.field67 = 0;
-    drop.field6A = 1;
+    drop.unk_67 = 0;
+    drop.unk_6A = 1;
     drop.owner = owner;
     drop.actorKey = owner->unique_id;
     drop.fadeTime = 0xC;
@@ -3407,11 +3423,11 @@ void head_burst_create_profile_16(Actor *owner, f32 *arg1, void *arg2, u8 arg3, 
     drop.matrixCallback = 2;
     drop.groundCallback = 9;
     for (i = 0, bit = 1; i < 2; i++, bit <<= 1) {
-        if (!(D_800A4324[index] & bit)) {
+        if (!(gGreggHeadPartMasks[index] & bit)) {
             u32 random;
 
-            drop.field56 = D_800A4330[i];
-            matrix_transform_offset(D_800A4338[i], &drop.position.x, (s32)&owner->jointMatrices[0xC]);
+            drop.modelIndex = gGreggHeadFlyingModels[i];
+            matrix_transform_offset(gGreggHeadPartOffsets[i], &drop.position.x, (s32)&owner->jointMatrices[0xC]);
             yaw = random_u32();
             pitch = random_u32();
             math_spherical_to_vector((u8)yaw, (pitch % 35U) - 0x54, (random_fraction() * 6.12f) + 3.0f, &drop.velocity);
@@ -3420,7 +3436,7 @@ void head_burst_create_profile_16(Actor *owner, f32 *arg1, void *arg2, u8 arg3, 
             drop.gravity = (random_fraction() * 0.208f) + -0.708f;
             random = random_u32();
             drop.timer = (random % 101U) + 0x3C;
-            model_effect_create_with_params(&drop, 3, 0xFF, (s32)arg2, 0, arg3, group);
+            model_effect_create_with_params(&drop, 3, 0xFF, (s32)ground, 0, eventKey, group);
         }
     }
 }
@@ -3435,11 +3451,11 @@ void blood_drip_emit_in_water(f32, f32, f32, s32, f32, s32, void *);
 void blood_drip_emit_submerged_bubbles(f32, f32, f32, f32, f32, f32, void *);
 void blood_drip_emit_bubbles_4(f32, f32, f32, f32, f32, f32, void *);
 void blood_drip_emit_bubbles_5(f32, f32, f32, f32, f32, f32, void *);
-void func_151AE890(f32, f32, f32, f32, f32, f32, u8 *);
-void func_150EA5CC(f32, f32, f32, f32, f32, f32);
-void func_151B4E4C(f32, f32, f32, f32, f32, f32, void *);
-void func_151B50A4(f32, f32, f32, f32, f32, f32, void *);
-void func_151AF338(f32, f32, f32, f32, f32, f32, void *);
+void blood_drip_emit_impact_liquid(f32, f32, f32, f32, f32, f32, u8 *);
+void blood_drip_emit_rising_bubble(f32, f32, f32, f32, f32, f32);
+void blood_drip_emit_profile_drop(f32, f32, f32, f32, f32, f32, void *);
+void blood_drip_emit_grab_drop(f32, f32, f32, f32, f32, f32, void *);
+void blood_drip_emit_bite_drop(f32, f32, f32, f32, f32, f32, void *);
 void blood_drip_emit_sparks(f32, f32, f32, f32, f32, f32, void *);
 u8 blood_drip_update_submerged(void *);
 s32 blood_drip_update_emitter_4(void *);
@@ -3452,25 +3468,25 @@ void blood_drip_free_emitter_4(u8 *);
 void blood_drip_free_emitter_5(u8 *);
 void blood_trail_emit_sprite(f32, f32, f32, f32, f32, f32, u8 *);
 void blood_trail_emit_bubble(f32, f32, f32, s32, s32, s32, void *);
-void func_151B86F4(f32, f32, f32, f32, f32, f32, void *);
-void func_151BC370(f32, f32, f32, f32, f32, f32, void *);
+void blood_trail_emit_black_sprite(f32, f32, f32, f32, f32, f32, void *);
+void blood_trail_emit_red_sprite(f32, f32, f32, f32, f32, f32, void *);
 void blood_trail_emit_drop_kind_6(f32, f32, f32, f32, f32, f32, void *);
-s32 func_151BC580(void *);
+s32 blood_trail_check_owner(void *);
 s32 blood_spray_update_with_sound(void *);
-s32 func_150EA10C(u8 *);
+s32 blood_spray_restart_phase(u8 *);
 s32 blood_spray_update_constant_power(u8 *);
 s32 blood_spray_update_smoke(u8 *);
 s32 blood_spray_update_random_low_power(void *);
 void blood_spray_emit_cloud(Vec3f *, Vec3f *, s32, s32, f32, void *);
 void blood_spray_emit_axis_mist(f32 *, f32 *, s32, s32, s32, u8 *);
-void func_150EA11C(Vec3f *, Vec3f *, s32, s32, f32, void *);
+void blood_spray_emit_bubble(Vec3f *, Vec3f *, s32, s32, f32, void *);
 void blood_spray_emit_pieces_when_moving(Vec3f *, Vec3f *, s32, s32, f32, void *);
 void blood_spray_emit_smoke(Vec3f *, Vec3f *, s32, s32, f32, void *);
 void blood_spray_emit_drop_kind_1(void *, void *, void *, void *, f32, u8 *);
 void blood_spray_emit_mist(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, void *);
 void blood_spray_emit_drop_random_size(void *, void *, void *, void *, f32, u8 *);
 f32 blood_spray_power_cosine(u8 *);
-f32 func_150EA490(void *);
+f32 blood_spray_power_sine(void *);
 f32 blood_spray_power_growing(void *);
 s32 blood_spray_check_active(void *);
 void blood_spray_free_later_owned(u8 *);
@@ -3480,28 +3496,29 @@ void blood_spray_free_owned(u8 *);
  * This unit's complete .data section, 0x80089A20-0x80089BBC plus end-of-object
  * padding to 0x80089BC0: 20 pointers to id lists in .rodata, the
  * particle callback tables and four kind groups. game_1028F0 also reads
- * D_80089A20.
+ * gFragmentModelsByProfile.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-const s32 *D_80089A20[] = {
-    D_800A3C6C, D_800A3C94, D_800A3CB4, D_800A3CD4,
-    D_800A3CF4, D_800A3D14, D_800A3D34, D_800A3D54,
-    D_800A3D7C, D_800A3D9C, D_800A3DBC, D_800A3DEC,
-    D_800A3E0C, D_800A3E2C, D_800A3E48, D_800A3E70,
-    D_800A3E90, D_800A3EB4, D_800A3ED4, D_800A3EF0,
+const s32 *gFragmentModelsByProfile[] = {
+    gConkerFragmentModels, gWeaselFragmentModels, gTedizFragmentModels, gSoldierFragmentModels,
+    gUgaBugaFragmentModels, gBrownHatFragmentModels, gBonnetFragmentModels, gBlackOutfitFragmentModels,
+    gPurpleDressZombieFragmentModels, gDarkSuitZombieFragmentModels, gRoboSpiderFragmentModels, gTntImpFragmentModels,
+    gHelmetWeaselFragmentModels, gRockFragmentModels, gDecoratedSoldierFragmentModels,
+        gBroadShoulderTedizFragmentModels,
+    gUnrobedGreggFragmentModels, gHoodedGreggFragmentModels, gModelABFragmentModels, gModel9AFragmentModels,
 };
 void (*gBloodDripEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
-    (BloodEmitter)func_151348F0,
+    (BloodEmitter)blood_drip_emit_none,
     (BloodEmitter)blood_drip_emit_red_sprite,
     (BloodEmitter)blood_drip_emit_in_water,
     (BloodEmitter)blood_drip_emit_submerged_bubbles,
     (BloodEmitter)blood_drip_emit_bubbles_4,
     (BloodEmitter)blood_drip_emit_bubbles_5,
-    (BloodEmitter)func_151AE890,
-    (BloodEmitter)func_150EA5CC,
-    (BloodEmitter)func_151B4E4C,
-    (BloodEmitter)func_151B50A4,
-    (BloodEmitter)func_151AF338,
+    (BloodEmitter)blood_drip_emit_impact_liquid,
+    (BloodEmitter)blood_drip_emit_rising_bubble,
+    (BloodEmitter)blood_drip_emit_profile_drop,
+    (BloodEmitter)blood_drip_emit_grab_drop,
+    (BloodEmitter)blood_drip_emit_bite_drop,
     (BloodEmitter)blood_drip_emit_sparks,
 };
 s32 (*gBloodDripUpdateCallbacks[])(void *) = {
@@ -3534,21 +3551,21 @@ void (*gBloodDripFreeCallbacks[])(void) = {
     (BloodHook)blood_drip_free,
 };
 void (*gBloodTrailEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
-    (BloodEmitter)func_15134CD4,
+    (BloodEmitter)blood_trail_emit_none,
     (BloodEmitter)blood_trail_emit_sprite,
     (BloodEmitter)blood_trail_emit_bubble,
-    (BloodEmitter)func_151B86F4,
-    (BloodEmitter)func_151BC370,
+    (BloodEmitter)blood_trail_emit_black_sprite,
+    (BloodEmitter)blood_trail_emit_red_sprite,
     (BloodEmitter)blood_trail_emit_drop,
     (BloodEmitter)blood_trail_emit_drop_kind_6,
 };
 s32 (*gBloodTrailUpdateCallbacks[])(void *) = {
-    (BloodDripCallback)func_151BC580,
+    (BloodDripCallback)blood_trail_check_owner,
 };
 BloodSprayCallback gBloodSprayUpdateCallbacks[] = {
     (BloodSprayCallback)blood_spray_update_full_power,
     (BloodSprayCallback)blood_spray_update_with_sound,
-    (BloodSprayCallback)func_150EA10C,
+    (BloodSprayCallback)blood_spray_restart_phase,
     (BloodSprayCallback)blood_spray_update_constant_power,
     (BloodSprayCallback)blood_spray_update_smoke,
     (BloodSprayCallback)blood_spray_update_random_power,
@@ -3557,7 +3574,7 @@ BloodSprayCallback gBloodSprayUpdateCallbacks[] = {
 BloodSprayShape gBloodSprayEmitCallbacks[] = {
     (BloodSprayShape)blood_spray_emit_cloud,
     (BloodSprayShape)blood_spray_emit_axis_mist,
-    (BloodSprayShape)func_150EA11C,
+    (BloodSprayShape)blood_spray_emit_bubble,
     (BloodSprayShape)blood_spray_emit_pieces_when_moving,
     (BloodSprayShape)blood_spray_emit_smoke,
     (BloodSprayShape)blood_spray_emit_drop,
@@ -3568,10 +3585,10 @@ BloodSprayShape gBloodSprayEmitCallbacks[] = {
 BloodSprayScale gBloodSprayPowerCallbacks[] = {
     (BloodSprayScale)blood_spray_power_from_tuning,
     (BloodSprayScale)blood_spray_power_cosine,
-    (BloodSprayScale)func_150EA490,
+    (BloodSprayScale)blood_spray_power_sine,
     (BloodSprayScale)blood_spray_power_growing,
 };
-BloodSprayCallback D_80089B6C[] = {
+BloodSprayCallback gBloodSprayActiveCallbacks[] = {
     (BloodSprayCallback)blood_spray_check_active,
 };
 BloodSprayHook gBloodSprayFreeLaterCallbacks[] = {
@@ -3590,7 +3607,7 @@ BloodSprayHook gBloodSprayFreeCallbacks[] = {
     (BloodSprayHook)blood_spray_free,
     (BloodSprayHook)blood_spray_free,
 };
-Blood356D4Kinds D_80089BA0 = { { 0x3A, 0x3B } };
-s32 D_80089BA4 = 2;
-Blood356D4Kinds D_80089BA8 = { { 0x3C, 0x3D } };
-Game1EB6C0Choices D_80089BAC = { { 0x3A, 0x3B, 0x3C, 0x3D } };
+BloodScreenTexturePair gBloodScreenSplatTextures = { { 0x3A, 0x3B } };
+s32 gBloodScreenOverlapEvent = 2;
+BloodScreenTexturePair gBloodScreenFleckTextures = { { 0x3C, 0x3D } };
+EffectTextureChoices gGrowingStainTextures = { { 0x3A, 0x3B, 0x3C, 0x3D } };

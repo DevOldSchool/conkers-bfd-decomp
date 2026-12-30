@@ -10,6 +10,6 @@
 void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void level_w3_haunted_outhouse_init(void) {
-    texture_scroll_add(gLevelDisplayLists[0], D_80090318, 0, -1, 0, 0, 0, 8);
-    texture_scroll_add(gLevelDisplayLists[0], D_8009031C, 0, -1, 0, 0, 8, 0);
+    texture_scroll_add(gLevelDisplayLists[0], gHauntedOuthouseVerticalTexture, 0, -1, 0, 0, 0, 8);
+    texture_scroll_add(gLevelDisplayLists[0], gHauntedOuthouseHorizontalTexture, 0, -1, 0, 0, 8, 0);
 }

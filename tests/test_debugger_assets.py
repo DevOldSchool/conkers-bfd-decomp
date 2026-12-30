@@ -57,6 +57,27 @@ class DebuggerAssetTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'reviewed addresses'):
                     assets.pack(root)
 
+    def test_ui_names_follow_symbol_edits_without_changing_payloads(self):
+        atlas = self.layout['start']
+        label = self.layout['strings_start']
+        strings = [(label, b'A\0'), (label + 4, b'B\0')]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            symbols = root / 'config/symbols/us.txt'
+            symbols.parent.mkdir(parents=True)
+            packed = (bytes(768), strings)
+            with patch.object(assets, 'ensure_inputs'), patch.object(assets, 'pack', return_value=packed):
+                original = assets.prepare(root).read_text()
+                symbols.write_text(f'gTestFont = 0x{atlas:X}; // size:0x300\ngTestLabel = 0x{label:X};\n')
+                expected = original.replace(f'D_{atlas:08X}', 'gTestFont').replace(f'D_{label:08X}', 'gTestLabel')
+                self.assertIn('const u8 gTestFont[768]', expected)
+                self.assertIn('const u8 gTestLabel[2] = {65, 0};', expected)
+                self.assertIn(f'D_{label + 4:08X}[2]', expected)
+                self.assertEqual(assets.prepare(root).read_text(), expected)
+                symbols.write_text(symbols.read_text() + f'gOtherLabel = 0x{label:X};\n')
+                with self.assertRaisesRegex(ValueError, 'conflicting debugger UI names'):
+                    assets.prepare(root)
+
     def test_actual_editable_inputs_rebuild_checked_rom(self):
         if not (ROOT / assets.DIRECTORY / 'strings.json').is_file():
             self.skipTest('local editable debugger assets unavailable')

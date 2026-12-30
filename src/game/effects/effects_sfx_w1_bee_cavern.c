@@ -11,7 +11,8 @@
 
 /*
  * The drops of view_drops_update: each starts above the screen at a random place, falls at its own speed and ends when
- * func_150BE1C4 finds it below the screen. A _BASE and a _RANGE give a random value, a _COUNT the number of whole ones.
+ * view_drop_update finds it below the screen. A _BASE and a _RANGE give a random value.
+ * A _COUNT the number of whole ones.
  */
 #define DROP_X_BASE -135.0f
 #define DROP_X_RANGE 270.0f
@@ -30,40 +31,40 @@
 
 typedef struct {
     s32 owner;
-    s16 field4;
-} BeeCavernEffectPacket;
+    s16 delay;
+} ViewDropEmitterState;
 
 void *memcpy(void *, const void *, u32);
 
-void view_drops_create(s32 arg0, u8 arg1, s32 group) {
-    BeeCavernEffectPacket packet;
+void view_drops_create(s32 camera, u8 eventKey, s32 group) {
+    ViewDropEmitterState packet;
     u8 *effect;
 
-    packet.field4 = 0;
-    packet.owner = arg0;
-    effect = timer_callback_object_create(0x12C, -1, 0x4F, -1, 0, 0x3C, 8, arg1, group);
+    packet.delay = 0;
+    packet.owner = camera;
+    effect = timer_callback_object_create(0x12C, -1, 0x4F, -1, 0, 0x3C, 8, eventKey, group);
     if (effect != 0) {
         memcpy(effect + 0x28, &packet, sizeof(packet));
     }
 }
 typedef struct {
     void *owner;
-    u8 pad4[8];
-    u8 fieldC, fieldD, padE[2];
-    f32 field10;
-    u8 tail14[0x44];
-} BeeCavernPayload;
+    u8 unk_4[8];
+    u8 flags, selector, unk_E[2];
+    f32 speed;
+    u8 unk_14[0x44];
+} ViewDropMotion;
 
 f32 random_fraction(void);
 
-void view_drops_update(TimedEffect *arg0) {
-    BeeCavernEffectPacket *state = (BeeCavernEffectPacket *)(arg0 + 1);
+void view_drops_update(TimedEffect *emitter) {
+    ViewDropEmitterState *state = (ViewDropEmitterState *)(emitter + 1);
     ScreenEffectParams spawn;
     ScreenEffect *effect;
-    BeeCavernPayload payload;
+    ViewDropMotion payload;
 
-    ((BeeCavernEffectPacket *)(arg0 + 1))->field4 -= gFrameTicks;
-    if (((BeeCavernEffectPacket *)(arg0 + 1))->field4 < 0) {
+    ((ViewDropEmitterState *)(emitter + 1))->delay -= gFrameTicks;
+    if (((ViewDropEmitterState *)(emitter + 1))->delay < 0) {
         spawn.x = random_fraction() * DROP_X_RANGE + DROP_X_BASE;
         spawn.y = DROP_START_Y;
         spawn.halfWidth = random_fraction() * DROP_HALF_WIDTH_RANGE + DROP_HALF_WIDTH_BASE;
@@ -82,7 +83,7 @@ void view_drops_update(TimedEffect *arg0) {
         spawn.prim[1] = 0xFF;
         spawn.prim[2] = 0xFF;
         spawn.prim[3] = 0xFF;
-        spawn.unk_23 = 0xFF;
+        spawn.intensity = 0xFF;
         spawn.renderFlags = 0;
         spawn.geometrySet = 0x200004;
         spawn.geometryClear = 0x1F0601;
@@ -92,54 +93,56 @@ void view_drops_update(TimedEffect *arg0) {
         spawn.renderFlags3 = 0x20;
         spawn.primMode = 0;
         spawn.envMode = 7;
+        /* sight_create_full passes a Camera. Byte 0x23D here is its viewIndex. */
         spawn.view = ((Actor *)state->owner)->sightRange;
         spawn.scaleS = 1.0f;
         spawn.scaleT = 1.0f;
         spawn.offsetS = 0.0f;
         spawn.offsetT = 0.0f;
         payload.owner = (void *)state->owner;
-        payload.fieldD = 0;
-        payload.fieldC = 0;
-        payload.field10 = random_fraction() * DROP_SPEED_RANGE + DROP_SPEED_BASE;
-        effect = screen_effect_create(&spawn, 10, 0, 0, 0x58, arg0->unk_0C, 0);
+        payload.selector = 0;
+        payload.flags = 0;
+        payload.speed = random_fraction() * DROP_SPEED_RANGE + DROP_SPEED_BASE;
+        effect = screen_effect_create(&spawn, 10, 0, 0, 0x58, emitter->unk_0C, 0);
         if (effect != 0) {
             memcpy(effect + 1, &payload, 0x58);
         }
-        state->field4 = (u32)random_u32() % DROP_DELAY_COUNT + DROP_DELAY_BASE;
+        state->delay = (u32)random_u32() % DROP_DELAY_COUNT + DROP_DELAY_BASE;
     }
 }
 
-typedef struct BeeCavernActor {
-    u8 pad0[0x318];
-    void *field_318;
-} BeeCavernActor;
+typedef struct ViewDropActor {
+    u8 unk_0[0x318];
+    void *camera;
+} ViewDropActor;
 
-typedef struct BeeCavernEffect {
-    u8 pad0[0x28];
-    BeeCavernActor *field_28;
-} BeeCavernEffect;
+typedef struct ViewDropEmitter {
+    u8 unk_0[0x28];
+    ViewDropActor *camera;
+} ViewDropEmitter;
 
-typedef struct BeeCavernMessage {
-    BeeCavernActor *actor;
-} BeeCavernMessage;
+typedef struct ViewDropEvent {
+    ViewDropActor *actor;
+} ViewDropEvent;
 
-void view_drops_event(BeeCavernEffect *arg0, BeeCavernMessage *arg1, u8 arg2) {
-    if (arg2 == 0x21) {
-        if (arg1->actor == arg0->field_28) {
-            effect_destroy(arg0);
+void view_drops_event(ViewDropEmitter *emitter, ViewDropEvent *event, u8 code) {
+    if (code == 0x21) {
+        if (event->actor == emitter->camera) {
+            effect_destroy(emitter);
         }
-    } else if (arg2 == 0) {
-        BeeCavernActor *actor = arg1->actor;
+    } else if (code == 0) {
+        ViewDropActor *actor = event->actor;
 
-        if (actor->field_318 == arg0->field_28) {
-            effect_destroy(arg0);
+        if (actor->camera == emitter->camera) {
+            effect_destroy(emitter);
         }
     }
 }
 
-s32 func_150BE1C4(void *arg0) {
-    ((ScreenEffect *)arg0)->y = (f32) (((ScreenEffect *)arg0)->y + (((BeeCavernPayload *)((ScreenEffect *)arg0 + 1))->field10 * gFrameTimeStep));
-    if (((ScreenEffect *)arg0)->y > DROP_END_Y) {
+s32 view_drop_update(void *drop) {
+    ((ScreenEffect *)drop)->y = (f32) (((ScreenEffect *)drop)->y +
+        (((ViewDropMotion *)((ScreenEffect *)drop + 1))->speed * gFrameTimeStep));
+    if (((ScreenEffect *)drop)->y > DROP_END_Y) {
         return 0;
     }
     return 1;
@@ -202,15 +205,15 @@ void placed_object_interpolate_packed_path(PlacedObject *object) {
     object->settings.h[1] = (s16) (s32) (progress * 16384.0f);
 }
 
-void *func_150BE438(void *arg0, s32 arg1) {
-    Actor *temp_v1;
+void *model_21_append_joint_angles(void *commands, s32 actorIndex) {
+    Actor *actor;
 
-    *(s16 *)arg0 = 0x68;
-    temp_v1 = &gActors[arg1];
-    ((GameCommand *)arg0)[0].value = temp_v1->unk2E8;
-    ((GameCommand *)arg0)[1].opcode = 0xE;
-    ((GameCommand *)arg0)[1].value = temp_v1->unk2E4.w;
-    return (GameCommand *)arg0 + 2;
+    *(s16 *)commands = 0x68;
+    actor = &gActors[actorIndex];
+    ((GameCommand *)commands)[0].value = actor->unk2E8;
+    ((GameCommand *)commands)[1].opcode = 0xE;
+    ((GameCommand *)commands)[1].value = actor->unk2E4.w;
+    return (GameCommand *)commands + 2;
 }
 typedef struct BeeCavernBounds {
     u8 pad0[0x14C];
@@ -225,23 +228,24 @@ typedef struct BeeCavernHit {
     void *field20;
 } BeeCavernHit;
 void collision_get_actor_ground(void *, void *);
-void model_effect_emit_each(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
-void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
-void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
+void model_effect_emit_each(ModelListBurst *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32,
+                            u8, u8, u8, s32);
+void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32, u8, u8, s32);
+void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
 
-void func_150BE494(void *arg0, u8 arg1, s32 group) {
+void actor_death_model_79_burst(void *actor, u8 eventKey, s32 group) {
     Vec3f position;
     f32 upper;
     f32 lower;
     f32 radius;
     BeeCavernHit hit;
-    Game15080CConfig primary;
-    Game152190Config secondary;
+    ModelListBurst primary;
+    RandomModelBurst secondary;
 
-    if (arg0 != NULL) {
-        radius = (((BeeCavernBounds *)arg0)->lower + ((BeeCavernBounds *)arg0)->upper) * 0.5f;
-        actor_get_collision_cylinder(arg0, &position, &upper, &lower);
-        collision_get_actor_ground(&hit, arg0);
+    if (actor != NULL) {
+        radius = (((BeeCavernBounds *)actor)->lower + ((BeeCavernBounds *)actor)->upper) * 0.5f;
+        actor_get_collision_cylinder(actor, &position, &upper, &lower);
+        collision_get_actor_ground(&hit, actor);
         primary.countBase = 10;
         primary.countRange = 0;
         primary.position = position;
@@ -259,8 +263,9 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
         primary.sizeRange = 0.0f;
         primary.spinRange = 14.098001f;
         primary.chance = 1.0f;
-        primary.unk_40 = 0xB;
-        model_effect_emit_each(&primary, D_800A0010, D_800A0038, 10, NULL, 0, 0, 1, -1, &hit, 55.0f, 0, 0, arg1, group);
+        primary.groundCallback = 0xB;
+        model_effect_emit_each(&primary, gModel79DeathPieceModels, gModel79DeathPieceScales, 10, NULL, 0, 0, 1, -1,
+                               &hit, 55.0f, 0, 0, eventKey, group);
         secondary.countBase = 0x11;
         secondary.countRange = 9;
         secondary.position = position;
@@ -277,40 +282,41 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
         secondary.sizeBase = 0.15100001f;
         secondary.sizeRange = 0.15900001f;
         secondary.spinRange = 29.787f;
-        model_effect_emit(&secondary, D_800A0060, D_800A0064, 1, 10.0f, 0, arg1, group);
+        model_effect_emit(&secondary, gModel79DeathDebrisModels, gModel79DeathDebrisScales, 1, 10.0f, 0, eventKey,
+                          group);
         {
-            Game153CCCConfig particles;
-            Game17CAF0AngleRanges angles;
+            LiquidTrailEmission particles;
+            LiquidTrailAngles angles;
 
             particles.position = position;
-            particles.magnitudeBase = 6.9f;
+            particles.widthBase = 6.9f;
             particles.countBase = 4;
             particles.countRange = 3;
             angles.yawBase = 0;
             angles.yawRange = 0xFF;
             angles.pitchBase = -0x2B;
             angles.pitchRange = 0x1A;
-            particles.variantBase = 3;
-            particles.variantRange = 3;
+            particles.capacityBase = 3;
+            particles.capacityRange = 3;
             particles.lifeBase = 0x1E;
             particles.lifeRange = 0x14;
-            particles.modeBase = 0x9B;
-            particles.modeRange = 0x64;
-            particles.unk_3C = 0x10;
-            particles.unk_3E = 0xF;
-            particles.unk_40 = 0;
+            particles.alphaBase = 0x9B;
+            particles.alphaRange = 0x64;
+            particles.fadeOutStart = 0x10;
+            particles.fadeOutRate = 0xF;
+            particles.groundMaterial = 0;
             particles.kind = 0;
-            particles.magnitudeRange = 14.900001f;
-            particles.scaleBase = 1.281f;
-            particles.scaleRange = 0.54300004f;
-            particles.directionBase = 15.7f;
-            particles.directionRange = 18.9f;
+            particles.widthRange = 14.900001f;
+            particles.gravityBase = 1.281f;
+            particles.gravityRange = 0.54300004f;
+            particles.speedBase = 15.7f;
+            particles.speedRange = 18.9f;
             particles.chance = 0.5f;
-            liquid_trail_emit(&angles, &particles, &hit, arg1, group);
+            liquid_trail_emit(&angles, &particles, &hit, eventKey, group);
             particles.kind = 2;
-            liquid_trail_emit(&angles, &particles, &hit, arg1, group);
+            liquid_trail_emit(&angles, &particles, &hit, eventKey, group);
             particles.kind = 0xA;
-            liquid_trail_emit(&angles, &particles, &hit, arg1, group);
+            liquid_trail_emit(&angles, &particles, &hit, eventKey, group);
         }
     }
 }

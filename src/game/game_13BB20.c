@@ -174,7 +174,7 @@ void collision_query_surfaces(s16 *(**outTriangle)[3], s16 (*groundVertices)[3],
         *outWaterY = -10000.0f;
     }
     for (layer = 0; layer < numLayers; layer++) {
-        if (D_80089120[layer] == 1) {
+        if (gCollisionLayerEnabled[layer] == 1) {
             if (layer == 3 && actor != NULL && (actor->noShoveFlags & 0x200)) {
                 continue;
             }
@@ -187,11 +187,11 @@ void collision_query_surfaces(s16 *(**outTriangle)[3], s16 (*groundVertices)[3],
                 s32 floorIndex;
 
                 list = func_150A6568(x, z, &floorList, skipObjectPlusOne, x, z, minY, maxY);
-                placed_object_build_vertices(list, D_800D37E0, 0);
+                placed_object_build_vertices(list, gCollisionFirstObjectList, 0);
                 if (outWaterY != NULL) {
-                    placed_object_build_vertices(floorList, &D_800D3830, 0);
+                    placed_object_build_vertices(floorList, &gCollisionSecondObjectList, 0);
                     floorIndex = 0;
-                    count = collision_find_placed_object_surfaces(x, z, floorList, &D_800D3830);
+                    count = collision_find_placed_object_surfaces(x, z, floorList, &gCollisionSecondObjectList);
                     if (count != 0) {
                         top = -10000.0f;
                         for (j = 0; j < count; j++) {
@@ -219,7 +219,7 @@ void collision_query_surfaces(s16 *(**outTriangle)[3], s16 (*groundVertices)[3],
                         }
                     }
                 }
-                count = collision_find_placed_object_surfaces(x, z, list, D_800D37E0);
+                count = collision_find_placed_object_surfaces(x, z, list, gCollisionFirstObjectList);
             } else if (layer == 3) {
                 count = collision_find_actor_surfaces(x, z);
             } else {
@@ -301,7 +301,7 @@ void collision_query_surfaces(s16 *(**outTriangle)[3], s16 (*groundVertices)[3],
                             actor->groundTriangleIndex = hit->tri - gCollisionTriangles;
                         }
                     } else if (actor != NULL) {
-                        actor->groundTriangleIndex = (s32 (*)[3])hit->tri - D_800C6070[gActors[hit->id].id];
+                        actor->groundTriangleIndex = (s32 (*)[3])hit->tri - gModelTriangleOffsets[gActors[hit->id].id];
                     }
                     if (base == NULL && outTriangle != NULL) {
                         *outTriangle = hit->tri;
@@ -437,8 +437,8 @@ f32 collision_get_placed_object_height(f32 x, f32 y, f32 z) {
 
     collision_select_layer(2);
     func_150A64C8((s32)x, (s32)z, &output, (s32)y);
-    placed_object_build_vertices(output, &D_800D3830, 0);
-    found = collision_find_placed_object_surfaces((s32)x, (s32)z, output, &D_800D3830);
+    placed_object_build_vertices(output, &gCollisionSecondObjectList, 0);
+    found = collision_find_placed_object_surfaces((s32)x, (s32)z, output, &gCollisionSecondObjectList);
     if (found != 0) {
         result = gSurfaceCandidates[0].height * 0.00390625f;
     } else {
@@ -545,32 +545,32 @@ s32 collision_get_level_height(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
 SpatialNode *spatial_tree_find_leaf(s32, s32);
 s32 spatial_tree_leaf_index(SpatialNode *);
 void visibility_decode_row(s32);
-void func_150F33F8(s32);
+void haunted_house_update_leaf_visibility(s32);
 
-void view_update_leaf(s32 arg0) {
+void view_update_leaf(s32 view) {
     SpatialNode *node;
     s32 x;
     s32 z;
     s32 index;
 
-    D_800DBDC0 = arg0;
-    x = (s32)gCameras[arg0].position.x;
-    z = (s32)gCameras[arg0].position.z;
-    D_800DBDCC = (f32)x;
-    D_800DBDD0 = (f32)z;
+    gViewLeafCameraIndex = view;
+    x = (s32)gCameras[view].position.x;
+    z = (s32)gCameras[view].position.z;
+    gViewLeafX = (f32)x;
+    gViewLeafZ = (f32)z;
     node = spatial_tree_find_leaf(x, z);
-    D_800DBDC8 = node;
+    gViewLeaf = node;
     index = spatial_tree_leaf_index(node);
-    D_800DBDC4 = index;
-    if (index != D_800DBE30[arg0]) {
-        D_800DBE30[arg0] = index;
-        visibility_decode_row(arg0);
+    gViewLeafIndex = index;
+    if (index != gVisibilityRowIndices[view]) {
+        gVisibilityRowIndices[view] = index;
+        visibility_decode_row(view);
     }
     if (gLevel == LEVEL_W3_HAUNTED_HOUSE) {
-        func_150F33F8(arg0);
+        haunted_house_update_leaf_visibility(view);
     }
 }
-SpatialNode *spatial_tree_find_leaf(s32 arg0, s32 arg1) {
+SpatialNode *spatial_tree_find_leaf(s32 x, s32 z) {
     SpatialNode *node;
     s32 off;
 
@@ -578,8 +578,8 @@ SpatialNode *spatial_tree_find_leaf(s32 arg0, s32 arg1) {
     while (node != NULL) {
         off = node->childOffset;
         if (off != 0) {
-            if (GAME13BB20_ABS(arg0 - node->x) <= node->size &&
-                GAME13BB20_ABS(arg1 - node->z) <= node->size) {
+            if (GAME13BB20_ABS(x - node->x) <= node->size &&
+                GAME13BB20_ABS(z - node->z) <= node->size) {
                 node = (SpatialNode *)((u8 *)node + off);
                 continue;
             }
@@ -590,8 +590,8 @@ SpatialNode *spatial_tree_find_leaf(s32 arg0, s32 arg1) {
                 node = NULL;
             }
         } else {
-            if (GAME13BB20_ABS(arg0 - node->x) <= node->size &&
-                GAME13BB20_ABS(arg1 - node->z) <= node->size) {
+            if (GAME13BB20_ABS(x - node->x) <= node->size &&
+                GAME13BB20_ABS(z - node->z) <= node->size) {
                 return node;
             }
             off = node->siblingOffset;
@@ -636,4 +636,4 @@ s32 spatial_tree_leaf_index(SpatialNode *arg0) {
  * alignment to 0x80089130. game_71820 and game_157840 also use them.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u8 D_80089120[4] = { 1, 1, 1, 1 };
+u8 gCollisionLayerEnabled[4] = { 1, 1, 1, 1 };

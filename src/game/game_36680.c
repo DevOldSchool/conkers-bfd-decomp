@@ -8,23 +8,25 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-typedef struct Game36680FourBytes {
+typedef struct SwingingLampPresets {
     u32 word;
-} Game36680FourBytes;
+} SwingingLampPresets;
 
-typedef struct Game36680TwoBytes {
+typedef struct LightFadePresets {
     u16 half;
-} Game36680TwoBytes;
+} LightFadePresets;
 
-/* Byte tables of the point-light handlers in gZoneLightEffectCallbacks. A handler gets its slot number as arg1 and subtracts the first slot of its group: 0x18 for the first three tables (zone_light_start_cycle), 0x45 for the fourth (func_15009A38), 0x33 for the fifth (zone_light_start_swinging_beam_lamp) and 0x38 for the last (zone_light_start_fade).
+/* Each light handler receives its slot in gZoneLightEffectCallbacks.
+ * The cycle tables start at slot 0x18, the owned lights at 0x45,
+ * the swinging lamps at 0x33 and the fades at 0x38.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u8 D_80095B60[4] = { 1, 2, 3, 4 };
-const u8 D_80095B64[4] = { 23, 24, 25, 26 };
-const u8 D_80095B68[4] = { 246, 243, 237, 240 };
-const u8 D_80095B6C[4] = { 27, 28, 29, 30 };
-const Game36680FourBytes D_80095B70 = { 0x02030405 }; // the bytes 2, 3, 4, 5
-const Game36680TwoBytes D_80095B74 = { 0x0001 }; // the bytes 0, 1
+const u8 gZoneLightCyclePresets[4] = { 1, 2, 3, 4 };
+const u8 gZoneLightCycleCallbackSets[4] = { 23, 24, 25, 26 };
+const u8 gZoneLightCycleObjectIds[4] = { 246, 243, 237, 240 };
+const u8 gZoneLightOwnedCallbackSets[4] = { 27, 28, 29, 30 };
+const SwingingLampPresets gZoneSwingingLampPresets = { 0x02030405 }; // the bytes 2, 3, 4, 5
+const LightFadePresets gZoneLightFadePresets = { 0x0001 }; // the bytes 0, 1
 
 void bzero(void *, s32);
 void light_set_ambient(s32, s32, s32, u8);
@@ -109,7 +111,8 @@ void zone_setup_light(u32 index) {
             enabled = (gZones[index].unk_18.w >> 31) & 1;
             callback = gZones[index].unk_20 & 0xFFFF;
             duration = (gZones[index].unk_20 >> 16) & 0xFFFF;
-            light = func_1515D5AC(x, y, z, settings, bgr[2], bgr[1], bgr[0], strength, enabled, duration);
+            light = point_light_create_for_zone(x, y, z, settings, bgr[2], bgr[1], bgr[0], strength, enabled,
+                duration);
             if (light != 0 && callback != 0) {
                 zone_light_start_effect(light, callback);
             }
@@ -150,18 +153,18 @@ void zone_light_start_flicker_20(PointLight *light, u8 arg1) {
 }
 typedef struct {
     u8 bytes[4];
-} Game36680PackedLightIndices;
+} ZoneLightEventSets;
 
-extern Game36680PackedLightIndices D_80082BE0;
+extern ZoneLightEventSets gZoneLightEventSets;
 
-void zone_light_start_event_set(PointLight *light, s32 arg1) {
+void zone_light_start_event_set(PointLight *light, s32 slot) {
     LightSettings descriptor;
-    Game36680PackedLightIndices packed = D_80082BE0;
+    ZoneLightEventSets packed = gZoneLightEventSets;
 
     descriptor.flags = 0;
     descriptor.updateCallback = -1;
     descriptor.timer = 0x12C;
-    descriptor.callbackSet = packed.bytes[arg1 - 3];
+    descriptor.callbackSet = packed.bytes[slot - 3];
     light_effect_create_with_light(&descriptor, light, 0, 0xFF, 1);
 }
 
@@ -170,18 +173,18 @@ void zone_light_start_follow_object(PointLight *light, u8 arg1) {
 }
 typedef struct {
     u8 bytes[5];
-} Game36680PackedLightIndices5;
+} ZoneLightEventSets2;
 
-extern Game36680PackedLightIndices5 D_80082BE4;
+extern ZoneLightEventSets2 gZoneLightEventSets2;
 
-void zone_light_start_event_set_2(PointLight *light, s32 arg1) {
+void zone_light_start_event_set_2(PointLight *light, s32 slot) {
     LightSettings descriptor;
-    Game36680PackedLightIndices5 packed = D_80082BE4;
+    ZoneLightEventSets2 packed = gZoneLightEventSets2;
 
     descriptor.flags = 0;
     descriptor.updateCallback = -1;
     descriptor.timer = 0x12C;
-    descriptor.callbackSet = packed.bytes[arg1 - 8];
+    descriptor.callbackSet = packed.bytes[slot - 8];
     light_effect_create_with_light(&descriptor, light, 0, 0xFF, 1);
 }
 
@@ -198,14 +201,14 @@ void zone_light_start_sparks_row_0(PointLight *light, u8 arg1) {
 void zone_light_start_swing_28(PointLight *light, u8 arg1) {
     light_effect_create_swing_28(light, 0xFF, 1);
 }
-void func_150121C0(LightEffect *arg0);
+void spark_light_create_model(LightEffect *arg0);
 
-void zone_light_start_sparks_with_model(PointLight *light, s32 arg1) {
-    LightEffect *temp_v0;
+void zone_light_start_sparks_with_model(PointLight *light, s32 slot) {
+    LightEffect *sparks;
 
-    temp_v0 = light_effect_create_sparks(light, 0, 2, 0xE, 0xFF, 1);
-    if (temp_v0 != 0) {
-        func_150121C0(temp_v0);
+    sparks = light_effect_create_sparks(light, 0, 2, 0xE, 0xFF, 1);
+    if (sparks != 0) {
+        spark_light_create_model(sparks);
     }
 }
 void swinging_beam_lamp_create(PointLight *arg0, u8 arg1, u8 arg2, s32 arg3);
@@ -243,30 +246,32 @@ void *memcpy(void *, const void *, u32);
 LightEffect *light_effect_create_cycle(PointLight *, u8, u8, u8, s16, s8, s8, s8, s8, s8, s32, u8, s32);
 
 /* What light_effect_create_cycle makes: a light with 0x30 bytes of its own before the payload of the caller. */
-typedef struct Game36680FlickerLight {
+typedef struct ZoneCycleLight {
     LightEffect light;
     u8 unk_18[0x30];
-} Game36680FlickerLight;
+} ZoneCycleLight;
 
-void zone_light_start_cycle(PointLight *light, s32 arg1) {
-    LightEffect *temp_v0;
-    u8 sp40[1];
+void zone_light_start_cycle(PointLight *light, s32 slot) {
+    LightEffect *result;
+    u8 objectId[1];
 
-    sp40[0] = D_80095B68[arg1 - 0x18];
-    temp_v0 = light_effect_create_cycle(light, D_80095B60[arg1 - 0x18], D_80095B64[arg1 - 0x18], 2, 0x12C, 0xC, -1, 0, -1, 1, 1, 0xFF, 1);
-    if (temp_v0 != 0) {
-        memcpy((Game36680FlickerLight *)temp_v0 + 1, sp40, 1);
+    objectId[0] = gZoneLightCycleObjectIds[slot - 0x18];
+    result = light_effect_create_cycle(light, gZoneLightCyclePresets[slot - 0x18],
+                                       gZoneLightCycleCallbackSets[slot - 0x18], 2, 0x12C, 0xC, -1, 0, -1, 1, 1,
+                                       0xFF, 1);
+    if (result != 0) {
+        memcpy((ZoneCycleLight *)result + 1, objectId, 1);
     }
 }
 
-void func_15009A38(PointLight *light, s32 arg1) {
-    LightSettings sp20;
+void zone_light_start_owned_without_update(PointLight *light, s32 slot) {
+    LightSettings settings;
 
-    sp20.flags = 2;
-    sp20.updateCallback = -1;
-    sp20.timer = 0x12C;
-    sp20.callbackSet = D_80095B6C[arg1 - 0x45];
-    light_effect_create_with_light(&sp20, light, 0, 0xFF, 1);
+    settings.flags = 2;
+    settings.updateCallback = -1;
+    settings.timer = 0x12C;
+    settings.callbackSet = gZoneLightOwnedCallbackSets[slot - 0x45];
+    light_effect_create_with_light(&settings, light, 0, 0xFF, 1);
 }
 LightEffect *light_effect_create_flashes(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s8 arg5, u8 arg6, s32 arg7);
 
@@ -338,7 +343,7 @@ void zone_light_start_swing_row_3(PointLight *light, u8 arg1) {
 }
 void light_effect_create_without_update(PointLight *, u8, u8, s32);
 
-void func_15009EC8(PointLight *light, u8 arg1) {
+void zone_light_start_without_update_32(PointLight *light, u8 slot) {
     light_effect_create_without_update(light, 0x20, 0xFF, 1);
 }
 void zone_light_start_switched_sparks_row_3(PointLight *light, u8 arg1) {
@@ -387,19 +392,19 @@ void zone_light_start_flashes_row_2(PointLight *light, u8 arg1) {
     light_effect_create_flashes(light, 2, 0, 2, 0x12C, 0xD, 0xFF, 1);
 }
 
-void zone_light_start_swinging_beam_lamp(PointLight *light, s32 arg1) {
-    Game36680FourBytes sp1C;
+void zone_light_start_swinging_beam_lamp(PointLight *light, s32 slot) {
+    SwingingLampPresets presets;
 
-    sp1C = D_80095B70;
-    swinging_beam_lamp_create(light, *((u8 *)&sp1C + arg1 - 0x33), 0xFF, 1);
+    presets = gZoneSwingingLampPresets;
+    swinging_beam_lamp_create(light, *((u8 *)&presets + slot - 0x33), 0xFF, 1);
 }
 LightEffect *light_effect_create_fade(PointLight *, u8, u8, s32);
 
-void zone_light_start_fade(PointLight *light, s32 arg1) {
-    Game36680TwoBytes sp1C;
+void zone_light_start_fade(PointLight *light, s32 slot) {
+    LightFadePresets presets;
 
-    sp1C = D_80095B74;
-    light_effect_create_fade(light, *((u8 *)&sp1C + arg1 - 0x38), 0xFF, 1);
+    presets = gZoneLightFadePresets;
+    light_effect_create_fade(light, *((u8 *)&presets + slot - 0x38), 0xFF, 1);
 }
 void zone_light_start_swing_row_8(PointLight *light, u8 arg1) {
     light_effect_create_swing(light, 8, 5, 0x12C, 0, 0, 0xFF, 1);
@@ -440,31 +445,31 @@ void zone_light_start_flicker_row_19(PointLight *light, u8 arg1) {
 void zone_light_start_flicker_row_21(PointLight *light, u8 arg1) {
     light_effect_create_flicker(light, 0x15, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-typedef struct Game36680SixIndices {
+typedef struct PendulumObjectIds {
     u8 bytes[6];
-} Game36680SixIndices;
+} PendulumObjectIds;
 
-typedef struct Game36680LightAttachment {
+typedef struct PendulumLightParams {
     f32 offset;
-    f32 scale;
+    f32 angleScale;
     s32 object;
     f32 x;
     f32 y;
     f32 z;
-} Game36680LightAttachment;
+} PendulumLightParams;
 
-s32 func_150B060C(u8, void *);
-extern Game36680SixIndices D_80082BEC;
+s32 light_pendulum_init_attachment(u8, void *);
+extern PendulumObjectIds gLightPendulumObjectIds;
 
-void zone_light_start_pendulum(PointLight *light, s32 arg1) {
+void zone_light_start_pendulum(PointLight *light, s32 slot) {
     LightSettings descriptor;
-    Game36680LightAttachment attachment;
+    PendulumLightParams attachment;
     s32 row;
-    Game36680SixIndices indices = D_80082BEC;
+    PendulumObjectIds indices = gLightPendulumObjectIds;
     LightEffect *result;
 
     row = (gLevel == LEVEL_THE_WINDMILL) ? 1 : 0;
-    if (func_150B060C(indices.bytes[row * 3 + arg1 - 0x49], &attachment) != 0) {
+    if (light_pendulum_init_attachment(indices.bytes[row * 3 + slot - 0x49], &attachment) != 0) {
         descriptor.flags = 0;
         descriptor.updateCallback = 0x17;
         descriptor.timer = 0x12C;
@@ -478,29 +483,29 @@ void zone_light_start_pendulum(PointLight *light, s32 arg1) {
 void zone_light_start_flicker_row_22(PointLight *light, u8 arg1) {
     light_effect_create_flicker(light, 0x16, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-typedef struct Game36680AttachmentObject {
-    u8 pad0[0x10];
+typedef struct PendulumObjectPosition {
+    u8 unk_0[0x10];
     s16 x;
     s16 y;
     s16 z;
-} Game36680AttachmentObject;
+} PendulumObjectPosition;
 
-extern Game36680SixIndices D_80082BF4;
+extern PendulumObjectIds gLongLightPendulumObjectIds;
 
-void zone_light_start_long_pendulum(PointLight *light, s32 arg1) {
+void zone_light_start_long_pendulum(PointLight *light, s32 slot) {
     LightSettings descriptor;
-    Game36680LightAttachment attachment;
+    PendulumLightParams attachment;
     s32 unused;
-    Game36680SixIndices indices = D_80082BF4;
+    PendulumObjectIds indices = gLongLightPendulumObjectIds;
     LightEffect *result;
 
-    attachment.object = (s32)placed_object_find_by_id(indices.bytes[arg1 - 0x50]);
+    attachment.object = (s32)placed_object_find_by_id(indices.bytes[slot - 0x50]);
     if (attachment.object != 0) {
         attachment.offset = -400.0f;
-        attachment.scale = 4.0f;
-        attachment.x = ((Game36680AttachmentObject *)attachment.object)->x;
-        attachment.y = ((Game36680AttachmentObject *)attachment.object)->y;
-        attachment.z = ((Game36680AttachmentObject *)attachment.object)->z;
+        attachment.angleScale = 4.0f;
+        attachment.x = ((PendulumObjectPosition *)attachment.object)->x;
+        attachment.y = ((PendulumObjectPosition *)attachment.object)->y;
+        attachment.z = ((PendulumObjectPosition *)attachment.object)->z;
         descriptor.flags = 0;
         descriptor.updateCallback = 0x17;
         descriptor.timer = 0x12C;
@@ -574,11 +579,11 @@ void zone_ambient_start_effect(s32 arg0) {
 }
 
 void bzero(void *, s32);
-s32 func_1502B8E0(void *, s32, s32, ...);
+s32 asset_load_path_into(void *, s32, s32, ...);
 
 void ground_sprites_load_choices(s32 level) {
     bzero(gGroundSpriteChoices, sizeof(gGroundSpriteChoices));
-    func_1502B8E0(gGroundSpriteChoices, sizeof(gGroundSpriteChoices), 3, 0xC, level, 0xA);
+    asset_load_path_into(gGroundSpriteChoices, sizeof(gGroundSpriteChoices), 3, 0xC, level, 0xA);
     bzero(gGroundSpriteTextures, sizeof(gGroundSpriteTextures));
     bzero(gGroundSpriteFrameAddresses, sizeof(gGroundSpriteFrameAddresses));
 }
@@ -588,7 +593,7 @@ typedef struct Game36680ResourceChoice {
 } Game36680ResourceChoice;
 
 /* The second argument counts variadic resource-path components. */
-void *func_1502B020(s32 *, s32, ...);
+void *asset_find_rom_address(s32 *, s32, ...);
 
 void ground_sprites_find_textures(void) {
     s32 i;
@@ -604,7 +609,7 @@ void ground_sprites_find_textures(void) {
         id = ((Game36680ResourceChoice *)gGroundSpriteChoices)[i].id;
         if (id != 0xFF && (gGroundSpriteTriangleCounts[i] != 0 ||
             ((Game36680ResourceChoice *)gGroundSpriteChoices)[i].id == 0x3B)) {
-            gGroundSpriteTextures[i].source = func_1502B020(&size, 2, 0, id);
+            gGroundSpriteTextures[i].source = asset_find_rom_address(&size, 2, 0, id);
             gGroundSpriteTextures[i].size = (size + 15) & ~15;
             length = gGroundSpriteTextureInfo[id].frameSize;
             if (size == 0 || length == 0) {
@@ -732,7 +737,7 @@ typedef struct {
     Vec3f points[3];
 } Game36680Triangle;
 
-void func_15049350(Game36680Triangle);
+void collision_compute_triangle_plane(Game36680Triangle);
 
 u32 ground_sprites_place_pattern(s16 pattern, s32 variant, s32 slot, s32 shade, u32 nextIndex, s16 **vertices) {
     f32 centerX;
@@ -755,19 +760,19 @@ u32 ground_sprites_place_pattern(s16 pattern, s32 variant, s32 slot, s32 shade, 
         centerY += triangle.points[index].y / 3.0f;
         centerZ += triangle.points[index].z / 3.0f;
     }
-    func_15049350(triangle);
+    collision_compute_triangle_plane(triangle);
     for (index = 1; index <= gGroundSpritePatterns[pattern][0] * 2;) {
         x = gGroundSpritePatterns[pattern][index++] + centerX;
         z = gGroundSpritePatterns[pattern][index++] + centerZ;
-        if (D_800CC214 != 0.0f) {
-            y = (D_800CC21C - D_800CC210 * x - D_800CC218 * z) / D_800CC214;
+        if (gTrianglePlaneY != 0.0f) {
+            y = (gTrianglePlaneDot - gTrianglePlaneX * x - gTrianglePlaneZ * z) / gTrianglePlaneY;
         } else {
             y = centerY;
         }
         nextIndex = ground_sprite_add(nextIndex, slot, shade, (s16)(s32)x, (s32)y, (s32)z,
-                            0x80, ((u8 *)&variant)[3], (s32)D_800BE430 >> slot);
+                            0x80, ((u8 *)&variant)[3], (s32)gGroundSpritePhaseSeedMask >> slot);
     }
-    D_800BE430 ^= 1 << slot;
+    gGroundSpritePhaseSeedMask ^= 1 << slot;
     return nextIndex;
 }
 
@@ -933,10 +938,10 @@ void ground_sprites_create(void) {
  * This unit's complete .data section, 0x80082BE0-0x80082D8C plus end-of-object padding to 0x80082D90.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game36680PackedLightIndices D_80082BE0 = { { 1, 2, 3, 4 } };
-Game36680PackedLightIndices5 D_80082BE4 = { { 10, 9, 12, 11, 13 } };
-Game36680SixIndices D_80082BEC = { { 7, 8, 9, 8, 9, 10 } };
-Game36680SixIndices D_80082BF4 = { { 2, 3, 4, 5, 6, 7 } };
+ZoneLightEventSets gZoneLightEventSets = { { 1, 2, 3, 4 } };
+ZoneLightEventSets2 gZoneLightEventSets2 = { { 10, 9, 12, 11, 13 } };
+PendulumObjectIds gLightPendulumObjectIds = { { 7, 8, 9, 8, 9, 10 } };
+PendulumObjectIds gLongLightPendulumObjectIds = { { 2, 3, 4, 5, 6, 7 } };
 void (*gZoneLightEffectCallbacks[])(PointLight *arg0, s32 arg1) = {
     NULL, (Func1500A94CCallback)zone_light_start_swing_50,
     (Func1500A94CCallback)zone_light_start_flicker_20, zone_light_start_event_set,
@@ -957,7 +962,7 @@ void (*gZoneLightEffectCallbacks[])(PointLight *arg0, s32 arg1) = {
     zone_light_start_pulse_track_50, (Func1500A94CCallback)zone_light_start_swing_row_1,
     (Func1500A94CCallback)zone_light_start_swing_row_2, (Func1500A94CCallback)zone_light_start_flicker_row_4,
     (Func1500A94CCallback)zone_light_start_flicker_row_5, (Func1500A94CCallback)zone_light_start_loud_sparks_row_1,
-    (Func1500A94CCallback)zone_light_start_swing_row_3, (Func1500A94CCallback)func_15009EC8,
+    (Func1500A94CCallback)zone_light_start_swing_row_3, (Func1500A94CCallback)zone_light_start_without_update_32,
     (Func1500A94CCallback)zone_light_start_switched_sparks_row_3, (Func1500A94CCallback)zone_light_start_switched_swing_row_4,
     zone_light_start_pulse_track_60, (Func1500A94CCallback)zone_light_start_swing_row_5,
     (Func1500A94CCallback)zone_light_start_swing_row_6, (Func1500A94CCallback)zone_light_start_flicker_row_7,
@@ -972,9 +977,9 @@ void (*gZoneLightEffectCallbacks[])(PointLight *arg0, s32 arg1) = {
     (Func1500A94CCallback)zone_light_start_sparks_row_5, (Func1500A94CCallback)zone_light_start_swing_row_11,
     (Func1500A94CCallback)zone_light_start_swing_row_12, (Func1500A94CCallback)zone_light_start_color_pulse_row_1_again,
     (Func1500A94CCallback)zone_light_start_flicker_row_17, (Func1500A94CCallback)zone_light_start_flicker_row_18,
-    (Func1500A94CCallback)zone_light_start_flicker_row_19, func_15009A38,
-    func_15009A38, func_15009A38,
-    func_15009A38, zone_light_start_pendulum,
+    (Func1500A94CCallback)zone_light_start_flicker_row_19, zone_light_start_owned_without_update,
+    zone_light_start_owned_without_update, zone_light_start_owned_without_update,
+    zone_light_start_owned_without_update, zone_light_start_pendulum,
     zone_light_start_pendulum, zone_light_start_pendulum,
     (Func1500A94CCallback)zone_light_start_flicker_row_20, (Func1500A94CCallback)zone_light_start_swing_row_13,
     (Func1500A94CCallback)zone_light_start_flicker_row_21, (Func1500A94CCallback)zone_light_start_flicker_row_22,
@@ -988,4 +993,4 @@ void (*gZoneAmbientEffectCallbacks[])(s32 arg0) = {
     NULL, ambient_light_create_pulse, zone_ambient_start_color_cycle, zone_ambient_start_bright_red_flicker,
     zone_ambient_start_switched_light, zone_ambient_start_dim_red_flicker, NULL, NULL,
 };
-const f32 *gGroundSpritePatterns[] = { D_80095BE0, D_80095BFC, D_80095C28 };
+const f32 *gGroundSpritePatterns[] = { gGroundSpritePattern3, gGroundSpritePattern5, gGroundSpritePattern7 };

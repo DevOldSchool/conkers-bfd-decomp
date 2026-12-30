@@ -15,7 +15,7 @@
 /* Shadow, size, range and flag defaults of each placed-object type. placed_objects_load indexes the table with
  * the type of a level list entry and has no bound; 114 is the number of bank 03 models, which the same
  * type selects. */
-const PlacedObjectType D_800A26C0[114] = {
+const PlacedObjectType gPlacedObjectTypeDefaults[114] = {
     { 2, 27, 0, 0, 0, 0x1, 0x4, 0x0 },
     { 0, 0, 0, 0, 0, 0x11, 0x4, 0x0 },
     { 0, 0, 0, 0, 0, 0x1, 0x0, 0x0 },

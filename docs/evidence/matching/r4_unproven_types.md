@@ -19,7 +19,7 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | `func_15194FF4`, second argument | `game_1C1150.c` | `game_83300.c` declares it with another type |
 | Sprite rows of `D_80089760` | `game_15D730.c` | Only row 0x1D has a traced maker, `func_151C5F44`; the other bounce rows, 0x1C among them, have none |
 | Effects of `game_1E6B10.c` | `game_1E6B10.c` | Makers not traced |
-| `Game12F400PuffPayload` | `game_12F400.c` | Offsets only |
+| `ActorBeamEndLink` | `game_12F400.c` | [Maker traced](../names/actor_beam_names.md) to the end sprite in `beam_effect_create_for_actor` |
 | `Game15F680TexturePayload` | `game_15F680.c` | Offsets only |
 | `func_150AF6E4` | `game_DC6B0.c` | Maker not traced |
 | `func_151D4D04` | `game_200930.c` | Maker not traced |
@@ -32,7 +32,7 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | `func_151D8718` | `game_204660.c` | Offsets only |
 | `Game131F30Handle.shape`, owner in `Game131F30Spark` | `game_131F30.c` | The owner is probably `struct178` |
 | `Game169510Grow` | `game_169510.c` | Maker not traced |
-| `Game100810Link.effects` | `game_100810.c` | Class of the effects |
+| `AttachmentTrailState.flares` | `game_100810.c` | [Both traced](../names/attachment_trail_names.md) to flare_beam_effect_create |
 | `Game1CC440Attachments` | `game_1CC440.c` | Class of the members; `Game1CC440NodeData` is another view of the same bytes |
 | `Game1E37D0RingState.data` | `game_1E37D0.c` | `func_151B7678` reads it as an `EffectOwner`; that holds for the two makers found, but the data is whatever the caller copies |
 | `GameE7380Payload` | `game_E7380.c` | No maker passes this callback's number (`func_150BA424`) |
@@ -61,7 +61,7 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | Member | Source | What is open |
 | --- | --- | --- |
 | `FlatQuadEffect.unk_20`, `unk_24` | `include/game_effects.h` | Meaning |
-| `GameA28B0RouteHeader.records` | `game_A28B0.c` | Meaning |
+| `ModelRouteHeader.records` | `game_A28B0.c` | Meaning |
 | `struct126.unk_1B1`, `unk_56`, `unk_7A` | `include/types.h` | Meaning |
 | `Game71820Hit` flags in `func_151AA264` | `game_1D6E80.c` | Meaning of the bits |
 | `Game131F30Spark.unk_70` | `game_131F30.c` | What the value sent with event 0x38 means (`func_15105548`) |
@@ -91,7 +91,7 @@ prove that they are the same object.
   another part of it.
 - `SoundSource`, `SoundArrayRecord` and `Game1E73B0SoundRecord`: one sound
   record.
-- `Game12F400Animation` and `Game12DAB0BeamState`: one beam payload.
+- `ActorBeamAnimation` and `ActorBeamParams`: one beam payload.
 - `Game11CC60Link` and `Game11C2B0Link`: one beam payload.
 - `Game144C70VertexState`: a view of `PlacedObject`.
 - `Game1F1F60Hit` and `HitAEB40`, the record that `func_15081690` fills: the
@@ -100,8 +100,8 @@ prove that they are the same object.
   `Game1A6360Drop` and `Game111670Fader`: views of effect type 0xE.
 - `Game1944C0SpritePacket`, `Game1B9210EffectPacket`, `GameE8C10EffectPacket`
   and `GameE4550Packet`: what `func_15168800` copies.
-- `Game12E540LinkState` and `Game12DAB0GlowState`; `Game12E540Children`,
-  `Game12E540BeamState` and `Game12DAB0BeamState`.
+- `ActorBeamSurfaceState` and `ActorBeamSurfaceInit`; `ActorBeamChildren`,
+  `ActorBeamState` and `ActorBeamParams`.
 - `Game128D70Shot` and `Game1EF500TrailExt`.
 - `Game3E890Controller` and `Game3E890Motion`.
 - `Game11C2B0PartHandle` and `Game1D4E00Curve`: effect type 0x2D.
@@ -117,6 +117,6 @@ prove that they are the same object.
   `Game1765E0Effect`, `Game1765E0DispatchState` and
   `Game1844C0RenderActor`: older names of the shared effect classes, used in
   the callback tables of `include/globals.h`.
-- `Game6A3D0Resource` and `GameA28B0RouteHeader`: the 0x10 bytes before a
+- `Game6A3D0Resource` and `ModelRouteHeader`: the 0x10 bytes before a
   model's `AnimationRoute` table.
 - `Game58F80Anim`: a view of `struct197`.

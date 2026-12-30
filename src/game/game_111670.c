@@ -11,7 +11,7 @@
 f32 sinf(f32);
 f32 cosf(f32);
 
-void func_150E41C0(void) {
+void shot_impacts_update_camera_center(void) {
     s32 x;
     s32 y;
     s32 z;
@@ -36,17 +36,17 @@ void func_150E41C0(void) {
     x = (s32)((f32)x + (zero + (depth * trig)));
     z = (s32)((f32)z + ((depth * cosine) - zero));
     y = (s32)((f32)y + horizontal);
-    D_800D99F0[0] = x;
-    D_800D99F0[2] = z;
-    D_800D99F0[1] = y;
+    gCameraShotImpactCenter[0] = x;
+    gCameraShotImpactCenter[2] = z;
+    gCameraShotImpactCenter[1] = y;
 }
 /* Call context: material_get_kind: matched US definition in src/game/game_13BB20.c */
 s32 material_get_kind(s32);
 
-void func_150E4550(f32, f32, f32, s32, s32, s32, s32); /* extern */
+void shot_impact_create(f32, f32, f32, s32, s32, s32, s32); /* extern */
 s32 collision_get_level_height(s32, s32, s32, s32 *);        /* extern */
 
-void func_150E42F8(s32 arg0) {
+void shot_impacts_sample_ground(s32 attempts) {
     s32 x;
     s32 y;
     s32 z;
@@ -60,9 +60,9 @@ void func_150E42F8(s32 arg0) {
 
     surface = NULL;
     limit = -10000.0f;
-    baseX = (s32) D_800D99F0[0];
-    baseZ = (s32) D_800D99F0[2];
-    for (i = 0; i < arg0; i++) {
+    baseX = (s32) gCameraShotImpactCenter[0];
+    baseZ = (s32) gCameraShotImpactCenter[2];
+    for (i = 0; i < attempts; i++) {
         y = 10000;
         x = ((s32)random_u32() % 500) + baseX;
         z = ((s32)random_u32() % 500) + baseZ;
@@ -72,13 +72,13 @@ void func_150E42F8(s32 arg0) {
             if ((index >= 0) && (index < gCollisionTriangleCount)) {
                 result = material_get_kind(gCollisionSurfaceFlags[index]);
                 if (result != 0) {
-                    func_150E4550((f32) x, (f32) y, (f32) z, 0, result, (s32)surface, 0xFF);
+                    shot_impact_create((f32) x, (f32) y, (f32) z, 0, result, (s32)surface, 0xFF);
                 }
             }
         }
     }
 }
-void func_150E4514(s32 arg0) {
-    func_150E41C0();
-    func_150E42F8(arg0 / 30);
+void shot_impacts_scatter_near_camera(s32 intensity) {
+    shot_impacts_update_camera_center();
+    shot_impacts_sample_ground(intensity / 30);
 }

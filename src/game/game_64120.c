@@ -29,7 +29,8 @@ typedef struct ActorLookTurnRate {
 /* The look-at (head turning) tables. actor_look_check_suppression takes a model type's group from gActorLookGroupsByType (group
  * number + 1, 0 for none) and looks for the model's animation in that group's list: gActorLookAnimationLists points
  * to the 24 lists and gActorLookAnimationCounts gives their lengths. gActorLookLimits holds the yaw and pitch limits that
- * func_15036F34 and actor_look_get_limits select by row, gActorLookTurnRates the turn rates of actor_look_update_joint.
+ * actor_joint_look_at_actor and actor_look_get_limits select by row.
+ * gActorLookTurnRates gives the turn rates of actor_look_update_joint.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u16 gActorLookAnimationsGroup11[117] = {
@@ -166,24 +167,24 @@ void actor_look_select_target(f32 *, s32, s32, s32, f32, s32, s32);
 void actor_look_update_joint(s32, s32, f32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 gActorLookTarget[3];
 
-void func_15036CE8(void) {
+void actor_joint_look_at_target(void) {
     Actor *record;
-    s32 first;
-    ActorLookState *block;
+    s32 limitRow;
+    ActorLookState *lookState;
     f32 value;
     s32 kind;
     s32 alpha;
-    f32 range;
+    f32 yawRange;
     s32 last;
     u32 id;
-    u8 mode;
+    u8 originJoint;
 
     alpha = 0xFF;
-    range = 90.0f;
+    yawRange = 90.0f;
     id = gDebugActorIndex;
     record = &gActors[id];
-    block = record->lookJoints;
-    if (block != 0) {
+    lookState = record->lookJoints;
+    if (lookState != 0) {
         kind = record->id;
         switch (kind) {
         case 0x3B:
@@ -211,36 +212,36 @@ void func_15036CE8(void) {
             gActorLookSlot = 1;
             return;
         }
-        first = 0;
+        limitRow = 0;
         last = 1;
         if (gActorLookSlot == 0) {
-            mode = 7;
+            originJoint = 7;
             last = 0;
-            first = 1;
-            if (gActorCurrent->unk2F8 & 0x100) {
-                block->field3A[0] = 0x2D;
-                block->field40[0] = 0x40;
+            limitRow = 1;
+            if (gActorCurrent->lookAndAnimationFlags & 0x100) {
+                lookState->field3A[0] = 0x2D;
+                lookState->field40[0] = 0x40;
             } else {
                 value = -99999.0f;
-                if (value == block->yaw[0]) {
+                if (value == lookState->yaw[0]) {
                     gActorLookSlot = 1;
                     return;
                 }
             }
         } else {
-            mode = 0xC;
+            originJoint = 0xC;
             // RULE-EXCEPTION: compiler-deleted, dead store; value is not read on this path, but the constant fill for the stores below then follows the mode load (0x15036E38 addiu $v1,$zero,0xC between lui $at and 0x15036E3C lwc1 $fv0); without it the fill precedes it (score 200)
             value = -99999.0f;
         }
-        if (gActorLookSlot == 0 && !(gActorCurrent->unk2F8 & 0x100)) {
+        if (gActorLookSlot == 0 && !(gActorCurrent->lookAndAnimationFlags & 0x100)) {
             gActorLookTarget[0] = -99999.0f;
             gActorLookTarget[1] = -99999.0f;
             gActorLookTarget[2] = -99999.0f;
         } else {
-            actor_look_select_target(gActorLookTarget, mode, 0, gDebugActorIndex, range, alpha, 0);
+            actor_look_select_target(gActorLookTarget, originJoint, 0, gDebugActorIndex, yawRange, alpha, 0);
         }
-        actor_look_update_joint(mode, 0, gActorLookTarget, gDebugActorIndex, first, 0, gActorLookSlot, 3, 0, 0,
-                                0, last, 0);
+        actor_look_update_joint(originJoint, 0, gActorLookTarget, gDebugActorIndex, limitRow, 0,
+                                gActorLookSlot, 3, 0, 0, 0, last, 0);
         gActorLookSlot++;
     }
 }
@@ -248,13 +249,13 @@ void actor_look_select_actor_target(f32 *output, s32 originJoint, s32 basisJoint
                                     s32 preferredType, f32 *bestDistance, s32 bypass, s32 playersOnly,
                                     s32 extendRange, s32 axisMode);
 
-void func_15036F34(void) {
-    const ActorLookLimits *e;
-    s32 modeA;
-    s32 speed;
-    s32 entry;
+void actor_joint_look_at_actor(void) {
+    const ActorLookLimits *limits;
+    s32 originJoint;
+    s32 rateRow;
+    s32 limitRow;
     s32 style;
-    s32 modeB;
+    s32 basisJoint;
     f32 range;
     f32 yOffset;
     s32 smooth;
@@ -269,8 +270,8 @@ void func_15036F34(void) {
 
     alpha = 0x100;
     hold = 1;
-    speed = 1;
-    entry = 2;
+    rateRow = 1;
+    limitRow = 2;
     style = 3;
     force = 0;
     smooth = 0;
@@ -283,94 +284,94 @@ void func_15036F34(void) {
     range = 1600000000.0f;
     switch (gActors[gDebugActorIndex].id) {
     case 0x82:
-        modeA = 0xC;
-        modeB = 1;
+        originJoint = 0xC;
+        basisJoint = 1;
         break;
     case 0xA2:
-        modeA = 4;
-        modeB = 3;
+        originJoint = 4;
+        basisJoint = 3;
         break;
     case 0xA4:
-        modeA = 4;
-        modeB = 3;
+        originJoint = 4;
+        basisJoint = 3;
         break;
     case 0x5E:
-        modeA = 4;
-        modeB = 3;
+        originJoint = 4;
+        basisJoint = 3;
         break;
     case 0x97:
-        modeA = 4;
-        modeB = 3;
+        originJoint = 4;
+        basisJoint = 3;
         break;
     case 0x31:
-        modeA = 5;
-        modeB = 4;
+        originJoint = 5;
+        basisJoint = 4;
         break;
     case 0x8B:
-        modeA = 0x21;
-        modeB = 0x20;
+        originJoint = 0x21;
+        basisJoint = 0x20;
         break;
     case 0x87:
     case 0xB5:
-        modeA = 4;
-        modeB = 3;
+        originJoint = 4;
+        basisJoint = 3;
         break;
     case 0x86:
         if (gActorLookSlot == 0) {
-            modeA = 4;
-            modeB = 3;
-            speed = 10;
+            originJoint = 4;
+            basisJoint = 3;
+            rateRow = 10;
         } else {
-            modeA = 5;
-            modeB = 4;
+            originJoint = 5;
+            basisJoint = 4;
         }
         break;
     case 0x99:
         if (gActorLookSlot == 0) {
-            modeA = 4;
-            modeB = 3;
-            speed = 10;
+            originJoint = 4;
+            basisJoint = 3;
+            rateRow = 10;
         } else {
-            modeA = 5;
-            modeB = 4;
+            originJoint = 5;
+            basisJoint = 4;
         }
         break;
     case 0x11:
         if (gActorLookSlot == 0) {
-            modeA = 4;
-            modeB = 3;
-            speed = 10;
+            originJoint = 4;
+            basisJoint = 3;
+            rateRow = 10;
         } else {
-            modeA = 5;
-            modeB = 4;
+            originJoint = 5;
+            basisJoint = 4;
         }
         break;
     case 0x14:
         if (gActorLookSlot == 0) {
-            modeA = 4;
-            modeB = 3;
-            speed = 10;
+            originJoint = 4;
+            basisJoint = 3;
+            rateRow = 10;
         } else {
-            modeA = 5;
-            modeB = 4;
+            originJoint = 5;
+            basisJoint = 4;
         }
         break;
     case 0x79:
-        modeA = 0x1B;
-        modeB = 0x1A;
+        originJoint = 0x1B;
+        basisJoint = 0x1A;
         break;
     case 0x21:
-        modeA = 0x19;
-        modeB = 0x18;
+        originJoint = 0x19;
+        basisJoint = 0x18;
         break;
     case 0x7B:
         if (gActorLookSlot == 0) {
-            modeA = 3;
-            modeB = 2;
+            originJoint = 3;
+            basisJoint = 2;
         } else {
             yOffset = -165.0f;
-            entry = 10;
-            speed = 7;
+            limitRow = 10;
+            rateRow = 7;
             switch (gActors[gDebugActorIndex].animationId.uh) {
             case 7:
             case 9:
@@ -379,94 +380,94 @@ void func_15036F34(void) {
             case 0x14:
                 alpha = 0x7E;
                 yOffset = 0.0f;
-                speed = 9;
-                entry = 11;
+                rateRow = 9;
+                limitRow = 11;
                 break;
             default:
                 reset = 1;
             }
             if (gActorLookSlot == 1) {
-                modeA = 0x16;
-                modeB = 0x16;
+                originJoint = 0x16;
+                basisJoint = 0x16;
                 blend = 2;
                 force = 1;
             } else {
-                modeA = 0x1A;
-                modeB = 0x1A;
+                originJoint = 0x1A;
+                basisJoint = 0x1A;
                 blend = 1;
             }
         }
         track = 1;
         break;
     case 0x7C:
-        modeA = 1;
-        modeB = 0;
+        originJoint = 1;
+        basisJoint = 0;
         lock = 1;
         blend = 3;
         break;
     case 0x6C:
-        modeA = 0x11;
-        modeB = 0x10;
+        originJoint = 0x11;
+        basisJoint = 0x10;
         break;
     case 0x34:
-        modeA = 4;
-        modeB = 3;
+        originJoint = 4;
+        basisJoint = 3;
         break;
     case 0x76:
-        modeA = 4;
-        modeB = 3;
+        originJoint = 4;
+        basisJoint = 3;
         break;
     case 0x69:
-        modeA = 4;
-        modeB = 3;
+        originJoint = 4;
+        basisJoint = 3;
         break;
     case 0x8A:
         if (gMultiplayer != 0) {
             return;
         }
-        modeA = 4;
-        modeB = 0;
+        originJoint = 4;
+        basisJoint = 0;
         if (gActors[gDebugActorIndex].unk2E8 == 1) {
             return;
         }
         yOffset = -100.0f;
         style = 2;
-        entry = 0xC;
+        limitRow = 0xC;
         break;
     case 0x5A:
     case 0x5F:
     case 0x74:
     case 0x7A:
     case 0x8D:
-        modeA = 3;
-        modeB = 2;
+        originJoint = 3;
+        basisJoint = 2;
         break;
     case 0x58:
-        modeA = 4;
-        modeB = 3;
+        originJoint = 4;
+        basisJoint = 3;
         break;
     case 0x5B:
-        modeA = 4;
-        modeB = 3;
+        originJoint = 4;
+        basisJoint = 3;
         break;
     case 0x54:
-        modeA = 0x1D;
-        modeB = 0x1C;
+        originJoint = 0x1D;
+        basisJoint = 0x1C;
         lock = 1;
         break;
     case 0x29:
-        modeA = 2;
-        modeB = 1;
+        originJoint = 2;
+        basisJoint = 1;
         break;
     case 0x4B:
         if (gActorLookSlot == 0) {
-            modeA = 0x2B;
-            modeB = 4;
-            speed = 6;
+            originJoint = 0x2B;
+            basisJoint = 4;
+            rateRow = 6;
             hold = 0;
         } else {
-            modeA = 0x2C;
-            modeB = 4;
+            originJoint = 0x2C;
+            basisJoint = 4;
         }
         lock = 1;
         track = 1;
@@ -474,117 +475,117 @@ void func_15036F34(void) {
     case 0x50:
     case 0x9A:
     case 0x9B:
-        modeA = 0xD;
-        modeB = 2;
+        originJoint = 0xD;
+        basisJoint = 2;
         break;
     case 0x4A:
-        modeA = 1;
-        modeB = 0;
+        originJoint = 1;
+        basisJoint = 0;
         style = 1;
         smooth = 1;
         break;
     case 0x47:
-        modeA = 1;
-        modeB = 0;
+        originJoint = 1;
+        basisJoint = 0;
         style = 1;
         smooth = 1;
         break;
     case 0x44:
-        modeA = 3;
-        modeB = 3;
+        originJoint = 3;
+        basisJoint = 3;
         break;
     case 0x28:
         if (gActorLookSlot == 0) {
-            modeA = 2;
-            modeB = 0;
+            originJoint = 2;
+            basisJoint = 0;
             style = 1;
             smooth = 1;
-            speed = 4;
+            rateRow = 4;
             snap = 1;
         } else {
-            modeA = 3;
-            modeB = 2;
+            originJoint = 3;
+            basisJoint = 2;
             style = 2;
             smooth = 1;
-            speed = 4;
+            rateRow = 4;
             snap = 1;
         }
         break;
     case 0x2B:
-        modeA = 1;
-        modeB = 0;
-        entry = 3;
-        speed = 3;
+        originJoint = 1;
+        basisJoint = 0;
+        limitRow = 3;
+        rateRow = 3;
         style = 1;
         smooth = 1;
         lock = 1;
         break;
     case 0x3A:
     case 0x3D:
-        modeA = 5;
-        modeB = 4;
-        entry = 5;
+        originJoint = 5;
+        basisJoint = 4;
+        limitRow = 5;
         break;
     case 0x53:
     case 0xA5:
-        modeA = 5;
-        modeB = 0;
-        entry = 7;
+        originJoint = 5;
+        basisJoint = 0;
+        limitRow = 7;
         break;
     case 0x36:
-        modeA = 4;
-        modeB = 3;
-        entry = 4;
+        originJoint = 4;
+        basisJoint = 3;
+        limitRow = 4;
         break;
     case 0x2D:
-        modeA = 5;
-        modeB = 4;
+        originJoint = 5;
+        basisJoint = 4;
         lock = 1;
         break;
     case 0x0C:
     case 0x16:
     case 0x22:
     case 0xB3:
-        modeA = 4;
-        modeB = 3;
+        originJoint = 4;
+        basisJoint = 3;
         break;
     case 0x7D:
-        modeA = 4;
-        modeB = 3;
+        originJoint = 4;
+        basisJoint = 3;
         break;
     case 0x20:
     case 0x8C:
     case 0x93:
-        modeA = 2;
-        modeB = 1;
+        originJoint = 2;
+        basisJoint = 1;
         break;
     case 0x05:
     case 0xAD:
     case 0xAE:
     case 0xAF:
         if (gActorLookSlot == 0) {
-            modeA = 1;
-            modeB = 0;
-            speed = 2;
+            originJoint = 1;
+            basisJoint = 0;
+            rateRow = 2;
             hold = 0;
         } else {
-            modeA = 0x10;
-            modeB = 1;
+            originJoint = 0x10;
+            basisJoint = 1;
         }
         break;
     case 0x12:
         style = 2;
-        entry = 8;
+        limitRow = 8;
         track = 1;
         if (gActorLookSlot == 0) {
-            modeA = 1;
-            modeB = 0;
+            originJoint = 1;
+            basisJoint = 0;
         } else if (gActorLookSlot == 1) {
-            modeA = 3;
-            modeB = 0;
+            originJoint = 3;
+            basisJoint = 0;
         } else {
-            modeA = 5;
-            modeB = 0;
+            originJoint = 5;
+            basisJoint = 0;
         }
         lock = 1;
         break;
@@ -596,13 +597,13 @@ void func_15036F34(void) {
         gActorLookTarget[1] = -99999.0f;
         gActorLookTarget[2] = -99999.0f;
     } else if (gActorLookSlot == 0 || force) {
-        e = &gActorLookLimits[entry - 1];
-        actor_look_select_actor_target(gActorLookTarget, modeA, modeB, gDebugActorIndex,
-                                       e->yawMargin + e->maxYaw, alpha, &range, smooth, lock, track, blend);
+        limits = &gActorLookLimits[limitRow - 1];
+        actor_look_select_actor_target(gActorLookTarget, originJoint, basisJoint, gDebugActorIndex,
+                                       limits->yawMargin + limits->maxYaw, alpha, &range, smooth, lock, track, blend);
         gActorLookTarget[1] += yOffset;
     }
-    actor_look_update_joint(modeA, modeB, gActorLookTarget, gDebugActorIndex, entry, speed, gActorLookSlot,
-                            style, smooth, snap, 0, hold, blend);
+    actor_look_update_joint(originJoint, basisJoint, gActorLookTarget, gDebugActorIndex, limitRow, rateRow,
+                            gActorLookSlot, style, smooth, snap, 0, hold, blend);
     gActorLookSlot++;
 }
 void actor_look_direction_angles(f32 *, f32 *, f32, f32, f32, s32);
@@ -661,7 +662,7 @@ s32 actor_look_apply_override(s32 actorIndex, f32 *output) {
     s32 mode;
 
     actor = &gActors[actorIndex];
-    mode = actor->unk2F8 & 7;
+    mode = actor->lookAndAnimationFlags & 7;
     if (mode == 1) {
         output[0] = gCameras->position.x;
         output[1] = gCameras->position.y;
@@ -687,7 +688,7 @@ s32 actor_look_apply_override(s32 actorIndex, f32 *output) {
     return 0;
 }
 /* Lists 10 and 19 through 23 use the creature draw callbacks in game_1A20A0.c.
- * Their Game174BF0Actor has x, y and z at 0x98, 0x9C and 0xA0. */
+ * Their CreatureFlockMember has x, y and z at 0x98, 0x9C and 0xA0. */
 typedef struct Game64120Node {
     EffectLink link;
     u8 unk_0C[0x8C];
@@ -696,14 +697,14 @@ typedef struct Game64120Node {
 
 ActorAttachment *attachment_find_by_id(s32, Actor *);
 s32 actor_look_find_candidate(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
-void func_1507E9E8(Actor *, s32);
+void actor_look_target_index_noop(Actor *, s32);
 void *actor_find_by_id(u8);
 
 /*
  * This unit's .data section, 0x80084380-0x80084409 plus end-of-object padding to 0x80084410:
  * the 24 animation-id lists actor_look_check_suppression selects by group (u16 arrays in this unit's
  * .rodata, gActorLookAnimationCounts holds their lengths), the eight-word initializer actor_look_select_target copies
- * into its frame, the ring index actor_look_select_target keeps, and the motion offsets func_1503A678
+ * into its frame, the ring index actor_look_select_target keeps, and the motion offsets actor_joint_scale_model_22
  * selects by gActorLookSlot.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
@@ -886,10 +887,10 @@ void actor_look_select_target(f32 *output, s32 originJoint, s32 basisJoint, s32 
         }
     }
     if (state == 1) {
-        func_1507E9E8(record, result - 1);
+        actor_look_target_index_noop(record, result - 1);
     } else if (state == 2) {
         if (gTargetPoints[bestIndex].unk_12 != 0) {
-            func_1507E9E8(record, gTargetPoints[bestIndex].unk_12 - 1);
+            actor_look_target_index_noop(record, gTargetPoints[bestIndex].unk_12 - 1);
         }
     } else if (state == 3) {
         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
@@ -962,10 +963,11 @@ s32 actor_look_find_candidate(f32 *output, s32 originJoint, s32 basisJoint, s32 
         if (excludedType == gActors[index].id) {
             continue;
         }
-        if ((playersOnly != 0 || (gActors[ownerIndex].unk2F8 & 7) == 4) && gActors[index].playerIndex == 0xFF) {
+        if ((playersOnly != 0 ||
+             (gActors[ownerIndex].lookAndAnimationFlags & 7) == 4) && gActors[index].playerIndex == 0xFF) {
             continue;
         }
-        if ((gActors[ownerIndex].unk2F8 & 7) == 5 && gActors[index].playerIndex != 0xFF) {
+        if ((gActors[ownerIndex].lookAndAnimationFlags & 7) == 5 && gActors[index].playerIndex != 0xFF) {
             continue;
         }
         dx = gActors[ownerIndex].x_position - gActors[index].x_position;
@@ -976,12 +978,13 @@ s32 actor_look_find_candidate(f32 *output, s32 originJoint, s32 basisJoint, s32 
         dz *= dz;
         dy *= dy;
         distance = dx + dz + dy;
-        if (index == gActors[ownerIndex].unk222 && (gActors[ownerIndex].moveMode == 1 || gActors[ownerIndex].moveMode == 0xC)) {
+        if (index == gActors[ownerIndex].scriptTarget && (gActors[ownerIndex].moveMode == 1 ||
+             gActors[ownerIndex].moveMode == 0xC)) {
             distance = 0.0f;
         }
         if ((distance < radius && distance < *bestDistance) || preferredType == gActors[index].id) {
-            if (actor_look_accept_target(ownerIndex, originJoint, basisJoint, gActors[index].unk_1A4,
-                                         gActors[index].unk_1AA, gActors[index].unk_1A8, output, yawRange,
+            if (actor_look_accept_target(ownerIndex, originJoint, basisJoint, gActors[index].boxFrontX,
+                                         gActors[index].boxTopY, gActors[index].boxFrontZ, output, yawRange,
                                          bypass, axisMode) != 0) {
                 *bestDistance = distance;
                 found = index;
@@ -1141,7 +1144,7 @@ void actor_look_update_joint(s32 originJoint, s32 basisJoint, f32 *targetPoint, 
         block->field40[slot] = 0;
         return;
     }
-    flag = record->unk2FB & 4;
+    flag = record->poseFlags & 4;
     if (!found && flag) {
         if (block->field36[slot] == 0) {
             block->field33[slot] = 10;
@@ -1674,55 +1677,55 @@ void actor_update_model_box_points(Actor *actor) {
             y *= m;
             z *= m;
             inv = 127.0f / k;
-            actor->unk_1B8[0] = x * inv;
-            actor->unk_1B8[1] = y * inv;
-            actor->unk_1B8[2] = z * inv;
+            actor->boxForward[0] = x * inv;
+            actor->boxForward[1] = y * inv;
+            actor->boxForward[2] = z * inv;
         } else {
             m = sqrtf(x * x + y * y + z * z);
             if (m) {
                 m = 127.0f / m;
             }
-            actor->unk_1B8[0] = x * m;
-            actor->unk_1B8[1] = y * m;
-            actor->unk_1B8[2] = z * m;
+            actor->boxForward[0] = x * m;
+            actor->boxForward[1] = y * m;
+            actor->boxForward[2] = z * m;
             x = y = z = 0.0f;
         }
-        actor->unk_1A4 = (*v)[3][0] + x;
-        actor->unk1A6 = (*v)[3][1] + y;
-        actor->unk_1A8 = (*v)[3][2] + z;
-        actor->unk_1AA = (*v)[3][1] + by;
-        actor->unk_1AC = actor->unk_1A4 + ax + bx;
-        actor->unk_1AE = actor->unk1A6 + ay + by;
-        actor->unk_1B0 = actor->unk_1A8 + az + bz;
-        actor->unk_1B2 = actor->unk_1A4 - ax + bx;
-        actor->unk_1B4 = actor->unk1A6 - ay + by;
-        actor->unk_1B6 = actor->unk_1A8 - az + bz;
+        actor->boxFrontX = (*v)[3][0] + x;
+        actor->boxFrontY = (*v)[3][1] + y;
+        actor->boxFrontZ = (*v)[3][2] + z;
+        actor->boxTopY = (*v)[3][1] + by;
+        actor->boxPointAX = actor->boxFrontX + ax + bx;
+        actor->boxPointAY = actor->boxFrontY + ay + by;
+        actor->boxPointAZ = actor->boxFrontZ + az + bz;
+        actor->boxPointBX = actor->boxFrontX - ax + bx;
+        actor->boxPointBY = actor->boxFrontY - ay + by;
+        actor->boxPointBZ = actor->boxFrontZ - az + bz;
     } else {
         height = (gModelDescriptors[actor->id] != NULL) ? gModelDescriptors[actor->id]->boxHeight : 0;
         actor_get_size(actor, &h, &u1, &u2);
-        actor->unk_1A4 = actor->x_position;
-        actor->unk1A6 = actor->y_position + (h * 7) / 8;
-        actor->unk_1A8 = actor->z_position;
-        actor->unk_1AA = actor->unk1A6 + height * actor->y_scale;
-        actor->unk_1AC = actor->unk_1A4;
-        actor->unk_1AE = actor->unk_1AA;
-        actor->unk_1B0 = actor->unk_1A8;
-        actor->unk_1B2 = actor->unk_1A4;
-        actor->unk_1B4 = actor->unk_1AA;
-        actor->unk_1B6 = actor->unk_1A8;
+        actor->boxFrontX = actor->x_position;
+        actor->boxFrontY = actor->y_position + (h * 7) / 8;
+        actor->boxFrontZ = actor->z_position;
+        actor->boxTopY = actor->boxFrontY + height * actor->y_scale;
+        actor->boxPointAX = actor->boxFrontX;
+        actor->boxPointAY = actor->boxTopY;
+        actor->boxPointAZ = actor->boxFrontZ;
+        actor->boxPointBX = actor->boxFrontX;
+        actor->boxPointBY = actor->boxTopY;
+        actor->boxPointBZ = actor->boxFrontZ;
         actor->lookYaw = 0;
     }
 }
 
-void func_1503A60C(void) {
-    f32 (*temp_v0)[4];
-    Actor *temp_v1;
+void actor_joint_set_matrix_1_translation(void) {
+    f32 (*matrix)[4];
+    Actor *actor;
 
-    temp_v0 = gActors[gDebugActorIndex].jointMatrices[1];
-    temp_v1 = &gActors[gDebugActorIndex];
-    temp_v0[3][0] = temp_v1->unk_174;
-    temp_v0[3][1] = gActors[gDebugActorIndex].y_position;
-    temp_v0[3][2] = gActors[gDebugActorIndex].unk_178;
+    matrix = gActors[gDebugActorIndex].jointMatrices[1];
+    actor = &gActors[gDebugActorIndex];
+    matrix[3][0] = actor->unk_174;
+    matrix[3][1] = gActors[gDebugActorIndex].y_position;
+    matrix[3][2] = gActors[gDebugActorIndex].unk_178;
 }
 
 void matrix_identity(void *);
@@ -1730,60 +1733,60 @@ void matrix_scale(void *, f32, f32, f32);
 void matrix_multiply(void *, void *, void *);
 void bcopy(void *, void *, s32);
 
-void func_1503A678(void) {
-    f32 factor;
-    f32 inverse;
+void actor_joint_scale_model_22(void) {
+    f32 xzScale;
+    f32 inverseScale;
     f32 scale[3];
     Actor *record;
-    f32 (*motion)[4][4];
+    f32 (*jointMatrix)[4][4];
     u8 transform[0x40];
     u8 transformed[0x40];
-    f32 original[3];
+    f32 translation[3];
 
     // RULE-EXCEPTION: once-used record pointer for the type test; indexing gActors[gDebugActorIndex] there instead shrinks the frame from 0xD8 to 0xD0 (addiu sp,sp,-0xD8 at 0x1503A678) and swaps v1/v0 from 0x1503A6B8 (scores 176)
     record = &gActors[gDebugActorIndex];
     if (record->id != 0x22) {
         return;
     }
-    factor = gActors[gDebugActorIndex].unk_20A;
-    factor *= 0.015625f;
-    factor += 1.0f;
+    xzScale = gActors[gDebugActorIndex].unk_20A;
+    xzScale *= 0.015625f;
+    xzScale += 1.0f;
     if (gActorLookSlot == 0) {
-        scale[0] = factor;
+        scale[0] = xzScale;
         scale[1] = 1.0f;
-        scale[2] = factor;
+        scale[2] = xzScale;
     } else {
-        inverse = 1.0f / factor;
-        scale[0] = inverse;
+        inverseScale = 1.0f / xzScale;
+        scale[0] = inverseScale;
         scale[1] = 1.0f;
-        scale[2] = inverse;
+        scale[2] = inverseScale;
     }
-    motion = gActors[gDebugActorIndex].jointMatrices + gActorLookMotionJoints[gActorLookSlot];
-    (*motion)[3][3] = 1.0f;
-    (*motion)[0][3] = 0.0f;
-    (*motion)[1][3] = 0.0f;
-    (*motion)[2][3] = 0.0f;
-    original[0] = (*motion)[3][0];
-    original[1] = (*motion)[3][1];
-    original[2] = (*motion)[3][2];
+    jointMatrix = gActors[gDebugActorIndex].jointMatrices + gActorLookMotionJoints[gActorLookSlot];
+    (*jointMatrix)[3][3] = 1.0f;
+    (*jointMatrix)[0][3] = 0.0f;
+    (*jointMatrix)[1][3] = 0.0f;
+    (*jointMatrix)[2][3] = 0.0f;
+    translation[0] = (*jointMatrix)[3][0];
+    translation[1] = (*jointMatrix)[3][1];
+    translation[2] = (*jointMatrix)[3][2];
     matrix_identity(transform);
     matrix_scale(transform, scale[0], scale[1], scale[2]);
-    matrix_multiply(motion, transform, transformed);
-    bcopy(transformed, motion, 0x40);
-    (*motion)[3][0] = original[0];
-    (*motion)[3][1] = original[1];
-    (*motion)[3][2] = original[2];
+    matrix_multiply(jointMatrix, transform, transformed);
+    bcopy(transformed, jointMatrix, 0x40);
+    (*jointMatrix)[3][0] = translation[0];
+    (*jointMatrix)[3][1] = translation[1];
+    (*jointMatrix)[3][2] = translation[2];
     gActorLookSlot++;
 }
 
-void func_1503A7F0(void) {
-    s32 saved;
+void actor_joint_look_then_scale(void) {
+    s32 savedSlot;
 
-    saved = gActorLookSlot;
+    savedSlot = gActorLookSlot;
     gActorLookSlot = 0;
-    func_15036F34();
-    gActorLookSlot = saved;
-    func_1503A678();
+    actor_joint_look_at_actor();
+    gActorLookSlot = savedSlot;
+    actor_joint_scale_model_22();
 }
 
 
@@ -2040,7 +2043,7 @@ void actor_update_look_tile_offsets(Actor *record) {
         }
     }
     if (aim) {
-        if (!(record->unk2FB & 4) || !track) {
+        if (!(record->poseFlags & 4) || !track) {
             if (gActorLookTarget[0] != -99999.0f || gActorLookTarget[1] != -99999.0f ||
                 gActorLookTarget[2] != -99999.0f) {
                 if (gActorLookAnglesReady != 0) {

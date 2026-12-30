@@ -12,48 +12,48 @@
 /* One effect kind: body_drip_send_event copies the list to a local and passes it with its length, 1, to effect_send_event.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const s32 D_800A8010[1] = { 32 };
+const s32 gBodyDripEventType[1] = { 32 };
 
 void *memcpy(void *, const void *, u32);
 void bzero(void *, s32);
 void body_drip_send_event(void *, u8);
 u8 liquid_get_level_kind(void);
 
-typedef struct Game1BDC20Contact {
+typedef struct BodyDripContact {
     f32 groundY;
-    u8 unk_4[0x19];
+    u8 triangleData[0x19];
     u8 surface;
     u8 unk_1E[6];
-} Game1BDC20Contact;
+} BodyDripContact;
 
-typedef struct Game1BDC20Motion {
+typedef struct BodyDripMotion {
     f32 velocity[3];
     f32 gravity;
-    f32 dragA;
-    s16 timerA;
-    s16 timerB;
-    f32 spin;
-    f32 dragB;
+    f32 horizontalDrag;
+    s16 fadeTime;
+    s16 fadeRate;
+    f32 previousWeight;
+    f32 tiltScale;
     u8 shape;
-    u8 unk_21;
-    u8 unk_22;
-    s8 sizeA;
-    s8 sizeB;
+    u8 widthPhase;
+    u8 heightPhase;
+    s8 widthStep;
+    s8 heightStep;
     u8 unk_25[3];
-    Game1BDC20Pair low;
-    Game1BDC20Pair high;
-    Game1BDC20Contact contact;
-    u8 owner;
+    BodyDripSize baseSize;
+    BodyDripSize amplitude;
+    BodyDripContact contact;
+    u8 liquidKind;
     u8 unk_5D[3];
-} Game1BDC20Motion;
+} BodyDripMotion;
 
-typedef struct Game1BDC20Particle {
+typedef struct BodyDripParticle {
     u8 unk_0;
     u8 group;
     u8 unk_2[0xA];
-    u8 unk_C;
+    u8 eventKey;
     u8 unk_D[0xF];
-    s16 delay;
+    s16 timer;
     u8 unk_1E[0xE];
     f32 width;
     f32 height;
@@ -63,104 +63,104 @@ typedef struct Game1BDC20Particle {
     s32 flags;
     u8 alpha;
     u8 unk_5D[0xB3];
-    Game1BDC20Motion motion;
-} Game1BDC20Particle;
+    BodyDripMotion motion;
+} BodyDripParticle;
 
-typedef struct Game1BDC20Slot {
-    Game1BDC20Particle *particle;
+typedef struct BodyDripSlot {
+    BodyDripParticle *particle;
     s32 timer;
-    struct Game1BDC20Slot *next;
-} Game1BDC20Slot;
+    struct BodyDripSlot *next;
+} BodyDripSlot;
 
-typedef struct Game1BDC20Spawn {
+typedef struct BodyDripRequest {
     Actor *actor;
-    u8 id;
+    u8 actorKey;
     u8 unk_5;
     s16 life;
     u8 flags;
     u8 unk_9;
     u8 emitter;
     u8 unk_B;
-} Game1BDC20Spawn;
+} BodyDripRequest;
 
-typedef struct Game1BDC20Owner {
+typedef struct BodyDripEffect {
     u8 unk_0[0x10];
-    Game1BDC20Spawn spawn;
-    f32 accum;
-    s32 count;
-    Game1BDC20Slot *slots;
-    void *unk_28;
-    u8 owner;
-} Game1BDC20Owner;
+    BodyDripRequest spawn;
+    f32 pending;
+    s32 attachedCount;
+    BodyDripSlot *slots;
+    void *slotsEnd;
+    u8 liquidKind;
+} BodyDripEffect;
 
-void *body_drip_create(void *arg0, s32 arg1, u8 arg2, s32 group) {
-    Game1BDC20Owner *result;
+void *body_drip_create(void *request, s32 extraSize, u8 eventKey, s32 group) {
+    BodyDripEffect *result;
     struct {
-        void *field_0;
-        u8 field_4;
-    } data;
+        void *actor;
+        u8 actorKey;
+    } event;
 
-    data.field_0 = ((Game1BDC20Spawn *)arg0)->actor;
-    data.field_4 = ((Game1BDC20Spawn *)arg0)->actor->unique_id;
-    body_drip_send_event(&data, 0xE);
-    result = effect_create(0x20, group, arg1 + 0x300, 1, arg2, 1);
+    event.actor = ((BodyDripRequest *)request)->actor;
+    event.actorKey = ((BodyDripRequest *)request)->actor->unique_id;
+    body_drip_send_event(&event, 0xE);
+    result = effect_create(0x20, group, extraSize + 0x300, 1, eventKey, 1);
     if (result == 0) {
         return 0;
     }
-    memcpy(&result->spawn, arg0, 0xC);
-    result->slots = (Game1BDC20Slot *)(result + 1);
-    result->unk_28 = (Game1BDC20Slot *)(result + 1) + 0x3C;
-    result->count = 0;
-    result->accum = 0.0f;
+    memcpy(&result->spawn, request, 0xC);
+    result->slots = (BodyDripSlot *)(result + 1);
+    result->slotsEnd = (BodyDripSlot *)(result + 1) + 0x3C;
+    result->attachedCount = 0;
+    result->pending = 0.0f;
     bzero(result + 1, 0x2D0);
-    result->owner = liquid_get_level_kind();
+    result->liquidKind = liquid_get_level_kind();
     return result;
 }
-void func_15191400(Game1BDC20Owner *);
+void body_drip_release_all(BodyDripEffect *);
 
-void body_drip_free_later(void *arg0) {
-    func_15191400(arg0);
-    effect_free_later(arg0);
+void body_drip_free_later(void *effect) {
+    body_drip_release_all(effect);
+    effect_free_later(effect);
 }
 
-void body_drip_free(void *arg0) {
-    func_15191400(arg0);
-    effect_free(arg0);
+void body_drip_free(void *effect) {
+    body_drip_release_all(effect);
+    effect_free(effect);
 }
 
-typedef struct Game1BDC20Effect {
+typedef struct BodyDripRestart {
     u8 unk_0[0x28];
-    Game1BDC20Spawn spawn;
-} Game1BDC20Effect;
+    BodyDripRequest spawn;
+} BodyDripRestart;
 
 void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void collision_get_actor_ground(void *, void *);
 
-void body_drip_update(void *arg0) {
-    Game1BDC20Owner *self;
+void body_drip_update(void *effect) {
+    BodyDripEffect *self;
     u8 done;
-    const Game1BDC20Emitter *emitter;
-    Game1BDC20Slot *slot;
-    Game1BDC20Slot *head;
-    Game1BDC20Slot *tail;
-    const Game1BDC20Delay *delay;
-    u32 alive;
+    const BodyDripEmitter *emitter;
+    BodyDripSlot *slot;
+    BodyDripSlot *head;
+    BodyDripSlot *tail;
+    const BodyDripShape *delay;
+    u32 available;
     s32 i;
-    s32 keep;
+    s32 slotFree;
     u32 skip;
     s32 index;
-    Game1BDC20Motion *state;
+    BodyDripMotion *state;
     s32 flags;
     f32 drag;
 
     BeamEffectParams packet;
-    Game1BDC20Motion motion;
+    BodyDripMotion motion;
     s16 life;
     u8 timed;
-    Game1BDC20Effect *spawned;
+    BodyDripRestart *restart;
 
-    self = arg0;
+    self = effect;
     done = 0;
     if (self->spawn.flags & 1) {
         self->spawn.life -= gFrameTicks;
@@ -168,15 +168,15 @@ void body_drip_update(void *arg0) {
             done = 1;
         }
     }
-    if (!done && (self->spawn.actor->interaction_state == 0 || self->spawn.actor->unique_id != self->spawn.id)) {
+    if (!done && (self->spawn.actor->interaction_state == 0 || self->spawn.actor->unique_id != self->spawn.actorKey)) {
         done = 1;
     }
     if (done == 0) {
         if (self->spawn.actor->jointMatrices != NULL) {
-            emitter = &D_8008FA70[self->spawn.emitter];
+            emitter = &gBodyDripEmitters[self->spawn.emitter];
             head = NULL;
             tail = NULL;
-            alive = 0;
+            available = 0;
             for (i = 0, slot = self->slots; i < emitter->count; i++, slot++) {
                 if (slot->particle != NULL) {
                     slot->particle->previous = slot->particle->position;
@@ -188,26 +188,26 @@ void body_drip_update(void *arg0) {
                         f32 vz;
 
                         state = &slot->particle->motion;
-                        delay = &D_800A9D40[state->shape];
+                        delay = &gBodyDripShapes[state->shape];
                         vx = (slot->particle->position.x - slot->particle->previous.x) * gFrameTimeStepInverse;
                         vz = (slot->particle->position.z - slot->particle->previous.z) * gFrameTimeStepInverse;
                         state->velocity[0] = vx;
                         state->velocity[1] = 0.0f;
                         state->velocity[2] = vz;
                         beam_effect_set_callbacks(slot->particle, 0xD, 0x12, 0, 0xD);
-                        slot->particle->delay = (random_u32() % (u32)(delay->range + 1)) + delay->base;
+                        slot->particle->timer = (random_u32() % (u32)(delay->lifeRange + 1)) + delay->lifeBase;
                         slot->particle->flags |= 1;
                         slot->particle = NULL;
-                        self->count--;
-                        keep = 1;
+                        self->attachedCount--;
+                        slotFree = 1;
                     } else {
-                        keep = 0;
+                        slotFree = 0;
                     }
                 } else {
-                    keep = 1;
+                    slotFree = 1;
                 }
-                if (keep != 0) {
-                    alive++;
+                if (slotFree != 0) {
+                    available++;
                     if (tail == NULL) {
                         tail = slot;
                     }
@@ -215,28 +215,28 @@ void body_drip_update(void *arg0) {
                     head = slot;
                 }
             }
-            if (alive != 0) {
-                self->accum += emitter->rate * gFrameTimeStep;
-                if (self->accum > 1.0f) {
+            if (available != 0) {
+                self->pending += emitter->rate * gFrameTimeStep;
+                if (self->pending > 1.0f) {
                     drag = 0.2f;
                     {
-                        const Game1BDC20Delay *shape;
+                        const BodyDripShape *shape;
 
-                        shape = &D_800A9D40[emitter->shape];
+                        shape = &gBodyDripShapes[emitter->shape];
                         tail->next = head;
                         motion.velocity[0] = 0.0f;
                         motion.velocity[1] = 0.0f;
                         motion.velocity[2] = 0.0f;
                         motion.gravity = -1.0f;
-                        motion.dragA = drag;
-                        motion.timerA = 0xF;
-                        motion.timerB = 0x11;
-                        motion.spin = 0.0f;
-                        motion.dragB = drag;
+                        motion.horizontalDrag = drag;
+                        motion.fadeTime = 0xF;
+                        motion.fadeRate = 0x11;
+                        motion.previousWeight = 0.0f;
+                        motion.tiltScale = drag;
                         motion.shape = emitter->shape;
                         collision_get_actor_ground(&motion.contact, self->spawn.actor);
-                        motion.owner = self->owner;
-                        packet.texture = gLiquidDripBeamTextures[self->owner];
+                        motion.liquidKind = self->liquidKind;
+                        packet.texture = gLiquidDripBeamTextures[self->liquidKind];
                         packet.modes = 0x1001;
                         packet.timer = 0x12C;
                         packet.frame = 0;
@@ -253,10 +253,10 @@ void body_drip_update(void *arg0) {
                         packet.unk_34.x = 1.0f;
                         packet.unk_34.y = 1.0f;
                         packet.unk_34.z = 1.0f;
-                        motion.unk_21 = 0;
-                        motion.unk_22 = 0;
+                        motion.widthPhase = 0;
+                        motion.heightPhase = 0;
                         do {
-                            skip = random_u32() % alive;
+                            skip = random_u32() % available;
                             while (skip--) {
                                 tail = head;
                                 head = head->next;
@@ -265,27 +265,28 @@ void body_drip_update(void *arg0) {
                             packet.alpha = (random_u32() % 101) + 100;
                             packet.width = 0.0f;
                             packet.height = 0.0f;
-                            motion.low = shape->low;
-                            motion.high = shape->high;
-                            motion.sizeA = (random_u32() % 5) + 4;
-                            motion.sizeB = (random_u32() % 5) + 4;
+                            motion.baseSize = shape->baseSize;
+                            motion.amplitude = shape->amplitude;
+                            motion.widthStep = (random_u32() % 5) + 4;
+                            motion.heightStep = (random_u32() % 5) + 4;
                             matrix_transform_offset((f32 *)&emitter->points[index].offset[0], &packet.position.x,
                                           (s32)&self->spawn.actor->jointMatrices[emitter->points[index].joint]);
                             packet.unk_28 = packet.position;
-                            if (self->spawn.actor->waterY < packet.position.y - motion.low.y - motion.high.y) {
-                                flags = ((random_u32() % 1) ? 1 : 0) | (gLiquidColorFlags[self->owner] ? 0 : 2);
+                            if (self->spawn.actor->waterY < packet.position.y - motion.baseSize.height
+                                - motion.amplitude.height) {
+                                flags = ((random_u32() % 1) ? 1 : 0) | (gLiquidColorFlags[self->liquidKind] ? 0 : 2);
                                 head->particle = beam_effect_create(&packet, 0xC, 0, 0, 0xD, flags, 0x60, 0xFF, 0);
                                 if (head->particle != NULL) {
                                     memcpy(&head->particle->motion, &motion, 0x60);
                                     head->timer = (random_u32() % (u32)(emitter->lifeRange + 1)) + emitter->lifeBase;
-                                    alive--;
+                                    available--;
                                     head = head->next;
                                     tail->next = head;
-                                    self->count++;
+                                    self->attachedCount++;
                                 }
                             }
-                            self->accum -= 1.0f;
-                        } while (self->accum > 1.0f && alive != 0 && self->count < emitter->limit);
+                            self->pending -= 1.0f;
+                        } while (self->pending > 1.0f && available != 0 && self->attachedCount < emitter->limit);
                     }
                 }
             }
@@ -298,9 +299,9 @@ void body_drip_update(void *arg0) {
                 timed = 0;
                 life = 0x12C;
             }
-            spawned = timer_callback_object_create_without_draw_callback(life, -1, 0xD, timed, 8, 0xC, 0xFF, 0);
-            if (spawned != NULL) {
-                memcpy(&spawned->spawn, &self->spawn, 0xC);
+            restart = timer_callback_object_create_without_draw_callback(life, -1, 0xD, timed, 8, 0xC, 0xFF, 0);
+            if (restart != NULL) {
+                memcpy(&restart->spawn, &self->spawn, 0xC);
             }
         }
     }
@@ -310,19 +311,19 @@ void body_drip_update(void *arg0) {
 }
 /* Call context: effect_cos_byte: unique active project prototype */
 
-s32 func_15190F9C(BeamEffect *arg0) {
+s32 body_drip_update_attached(BeamEffect *beam) {
     u8 angle;
-    f32 second;
-    f32 first;
-    Game1BDC20Motion *state = (Game1BDC20Motion *)(arg0 + 1);
+    f32 heightWave;
+    f32 widthWave;
+    BodyDripMotion *state = (BodyDripMotion *)(beam + 1);
 
-    ((Game1BDC20Motion *)(arg0 + 1))->unk_21 += ((Game1BDC20Motion *)(arg0 + 1))->sizeA * gFrameTicks;
-    ((Game1BDC20Motion *)(arg0 + 1))->unk_22 += ((Game1BDC20Motion *)(arg0 + 1))->sizeB * gFrameTicks;
-    angle = ((Game1BDC20Motion *)(arg0 + 1))->unk_21 - 0x40;
-    first = effect_cos_byte(angle);
-    second = effect_cos_byte(state->unk_22 - 0x40);
-    arg0->width += ((state->low.x + state->high.x * first) - arg0->width) * 0.5f;
-    arg0->height += ((state->low.y + state->high.y * second) - arg0->height) * 0.5f;
+    ((BodyDripMotion *)(beam + 1))->widthPhase += ((BodyDripMotion *)(beam + 1))->widthStep * gFrameTicks;
+    ((BodyDripMotion *)(beam + 1))->heightPhase += ((BodyDripMotion *)(beam + 1))->heightStep * gFrameTicks;
+    angle = ((BodyDripMotion *)(beam + 1))->widthPhase - 0x40;
+    widthWave = effect_cos_byte(angle);
+    heightWave = effect_cos_byte(state->heightPhase - 0x40);
+    beam->width += ((state->baseSize.width + state->amplitude.width * widthWave) - beam->width) * 0.5f;
+    beam->height += ((state->baseSize.height + state->amplitude.height * heightWave) - beam->height) * 0.5f;
     return 1;
 }
 void double_buffer_get(void *, s16, s32, void **, u8 *);
@@ -331,7 +332,7 @@ f32 sinf(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void *func_1519108C(BeamEffect *arg0, s16 arg1) {
+void *body_drip_build_vertices(BeamEffect *beam, s16 viewIndex) {
     Vtx_t *vertices;
     void *base;
     f32 cosine;
@@ -340,248 +341,249 @@ void *func_1519108C(BeamEffect *arg0, s16 arg1) {
     f32 heightCos;
     f32 heightSin;
     f32 widthSin;
-    f32 neg;
-    f32 x;
+    f32 negWidthCos;
+    f32 projectedSpeed;
     f32 sign;
     f32 angle;
     u8 fresh;
 
-    double_buffer_get(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(beam->vertexBuffers, viewIndex, 0x40, (void **)&vertices, &fresh);
     base = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
-            memcpy(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40U);
-            memcpy((Vtx_t *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40U);
+            memcpy(beam->vertexBuffers[viewIndex], beam->templateVertices, 0x40U);
+            memcpy((Vtx_t *)beam->vertexBuffers[viewIndex] + 4, beam->templateVertices, 0x40U);
         }
     } else {
         return 0;
     }
     sign = -1.0f;
-    x = (gViewYawCos[arg1] * (arg0->unk_40.x - arg0->position.x) -
-         (arg0->unk_40.z - arg0->position.z) * gViewYawSin[arg1]) * gFrameTimeStepInverse;
-    if (x < 0.0f) {
+    projectedSpeed = (gViewYawCos[viewIndex] * (beam->unk_40.x - beam->position.x) -
+         (beam->unk_40.z - beam->position.z) * gViewYawSin[viewIndex]) * gFrameTimeStepInverse;
+    if (projectedSpeed < 0.0f) {
         sign = 1.0f;
-        x = -x;
+        projectedSpeed = -projectedSpeed;
     }
-    angle = ((Game1BDC20Motion *)(arg0 + 1))->dragB * sqrtf(x);
+    angle = ((BodyDripMotion *)(beam + 1))->tiltScale * sqrtf(projectedSpeed);
     if (1.5707964f < angle) angle = 1.5707964f;
     angle *= sign;
     sine = sinf(angle);
     cosine = cosf(angle);
-    widthCos = arg0->width * cosine;
-    widthSin = arg0->width * sine;
-    heightCos = arg0->height * cosine;
-    heightSin = arg0->height * sine;
-    neg = -widthCos;
-    vertices[0].ob[0] = (s32)(arg0->position.x + gViewYawCos[arg1] * neg);
-    vertices[0].ob[1] = (s32)(arg0->position.y + widthSin);
-    vertices[0].ob[2] = (s32)(arg0->position.z - gViewYawSin[arg1] * neg);
+    widthCos = beam->width * cosine;
+    widthSin = beam->width * sine;
+    heightCos = beam->height * cosine;
+    heightSin = beam->height * sine;
+    negWidthCos = -widthCos;
+    vertices[0].ob[0] = (s32)(beam->position.x + gViewYawCos[viewIndex] * negWidthCos);
+    vertices[0].ob[1] = (s32)(beam->position.y + widthSin);
+    vertices[0].ob[2] = (s32)(beam->position.z - gViewYawSin[viewIndex] * negWidthCos);
     vertices[0].flag = 0;
-    vertices[1].ob[0] = (s32)(arg0->position.x + gViewYawCos[arg1] * widthCos);
-    vertices[1].ob[1] = (s32)(arg0->position.y - widthSin);
-    vertices[1].ob[2] = (s32)(arg0->position.z - gViewYawSin[arg1] * widthCos);
+    vertices[1].ob[0] = (s32)(beam->position.x + gViewYawCos[viewIndex] * widthCos);
+    vertices[1].ob[1] = (s32)(beam->position.y - widthSin);
+    vertices[1].ob[2] = (s32)(beam->position.z - gViewYawSin[viewIndex] * widthCos);
     vertices[1].flag = 0;
-    vertices[2].ob[0] = (s32)(arg0->position.x + gViewYawCos[arg1] * (widthCos - heightSin));
-    vertices[2].ob[1] = (s32)(arg0->position.y - widthSin - heightCos);
-    vertices[2].ob[2] = (s32)(arg0->position.z - gViewYawSin[arg1] * (widthCos - heightSin));
+    vertices[2].ob[0] = (s32)(beam->position.x + gViewYawCos[viewIndex] * (widthCos - heightSin));
+    vertices[2].ob[1] = (s32)(beam->position.y - widthSin - heightCos);
+    vertices[2].ob[2] = (s32)(beam->position.z - gViewYawSin[viewIndex] * (widthCos - heightSin));
     vertices[2].flag = 0;
-    vertices[3].ob[0] = (s32)(arg0->position.x + gViewYawCos[arg1] * -(widthCos + heightSin));
-    vertices[3].ob[1] = (s32)(arg0->position.y + widthSin - heightCos);
-    vertices[3].ob[2] = (s32)(arg0->position.z - gViewYawSin[arg1] * -(widthCos + heightSin));
+    vertices[3].ob[0] = (s32)(beam->position.x + gViewYawCos[viewIndex] * -(widthCos + heightSin));
+    vertices[3].ob[1] = (s32)(beam->position.y + widthSin - heightCos);
+    vertices[3].ob[2] = (s32)(beam->position.z - gViewYawSin[viewIndex] * -(widthCos + heightSin));
     vertices[3].flag = 0;
     return base;
 }
 
-void func_15191400(Game1BDC20Owner *arg0) {
+void body_drip_release_all(BodyDripEffect *effect) {
     s32 i;
-    Game1BDC20Slot *entry;
-    const Game1BDC20Delay *delay;
-    Game1BDC20Motion *state;
+    BodyDripSlot *entry;
+    const BodyDripShape *delay;
+    BodyDripMotion *state;
 
-    arg0->accum = 0.0f;
-    arg0->count = 0;
-    entry = arg0->slots;
+    effect->pending = 0.0f;
+    effect->attachedCount = 0;
+    entry = effect->slots;
     for (i = 0; i < 0x3C; i++, entry++) {
         state = &entry->particle->motion;
         if (entry->particle != 0) {
             state->velocity[0] = 0.0f;
             state->velocity[1] = 0.0f;
             state->velocity[2] = 0.0f;
-            delay = &D_800A9D40[state->shape];
+            delay = &gBodyDripShapes[state->shape];
             beam_effect_set_callbacks(entry->particle, 0xD, 0x12, 0, 0xD);
-            entry->particle->delay = (random_u32() % (u32)(delay->range + 1)) + delay->base;
+            entry->particle->timer = (random_u32() % (u32)(delay->lifeRange + 1)) + delay->lifeBase;
             entry->particle->flags |= 1;
         }
     }
-    bzero(arg0->slots, 0x2D0);
+    bzero(effect->slots, 0x2D0);
 }
 s32 vector_is_in_world(f32 *);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
 void liquid_splat_create(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 
-s32 func_15191520(Game1BDC20Particle *arg0) {
+s32 body_drip_update_falling(BodyDripParticle *beam) {
     f32 dx;
     f32 dz;
     f32 dy;
-    Game1BDC20Motion *motion;
+    BodyDripMotion *motion;
     s8 alive;
     f32 oldY;
-    f32 oldZ;
-    f32 oldX;
+    f32 oldVelocityZ;
+    f32 oldVelocityX;
 
-    oldY = arg0->position.y;
-    motion = &arg0->motion;
-    oldX = motion->velocity[0];
+    oldY = beam->position.y;
+    motion = &beam->motion;
+    oldVelocityX = motion->velocity[0];
     alive = 1;
-    oldZ = motion->velocity[2];
-    motion->velocity[0] *= motion->dragA * gFrameTimeStep;
-    motion->velocity[2] *= motion->dragA * gFrameTimeStep;
-    dx = (motion->velocity[0] + oldX) * 0.5f * gFrameTimeStep;
+    oldVelocityZ = motion->velocity[2];
+    motion->velocity[0] *= motion->horizontalDrag * gFrameTimeStep;
+    motion->velocity[2] *= motion->horizontalDrag * gFrameTimeStep;
+    dx = (motion->velocity[0] + oldVelocityX) * 0.5f * gFrameTimeStep;
     dy = motion->velocity[1] * gFrameTimeStep + motion->gravity * gFrameTimeStep * gFrameTimeStep * 0.5f;
-    dz = (motion->velocity[2] + oldZ) * 0.5f * gFrameTimeStep;
+    dz = (motion->velocity[2] + oldVelocityZ) * 0.5f * gFrameTimeStep;
     motion->velocity[1] += motion->gravity * gFrameTimeStep;
-    arg0->position.x += dx;
-    arg0->position.y += dy;
-    arg0->position.z += dz;
-    arg0->previous.x += dx;
-    arg0->previous.y += dy;
-    arg0->previous.z += dz;
-    arg0->previous.x = arg0->position.x + (arg0->previous.x - arg0->position.x) * motion->spin;
-    arg0->previous.y = arg0->position.y + (arg0->previous.y - arg0->position.y) * motion->spin;
-    arg0->previous.z = arg0->position.z + (arg0->previous.z - arg0->position.z) * motion->spin;
+    beam->position.x += dx;
+    beam->position.y += dy;
+    beam->position.z += dz;
+    beam->previous.x += dx;
+    beam->previous.y += dy;
+    beam->previous.z += dz;
+    beam->previous.x = beam->position.x + (beam->previous.x - beam->position.x) * motion->previousWeight;
+    beam->previous.y = beam->position.y + (beam->previous.y - beam->position.y) * motion->previousWeight;
+    beam->previous.z = beam->position.z + (beam->previous.z - beam->position.z) * motion->previousWeight;
     {
         f32 position[3];
 
-        position[0] = arg0->position.x;
-        position[1] = oldY - arg0->height;
-        position[2] = arg0->position.z;
+        position[0] = beam->position.x;
+        position[1] = oldY - beam->height;
+        position[2] = beam->position.z;
         if (vector_is_in_world(position) == 0) {
             return 0;
         }
-        if (collision_find_ground(position, 0, arg0->position.y - arg0->height, &motion->contact.groundY) != 0) {
+        if (collision_find_ground(position, 0, beam->position.y - beam->height, &motion->contact.groundY) != 0) {
             position[1] = motion->contact.groundY;
             if (motion->contact.surface == 3) {
-                liquid_ripple_create(motion->owner, arg0->width * arg0->height * 0.25f,
-                             arg0->alpha, (s32)motion->contact.unk_4, position, arg0->unk_C, arg0->group);
+                liquid_ripple_create(motion->liquidKind, beam->width * beam->height * 0.25f,
+                             beam->alpha, (s32)motion->contact.triangleData, position, beam->eventKey, beam->group);
             } else if (random_u32() & 1) {
-                liquid_splat_create(motion->owner, arg0->width * arg0->height * 0.15f,
-                             arg0->alpha, (s32)motion->contact.unk_4, position, random_u32() % 41U + 0x50,
-                             1, 1, 0, arg0->unk_C, arg0->group);
+                liquid_splat_create(motion->liquidKind, beam->width * beam->height * 0.15f,
+                             beam->alpha, (s32)motion->contact.triangleData, position, random_u32() % 41U + 0x50,
+                             1, 1, 0, beam->eventKey, beam->group);
             } else {
-                liquid_splash_sprite_create(motion->owner, arg0->width * arg0->height * 0.05f,
-                             arg0->alpha, position, 1, arg0->unk_C, arg0->group);
+                liquid_splash_sprite_create(motion->liquidKind, beam->width * beam->height * 0.05f,
+                             beam->alpha, position, 1, beam->eventKey, beam->group);
             }
             alive = 0;
         }
     }
     return alive;
 }
-s32 func_1519187C(Game1BDC20Particle *arg0) {
-    s16 delay;
-    s32 temp_lo;
+s32 body_drip_fade(BodyDripParticle *beam) {
+    s16 timer;
+    s32 alphaLimit;
 
-    delay = arg0->delay;
-    if (delay < arg0->motion.timerA) {
-        temp_lo = delay;
-        temp_lo *= arg0->motion.timerB;
-        if (temp_lo < (s32)arg0->alpha) {
-            arg0->alpha = (u8) temp_lo;
+    timer = beam->timer;
+    if (timer < beam->motion.fadeTime) {
+        alphaLimit = timer;
+        alphaLimit *= beam->motion.fadeRate;
+        if (alphaLimit < (s32)beam->alpha) {
+            beam->alpha = (u8) alphaLimit;
         }
     }
     return 1;
 }
 
-void body_drip_restart_update(TimedEffect *arg0) {
+void body_drip_restart_update(TimedEffect *effect) {
     Actor *actor;
-    Game1BDC20Spawn *temp_a0;
-    u8 var_v0;
+    BodyDripRequest *request;
+    u8 done;
 
-    temp_a0 = (Game1BDC20Spawn *)(arg0 + 1);
-    actor = temp_a0->actor;
-    var_v0 = 0;
+    request = (BodyDripRequest *)(effect + 1);
+    actor = request->actor;
+    done = 0;
     if (actor->interaction_state == 0) {
-        var_v0 = 1;
-    } else if (actor->unique_id != temp_a0->id) {
-        var_v0 = 1;
+        done = 1;
+    } else if (actor->unique_id != request->actorKey) {
+        done = 1;
     }
-    if (!var_v0 && (actor->jointMatrices != NULL)) {
-        if ((arg0->flags & 1) != 0) {
-            temp_a0->life = arg0->timer;
-            temp_a0->flags |= 1;
+    if (!done && (actor->jointMatrices != NULL)) {
+        if ((effect->flags & 1) != 0) {
+            request->life = effect->timer;
+            request->flags |= 1;
         } else {
-            temp_a0->life = 0x12C;
+            request->life = 0x12C;
         }
-        var_v0 = 1;
-        body_drip_create(temp_a0, 0, arg0->unk_0C, arg0->link.group);
+        done = 1;
+        body_drip_create(request, 0, effect->unk_0C, effect->link.group);
     }
-    if (var_v0) {
-        effect_destroy(arg0);
+    if (done) {
+        effect_destroy(effect);
     }
 }
 void effect_follow_owner_event(void *, u8, s32 *, u8 *, void *);
 
-void body_drip_event(void *arg0, void *arg1, u8 arg2) {
-    if (arg2 == 0xD) {
-        if (((EffectEvent *)arg1)->subject.address == (s32)((Game1BDC20Owner *)arg0)->spawn.actor) {
+void body_drip_event(void *effect, void *event, u8 code) {
+    if (code == 0xD) {
+        if (((EffectEvent *)event)->subject.address == (s32)((BodyDripEffect *)effect)->spawn.actor) {
             goto hit2;
         }
-        if (((EffectEvent *)arg1)->unk_04.key != ((Game1BDC20Owner *)arg0)->spawn.id) {
+        if (((EffectEvent *)event)->unk_04.key != ((BodyDripEffect *)effect)->spawn.actorKey) {
             goto skip;
         }
     hit2:
-        ((Game1BDC20Owner *)arg0)->spawn.flags |= 1;
-        ((Game1BDC20Owner *)arg0)->spawn.life = 0x64;
+        ((BodyDripEffect *)effect)->spawn.flags |= 1;
+        ((BodyDripEffect *)effect)->spawn.life = 0x64;
     skip:;
-    } else if ((arg2 == 0xC) || (arg2 == 0x50) || (arg2 == 0xE)) {
-        if (((EffectEvent *)arg1)->subject.address == (s32)((Game1BDC20Owner *)arg0)->spawn.actor) {
+    } else if ((code == 0xC) || (code == 0x50) || (code == 0xE)) {
+        if (((EffectEvent *)event)->subject.address == (s32)((BodyDripEffect *)effect)->spawn.actor) {
             goto hit;
         }
-        if (((EffectEvent *)arg1)->unk_04.key == ((Game1BDC20Owner *)arg0)->spawn.id) {
+        if (((EffectEvent *)event)->unk_04.key == ((BodyDripEffect *)effect)->spawn.actorKey) {
         hit:
-            effect_destroy(arg0);
+            effect_destroy(effect);
         }
-    } else if (arg2 == 0x4E) {
-        effect_destroy(arg0);
+    } else if (code == 0x4E) {
+        effect_destroy(effect);
     } else {
-        effect_follow_owner_event(arg1, arg2, (s32 *)&((Game1BDC20Owner *)arg0)->spawn, &((Game1BDC20Owner *)arg0)->spawn.id, arg0);
+        effect_follow_owner_event(event, code, (s32 *)&((BodyDripEffect *)effect)->spawn,
+                                  &((BodyDripEffect *)effect)->spawn.actorKey, effect);
     }
 }
-void body_drip_restart_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    EffectOwner *temp_a2;
+void body_drip_restart_event(TimedEffect *effect, EffectEvent *event, u8 code) {
+    EffectOwner *owner;
 
-    temp_a2 = (EffectOwner *)(arg0 + 1);
-    if ((arg2 == 0xC) || (arg2 == 0xE) || (arg2 == 0x50)) {
-        if (arg1->subject.address == (s32)temp_a2->actor) {
+    owner = (EffectOwner *)(effect + 1);
+    if ((code == 0xC) || (code == 0xE) || (code == 0x50)) {
+        if (event->subject.address == (s32)owner->actor) {
             goto hit;
         }
-        if (arg1->unk_04.key == temp_a2->actorKey) {
+        if (event->unk_04.key == owner->actorKey) {
         hit:
-            effect_destroy(arg0);
+            effect_destroy(effect);
         }
-    } else if (arg2 == 0x4E) {
-        effect_destroy(arg0);
-    } else if (arg2 == 0xD) {
-        if (arg1->subject.address == (s32)temp_a2->actor) {
+    } else if (code == 0x4E) {
+        effect_destroy(effect);
+    } else if (code == 0xD) {
+        if (event->subject.address == (s32)owner->actor) {
             goto hit2;
         }
-        if (arg1->unk_04.key != temp_a2->actorKey) {
+        if (event->unk_04.key != owner->actorKey) {
             goto skip;
         }
     hit2:
-        arg0->flags |= 1;
-        arg0->timer = 0x64;
+        effect->flags |= 1;
+        effect->timer = 0x64;
     skip:;
     } else {
-        effect_follow_owner_event(arg1, arg2, (s32 *)temp_a2, &temp_a2->actorKey, arg0);
+        effect_follow_owner_event(event, code, (s32 *)owner, &owner->actorKey, effect);
     }
 }
 void effect_send_event(s32 *, s32, void *, u8);
 
-void body_drip_send_event(void *arg0, u8 arg1) {
-    s32 sp1C;
+void body_drip_send_event(void *event, u8 code) {
+    s32 type;
 
-    sp1C = D_800A8010[0];
-    timed_effect_send_event(arg0, arg1);
-    effect_send_event(&sp1C, 1, arg0, arg1);
+    type = gBodyDripEventType[0];
+    timed_effect_send_event(event, code);
+    effect_send_event(&type, 1, event, code);
 }

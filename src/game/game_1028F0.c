@@ -8,14 +8,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
-typedef struct Game1028F0FragmentKinds {
+typedef struct ExplosionFragmentModels {
     s32 kinds[3];
-} Game1028F0FragmentKinds;
+} ExplosionFragmentModels;
 
-/* The three model ids of the fragments that func_150D5A6C spawns, one of each.
+/* The three model ids of the fragments that actor_explode_into_fragments spawns, one of each.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game1028F0FragmentKinds D_800A0A30 = { { 108, 109, 110 } };
+const ExplosionFragmentModels gExplosionFragmentModels = { { 108, 109, 110 } };
 
 void *memcpy(void *, const void *, u32);
 typedef struct Game1028F0D5440Packet {
@@ -77,7 +77,7 @@ void actor_ground_spray_update(Game1028F0Effect *arg0) {
     if (owner->heightAboveGround < 8.0f && (owner->groundMaterial & 0x1F) == 0xE) {
         state->value += RAND_RANGE(3.0000002f, 1) * gFrameTimeStep;
         if (state->value > 1.0f) {
-            if (func_1515C0F8((struct Game1890A0State *)owner, (u8 **)&wind) == 0) {
+            if (actor_get_reverse_velocity((struct ActorVelocityOwner *)owner, (u8 **)&wind) == 0) {
                 wind = &gVectorZero;
             }
             math_polar_to_xz(owner->yaw * 0.017453292f, 1.0f, &sinA, &cosA);
@@ -99,17 +99,17 @@ void actor_ground_spray_update(Game1028F0Effect *arg0) {
             particle.intensity = 0xFF;
             particle.fadeTime = 5;
             particle.fadeRate = 0x33;
-            particle.unk_22 = 1;
+            particle.resizeTime = 1;
             particle.flags = 0x84C207;
-            particle.unk_60 = 6;
-            particle.unk_61 = 8;
+            particle.primMode = 6;
+            particle.envMode = 8;
             particle.updateCallback = -1;
             particle.expiredCallback = -1;
             particle.drawCallback = -1;
             particle.callbackSet = 0;
             particle.visibility = 0;
             particle.viewMask = 0xFF;
-            particle.unk_24 = 1.0f;
+            particle.resizeRate = 1.0f;
             particle.offset.x = 0.0f;
             particle.offset.y = 0.0f;
             particle.offset.z = 0.0f;
@@ -171,11 +171,11 @@ void actor_ground_spray_free_later(void *arg0) {
 void actor_ground_spray_free(void *arg0) {
     timed_effect_free(arg0);
 }
-typedef struct Game1028F0HitInfo {
+typedef struct FragmentRayHit {
     s16 unk_00;
     u8 unk_02[0x11];
     u8 hit;
-} Game1028F0HitInfo;
+} FragmentRayHit;
 
 s32 actor_get_fragment_effect_profile_index(void *);
 void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
@@ -185,20 +185,20 @@ s32 triangle_get_normal(void *, void *, void *, void *);
 s32 vector_get_perpendiculars(f32 *, Vec3f *, Vec3f *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void explosion_scorch_create(s32, s32, u8, s32);
-void func_150D6388(f32 *, u8, s32);
-void func_150D6434(s32, u8, s32);
-void func_150D65F0(s32, s32, u8, s32);
-void func_150D66A4(u8, u8, s32);
+void fragment_explosion_create_expansion(f32 *, u8, s32);
+void fragment_explosion_create_pulse(s32, u8, s32);
+void ground_glow_create_random(s32, s32, u8, s32);
+void fragment_explosion_flash_view(u8, u8, s32);
 
-void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
-    Vec3f pos;
+void actor_explode_into_fragments(Actor *owner, u8 eventKey, s32 group) {
+    Vec3f center;
     Vec3f delta;
     Vec3f hitPos;
-    Game1028F0HitInfo info;
+    FragmentRayHit info;
     f32 magnitude;
     f32 inverse;
     s32 surface;
-    s32 kind;
+    s32 profile;
     f32 dist;
     Vec3f normal;
     Vec3f axisA;
@@ -211,17 +211,17 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
     f32 inverseB;
     f32 magnitudeN;
     f32 inverseN;
-    Game1028F0FragmentKinds types;
+    ExplosionFragmentModels fragments;
 
     info.hit = 0;
-    pos.x = owner->x_position;
-    pos.y = owner->y_position + 50.0f;
-    pos.z = owner->z_position;
+    center.x = owner->x_position;
+    center.y = owner->y_position + 50.0f;
+    center.z = owner->z_position;
     delta.x = owner->x_position - owner->old_x_position;
     delta.y = owner->y_position - owner->old_y_position;
     delta.z = owner->z_position - owner->old_z_position;
-    kind = actor_get_fragment_effect_profile_index(owner);
-    if (kind == 0x63) {
+    profile = actor_get_fragment_effect_profile_index(owner);
+    if (profile == 0x63) {
         return;
     }
     if ((owner->groundMaterial & 0x1F) == 0xE) {
@@ -231,8 +231,8 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
     }
     sound_play_at_actor_overlap((random_u32() & 1) + 0x2B6, owner, 0x7D00, 0x3E8, 0xBB8);
     sound_play_at_actor_overlap((random_u32() & 3) + 0x2B1, owner, 0x7D00, 0x2BC, 0x7D0);
-    explosion_large_shake(&pos.x, arg1, group);
-    explosion_large_rumble(&pos.x, arg1, group);
+    explosion_large_shake(&center.x, eventKey, group);
+    explosion_large_rumble(&center.x, eventKey, group);
     actor_hide_body((u8 *)owner);
     if (owner->jointMatrices == NULL) {
         return;
@@ -292,17 +292,17 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
                 axisB.z = 1.0f;
             }
         }
-        spawn.unk_00 = 1.0f;
-        spawn.unk_04 = 1.0f;
+        spawn.groundOffset = 1.0f;
+        spawn.bounce = 1.0f;
         normal.x *= 1000.0f;
         normal.y *= 1000.0f;
         normal.z *= 1000.0f;
-        spawn.unk_08 = owner->xz_scale;
-        spawn.unk_0C = owner->y_scale;
+        spawn.xzScale = owner->xz_scale;
+        spawn.yScale = owner->y_scale;
         spawn.scale.x = 1.0f;
         spawn.scale.y = 1.0f;
         spawn.scale.z = 1.0f;
-        spawn.position = pos;
+        spawn.position = center;
         spawn.flags = 0x21E8;
         spawn.callbackSet = 0;
         spawn.visibility = 0;
@@ -310,17 +310,18 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
         spawn.updateCallback = 8;
         spawn.updateCallback2 = 0;
         spawn.groundCallback = 0;
-        spawn.unk_64 = 0;
+        spawn.secondListCallback = 0;
         spawn.wallCallback = 0;
         spawn.expiredCallback = 0;
-        spawn.unk_67 = 0;
+        spawn.impactCallback = 0;
         spawn.matrixCallback = 2;
-        spawn.unk_6A = 1;
+        spawn.lightMode = 1;
         spawn.actor = owner;
         spawn.actorKey = owner->unique_id;
         spawn.soundHandle = 0;
         spawn.rotationSpeed.y = 0.0f;
-        // RULE-EXCEPTION: block, the loop locals' block starts at the types copy so lui $t5,%hi(D_800A0A30) stays after sb $t8,0x140($sp) at 0x150D5EC8; one block from fallback = 1 scores 120, starting it at spawn.fadeTime or the first loop scores 180/300
+        // RULE-EXCEPTION: block, the loop locals' block starts at the copy at 0x150D5EC8 after sb $t8,0x140($sp).
+        // Starting at fallback = 1 scores 120, at spawn.fadeTime 180 and at the first loop 300
         {
             f32 second;
             f32 first;
@@ -329,7 +330,7 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
             f32 second2;
             f32 first2;
             s32 i;
-            types = D_800A0A30;
+            fragments = gExplosionFragmentModels;
             spawn.fadeTime = 12;
             spawn.fadeRate = 21;
             for (j = 0; j < 3; j++) {
@@ -345,12 +346,12 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
                 spawn.rotationSpeed.z = random_fraction() * 38.444f + -19.222f;
                 spawn.gravity = random_fraction() * 0.648f + -1.3970001f;
                 spawn.timer = random_u32() % 21 + 30;
-                spawn.modelIndex = types.kinds[j];
-                model_effect_create(&spawn, 0, 0, 0, arg1, group);
+                spawn.modelIndex = fragments.kinds[j];
+                model_effect_create(&spawn, 0, 0, 0, eventKey, group);
             }
             spawn.fadeTime = 12;
             spawn.fadeRate = 21;
-            for (i = 2; i < D_800A3F14[kind]; i++) {
+            for (i = 2; i < gFragmentModelCounts[profile]; i++) {
                 speed = random_fraction() * 0.02f + 0.0052f;
                 math_polar_to_xy(random_u32() & 0xFF, random_fraction() * 723.0f, &first2, &second2);
                 spawn.velocity.x = (axisA.x * first2 + axisB.x * second2 + normal.x) * speed;
@@ -363,28 +364,28 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
                 spawn.rotationSpeed.z = random_fraction() * 40.45f + -20.225f;
                 spawn.gravity = random_fraction() * 0.62600005f + -1.0890001f;
                 spawn.timer = random_u32() % 41 + 40;
-                spawn.modelIndex = D_80089A20[kind][i];
-                model_effect_create(&spawn, 0, 0, 0, arg1, group);
+                spawn.modelIndex = gFragmentModelsByProfile[profile][i];
+                model_effect_create(&spawn, 0, 0, 0, eventKey, group);
             }
             if (owner->camera != NULL && gViewLastIndex <= 0) {
-                func_150D66A4(owner->camera->viewIndex, arg1, group);
+                fragment_explosion_flash_view(owner->camera->viewIndex, eventKey, group);
             }
             if (info.hit != 0 && owner->camera != NULL) {
                 if ((surface & 0x1F) == 0xE) {
-                    func_150D65F0((s32)&info, (s32)&hitPos, arg1, group);
+                    ground_glow_create_random((s32)&info, (s32)&hitPos, eventKey, group);
                 } else {
-                    explosion_scorch_create((s32)&info, (s32)&hitPos, arg1, group);
+                    explosion_scorch_create((s32)&info, (s32)&hitPos, eventKey, group);
                 }
             }
-            func_150D6434((s32)&pos, arg1, group);
-            func_150D6388(&pos.x, arg1, group);
+            fragment_explosion_create_pulse((s32)&center, eventKey, group);
+            fragment_explosion_create_expansion(&center.x, eventKey, group);
         }
     }
 }
 void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 f32 random_fraction();
 
-void func_150D6388(f32 *arg0, u8 arg1, s32 group) {
+void fragment_explosion_create_expansion(f32 *position, u8 eventKey, s32 group) {
     struct {
         f32 value;
         u32 random;
@@ -392,12 +393,12 @@ void func_150D6388(f32 *arg0, u8 arg1, s32 group) {
 
     locals.value = random_fraction();
     locals.random = random_u32();
-    model_effect_create_expanding(arg0, (locals.value * 4.0f) + 15.0f, 1.37457f,
-                 (f32)((locals.random % 56U) + 0xC8), 0.0f, arg1, group);
+    model_effect_create_expanding(position, (locals.value * 4.0f) + 15.0f, 1.37457f,
+                 (f32)((locals.random % 56U) + 0xC8), 0.0f, eventKey, group);
 }
 void *model_effect_create_pulse(void *, f32, f32, f32, u8, s32);
 
-void func_150D6434(s32 arg0, u8 arg1, s32 group) {
+void fragment_explosion_create_pulse(s32 position, u8 eventKey, s32 group) {
     f32 rand3;
     f32 rand2;
     f32 rand1;
@@ -405,42 +406,42 @@ void func_150D6434(s32 arg0, u8 arg1, s32 group) {
     rand1 = random_fraction();
     rand2 = random_fraction();
     rand3 = random_fraction();
-    model_effect_create_pulse((void *)arg0, (rand1 * 3.0f) + 8.0f,
+    model_effect_create_pulse((void *)position, (rand1 * 3.0f) + 8.0f,
                   (rand2 * 0.40300003f) + 1.3050001f,
-                  (rand3 * 50.0f) + 100.0f, arg1, group);
+                  (rand3 * 50.0f) + 100.0f, eventKey, group);
 }
 
-void func_150D64E8(ParticleSpreadConfig *arg0, f32 *arg1) {
-    arg0->streamCountBase = 6;
-    arg0->streamCountRange = 3;
-    *arg1 = 1263.0f;
-    arg0->speedBase = (f32) 0.089999996f;
-    arg0->speedRange = (f32) 0.030299999f;
-    arg0->sizeBase = 150.0f;
-    arg0->sizeRange = 105.0f;
-    arg0->growthBase = 396.0f;
-    arg0->growthRange = 612.0f;
-    arg0->countBase = 4;
-    arg0->countRange = 3;
-    arg0->scatterRadius = 25.0f;
-    arg0->damping = (f32) 0.81200004f;
-    arg0->gravityBase = -2.0f;
-    arg0->gravityRange = (f32) 1.618f;
-    arg0->lifeBase = 0x14;
-    arg0->lifeRange = 0x1E;
-    arg0->alphaBase = 0x64;
-    arg0->alphaRange = 0x64;
-    arg0->fadeSteps = 0xC;
-    arg0->trackSteps = 0x14;
+void particle_spread_init_six_stream_base(ParticleSpreadConfig *config, f32 *spread) {
+    config->streamCountBase = 6;
+    config->streamCountRange = 3;
+    *spread = 1263.0f;
+    config->speedBase = (f32) 0.089999996f;
+    config->speedRange = (f32) 0.030299999f;
+    config->sizeBase = 150.0f;
+    config->sizeRange = 105.0f;
+    config->growthBase = 396.0f;
+    config->growthRange = 612.0f;
+    config->countBase = 4;
+    config->countRange = 3;
+    config->scatterRadius = 25.0f;
+    config->damping = (f32) 0.81200004f;
+    config->gravityBase = -2.0f;
+    config->gravityRange = (f32) 1.618f;
+    config->lifeBase = 0x14;
+    config->lifeRange = 0x1E;
+    config->alphaBase = 0x64;
+    config->alphaRange = 0x64;
+    config->fadeSteps = 0xC;
+    config->trackSteps = 0x14;
     if ((gViewLastIndex >= 2) || (gPlayerCountWithBots >= 8)) {
-        arg0->callbackIndex = -1;
+        config->callbackIndex = -1;
         return;
     }
-    arg0->callbackIndex = 0;
+    config->callbackIndex = 0;
 }
-void *func_151A5D58(f32, u8, s32, f32 *, s16, u8, u8, u8, s32);
+void *ground_glow_create(f32, u8, s32, f32 *, s16, u8, u8, u8, s32);
 
-void func_150D65F0(s32 arg0, s32 arg1, u8 arg2, s32 group) {
+void ground_glow_create_random(s32 triangle, s32 position, u8 eventKey, s32 group) {
     struct {
         f32 value;
         u32 random_value;
@@ -450,18 +451,19 @@ void func_150D65F0(s32 arg0, s32 arg1, u8 arg2, s32 group) {
     locals.value = random_fraction();
     locals.random_value = random_u32();
     locals.final_random = random_u32();
-    func_151A5D58((locals.value * 100.0f) + 150.0f,
+    ground_glow_create((locals.value * 100.0f) + 150.0f,
                   (locals.random_value % 71U) + 0x82,
-                  arg0, (f32 *)arg1, (locals.final_random % 31U) + 0x32,
-                  0, 1, (u32)arg2, group);
+                  triangle, (f32 *)position, (locals.final_random % 31U) + 0x32,
+                  0, 1, (u32)eventKey, group);
 }
 void view_color_flash_create(u8, u8, u8, s32, s16, u8, u8, s32);
 
-void func_150D66A4(u8 arg0, u8 arg1, s32 group) {
+void fragment_explosion_flash_view(u8 view, u8 eventKey, s32 group) {
     u32 time;
     u32 value;
 
     value = random_u32();
     time = random_u32();
-    view_color_flash_create(0xFF, 0xFF, 0xFF, ((value % 56U) + 0xC8) & 0xFF, (time % 6U) + 0x19, (s32) arg0, (s32) arg1, group);
+    view_color_flash_create(0xFF, 0xFF, 0xFF, ((value % 56U) + 0xC8) & 0xFF, (time % 6U) + 0x19, (s32) view,
+                            (s32) eventKey, group);
 }

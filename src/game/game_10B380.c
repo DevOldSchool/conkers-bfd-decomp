@@ -7,49 +7,49 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_code_selected_callback_groups.md
  */
 
-void func_150DDED0(void *arg0) {
-    TimedEffect *object;
-    s32 tag;
+void boiler_lift_schedule_stream(void *lift) {
+    TimedEffect *timer;
+    s32 objectId;
 
-    object = timer_callback_object_create_without_draw_callback(0x64, 2, -1, 1, 0, 1, 0xFF, 0);
-    if (object == 0) {
+    timer = timer_callback_object_create_without_draw_callback(0x64, 2, -1, 1, 0, 1, 0xFF, 0);
+    if (timer == 0) {
         return;
     }
-    tag = ((PlacedObject *)arg0)->objectId;
-    switch (tag) {
+    objectId = ((PlacedObject *)lift)->objectId;
+    switch (objectId) {
     case 0xFB:
-        *(s8 *)(object + 1) = 1;
+        *(s8 *)(timer + 1) = 1;
         break;
     case 0xFC:
-        *(s8 *)(object + 1) = 2;
+        *(s8 *)(timer + 1) = 2;
         break;
     case 0xFD:
-        *(s8 *)(object + 1) = 4;
+        *(s8 *)(timer + 1) = 4;
         break;
     case 0xFE:
-        *(s8 *)(object + 1) = 3;
+        *(s8 *)(timer + 1) = 3;
         break;
     default:
-        effect_destroy(object);
+        effect_destroy(timer);
         break;
     }
 }
-extern void *func_150DBD70(u8, void *);
+extern void *liquid_stream_create(u8, void *);
 
-void func_150DDF88(TimedEffect *arg0) {
-    func_150DBD70(*(u8 *)(arg0 + 1), arg0);
+void boiler_lift_stream_start(TimedEffect *timer) {
+    liquid_stream_create(*(u8 *)(timer + 1), timer);
 }
 f32 random_fraction();
 
-s32 func_150DDFAC(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, void *arg5) {
+s32 trail_hit_create_large_splat(TrailEffect *trail, s32 arg1, s32 arg2, s32 arg3, f32 groundY, void *triangle) {
     TrailMotion *motion;
     TrailMotionPoint *points;
     QuadEffectParams packet;
-    f32 sp5C;
+    f32 size;
 
-    motion = arg0->data;
-    points = arg0->points;
-    sp5C = (random_fraction() * 70.0f) + 10.0f;
+    motion = trail->data;
+    points = trail->points;
+    size = (random_fraction() * 70.0f) + 10.0f;
     motion->update = 4;
     switch (random_u32() & 1) {
     case 0:
@@ -70,19 +70,21 @@ s32 func_150DDFAC(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, voi
     packet.blue = 0;
     packet.colorAlpha = 0xFF;
     packet.unk_18 = 0x30002;
-    quad_effect_create_on_triangle(&packet, 5, 0, arg5, points[arg0->tail].position.x, arg4, points[arg0->tail].position.z, sp5C, sp5C, random_u32() & 0xFF, (random_u32() & 1) + (random_u32() & 1), 0, arg0->unk_0C, arg0->link.group);
+    quad_effect_create_on_triangle(&packet, 5, 0, triangle, points[trail->tail].position.x, groundY,
+                                   points[trail->tail].position.z, size, size, random_u32() & 0xFF,
+                                   (random_u32() & 1) + (random_u32() & 1), 0, trail->unk_0C, trail->link.group);
     return 1;
 }
 
-s32 func_150DE12C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, void *arg5) {
+s32 trail_hit_create_small_splat(TrailEffect *trail, s32 arg1, s32 arg2, s32 arg3, f32 groundY, void *triangle) {
     TrailMotion *motion;
     TrailMotionPoint *points;
     QuadEffectParams packet;
-    f32 sp5C;
+    f32 size;
 
-    motion = arg0->data;
-    points = arg0->points;
-    sp5C = (random_fraction() * 10.0f) + 10.0f;
+    motion = trail->data;
+    points = trail->points;
+    size = (random_fraction() * 10.0f) + 10.0f;
     motion->update = 4;
     switch (random_u32() & 1) {
     case 0:
@@ -103,29 +105,31 @@ s32 func_150DE12C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, voi
     packet.blue = 0;
     packet.colorAlpha = 0xAA;
     packet.unk_18 = 0x30002;
-    quad_effect_create_on_triangle(&packet, 5, 0, arg5, points[arg0->tail].position.x, arg4, points[arg0->tail].position.z, sp5C, sp5C, random_u32() & 0xFF, (random_u32() & 1) + (random_u32() & 1), 0, arg0->unk_0C, arg0->link.group);
+    quad_effect_create_on_triangle(&packet, 5, 0, triangle, points[trail->tail].position.x, groundY,
+                                   points[trail->tail].position.z, size, size, random_u32() & 0xFF,
+                                   (random_u32() & 1) + (random_u32() & 1), 0, trail->unk_0C, trail->link.group);
     return 1;
 }
-typedef struct Game10B380Object {
-    u8 pad0[0x1C];
-    s16 field_1C;
-    u8 pad1E[0xA];
-    s8 field_28;
-} Game10B380Object;
+typedef struct SplatFadeQuad {
+    u8 unk_0[0x1C];
+    s16 timer;
+    u8 unk_1E[0xA];
+    s8 alpha;
+} SplatFadeQuad;
 
-s32 func_150DE2A4(Game10B380Object *arg0) {
-    s16 value = arg0->field_1C;
+s32 quad_effect_fade_32_slot_5(SplatFadeQuad *quad) {
+    s16 timer = quad->timer;
 
-    if (value < 0x20) {
-        arg0->field_28 = value * 8;
+    if (timer < 0x20) {
+        quad->alpha = timer * 8;
     }
 
     return 1;
 }
-void func_150DE2C4(Game1944C0MovingEffect *arg0) {
-    arg0->scaleX = (s16)(arg0->scaleX - 0x1A);
-    arg0->scaleY = (s16)(arg0->scaleY - 0x1A);
-    if ((arg0->scaleX < 0xA) || (arg0->scaleY < 0xA)) {
-        arg0->lifetime = 0;
+void boiler_stream_drop_shrink(MovingEffect *drop) {
+    drop->scaleX = (s16)(drop->scaleX - 0x1A);
+    drop->scaleY = (s16)(drop->scaleY - 0x1A);
+    if ((drop->scaleX < 0xA) || (drop->scaleY < 0xA)) {
+        drop->lifetime = 0;
     }
 }

@@ -11,15 +11,16 @@
 f32 sinf(f32);
 f32 cosf(f32);
 
-void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f32 arg6, s16 arg7,
-                   s16 arg8, s16 arg9, s16 arg10, s16 arg11, s16 arg12, s16 arg13, s16 arg14, u8 arg15,
+void radial_sprite_create(s32 textureIndex, s32 mode, s16 x, s16 y, s16 z, s32 arg5, f32 heading, s16 spread,
+                   s16 verticalSpeed, s16 verticalRange, s16 baseSpeed, s16 speedRange, s16 startRadius,
+                       s16 targetScale, s16 initialScale, u8 key,
                    s32 group) {
-    Game1944C0MovingEffectParams packet;
+    MovingEffectParams packet;
     s32 initialHeight;
     f32 deltaX;
     f32 deltaZ;
     f32 radius;
-    s32 lifetime;
+    s32 initialVelocityY;
     f32 sine;
     f32 cosine;
     f32 angle;
@@ -29,29 +30,29 @@ void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f
     u8 green;
     u8 blue;
 
-    initialHeight = arg3;
-    arg6 += 180.0f;
-    arg6 += (s32)(random_u32() % arg7 - (arg7 >> 1));
-    angle = arg6 * 0.017453292f;
+    initialHeight = y;
+    heading += 180.0f;
+    heading += (s32)(random_u32() % spread - (spread >> 1));
+    angle = heading * 0.017453292f;
     sine = sinf(angle);
     cosine = cosf(angle);
-    speed = arg10;
-    if (arg11 == 0) {
-        arg11 = 1;
+    speed = baseSpeed;
+    if (speedRange == 0) {
+        speedRange = 1;
     }
-    speed += (s32)(random_u32() % arg11 - (arg11 >> 1));
+    speed += (s32)(random_u32() % speedRange - (speedRange >> 1));
     // RULE-EXCEPTION: once-used copy, magnitude holds its own slot of the reference frame (addiu sp,sp,-144); using speed directly gives frame 0x88 and scores 3981; an unused local in its place restores the frame but scores 3206; `magnitude = speed + (s32)(...)` scores 3194
     magnitude = speed;
-    radius = arg12;
-    deltaX = arg2 + radius * sine;
-    deltaZ = arg4 + radius * cosine;
+    radius = startRadius;
+    deltaX = x + radius * sine;
+    deltaZ = z + radius * cosine;
     // RULE-EXCEPTION: parameter reuse, the reference stores the new position into the arg homes (sh $t9,0x9A at 0x151B97C8; sh $t4,0xA2 at 0x151B97D4) and reloads them; storing deltaX/deltaZ directly scores 8676
-    arg2 = deltaX;
-    arg4 = deltaZ;
-    arg3++;
-    lifetime = arg8;
-    lifetime += (s32)(random_u32() % arg9 - (arg9 >> 1));
-    switch (arg1) {
+    x = deltaX;
+    z = deltaZ;
+    y++;
+    initialVelocityY = verticalSpeed;
+    initialVelocityY += (s32)(random_u32() % verticalRange - (verticalRange >> 1));
+    switch (mode) {
         case 2:
             red = 0x68;
             green = 0x38;
@@ -65,22 +66,22 @@ void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f
             red = green = blue = 0xFF;
             break;
     }
-    packet.source = D_8008CA4C[arg0];
-    packet.unk_04 = (arg13 << 16) | (initialHeight & 0xFFFF);
-    packet.unk_08 = arg1;
+    packet.source = gEffectTextureSources[textureIndex];
+    packet.unk_04 = (targetScale << 16) | (initialHeight & 0xFFFF);
+    packet.unk_08 = mode;
     packet.frame = 0;
     packet.step = 0x100;
-    packet.x = arg2;
-    packet.y = arg3;
-    packet.z = arg4;
+    packet.x = x;
+    packet.y = y;
+    packet.z = z;
     packet.vx = magnitude * sine;
     packet.vz = magnitude * cosine;
-    packet.unk_1A = arg14;
+    packet.unk_1A = initialScale;
     packet.callback = 0;
-    packet.vy = lifetime;
+    packet.vy = initialVelocityY;
     packet.gravity = -0xA0;
-    packet.scaleX = arg14;
-    packet.scaleY = arg14;
+    packet.scaleX = initialScale;
+    packet.scaleY = initialScale;
     packet.lifetime = 0x190;
     packet.fade = 0;
     packet.unk_2B = random_u32();
@@ -89,35 +90,35 @@ void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f
     packet.blue = blue;
     packet.alpha = 0xFF;
     packet.flags = 0;
-    moving_effect_create(&packet, 0, 0, -1, arg15, group);
+    moving_effect_create(&packet, 0, 0, -1, key, group);
 }
 
-typedef struct Game1E6B40Pulse {
-    u8 pad0;
-    u8 kind;
-    u8 pad2[0xA];
-    u8 owner;
-    u8 padD[7];
-    s32 packed;
+typedef struct RadialSprite {
+    u8 unk_0;
+    u8 group;
+    u8 unk_2[0xA];
+    u8 key;
+    u8 unk_D[7];
+    s32 scaleAndHeight;
     s32 mode;
-    u8 pad1C[4];
+    u8 unk_1C[4];
     s16 x, y, z;
-    u8 pad26[4];
+    u8 unk_26[4];
     s16 decay;
-    u8 pad2C[4];
-    s16 fall;
-    u8 pad32[2];
-    s16 scaleX, scaleZ, contact;
-    u8 pad3A;
+    u8 unk_2C[4];
+    s16 verticalSpeed;
+    u8 unk_32[2];
+    s16 scaleX, scaleY, lifetime;
+    u8 unk_3A;
     u8 phase;
-    u8 pad3C[3];
+    u8 unk_3C[3];
     u8 alpha;
-} Game1E6B40Pulse;
+} RadialSprite;
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_15171D4C(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
+void decal_create(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
 
-void func_151B9964(Game1E6B40Pulse *arg0) {
+void radial_sprite_update(RadialSprite *sprite) {
     s32 target;
     s32 value;
     s32 diff;
@@ -131,110 +132,110 @@ void func_151B9964(Game1E6B40Pulse *arg0) {
     u8 phase;
     s32 scale;
 
-    mode = arg0->mode;
+    mode = sprite->mode;
     if (mode == 1) {
-        // RULE-EXCEPTION: in-place update, the reference loads the phase byte into the variable's register (lbu $a0,0x3B($s0) at 0x151B9990) before adding; `phase = arg0->phase + ...` scores 350
-        phase = arg0->phase;
+        // RULE-EXCEPTION: in-place update, the reference loads the phase byte into the variable's register (lbu $a0,0x3B($s0) at 0x151B9990) before adding; `phase = sprite->phase + ...` scores 350
+        phase = sprite->phase;
         phase += gFrameTicks * 4 + gFrameTicks * 2;
-        arg0->phase = phase;
-        arg0->decay = arg0->decay * 0.99f;
-        decay = arg0->decay;
-        arg0->scaleX = (math_sin_byte(phase) + 3.0f) * decay * 0.33333334f;
-        arg0->scaleZ = (math_cos_byte(phase) + 3.0f) * decay * 0.33333334f;
+        sprite->phase = phase;
+        sprite->decay = sprite->decay * 0.99f;
+        decay = sprite->decay;
+        sprite->scaleX = (math_sin_byte(phase) + 3.0f) * decay * 0.33333334f;
+        sprite->scaleY = (math_cos_byte(phase) + 3.0f) * decay * 0.33333334f;
     } else {
-        scale = arg0->scaleX;
-        target = arg0->packed >> 16;
+        scale = sprite->scaleX;
+        target = sprite->scaleAndHeight >> 16;
         if (target != scale) {
             value = scale - gFrameTicks * 4;
             if (value < target) {
                 value = target;
             }
-            arg0->scaleZ = value;
-            arg0->scaleX = value;
+            sprite->scaleY = value;
+            sprite->scaleX = value;
         }
     }
-    // RULE-EXCEPTION: value-neutral mask, the reference copies the word before narrowing it (move $a0,$v1 at 0x151B9AAC); `height = arg0->packed` scores 420
-    height = (s16)(arg0->packed & 0xFFFF);
-    // RULE-EXCEPTION: reuse, value holds the height limit (lh $v0,0x22($s0) at 0x151B9A7C/0x151B9AA8 loads into the clamp's register); reading arg0->y directly scores 95, a separate y local 95
-    value = arg0->y;
+    // RULE-EXCEPTION: value-neutral mask, the reference copies the word before narrowing it (move $a0,$v1 at 0x151B9AAC); `height = sprite->scaleAndHeight` scores 420
+    height = (s16)(sprite->scaleAndHeight & 0xFFFF);
+    // RULE-EXCEPTION: reuse, value holds the height limit (lh $v0,0x22($s0) at 0x151B9A7C/0x151B9AA8 loads into the clamp's register); reading sprite->y directly scores 95, a separate y local 95
+    value = sprite->y;
     if (height >= value) {
-        arg0->contact = 0;
+        sprite->lifetime = 0;
         if (mode == 0) {
             rnd = random_u32() & 0xFF;
             if (rnd < 0x40) {
-                func_15171D4C((f32)arg0->x, (f32)height, (f32)arg0->z,
+                decal_create((f32)sprite->x, (f32)height, (f32)sprite->z,
                     0xA, 0, 0x13, 0.0f, 0, 0x32, 0xF, 0x100, 0,
-                    arg0->owner, arg0->kind);
+                    sprite->key, sprite->group);
             }
             chance = random_u32() & 0xFF;
             if (chance < 0xF) {
                 random_u32();
-                sound_play(0x70, 0x1388, 0, 0, 0, arg0->x, height, arg0->z, 0x1F4, 0x7D0);
+                sound_play(0x70, 0x1388, 0, 0, 0, sprite->x, height, sprite->z, 0x1F4, 0x7D0);
             }
         }
     } else {
         diff = value - height;
-        if (arg0->fall < 0 && diff < 0x40) {
-            arg0->alpha = diff * 4;
+        if (sprite->verticalSpeed < 0 && diff < 0x40) {
+            sprite->alpha = diff * 4;
         }
     }
 }
 
-/* Type 7, made by func_151B9BF0: starts `count` packets of func_151B9690 every frame, and four more
- * with 1.5 times the fall and twice its range. */
-typedef struct Game1E6B40Controller {
+/* Type 7, made by radial_sprite_emitter_create: starts `count` packets of radial_sprite_create every frame, and four more
+ * with 1.5 times the verticalSpeed and twice its range. */
+typedef struct RadialSpriteEmitter {
     EffectLink link;
-    u8 unk_0C;
+    u8 key;
     u8 unk_0D[3];
     f32 *position;          // x, y and z; NULL to use the three below
-    u8 resource;            // the first argument of func_151B9690
+    u8 textureIndex;            // the first argument of radial_sprite_create
     u8 mode;                // the second
     s16 x, y, z;
-    s16 fall, fallRange;
+    s16 verticalSpeed, verticalRange;
     s16 speed, speedRange;
     s16 targetScale, scale;
     s16 count;
     s16 lifetime;
-} Game1E6B40Controller;     // size 0x2C
+} RadialSpriteEmitter;     // size 0x2C
 
-void func_151B9BF0(s32 resource, s32 arg1, s16 arg2, s16 arg3, s16 arg4,
-    s16 fall, s16 fallRange, s16 speed, s16 speedRange, s16 targetScale, s16 scale, s16 arg11,
-    s16 lifetime, s32 position, u8 arg14, s32 group) {
-    Game1E6B40Controller *temp_v0;
+void radial_sprite_emitter_create(s32 textureIndex, s32 mode, s16 x, s16 y, s16 z,
+    s16 verticalSpeed, s16 verticalRange, s16 speed, s16 speedRange, s16 targetScale, s16 scale, s16 count,
+    s16 lifetime, s32 position, u8 key, s32 group) {
+    RadialSpriteEmitter *emitter;
 
-    temp_v0 = effect_create(7, group, 0x2C, 0, (s32)arg14, 1);
-    if (temp_v0 != 0) {
-        temp_v0->resource = resource;
-        temp_v0->mode = arg1;
-        temp_v0->x = arg2;
-        temp_v0->y = arg3;
-        temp_v0->z = arg4;
-        temp_v0->fall = fall;
-        temp_v0->fallRange = fallRange;
-        temp_v0->speed = speed;
-        temp_v0->speedRange = speedRange;
-        temp_v0->targetScale = targetScale;
-        temp_v0->scale = scale;
-        temp_v0->count = arg11;
-        temp_v0->lifetime = lifetime;
-        temp_v0->position = (f32 *)position;
+    emitter = effect_create(7, group, 0x2C, 0, (s32)key, 1);
+    if (emitter != 0) {
+        emitter->textureIndex = textureIndex;
+        emitter->mode = mode;
+        emitter->x = x;
+        emitter->y = y;
+        emitter->z = z;
+        emitter->verticalSpeed = verticalSpeed;
+        emitter->verticalRange = verticalRange;
+        emitter->speed = speed;
+        emitter->speedRange = speedRange;
+        emitter->targetScale = targetScale;
+        emitter->scale = scale;
+        emitter->count = count;
+        emitter->lifetime = lifetime;
+        emitter->position = (f32 *)position;
     }
 }
-void func_151B9690(s32, s32, s16, s16, s16, s32, f32, s16, s16, s16, s16, s16, s16, s16, s16, u8, s32);
+void radial_sprite_create(s32, s32, s16, s16, s16, s32, f32, s16, s16, s16, s16, s16, s16, s16, s16, u8, s32);
 
-void func_151B9CB0(u8 *arg0) {
+void radial_sprite_emitter_update(u8 *data) {
     s32 remaining;
     s16 x, y, z;
-    const Game1E6B40Controller *controller;
+    const RadialSpriteEmitter *controller;
     s32 i;
     f32 *position;
 
-    position = ((Game1E6B40Controller *)arg0)->position;
-    controller = (const Game1E6B40Controller *)arg0;
+    position = ((RadialSpriteEmitter *)data)->position;
+    controller = (const RadialSpriteEmitter *)data;
     if (position == 0) {
-        x = ((Game1E6B40Controller *)arg0)->x;
-        y = ((Game1E6B40Controller *)arg0)->y;
-        z = ((Game1E6B40Controller *)arg0)->z;
+        x = ((RadialSpriteEmitter *)data)->x;
+        y = ((RadialSpriteEmitter *)data)->y;
+        z = ((RadialSpriteEmitter *)data)->z;
     } else {
         x = (s16)(s32)position[0];
         y = (s16)(s32)position[1];
@@ -243,27 +244,32 @@ void func_151B9CB0(u8 *arg0) {
     i = 0;
     if (controller->count > 0) {
         do {
-            func_151B9690(((Game1E6B40Controller *)arg0)->resource, ((Game1E6B40Controller *)arg0)->mode, x, y, z, -0x50,
-                0.0f, 0x168, ((Game1E6B40Controller *)arg0)->fall, ((Game1E6B40Controller *)arg0)->fallRange,
-                ((Game1E6B40Controller *)arg0)->speed, ((Game1E6B40Controller *)arg0)->speedRange, 0xF,
-                ((Game1E6B40Controller *)arg0)->targetScale, ((Game1E6B40Controller *)arg0)->scale, ((Game1E6B40Controller *)arg0)->unk_0C, ((Game1E6B40Controller *)arg0)->link.group);
+            radial_sprite_create(((RadialSpriteEmitter *)data)->textureIndex, ((RadialSpriteEmitter *)data)->mode,
+                                 x, y, z, -0x50,
+                0.0f, 0x168, ((RadialSpriteEmitter *)data)->verticalSpeed,
+                              ((RadialSpriteEmitter *)data)->verticalRange,
+                ((RadialSpriteEmitter *)data)->speed, ((RadialSpriteEmitter *)data)->speedRange, 0xF,
+                ((RadialSpriteEmitter *)data)->targetScale, ((RadialSpriteEmitter *)data)->scale,
+                 ((RadialSpriteEmitter *)data)->key, ((RadialSpriteEmitter *)data)->link.group);
             i++;
         } while (i < controller->count);
         i = 0;
     }
     do {
-        func_151B9690(((Game1E6B40Controller *)arg0)->resource, ((Game1E6B40Controller *)arg0)->mode, x, y, z, -0x50,
-            0.0f, 0x168, (((Game1E6B40Controller *)arg0)->fall * 3) / 2,
-            ((Game1E6B40Controller *)arg0)->fallRange * 2, ((Game1E6B40Controller *)arg0)->speed,
-            ((Game1E6B40Controller *)arg0)->speedRange, 0xF, ((Game1E6B40Controller *)arg0)->targetScale,
-            ((Game1E6B40Controller *)arg0)->scale, ((Game1E6B40Controller *)arg0)->unk_0C, ((Game1E6B40Controller *)arg0)->link.group);
+        radial_sprite_create(((RadialSpriteEmitter *)data)->textureIndex, ((RadialSpriteEmitter *)data)->mode, x, y,
+                             z, -0x50,
+            0.0f, 0x168, (((RadialSpriteEmitter *)data)->verticalSpeed * 3) / 2,
+            ((RadialSpriteEmitter *)data)->verticalRange * 2, ((RadialSpriteEmitter *)data)->speed,
+            ((RadialSpriteEmitter *)data)->speedRange, 0xF, ((RadialSpriteEmitter *)data)->targetScale,
+            ((RadialSpriteEmitter *)data)->scale, ((RadialSpriteEmitter *)data)->key,
+             ((RadialSpriteEmitter *)data)->link.group);
         i++;
     } while (i != 4);
     remaining = controller->lifetime;
     remaining -= gFrameTicks;
     if (remaining < 0) {
-        effect_destroy(arg0);
+        effect_destroy(data);
         return;
     }
-    ((Game1E6B40Controller *)arg0)->lifetime = remaining;
+    ((RadialSpriteEmitter *)data)->lifetime = remaining;
 }

@@ -71,8 +71,8 @@ void scatter_smoke_vent_update(TimedEffect *arg0) {
         packet.fadeTime = 0x50;
         packet.fadeRate = 3;
         packet.flags = 0x90DE07;
-        packet.unk_60 = 8;
-        packet.unk_61 = 6;
+        packet.primMode = 8;
+        packet.envMode = 6;
         packet.updateCallback = 0x16;
         extension.field0 = 0;
         extension.field1 = 0;
@@ -82,7 +82,7 @@ void scatter_smoke_vent_update(TimedEffect *arg0) {
         packet.expiredCallback = -1;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        packet.unk_22 = 0x50;
+        packet.resizeTime = 0x50;
         packet.red = 0x67;
         packet.green = 0x6C;
         packet.blue = 0x6C;
@@ -91,7 +91,7 @@ void scatter_smoke_vent_update(TimedEffect *arg0) {
         packet.green2 = 0xB;
         packet.blue2 = 0;
         packet.intensity = 0xFF;
-        packet.unk_24 = 1.016479f;
+        packet.resizeRate = 1.016479f;
         packet.position = *(Vec3f *)state;
         packet.offset.x = 0.0f;
         packet.offset.y = 0.0f;

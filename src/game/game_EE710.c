@@ -8,7 +8,7 @@
  */
 
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
-void func_1514C2F0(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
+void arc_run_stepped_callback(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
 f32 random_fraction(void);
 
 typedef struct FootSpawned {
@@ -49,8 +49,10 @@ void heavy_step_effect_create(Actor *owner, u8 arg1) {
     }
     matrix_get_position((void *)(s32)owner->jointMatrices, joint, &position.x);
     radius = scale * 80.0f;
-    func_1514C2F0(position.x, owner->groundY, position.z, radius, 0, 0x10, 0x10, 0, 0, radius * 4.0f, 0, 0xFF);
-    func_15165F80(-1, (s32)position.x, (s32)((f32)(s32)owner->groundY + 2.0f), (s32)position.z, 0xB, 0x13, 0, 0xFF, 0);
+    arc_run_stepped_callback(position.x, owner->groundY, position.z, radius, 0, 0x10, 0x10, 0, 0, radius * 4.0f, 0,
+                             0xFF);
+    expanding_quad_create(-1, (s32)position.x, (s32)((f32)(s32)owner->groundY + 2.0f), (s32)position.z, 0xB, 0x13,
+                          0, 0xFF, 0);
     particle.modelIndex = 5;
     particle.flags = 0x29E8;
     particle.callbackSet = 0;
@@ -59,17 +61,17 @@ void heavy_step_effect_create(Actor *owner, u8 arg1) {
     particle.updateCallback = 1;
     particle.updateCallback2 = 0;
     particle.groundCallback = 0;
-    particle.unk_64 = 0;
+    particle.secondListCallback = 0;
     particle.wallCallback = 0;
     particle.expiredCallback = 0;
-    particle.unk_67 = 0;
+    particle.impactCallback = 0;
     particle.matrixCallback = 0;
-    particle.unk_6A = 1;
+    particle.lightMode = 1;
     particle.actor = owner;
     particle.scale.x = 1.0f;
     particle.scale.y = 1.0f;
     particle.scale.z = 1.0f;
-    particle.unk_04 = 0.4f;
+    particle.bounce = 0.4f;
     particle.rotationSpeed.z = 0.0f;
     particle.gravity = -0.9f;
     particle.actorKey = owner->unique_id;
@@ -89,9 +91,9 @@ void heavy_step_effect_create(Actor *owner, u8 arg1) {
         particle.velocity.x = speed * cosv;
         particle.velocity.z = speed * sinv;
         size = ((random_fraction() * 0.9f) + 0.1f) * scale * 2.23f;
-        particle.unk_08 = size;
-        particle.unk_0C = size;
-        particle.unk_00 = size;
+        particle.xzScale = size;
+        particle.yScale = size;
+        particle.groundOffset = size;
         particle.rotation.x = random_fraction() * 360.0f;
         particle.rotation.y = random_fraction() * 360.0f;
         particle.rotation.z = random_fraction() * 360.0f;

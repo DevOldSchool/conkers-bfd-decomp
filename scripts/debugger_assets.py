@@ -12,6 +12,7 @@ import threading
 from pathlib import Path
 
 from build_files import write_if_changed
+from create_bootstrap_symbols import RECORDED_PATTERN
 import main_private_data
 import debugger_layout
 
@@ -19,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 from debugger_asset_inputs import DIRECTORY, LEGACY_DIRECTORY, INPUTS, migrate
 
 GENERATED = Path('build/us/debugger-assets/ui.inc.c')
+SYMBOLS = Path('config/symbols/us.txt')
 _PREPARED = {}
 _PREPARE_LOCK = threading.Lock()
 
@@ -112,7 +114,7 @@ def prepare(root: Path = ROOT, *, output: Path | None = None) -> Path:
         ensure_inputs(root)
         inputs = [root / DIRECTORY / name for name in INPUTS]
         inputs += sorted((root / 'config/profiles').rglob('*.yaml'))
-        inputs += [root / 'config/reference/us.yaml',
+        inputs += [root / SYMBOLS, root / 'config/reference/us.yaml',
                    root / 'docs/evidence/debugger/us_debugger_data_objects.json']
         fingerprint = tuple((str(p), hashlib.sha256(p.read_bytes()).digest()
                              if p.is_file() else None) for p in inputs)
@@ -125,17 +127,35 @@ def prepare(root: Path = ROOT, *, output: Path | None = None) -> Path:
         return result
 
 
+def _ui_names(root: Path, addresses: set[int]) -> dict[int, str]:
+    """Use the same US names as the C declarations, retaining address labels for unrecorded data."""
+    names = {}
+    symbols = root / SYMBOLS
+    if symbols.is_file():
+        for match in RECORDED_PATTERN.finditer(symbols.read_text(encoding='utf-8')):
+            address = int(match['address'], 16)
+            if address not in addresses:
+                continue
+            name = match['name']
+            if address in names and names[address] != name:
+                raise ValueError(f'conflicting debugger UI names at 0x{address:08X}')
+            names[address] = name
+    return {address: names.get(address, f'D_{address:08X}') for address in addresses}
+
+
 def _generate(root: Path, *, output: Path) -> Path:
     layout = debugger_layout.ui(root)
     payload, strings = pack(root)
+    atlas = layout['start']
+    names = _ui_names(root, {atlas, *(address for address, _ in strings)})
     lines = ['/* Generated from local editable debugger assets. Do not commit. */',
-             f'const u8 D_{layout["start"]:08X}[768] = {{']
+             f'const u8 {names[atlas]}[768] = {{']
     for i in range(0, 768, 16):
         lines.append('    ' + ', '.join(f'0x{x:02X}' for x in payload[i:i + 16]) + ',')
     lines.append('};')
     for address, text in strings:
         # Numeric character initializers preserve arbitrary ASCII/control bytes.
-        lines.append(f'const u8 D_{address:08X}[{len(text)}] = {{' + ', '.join(str(c) for c in text) + '};')
+        lines.append(f'const u8 {names[address]}[{len(text)}] = {{' + ', '.join(str(c) for c in text) + '};')
     path = output if output is not None else root / GENERATED
     path.parent.mkdir(parents=True, exist_ok=True)
     write_if_changed(path, ('\n'.join(lines) + '\n').encode())

@@ -12,25 +12,25 @@
 /* Call context: math_wrap_degrees: unique active project prototype */
 f32 math_wrap_degrees(f32);
 
-f32 func_150ED1D0(f32 arg0, f32 arg1) {
-    f32 temp_fv0;
-    f32 var_fv1;
+f32 tank_angle_delta(f32 fromDegrees, f32 toDegrees) {
+    f32 wrapped;
+    f32 delta;
 
-    arg0 = math_wrap_degrees(arg0);
-    temp_fv0 = math_wrap_degrees(math_wrap_degrees(arg1) - arg0);
-    var_fv1 = temp_fv0;
-    if (temp_fv0 > 180.0f) {
-        var_fv1 = -360.0f + temp_fv0;
+    fromDegrees = math_wrap_degrees(fromDegrees);
+    wrapped = math_wrap_degrees(math_wrap_degrees(toDegrees) - fromDegrees);
+    delta = wrapped;
+    if (wrapped > 180.0f) {
+        delta = -360.0f + wrapped;
     }
-    return var_fv1;
+    return delta;
 }
 
 u16 math_heading(f32, f32, s32);
 
-f32 func_150ED234(Actor *arg0, Actor *arg1) {
-    return func_150ED1D0((f32)(math_heading(arg1->x_position - arg0->x_position,
-                                            arg0->z_position - arg1->z_position, 0) + 0x4000) * 0.005493164f,
-                         arg0->yaw);
+f32 tank_relative_yaw(Actor *tank, Actor *target) {
+    return tank_angle_delta((f32)(math_heading(target->x_position - tank->x_position,
+                                            tank->z_position - target->z_position, 0) + 0x4000) * 0.005493164f,
+                         tank->yaw);
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -41,7 +41,7 @@ f32 math_atan2(f32, f32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void guMtxL2F(void *, s32);
 
-f32 func_150ED298(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+f32 tank_pitch_correction(Actor *tank, f32 pitch, f32 targetX, f32 targetY, f32 targetZ, f32 rangeOffset) {
     f32 (*transform)[4][4];
     f32 dx;
     f32 discriminant;
@@ -61,36 +61,36 @@ f32 func_150ED298(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5)
     // RULE-EXCEPTION: constant local, one mtc1 at 0x150ED448 feeds the mul/div at 0x150ED468-0x150ED52C from $f18; literals score 860
     f32 gravity = -2.5f;
 
-    if (arg0->jointMatrices != 0) {
+    if (tank->jointMatrices != 0) {
         // RULE-EXCEPTION: reread, the reference keeps the field in $v1 with $v0 unused (0x150ED2AC lw $v1,0x1D4($a0)); copying before the test, or using the field directly, scores 15
-        transform = arg0->jointMatrices;
+        transform = tank->jointMatrices;
         guMtxL2F(matrix, (s32)&transform[3]);
         matrix_transform_point(matrix, 0.0f, 0.0f, 1.0f, &x, &y, &z);
         x -= matrix[12];
         y -= matrix[13];
         z -= matrix[14];
-        arg1 = math_atan2(y, sqrtf(x * x + z * z)) * 57.295776f;
-        if (arg1 > 180.0f) {
-            arg1 -= 360.0f;
+        pitch = math_atan2(y, sqrtf(x * x + z * z)) * 57.295776f;
+        if (pitch > 180.0f) {
+            pitch -= 360.0f;
         }
         x = matrix[12];
         y = matrix[13];
         z = matrix[14];
     } else {
-        x = arg0->x_position;
-        y = arg0->y_position;
-        z = arg0->z_position;
+        x = tank->x_position;
+        y = tank->y_position;
+        z = tank->z_position;
     }
-    dx = arg2 - x;
-    height = arg3 - y;
-    dz = arg4 - z;
-    distance = sqrtf(dx * dx + dz * dz) - arg5;
+    dx = targetX - x;
+    height = targetY - y;
+    dz = targetZ - z;
+    distance = sqrtf(dx * dx + dz * dz) - rangeOffset;
     if (distance < 100.0f) {
         distance = 100.0f;
     }
     result = 5000.0f;
-    speedX = cosf(arg1 * 0.017453292f) * 148.25f;
-    speedY = sinf(arg1 * 0.017453292f) * 148.25f;
+    speedX = cosf(pitch * 0.017453292f) * 148.25f;
+    speedY = sinf(pitch * 0.017453292f) * 148.25f;
     // RULE-EXCEPTION: integer 2, the reference multiplies by 2.0 (mul.s at 0x150ED470); 2.0f scores 1055
     discriminant = speedY * speedY + 2 * (height * gravity);
     if (discriminant > 0.0f) {
@@ -108,30 +108,30 @@ f32 func_150ED298(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5)
             result = distance - time;
         }
     } else {
-        result = (math_asin_clamped(sqrtf(-2.0f * height * gravity) * 0.0067453627f) * 57.295776f - arg1) * 1000.0f;
+        result = (math_asin_clamped(sqrtf(-2.0f * height * gravity) * 0.0067453627f) * 57.295776f - pitch) * 1000.0f;
     }
     return result;
 }
 
-void func_150ED578(Actor *arg0) {
-    u8 var_v0;
+void tank_hide_in_first_person(Actor *tank) {
+    u8 playerIndex;
     ActorExtension *extension;
     Camera *camera;
-    Actor *temp_v1;
+    Actor *player;
 
-    extension = arg0->extension;
+    extension = tank->extension;
     if ((extension != 0) && (extension->computerControlled == 0)) {
         if (gMultiplayer != 0) {
-            var_v0 = arg0->playerIndex;
+            playerIndex = tank->playerIndex;
         } else {
-            var_v0 = arg0->owner;
+            playerIndex = tank->owner;
         }
-        if ((gPlayerControllers[var_v0]->button & 0x10) != 0) {
-            temp_v1 = &gActors[var_v0];
-            if (temp_v1->extension->firstPersonView != 0) {
-                camera = temp_v1->camera;
+        if ((gPlayerControllers[playerIndex]->button & 0x10) != 0) {
+            player = &gActors[playerIndex];
+            if (player->extension->firstPersonView != 0) {
+                camera = player->camera;
                 if (camera != 0) {
-                    arg0->forcedHiddenViews |= (1 << camera->viewIndex);
+                    tank->forcedHiddenViews |= (1 << camera->viewIndex);
                 }
             }
         }
@@ -139,189 +139,192 @@ void func_150ED578(Actor *arg0) {
 }
 void actor_scroll_texture(void *, s32, s32, s32, s32, s32, s32, s32);
 
-void func_150ED638(Actor *arg0, s32 arg1, s32 arg2) {
+void tank_scroll_tracks(Actor *tank, s32 left, s32 right) {
     s32 temp;
     s32 width;
 
-    arg1 = (arg1 < -0x2D) ? -0x2D : (arg1 > 0x2D) ? 0x2D : arg1;
-    arg2 = (arg2 < -0x2D) ? -0x2D : (arg2 > 0x2D) ? 0x2D : arg2;
-    if (arg0->id == 0x28) {
+    left = (left < -0x2D) ? -0x2D : (left > 0x2D) ? 0x2D : left;
+    right = (right < -0x2D) ? -0x2D : (right > 0x2D) ? 0x2D : right;
+    if (tank->id == 0x28) {
         width = 0x7C;
     } else {
-        temp = arg1;
-        arg1 = arg2;
+        temp = left;
+        left = right;
         width = 0x1C;
-        arg2 = temp;
+        right = temp;
     }
-    actor_scroll_texture(arg0, 0, 0, 0x800, 0x800, width, -arg2 * 7, 0);
-    actor_scroll_texture(arg0, 1, width, 0x800, 0x800, width, -arg1 * 7, 0);
+    actor_scroll_texture(tank, 0, 0, 0x800, 0x800, width, -right * 7, 0);
+    actor_scroll_texture(tank, 1, width, 0x800, 0x800, width, -left * 7, 0);
 }
 
 s32 match_item_drop(s32, s32);
 s32 actor_find_script_command(s32, s32);
-s32 func_15052F9C(Actor *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1505327C(Actor *, f32, f32, s32, s32);
+s32 actor_catch_owner(Actor *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+void actor_launch_owner(Actor *, f32, f32, s32, s32);
 s32 actor_control_attached_effects(Actor *, s16, s32, s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_150ED748(Actor *arg0) {
-    s32 other;
-    s8 camera;
+void tank_update(Actor *tank) {
+    s32 playerIndex;
+    s8 aimViewPlusOne;
     s32 active;
     u8 hasPad;
-    u8 idx;
+    u8 driverIndex;
     u16 yaw;
 
     active = 1;
     if (gMultiplayer) {
-        other = arg0->playerIndex;
+        playerIndex = tank->playerIndex;
     } else {
-        other = 0;
+        playerIndex = 0;
     }
-    arg0->forcedHiddenViews = 0;
-    arg0->owner = 0;
+    tank->forcedHiddenViews = 0;
+    tank->owner = 0;
     hasPad = 0;
-    idx = arg0->owner;
-    yaw = arg0->facingAngle;
-    arg0->acceleration = 0x10;
-    arg0->deceleration = 8;
+    driverIndex = tank->owner;
+    yaw = tank->facingAngle;
+    tank->acceleration = 0x10;
+    tank->deceleration = 8;
     if (!gMultiplayer) {
-        if (arg0->carriedActor) {
+        if (tank->carriedActor) {
             hasPad = 1;
-            if (fabsf(arg0->xz_velocity) > 5.0f) {
-                arg0->attackMoveIndexPlusOne = 1;
-                arg0->attackMoveTimeLeft = 2.0f;
-                if (arg0->xz_velocity < 0.0f) {
-                    arg0->attackMoveIndexPlusOne = 2;
+            if (fabsf(tank->xz_velocity) > 5.0f) {
+                tank->attackMoveIndexPlusOne = 1;
+                tank->attackMoveTimeLeft = 2.0f;
+                if (tank->xz_velocity < 0.0f) {
+                    tank->attackMoveIndexPlusOne = 2;
                 }
             }
         }
     } else {
-        idx = arg0->playerIndex;
-        if (arg0->playerIndex != 0xFF) {
-            if (!gActors[arg0->playerIndex].extension->computerControlled) {
+        driverIndex = tank->playerIndex;
+        if (tank->playerIndex != 0xFF) {
+            if (!gActors[tank->playerIndex].extension->computerControlled) {
                 hasPad = 1;
             }
-            if (gActors[idx].health) {
-                if (gActors[idx].extension->unk128 & 0x80) {
-                    if (gActors[idx].extension->unk_12C) {
-                        arg0->immune = 0xFF;
-                        if (gFrameTicks < gActors[idx].extension->unk_12C) {
-                            gActors[idx].extension->unk_12C -= gFrameTicks;
+            if (gActors[driverIndex].health) {
+                if (gActors[driverIndex].extension->matchItemFlags & 0x80) {
+                    if (gActors[driverIndex].extension->matchItemCharge) {
+                        tank->immune = 0xFF;
+                        if (gFrameTicks < gActors[driverIndex].extension->matchItemCharge) {
+                            gActors[driverIndex].extension->matchItemCharge -= gFrameTicks;
                         } else {
-                            gActors[idx].extension->unk_12C = 0;
-                            match_item_drop(idx, 0);
-                            arg0->immune = 0;
+                            gActors[driverIndex].extension->matchItemCharge = 0;
+                            match_item_drop(driverIndex, 0);
+                            tank->immune = 0;
                         }
                     }
-                } else if ((gActors[idx].extension->unk128 & 0x10) && !gActors[idx].extension->unk_12C) {
-                    match_item_drop(idx, 0);
+                } else if ((gActors[driverIndex].extension->matchItemFlags & 0x10) &&
+                           !gActors[driverIndex].extension->matchItemCharge) {
+                    match_item_drop(driverIndex, 0);
                 }
             }
         }
     }
     if (hasPad) {
-        Actor *actor;
+        Actor *driver;
         OSContPad *pad;
-        s32 flags;
+        s32 action;
         u16 buttons;
         f32 speed;
         s8 steer;
-        u8 status;
+        u8 itemFlags;
         s16 scale;
-        s32 slot;
+        s32 fireSlot;
 
-        actor = &gActors[idx];
-        active = actor->health;
+        driver = &gActors[driverIndex];
+        active = driver->health;
         speed = 0.0f;
-        flags = 0;
+        action = 0;
         if (active) {
-            pad = &gControllerPads[idx];
+            pad = &gControllerPads[driverIndex];
             steer = pad->stick_x;
-            arg0->acceleration = 0x32;
-            arg0->deceleration = 0x32;
+            tank->acceleration = 0x32;
+            tank->deceleration = 0x32;
             speed = 0.64f;
-            status = actor->extension->unk128;
-            if ((status & 1) && (gPlayerControllers[idx]->button & 0x8000) &&
-                actor->extension->unk_12C) {
-                arg0->acceleration = 0x1C;
-                arg0->deceleration = 0x1C;
+            itemFlags = driver->extension->matchItemFlags;
+            if ((itemFlags & 1) && (gPlayerControllers[driverIndex]->button & 0x8000) &&
+                driver->extension->matchItemCharge) {
+                tank->acceleration = 0x1C;
+                tank->deceleration = 0x1C;
                 pad->stick_y = 0x50;
                 speed *= 2.0f;
-                if (gFrameTicks < actor->extension->unk_12C) {
-                    actor->extension->unk_12C -= gFrameTicks;
+                if (gFrameTicks < driver->extension->matchItemCharge) {
+                    driver->extension->matchItemCharge -= gFrameTicks;
                 } else {
-                    actor->extension->unk_12C = 0;
-                    match_item_drop(idx, 0);
+                    driver->extension->matchItemCharge = 0;
+                    match_item_drop(driverIndex, 0);
                 }
             }
-            scale = 18.0f - arg0->xz_velocity * (0.32f / speed);
+            scale = 18.0f - tank->xz_velocity * (0.32f / speed);
             scale = (scale * 0.5f + 9.0f) * gFrameTimeStep;
-            buttons = gPlayerControllers[idx]->button;
+            buttons = gPlayerControllers[driverIndex]->button;
             if (scale < 10) {
                 scale = 10;
             }
-            if ((buttons & 0x10) && ((actor->extension->unk128 & 2) || (!gMultiplayer))) {
+            if ((buttons & 0x10) && ((driver->extension->matchItemFlags & 2) || (!gMultiplayer))) {
                 speed = 0.0f;
-                flags = 0x1F;
+                action = 0x1F;
                 steer = 0;
-                arg0->unk22B = 0;
-                arg0->xz_velocity = 0.0f;
+                tank->unk22B = 0;
+                tank->xz_velocity = 0.0f;
             }
-            arg0->unk22B += (steer - arg0->unk22B) / 4;
+            tank->unk22B += (steer - tank->unk22B) / 4;
             if (gMultiplayer) {
-                arg0->unk22B = steer;
+                tank->unk22B = steer;
             }
-            if ((!steer) && (arg0->unk22B >= -4) && (arg0->unk22B < 5)) {
-                arg0->unk22B = 0;
+            if ((!steer) && (tank->unk22B >= -4) && (tank->unk22B < 5)) {
+                tank->unk22B = 0;
             }
-            arg0->targetAngle = arg0->facingAngle - arg0->unk22B * scale;
-            arg0->movementControl |= 0x40;
-            slot = idx;
-            if ((gMultiplayer) && (idx < 2) && (gMatchPartnerSlots[idx])) {
-                slot = gMatchPartnerSlots[idx];
+            tank->targetAngle = tank->facingAngle - tank->unk22B * scale;
+            tank->movementControl |= 0x40;
+            fireSlot = driverIndex;
+            if ((gMultiplayer) && (driverIndex < 2) && (gMatchPartnerSlots[driverIndex])) {
+                fireSlot = gMatchPartnerSlots[driverIndex];
             }
-            if (gControllerPressed[slot] & 0x2000) {
-                arg0->unk21C = 0;
-                arg0->scriptCommand = (struct216 *)actor_find_script_command(0, 2);
+            if (gControllerPressed[fireSlot] & 0x2000) {
+                tank->scriptTimer = 0;
+                tank->scriptCommand = (struct216 *)actor_find_script_command(0, 2);
             }
         }
-        if (arg0->disable_run) {
+        if (tank->disable_run) {
             speed = 0.0f;
-            arg0->disable_run--;
+            tank->disable_run--;
         }
-        arg0->stickSpeed = gControllerPads[idx].stick_y * speed;
-        actor->extension->availableAction = flags;
-        actor->extension->currentAction = flags;
+        tank->stickSpeed = gControllerPads[driverIndex].stick_y * speed;
+        driver->extension->availableAction = action;
+        driver->extension->currentAction = action;
     } else if (gDebugActorIndex < gPlayerCountWithBots) {
-        func_1504C854((struct Game77BE0State *)arg0);
-        if ((idx < 4) && (gPlayerControllers[idx]->button & 0x2000)) {
+        player_update_stored_buttons((struct PlayerTimerActor *)tank);
+        if ((driverIndex < 4) && (gPlayerControllers[driverIndex]->button & 0x2000)) {
             gActorButtonsPressed = 0x2000;
         }
         if (gActorButtonsPressed & 0x2000) {
-            arg0->wantedAnimation = 1;
+            tank->wantedAnimation = 1;
         }
     }
-    arg0->acceleration = 0x32;
-    arg0->deceleration = 0x32;
-    if ((!gMultiplayer) || (gDebugActorIndex >= gPlayerCountWithBots) || (!arg0->extension->deathStage)) {
-        func_15052590(arg0);
+    tank->acceleration = 0x32;
+    tank->deceleration = 0x32;
+    if ((!gMultiplayer) || (gDebugActorIndex >= gPlayerCountWithBots) || (!tank->extension->deathStage)) {
+        actor_update_scripted_movement(tank);
     }
-    if (!arg0->interaction_state) {
+    if (!tank->interaction_state) {
         return;
     }
-    if (arg0->scriptKey == 0xD) {
-        func_15052F9C(arg0, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 0, 0);
+    if (tank->scriptKey == 0xD) {
+        actor_catch_owner(tank, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 0, 0);
     } else if ((!gMultiplayer) && (gActorTouchMask & 1)) {
-        if ((!gActors[arg0->owner].parentIndexPlusOne) && (!gActors[arg0->owner].extension->currentAction) && (arg0->taskAttributes & 0x400)) {
-            if ((gActors[arg0->owner].stickSpeed > 15.0f) && (gActors[arg0->owner].y_velocity > 10.0f)) {
-                func_1505327C(arg0, 68.0f, 4.0f, 0xD, 5);
-            } else if ((!gActors[arg0->owner].disable_run) && (gActors[arg0->owner].heightAboveGround > 70.0f) && (!gActors[arg0->owner].stunned) &&
-                       (actor_distance_xz(&gActors[arg0->owner], arg0) < 100.0f)) {
-                func_15052F9C(arg0, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 1, 0);
+        if ((!gActors[tank->owner].parentIndexPlusOne) && (!gActors[tank->owner].extension->currentAction) &&
+             (tank->taskAttributes & 0x400)) {
+            if ((gActors[tank->owner].stickSpeed > 15.0f) && (gActors[tank->owner].y_velocity > 10.0f)) {
+                actor_launch_owner(tank, 68.0f, 4.0f, 0xD, 5);
+            } else if ((!gActors[tank->owner].disable_run) && (gActors[tank->owner].heightAboveGround > 70.0f) &&
+                       (!gActors[tank->owner].stunned) &&
+                       (actor_distance_xz(&gActors[tank->owner], tank) < 100.0f)) {
+                actor_catch_owner(tank, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 1, 0);
             }
         }
     }
@@ -331,16 +334,16 @@ void func_150ED748(Actor *arg0) {
 
         right = 0;
 
-        if (arg0->health) {
+        if (tank->health) {
             f32 turn;
             f32 drive;
             // RULE-EXCEPTION: constant local (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM loads 1.0f and multiplies by it at 0x150EDFB8-0x150EDFC4; a folded literal drops the mul.s and scores 2974.
             f32 gain = 1.0f;
             s16 delta;
 
-            turn = arg0->stickSpeed;
-            drive = arg0->xz_velocity;
-            delta = (s16)(arg0->facingAngle - yaw) / 70;
+            turn = tank->stickSpeed;
+            drive = tank->xz_velocity;
+            delta = (s16)(tank->facingAngle - yaw) / 70;
             if (fabsf(turn) > 4.0f) {
                 drive = drive * 0.6f + turn * (0.4f * gain);
             }
@@ -349,30 +352,30 @@ void func_150ED748(Actor *arg0) {
         } else {
             left = 0;
         }
-        func_150ED638(arg0, left, right);
+        tank_scroll_tracks(tank, left, right);
     }
-    if ((arg0->id == 0x77) || (arg0->id == 0x28)) {
+    if ((tank->id == 0x77) || (tank->id == 0x28)) {
         s32 braking;
 
-        if ((arg0->xz_velocity > 5.0f) && (arg0->stickSpeed <= 0.0f)) {
+        if ((tank->xz_velocity > 5.0f) && (tank->stickSpeed <= 0.0f)) {
             braking = 1;
-        } else if ((arg0->xz_velocity < -5.0f) && (arg0->stickSpeed >= 0.0f)) {
+        } else if ((tank->xz_velocity < -5.0f) && (tank->stickSpeed >= 0.0f)) {
             braking = 1;
         } else {
             braking = 0;
         }
         if (braking) {
-            actor_control_attached_effects(arg0, 0x19, 0xD, 0);
+            actor_control_attached_effects(tank, 0x19, 0xD, 0);
         } else {
-            actor_control_attached_effects(arg0, 0x19, 0xE, 0);
+            actor_control_attached_effects(tank, 0x19, 0xE, 0);
         }
         // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): braking holds the test and then the animation base; the ROM keeps both in $v1 (test at 0x150EE0A8 and 0x150EE0EC, results at 0x150EE0F8 and 0x150EE0FC); an inline ternary scores 93, a separate local 410.
         braking = braking ? 0xC : 0xF;
-        arg0->blinkCode[0] = braking + 0xA;
-        arg0->blinkCode[1] = 0x13;
+        tank->blinkCode[0] = braking + 0xA;
+        tank->blinkCode[1] = 0x13;
     }
-    if (gActors[other].extension->computerControlled) {
-        if (arg0->extension->targetIndex >= 0) {
+    if (gActors[playerIndex].extension->computerControlled) {
+        if (tank->extension->targetIndex >= 0) {
             f32 distance;
             f32 leadTime;
             Actor *target;
@@ -386,9 +389,9 @@ void func_150ED748(Actor *arg0) {
             f32 pitch;
             f32 yaw;
 
-            target = &gActors[arg0->extension->targetIndex];
-            distance = sqrtf((target->x_position - arg0->x_position) * (target->x_position - arg0->x_position) +
-                             (target->z_position - arg0->z_position) * (target->z_position - arg0->z_position));
+            target = &gActors[tank->extension->targetIndex];
+            distance = sqrtf((target->x_position - tank->x_position) * (target->x_position - tank->x_position) +
+                             (target->z_position - tank->z_position) * (target->z_position - tank->z_position));
             leadTime = distance / 200.0f;
             lead = target->xz_velocity * leadTime;
             angle = target->yaw * 0.017453292f;
@@ -396,21 +399,22 @@ void func_150ED748(Actor *arg0) {
             offsetZ = cosf(angle) * lead;
             target->x_position += offsetX;
             target->z_position += offsetZ;
-            heading = func_150ED234(arg0, target) * 0.017453292f;
-            pitch = sinf(heading) * cosf(arg0->roll * 0.017453292f);
-            yaw = cosf(heading) * cosf(arg0->pitch * 0.017453292f);
+            heading = tank_relative_yaw(tank, target) * 0.017453292f;
+            pitch = sinf(heading) * cosf(tank->roll * 0.017453292f);
+            yaw = cosf(heading) * cosf(tank->pitch * 0.017453292f);
             tilt = math_atan2(pitch * 1000.0f, yaw * 1000.0f);
-            radius = arg0->extension->aimError * 400.0f;
-            arg0->extension->turretYaw -=
-                func_150ED1D0(tilt * 57.295776f + arg0->extension->aimError * 10.0f, arg0->extension->turretYaw) * 0.125f;
-            arg0->extension->turretPitch +=
-                func_150ED298(arg0, arg0->extension->turretPitch - arg0->pitch,
+            radius = tank->extension->aimError * 400.0f;
+            tank->extension->turretYaw -=
+                tank_angle_delta(tilt * 57.295776f + tank->extension->aimError * 10.0f,
+                                 tank->extension->turretYaw) * 0.125f;
+            tank->extension->turretPitch +=
+                tank_pitch_correction(tank, tank->extension->turretPitch - tank->pitch,
                               target->x_position, target->y_position, target->z_position, radius) * 0.001f;
             target->x_position -= offsetX;
             target->z_position -= offsetZ;
         } else {
-            arg0->extension->turretYaw *= 0.9f;
-            arg0->extension->turretPitch *= 0.9f;
+            tank->extension->turretYaw *= 0.9f;
+            tank->extension->turretPitch *= 0.9f;
         }
     } else if (hasPad && active) {
         f32 step;
@@ -425,33 +429,33 @@ void func_150ED748(Actor *arg0) {
         best = 0.0f;
         step = 3.0f * gFrameTimeStep;
         bestIndex = -1;
-        camera = 0;
+        aimViewPlusOne = 0;
         count = gPlayerCountWithBots;
-        if ((gMultiplayer) && (other < 2) && (gMatchPartnerSlots[other])) {
-            camera = gMatchPartnerSlots[other] + 1;
+        if ((gMultiplayer) && (playerIndex < 2) && (gMatchPartnerSlots[playerIndex])) {
+            aimViewPlusOne = gMatchPartnerSlots[playerIndex] + 1;
         } else {
-            if (gControllerPads[other].button & 1) {
-                arg0->extension->turretYaw += step;
+            if (gControllerPads[playerIndex].button & 1) {
+                tank->extension->turretYaw += step;
             }
-            if (gControllerPads[other].button & 2) {
-                arg0->extension->turretYaw -= step;
+            if (gControllerPads[playerIndex].button & 2) {
+                tank->extension->turretYaw -= step;
             }
         }
-        if (gActors[idx].extension->firstPersonView) {
-            camera = other + 1;
+        if (gActors[driverIndex].extension->firstPersonView) {
+            aimViewPlusOne = playerIndex + 1;
         }
         if (!gMultiplayer) {
             count = 25;
         }
-        if (!camera) {
+        if (!aimViewPlusOne) {
             for (i = 0; i < count; i++) {
                 f32 weight;
 
-                if (i != other) {
+                if (i != playerIndex) {
                     if (!gMultiplayer && !(gActors[i].noShoveFlags & 0x40)) {
                         continue;
                     }
-                    weight = func_150ED1D0(func_150ED234(arg0, &gActors[i]), arg0->extension->turretYaw);
+                    weight = tank_angle_delta(tank_relative_yaw(tank, &gActors[i]), tank->extension->turretYaw);
                     if (weight < 0.0f) {
                         weight = -weight;
                     }
@@ -462,8 +466,8 @@ void func_150ED748(Actor *arg0) {
                     if (weight > 0.0f) {
                         f32 dx;
 
-                        dx = arg0->x_position - gActors[i].x_position;
-                        dz = arg0->z_position - gActors[i].z_position;
+                        dx = tank->x_position - gActors[i].x_position;
+                        dz = tank->z_position - gActors[i].z_position;
                         // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): dx holds the x offset and then the distance; the ROM's mov.s $f2,$f0 at 0x150EE610 writes the distance over dx; a separate local adds instructions.
                         dx = sqrtf(dx * dx + dz * dz);
                         if (dx < 7000.0f) {
@@ -487,9 +491,9 @@ void func_150ED748(Actor *arg0) {
                 if (gMultiplayer) {
                     limit = target->y_position + 40.0f;
                 } else {
-                    limit = target->unk_1AA;
+                    limit = target->boxTopY;
                 }
-                turn = func_150ED298(arg0, 0.0f, target->x_position, limit, target->z_position, 0.0f) * 0.001f;
+                turn = tank_pitch_correction(tank, 0.0f, target->x_position, limit, target->z_position, 0.0f) * 0.001f;
                 limit = 4.0f * gFrameTimeStep;
                 if (turn > limit) {
                     turn = limit;
@@ -497,9 +501,9 @@ void func_150ED748(Actor *arg0) {
                 if (turn < -limit) {
                     turn = -limit;
                 }
-                arg0->extension->turretPitch += turn;
+                tank->extension->turretPitch += turn;
             } else {
-                arg0->extension->turretPitch *= 0.9f;
+                tank->extension->turretPitch *= 0.9f;
             }
         } else {
             s32 j;
@@ -517,7 +521,7 @@ void func_150ED748(Actor *arg0) {
             Camera *cam;
             ActorExtension *state;
 
-            cam = &gCameras[camera - 1];
+            cam = &gCameras[aimViewPlusOne - 1];
             state = cam->actorExtension;
             if (cam->actorExtension->firstPersonView) {
                 f32 pitch;
@@ -526,8 +530,8 @@ void func_150ED748(Actor *arg0) {
 
                 pitch = -state->viewPitch;
                 turn = state->viewYaw;
-                pitch -= arg0->pitch;
-                turn = arg0->yaw - 90.0f - turn;
+                pitch -= tank->pitch;
+                turn = tank->yaw - 90.0f - turn;
                 while (pitch > 180.0f) {
                     pitch -= fullTurn;
                 }
@@ -544,8 +548,8 @@ void func_150ED748(Actor *arg0) {
                     turn += fullTurn;
                 } while (turn < -180.0f);
             applyView:
-                arg0->extension->turretPitch = pitch;
-                arg0->extension->turretYaw = turn;
+                tank->extension->turretPitch = pitch;
+                tank->extension->turretYaw = turn;
             } else {
                 dir.x = cam->lookAt.x - cam->position.x;
                 dir.y = cam->lookAt.y - cam->position.y;
@@ -561,7 +565,7 @@ void func_150ED748(Actor *arg0) {
                     result = 1;
                 }
                 for (j = 0; j < gPlayerCountWithBots; j++) {
-                    if (arg0->team != gActors[j].team) {
+                    if (tank->team != gActors[j].team) {
                         hitX = gActors[j].x_position - cam->position.x;
                         hitZ = gActors[j].z_position - cam->position.z;
                         if (sqrtf(hitX * hitX + hitZ * hitZ) + 200.0f < range) {
@@ -574,72 +578,72 @@ void func_150ED748(Actor *arg0) {
                         }
                     }
                 }
-                state->unk128 &= ~0x40;
+                state->matchItemFlags &= ~0x40;
                 if (result) {
                     if (result == 2) {
-                        state->unk128 |= 0x40;
+                        state->matchItemFlags |= 0x40;
                     }
                     hitX = dir.x * range + cam->position.x;
                     hitY = dir.y * range + cam->position.y;
                     hitZ = dir.z * range + cam->position.z;
-                    arg0->extension->turretPitch += func_150ED298(arg0, 0.0f, hitX, hitY, hitZ, 0.0f) * 0.001f;
+                    tank->extension->turretPitch += tank_pitch_correction(tank, 0.0f, hitX, hitY, hitZ, 0.0f) * 0.001f;
                 } else {
-                    arg0->extension->turretPitch *= 0.9f;
+                    tank->extension->turretPitch *= 0.9f;
                 }
             }
         }
     }
-    if (arg0->extension->turretPitch < -20.0f) {
-        arg0->extension->turretPitch = -20.0f;
+    if (tank->extension->turretPitch < -20.0f) {
+        tank->extension->turretPitch = -20.0f;
     }
-    if (arg0->extension->turretPitch > 80.0f) {
-        arg0->extension->turretPitch = 80.0f;
+    if (tank->extension->turretPitch > 80.0f) {
+        tank->extension->turretPitch = 80.0f;
     }
-    if (arg0->extension->turretYaw > 360.0f) {
-        arg0->extension->turretYaw -= 360.0f;
+    if (tank->extension->turretYaw > 360.0f) {
+        tank->extension->turretYaw -= 360.0f;
     }
-    if (arg0->extension->turretYaw < 0.0f) {
-        arg0->extension->turretYaw += 360.0f;
+    if (tank->extension->turretYaw < 0.0f) {
+        tank->extension->turretYaw += 360.0f;
     }
-    arg0->unk2E4.h[0] = arg0->extension->turretYaw * 50.0f;
-    arg0->unk2E4.h[1] = -(s16)(arg0->extension->turretPitch * 50.0f);
+    tank->unk2E4.h[0] = tank->extension->turretYaw * 50.0f;
+    tank->unk2E4.h[1] = -(s16)(tank->extension->turretPitch * 50.0f);
 }
 void camera_enter_aim(void *, s32);
 void view_flash_start(s32, s32, s32, s32, s32, s32);
 
-void func_150EEC84(Actor *arg0) {
-    u8 *temp_v1;
+void actor_update_immune_aim_view(Actor *actor) {
+    u8 *player;
     Camera *camera;
-    s32 var_a1;
-    arg0->drawType = 3;
-    arg0->collisionRadius = 0;
-    arg0->immune = 0xFF;
-    arg0->unk_328 = 0;
-    if (arg0->camera != NULL) {
-        camera = arg0->camera;
-        var_a1 = 0;
+    s32 playerIndex;
+    actor->drawType = 3;
+    actor->collisionRadius = 0;
+    actor->immune = 0xFF;
+    actor->teamPlusOne = 0;
+    if (actor->camera != NULL) {
+        camera = actor->camera;
+        playerIndex = 0;
         if (camera->viewIndex == 3) {
-            var_a1 = 1;
+            playerIndex = 1;
         }
-        camera_enter_aim(camera, var_a1);
-        arg0->extension->currentAction = 0x29;
-        gControllerPads[var_a1].button &= 0xFFEF;
-        temp_v1 = (u8 *)&gActors[var_a1];
-        temp_v1[0x2FC] |= 1 << camera->viewIndex;
-        if (temp_v1[0x10A] != 0) {
+        camera_enter_aim(camera, playerIndex);
+        actor->extension->currentAction = 0x29;
+        gControllerPads[playerIndex].button &= 0xFFEF;
+        player = (u8 *)&gActors[playerIndex];
+        player[0x2FC] |= 1 << camera->viewIndex;
+        if (player[0x10A] != 0) {
             view_flash_start(0xFF, 0, 0, 0xB4, 0x14, camera->viewIndex);
-            temp_v1[0x10A] = 0;
+            player[0x10A] = 0;
         }
     }
 }
-void func_151045E0(s32, s32, s32);
+void actor_draw_type_3_entry_noop(s32, s32, s32);
 
-void func_150EEDA8(Actor *actor) {
+void actor_update_immune_scripted_movement(Actor *actor) {
     if (actor->drawType != 3) {
-        func_151045E0((s32)actor, 0xF, 0x437A0000);
+        actor_draw_type_3_entry_noop((s32)actor, 0xF, 0x437A0000);
         actor->drawType = 3;
         actor->collisionRadius = 0;
         actor->immune = 0xFF;
     }
-    func_15052590(actor);
+    actor_update_scripted_movement(actor);
 }

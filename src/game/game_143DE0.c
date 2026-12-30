@@ -14,7 +14,7 @@ void placed_object_contact_activate_motion(PlacedObject *object, Actor *actor) {
     if (object->flags & 4) {
         flags = object->state;
         if (!(flags & 3) && !(flags & 4)) {
-            if (actor->extension->unk57 == 1) {
+            if (actor->extension->slamLanded == 1) {
                 object->state = flags & 0xFFFC;
                 object->state |= 2;
             }
@@ -221,11 +221,11 @@ void placed_object_interpolate_morph_frames(PlacedObjectMorph *object) {
     bank = gPlacedObjectMorphAnimations[id].bank;
     current = object->current;
     frames = gPlacedObjectMorphAnimations[id].frames;
-    size = D_8002AAD0[bank].end - D_8002AAD0[bank].start;
+    size = gGameArchiveRanges[bank].end - gGameArchiveRanges[bank].start;
     step = object->animation >> 16;
     if (object->buffer == 0) {
         object->buffer = memory_alloc(size, 1, 2, 0);
-        rom_read(D_8002AAD0[bank].start, object->buffer, size, 1);
+        rom_read(gGameArchiveRanges[bank].start, object->buffer, size, 1);
     }
     position = frames * (current * 0.000015259022f);
     frame = position;

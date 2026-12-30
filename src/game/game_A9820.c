@@ -29,7 +29,7 @@ void players_update_size(void) {
 }
 
 void math_wrap_degrees_in_place(f32 *);
-void func_150492CC(f32, f32, f32);
+void collision_set_box_size(f32, f32, f32);
 
 /*
  * Writes an actor's height, width and depth, chosen by actor kind, to the outputs that are not NULL.
@@ -208,13 +208,13 @@ void actor_get_size(Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) 
         if (n) {
             math_wrap_degrees_in_place(&unused);
             corner[0][0] = s;
-            func_150492CC(s, t, y);
+            collision_set_box_size(s, t, y);
         }
         i = 0;
         do {
             y = unused + 1.0f;
             if (x > y) {
-                func_150492CC(unused + x, y * 90.0f + x, 0.0f);
+                collision_set_box_size(unused + x, y * 90.0f + x, 0.0f);
             }
             i++;
         } while (i < 4);

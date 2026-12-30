@@ -8,117 +8,118 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_buffer_stream_families.md
  */
 
-/* The point in the object's own space that func_150CE200 projects to place the screen warp.
+/* The point in the object's own space that actor_mosaic_project projects to place the screen warp.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const f32 D_800A07F0[3] = { 0.0f, -49.0f, -2.0f };
+const f32 gActorMosaicJointOffset[3] = { 0.0f, -49.0f, -2.0f };
 
 void *memcpy(void *, const void *, u32);
 
 typedef struct ColourFramebufferPayload {
-    u8 unk_00;
-    s8 unk_01;
-    s8 unk_02;
+    u8 flags;
+    s8 updateCallback;
+    s8 applyCallback;
     u8 unk_03[5];
 } ColourFramebufferPayload;
 
 typedef struct ColourFramebufferEffect {
     EffectLink link;
-    u8 padC[2];
+    u8 unk_C[2];
     ColourFramebufferPayload payload;
-    u8 pad16[2];
+    u8 unk_16[2];
 } ColourFramebufferEffect;
 
-ColourFramebufferEffect *func_1515FF74(void *, s32, u8, s32);
+ColourFramebufferEffect *colour_framebuffer_create(void *, s32, u8, s32);
 
-void *func_150CE150(Actor *arg0, s16 arg1, u8 arg2, s32 group) {
+void *actor_create_mosaic_filter(Actor *actor, s16 lifetime, u8 eventKey, s32 group) {
     struct {
-        s8 field0;
-        s8 field1;
-        s8 field2;
-        u8 pad3;
-        s16 time;
-        s8 mode;
+        s8 flags;
+        s8 updateCallback;
+        s8 applyCallback;
+        u8 unk_3;
+        s16 timer;
+        s8 eventCallback;
     } descriptor;
     struct {
-        void *owner;
-        u8 type;
-        u8 pad5[3];
-        f32 scale[2];
-        s32 timer;
-        s8 state;
-        u8 pad15[0x8F0 - 0x15];
+        void *actor;
+        u8 actorKey;
+        u8 unk_5[3];
+        f32 halfSize[2];
+        s32 sampleStep;
+        s8 flags;
+        u8 unk_15[0x8F0 - 0x15];
     } payload;
     ColourFramebufferEffect *effect;
 
-    if (arg0 == NULL) {
+    if (actor == NULL) {
         return NULL;
     }
-    payload.scale[0] = 30000.0f;
-    payload.scale[1] = 30000.0f;
-    descriptor.field0 = 1;
-    descriptor.field1 = 1;
-    descriptor.field2 = 0;
-    descriptor.time = arg1;
-    descriptor.mode = 2;
-    payload.timer = 10000;
-    payload.state = 0;
-    payload.owner = arg0;
-    payload.type = arg0->unique_id;
-    effect = func_1515FF74(&descriptor, 0x8F0, arg2, group);
+    payload.halfSize[0] = 30000.0f;
+    payload.halfSize[1] = 30000.0f;
+    descriptor.flags = 1;
+    descriptor.updateCallback = 1;
+    descriptor.applyCallback = 0;
+    descriptor.timer = lifetime;
+    descriptor.eventCallback = 2;
+    payload.sampleStep = 10000;
+    payload.flags = 0;
+    payload.actor = actor;
+    payload.actorKey = actor->unique_id;
+    effect = colour_framebuffer_create(&descriptor, 0x8F0, eventKey, group);
     if (effect != NULL) {
         return memcpy(effect + 1, &payload, 0x8F0);
     }
     // RULE-EXCEPTION: falling off the end, the effect == NULL path (beqz $v0 at 0x150CE1D8) reaches jr $ra with no move to $v0; `effect = memcpy(...); return effect;` scores 410 and a plain appended `return effect;` scores 615
 }
 
-typedef struct GameFB600Remap {
-    Actor *object;
-    u8 generation;
-    u8 pad5[3];
-    f32 width;
-    f32 height;
-    s32 step;
+typedef struct ActorMosaicState {
+    Actor *actor;
+    u8 actorKey;
+    u8 unk_5[3];
+    f32 halfWidth;
+    f32 halfHeight;
+    s32 sampleStep;
     u8 flags;
-    u8 pad15[3];
+    u8 unk_15[3];
     u32 left;
     u32 top;
     u32 right;
     u32 bottom;
     f32 center[2];
     s16 columns[0x280];
+    /* The 0x8F0 allocation covers 480 of these rows. The update clips Y to 0 through 215. */
     s16 rows[0x280];
-} GameFB600Remap;
+} ActorMosaicState;
 
-typedef struct GameFB600Actor {
-    u8 pad0[0x18];
-    GameFB600Remap remap;
-} GameFB600Actor;
+typedef struct ActorMosaicEffect {
+    u8 unk_0[0x18];
+    ActorMosaicState remap;
+} ActorMosaicEffect;
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 view_project_point(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
 
-s32 func_150CE200(GameFB600Actor *arg0) {
-    GameFB600Remap *remap;
+s32 actor_mosaic_project(ActorMosaicEffect *effect) {
+    ActorMosaicState *remap;
     f32 transformed[3];
     f32 projectedZ;
     f32 projectedW;
     f32 scale;
 
-    remap = &arg0->remap;
-    if (arg0->remap.object->interaction_state == 0) {
+    remap = &effect->remap;
+    if (effect->remap.actor->interaction_state == 0) {
         return 0;
     }
-    if (remap->object->unique_id != remap->generation) {
+    if (remap->actor->unique_id != remap->actorKey) {
         return 0;
     }
-    if (remap->object->jointMatrices == NULL) {
+    if (remap->actor->jointMatrices == NULL) {
         remap->flags &= 0xFFFE;
     } else {
-        matrix_transform_offset(D_800A07F0, transformed, (s32)&remap->object->jointMatrices[52]);
+        matrix_transform_offset(gActorMosaicJointOffset, transformed, (s32)&remap->actor->jointMatrices[52]);
         if (view_project_point(transformed, remap->center, &projectedZ, &projectedW, &scale, gViewCurrent)) {
-            f32 width = remap->width * scale;
-            f32 height = remap->height * scale;
+            f32 width = remap->halfWidth * scale;
+            f32 height = remap->halfHeight * scale;
 
             remap->left = (s32)(remap->center[0] - width);
             remap->top = (s32)(remap->center[1] - height);
@@ -153,7 +154,7 @@ s32 func_150CE200(GameFB600Actor *arg0) {
 
 void *memcpy(void *, const void *, u32);
 
-void func_150CE450(GameFB600Actor *arg0, s32 pixels) {
+void actor_mosaic_apply(ActorMosaicEffect *effect, s32 pixels) {
     s16 *columnCursor;
     s16 *rowCursor;
     s16 *pixelCursor;
@@ -171,9 +172,9 @@ void func_150CE450(GameFB600Actor *arg0, s32 pixels) {
     u32 rowIndex;
     s32 pixelIndex;
     s16 *rowMapping;
-    GameFB600Remap *remap;
+    ActorMosaicState *remap;
 
-    remap = &arg0->remap;
+    remap = &effect->remap;
     if (remap->flags & 1) {
         accumulator = 0;
         columnSource = remap->left;
@@ -182,7 +183,7 @@ void func_150CE450(GameFB600Actor *arg0, s32 pixels) {
           columnCursor = &remap->columns[columnIndex];
           do {
             *columnCursor = columnSource;
-            accumulator += remap->step;
+            accumulator += remap->sampleStep;
             if (accumulator >= 0x10000U) {
                 columnSource = columnIndex;
                 accumulator -= 0x10000;
@@ -197,7 +198,7 @@ void func_150CE450(GameFB600Actor *arg0, s32 pixels) {
         rowCursor = remap->rows;
         for (rowIndex = firstRow; rowIndex <= remap->bottom; rowIndex++) {
             rowCursor[rowIndex] = rowSource;
-            accumulator += remap->step;
+            accumulator += remap->sampleStep;
             if (accumulator >= 0x10000U) {
                 rowSource = rowIndex;
                 accumulator -= 0x10000;
@@ -227,28 +228,28 @@ void func_150CE450(GameFB600Actor *arg0, s32 pixels) {
     }
 }
 
-void func_150CE694(void *arg0, void *arg1, u8 arg2) {
-    s32 temp_t6;
-    EffectOwner *temp_v0;
+void actor_mosaic_event(void *effect, void *event, u8 code) {
+    s32 eventCode;
+    EffectOwner *owner;
 
-    temp_t6 = arg2;
-    temp_v0 = (EffectOwner *)((ColourFramebufferEffect *)arg0 + 1);
-    if (temp_t6 == 0x2D) {
-        if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->subject.address) {
-            temp_v0->actor = (Actor *)((EffectEvent *)arg1)->unk_04.address;
-            temp_v0->actorKey = ((EffectEvent *)arg1)->unk_09;
-        } else if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->unk_04.address) {
-            EffectOwner *dst = temp_v0;
+    eventCode = code;
+    owner = (EffectOwner *)((ColourFramebufferEffect *)effect + 1);
+    if (eventCode == 0x2D) {
+        if ((s32)owner->actor == ((EffectEvent *)event)->subject.address) {
+            owner->actor = (Actor *)((EffectEvent *)event)->unk_04.address;
+            owner->actorKey = ((EffectEvent *)event)->unk_09;
+        } else if ((s32)owner->actor == ((EffectEvent *)event)->unk_04.address) {
+            EffectOwner *target = owner;
 
-            dst->actor = (Actor *)((EffectEvent *)arg1)->subject.address;
-            dst->actorKey = ((EffectEvent *)arg1)->unk_08;
+            target->actor = (Actor *)((EffectEvent *)event)->subject.address;
+            target->actorKey = ((EffectEvent *)event)->unk_08;
         }
-    } else if (temp_t6 == 0) {
-        s32 temp_v1 = ((EffectEvent *)arg1)->subject.address;
+    } else if (eventCode == 0) {
+        s32 actorAddress = ((EffectEvent *)event)->subject.address;
 
-        if ((temp_v1 == (s32)temp_v0->actor) ||
-            (((EffectEvent *)arg1)->unk_04.key == temp_v0->actorKey)) {
-            effect_destroy((u8 *)arg0);
+        if ((actorAddress == (s32)owner->actor) ||
+            (((EffectEvent *)event)->unk_04.key == owner->actorKey)) {
+            effect_destroy((u8 *)effect);
         }
     }
 }

@@ -81,18 +81,18 @@ void hud_update_health(void) {
         }
         node = node->next;
     }
-    if (D_800CC49A < gHealthPiecesTarget) {
+    if (gFirstActorHealth < gHealthPiecesTarget) {
         gHealthDisplayTicks = 0xF0;
-        while (D_800CC49A != gHealthPiecesTarget) {
+        while (gFirstActorHealth != gHealthPiecesTarget) {
             gHealthPiecesTarget--;
             if (gHealthDisplayPosition.x == (f32)gHealthDisplayPositions[3]) {
                 hud_drop_health_piece();
             }
         }
         sound_play_with_pan(0x1A6, 0x7FFF, 0x40, 0, 0);
-    } else if (gHealthPiecesTarget < D_800CC49A) {
+    } else if (gHealthPiecesTarget < gFirstActorHealth) {
         gHealthDisplayTicks = 0xF0;
-        while (D_800CC49A != gHealthPiecesTarget) {
+        while (gFirstActorHealth != gHealthPiecesTarget) {
             gHealthPiecesTarget++;
             if (gHealthDisplayPosition.x == (f32)gHealthDisplayPositions[3]) {
                 hud_add_health_piece();
@@ -214,7 +214,7 @@ void air_bubbles_update(void) {
         gAirBubbleTicks = value;
     }
     if (gActors[0].in_water != 0) {
-        value = gActors[0].unkB2;
+        value = gActors[0].airUsedTicks;
     } else {
         value = 0;
     }
@@ -411,7 +411,7 @@ Gfx *hud_draw_health(Gfx *dl, s32 mode) {
         x = gHealthDisplayPositions[3] - 54.0f;
         y = gHealthDisplayPositions[4] - 52.0f;
         z = gHealthDisplayPositions[5] - 344.7f;
-        count = D_800CC49A;
+        count = gFirstActorHealth;
         matrix_rotate(base, 50.0f, -20.0f, -20.0f);
         scale = 1.0f;
         {
@@ -498,9 +498,9 @@ Gfx *air_bubbles_draw(Gfx *dl) {
     for (i = 0; i < 6; i++) {
         if (gAirBubbles[i].state == 1 || gAirBubbles[i].state == 2) {
             if (first != 0) {
-                flat_asset_load(D_80091840.image.id, &loaded, 3, 0);
+                flat_asset_load(gAirBubbleBurstTexture.image.id, &loaded, 3, 0);
                 first = 0;
-                dl = (Gfx *)texture_source_load((s32)dl, &D_800903D4,
+                dl = (Gfx *)texture_source_load((s32)dl, &gAirBubbleTexture,
                                           0, &sprite, 0, 0, 0, 2, 3);
             }
             wave = math_sin_byte(gAirBubbles[i].phase);
@@ -529,7 +529,7 @@ Gfx *air_bubbles_draw(Gfx *dl) {
             sprite.flags = flags;
             if (first != 0) {
                 first = 0;
-                dl = (Gfx *)texture_source_load((s32)dl, &D_80091840,
+                dl = (Gfx *)texture_source_load((s32)dl, &gAirBubbleBurstTexture,
                                           0, &sprite, 0, 0, 0, 2, 3);
             }
             dl = (Gfx *)sprite_draw((s32)dl, &sprite, (f32)x, (f32)y);
@@ -584,7 +584,7 @@ void air_gauge_update(void) {
     u16 id;
 
     if (gActors[0].in_water != 0) {
-        level = gActors[0].unkB2;
+        level = gActors[0].airUsedTicks;
     } else {
         level = 0;
     }
@@ -605,7 +605,7 @@ void air_gauge_update(void) {
         gAirGauge.alpha = 0;
         return;
     }
-    gAirGauge.progress = gActors[0].unkB2 / 720.0f;
+    gAirGauge.progress = gActors[0].airUsedTicks / 720.0f;
     if (gAirGauge.progress > 1.0f) {
         gAirGauge.progress = 1.0f;
     }
@@ -664,31 +664,31 @@ void air_gauge_update(void) {
         out[i].v.ob[2] = base[i].pos[2] + ((f32)target[i].pos[2] - base[i].pos[2]) * blend;
     }
     if (level < 480) {
-        id = D_8009026C;
+        id = gAirGaugeBelow480Texture;
         gAirGauge.resources[3] = id;
         gAirGauge.resources[2] = id;
-        id = D_80090258;
+        id = gAirGaugeBelow960Texture;
         gAirGauge.resources[1] = id;
         gAirGauge.resources[0] = id;
     } else if (level < 960) {
-        id = D_80090270;
+        id = gAirGaugeAtLeast480Texture;
         gAirGauge.resources[3] = id;
         gAirGauge.resources[2] = id;
-        id = D_80090258;
+        id = gAirGaugeBelow960Texture;
         gAirGauge.resources[1] = id;
         gAirGauge.resources[0] = id;
     } else if (level < 1200) {
-        id = D_80090270;
+        id = gAirGaugeAtLeast480Texture;
         gAirGauge.resources[3] = id;
         gAirGauge.resources[2] = id;
-        id = D_80090264;
+        id = gAirGauge960To1199Texture;
         gAirGauge.resources[1] = id;
         gAirGauge.resources[0] = id;
     } else {
-        id = D_80090270;
+        id = gAirGaugeAtLeast480Texture;
         gAirGauge.resources[3] = id;
         gAirGauge.resources[2] = id;
-        id = D_80090260;
+        id = gAirGaugeAtLeast1200Texture;
         gAirGauge.resources[1] = id;
         gAirGauge.resources[0] = id;
     }
@@ -772,14 +772,14 @@ Gfx *air_gauge_draw(Gfx *dl) {
     if (gAirGauge.alpha == 0) {
         return dl;
     }
-    gSPDisplayList(dl++, D_80084160);
+    gSPDisplayList(dl++, gActorDrawSetupDL);
     gSPSetGeometryMode(dl++, 0x400);
     gSPClearGeometryMode(dl++, 0x0E0201);
     gSPClearGeometryMode(dl++, 0x420000);
     if (gAirGauge.alpha < 0xFF) {
-        gSPSegment(dl++, 8, D_80083440);
+        gSPSegment(dl++, 8, gAirGaugeFadedRenderLists);
     } else {
-        gSPSegment(dl++, 8, D_800835C0);
+        gSPSegment(dl++, 8, gAirGaugeFullAlphaRenderLists);
     }
     y = -11.0f + gAirGauge.angleY;
     x = -1.0f - gAirGauge.angleX;
@@ -808,7 +808,7 @@ Gfx *air_gauge_draw(Gfx *dl) {
         gSPSegment(dl++, 11, address3);
     }
     gSPDisplayList(dl++, gAirGauge.displayList);
-    gSPDisplayList(dl++, D_80084190);
+    gSPDisplayList(dl++, gActorDrawCleanupDL);
     return dl;
 }
 s32 flat_asset_load(s32, s32 *, s32, s32);
@@ -893,7 +893,7 @@ typedef struct GameBC510HudFlags {
 Gfx *hud_draw_match_players(Gfx *dl) {
     s32 i;
     // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): besides the loop index, j holds the
-    // unk128 bits, a model kind and the map texture. The ROM keeps each in $s1 (lbu at 0x150926F0 and 0x15092C18, the
+    // matchItemFlags bits, a model kind and the map texture. The ROM keeps each in $s1 (lbu at 0x150926F0 and 0x15092C18, the
     // D_CF2/D_CF1 address at 0x1509313C-0x15093154) but does not show which local held it: the bits in offset match as
     // well. Locals of their own score 8979 (bits), 544 (kind) and 4041 (texture).
     s32 j;
@@ -1129,7 +1129,7 @@ Gfx *hud_draw_match_players(Gfx *dl) {
                 icon = -1;
                 toff = 0;
                 if (racer->interaction_state == 0x1E) {
-                    j = racer->extension->unk128;
+                    j = racer->extension->matchItemFlags;
                     if (j & 1) {
                         icon = 6;
                         shift = 4;
@@ -1149,9 +1149,9 @@ Gfx *hud_draw_match_players(Gfx *dl) {
                         if (bars[i]) {}
                         flags.barMode = 1;
                         if (shift > 0) {
-                            bars[i] = racer->extension->unk_12C >> shift;
+                            bars[i] = racer->extension->matchItemCharge >> shift;
                         } else {
-                            bars[i] = racer->extension->unk_12C << -shift;
+                            bars[i] = racer->extension->matchItemCharge << -shift;
                         }
                     }
                 } else {
@@ -1172,7 +1172,7 @@ Gfx *hud_draw_match_players(Gfx *dl) {
                         icon = 6;
                         break;
                     case 0x3E:
-                        bars[i] = racer->extension->unk_12C >> 4;
+                        bars[i] = racer->extension->matchItemCharge >> 4;
                         flags.barMode = 2;
                         break;
                     }
@@ -1268,7 +1268,7 @@ Gfx *hud_draw_match_players(Gfx *dl) {
         }
     }
     if ((gMatchHudFlags & 0x80) && gRaceEntries != NULL) {
-        total = D_800E0BE7;
+        total = gRaceLapLimit;
         for (i = 0; i <= gViewLastIndex; i++) {
             y = (s32)gViews[i].top + 5;
             hud_set_primary_rgba(0xFF, 0xFF, 0xFF, 0xFF);
@@ -1329,7 +1329,8 @@ Gfx *hud_draw_match_players(Gfx *dl) {
                 gDPPipeSync(dl++);
                 gDPSetCombineLERP(dl++, 1, 0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT, 1, 0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT);
                 for (j = 0; j != 25; j++) {
-                    if (j == i || (j < gPlayerCountWithBots && player_get_stat(j, 3) > 0) || gActors[j].unk_328 != 0) {
+                    if (j == i || (j < gPlayerCountWithBots && player_get_stat(j, 3) > 0) ||
+                         gActors[j].teamPlusOne != 0) {
                         gDPPipeSync(dl++);
                         centerY = y + 3.4f;
                         centerX = x + 3.6f;
@@ -1416,7 +1417,7 @@ Gfx *timer_draw(Gfx *dl) {
 f32 cosf(f32);
 f32 sinf(f32);
 s32 player_get_stat(s16, s16);
-u8 func_15085DA8(f32);
+u8 path_nodes_group_at_height(f32);
 
 Gfx *radar_draw(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
     s32 texture;
@@ -1506,7 +1507,7 @@ Gfx *radar_draw(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
                 px = gActors[i].x_position;
                 pz = gActors[i].z_position;
                 other = -1;
-                level = func_15085DA8(gActors[i].y_position);
+                level = path_nodes_group_at_height(gActors[i].y_position);
             } else {
                 other = 0;
                 if (gActors[i].camera != NULL) {
@@ -1518,15 +1519,15 @@ Gfx *radar_draw(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
                 target = &gActors[other];
                 px = target->x_position;
                 pz = target->z_position;
-                level = func_15085DA8(target->y_position);
+                level = path_nodes_group_at_height(target->y_position);
             }
             for (j = 0; j < 25; j++) {
                 if (j == i || j == other) {
                     continue;
                 }
                 actor = &gActors[j];
-                if (actor->interaction_state != 0 && actor->unk_328 != 0) {
-                    team = actor->unk_328 - 1;
+                if (actor->interaction_state != 0 && actor->teamPlusOne != 0) {
+                    team = actor->teamPlusOne - 1;
                     if (j < gPlayerCountWithBots) {
                         if (player_get_stat(j, 3) <= 0) {
                             team = -1;
@@ -1551,7 +1552,7 @@ Gfx *radar_draw(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
                             sx = (s32)((dx * cosA - dz * sinA) * zoom) + x;
                             sy = (s32)((dx * sinA + dz * cosA) * zoom) + y;
                             gSPScisTextureRectangle(dl++, sx - size, sy - size, sx + size, sy + size, G_TX_RENDERTILE, 0, 0, 0x400, 0x400);
-                            otherLevel = func_15085DA8(actor->y_position);
+                            otherLevel = path_nodes_group_at_height(actor->y_position);
                             if (level != otherLevel) {
                                 gDPPipeSync(dl++);
                                 gDPSetEnvColor(dl++, 0x00, 0x00, 0x00, 0xFF);

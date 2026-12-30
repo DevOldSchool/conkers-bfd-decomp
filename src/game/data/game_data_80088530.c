@@ -10,4 +10,4 @@
  * Evidence: docs/evidence/data-layout/game_unread_data.md
  */
 
-char D_80088530[4] = "%d\n";
+char gUnusedDecimalLineFormat[4] = "%d\n";

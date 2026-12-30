@@ -7,140 +7,140 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_radial_queue_render_groups.md
  */
 
-typedef struct Game1B7EC0Node {
-    u8 pad0[0x10];
-    s32 field10;
-    struct Game1B7EC0Node *field14;
-    struct Game1B7EC0Node *field18;
-    u8 field1C;
-} Game1B7EC0Node;
+typedef struct EffectQueueEntry {
+    u8 unk_0[0x10];
+    s32 payload;
+    struct EffectQueueEntry *older;
+    struct EffectQueueEntry *newer;
+    u8 releaseCallback;
+} EffectQueueEntry;
 
-typedef struct Game1B7EC0RadialEffect {
-    u8 pad0[0x10];
-    Game1B7EC0Node *field_10;
-    Game1B7EC0Node *field_14;
-    s32 field_18;
-    s32 field_1C;
-    s16 field_20;
-    s16 field_22;
-    u8 field_24;            // bit 0: count field_22 down
-    u8 pad25[3];
-} Game1B7EC0RadialEffect;
+typedef struct EffectQueue {
+    u8 unk_0[0x10];
+    EffectQueueEntry *newest;
+    EffectQueueEntry *oldest;
+    s32 capacity;
+    s32 count;
+    s16 timeout;
+    s16 timer;
+    u8 flags;            // bit 0: count timer down
+    u8 unk_25[3];
+} EffectQueue;
 
-void func_1518AA10(Game1B7EC0RadialEffect *arg0) {
-    Game1B7EC0Node *next;
-    Game1B7EC0Node *node;
+void effect_queue_update(EffectQueue *queue) {
+    EffectQueueEntry *next;
+    EffectQueueEntry *node;
     s16 timer;
 
-    if (arg0->field_1C == 0) {
+    if (queue->count == 0) {
         return;
     }
-    timer = arg0->field_22;
+    timer = queue->timer;
     if (timer < 0) {
-        node = arg0->field_14;
-        next = node->field18;
+        node = queue->oldest;
+        next = node->newer;
         if (next == 0) {
-            arg0->field_10 = 0;
-            arg0->field_14 = 0;
+            queue->newest = 0;
+            queue->oldest = 0;
         } else {
-            next->field14 = 0;
-            arg0->field_14 = node->field18;
+            next->older = 0;
+            queue->oldest = node->newer;
         }
-        if (node->field1C != 0) {
-            D_8008D5C0[node->field1C](node->field10);
+        if (node->releaseCallback != 0) {
+            gEffectQueueReleaseCallbacks[node->releaseCallback](node->payload);
         }
         effect_destroy(node);
-        arg0->field_1C -= 1;
+        queue->count -= 1;
         return;
     }
-    if (arg0->field_24 & 1) {
-        arg0->field_22 = timer - gFrameTicks;
+    if (queue->flags & 1) {
+        queue->timer = timer - gFrameTicks;
     }
 }
-typedef struct Game1B7EC0Effect {
-    u8 pad0[0x10];
-    s32 field_10;
-    s32 field_14;
-    s32 field_18;
-    u8 field_1C;
-    u8 pad1D[3];
-} Game1B7EC0Effect;
+typedef struct EffectQueueEntryInit {
+    u8 unk_0[0x10];
+    s32 payload;
+    s32 older;
+    s32 newer;
+    u8 releaseCallback;
+    u8 unk_1D[3];
+} EffectQueueEntryInit;
 
-void *func_1518AADC(s32 arg0, s16 arg1, u8 arg2) {
-    s32 temp_t8;
-    Game1B7EC0RadialEffect *temp_v0;
+void *effect_queue_create(s32 capacity, s16 timeout, u8 flags) {
+    s32 limit;
+    EffectQueue *queue;
 
-    temp_v0 = effect_create(0x1D, 0, 0x28, 1, 0xFF, 1);
-    if (temp_v0 == 0) {
+    queue = effect_create(0x1D, 0, 0x28, 1, 0xFF, 1);
+    if (queue == 0) {
         return 0;
     }
-    temp_v0->field_1C = 0;
-    temp_t8 = arg0;
-    temp_v0->field_18 = temp_t8;
-    temp_v0->field_22 = arg1;
-    temp_v0->field_20 = arg1;
-    temp_v0->field_10 = 0;
-    temp_v0->field_14 = 0;
-    temp_v0->field_24 = arg2;
-    return temp_v0;
+    queue->count = 0;
+    limit = capacity;
+    queue->capacity = limit;
+    queue->timer = timeout;
+    queue->timeout = timeout;
+    queue->newest = 0;
+    queue->oldest = 0;
+    queue->flags = flags;
+    return queue;
 }
 
-void *func_1518AB60(s32 arg0, u8 arg1) {
-    Game1B7EC0Effect *effect;
+void *effect_queue_entry_create(s32 payload, u8 releaseCallback) {
+    EffectQueueEntryInit *entry;
 
-    effect = effect_create(0x1E, 0, sizeof(Game1B7EC0Effect), 1, 0xFF, 1);
-    if (effect == 0) {
+    entry = effect_create(0x1E, 0, sizeof(EffectQueueEntryInit), 1, 0xFF, 1);
+    if (entry == 0) {
         return 0;
     }
-    effect->field_10 = arg0;
-    effect->field_1C = arg1;
-    effect->field_14 = 0;
-    effect->field_18 = 0;
-    return effect;
+    entry->payload = payload;
+    entry->releaseCallback = releaseCallback;
+    entry->older = 0;
+    entry->newer = 0;
+    return entry;
 }
-void *func_1518AB60(s32, u8);
+void *effect_queue_entry_create(s32, u8);
 
-s32 func_1518ABD0(Game1B7EC0RadialEffect *arg0, s32 arg1, u8 arg2) {
-    Game1B7EC0Node *oldTail;
-    Game1B7EC0Node *node;
+s32 effect_queue_push(EffectQueue *queue, s32 payload, u8 releaseCallback) {
+    EffectQueueEntry *oldest;
+    EffectQueueEntry *node;
 
-    if (arg0 == 0) {
-        if (arg2 != 0) {
-            D_8008D5C0[arg2](arg1);
+    if (queue == 0) {
+        if (releaseCallback != 0) {
+            gEffectQueueReleaseCallbacks[releaseCallback](payload);
         }
         return 0;
     }
-    node = func_1518AB60(arg1, arg2);
+    node = effect_queue_entry_create(payload, releaseCallback);
     if (node == 0) {
-        if (arg2 != 0) {
-            D_8008D5C0[arg2](arg1);
+        if (releaseCallback != 0) {
+            gEffectQueueReleaseCallbacks[releaseCallback](payload);
         }
         return 0;
     }
-    node->field14 = arg0->field_10;
-    if (node->field14 != 0) {
-        node->field14->field18 = node;
+    node->older = queue->newest;
+    if (node->older != 0) {
+        node->older->newer = node;
     } else {
-        arg0->field_14 = node;
+        queue->oldest = node;
     }
-    arg0->field_10 = node;
-    node->field18 = 0;
-    arg0->field_22 = arg0->field_20;
-    arg0->field_1C += 1;
-    if (arg0->field_18 < arg0->field_1C) {
-        oldTail = arg0->field_14;
-        arg0->field_1C -= 1;
-        if (oldTail->field18 == 0) {
-            arg0->field_10 = 0;
-            arg0->field_14 = 0;
+    queue->newest = node;
+    node->newer = 0;
+    queue->timer = queue->timeout;
+    queue->count += 1;
+    if (queue->capacity < queue->count) {
+        oldest = queue->oldest;
+        queue->count -= 1;
+        if (oldest->newer == 0) {
+            queue->newest = 0;
+            queue->oldest = 0;
         } else {
-            oldTail->field18->field14 = 0;
-            arg0->field_14 = oldTail->field18;
+            oldest->newer->older = 0;
+            queue->oldest = oldest->newer;
         }
-        if (oldTail->field1C != 0) {
-            D_8008D5C0[oldTail->field1C](oldTail->field10);
+        if (oldest->releaseCallback != 0) {
+            gEffectQueueReleaseCallbacks[oldest->releaseCallback](oldest->payload);
         }
-        effect_destroy(oldTail);
+        effect_destroy(oldest);
     }
     return 1;
 }
@@ -149,11 +149,11 @@ s32 func_1518ABD0(Game1B7EC0RadialEffect *arg0, s32 arg1, u8 arg2) {
  * This unit's complete .data section, 0x8008D5C0-0x8008D5CC plus end-of-object padding to 0x8008D5D0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void func_150BB408(void *);
-void func_150CBF5C(void *);
+void heavy_footstep_mark_start_fade(void *);
+void buga_ground_mark_start_fade(void *);
 
-void (*D_8008D5C0[])(s32) = {
+void (*gEffectQueueReleaseCallbacks[])(s32) = {
     NULL,
-    (void (*)(s32))func_150BB408,
-    (void (*)(s32))func_150CBF5C,
+    (void (*)(s32))heavy_footstep_mark_start_fade,
+    (void (*)(s32))buga_ground_mark_start_fade,
 };

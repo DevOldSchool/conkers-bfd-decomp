@@ -31,7 +31,7 @@ void cameras_init_level(s32 resource, s32 mode) {
     for (index = 0; index <= (u32)gViewLastIndex; index++) {
         Camera *view = &gCameras[index];
 
-        D_800BE2B0[index] = (u16 *)memory_alloc(gScreenWidth * 2, 1, 2, 0);
+        gCameraRowDepths[index] = (u16 *)memory_alloc(gScreenWidth * 2, 1, 2, 0);
         camera_init(view, index, resource, mode);
         gCameraSnapFrames[index] = 0;
     }
@@ -42,7 +42,7 @@ void cameras_init_level(s32 resource, s32 mode) {
 }
 
 void bzero(void *, s32);
-void func_15005A60(void *, s16);
+void camera_run_level_init(void *, s16);
 void player_place_at_respawn(void *, s32, s32);
 void camera_update_direction(void *);
 void camera_apply_distance_preset(Camera *);
@@ -50,7 +50,7 @@ void camera_update_mode_index(void *);
 void camera_update_swim_mode(Camera *);
 void camera_clear_commands(void *);
 void camera_shake_stop(Camera *);
-void func_151298C0(Camera *, s32, void *);
+void camera_init_point_state(Camera *, s32, void *);
 
 void camera_init(Camera *view, u32 index, s16 resource, s32 mode) {
     Camera *state = view;
@@ -105,7 +105,7 @@ void camera_init(Camera *view, u32 index, s16 resource, s32 mode) {
     actor = &gActors[actorIndex];
     state->actor = actor;
     state->actorExtension = actor->extension;
-    func_151298C0(view, resource, actor);
+    camera_init_point_state(view, resource, actor);
     state->forcedButtonDelay = 2;
     state->distanceBeforeCloseUp = -1.0f;
     state->heightBeforeCloseUp = -1.0f;
@@ -116,13 +116,13 @@ void camera_init(Camera *view, u32 index, s16 resource, s32 mode) {
     camera_update_swim_mode(view);
     state->targetFocusFollowFraction = 1.0f;
     player_place_at_respawn(state->actor, mode, 0);
-    func_15005A60(view, resource);
+    camera_run_level_init(view, resource);
     state->waterYOverride = -10000.0f;
     state->savedLookAt = state->lookAt;
     state->savedPosition = state->position;
     state->cameraRadius = 50.0f;
     state->pitchOverride = 999.0f;
-    state->rowDepths = D_800BE2B0[state->viewIndex];
+    state->rowDepths = gCameraRowDepths[state->viewIndex];
     gCameraIgnoredSceneEnds = 0;
     gCutsceneIsGeneric = 0;
     gCameraSceneFirstPersonView[state->viewIndex] = 0;

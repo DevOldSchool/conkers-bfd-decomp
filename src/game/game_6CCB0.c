@@ -45,27 +45,27 @@ s32 visibility_cull_actor(Actor *actor, s32 view, s32 arg2) {
                          (s16)actor->z_position, view, 1);
 }
 
-void func_1503F964(void) {
-    s32 var_a0;
-    s32 temp_v0;
+void actor_advance_cull_candidate(void) {
+    s32 index;
+    s32 previous;
 
-    if (D_800C67F0 != 0) {
-        temp_v0 = D_800C67F1;
-        var_a0 = D_800C67F1 + 1;
-        if (var_a0 >= 0x19) {
-            var_a0 = 0;
+    if (gActorCullCandidateSeen != 0) {
+        previous = gActorCullCandidateIndex;
+        index = gActorCullCandidateIndex + 1;
+        if (index >= 0x19) {
+            index = 0;
         }
-        if (var_a0 != temp_v0) {
+        if (index != previous) {
             do {
-                if ((gActors[var_a0].noShoveFlags & 0x800000) != 0) {
-                    D_800C67F1 = (u8)var_a0;
+                if ((gActors[index].noShoveFlags & 0x800000) != 0) {
+                    gActorCullCandidateIndex = (u8)index;
                     return;
                 }
-                var_a0 += 1;
-                if (var_a0 >= 0x19) {
-                    var_a0 = 0;
+                index += 1;
+                if (index >= 0x19) {
+                    index = 0;
                 }
-            } while (var_a0 != temp_v0);
+            } while (index != previous);
         }
     }
 }

@@ -9,40 +9,40 @@
  */
 
 /* quad_set_vertex_colors (game_169510) stores the four colour fields as bytes of a vertex. */
-typedef struct Game1E58B0VertexColor {
+typedef struct RocketRibbonColor {
     s16 red;
     s16 green;
     s16 blue;
     s16 alpha;
     u16 flag; // vertex flag
-} Game1E58B0VertexColor;
+} RocketRibbonColor;
 
-typedef struct Game1E58B0ChoiceTable {
+typedef struct RocketSpriteChoices {
     s32 values[4];
-} Game1E58B0ChoiceTable;
+} RocketSpriteChoices;
 
-/* The corner colours of the quad func_151B8400 makes, two opaque white and two transparent white, and the four texture ids func_151B8908 picks from at random.
+/* The white ribbon fades to transparent at its far end. The sprite picks one of four texture sources.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game1E58B0VertexColor D_800AA490[4] = {
+const RocketRibbonColor gRocketRibbonColors[4] = {
     { 255, 255, 255, 255, 0 },
     { 255, 255, 255, 255, 0 },
     { 255, 255, 255, 0, 0 },
     { 255, 255, 255, 0, 0 },
 };
-const Game1E58B0ChoiceTable D_800AA4B8 = { { 96, 97, 98, 99 } };
+const RocketSpriteChoices gRocketSpriteTextureChoices = { { 96, 97, 98, 99 } };
 
 void *memcpy(void *, const void *, u32);
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
-void *func_151B8400(void *arg0) {
-    u8 *actor = arg0;
-    void *saved_actor;
+void *rocket_create_ribbon(void *model) {
+    u8 *rocket = model;
+    void *savedRocket;
     BeamEffectParams params;
     Vec3f position;
     BeamEffect *result;
 
-    saved_actor = arg0;
+    savedRocket = model;
 
     params.texture = 0xFF;
     params.callbackSet = 0;
@@ -57,12 +57,12 @@ void *func_151B8400(void *arg0) {
     params.width = 9.0f;
     params.height = 1.0f;
 
-    position = ((ModelEffect *)actor)->position;
+    position = ((ModelEffect *)rocket)->position;
     params.unk_28 = position;
     params.position = position;
-    params.unk_34.x = ((ModelEffect *)actor)->velocity.x * 0.25f;
-    params.unk_34.y = ((ModelEffect *)actor)->velocity.y * 0.25f;
-    params.unk_34.z = ((ModelEffect *)actor)->velocity.z * 0.25f;
+    params.unk_34.x = ((ModelEffect *)rocket)->velocity.x * 0.25f;
+    params.unk_34.y = ((ModelEffect *)rocket)->velocity.y * 0.25f;
+    params.unk_34.z = ((ModelEffect *)rocket)->velocity.z * 0.25f;
     params.flags = 0x0CCC0000;
     params.alpha = 0xC8;
     params.intensity = 0xFF;
@@ -70,70 +70,70 @@ void *func_151B8400(void *arg0) {
     params.unk_47 = 6;
     params.visibility = 0;
     params.viewMask = 0xFF;
-    params.unk_50 = 0;
+    params.groundMaterial = 0;
     params.fadeTime = 0x32;
     params.fadeRate = 5;
 
-    result = beam_effect_create_with_colors(&params, (s32)&D_800AA490, 0x1B, 0, 0, 0x19,
-                           0, 0, 0, 4, ((ModelEffect *)actor)->unk_0C, ((ModelEffect *)actor)->link.group);
+    result = beam_effect_create_with_colors(&params, (s32)&gRocketRibbonColors, 0x1B, 0, 0, 0x19,
+                           0, 0, 0, 4, ((ModelEffect *)rocket)->eventKey, ((ModelEffect *)rocket)->link.group);
     if (result != 0) {
-        memcpy(result + 1, &saved_actor, 4);
+        memcpy(result + 1, &savedRocket, 4);
     }
     return result;
 }
 
-s32 func_151B85AC(void *arg0) {
-    ModelEffect *temp_v0;
+s32 rocket_ribbon_update(void *ribbon) {
+    ModelEffect *rocket;
 
-    temp_v0 = *(ModelEffect **)((BeamEffect *)arg0 + 1);
-    if (temp_v0 != 0) {
-        ((BeamEffect *)arg0)->position = temp_v0->position;
-        ((BeamEffect *)arg0)->unk_40.x += ((BeamEffect *)arg0)->unk_4C.x * gFrameTimeStep;
-        ((BeamEffect *)arg0)->unk_40.y += ((BeamEffect *)arg0)->unk_4C.y * gFrameTimeStep;
-        ((BeamEffect *)arg0)->unk_40.z += ((BeamEffect *)arg0)->unk_4C.z * gFrameTimeStep;
+    rocket = *(ModelEffect **)((BeamEffect *)ribbon + 1);
+    if (rocket != 0) {
+        ((BeamEffect *)ribbon)->position = rocket->position;
+        ((BeamEffect *)ribbon)->unk_40.x += ((BeamEffect *)ribbon)->unk_4C.x * gFrameTimeStep;
+        ((BeamEffect *)ribbon)->unk_40.y += ((BeamEffect *)ribbon)->unk_4C.y * gFrameTimeStep;
+        ((BeamEffect *)ribbon)->unk_40.z += ((BeamEffect *)ribbon)->unk_4C.z * gFrameTimeStep;
     } else {
-        ((BeamEffect *)arg0)->flags |= 1;
+        ((BeamEffect *)ribbon)->flags |= 1;
     }
     return 1;
 }
 
-void func_151B863C(void *owner, s16 arg1) {
-    func_1513FA70(owner, arg1);
+void rocket_ribbon_build_vertices(void *beam, s16 view) {
+    beam_effect_build_ribbon_start_pair(beam, view);
 }
 
 // Returns blood_trail_create's result: v0 is left as that call sets it (jal at 0x151B86DC), and rocket_create stores it (sw v0,0x8C at 0x151C0E64).
-void *func_151B8668(s32 arg0, u8 arg1, s32 group) {
+void *rocket_create_smoke_trail(s32 rocket, u8 eventKey, s32 group) {
     struct {
         s32 x;
         s32 y;
         s32 z;
-        f32 size;
-        f32 scale;
+        f32 radius;
+        f32 rate;
         s16 lifetime;
-        s8 flag;
-        s8 kind;
-        s8 extra;
-        u32 pad;
+        s8 flags;
+        s8 emitterIndex;
+        s8 callbackSet;
+        u32 unk_1C;
     } packet;
 
-    packet.size = 10.0f;
-    packet.x = arg0 + 0x38;
-    packet.y = arg0 + 0x3C;
-    packet.z = arg0 + 0x40;
-    packet.scale = 0.2075f * gEffectViewScale;
+    packet.radius = 10.0f;
+    packet.x = rocket + 0x38;
+    packet.y = rocket + 0x3C;
+    packet.z = rocket + 0x40;
+    packet.rate = 0.2075f * gEffectViewScale;
     packet.lifetime = 0x12C;
-    packet.flag = 0;
-    packet.kind = 3;
-    packet.extra = 0;
-    return blood_trail_create(&packet, 0, arg1, group);
+    packet.flags = 0;
+    packet.emitterIndex = 3;
+    packet.callbackSet = 0;
+    return blood_trail_create(&packet, 0, eventKey, group);
 }
 void math_spherical_to_vector(s16, s16, f32, void *);
-s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32,
+s32 particle_stream_create_sprite(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32,
                     s32, s32, s32, s32, s32, s32, s32, s32);
 f32 random_fraction(void);
 
-void func_151B86F4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                   f32 arg5, BloodTrailEffect *arg6) {
+void blood_trail_emit_black_sprite(f32 x, f32 y, f32 z, f32 deltaX, f32 deltaY,
+                   f32 deltaZ, BloodTrailEffect *trail) {
     f32 position[3];
     f32 velocity[3];
     f32 zero[3];
@@ -143,9 +143,9 @@ void func_151B86F4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     u32 random0;
     f32 randomScale0;
 
-    position[0] = arg0;
-    position[1] = arg1;
-    position[2] = arg2;
+    position[0] = x;
+    position[1] = y;
+    position[2] = z;
     random0 = random_u32();
     random1 = random_u32();
     randomScale0 = random_fraction();
@@ -155,28 +155,28 @@ void func_151B86F4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     zero[0] = 0.0f;
     zero[1] = 0.0f;
     zero[2] = 0.0f;
-    velocity[0] += -arg3 * gFrameTimeStepInverse * velocityScale;
-    velocity[1] += -arg4 * gFrameTimeStepInverse * velocityScale;
-    velocity[2] += -arg5 * gFrameTimeStepInverse * velocityScale;
+    velocity[0] += -deltaX * gFrameTimeStepInverse * velocityScale;
+    velocity[1] += -deltaY * gFrameTimeStepInverse * velocityScale;
+    velocity[2] += -deltaZ * gFrameTimeStepInverse * velocityScale;
     randomScale0 = random_fraction();
     randomScale1 = random_fraction();
     random0 = random_u32();
     random1 = random_u32();
-    func_151A26EC(position, zero, velocity, 1.0f,
+    particle_stream_create_sprite(position, zero, velocity, 1.0f,
                    ((randomScale0 * 157.0f) + -151.0f) * 0.001f,
                    (randomScale1 * 55.0f) + 75.0f,
                    (random0 % 26U) + 0x19, (random1 % 101U) + 0x64,
                    0xA, 0x19, 0, -1, 0, 0, 0,
-                   arg6->unk_0C, arg6->link.group);
+                   trail->unk_0C, trail->link.group);
 }
-struct Game15D730CopyBlock;
+struct SpriteGroundCopy;
 
-void *func_151B8908(ModelEffect *arg0) {
+void *rocket_create_sprite(ModelEffect *rocket) {
     s32 flags;
     SpriteEffectParams descriptor;
-    Game1E58B0ChoiceTable choices;
+    RocketSpriteChoices choices;
 
-    choices = D_800AA4B8;
+    choices = gRocketSpriteTextureChoices;
     descriptor.texture = choices.values[random_u32() & 3];
     descriptor.modes = 0x1303;
     descriptor.geometrySet = 0x200005;
@@ -194,18 +194,18 @@ void *func_151B8908(ModelEffect *arg0) {
     descriptor.alpha = 0xFF;
     descriptor.intensity = 0xFF;
     descriptor.halfWidth = descriptor.halfHeight = (random_fraction() * 500.0f) + 900.0f;
-    descriptor.position = arg0->position;
+    descriptor.position = rocket->position;
     descriptor.offset = gVectorZero;
     descriptor.velocity = gVectorZero;
     descriptor.fadeTime = 1;
     descriptor.fadeRate = 0xFF;
-    descriptor.unk_22 = 1;
+    descriptor.resizeTime = 1;
     descriptor.gravity = 0.0f;
-    descriptor.unk_24 = 1.0f;
+    descriptor.resizeRate = 1.0f;
     flags = ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0);
     descriptor.flags = flags | 0x8000 | 0x4000 | 0x40000 | 0x800000;
-    descriptor.unk_60 = 6;
-    descriptor.unk_61 = 5;
+    descriptor.primMode = 6;
+    descriptor.envMode = 5;
     descriptor.updateCallback = -1;
     descriptor.expiredCallback = -1;
     descriptor.drawCallback = -1;
@@ -213,5 +213,5 @@ void *func_151B8908(ModelEffect *arg0) {
     descriptor.visibility = 0;
     descriptor.viewMask = 0xFF;
     return sprite_effect_create_with_ground(&descriptor, 1, 0, 0,
-                          arg0->unk_0C, arg0->link.group);
+                          rocket->eventKey, rocket->link.group);
 }

@@ -380,7 +380,7 @@ void placed_objects_build_draw_matrices(void) {
                     s32 dest;
 
                     translation[0] = translation[2] = 0.0f;
-                    translation[1] = actor->unk90;
+                    translation[1] = actor->objectOffsetY;
                     parent = actor->jointMatrices[0];
                     matrix_scale((Game13F9D0Matrix *)&matrix, motion->scaleX, motion->scaleY, motion->scaleZ);
                     matrix.position_x = parent[3][0];
@@ -437,8 +437,8 @@ Gfx *placed_object_draw_all(Gfx *gdl, s32 arg1, s16 view) {
     gSPSetGeometryMode(gdl++, G_LIGHTING);
     return gdl;
 }
-s32 func_1511FC2C(s32, f32, f32, f32, f32, s32);
-s32 func_1511FC44(s32, f32, f32, f32, s32);
+s32 placed_object_draw_effect_with_param_noop(s32, f32, f32, f32, f32, s32);
+s32 placed_object_draw_effect_noop(s32, f32, f32, f32, s32);
 s32 render_set_tint_colors(s32, s32, s32, s32);
 s32 placed_object_emit_texture_segments(s32, PlacedObject *);
 s32 level_w1_poo_boss_draw(s32);
@@ -469,18 +469,20 @@ s32 placed_object_draw(s32 gdl, PlacedObject *object, s32 matrixAddress, s32 vie
     flags = object->effectFlags;
     if (object->effectFlags != 0) {
         if (flags & 1) {
-            gdl = func_1511FC2C(gdl, object->x, object->y + object->yOffset, object->z, object->angleY, view);
+            gdl = placed_object_draw_effect_with_param_noop(gdl, object->x, object->y + object->yOffset, object->z,
+                object->angleY, view);
         } else if (flags & 0x10) {
-            gdl = func_1511FC2C(gdl, object->x, object->y + object->yOffset, object->z, object->unk_7C.w, view);
+            gdl = placed_object_draw_effect_with_param_noop(gdl, object->x, object->y + object->yOffset, object->z,
+                object->unk_7C.w, view);
         } else if (flags & 0x20) {
-            gdl = func_1511FC44(gdl, object->x, object->y + object->yOffset, object->z, view);
+            gdl = placed_object_draw_effect_noop(gdl, object->x, object->y + object->yOffset, object->z, view);
         }
     }
     { Game13F9D0Command *command = (Game13F9D0Command *)gdl; gdl += 8; command->word0 = 0xE7000000; command->word1 = 0; }
     if (alpha < 0xFF) {
-        { Game13F9D0Command *command = (Game13F9D0Command *)gdl; gdl += 8; command->word0 = 0xDB060020; command->word1 = (u32)D_80083D40; }
+        { Game13F9D0Command *command = (Game13F9D0Command *)gdl; gdl += 8; command->word0 = 0xDB060020; command->word1 = (u32)gPlacedObjectFadedRenderLists; }
     } else {
-        { Game13F9D0Command *command = (Game13F9D0Command *)gdl; gdl += 8; command->word0 = 0xDB060020; command->word1 = (u32)D_80083EC0; }
+        { Game13F9D0Command *command = (Game13F9D0Command *)gdl; gdl += 8; command->word0 = 0xDB060020; command->word1 = (u32)gPlacedObjectFullAlphaRenderLists; }
     }
     if ((object->flags & 2) == 2) {
         { Game13F9D0Command *command = (Game13F9D0Command *)gdl; gdl += 8; command->word0 = 0xD9FFFFFF; command->word1 = 0x400000; }
@@ -743,7 +745,7 @@ void placed_object_carry_actor(Actor *actor, s32 index) {
     }
     placed_object_move_point(index, &actor->x_position, &actor->y_position, &actor->z_position);
     actor->moveAngle += gPlacedObjects[index].spinY * 182.04445f;
-    if ((actor->unk137 != 0) && ((index + 1) == D_800CBDA0[((s32)(actor - gActors))])) {
+    if ((actor->unk137 != 0) && ((index + 1) == gActorLedgeContacts[((s32)(actor - gActors))])) {
         actor->facingAngle = actor->moveAngle;
     }
 }

@@ -10,8 +10,8 @@
 f32 math_cos(f32);
 f32 math_sin(f32);
 
-void func_15165C80(f32 *arg0, Vtx *arg1, f32 arg2, f32 *arg3,
-                   f32 arg4, f32 arg5, u8 *arg6, u8 arg7) {
+void creature_flock_flap_vertices(f32 *angle, Vtx *vertices, f32 radius, f32 *angleStep,
+                   f32 maxAngle, f32 minAngle, u8 *indices, u8 count) {
     s32 i;
     f32 cosine;
     f32 sine;
@@ -20,25 +20,25 @@ void func_15165C80(f32 *arg0, Vtx *arg1, f32 arg2, f32 *arg3,
     f32 velocity;
     f32 current;
 
-    current = *arg0;
-    velocity = *arg3;
-    sine = math_sin(current * 0.017453292f) * arg2;
+    current = *angle;
+    velocity = *angleStep;
+    sine = math_sin(current * 0.017453292f) * radius;
     cosine = math_cos(current * 0.017453292f);
-    arg7 = arg7 >> 1;
-    x = (s16)(cosine * arg2);
+    count = count >> 1;
+    x = (s16)(cosine * radius);
     y = (s16)sine;
-    for (i = 0; i < arg7; i++) {
-        arg1[arg6[i]].v.ob[0] = -x;
-        arg1[arg6[i]].v.ob[1] = y;
-        arg1[arg6[i + arg7]].v.ob[0] = x;
-        arg1[arg6[i + arg7]].v.ob[1] = y;
+    for (i = 0; i < count; i++) {
+        vertices[indices[i]].v.ob[0] = -x;
+        vertices[indices[i]].v.ob[1] = y;
+        vertices[indices[i + count]].v.ob[0] = x;
+        vertices[indices[i + count]].v.ob[1] = y;
     }
-    *arg0 += velocity * gFrameTicks;
-    if (arg4 <= *arg0) {
-        *arg3 = -velocity;
-        *arg0 = arg4;
-    } else if (*arg0 <= arg5) {
-        *arg3 = -velocity;
-        *arg0 = arg5;
+    *angle += velocity * gFrameTicks;
+    if (maxAngle <= *angle) {
+        *angleStep = -velocity;
+        *angle = maxAngle;
+    } else if (*angle <= minAngle) {
+        *angleStep = -velocity;
+        *angle = minAngle;
     }
 }

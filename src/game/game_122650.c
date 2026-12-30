@@ -12,7 +12,7 @@
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 u8 gDriftingModelsRequested = 0;
-u8 D_80088B44 = 0;
+u8 gHorrorIntroSoundTicks = 0;
 
 void zone_request_drifting_models(s32 arg0, s32 arg1) {
     gDriftingModelsRequested = 1;
@@ -27,16 +27,16 @@ s32 drifting_models_take_request(void) {
 void sound_play_with_pan(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void level_w3_horror_intro_update(s32 arg0) {
-    s32 state = D_800CC454 & 0x1F;
+    s32 state = gFirstActorGroundMaterial & 0x1F;
 
     if ((state == 3) || (state == 4)) {
-        if (gFrameTicks < D_80088B44) {
+        if (gFrameTicks < gHorrorIntroSoundTicks) {
             if (gCutsceneState[0] == 1) {
                 return;
             }
-            D_80088B44 -= gFrameTicks;
+            gHorrorIntroSoundTicks -= gFrameTicks;
         } else {
-            D_80088B44 = (random_u32() & 0x3F) + 0xC0;
+            gHorrorIntroSoundTicks = (random_u32() & 0x3F) + 0xC0;
             sound_play_with_pan(
                 0xF,
                 0x4650,

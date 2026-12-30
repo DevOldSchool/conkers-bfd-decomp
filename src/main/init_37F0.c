@@ -20,7 +20,7 @@ void func_800037F0(OSThread *t, s32 id, void (*entry)(void *),
     t->context.pc = (u32)entry;
     t->context.a0 = (s64)(s32)arg;
     t->context.sp = (s64)(s32)sp - 16;
-    t->context.ra = (s64)(s32)&D_10007BF8;
+    t->context.ra = (s64)(s32)&__osCleanupThread_runtime;
     t->context.sr = 0x0400FF03;
     t->context.rcp = 0x3F;
     t->context.fpcsr = 0x01000800;

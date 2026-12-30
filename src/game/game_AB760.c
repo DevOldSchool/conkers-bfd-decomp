@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_helper_groups.md
  */
 
-void func_1507E2B0(Actor *actor) {
+void actor_update_blink_timer(Actor *actor) {
     s32 timer;
     s32 timestep;
 
@@ -118,10 +118,10 @@ void actor_set_expression(Actor *actor, s32 expressionIndex, s32 morphDurationOv
         actor->expression = expressionIndex;
         actor_apply_current_expression(actor, morphDurationOverride);
         if (morphDurationOverride != 0) {
-            actor->unk_135 = morphDurationOverride;
+            actor->morphDuration = morphDurationOverride;
             return;
         }
-        actor->unk_135 = actor_get_expression_record(actor, expressionIndex)->morphDuration;
+        actor->morphDuration = actor_get_expression_record(actor, expressionIndex)->morphDuration;
     }
 }
 /* Semantic role: actor_apply_current_expression, including its action and selectors.
@@ -135,12 +135,12 @@ void actor_apply_current_expression(Actor *actor, s32 morphDurationOverride) {
     if (expressionRecord != 0) {
         actor_dispatch_expression_action(actor, expressionRecord->actionSelector, expressionRecord->actionParameterRaw);
         value = expressionRecord->morph;
-        if (actor->unk_134 != value) {
-            actor->unk_134 = value;
+        if (actor->morph != value) {
+            actor->morph = value;
             if (morphDurationOverride == 0) {
-                actor->unk_135 = expressionRecord->morphDuration;
+                actor->morphDuration = expressionRecord->morphDuration;
             } else {
-                actor->unk_135 = morphDurationOverride;
+                actor->morphDuration = morphDurationOverride;
             }
         }
         actor->blinkCode[0] = expressionRecord->blinkCode[0] + 0xA;
@@ -206,7 +206,7 @@ void actor_update_expression(Actor *actor) {
             }
         }
         if (actor_can_update_blink(actor) != 0) {
-            func_1507E2B0(actor);
+            actor_update_blink_timer(actor);
         }
         if ((actor->expressionTimer == 0) && (actor->expression != actor->defaultExpression)) {
             actor_restore_default_expression(actor);
@@ -285,7 +285,7 @@ s32 actor_get_expression_count(Actor *actor) {
 }
 /* Both calls in actor_look_select_target pass &gActors[ownerIndex] and a zero-based
  * index. The US stub saves the two words but never reads them back. */
-void func_1507E9E8(Actor *owner, s32 index) {
+void actor_look_target_index_noop(Actor *owner, s32 index) {
 }
 
 /* Descriptive role: actor_get_expression_action_table.
@@ -296,7 +296,7 @@ u8 *actor_get_expression_action_table(Actor *actor, s32 *countOut) {
         if (countOut != 0) {
             *countOut = 5;
         }
-        return (u8 *)D_8009D910;
+        return (u8 *)gExpressionAttachmentSetIds;
     }
     if (countOut != 0) {
         *countOut = 0;

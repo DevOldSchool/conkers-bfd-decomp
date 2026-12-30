@@ -6,20 +6,20 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_32F10_33080.md
  */
 
-typedef struct Game32FC0State {
-    u8 pad0[0x84];
-    s32 flags84;
-    u8 pad88[0x12C];
+typedef struct TankFactoryCamera {
+    u8 unk_0[0x84];
+    s32 availableModes;
+    u8 unk_88[0x12C];
     s16 distancePreset;
-    u8 pad1B6[0x2A];
+    u8 unk_1B6[0x2A];
     s16 allowedPresets;
-} Game32FC0State;
+} TankFactoryCamera;
 
 void camera_apply_distance_preset(void *);
 
-void level_w2_tank_factory_camera_init(Game32FC0State *arg0) {
-    arg0->allowedPresets = 8;
-    arg0->distancePreset = 3;
-    arg0->flags84 &= ~4;
-    camera_apply_distance_preset(arg0);
+void level_w2_tank_factory_camera_init(TankFactoryCamera *camera) {
+    camera->allowedPresets = 8;
+    camera->distancePreset = 3;
+    camera->availableModes &= ~4;
+    camera_apply_distance_preset(camera);
 }

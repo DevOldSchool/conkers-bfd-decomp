@@ -16,7 +16,7 @@
 
 /* Nine camera shake presets of ten bytes: camera_shake converts them, in this order, to the four
  * frequencies, the rise, fall, hold and release times and the peak and sustain levels of a CameraShake. */
-u8 D_800895D0[9][10] = {
+u8 gCameraShakePresets[9][10] = {
     { 5, 5, 5, 5, 30, 20, 30, 30, 7, 3 },
     { 3, 4, 0, 0, 13, 5, 7, 14, 3, 5 },
     { 9, 4, 7, 0, 13, 5, 7, 14, 3, 5 },

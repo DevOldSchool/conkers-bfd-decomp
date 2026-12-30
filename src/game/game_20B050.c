@@ -12,7 +12,7 @@ void music_reset(void);
 void sound_reset(void);
 
 void game_quit_to_title(void) {
-    D_800D2E40 = 0;
+    gChapterReplayMode = 0;
     level_request_change(6, LEVEL_FRONTEND, 0, 0, 1);
     gMenuScreen = 3;
     gTitleLoadStep = 0;

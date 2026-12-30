@@ -13,19 +13,19 @@ s32 osPiStartDma(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *);
 void osCreatePiManager(s32, OSMesgQueue *, void **, s32);
 
 void rom_init(void) {
-    s32 index;
+    s32 slot;
 
-    osCreatePiManager(0x96, &D_800388B0, D_800380E0, 0xC8);
-    index = 0;
+    osCreatePiManager(0x96, &gPiManagerQueue, gPiManagerMessages, 0xC8);
+    slot = 0;
     for (;;) {
-        osCreateMesgQueue(&D_80038908[index], &D_800388F8[index], 1);
-        index++;
-        if (D_80038904 == &D_800388F8[index]) {
+        osCreateMesgQueue(&gRomBlockingQueues[slot], &gRomBlockingMessages[slot], 1);
+        slot++;
+        if (gRomBlockingMessagesEnd == &gRomBlockingMessages[slot]) {
             break;
         }
     }
-    osCreateMesgQueue(&gRomReadQueue, D_80038400, 0x12C);
-    D_8003A570 = 0;
+    osCreateMesgQueue(&gRomReadQueue, gRomReadMessages, 0x12C);
+    gRomReadRequestIndex = 0;
     gRomPendingReads = 0;
 }
 void rom_read_direct(u32, void *, u32);
@@ -34,33 +34,33 @@ void rom_read(u32 source, void *destination, u32 size, s32 blocking) {
     OSMesgQueue *queue;
     OSIoMesg request;
     OSIoMesg *message;
-    s32 index;
+    s32 queueIndex;
     u8 messageIndex;
 
-    index = __osRunningThread->id - 3;
-    if ((size < 0xC8U) && (index == 0)) {
+    queueIndex = __osRunningThread->id - 3;
+    if ((size < 0xC8U) && (queueIndex == 0)) {
         rom_read_direct(source, destination, size);
         return;
     }
-    if ((index >= 4) || (index < 0)) {
-        index = 0;
+    if ((queueIndex >= 4) || (queueIndex < 0)) {
+        queueIndex = 0;
     }
     if (blocking == 0) {
         if (gRomPendingReads == 0x12C) {
             return;
         }
-        messageIndex = D_8003A570;
-        message = &D_80038950[messageIndex];
+        messageIndex = gRomReadRequestIndex;
+        message = &gRomReadRequests[messageIndex];
         queue = &gRomReadQueue;
         if (messageIndex == 0x12B) {
-            D_8003A570 = 0;
+            gRomReadRequestIndex = 0;
         } else {
-            D_8003A570 = messageIndex + 1;
+            gRomReadRequestIndex = messageIndex + 1;
         }
         gRomPendingReads++;
     } else {
         message = &request;
-        queue = &D_80038908[index];
+        queue = &gRomBlockingQueues[queueIndex];
     }
     osInvalDCache(destination, ((s32 *)&size)[0]);
     osPiStartDma(message, 0, 0, source, destination, size, queue);
@@ -79,14 +79,14 @@ void rom_wait_reads(void) {
 void rom_read_chunked(u32 source, void *destination, u32 size) {
     OSIoMesg request;
     void *response;
-    s32 index;
+    s32 queueIndex;
     u32 chunk;
     u32 processed;
 
     processed = 0;
-    index = __osRunningThread->id - 3;
-    if ((index >= 4) || (index < 0)) {
-        index = 0;
+    queueIndex = __osRunningThread->id - 3;
+    if ((queueIndex >= 4) || (queueIndex < 0)) {
+        queueIndex = 0;
     }
     osInvalDCache(destination, size);
     if (size != 0) {
@@ -96,8 +96,8 @@ void rom_read_chunked(u32 source, void *destination, u32 size) {
             } else {
                 chunk = 0x14000;
             }
-            osPiStartDma(&request, 0, 0, source, destination, chunk, &D_80038908[index]);
-            osRecvMesg(&D_80038908[index], &response, 1);
+            osPiStartDma(&request, 0, 0, source, destination, chunk, &gRomBlockingQueues[queueIndex]);
+            osRecvMesg(&gRomBlockingQueues[queueIndex], &response, 1);
             processed += chunk;
             source += chunk;
             destination = (u8 *)destination + chunk;
@@ -119,9 +119,9 @@ void rom_read_direct(u32 source, void *destination, u32 size) {
     u32 readAddress;
     u8 *writeAddress;
 
-    D_8003A572 = 1;
+    gRomDirectReadActive = 1;
     size = (size + 1) & ~1U;
-    while (D_8003A573 != 0) {
+    while (gPiReadActive != 0) {
     }
     while ((status = *(volatile u32 *)0xA4600010) & 3) {
     }
@@ -166,8 +166,8 @@ void rom_read_direct(u32 source, void *destination, u32 size) {
             *(u16 *)((u8 *)((void **)&destination)[0] + offset) = data.half[0];
         }
     }
-    D_8003A572 = 0;
-    if (D_8003A575 != 0) {
+    gRomDirectReadActive = 0;
+    if (gPiWaitingForDirectRead != 0) {
         osStartThread(&piThread);
     }
 }

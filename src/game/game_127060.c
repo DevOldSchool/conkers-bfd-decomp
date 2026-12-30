@@ -10,20 +10,20 @@
 
 /*
  * The unit's const tables, 0x800A1CC0-0x800A1D20, in ROM order. The initializer of the const local in
- * func_150FAE18 follows them at 0x800A1D20. The unit's float literals stand at 0x800A1D60-0x800A1DC4: in the ROM
- * the four points of data/game_data_800A1D30.c (48 bytes, read by func_150FB324 of game_128790) stand between,
- * so the unit's .rodata is placed in two pieces. Whose the points are is not shown (see the row).
+ * cutscene_create_million_display follows them at 0x800A1D20. The float literals occupy 0x800A1D60-0x800A1DC4.
+ * The four points read by cutscene_fire_joint_14 in game_128790 come between them, so the unit has two .rodata
+ * pieces. The points are in data/game_data_800A1D30.c. Their original unit is unknown.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 
 /* Offset of the light that twin_jets_create_timed attaches. */
-const Vec3f D_800A1CC0 = { 0.0f, -8.0f, -85.0f };
+const Vec3f gTimedTwinJetLightOffset = { 0.0f, -8.0f, -85.0f };
 
 /* Joint-space ends of the two lines that twin_jets_update_timed transforms. */
-const Vec3f D_800A1CCC = { 24.0f, -8.0f, -85.0f };
-const Vec3f D_800A1CD8 = { -24.0f, -8.0f, -85.0f };
-const Vec3f D_800A1CE4 = { 30.0f, -70.0f, -85.0f };
-const Vec3f D_800A1CF0 = { -30.0f, -70.0f, -85.0f };
+const Vec3f gTimedTwinJetStart0 = { 24.0f, -8.0f, -85.0f };
+const Vec3f gTimedTwinJetStart1 = { -24.0f, -8.0f, -85.0f };
+const Vec3f gTimedTwinJetEnd0 = { 30.0f, -70.0f, -85.0f };
+const Vec3f gTimedTwinJetEnd1 = { -30.0f, -70.0f, -85.0f };
 
 /* Joint-space spray positions; actor_create_joint_5_splash takes the row its caller names, and game_981E0 names 0, 1 and 2. */
 const Vec3f gJoint5SplashOffsets[3] = {
@@ -32,88 +32,88 @@ const Vec3f gJoint5SplashOffsets[3] = {
     { 1.0f, -51.0f, 53.0f },
 };
 
-typedef struct Game127060State {
-    u8 pad0[0x54];
+typedef struct MillionModelPosition {
+    u8 unk_0[0x54];
     f32 positionX;
     f32 positionY;
     f32 positionZ;
-} Game127060State;
+} MillionModelPosition;
 
 void *memcpy(void *, const void *, u32);
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
-typedef struct Game127060BurstGlowShape {
-    f32 field00;
-    f32 field04;
-    f32 field08;
-    f32 field0C;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    s32 field24;
-    s32 field28;
-    s32 field2C;
-    s32 field30;
-    s32 field34;
-    s32 field38;
-    s32 field3C;
-    s32 field40;
-    s32 field44;
-    f32 field48;
-    s16 field4C;
-    s16 field4E;
-    s16 field50;
-    s16 field52;
-    u8 field54;
-    u8 field55;
-    u8 field56;
-    u8 field57;
-    u8 field58;
-    s8 field59;
-    u8 pad5A[2];
-} Game127060BurstGlowShape;
+typedef struct TimedTwinJetGlowShape {
+    f32 nearWidth;
+    f32 nearHeight;
+    f32 farWidth;
+    f32 farHeight;
+    f32 nearOffset;
+    f32 farOffset;
+    f32 nearTint;
+    f32 farTint;
+    f32 falloff;
+    s32 x0;
+    s32 x1;
+    s32 x2;
+    s32 x3;
+    s32 y0;
+    s32 y1;
+    s32 y2;
+    s32 y3;
+    s32 node;
+    f32 size;
+    s16 value0;
+    s16 value1;
+    s16 value2;
+    s16 value3;
+    u8 alpha0;
+    u8 alpha1;
+    u8 alpha2;
+    u8 alpha3;
+    u8 callbackSet;
+    s8 visibleCallback;
+    u8 unk_5A[2];
+} TimedTwinJetGlowShape;
 
-void twin_jets_create_timed(Actor *arg0, u8 arg1, s32 group) {
+void twin_jets_create_timed(Actor *owner, u8 eventKey, s32 group) {
     TimedEffect *object;
-    Game127060BurstData burst;
-    Game127060BurstData *data;
+    TwinJetState burst;
+    TwinJetState *data;
 
-    burst.owner = arg0;
-    burst.id = arg0->unique_id;
+    burst.owner = owner;
+    burst.id = owner->unique_id;
     burst.sparks[0] = 0;
     burst.sparks[1] = 0;
     burst.glows[0] = 0;
     burst.glows[1] = 0;
-    object = timer_callback_object_create(0x46, -1, 0x4D, -1, 1, 0x33, 0x18, arg1, group);
+    object = timer_callback_object_create(0x46, -1, 0x4D, -1, 1, 0x33, 0x18, eventKey, group);
     if (object != NULL) {
-        data = (Game127060BurstData *)(object + 1);
+        data = (TwinJetState *)(object + 1);
         memcpy(data, &burst, sizeof(burst));
         {
-            Game127060BurstSpark spark;
+            JetSparkState spark;
             BeamEffectParams sparkEffect;
 
-            spark.field58 = 0;
-            spark.field54 = (arg0->xz_scale + arg0->y_scale) * 0.5f;
-            spark.owner = arg0;
-            spark.id = arg0->unique_id;
-            spark.field08 = 15.045272f;
-            spark.field10 = 5.8676558f;
-            spark.field18 = 12.111444f;
-            spark.field0C = 0.396174f;
-            spark.field24 = 0.0f;
-            spark.field28 = 0.0f;
-            spark.field38 = 0.0f;
+            spark.flags = 0;
+            spark.ownerScale = (owner->xz_scale + owner->y_scale) * 0.5f;
+            spark.owner = owner;
+            spark.id = owner->unique_id;
+            spark.widthBase = 15.045272f;
+            spark.widthRange = 5.8676558f;
+            spark.targetWidth = 12.111444f;
+            spark.heightBase = 0.396174f;
+            spark.widthTimer = 0.0f;
+            spark.heightTimer = 0.0f;
+            spark.alphaTimer = 0.0f;
             sparkEffect.width = 0.0f;
             sparkEffect.height = 0.0f;
             spark.alpha = 0.0f;
-            spark.field48 = 1.0f;
-            spark.field40 = 1.0f;
-            spark.field4C = 1.0f;
-            spark.field44 = 1.0f;
+            spark.targetWidthScale = 1.0f;
+            spark.widthScale = 1.0f;
+            spark.targetLengthScale = 1.0f;
+            spark.lengthScale = 1.0f;
             spark.object = object;
             sparkEffect.texture = 0x5F;
             sparkEffect.callbackSet = 8;
@@ -125,12 +125,12 @@ void twin_jets_create_timed(Actor *arg0, u8 arg1, s32 group) {
             sparkEffect.green = 0xFF;
             sparkEffect.blue = 0xFF;
             sparkEffect.colorAlpha = 0xFF;
-            spark.field14 = 0.1042563f;
-            spark.field20 = 0.5197371f;
-            spark.field1C = 0.34404588f;
-            spark.field2C = 160.0f;
-            spark.field30 = 95.0f;
-            spark.field34 = 207.5f;
+            spark.shortHeightRange = 0.1042563f;
+            spark.longHeightRange = 0.5197371f;
+            spark.targetHeight = 0.34404588f;
+            spark.alphaBase = 160.0f;
+            spark.alphaRange = 95.0f;
+            spark.targetAlpha = 207.5f;
             sparkEffect.position = gVectorZero;
             sparkEffect.unk_28 = gVectorZero;
             sparkEffect.unk_34.x = 1.0f;
@@ -144,51 +144,51 @@ void twin_jets_create_timed(Actor *arg0, u8 arg1, s32 group) {
             sparkEffect.visibility = 0;
             for (spark.index = 0; spark.index < 2; spark.index++) {
                 data->sparks[spark.index] = beam_effect_create_with_colors(&sparkEffect, gBeamDefaultColors, 0, 0x25, 0, 0x1D,
-                    ((random_u32() & 1) ? 2 : 0) + 1, 0, 0, 0x5C, arg1, group);
+                    ((random_u32() & 1) ? 2 : 0) + 1, 0, 0, 0x5C, eventKey, group);
                 if (data->sparks[spark.index] != 0) {
                     memcpy(data->sparks[spark.index] + 1, &spark, sizeof(spark));
                 }
             }
         }
         {
-            Game127060BurstGlowShape shape;
+            TimedTwinJetGlowShape shape;
             BeamEffectParams glowEffect;
-            Game127060BurstGlow glow;
+            TwinJetGlowState glow;
 
-            glow.field00 = 0;
-            glow.field04 = 1.0f;
-            glow.owner = arg0;
+            glow.textureTimer = 0;
+            glow.targetSize = 1.0f;
+            glow.owner = owner;
             glow.object = object;
-            glow.id = arg0->unique_id;
-            shape.field00 = 50.3f;
-            shape.field04 = 50.3f;
-            shape.field08 = 30.9f;
-            shape.field0C = 30.9f;
-            shape.field10 = 0.1f;
-            shape.field14 = 0.1f;
-            shape.field1C = 0.7f;
-            shape.field20 = 0.000001f;
-            shape.field24 = -1;
-            shape.field34 = -1;
-            shape.field28 = -1;
-            shape.field38 = -1;
-            shape.field2C = -1;
-            shape.field3C = -1;
-            shape.field30 = -1;
-            shape.field40 = -1;
-            shape.field18 = 1.0f;
-            shape.field44 = 0;
-            shape.field48 = 1.0f;
-            shape.field4C = 0;
-            shape.field4E = 0;
-            shape.field50 = 0;
-            shape.field52 = 0;
-            shape.field54 = 0;
-            shape.field55 = 0;
-            shape.field56 = 0;
-            shape.field57 = 0;
-            shape.field58 = 0xF;
-            shape.field59 = -1;
+            glow.id = owner->unique_id;
+            shape.nearWidth = 50.3f;
+            shape.nearHeight = 50.3f;
+            shape.farWidth = 30.9f;
+            shape.farHeight = 30.9f;
+            shape.nearOffset = 0.1f;
+            shape.farOffset = 0.1f;
+            shape.farTint = 0.7f;
+            shape.falloff = 0.000001f;
+            shape.x0 = -1;
+            shape.y0 = -1;
+            shape.x1 = -1;
+            shape.y1 = -1;
+            shape.x2 = -1;
+            shape.y2 = -1;
+            shape.x3 = -1;
+            shape.y3 = -1;
+            shape.nearTint = 1.0f;
+            shape.node = 0;
+            shape.size = 1.0f;
+            shape.value0 = 0;
+            shape.value1 = 0;
+            shape.value2 = 0;
+            shape.value3 = 0;
+            shape.alpha0 = 0;
+            shape.alpha1 = 0;
+            shape.alpha2 = 0;
+            shape.alpha3 = 0;
+            shape.callbackSet = 0xF;
+            shape.visibleCallback = -1;
             glowEffect.texture = 0x60;
             glowEffect.callbackSet = 3;
             glowEffect.modes = 0x2203;
@@ -214,7 +214,8 @@ void twin_jets_create_timed(Actor *arg0, u8 arg1, s32 group) {
             glowEffect.visibility = 0;
             glowEffect.viewMask = 0xFF;
             for (glow.index = 0; glow.index < 2; glow.index++) {
-                data->glows[glow.index] = (void *)flare_beam_effect_create(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0, -1, arg1, group);
+                data->glows[glow.index] = (void *)flare_beam_effect_create(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0,
+                                           -1, eventKey, group);
                 if (data->glows[glow.index] != 0) {
                     memcpy(data->glows[glow.index] + 1, &glow, sizeof(glow));
                 }
@@ -222,28 +223,29 @@ void twin_jets_create_timed(Actor *arg0, u8 arg1, s32 group) {
         }
     }
     {
-        Game205C90EffectParams event;
+        RumbleEffectParams event;
 
         event.flags = 1;
         event.timer = 0x46;
         event.viewMask = 1;
         event.strength = 8;
         event.updateCallback = -1;
-        rumble_effect_create(&event, 0, arg1, group);
+        rumble_effect_create(&event, 0, eventKey, group);
     }
-    light_effect_create_at_joint(arg0, 1, &D_800A1CC0, 3, 0x46, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, arg1, group);
+    light_effect_create_at_joint(owner, 1, &gTimedTwinJetLightOffset, 3, 0x46, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1,
+                                 0, 0, eventKey, group);
 }
 void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 
 void twin_jets_update_timed(TimedEffect *effect) {
     Actor *owner;
-    Game127060BurstData *group;
-    Vec3f first[2];
-    Vec3f second[2];
+    TwinJetState *group;
+    Vec3f starts[2];
+    Vec3f ends[2];
     u8 k;
 
-    owner = ((Game127060BurstData *)(effect + 1))->owner;
-    group = (Game127060BurstData *)(effect + 1);
+    owner = ((TwinJetState *)(effect + 1))->owner;
+    group = (TwinJetState *)(effect + 1);
     if (!owner->interaction_state || owner->unique_id != group->id) {
         effect->timer = -1;
         return;
@@ -253,137 +255,137 @@ void twin_jets_update_timed(TimedEffect *effect) {
         f32 *outputs[4];
         u8 i;
 
-        inputs[0] = &D_800A1CCC.x;
-        inputs[1] = &D_800A1CD8.x;
-        inputs[2] = &D_800A1CE4.x;
-        inputs[3] = &D_800A1CF0.x;
-        outputs[0] = &first[0].x;
-        outputs[1] = &first[1].x;
-        outputs[2] = &second[0].x;
-        outputs[3] = &second[1].x;
+        inputs[0] = &gTimedTwinJetStart0.x;
+        inputs[1] = &gTimedTwinJetStart1.x;
+        inputs[2] = &gTimedTwinJetEnd0.x;
+        inputs[3] = &gTimedTwinJetEnd1.x;
+        outputs[0] = &starts[0].x;
+        outputs[1] = &starts[1].x;
+        outputs[2] = &ends[0].x;
+        outputs[3] = &ends[1].x;
         matrix_transform_offsets(inputs, outputs, (s32)&owner->jointMatrices[1], 4);
         for (i = 0; i < 2; i++) {
             if (group->sparks[i] != NULL) {
-                BeamEffect *firstObject = group->sparks[i];
+                BeamEffect *sparkBeam = group->sparks[i];
 
-                ((Game127060BurstSpark *)(firstObject + 1))->field58 |= 1;
-                firstObject->position = first[i];
-                firstObject->unk_40 = second[i];
+                ((JetSparkState *)(sparkBeam + 1))->flags |= 1;
+                sparkBeam->position = starts[i];
+                sparkBeam->unk_40 = ends[i];
             }
             if (group->glows[i] != NULL) {
-                FlareBeamEffect *secondObject = group->glows[i];
+                FlareBeamEffect *glowBeam = group->glows[i];
 
-                secondObject->beam.flags |= 2;
-                secondObject->beam.flags &= ~4;
-                secondObject->beam.position = first[i];
-                secondObject->beam.unk_40 = second[i];
+                glowBeam->beam.flags |= 2;
+                glowBeam->beam.flags &= ~4;
+                glowBeam->beam.position = starts[i];
+                glowBeam->beam.unk_40 = ends[i];
             }
         }
     } else {
         u8 j;
 
         for (j = 0; j < 2; j++) {
-            FlareBeamEffect *secondObject;
+            FlareBeamEffect *glowBeam;
 
             if (group->sparks[j] != NULL) {
-                Game127060BurstSpark *firstParams = (Game127060BurstSpark *)(group->sparks[j] + 1);
+                JetSparkState *spark = (JetSparkState *)(group->sparks[j] + 1);
 
-                firstParams->field58 &= ~1;
+                spark->flags &= ~1;
             }
-            secondObject = group->glows[j];
-            if (secondObject != NULL) {
-                secondObject->beam.flags &= ~2;
+            glowBeam = group->glows[j];
+            if (glowBeam != NULL) {
+                glowBeam->beam.flags &= ~2;
             }
         }
     }
     for (k = 0; k < 2; k++) {
         if (group->sparks[k] != NULL) {
-            Game127060BurstSpark *firstParams = (Game127060BurstSpark *)(group->sparks[k] + 1);
+            JetSparkState *spark = (JetSparkState *)(group->sparks[k] + 1);
 
             if (effect->timer < 10) {
-                firstParams->field48 = 0.0f;
-                firstParams->field4C = 0.0f;
+                spark->targetWidthScale = 0.0f;
+                spark->targetLengthScale = 0.0f;
             } else {
-                firstParams->field48 = 6.0f;
-                firstParams->field4C = 15.0f;
+                spark->targetWidthScale = 6.0f;
+                spark->targetLengthScale = 15.0f;
             }
         }
         if (group->glows[k] != NULL) {
-            Game127060BurstGlow *secondParams = (Game127060BurstGlow *)(group->glows[k] + 1);
+            TwinJetGlowState *glow = (TwinJetGlowState *)(group->glows[k] + 1);
 
             if (effect->timer < 10) {
-                secondParams->field04 = 0.0f;
+                glow->targetSize = 0.0f;
             } else {
-                secondParams->field04 = 1.3060001f;
+                glow->targetSize = 1.3060001f;
             }
         }
     }
 }
 void light_set_ambient(s32, s32, s32, u8);
 
-void ambient_switched_light_event(TimedEffect *arg0, s32 arg1, u8 arg2) {
-    if (arg2 == 0x4C) {
-        arg0->tickCallback = -1;
+void ambient_switched_light_event(TimedEffect *timer, s32 event, u8 code) {
+    if (code == 0x4C) {
+        timer->tickCallback = -1;
         light_set_ambient(0, 0, 0, 0xFF);
         return;
     }
-    if (arg2 == 0x4D) {
-        arg0->tickCallback = 0x1E;
+    if (code == 0x4D) {
+        timer->tickCallback = 0x1E;
         return;
     }
-    if (arg2 == 0x4E) {
-        arg0->tickCallback = -1;
+    if (code == 0x4E) {
+        timer->tickCallback = -1;
         return;
     }
-    if (arg2 == 0x4F) {
-        arg0->tickCallback = -1;
+    if (code == 0x4F) {
+        timer->tickCallback = -1;
         light_set_ambient(0xFF, 0xFF, 0xFF, 0xFF);
     }
 }
 typedef struct {
-    s16 direction[4];
+    s16 angles[4];
     Vec3f position;
-    s16 field0C, field0E;
-    f32 field10, field14;
-    s16 field18, field1A;
-    f32 field1C, field20;
-    u8 field24, field25;
-    u8 pad26[2];
-    f32 field28, field2C;
-    u8 field30, field31;
-    u8 pad32[2];
-    f32 field34;
-    u8 field38;
-    u8 pad39[3];
-    f32 field3C;
-} Game127060Splash;
+    s16 countBase, countRange;
+    f32 directionBase, directionRange;
+    s16 lifeBase, lifeRange;
+    f32 gravityBase, gravityRange;
+    u8 alphaBase, alphaRange;
+    u8 unk_2E[2];
+    f32 sizeBase, sizeRange;
+    u8 unk_38, kind;
+    u8 unk_3A[2];
+    f32 landingChance;
+    u8 wobble;
+    u8 unk_41[3];
+    f32 bounceChance;
+} Joint5DropBurst;
 typedef struct {
-    f32 field0, field4, field8, fieldC, field10;
-} Game127060DropExtra;
+    f32 elapsed, duration, scale, brightness, decay;
+} Joint5FlashFade;
 typedef struct {
-    u8 pad0[0xA8];
-    Game127060DropExtra extra;
-} Game127060DropObject;
+    u8 unk_0[0xA8];
+    Joint5FlashFade fade;
+} Joint5FlashSprite;
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void collision_get_actor_ground(void *, void *);
-void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
+void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 void spark_burst_create(void *, u8, s32);
 f32 random_fraction(void);
 
-void actor_create_joint_5_splash(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
+void actor_create_joint_5_splash(Actor *actor, u8 offsetIndex, u8 eventKey, s32 group) {
     Vec3f position;
     Game71820Hit hit;
 
-    if (!arg0->jointMatrices) {
+    if (!actor->jointMatrices) {
         return;
     }
-    matrix_transform_offset(&gJoint5SplashOffsets[arg1].x, &position.x, (s32)&arg0->jointMatrices[5]);
-    collision_get_actor_ground(&hit, arg0);
+    matrix_transform_offset(&gJoint5SplashOffsets[offsetIndex].x, &position.x, (s32)&actor->jointMatrices[5]);
+    collision_get_actor_ground(&hit, actor);
     {
-        Game153CCCConfig spray;
-        Game17CAF0AngleRanges angles;
+        LiquidTrailEmission spray;
+        LiquidTrailAngles angles;
 
         spray.position = position;
         spray.countBase = 9;
@@ -392,103 +394,103 @@ void actor_create_joint_5_splash(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
         angles.yawRange = 0xFF;
         angles.pitchBase = -0x28;
         angles.pitchRange = 0x32;
-        spray.magnitudeBase = 4.0f;
-        spray.variantBase = 3;
-        spray.variantRange = 1;
+        spray.widthBase = 4.0f;
+        spray.capacityBase = 3;
+        spray.capacityRange = 1;
         spray.lifeBase = 0x1E;
         spray.lifeRange = 0x32;
-        spray.modeBase = 100;
-        spray.modeRange = 100;
-        spray.unk_3C = 0x10;
-        spray.unk_3E = 0xF;
-        spray.unk_40 = 0;
-        spray.magnitudeRange = 3.8799999f;
-        spray.scaleBase = 0.694f;
-        spray.scaleRange = 0.45000002f;
-        spray.directionBase = 12.0f;
-        spray.directionRange = 13.900001f;
+        spray.alphaBase = 100;
+        spray.alphaRange = 100;
+        spray.fadeOutStart = 0x10;
+        spray.fadeOutRate = 0xF;
+        spray.groundMaterial = 0;
+        spray.widthRange = 3.8799999f;
+        spray.gravityBase = 0.694f;
+        spray.gravityRange = 0.45000002f;
+        spray.speedBase = 12.0f;
+        spray.speedRange = 13.900001f;
         spray.chance = 1.0f;
         spray.kind = 1;
-        liquid_trail_emit(&angles, &spray, &hit, arg2, group);
+        liquid_trail_emit(&angles, &spray, &hit, eventKey, group);
     }
     {
-        Game127060Splash splash;
+        Joint5DropBurst splash;
 
         splash.position = position;
-        splash.direction[0] = 0;
-        splash.field0C = 7;
-        splash.field0E = 6;
-        splash.field10 = 8.0f;
-        splash.field14 = 10.0f;
-        splash.direction[1] = 0xFF;
-        splash.direction[2] = -0x3F;
-        splash.direction[3] = 0x18;
-        splash.field18 = 0x23;
-        splash.field1A = 0xB;
-        splash.field1C = -1.266f;
-        splash.field20 = 0.46600002f;
-        splash.field24 = 100;
-        splash.field25 = 100;
-        splash.field28 = 123.0f;
-        splash.field2C = 104.0f;
-        splash.field30 = 1;
-        splash.field31 = 1;
-        splash.field34 = 1.0f;
-        splash.field38 = 1;
-        splash.field3C = 0.3f;
-        liquid_drop_emit(splash.direction, &splash.position.x, (s32)&hit, arg2, group);
+        splash.angles[0] = 0;
+        splash.countBase = 7;
+        splash.countRange = 6;
+        splash.directionBase = 8.0f;
+        splash.directionRange = 10.0f;
+        splash.angles[1] = 0xFF;
+        splash.angles[2] = -0x3F;
+        splash.angles[3] = 0x18;
+        splash.lifeBase = 0x23;
+        splash.lifeRange = 0xB;
+        splash.gravityBase = -1.266f;
+        splash.gravityRange = 0.46600002f;
+        splash.alphaBase = 100;
+        splash.alphaRange = 100;
+        splash.sizeBase = 123.0f;
+        splash.sizeRange = 104.0f;
+        splash.unk_38 = 1;
+        splash.kind = 1;
+        splash.landingChance = 1.0f;
+        splash.wobble = 1;
+        splash.bounceChance = 0.3f;
+        liquid_drop_emit(splash.angles, &splash.position.x, (s32)&hit, eventKey, group);
     }
     {
-        SpriteEffectParams drop;
-        Game127060DropExtra extra;
-        Game127060DropObject *object;
+        SpriteEffectParams flash;
+        Joint5FlashFade fade;
+        Joint5FlashSprite *flashSprite;
 
-        extra.field0 = 0.0f;
-        extra.field8 = 1369.4299f;
-        extra.field4 = random_fraction() * 3.0f + 10.0f;
-        extra.fieldC = random_fraction() * 100.0f + 100.0f;
-        extra.field10 = extra.fieldC / (extra.field4 * extra.field4);
-        drop.alpha = extra.fieldC;
-        drop.texture = 0x79;
-        drop.modes = 0x4403;
-        drop.geometrySet = 0x200005;
-        drop.geometryClear = 0;
-        drop.frame = 0;
-        drop.frameSpeed = 0;
-        drop.red2 = 0xDC;
-        drop.green2 = 0xDC;
-        drop.blue2 = 0xFF;
-        drop.colorAlpha = 0xFF;
-        drop.red = 0xFF;
-        drop.green = 0xFF;
-        drop.blue = 0xFF;
-        drop.intensity = 0xFF;
-        drop.position = position;
-        drop.offset = gVectorZero;
-        drop.fadeTime = 1;
-        drop.fadeRate = 0xFF;
-        drop.unk_22 = 1;
-        drop.unk_24 = 1.0f;
-        drop.flags = 0x4C000 | ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0);
-        drop.unk_60 = 6;
-        drop.unk_61 = 6;
-        drop.updateCallback = 0x27;
-        drop.expiredCallback = -1;
-        drop.drawCallback = -1;
-        drop.callbackSet = 0;
-        drop.visibility = 0;
-        drop.viewMask = 0xFF;
-        drop.velocity = gVectorZero;
-        drop.timer = 0x12C;
-        drop.halfWidth = 0.0f;
-        drop.halfHeight = 0.0f;
-        drop.gravity = 0.0f;
-        object = sprite_effect_create_with_ground(&drop, 1, 0, 0x14, arg2, group);
-        if (object != NULL) {
-            memcpy(&object->extra, &extra, sizeof(extra));
+        fade.elapsed = 0.0f;
+        fade.scale = 1369.4299f;
+        fade.duration = random_fraction() * 3.0f + 10.0f;
+        fade.brightness = random_fraction() * 100.0f + 100.0f;
+        fade.decay = fade.brightness / (fade.duration * fade.duration);
+        flash.alpha = fade.brightness;
+        flash.texture = 0x79;
+        flash.modes = 0x4403;
+        flash.geometrySet = 0x200005;
+        flash.geometryClear = 0;
+        flash.frame = 0;
+        flash.frameSpeed = 0;
+        flash.red2 = 0xDC;
+        flash.green2 = 0xDC;
+        flash.blue2 = 0xFF;
+        flash.colorAlpha = 0xFF;
+        flash.red = 0xFF;
+        flash.green = 0xFF;
+        flash.blue = 0xFF;
+        flash.intensity = 0xFF;
+        flash.position = position;
+        flash.offset = gVectorZero;
+        flash.fadeTime = 1;
+        flash.fadeRate = 0xFF;
+        flash.resizeTime = 1;
+        flash.resizeRate = 1.0f;
+        flash.flags = 0x4C000 | ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0);
+        flash.primMode = 6;
+        flash.envMode = 6;
+        flash.updateCallback = 0x27;
+        flash.expiredCallback = -1;
+        flash.drawCallback = -1;
+        flash.callbackSet = 0;
+        flash.visibility = 0;
+        flash.viewMask = 0xFF;
+        flash.velocity = gVectorZero;
+        flash.timer = 0x12C;
+        flash.halfWidth = 0.0f;
+        flash.halfHeight = 0.0f;
+        flash.gravity = 0.0f;
+        flashSprite = sprite_effect_create_with_ground(&flash, 1, 0, 0x14, eventKey, group);
+        if (flashSprite != NULL) {
+            memcpy(&flashSprite->fade, &fade, sizeof(fade));
         }
     }
-    spark_burst_create(&position, arg2, group);
+    spark_burst_create(&position, eventKey, group);
 }
 /* This unit's .data section, one byte at 0x80088B60 plus alignment to
  * 0x80088B70 (partial: the zero block at 0x80088B70 stays outside).
@@ -497,53 +499,53 @@ void actor_create_joint_5_splash(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
  */
 u8 gZoneDriftingModelEmitterStarted = 0;
 
-void zone_drifting_model_emitter_create(u8 arg0, s32 group) {
-    struct { Zone *first; Zone *second; f32 value; } packet;
-    TimedEffect *temp_v0;
+void zone_drifting_model_emitter_create(u8 eventKey, s32 group) {
+    struct { Zone *first; Zone *second; f32 count; } packet;
+    TimedEffect *effect;
 
     if (gZoneDriftingModelEmitterStarted == 0) {
         packet.first = &gZones[35];
         packet.second = &gZones[34];
-        packet.value = 0.0f;
-        temp_v0 = timer_callback_object_create(0x12C, -1, 0x57, -1, 0, 0x46, 0xC, (s32)arg0, group);
-        if (temp_v0 != 0) {
+        packet.count = 0.0f;
+        effect = timer_callback_object_create(0x12C, -1, 0x57, -1, 0, 0x46, 0xC, (s32)eventKey, group);
+        if (effect != 0) {
             gZoneDriftingModelEmitterStarted = 1;
         }
-        if (temp_v0 != 0) {
-            memcpy(temp_v0 + 1, &packet, 0xCU);
+        if (effect != 0) {
+            memcpy(effect + 1, &packet, 0xCU);
         }
     }
 }
-typedef struct Game127060Emission {
+typedef struct ZoneDriftEmission {
     Zone *first;
     Zone *second;
     f32 count;
-} Game127060Emission;
+} ZoneDriftEmission;
 
 f32 random_fraction(void);
 void zone_random_point(Zone *, void *);
 void drifting_model_create(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
-typedef struct Game127060Emitter {
+typedef struct ZoneDriftEmitter {
     u8 unk_0;
     u8 group;
     u8 unk_2[0xA];
-    u8 unk_C;
+    u8 eventKey;
     u8 unk_D[0x1B];
-    Game127060Emission emission;
-} Game127060Emitter;
+    ZoneDriftEmission emission;
+} ZoneDriftEmitter;
 
 
 #define RAND_RANGE(min, range) (random_fraction() * (range) + (min))
 
-void zone_drifting_model_emitter_update(Game127060Emitter *arg0) {
+void zone_drifting_model_emitter_update(ZoneDriftEmitter *effect) {
     ParticleChoices *choices;
     Vec3f first;
     Vec3f second;
-    f32 duration;
+    f32 speed;
     s32 index;
-    Game127060Emission *emission;
+    ZoneDriftEmission *emission;
 
-    emission = &arg0->emission;
+    emission = &effect->emission;
     emission->count += (0.080000006f + random_fraction() * 0.18f) * gFrameTimeStep;
     if (emission->count > 1.0f) {
         do {
@@ -551,10 +553,10 @@ void zone_drifting_model_emitter_update(Game127060Emitter *arg0) {
             zone_random_point(emission->second, &second);
             choices = &gDriftingModelChoices[1];
             index = (random_u32() % choices->count) & 0xFF;
-            duration = RAND_RANGE(30.0f, 25.0f);
-            drifting_model_create(&first, &second, choices->kinds[index], duration, 1.0f / duration,
+            speed = RAND_RANGE(30.0f, 25.0f);
+            drifting_model_create(&first, &second, choices->kinds[index], speed, 1.0f / speed,
                          choices->scales[index] * RAND_RANGE(1, 1),
-                         1, random_u32() % 3U + 750, arg0->unk_C, arg0->group);
+                         1, random_u32() % 3U + 750, effect->eventKey, effect->group);
             emission->count -= 1.0f;
         } while (emission->count > 1.0f);
     }
@@ -566,71 +568,71 @@ void zone_drifting_model_emitter_event(void *arg0, s32 arg1, u8 arg2) {
     }
 }
 
-void func_150FAD28(void) {
+void level_enable_zone_25_lights(void) {
     point_light_set_group_disabled(8, 0);
     point_light_set_group_disabled(0xB, 1);
     timed_effect_send_event(&gZones[25], 0x30);
     timed_effect_send_event(0, 0x4D);
 }
-void func_150FAD78(void) {
+void level_disable_zone_25_lights(void) {
     point_light_set_group_disabled(8, 1);
     point_light_set_group_disabled(7, 0);
     timed_effect_send_event(&gZones[25], 0x31);
     timed_effect_send_event(0, 0x4C);
 }
-void func_150FADC8(BeamEffect *arg0, s32 arg1, u8 arg2) {
+void flare_beam_switch_event(BeamEffect *beam, s32 event, u8 code) {
 
-    if (arg2 == 0x53) {
-        arg0->flags = (arg0->flags | 2);
+    if (code == 0x53) {
+        beam->flags = (beam->flags | 2);
         return;
     }
-    if (arg2 == 0x54) {
-        arg0->flags = (arg0->flags & ~2);
+    if (code == 0x54) {
+        beam->flags = (beam->flags & ~2);
     }
 }
 typedef struct {
-    u8 flags, mode, type, extra, field04, pad05;
-    s16 id;
-    s32 field08, field0C, field10, field14, field18;
-    s32 field1C, field20, field24, field28;
-    u8 field2C, field2D, pad2E[2];
+    u8 flags, updateCallback, updateCallback2, preCallback, postCallback, unk_5;
+    s16 timer;
+    s32 modelId, animationSet, state, geometrySet, geometryClear;
+    s32 presetIndex, combineWord, modeBits1, modeBits2;
+    u8 primColorMode, envColorMode, unk_2E[2];
     u8 colors[8];
-    u8 field38, pad39[3];
-    s32 field3C;
-    u8 field40, field41, pad42[2];
+    u8 unk_38, unk_39[3];
+    s32 actor;
+    u8 actorKey, attachmentMode, unk_42[2];
     Vec3f position;
-    s32 field50;
-    s16 field54, field56;
-} Game127060Model;
+    s32 visibility;
+    s16 fadeTime, fadeRate;
+} MillionModelParams;
 
 s32 animated_model_effect_create(s32, s32, f32, s32, s32, s32, s32, s32);
 
-void func_150FAE18(s16 arg0, u8 arg1, s32 group) {
-    s16 id[1];
+void cutscene_create_million_display(s16 duration, u8 eventKey, s32 group) {
+    s16 initialDuration[1];
 
-    id[0] = arg0;
+    initialDuration[0] = duration;
     {
-        Game127060Model model;
-        u8 *object;
+        MillionModelParams model;
+        u8 *money;
 
         model.flags = 0x61;
-        model.mode = 3;
-        model.type = 4;
-        model.extra = 2;
-        model.field08 = 0xA5;
-        model.field0C = 0x17;
-        model.field14 = 0x200405;
-        model.field18 = 0x60200;
-        model.field2D = 8;
-        model.field1C = 1;
-        model.field20 = 0x38;
-        model.field24 = 0x80;
-        model.field38 = 0;
-        model.field04 = 0;
-        model.id = arg0;
-        model.field10 = 0;
-        model.field2C = 0;
-        model.field28 = 0x20;
+        model.updateCallback = 3;
+        model.updateCallback2 = 4;
+        model.preCallback = 2;
+        model.modelId = 0xA5;
+        model.animationSet = 0x17;
+        model.geometrySet = 0x200405;
+        model.geometryClear = 0x60200;
+        model.envColorMode = 8;
+        model.presetIndex = 1;
+        model.combineWord = 0x38;
+        model.modeBits1 = 0x80;
+        model.unk_38 = 0;
+        model.postCallback = 0;
+        model.timer = duration;
+        model.state = 0;
+        model.primColorMode = 0;
+        model.modeBits2 = 0x20;
         model.colors[0] = 0xFF;
         model.colors[1] = 0xFF;
         model.colors[2] = 0xFF;
@@ -639,20 +641,20 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 group) {
         model.colors[5] = 0xFF;
         model.colors[6] = 0xFF;
         model.colors[7] = 0xFF;
-        model.field3C = 0;
-        model.field40 = 0;
-        model.field41 = 1;
+        model.actor = 0;
+        model.actorKey = 0;
+        model.attachmentMode = 1;
         model.position = gVectorZero;
-        model.field54 = 10;
-        model.field56 = 25;
-        object = (u8 *)animated_model_effect_create((s32)&model, 0, 1, 0, 0, 2, arg1, group);
-        if (object != 0) {
-            memcpy(object + 0x120, id, 2);
+        model.fadeTime = 10;
+        model.fadeRate = 25;
+        money = (u8 *)animated_model_effect_create((s32)&model, 0, 1, 0, 0, 2, eventKey, group);
+        if (money != 0) {
+            memcpy(money + 0x120, initialDuration, 2);
         }
         {
             ScreenEffectParams sprite;
             u8 index;
-            const s16 kinds[8] = { 0xCE, 0xC5, 0xC4, 0xC4, 0xC4, 0xC4, 0xC4, 0xC4 };
+            const s16 digitTextures[8] = { 0xCE, 0xC5, 0xC4, 0xC4, 0xC4, 0xC4, 0xC4, 0xC4 };
             ScreenEffect *effect;
 
             sprite.flags = 0x29;
@@ -664,13 +666,13 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 group) {
             sprite.env[3] = 0xFF;
             sprite.prim[0] = 0xFF;
             sprite.prim[1] = 0xFF;
-            sprite.timer = arg0;
+            sprite.timer = duration;
             sprite.halfWidth = 16.0f;
             sprite.halfHeight = 16.0f;
             sprite.eventCallback = 0;
             sprite.prim[2] = 0xFF;
             sprite.prim[3] = 0xFF;
-            sprite.unk_23 = 0xFF;
+            sprite.intensity = 0xFF;
             sprite.renderFlags = 0;
             sprite.geometrySet = 0x200405;
             sprite.geometryClear = 0x60200;
@@ -688,34 +690,35 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 group) {
             sprite.y = 62.0f;
             for (index = 0; index < 8; index++) {
                 sprite.x = -65.0f + index * 24.75f;
-                sprite.texture = kinds[index];
-                effect = screen_effect_create(&sprite, 14, 0, 0, 2, arg1, group);
+                sprite.texture = digitTextures[index];
+                effect = screen_effect_create(&sprite, 14, 0, 0, 2, eventKey, group);
                 if (effect != 0) {
-                    memcpy(effect + 1, id, 2);
+                    memcpy(effect + 1, initialDuration, 2);
                 }
             }
         }
     }
 }
 
-s32 func_150FB188(Game127060State *arg0) {
-    Game1844C0Transform transform;
+s32 animated_model_build_million_matrix(MillionModelPosition *effect) {
+    AnimatedModelTransform transform;
 
-    arg0->positionZ = 0.0f;
-    arg0->positionX = -95.0f;
-    arg0->positionY = -80.0f;
+    effect->positionZ = 0.0f;
+    effect->positionX = -95.0f;
+    effect->positionY = -80.0f;
     transform.angles.x = 0.0f;
     transform.angles.y = 0.0f;
     transform.angles.z = 0.0f;
     transform.scale = 0.3f;
     transform.scaleY = 0.3f;
-    func_15157DEC((AnimatedModelEffect *)arg0, &transform);
+    animated_model_build_matrix((AnimatedModelEffect *)effect, &transform);
     return 1;
 }
 
-void *func_15157F80(s32, s32, s32, s32, s32);
-s32 func_151D710C(s32, s32, s32, s32, s32);
+void *animated_model_load_ortho(s32, s32, s32, s32, s32);
+s32 animated_model_bind_texture_pair(s32, s32, s32, s32, s32);
 
-void func_150FB1E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    func_15157F80(func_151D710C(arg0, arg1, arg2, arg3, arg4), arg1, arg2, arg3, arg4);
+void animated_model_bind_ortho_pair(s32 gdl, s32 effect, s32 viewport, s32 sync, s32 proceed) {
+    animated_model_load_ortho(animated_model_bind_texture_pair(gdl, effect, viewport, sync, proceed), effect,
+                              viewport, sync, proceed);
 }

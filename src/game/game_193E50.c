@@ -17,7 +17,7 @@ void matrix_scale_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32, f32,
 void matrix_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32);
 
 /* Type 0xD: three spinning quads. */
-typedef struct Game193E50Effect {
+typedef struct TripleStripEffect {
     EffectLink link;
     u8 unk_0C;
     u8 unk_0D[3];
@@ -29,59 +29,59 @@ typedef struct Game193E50Effect {
     s16 z;
     f32 scale;
     u8 unk_DC[4];
-} Game193E50Effect;         // size 0xE0
+} TripleStripEffect;         // size 0xE0
 
-void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 scale, u8 arg4, s32 group) {
-    Game193E50Effect *object;
+void triple_strip_create(s32 centerX, s32 centerY, s32 centerZ, f32 scale, u8 key, s32 group) {
+    TripleStripEffect *object;
     u8 *cursor;
-    s32 random_offset;
-    s32 byte_offset;
+    s32 randomOffset;
+    s32 byteOffset;
     f32 x;
     f32 y;
     f32 z;
 
-    object = effect_create(0xD, group, 0xE0, 1, arg4, 1);
+    object = effect_create(0xD, group, 0xE0, 1, key, 1);
     if (object != 0) {
         object->timer = 0xA;
-        object->x = arg0;
-        object->y = arg1;
-        object->z = arg2;
+        object->x = centerX;
+        object->y = centerY;
+        object->z = centerZ;
         object->scale = scale;
-        random_offset = random_u32() & 0x7F;
-        x = (f32)arg0;
-        y = (f32)arg1;
-        z = (f32)arg2;
-        for (byte_offset = 0, cursor = (u8 *)object->matrices[0][0]; byte_offset != 0xC0;
-             byte_offset += 0x40, cursor += 0x40) {
+        randomOffset = random_u32() & 0x7F;
+        x = (f32)centerX;
+        y = (f32)centerY;
+        z = (f32)centerZ;
+        for (byteOffset = 0, cursor = (u8 *)object->matrices[0][0]; byteOffset != 0xC0;
+             byteOffset += 0x40, cursor += 0x40) {
             if (scale != 1.0f) {
-                matrix_scale_rotate_translate_fixed((s32)cursor, 0.0f, (f32)random_offset, 0.0f,
+                matrix_scale_rotate_translate_fixed((s32)cursor, 0.0f, (f32)randomOffset, 0.0f,
                                scale, scale, scale, x, y, z);
             } else {
-                matrix_rotate_translate_fixed((s32)cursor, 0.0f, (f32)random_offset, 0.0f,
+                matrix_rotate_translate_fixed((s32)cursor, 0.0f, (f32)randomOffset, 0.0f,
                                x, y, z);
             }
-            random_offset += random_u32() & 0x3F;
-            random_offset += 0x5A;
+            randomOffset += random_u32() & 0x3F;
+            randomOffset += 0x5A;
         }
-        ground_sprites_set_touch_point(arg0, arg1, arg2);
+        ground_sprites_set_touch_point(centerX, centerY, centerZ);
     }
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void guMtxL2F(void *, s32);
 
-void func_15166B50(void *arg0) {
+void triple_strip_update(void *data) {
     f32 transform[4][4];
     f32 x;
     f32 y;
     f32 z;
-    u8 *object = arg0;
+    u8 *object = data;
     s32 i;
 
     if (--object[0xD0] == 5) {
         f32 scale = 4000.0f;
-        Game1944C0MovingEffectParams effect;
+        MovingEffectParams effect;
 
-        effect.source = D_8008CA4C[0];
+        effect.source = gEffectTextureSources[0];
         effect.unk_04 = 0;
         effect.unk_08 = 4;
         effect.frame = 0;
@@ -91,8 +91,8 @@ void func_15166B50(void *arg0) {
         effect.callback = 5;
         effect.vy = 0;
         effect.gravity = 0;
-        effect.scaleX = (s32) (((Game193E50Effect *)object)->scale * scale);
-        effect.scaleY = (s32) (((Game193E50Effect *)object)->scale * scale);
+        effect.scaleX = (s32) (((TripleStripEffect *)object)->scale * scale);
+        effect.scaleY = (s32) (((TripleStripEffect *)object)->scale * scale);
         effect.lifetime = 0x200;
         effect.fade = 0;
         effect.unk_2B = 0;
@@ -116,52 +116,53 @@ void func_15166B50(void *arg0) {
         effect_destroy(object);
     }
 }
-typedef struct DisplayCommand193E50 {
+typedef struct TripleStripCommand {
     u32 word0;
     u32 word1;
-} DisplayCommand193E50;
+} TripleStripCommand;
 
-DisplayCommand193E50 *func_15166D68(DisplayCommand193E50 *displayList,
+TripleStripCommand *triple_strip_draw(TripleStripCommand *displayList,
                                      u8 *object, s32 unused) {
     s32 i;
     s32 vertical;
 
     for (i = 0; i < 3; i++) {
-        { DisplayCommand193E50 *command = displayList++; command->word0 = 0xDA380003; command->word1 = (u32)(object + 0x10 + i * 0x40); }
-        { DisplayCommand193E50 *command = displayList++; command->word0 = 0x0100600C; command->word1 = (u32)D_8008B3E0; }
+        { TripleStripCommand *command = displayList++; command->word0 = 0xDA380003; command->word1 = (u32)(object + 0x10 + i * 0x40); }
+        { TripleStripCommand *command = displayList++; command->word0 = 0x0100600C; command->word1 = (u32)gTripleStripVertices; }
         vertical = 0x2800 - ((object[0xD0] << 12) / 10);
-        { DisplayCommand193E50 *command = displayList++; command->word0 = 0x02140000; command->word1 = (vertical << 16) + 0x2000; }
-        { DisplayCommand193E50 *command = displayList++; command->word0 = 0x02140002; command->word1 = (vertical << 16) + 0x2000; }
-        { DisplayCommand193E50 *command = displayList++; command->word0 = 0x02140004; command->word1 = (vertical << 16) + 0x2400; }
-        { DisplayCommand193E50 *command = displayList++; command->word0 = 0x02140006; command->word1 = ((vertical + 0x800) << 16) + 0x2000; }
-        { DisplayCommand193E50 *command = displayList++; command->word0 = 0x02140008; command->word1 = ((vertical + 0x800) << 16) + 0x2000; }
-        { DisplayCommand193E50 *command = displayList++; command->word0 = 0x0214000A; command->word1 = ((vertical + 0x800) << 16) + 0x2400; }
-        { DisplayCommand193E50 *command = displayList++; command->word0 = 0x050A0600; command->word1 = 0; }
-        { DisplayCommand193E50 *command = displayList++; command->word0 = 0x05040A00; command->word1 = 0; }
-        { DisplayCommand193E50 *command = displayList++; command->word0 = 0x0502080A; command->word1 = 0; }
-        { DisplayCommand193E50 *command = displayList++; command->word0 = 0x05020A04; command->word1 = 0; }
+        { TripleStripCommand *command = displayList++; command->word0 = 0x02140000; command->word1 = (vertical << 16) + 0x2000; }
+        { TripleStripCommand *command = displayList++; command->word0 = 0x02140002; command->word1 = (vertical << 16) + 0x2000; }
+        { TripleStripCommand *command = displayList++; command->word0 = 0x02140004; command->word1 = (vertical << 16) + 0x2400; }
+        { TripleStripCommand *command = displayList++; command->word0 = 0x02140006; command->word1 = ((vertical + 0x800) << 16) + 0x2000; }
+        { TripleStripCommand *command = displayList++; command->word0 = 0x02140008; command->word1 = ((vertical + 0x800) << 16) + 0x2000; }
+        { TripleStripCommand *command = displayList++; command->word0 = 0x0214000A; command->word1 = ((vertical + 0x800) << 16) + 0x2400; }
+        { TripleStripCommand *command = displayList++; command->word0 = 0x050A0600; command->word1 = 0; }
+        { TripleStripCommand *command = displayList++; command->word0 = 0x05040A00; command->word1 = 0; }
+        { TripleStripCommand *command = displayList++; command->word0 = 0x0502080A; command->word1 = 0; }
+        { TripleStripCommand *command = displayList++; command->word0 = 0x05020A04; command->word1 = 0; }
     }
     return displayList;
 }
 
 s32 texture_source_load();
 
-void func_15166F6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    texture_source_load(arg0, D_800DD228 = &D_8009054C, D_800DD220, D_800DD230, 0, 0, 0,
-                   D_800DD224, 3);
+void triple_strip_draw_setup(s32 gdl, s32 arg1, s32 arg2, s32 arg3) {
+    texture_source_load(gdl, gEffectSetupTextureSource = &gTripleStripTexture, gEffectSetupTextureFrame,
+                        gEffectSetupTextureOwner, 0, 0, 0,
+                   gEffectSetupTextureWrapMode, 3);
 }
 
-DisplayCommand193E50 *func_15166FD8(DisplayCommand193E50 *arg0, s32 arg1, s32 arg2) {
-    { DisplayCommand193E50 *command = arg0++; command->word0 = 0xDA380003; command->word1 = (u32)&gMatrixIdentity; }
-    return arg0;
+TripleStripCommand *triple_strip_restore_identity(TripleStripCommand *gdl, s32 arg1, s32 arg2) {
+    { TripleStripCommand *command = gdl++; command->word0 = 0xDA380003; command->word1 = (u32)&gMatrixIdentity; }
+    return gdl;
 }
 
 /*
  * This unit's complete .data section, 0x8008B3E0-0x8008B478 plus end-of-object padding to 0x8008B480:
- * the six vertices func_15166D68 loads and the start display list of its entry in game_1944C0's table.
+ * the six vertices triple_strip_draw loads and the start display list of its entry in game_1944C0's table.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Vtx D_8008B3E0[] = {
+Vtx gTripleStripVertices[] = {
     { { { -400, -34, -40 }, 0, { 0, 0 }, { 0, 0, 0, 0 } } },
     { { { -400, -34, 40 }, 0, { 0, 0 }, { 0, 0, 0, 0 } } },
     { { { -400, 34, 0 }, 0, { 0, 0 }, { 0, 0, 0, 0 } } },
@@ -170,7 +171,7 @@ Vtx D_8008B3E0[] = {
     { { { 0, 34, 0 }, 0, { 0, 0 }, { 0, 0, 0, 0 } } },
 };
 
-Gfx D_8008B440[] = {
+Gfx gTripleStripSetupDL[] = {
     gsSPSetGeometryMode(G_CULL_BACK),
     gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
     gsDPPipeSync(),

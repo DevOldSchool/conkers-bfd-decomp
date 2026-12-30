@@ -8,49 +8,49 @@
  */
 
 /* A display list command that loads vertices. */
-typedef struct GameC1D70Load {
+typedef struct VertexLoadCommand {
     u8 command;
     u8 range;               // count - 1, first
     u16 length;
     u8 *vertices;
-} GameC1D70Load;
+} VertexLoadCommand;
 
-void func_1509499C(u8 *, u8 *);
+void vertex_load_fill_slots(u8 *, u8 *);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-void func_150948C0(u8 *arg0, s32 arg1) {
-    s16 *items[16];
+void vertex_load_transform_slots(u8 *command, s32 positions) {
+    s16 *slots[16];
     s32 index;
     f32 *output;
 
-    func_1509499C(arg0, (u8 *)items);
+    vertex_load_fill_slots(command, (u8 *)slots);
     for (index = 0; index < 16; index++) {
-        if (items[index] != 0) {
-            output = (f32 *)(arg1 + index * 0xC);
-            matrix_transform_point(D_800D2C20, items[index][0], items[index][1], items[index][2],
+        if (slots[index] != 0) {
+            output = (f32 *)(positions + index * 0xC);
+            matrix_transform_point(gVertexLoadMatrix, slots[index][0], slots[index][1], slots[index][2],
                           output, output + 1, output + 2);
         }
     }
 }
-void func_1509499C(u8 *arg0, u8 *arg1) {
-    s16 temp_a2;
-    s16 range;
-    s32 var_a3;
+void vertex_load_fill_slots(u8 *command, u8 *slots) {
+    s16 firstSlot;
+    s16 limit;
+    s32 index;
     u8 *vertices;
 
-    vertices = ((GameC1D70Load *)arg0)->vertices;
-    range = ((GameC1D70Load *)arg0)->range;
-    temp_a2 = range & 0xF;
-    range = (range >> 4) + 1;
-    for (var_a3 = 0; var_a3 < temp_a2; var_a3++) {
-        ((u8 **)arg1)[var_a3] = 0;
+    vertices = ((VertexLoadCommand *)command)->vertices;
+    limit = ((VertexLoadCommand *)command)->range;
+    firstSlot = limit & 0xF;
+    limit = (limit >> 4) + 1;
+    for (index = 0; index < firstSlot; index++) {
+        ((u8 **)slots)[index] = 0;
     }
-    for (var_a3 = temp_a2; var_a3 < range; var_a3++) {
-        ((u8 **)arg1)[var_a3] = vertices;
+    for (index = firstSlot; index < limit; index++) {
+        ((u8 **)slots)[index] = vertices;
         vertices += 0x10;
     }
-    for (; var_a3 < 0x10; var_a3++) {
-        ((u8 **)arg1)[var_a3] = 0;
+    for (; index < 0x10; index++) {
+        ((u8 **)slots)[index] = 0;
     }
 }
 /* Call context: sinf: unique active project prototype */

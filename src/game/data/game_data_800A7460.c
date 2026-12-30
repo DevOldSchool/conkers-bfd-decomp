@@ -11,20 +11,20 @@
  * as the units game_1BA670, game_1BB950, game_1BBFC0 and game_1BC650, of which this is the constant part.
  * No present unit can hold it alone: game_1BA670, whose placed data follows, reads none of it.
  * Candidates: that one object. The unit boundaries are not changed here.
- * Read by: game_1BB950 (the two names), game_1BC650 (everything else; the records through its D_8008D630),
- * game_50D80 (the byte lists that func_1519003C returns).
+ * Read by: game_1BB950 (the two names), game_1BC650 (everything else; the records through its gCharacterFireRows),
+ * game_50D80 (the byte lists that character_fire_get_variants returns).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
 /* The effect names that effect_character_body_fire_to_smoke and effect_character_tail_fire_to_smoke pass to joint_emitter_create_preset. */
-const char D_800A7460[58] = "effects_characterfire_conker_all_over_fire_to_smoke_death";
-const char D_800A749C[54] = "effects_characterfire_conker_tail_fire_to_smoke_death";
+const char gBodyFireToSmokeName[58] = "effects_characterfire_conker_all_over_fire_to_smoke_death";
+const char gTailFireToSmokeName[54] = "effects_characterfire_conker_tail_fire_to_smoke_death";
 /* One effect kind: joint_emitter_send_event copies the struct to a local and passes that as a list of length 1 to
  * effect_send_event. */
-const Game1BC650DispatchDescriptor D_800A74D4 = { 33 };
-/* One record for each of 19 character models; D_8008D630 of game_1BC650 points at each, and func_1518F51C adds
- * a record number that func_1518FDC4 keeps at 0, so every pointer reaches one record. */
-const Game1BC650Record D_800A74D8[19] = {
+const JointEmitterEventKind gJointEmitterEventKind = { 33 };
+/* gCharacterFireRows points at the 19 settings records. character_fire_select_row
+ * accepts variant zero only, so a valid call uses the start of its row. */
+const CharacterFireSettings gCharacterFireSettings[19] = {
     { 0.504f, 0.517f, 20.0f, 10.0f, 0.46100003f, 0.574f, 0.404f, 0.41200003f, 80, 100, 20, 60, { 0 }, 30, 0.271f,
       0.21f, 0.347f, 0.934411f, 16, 15, 20, 40, 0, 0, { 0 }, 0.085f },
     { 0.30100003f, 1.108f, 10.0f, 10.0f, 0.628f, 1.1010001f, 1.8320001f, 1.342f, 80, 120, 20, 100, { 0 }, 40,
@@ -64,26 +64,25 @@ const Game1BC650Record D_800A74D8[19] = {
     { 0.504f, 0.517f, 20.0f, 10.0f, 0.46100003f, 0.574f, 0.404f, 0.41200003f, 80, 100, 20, 60, { 0 }, 30, 0.271f,
       0.21f, 0.347f, 0.934411f, 16, 15, 20, 40, 19, 0, { 0 }, 0.085f },
 };
-/* Lists of record numbers, one byte each, for the callers of func_1519003C in game_50D80, which pass each byte
- * to func_1518F51C. The count of one is the one the function returns with the list; that each is a byte
- * and not a word rests on the callers' loads. func_1519003C returns this list, with a count of 1, for actor ids 0 to 4; the lists after it are for
- * the ids 0x49, 0x58, 0x50, 0x5A, 0x5F, 0x74, 0x75, 0x7A, 0x80, 0x11, 0x14, 0x3B, 0x98, 0x99, 0x16, 0x88, 0x90, 0x9C, 0x9D, 0x9F, 0xA0, 0x87, 0xB0, 0xB1, 0xB4, 0x70, 0xB2, 0x53 and 0x96, in that order. */
-const u8 D_800A7AC8[1] = { 0 };
-const u8 D_800A7ACC[1] = { 0 };
-const u8 D_800A7AD0[1] = { 0 };
-const u8 D_800A7AD4[1] = { 0 };
-const u8 D_800A7AD8[1] = { 0 };
-const u8 D_800A7ADC[1] = { 0 };
-const u8 D_800A7AE0[1] = { 0 };
-const u8 D_800A7AE4[1] = { 0 };
-const u8 D_800A7AE8[1] = { 0 };
-const u8 D_800A7AEC[1] = { 0 };
-const u8 D_800A7AF0[1] = { 0 };
-const u8 D_800A7AF4[1] = { 0 };
-const u8 D_800A7AF8[1] = { 0 };
-const u8 D_800A7AFC[1] = { 0 };
-const u8 D_800A7B00[1] = { 0 };
-const u8 D_800A7B04[1] = { 0 };
-const u8 D_800A7B08[1] = { 0 };
-const u8 D_800A7B0C[1] = { 0 };
-const u8 D_800A7B10[1] = { 0 };
+/* character_fire_get_variants returns one byte and count 1 for each supported model.
+ * The scenes pass that byte to character_fire_create. Row 4 is listed for model
+ * 0x75 only, although the constructor accepts four other models for this row. */
+const u8 gCharacterFireVariantsForRow0[1] = { 0 };
+const u8 gCharacterFireVariantsForRow1[1] = { 0 };
+const u8 gCharacterFireVariantsForRow2[1] = { 0 };
+const u8 gCharacterFireVariantsForRow3[1] = { 0 };
+const u8 gCharacterFireVariantsForRow4[1] = { 0 };
+const u8 gCharacterFireVariantsForRow5[1] = { 0 };
+const u8 gCharacterFireVariantsForRow6[1] = { 0 };
+const u8 gCharacterFireVariantsForRow7[1] = { 0 };
+const u8 gCharacterFireVariantsForRow8[1] = { 0 };
+const u8 gCharacterFireVariantsForRow9[1] = { 0 };
+const u8 gCharacterFireVariantsForRow10[1] = { 0 };
+const u8 gCharacterFireVariantsForRow11[1] = { 0 };
+const u8 gCharacterFireVariantsForRow12[1] = { 0 };
+const u8 gCharacterFireVariantsForRow13[1] = { 0 };
+const u8 gCharacterFireVariantsForRow14[1] = { 0 };
+const u8 gCharacterFireVariantsForRow15[1] = { 0 };
+const u8 gCharacterFireVariantsForRow16[1] = { 0 };
+const u8 gCharacterFireVariantsForRow17[1] = { 0 };
+const u8 gCharacterFireVariantsForRow18[1] = { 0 };

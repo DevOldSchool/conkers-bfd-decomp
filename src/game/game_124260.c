@@ -10,32 +10,32 @@
 
 void aim_marker_destroy_children(TimedEffect *arg0);
 
-void func_150F6DB0(Actor *arg0) {
+void aim_marker_request_removal(Actor *actor) {
     EffectOwner owner;
 
-    owner.actor = arg0;
-    owner.actorKey = arg0->unique_id;
+    owner.actor = actor;
+    owner.actorKey = actor->unique_id;
     timed_effect_send_event(&owner, 0x3E);
 }
 
-typedef struct Game124260Spawn {
+typedef struct AimMarkerState {
     EffectOwner owner;
     SpriteEffect *children[2];
-    Game1F1F60Hit contact;
+    ShotPath contact;
     u8 active;
-    u8 pad75[3];
-} Game124260Spawn;
+    u8 unk_75[3];
+} AimMarkerState;
 
 void *memcpy(void *, const void *, u32);
 
-typedef struct Game124260Root {
+typedef struct AimMarkerObject {
     TimedEffect effect;
-    Game124260Spawn state;
-} Game124260Root;
+    AimMarkerState state;
+} AimMarkerObject;
 
 void *aim_marker_create(Actor *owner) {
-    Game124260Spawn spawn;
-    Game124260Root *result;
+    AimMarkerState spawn;
+    AimMarkerObject *result;
     u8 i;
 
     spawn.owner.actor = owner;
@@ -46,7 +46,7 @@ void *aim_marker_create(Actor *owner) {
     spawn.active = 0;
     result = timer_callback_object_create(300, -1, 0x43, -1, 0, 0x37, 0x78, 255, 1);
     if (result != 0) {
-        Game124260Spawn *target = &result->state;
+        AimMarkerState *target = &result->state;
 
         memcpy(target, &spawn, sizeof(spawn));
         // RULE-EXCEPTION: block, descriptor is scoped after the spawn copy so addiu $s0,$sp,0x3C stays at 0x150F6E90; declared in the if body scores 600
@@ -71,10 +71,10 @@ void *aim_marker_create(Actor *owner) {
             descriptor.velocity = gVectorZero;
             descriptor.fadeTime = 1;
             descriptor.fadeRate = 255;
-            descriptor.unk_22 = 1;
+            descriptor.resizeTime = 1;
             descriptor.flags = 0x64C000;
-            descriptor.unk_60 = 8;
-            descriptor.unk_61 = 6;
+            descriptor.primMode = 8;
+            descriptor.envMode = 6;
             descriptor.updateCallback = -1;
             descriptor.expiredCallback = -1;
             descriptor.drawCallback = 3;
@@ -88,7 +88,7 @@ void *aim_marker_create(Actor *owner) {
             descriptor.blue2 = 255;
             descriptor.alpha = 255;
             descriptor.gravity = 0.0f;
-            descriptor.unk_24 = 1.0f;
+            descriptor.resizeRate = 1.0f;
             descriptor.maxSize = 20.0f;
             target->children[0] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0, result->effect.unk_0C, result->effect.link.group);
             descriptor.red2 = 255;
@@ -104,18 +104,18 @@ void *aim_marker_create(Actor *owner) {
 void actor_get_aim_vectors(Actor *, void *, void *, void *, f32);
 void shot_cast_ray(Actor *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
-void aim_marker_update(struct Game1765E0Effect *arg0) {
-    Game124260Spawn *state;
+void aim_marker_update(struct Game1765E0Effect *marker) {
+    AimMarkerState *state;
     Actor *owner;
     struct {
         Vec3f copied;
         Vec3f position;
     } work;
 
-    owner = ((Game124260Root *)arg0)->state.owner.actor;
-    state = &((Game124260Root *)arg0)->state;
+    owner = ((AimMarkerObject *)marker)->state.owner.actor;
+    state = &((AimMarkerObject *)marker)->state;
     if (owner->interaction_state == 0 || owner->unique_id != state->owner.actorKey) {
-        ((Game124260Root *)arg0)->effect.timer = -1;
+        ((AimMarkerObject *)marker)->effect.timer = -1;
         return;
     }
     if (gCutsceneState[0] == 1) {
@@ -127,12 +127,12 @@ void aim_marker_update(struct Game1765E0Effect *arg0) {
         work.position.x = owner->x_position;
         work.position.y = owner->y_position + 46.0f;
         work.position.z = owner->z_position;
-        actor_get_aim_vectors(owner, D_800D9A50, NULL, NULL, 0.0f);
-        D_800D9A50[0] *= 0.001f;
-        D_800D9A50[1] *= 0.001f;
-        D_800D9A50[2] *= 0.001f;
+        actor_get_aim_vectors(owner, gAimMarkerRayDirection, NULL, NULL, 0.0f);
+        gAimMarkerRayDirection[0] *= 0.001f;
+        gAimMarkerRayDirection[1] *= 0.001f;
+        gAimMarkerRayDirection[2] *= 0.001f;
         shot_cast_ray(owner, work.position.x, work.position.y, work.position.z,
-            D_800D9A50[0], D_800D9A50[1], D_800D9A50[2], &state->contact,
+            gAimMarkerRayDirection[0], gAimMarkerRayDirection[1], gAimMarkerRayDirection[2], &state->contact,
             5000.0f, 0, 0, 1, -1, 0, 0);
         state->active |= 1;
         if (state->children[0] != 0 && state->children[1] != 0) {
@@ -160,48 +160,48 @@ void aim_marker_update(struct Game1765E0Effect *arg0) {
         }
     }
 }
-void func_15149514(s32, u8, s32, s32, s32);
+void effect_forward_owner_event(s32, u8, s32, s32, s32);
 
-void aim_marker_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void aim_marker_event(TimedEffect *marker, EffectEvent *event, u8 code) {
     EffectOwner *owner;
 
-    owner = (EffectOwner *)(arg0 + 1);
-    if (arg2 == 0x3E) {
-        if (arg1->subject.address == (s32)owner->actor) {
+    owner = (EffectOwner *)(marker + 1);
+    if (code == 0x3E) {
+        if (event->subject.address == (s32)owner->actor) {
             goto hit;
         }
-        if (arg1->unk_04.key == owner->actorKey) {
+        if (event->unk_04.key == owner->actorKey) {
         hit:
-            effect_destroy(arg0);
+            effect_destroy(marker);
         }
     } else {
-        func_15149514((s32) arg1, arg2, (s32) &owner->actor, (s32) &owner->actorKey, (s32) arg0);
+        effect_forward_owner_event((s32) event, code, (s32) &owner->actor, (s32) &owner->actorKey, (s32) marker);
     }
 }
 /* Call context: actor_detach_effect: unique active project prototype */
 
-void aim_marker_destroy_children(TimedEffect *arg0) {
-    s32 var_s0;
-    SpriteEffect *temp_a0;
-    Game124260Spawn *state;
+void aim_marker_destroy_children(TimedEffect *marker) {
+    s32 index;
+    SpriteEffect *child;
+    AimMarkerState *state;
 
-    state = (Game124260Spawn *)(arg0 + 1);
-    var_s0 = 0;
+    state = (AimMarkerState *)(marker + 1);
+    index = 0;
     do {
-        temp_a0 = state->children[var_s0];
-        if (temp_a0 != 0) {
-            effect_destroy(temp_a0);
+        child = state->children[index];
+        if (child != 0) {
+            effect_destroy(child);
         }
-        var_s0++;
-        var_s0 &= 0xFF;
-    } while (var_s0 < 2);
-    actor_detach_effect(arg0, state->owner.actor);
+        index++;
+        index &= 0xFF;
+    } while (index < 2);
+    actor_detach_effect(marker, state->owner.actor);
 }
-void aim_marker_free_later(void *arg0) {
-    aim_marker_destroy_children(arg0);
-    timed_effect_free_later(arg0);
+void aim_marker_free_later(void *marker) {
+    aim_marker_destroy_children(marker);
+    timed_effect_free_later(marker);
 }
-void aim_marker_free(void *arg0) {
-    aim_marker_destroy_children(arg0);
-    timed_effect_free(arg0);
+void aim_marker_free(void *marker) {
+    aim_marker_destroy_children(marker);
+    timed_effect_free(marker);
 }

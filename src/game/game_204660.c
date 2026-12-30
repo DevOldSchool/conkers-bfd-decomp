@@ -15,7 +15,7 @@
 /* Attachment points and their joints.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const f32 D_800AB280[7][3] = {
+const f32 gFollowTrailPointOffsets[7][3] = {
     { -21.0f, -12.0f, 32.0f },
     { -22.0f, -4.0f, 16.0f },
     { -8.0f, 24.0f, 2.0f },
@@ -24,31 +24,31 @@ const f32 D_800AB280[7][3] = {
     { 35.0f, 27.0f, 59.0f },
     { -79.0f, 18.0f, 36.0f },
 };
-const u8 D_800AB2D4[7] = { 15, 17, 15, 2, 6, 6, 14 };
+const u8 gFollowTrailPointJoints[7] = { 15, 17, 15, 2, 6, 6, 14 };
 
 void *memcpy(void *, const void *, u32);
 
-s32 follow_trail_create(s16 initialTimer, u8 flags, u8 arg2, f32 arg3,
-                  s32 arg4, u8 arg5, s32 group) {
+s32 follow_trail_create(s16 initialTimer, u8 flags, u8 callbackSet, f32 maxStep,
+                  s32 payloadSize, u8 eventKey, s32 group) {
     TimedEffect *result;
     struct {
-        s32 field0;
-        u8 field4;
-        s8 field5;
-        f32 vector8[3];
-        f32 value14;
+        s32 trail;
+        u8 callbackSet;
+        s8 flags;
+        f32 position[3];
+        f32 maxStep;
     } packet;
 
-    packet.field0 = 0;
-    packet.field5 = 0;
-    packet.vector8[0] = 0.0f;
-    packet.vector8[1] = 0.0f;
-    packet.vector8[2] = 0.0f;
-    packet.value14 = arg3;
-    packet.field4 = arg2;
+    packet.trail = 0;
+    packet.flags = 0;
+    packet.position[0] = 0.0f;
+    packet.position[1] = 0.0f;
+    packet.position[2] = 0.0f;
+    packet.maxStep = maxStep;
+    packet.callbackSet = callbackSet;
     result = timer_callback_object_create((s16)initialTimer, -1, 0x42, -1,
-                            (s32)flags, 0x36, arg4 + 0x18,
-                            (s32)arg5, group);
+                            (s32)flags, 0x36, payloadSize + 0x18,
+                            (s32)eventKey, group);
     if (result != 0) {
         memcpy(result + 1, &packet, 0x18);
     }
@@ -58,42 +58,42 @@ void follow_trail_start(struct TimedEffect *);
 void follow_trail_end();
 
 /* Whom a point follows; actor_point_trail_create fills it in. */
-typedef struct Game204660FollowOwner {
+typedef struct FollowTrailActor {
     Actor *actor;
     u8 actorKey;            // the actor's unique_id
-    u8 point;               // row of D_800AB280 and D_800AB2D4
+    u8 point;               // row of gFollowTrailPointOffsets and gFollowTrailPointJoints
     s8 check;               // row of gFollowTrailChecks, -1 for none
     u8 unk_07;
-} Game204660FollowOwner;
+} FollowTrailActor;
 
-typedef struct Game204660Follow {
-    TrailEffect *trail;     // from follow_trail_start, while the point moves less than unk_14 a frame
+typedef struct FollowTrailLink {
+    TrailEffect *trail;     // from follow_trail_start, while the point moves less than maxStep per update
     u8 callbackSet;         // row of gFollowTrailUpdateCallbacks
     u8 flags;               // 1: the position is valid
     u8 unk_06[2];
     Vec3f position;
-    f32 unk_14;
-    Game204660FollowOwner owner;
-} Game204660Follow;
+    f32 maxStep;
+    FollowTrailActor owner;
+} FollowTrailLink;
 
-typedef struct Game204660TrailState {
-    TimedEffect *owner;     // the Game204660Follow effect that made the trail
+typedef struct FollowTrailState {
+    TimedEffect *owner;     // the FollowTrailLink effect that made the trail
     Vec3f previous;
     f32 time;
     f32 phase;
-    f32 angle;
-} Game204660TrailState;
+    f32 textureS;
+} FollowTrailState;
 
 void follow_trail_update(TimedEffect *owner) {
-    Game204660Follow *link;
+    FollowTrailLink *link;
     Vec3f previous;
     u8 flag;
     Vec3f delta;
 
-    link = (Game204660Follow *)(owner + 1);
+    link = (FollowTrailLink *)(owner + 1);
     previous = link->position;
     flag = link->flags & 1;
-    if (gFollowTrailUpdateCallbacks[((Game204660Follow *)(owner + 1))->callbackSet](owner) == 0) {
+    if (gFollowTrailUpdateCallbacks[((FollowTrailLink *)(owner + 1))->callbackSet](owner) == 0) {
         owner->timer = -1;
         owner->flags |= 1;
         return;
@@ -103,7 +103,7 @@ void follow_trail_update(TimedEffect *owner) {
             delta.x = link->position.x - previous.x;
             delta.y = link->position.y - previous.y;
             delta.z = link->position.z - previous.z;
-            if (vector_length(&delta) < link->unk_14) {
+            if (vector_length(&delta) < link->maxStep) {
                 if (link->trail == NULL) {
                     follow_trail_start(owner);
                 }
@@ -118,12 +118,12 @@ void follow_trail_update(TimedEffect *owner) {
     }
 }
 
-void follow_trail_event(void *arg0, s32 arg1, u8 arg2) {
+void follow_trail_event(void *owner, s32 event, u8 code) {
     u8 *selector;
 
-    selector = &((Game204660Follow *)((TimedEffect *)arg0 + 1))->callbackSet;
+    selector = &((FollowTrailLink *)((TimedEffect *)owner + 1))->callbackSet;
     if (gFollowTrailEventCallbacks[*selector] != 0) {
-        gFollowTrailEventCallbacks[*selector](arg0, arg1, arg2);
+        gFollowTrailEventCallbacks[*selector](owner, event, code);
     }
 }
 void follow_trail_end();
@@ -132,98 +132,98 @@ void follow_trail_destroy() {
     follow_trail_end();
 }
 
-void follow_trail_free_later(void *arg0) {
-    follow_trail_destroy(arg0);
-    timed_effect_free_later(arg0);
+void follow_trail_free_later(void *owner) {
+    follow_trail_destroy(owner);
+    timed_effect_free_later(owner);
 }
 
-void follow_trail_free(void *arg0) {
-    follow_trail_destroy(arg0);
-    timed_effect_free(arg0);
+void follow_trail_free(void *owner) {
+    follow_trail_destroy(owner);
+    timed_effect_free(owner);
 }
 
-void func_151D747C(Actor *arg0) {
+void actor_point_trails_send_stop(Actor *actor) {
     struct {
-        void *sp18;
-        u8 sp1C;
-    } sp;
+        void *actor;
+        u8 actorKey;
+    } event;
 
-    sp.sp18 = arg0;
-    sp.sp1C = arg0->unique_id;
-    timed_effect_send_event(&sp, 0x3D);
+    event.actor = actor;
+    event.actorKey = actor->unique_id;
+    timed_effect_send_event(&event, 0x3D);
 }
 void *memcpy(void *, const void *, u32);
 s32 follow_trail_create(s16, u8, u8, f32, s32, u8, s32);
 
-void actor_point_trail_create(Actor *actor, u8 point, s8 arg2, u8 arg3, s32 group) {
-    Game204660FollowOwner packet;
-    s32 temp_v0;
+void actor_point_trail_create(Actor *actor, u8 point, s8 check, u8 eventKey, s32 group) {
+    FollowTrailActor packet;
+    s32 effect;
 
     packet.actor = actor;
     packet.actorKey = actor->unique_id;
     packet.point = point;
-    packet.check = arg2;
-    temp_v0 = follow_trail_create(0x12C, 0, 0, 12.0f, 8, (s32)arg3, group);
-    if (temp_v0 != 0) {
-        memcpy((void *)(temp_v0 + 0x40), &packet, 8);
+    packet.check = check;
+    effect = follow_trail_create(0x12C, 0, 0, 12.0f, 8, (s32)eventKey, group);
+    if (effect != 0) {
+        memcpy((void *)(effect + 0x40), &packet, 8);
     }
 }
-void func_15149514(s32, u8, s32, s32, s32);
+void effect_forward_owner_event(s32, u8, s32, s32, s32);
 
-void follow_trail_event_actor_point(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Game204660FollowOwner *temp_a2;
+void follow_trail_event_actor_point(TimedEffect *owner, EffectEvent *event, u8 code) {
+    FollowTrailActor *source;
 
-    temp_a2 = &((Game204660Follow *)(arg0 + 1))->owner;
-    if (arg2 == 0x3D) {
-        if (arg1->subject.address == (s32)temp_a2->actor) {
+    source = &((FollowTrailLink *)(owner + 1))->owner;
+    if (code == 0x3D) {
+        if (event->subject.address == (s32)source->actor) {
             goto hit;
         }
-        if (arg1->unk_04.key == temp_a2->actorKey) {
+        if (event->unk_04.key == source->actorKey) {
         hit:
-            effect_destroy(arg0);
+            effect_destroy(owner);
         }
     } else {
-        func_15149514((s32) arg1, arg2, (s32) temp_a2, (s32) &temp_a2->actorKey, (s32) arg0);
+        effect_forward_owner_event((s32) event, code, (s32) source, (s32) &source->actorKey, (s32) owner);
     }
 }
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-s32 follow_trail_update_actor_point(void *arg0) {
-    Game204660FollowOwner *packet;
-    Actor *object;
-    Game204660Follow *link;
+s32 follow_trail_update_actor_point(void *owner) {
+    FollowTrailActor *packet;
+    Actor *actor;
+    FollowTrailLink *link;
 
-    link = (Game204660Follow *)((TimedEffect *)arg0 + 1);
-    packet = &((Game204660Follow *)((TimedEffect *)arg0 + 1))->owner;
-    object = packet->actor;
-    if (object->interaction_state == 0 || object->unique_id != packet->actorKey) {
+    link = (FollowTrailLink *)((TimedEffect *)owner + 1);
+    packet = &((FollowTrailLink *)((TimedEffect *)owner + 1))->owner;
+    actor = packet->actor;
+    if (actor->interaction_state == 0 || actor->unique_id != packet->actorKey) {
         return 0;
     }
-    if (object->jointMatrices == NULL) {
+    if (actor->jointMatrices == NULL) {
         link->flags &= ~1;
         return 1;
     }
-    if (object->extension != 0 &&
-        object->extension->firstPersonView != 0 &&
-        (s32)object->camera != 0) {
+    if (actor->extension != 0 &&
+        actor->extension->firstPersonView != 0 &&
+        (s32)actor->camera != 0) {
         link->flags &= ~1;
         return 1;
     }
-    if (object->opacity != 0xFF) {
+    if (actor->opacity != 0xFF) {
         link->flags &= ~1;
         return 1;
     }
-    matrix_transform_offset((f32 *)D_800AB280[packet->point], &link->position.x,
-                  (s32)&object->jointMatrices[D_800AB2D4[packet->point]]);
+    matrix_transform_offset((f32 *)gFollowTrailPointOffsets[packet->point], &link->position.x,
+                  (s32)&actor->jointMatrices[gFollowTrailPointJoints[packet->point]]);
     link->flags |= 1;
     if (packet->check != -1) {
-        return gFollowTrailChecks[packet->check](arg0);
+        return gFollowTrailChecks[packet->check](owner);
     }
     return 1;
 }
-s32 follow_trail_check_part_and_animation(TimedEffect *arg0) {
-    Game204660Follow *state = (Game204660Follow *)(arg0 + 1);
-    Actor *owner = ((Game204660Follow *)(arg0 + 1))->owner.actor;
+s32 follow_trail_check_part_and_animation(TimedEffect *effect) {
+    FollowTrailLink *state = (FollowTrailLink *)(effect + 1);
+    Actor *owner = ((FollowTrailLink *)(effect + 1))->owner.actor;
 
     if ((owner->hiddenParts & 2) || (owner->animationId.uh == 4) ||
         (owner->animationId.uh == 0xA) || (owner->animationId.uh == 0xC)) {
@@ -231,74 +231,74 @@ s32 follow_trail_check_part_and_animation(TimedEffect *arg0) {
     }
     return 1;
 }
-s32 follow_trail_check_not_idle(TimedEffect *arg0) {
+s32 follow_trail_check_not_idle(TimedEffect *effect) {
     Actor *actor;
-    Game204660Follow *temp_v0_2;
+    FollowTrailLink *link;
 
-    actor = ((Game204660Follow *)(arg0 + 1))->owner.actor;
-    temp_v0_2 = (Game204660Follow *)(arg0 + 1);
+    actor = ((FollowTrailLink *)(effect + 1))->owner.actor;
+    link = (FollowTrailLink *)(effect + 1);
     if (actor->animationId.uh == 0) {
-        temp_v0_2->flags = (u8)(temp_v0_2->flags & 0xFFFE);
+        link->flags = (u8)(link->flags & 0xFFFE);
     }
     return 1;
 }
-s32 follow_trail_check_out_of_water(TimedEffect *arg0) {
+s32 follow_trail_check_out_of_water(TimedEffect *effect) {
     Actor *actor;
-    Game204660Follow *temp_v0_2;
+    FollowTrailLink *link;
     u8 temp_t7;
 
-    actor = ((Game204660Follow *)(arg0 + 1))->owner.actor;
-    temp_v0_2 = (Game204660Follow *)(arg0 + 1);
+    actor = ((FollowTrailLink *)(effect + 1))->owner.actor;
+    link = (FollowTrailLink *)(effect + 1);
     if (actor->in_water != 0) {
-        temp_v0_2->flags = (u8)(temp_v0_2->flags & 0xFFFE);
+        link->flags = (u8)(link->flags & 0xFFFE);
     }
     return 1;
 }
-void follow_trail_end(TimedEffect *arg0) {
-    Game204660TrailState *temp_v1;
-    TrailEffect **temp_v0;
+void follow_trail_end(TimedEffect *owner) {
+    FollowTrailState *state;
+    TrailEffect **strip;
 
-    temp_v0 = &((Game204660Follow *)(arg0 + 1))->trail;
-    if (*temp_v0 != 0) {
-        temp_v1 = (*temp_v0)->data;
-        (*temp_v0)->updateCallback2 = 0;
-        (*temp_v0)->flags &= 0xFFFD;
-        (*temp_v0)->flags |= 8;
-        (*temp_v0)->flags |= 1;
-        (*temp_v0)->timer = 0x14;
-        temp_v1->owner = 0;
-        *temp_v0 = 0;
+    strip = &((FollowTrailLink *)(owner + 1))->trail;
+    if (*strip != 0) {
+        state = (*strip)->data;
+        (*strip)->updateCallback2 = 0;
+        (*strip)->flags &= 0xFFFD;
+        (*strip)->flags |= 8;
+        (*strip)->flags |= 1;
+        (*strip)->timer = 0x14;
+        state->owner = 0;
+        *strip = 0;
     }
 }
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-typedef struct Game204660Link {
+typedef struct FollowTrailInitialState {
     void *owner;
     Vec3f position;
-    f32 offset[3];
-} Game204660Link;
+    f32 initialValues[3];
+} FollowTrailInitialState;
 
 void follow_trail_start(TimedEffect *owner) {
     TrailEffect *result;
     struct {
         TrailEffectParams spawn;
-        Game204660Link link;
+        FollowTrailInitialState link;
     } locals;
     Vec3f *source;
 
     locals.link.owner = owner;
-    source = &((Game204660Follow *)(owner + 1))->position;
+    source = &((FollowTrailLink *)(owner + 1))->position;
     locals.link.position = *source;
-    locals.link.offset[0] = 0.0f;
-    locals.link.offset[1] = 0.0f;
-    locals.link.offset[2] = 0.0f;
+    locals.link.initialValues[0] = 0.0f;
+    locals.link.initialValues[1] = 0.0f;
+    locals.link.initialValues[2] = 0.0f;
     locals.spawn.capacity = 0x19;
     locals.spawn.position = *source;
     locals.spawn.timer = 0x12C;
     locals.spawn.flags = 0x76;
     locals.spawn.callbackSet = 0x12;
     locals.spawn.updateCallback3 = 4;
-    locals.spawn.unk_18 = 0;
+    locals.spawn.groundMaterial = 0;
     result = trail_effect_create(&locals.spawn, (void *)0x20, 0x1C, 0xD,
                            0x10, 0x10, 0, 0, 0,
                            owner->unk_0C,
@@ -306,69 +306,69 @@ void follow_trail_start(TimedEffect *owner) {
     if (result != 0) {
         source = result->data;
         memcpy(source, &locals.link, 0x1C);
-        ((Game204660Follow *)(owner + 1))->trail = result;
+        ((FollowTrailLink *)(owner + 1))->trail = result;
     }
 }
-void func_151D8718(Vec3f *, f32 *, f32);
+void follow_trail_raise_point(Vec3f *, f32 *, f32);
 
-typedef struct Game204660TrailPoint {
+typedef struct FollowTrailPoint {
     Vec3f position;
-    f32 velocity;
-    f32 value10;
-    u8 active;
-    u8 unknown15[3];
-    f32 value18;
-} Game204660TrailPoint;
+    f32 velocityY;
+    f32 length;
+    u8 alpha;
+    u8 unk_15[3];
+    f32 textureS;
+} FollowTrailPoint;
 
-s32 func_151D792C(TrailEffect *arg0) {
-    Game204660TrailPoint *points;
+s32 follow_trail_update_points(TrailEffect *trail) {
+    FollowTrailPoint *points;
 
-    points = arg0->points;
-    if ((arg0->count < 2) &&
-        (arg0->flags & 8)) {
+    points = trail->points;
+    if ((trail->count < 2) &&
+        (trail->flags & 8)) {
         return 0;
     } else {
-        s32 index = arg0->head;
+        s32 index = trail->head;
 
-        while (index != arg0->tail) {
-            Game204660TrailPoint *point;
+        while (index != trail->tail) {
+            FollowTrailPoint *point;
 
             index--;
             if (index < 0) {
-                index = arg0->capacity - 1;
+                index = trail->capacity - 1;
             }
             point = &points[index];
-            func_151D8718(&point->position, &point->velocity, gFrameTimeStep);
+            follow_trail_raise_point(&point->position, &point->velocityY, gFrameTimeStep);
         }
     }
-    if (arg0->count > 0) {
-        arg0->unk_54 = points[arg0->tail].position;
+    if (trail->count > 0) {
+        trail->lightPosition = points[trail->tail].position;
     } else {
-        arg0->unk_54.x = 0.0f;
-        arg0->unk_54.y = 0.0f;
-        arg0->unk_54.z = 0.0f;
+        trail->lightPosition.x = 0.0f;
+        trail->lightPosition.y = 0.0f;
+        trail->lightPosition.z = 0.0f;
     }
     return 1;
 }
-typedef struct Game204660Trail {
-    u8 unknown0[0x10];
+typedef struct FollowTrailStrip {
+    u8 unk_00[0x10];
     Vec3f position;
-    u8 unknown1C[2];
+    u8 unk_1C[2];
     u16 flags;
-    u8 unknown20[5];
+    u8 unk_20[5];
     u8 capacity;
-    u8 unknown26[6];
+    u8 unk_26[6];
     s8 count;
-    s8 start;
-    s8 end;
-    u8 unknown2F[0x65];
-    Game204660TrailPoint *points;
-    Game204660TrailState *state;
-} Game204660Trail;
+    s8 tail;
+    s8 head;
+    u8 unk_2F[0x65];
+    FollowTrailPoint *points;
+    FollowTrailState *state;
+} FollowTrailStrip;
 
-s32 func_151D7A38(Game204660Trail *trail) {
-    Game204660TrailState *state;
-    Game204660TrailPoint *points;
+s32 follow_trail_sample(FollowTrailStrip *trail) {
+    FollowTrailState *state;
+    FollowTrailPoint *points;
     Vec3f endpoint;
     TimedEffect *owner;
     f32 phase;
@@ -386,10 +386,10 @@ s32 func_151D7A38(Game204660Trail *trail) {
     state = trail->state;
     points = trail->points;
     owner = state->owner;
-    if (!(((Game204660Follow *)(owner + 1))->flags & 1)) {
+    if (!(((FollowTrailLink *)(owner + 1))->flags & 1)) {
         return 0;
     }
-    endpoint = ((Game204660Follow *)(owner + 1))->position;
+    endpoint = ((FollowTrailLink *)(owner + 1))->position;
     trail->position = endpoint;
     state->phase += 0.25f * gFrameTimeStep;
     phase = state->phase;
@@ -405,23 +405,23 @@ s32 func_151D7A38(Game204660Trail *trail) {
         yStep = yDifference * reciprocal;
         zStep = zDifference * reciprocal;
         do {
-            Game204660TrailPoint *point = &points[trail->end];
+            FollowTrailPoint *point = &points[trail->head];
             point->position = position;
-            point->velocity = 0.0f;
-            point->value10 = 0.0f;
-            point->active = 0;
-            point->value18 = 0.0f;
-            func_151D8718((Vec3f *)point, &point->velocity, time);
-            trail->end++;
+            point->velocityY = 0.0f;
+            point->length = 0.0f;
+            point->alpha = 0;
+            point->textureS = 0.0f;
+            follow_trail_raise_point((Vec3f *)point, &point->velocityY, time);
+            trail->head++;
             time -= timeStep;
-            if (trail->end == trail->capacity) {
-                trail->end = 0;
+            if (trail->head == trail->capacity) {
+                trail->head = 0;
             }
             trail->count++;
-            if (trail->end == trail->start) {
-                trail->start++;
-                if (trail->start == trail->capacity) {
-                    trail->start = 0;
+            if (trail->head == trail->tail) {
+                trail->tail++;
+                if (trail->tail == trail->capacity) {
+                    trail->tail = 0;
                 }
                 trail->count--;
             }
@@ -437,7 +437,7 @@ s32 func_151D7A38(Game204660Trail *trail) {
 }
 f32 math_wrap_range(f32, f32, f32);
 
-s32 func_151D7CD0(Game204660Trail *trail) {
+s32 follow_trail_trim_and_fade(FollowTrailStrip *trail) {
     f32 fraction;
     f32 inverse;
     f32 total;
@@ -447,8 +447,8 @@ s32 func_151D7CD0(Game204660Trail *trail) {
     f32 walkDistance;
     f32 fadeDistance;
     Vec3f *previous;
-    Game204660TrailPoint *points;
-    Game204660TrailState *state;
+    FollowTrailPoint *points;
+    FollowTrailState *state;
     s32 index;
     s32 walkIndex;
     s32 fadeIndex;
@@ -459,7 +459,7 @@ s32 func_151D7CD0(Game204660Trail *trail) {
     points = trail->points;
     if (trail->count >= 2) {
         total = 0.0f;
-        index = trail->end;
+        index = trail->head;
         if (trail->flags & 2) {
             previous = &trail->position;
         } else {
@@ -468,7 +468,7 @@ s32 func_151D7CD0(Game204660Trail *trail) {
             previous = &points[index].position;
         }
         do {
-            Game204660TrailPoint *point;
+            FollowTrailPoint *point;
 
             index--;
             if (index < 0) index = trail->capacity - 1;
@@ -478,55 +478,55 @@ s32 func_151D7CD0(Game204660Trail *trail) {
             delta.z = point->position.z - previous->z;
             measuredLength = vector_length(&delta);
             total += measuredLength;
-            point->value10 = measuredLength;
+            point->length = measuredLength;
             if (total > 80.0f) {
-                if (point->value10 != 0) {
+                if (point->length != 0) {
                     f32 excess;
 
-                    inverse = 1.0f / point->value10;
+                    inverse = 1.0f / point->length;
                     excess = total - 80.0f;
                     fraction = excess * inverse;
                     point->position.x -= delta.x * fraction;
                     point->position.y -= delta.y * fraction;
                     point->position.z -= delta.z * fraction;
-                    point->value10 *= 1.0f - fraction;
+                    point->length *= 1.0f - fraction;
                 }
                 total = 80.0f;
-                while (index != trail->start) {
-                    trail->start++;
-                    if (trail->start == trail->capacity) trail->start = 0;
+                while (index != trail->tail) {
+                    trail->tail++;
+                    if (trail->tail == trail->capacity) trail->tail = 0;
                     trail->count--;
                 }
             }
             previous = &point->position;
-        } while (index != trail->start);
+        } while (index != trail->tail);
     }
     if (trail->count >= 2) {
-        state->angle += -41.0f * gFrameTimeStep;
-        state->angle = math_wrap_range(state->angle, 16383.0f, -16384.0f);
+        state->textureS += -41.0f * gFrameTimeStep;
+        state->textureS = math_wrap_range(state->textureS, 16383.0f, -16384.0f);
         walkDistance = 0.0f;
-        walkIndex = trail->end;
+        walkIndex = trail->head;
         do {
-            Game204660TrailPoint *walkPoint;
+            FollowTrailPoint *walkPoint;
             f32 phase;
 
             walkIndex--;
             if (walkIndex < 0) walkIndex = trail->capacity - 1;
             walkPoint = &points[walkIndex];
-            walkDistance += walkPoint->value10;
-            phase = state->angle + walkDistance * 46.879997f;
-            walkPoint->value18 = math_wrap_range(phase,
+            walkDistance += walkPoint->length;
+            phase = state->textureS + walkDistance * 46.879997f;
+            walkPoint->textureS = math_wrap_range(phase,
                                                16383.0f, -16384.0f);
-        } while (walkIndex != trail->start);
+        } while (walkIndex != trail->tail);
     }
     if (trail->count >= 2) {
         fadeDistance = 0.0f;
         fadeStart = total * 0.29900002f;
-        fadeIndex = trail->end;
+        fadeIndex = trail->head;
         fadeSpan = total - fadeStart;
         reciprocal = 1.0f / fadeSpan;
         do {
-            Game204660TrailPoint *fadePoint;
+            FollowTrailPoint *fadePoint;
 
             fadeIndex--;
             if (fadeIndex < 0) fadeIndex = trail->capacity - 1;
@@ -538,23 +538,23 @@ s32 func_151D7CD0(Game204660Trail *trail) {
                 remainder = fadeDistance - fadeStart;
                 if (fadeSpan < remainder) remainder = fadeSpan;
                 alpha = (fadeSpan - remainder) * reciprocal * 60.0f;
-                fadePoint->active = (u32)alpha;
+                fadePoint->alpha = (u32)alpha;
             } else {
-                fadePoint->active = 60;
+                fadePoint->alpha = 60;
             }
-            fadeDistance += fadePoint->value10;
-        } while (fadeIndex != trail->start);
+            fadeDistance += fadePoint->length;
+        } while (fadeIndex != trail->tail);
     }
     return 1;
 }
 
 
-typedef struct Game204660TrailVertex {
+typedef struct FollowTrailVertex {
     s16 x, y, z;
     s16 flag;
     s16 s, t;
     u8 r, g, b, a;
-} Game204660TrailVertex;
+} FollowTrailVertex;
 
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
@@ -562,13 +562,13 @@ Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
-    Game204660TrailState *state;
+Gfx *follow_trail_draw(FollowTrailStrip *trail, Gfx *gdl, s16 view) {
+    FollowTrailState *state;
     Vec3f next;
     Vec3f previous;
     s32 index;
     s32 last;
-    Game204660TrailPoint *points;
+    FollowTrailPoint *points;
     u8 flag;
     u8 previousAlpha;
     u8 alpha;
@@ -577,14 +577,15 @@ Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
     f32 previousS;
     f32 s;
     u8 scale;
-    Game204660TrailVertex *vtx;
+    FollowTrailVertex *vtx;
 
     if (trail->count < 2) {
         return gdl;
     }
     points = trail->points;
     state = trail->state;
-    double_buffer_get(((TrailEffect *)trail)->buffers, arg2, (trail->capacity * 2 + 10) * sizeof(Game204660TrailVertex), (void **)&vtx, NULL);
+    double_buffer_get(((TrailEffect *)trail)->buffers, view, (trail->capacity * 2 + 10) * sizeof(FollowTrailVertex),
+                      (void **)&vtx, NULL);
     if (vtx == NULL) {
         return gdl;
     }
@@ -594,17 +595,17 @@ Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
     gdl = render_set_combine_mode(gdl, 0x4C, &flag);
     gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[1][0] | gRenderModes[1][1], &flag);
     if (trail->flags & 2) {
-        index = trail->end - 1;
+        index = trail->head - 1;
         if (index < 0) {
             index = trail->capacity - 1;
         }
         previous = trail->position;
         previousAlpha = 0;
-        previousS = state->angle;
+        previousS = state->textureS;
     } else {
         s32 cursor;
 
-        cursor = trail->end - 1;
+        cursor = trail->head - 1;
         if (cursor < 0) {
             cursor = trail->capacity - 1;
         }
@@ -613,14 +614,14 @@ Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
             index = trail->capacity - 1;
         }
         previous = points[cursor].position;
-        previousAlpha = points[cursor].active;
-        previousS = points[cursor].value18;
+        previousAlpha = points[cursor].alpha;
+        previousS = points[cursor].textureS;
     }
     next = points[index].position;
-    xOffset = gViewYawCos[arg2] * 5.5f;
-    zOffset = gViewYawSin[arg2] * 5.5f;
-    alpha = points[index].active;
-    s = points[index].value18;
+    xOffset = gViewYawCos[view] * 5.5f;
+    zOffset = gViewYawSin[view] * 5.5f;
+    alpha = points[index].alpha;
+    s = points[index].textureS;
     if (trail->flags & 8) {
         scale = (u8)(((TrailEffect *)trail)->timer * 12);
     } else {
@@ -689,37 +690,37 @@ Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
             index = trail->capacity - 1;
         }
         next = points[index].position;
-        alpha = points[index].active;
-        previousS = points[last].value18;
-        s = points[index].value18;
-    } while (last != trail->start);
+        alpha = points[index].alpha;
+        previousS = points[last].textureS;
+        s = points[index].textureS;
+    } while (last != trail->tail);
     return gdl;
 }
 
-void func_151D8718(Vec3f *arg0, f32 *arg1, f32 arg2) {
-    f32 temp_fv1;
+void follow_trail_raise_point(Vec3f *position, f32 *velocityY, f32 time) {
+    f32 oldVelocityY;
 
-    temp_fv1 = *arg1;
-    *arg1 += 0.23400001f * arg2;
-    arg0->y = (f32) (arg0->y + ((temp_fv1 * arg2) + (0.117000006f * (arg2 * arg2))));
+    oldVelocityY = *velocityY;
+    *velocityY += 0.23400001f * time;
+    position->y = (f32) (position->y + ((oldVelocityY * time) + (0.117000006f * (time * time))));
 }
-void func_151D8764(TrailEffect *arg0) {
-    register void **link = (void **)arg0->data;
-    register void *leaf = *link;
+void follow_trail_unlink(TrailEffect *trail) {
+    register void **link = (void **)trail->data;
+    register void *owner = *link;
 
-    if (leaf) {
-        ((Game204660Follow *)((TimedEffect *)leaf + 1))->trail = NULL;
+    if (owner) {
+        ((FollowTrailLink *)((TimedEffect *)owner + 1))->trail = NULL;
     }
 }
-/* Call context: func_151D8764: unique active project prototype */
-void func_151D8780(void *arg0) {
-    func_151D8764(arg0);
-    trail_effect_free_later(arg0);
+/* Call context: follow_trail_unlink: unique active project prototype */
+void follow_trail_strip_free_later(void *trail) {
+    follow_trail_unlink(trail);
+    trail_effect_free_later(trail);
 }
-/* Call context: func_151D8764: unique active project prototype */
-void func_151D87AC(void *arg0) {
-    func_151D8764(arg0);
-    trail_effect_free(arg0);
+/* Call context: follow_trail_unlink: unique active project prototype */
+void follow_trail_strip_free(void *trail) {
+    follow_trail_unlink(trail);
+    trail_effect_free(trail);
 }
 
 /*

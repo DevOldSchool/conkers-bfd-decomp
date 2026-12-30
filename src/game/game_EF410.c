@@ -8,206 +8,206 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-typedef struct GameEF410Spawned {
+typedef struct DistantFlame {
     BeamEffect beam;
     u8 unk_110[0x50];
-    f32 unk_160;
-} GameEF410Spawned;
+    f32 angle;
+} DistantFlame;
 
-typedef struct GameC2290Packet {
-    f32 floats[9];
-    s16 shorts[10];
-    u8 bytes50[4];
-    s32 words54[6];
-    u8 bytes6C[4];
-    s32 words70[9];
-    u8 bytes94[4];
-    s16 shorts98[2];
-    s32 field84;
-} GameC2290Packet;
+typedef struct CutsceneTrailBurst {
+    f32 positionAndMotion[9];
+    s16 countAnglesCapacityLife[10];
+    u8 textureAndFlags[4];
+    s32 callbacks[6];
+    u8 intensityAndAlpha[4];
+    s32 lightAndRenderSettings[9];
+    u8 colorModes[4];
+    s16 fadeTiming[2];
+    s32 groundMaterial;
+} CutsceneTrailBurst;
 
 typedef struct {
-    s16 field00;
-    s16 field02;
-    s16 field04;
-    s16 field06;
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
     f32 position[3];
-    s16 field14;
-    s16 field16;
-    f32 field18;
-    f32 field1C;
-    s16 field20;
-    s16 field22;
-    f32 field24;
-    f32 field28;
-    s8 field2C;
-    s8 field2D;
-    u8 pad2E[2];
-    f32 field30;
-    f32 field34;
-    s8 field38;
-    s8 field39;
-    u8 pad3A[2];
-    f32 field3C;
-    s8 field40;
-    u8 pad41[3];
-    f32 field44;
-} GameEF410Spawn;
+    s16 countBase;
+    s16 countRange;
+    f32 directionBase;
+    f32 directionRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    s8 alphaBase;
+    s8 alphaRange;
+    u8 unk_2E[2];
+    f32 sizeBase;
+    f32 sizeRange;
+    s8 unk_38;
+    s8 kind;
+    u8 unk_3A[2];
+    f32 landingChance;
+    s8 wobble;
+    u8 unk_41[3];
+    f32 bounceChance;
+} CutsceneDropBurst;
 
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
-void func_15151A38(f32 *, u8, s32);
+void trail_motion_emit(f32 *, u8, s32);
 
-void func_150C1F60(u8 arg0) {
-    GameC2290Packet packet;
+void cutscene_emit_negative_z_sprays(u8 eventKey) {
+    CutsceneTrailBurst packet;
 
-    packet.floats[0] = 8152.0f;
-    packet.floats[1] = 40.0f;
-    packet.floats[2] = -309.0f;
-    packet.floats[7] = 40.92f;
-    packet.floats[8] = 20.45f;
-    packet.floats[3] = 9.0f;
-    packet.floats[4] = 21.9f;
-    packet.shorts[0] = 0xC;
-    packet.shorts[1] = 0xD;
-    packet.shorts[2] = -0xA0;
-    packet.shorts[4] = -0x3C;
-    packet.shorts[3] = 0x45;
-    packet.shorts[5] = 0x43;
-    packet.shorts[6] = 3;
-    packet.shorts[7] = 5;
-    packet.shorts[8] = 0x32;
-    packet.shorts[9] = 0x1F;
-    packet.floats[5] = 1.46f;
-    packet.floats[6] = 0.5f;
-    packet.bytes50[0] = 0xB;
-    packet.bytes50[1] = 1;
-    packet.bytes50[2] = 0x28;
-    packet.words54[0] = 1;
-    packet.words54[1] = 4;
-    packet.words54[2] = 0;
-    packet.words54[3] = 0;
-    packet.words54[4] = 0;
-    packet.words54[5] = 0;
-    packet.bytes6C[0] = 0xFF;
-    packet.bytes6C[1] = 0xFF;
-    packet.bytes6C[2] = 0;
-    packet.words70[0] = 3;
-    packet.words70[1] = 0xFF;
-    packet.words70[2] = 0;
-    packet.words70[3] = 0x220005;
-    packet.words70[4] = 0x1D0600;
-    packet.words70[5] = 1;
-    packet.words70[6] = 0x3B;
-    packet.words70[7] = 0x80;
-    packet.words70[8] = 0x20;
-    packet.bytes94[0] = 0;
-    packet.bytes94[1] = 7;
-    packet.shorts98[0] = 0xC;
-    packet.shorts98[1] = 0x15;
-    func_15151A38(packet.floats, arg0, 1);
-    packet.floats[7] = 100.0f;
-    packet.floats[8] = 57.5f;
-    packet.floats[3] = 55.6f;
-    packet.floats[4] = 39.0f;
-    packet.shorts[0] = 2;
-    packet.shorts[1] = 3;
-    packet.shorts[2] = -0x6C;
-    packet.shorts[4] = -0x16;
-    packet.shorts[3] = 0x15;
-    packet.shorts[5] = 0x16;
-    packet.shorts[6] = 7;
-    packet.shorts[7] = 0;
-    packet.shorts[8] = 0x30;
-    packet.shorts[9] = 0x15;
-    packet.floats[5] = 0.46f;
-    packet.floats[6] = 1.0f;
-    func_15151A38(packet.floats, arg0, 1);
+    packet.positionAndMotion[0] = 8152.0f;
+    packet.positionAndMotion[1] = 40.0f;
+    packet.positionAndMotion[2] = -309.0f;
+    packet.positionAndMotion[7] = 40.92f;
+    packet.positionAndMotion[8] = 20.45f;
+    packet.positionAndMotion[3] = 9.0f;
+    packet.positionAndMotion[4] = 21.9f;
+    packet.countAnglesCapacityLife[0] = 0xC;
+    packet.countAnglesCapacityLife[1] = 0xD;
+    packet.countAnglesCapacityLife[2] = -0xA0;
+    packet.countAnglesCapacityLife[4] = -0x3C;
+    packet.countAnglesCapacityLife[3] = 0x45;
+    packet.countAnglesCapacityLife[5] = 0x43;
+    packet.countAnglesCapacityLife[6] = 3;
+    packet.countAnglesCapacityLife[7] = 5;
+    packet.countAnglesCapacityLife[8] = 0x32;
+    packet.countAnglesCapacityLife[9] = 0x1F;
+    packet.positionAndMotion[5] = 1.46f;
+    packet.positionAndMotion[6] = 0.5f;
+    packet.textureAndFlags[0] = 0xB;
+    packet.textureAndFlags[1] = 1;
+    packet.textureAndFlags[2] = 0x28;
+    packet.callbacks[0] = 1;
+    packet.callbacks[1] = 4;
+    packet.callbacks[2] = 0;
+    packet.callbacks[3] = 0;
+    packet.callbacks[4] = 0;
+    packet.callbacks[5] = 0;
+    packet.intensityAndAlpha[0] = 0xFF;
+    packet.intensityAndAlpha[1] = 0xFF;
+    packet.intensityAndAlpha[2] = 0;
+    packet.lightAndRenderSettings[0] = 3;
+    packet.lightAndRenderSettings[1] = 0xFF;
+    packet.lightAndRenderSettings[2] = 0;
+    packet.lightAndRenderSettings[3] = 0x220005;
+    packet.lightAndRenderSettings[4] = 0x1D0600;
+    packet.lightAndRenderSettings[5] = 1;
+    packet.lightAndRenderSettings[6] = 0x3B;
+    packet.lightAndRenderSettings[7] = 0x80;
+    packet.lightAndRenderSettings[8] = 0x20;
+    packet.colorModes[0] = 0;
+    packet.colorModes[1] = 7;
+    packet.fadeTiming[0] = 0xC;
+    packet.fadeTiming[1] = 0x15;
+    trail_motion_emit(packet.positionAndMotion, eventKey, 1);
+    packet.positionAndMotion[7] = 100.0f;
+    packet.positionAndMotion[8] = 57.5f;
+    packet.positionAndMotion[3] = 55.6f;
+    packet.positionAndMotion[4] = 39.0f;
+    packet.countAnglesCapacityLife[0] = 2;
+    packet.countAnglesCapacityLife[1] = 3;
+    packet.countAnglesCapacityLife[2] = -0x6C;
+    packet.countAnglesCapacityLife[4] = -0x16;
+    packet.countAnglesCapacityLife[3] = 0x15;
+    packet.countAnglesCapacityLife[5] = 0x16;
+    packet.countAnglesCapacityLife[6] = 7;
+    packet.countAnglesCapacityLife[7] = 0;
+    packet.countAnglesCapacityLife[8] = 0x30;
+    packet.countAnglesCapacityLife[9] = 0x15;
+    packet.positionAndMotion[5] = 0.46f;
+    packet.positionAndMotion[6] = 1.0f;
+    trail_motion_emit(packet.positionAndMotion, eventKey, 1);
     {
-        GameEF410Spawn spawn;
+        CutsceneDropBurst spawn;
 
-        *(Vec3f *)spawn.position = *(Vec3f *)packet.floats;
-        spawn.field14 = 0x19;
-        spawn.field16 = 0x12;
-        spawn.field00 = -0x9F;
-        spawn.field02 = 0x44;
-        spawn.field04 = -0x34;
-        spawn.field06 = 0x26;
-        spawn.field20 = 0x19;
-        spawn.field22 = 0x19;
-        *(u8 *)&spawn.field2C = 0x9B;
-        spawn.field2D = 0x64;
-        spawn.field38 = 1;
-        spawn.field39 = 6;
-        spawn.field3C = 0.0f;
-        spawn.field40 = 1;
-        spawn.field44 = 0.0f;
-        spawn.field18 = 40.0f;
-        spawn.field1C = 35.0f;
-        spawn.field24 = -2.0210001f;
-        spawn.field28 = 0.89400005f;
-        spawn.field30 = 1152.0f;
-        spawn.field34 = 848.0f;
-        liquid_drop_emit(&spawn.field00, spawn.position, 0, arg0, 1);
+        *(Vec3f *)spawn.position = *(Vec3f *)packet.positionAndMotion;
+        spawn.countBase = 0x19;
+        spawn.countRange = 0x12;
+        spawn.yawBase = -0x9F;
+        spawn.yawRange = 0x44;
+        spawn.pitchBase = -0x34;
+        spawn.pitchRange = 0x26;
+        spawn.lifeBase = 0x19;
+        spawn.lifeRange = 0x19;
+        *(u8 *)&spawn.alphaBase = 0x9B;
+        spawn.alphaRange = 0x64;
+        spawn.unk_38 = 1;
+        spawn.kind = 6;
+        spawn.landingChance = 0.0f;
+        spawn.wobble = 1;
+        spawn.bounceChance = 0.0f;
+        spawn.directionBase = 40.0f;
+        spawn.directionRange = 35.0f;
+        spawn.gravityBase = -2.0210001f;
+        spawn.gravityRange = 0.89400005f;
+        spawn.sizeBase = 1152.0f;
+        spawn.sizeRange = 848.0f;
+        liquid_drop_emit(&spawn.yawBase, spawn.position, 0, eventKey, 1);
     }
 }
 
 
-void func_15151A38(f32 *, u8, s32);
+void trail_motion_emit(f32 *, u8, s32);
 
-void func_150C2290(u8 arg0) {
-    GameC2290Packet packet;
+void cutscene_emit_positive_z_spray(u8 eventKey) {
+    CutsceneTrailBurst packet;
 
-    packet.floats[0] = 8152.0f;
-    packet.floats[1] = 40.0f;
-    packet.floats[2] = 309.0f;
-    packet.floats[7] = 100.0f;
-    packet.floats[8] = 57.5f;
-    packet.floats[3] = 55.6f;
-    packet.floats[4] = 39.0f;
-    packet.shorts[0] = 2;
-    packet.shorts[1] = 3;
-    packet.shorts[2] = -0x29;
-    packet.shorts[4] = -0x16;
-    packet.shorts[3] = 0x15;
-    packet.shorts[5] = 0x16;
-    packet.shorts[6] = 7;
-    packet.shorts[7] = 0;
-    packet.shorts[8] = 0x30;
-    packet.shorts[9] = 0x15;
-    packet.floats[5] = 0.46f;
-    packet.floats[6] = 1.0f;
-    packet.bytes50[0] = 0xB;
-    packet.bytes50[1] = 1;
-    packet.bytes50[2] = 0x28;
-    packet.words54[0] = 1;
-    packet.words54[1] = 4;
-    packet.words54[2] = 0;
-    packet.words54[3] = 0;
-    packet.words54[4] = 0;
-    packet.words54[5] = 0;
-    packet.bytes6C[0] = 0xFF;
-    packet.bytes6C[1] = 0xFF;
-    packet.bytes6C[2] = 0;
-    packet.words70[0] = 3;
-    packet.words70[1] = 0xFF;
-    packet.words70[2] = 0;
-    packet.words70[3] = 0x220005;
-    packet.words70[4] = 0x1D0600;
-    packet.words70[5] = 1;
-    packet.words70[6] = 0x3B;
-    packet.words70[7] = 0x80;
-    packet.words70[8] = 0x20;
-    packet.bytes94[0] = 0;
-    packet.bytes94[1] = 7;
-    packet.shorts98[0] = 0xC;
-    packet.shorts98[1] = 0x15;
-    func_15151A38(packet.floats, arg0, 1);
+    packet.positionAndMotion[0] = 8152.0f;
+    packet.positionAndMotion[1] = 40.0f;
+    packet.positionAndMotion[2] = 309.0f;
+    packet.positionAndMotion[7] = 100.0f;
+    packet.positionAndMotion[8] = 57.5f;
+    packet.positionAndMotion[3] = 55.6f;
+    packet.positionAndMotion[4] = 39.0f;
+    packet.countAnglesCapacityLife[0] = 2;
+    packet.countAnglesCapacityLife[1] = 3;
+    packet.countAnglesCapacityLife[2] = -0x29;
+    packet.countAnglesCapacityLife[4] = -0x16;
+    packet.countAnglesCapacityLife[3] = 0x15;
+    packet.countAnglesCapacityLife[5] = 0x16;
+    packet.countAnglesCapacityLife[6] = 7;
+    packet.countAnglesCapacityLife[7] = 0;
+    packet.countAnglesCapacityLife[8] = 0x30;
+    packet.countAnglesCapacityLife[9] = 0x15;
+    packet.positionAndMotion[5] = 0.46f;
+    packet.positionAndMotion[6] = 1.0f;
+    packet.textureAndFlags[0] = 0xB;
+    packet.textureAndFlags[1] = 1;
+    packet.textureAndFlags[2] = 0x28;
+    packet.callbacks[0] = 1;
+    packet.callbacks[1] = 4;
+    packet.callbacks[2] = 0;
+    packet.callbacks[3] = 0;
+    packet.callbacks[4] = 0;
+    packet.callbacks[5] = 0;
+    packet.intensityAndAlpha[0] = 0xFF;
+    packet.intensityAndAlpha[1] = 0xFF;
+    packet.intensityAndAlpha[2] = 0;
+    packet.lightAndRenderSettings[0] = 3;
+    packet.lightAndRenderSettings[1] = 0xFF;
+    packet.lightAndRenderSettings[2] = 0;
+    packet.lightAndRenderSettings[3] = 0x220005;
+    packet.lightAndRenderSettings[4] = 0x1D0600;
+    packet.lightAndRenderSettings[5] = 1;
+    packet.lightAndRenderSettings[6] = 0x3B;
+    packet.lightAndRenderSettings[7] = 0x80;
+    packet.lightAndRenderSettings[8] = 0x20;
+    packet.colorModes[0] = 0;
+    packet.colorModes[1] = 7;
+    packet.fadeTiming[0] = 0xC;
+    packet.fadeTiming[1] = 0x15;
+    trail_motion_emit(packet.positionAndMotion, eventKey, 1);
 }
 f32 random_fraction(void);
-void func_1514C470(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
+void arc_run_line_callback(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
 
-void func_150C2424(u8 arg0) {
-    func_1514C470(
+void cutscene_emit_spray_lines(u8 eventKey) {
+    arc_run_line_callback(
         8500.0f,
         -490.0f,
         -328.0f,
@@ -219,9 +219,9 @@ void func_150C2424(u8 arg0) {
         0,
         0.0f,
         0,
-        arg0
+        eventKey
     );
-    func_1514C470(
+    arc_run_line_callback(
         8843.0f,
         -560.0f,
         -580.0f,
@@ -233,140 +233,140 @@ void func_150C2424(u8 arg0) {
         0,
         0.0f,
         0,
-        arg0
+        eventKey
     );
 }
 
-s32 func_150C251C(TrailEffect *arg0) {
-    TrailMotion *motion = arg0->data;
-    s32 v = arg0->timer * 8;
+s32 cutscene_spray_fade(TrailEffect *trail) {
+    TrailMotion *motion = trail->data;
+    s32 alpha = trail->timer * 8;
 
-    if (v >= 0x100) {
-        v = 0xFF;
+    if (alpha >= 0x100) {
+        alpha = 0xFF;
     }
-    motion->alpha = v;
-    if ((u8)v < 0) {
+    motion->alpha = alpha;
+    if ((u8)alpha < 0) {
         return 0;
     }
     return 1;
 }
 
-s32 func_150C2558(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
+s32 arc_point_cutscene_spray(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
-    GameC2290Packet packet;
+                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 eventKey) {
+    CutsceneTrailBurst packet;
 
-    packet.floats[0] = arg2;
-    packet.floats[1] = arg3;
-    packet.floats[2] = (arg4 + 15.0f) - random_fraction() * 30.0f;
-    packet.shorts[0] = 1;
-    packet.shorts[1] = 0;
-    packet.shorts[2] = (s32)(packet.floats[2] * 0.07012195f) - 0x40;
-    packet.shorts[4] = 0;
-    packet.shorts[3] = 9;
-    packet.shorts[5] = 0;
-    packet.shorts[6] = 3;
-    packet.shorts[7] = 3;
-    packet.shorts[8] = 0x28;
-    packet.shorts[9] = 0x15;
-    packet.floats[7] = 200.0f;
-    packet.floats[8] = 150.0f;
-    packet.floats[3] = 22.0f;
-    packet.floats[4] = 44.0f;
-    packet.floats[5] = 0.0f;
-    packet.floats[6] = 0.0f;
-    packet.bytes50[0] = 0xB;
-    packet.bytes50[1] = 1;
-    packet.bytes50[2] = 0x28;
-    packet.words54[0] = 1;
-    packet.words54[1] = 4;
-    packet.words54[2] = 0;
-    packet.words54[3] = 0;
-    packet.words54[4] = 0;
-    packet.words54[5] = 0;
-    packet.bytes6C[0] = 0xFF;
-    packet.bytes6C[1] = 0xFF;
-    packet.bytes6C[2] = 0;
-    packet.words70[0] = 3;
-    packet.words70[1] = 0xFF;
-    packet.words70[2] = 0;
-    packet.words70[3] = 0x220005;
-    packet.words70[4] = 0x1D0600;
-    packet.words70[5] = 1;
-    packet.words70[6] = 0x3B;
-    packet.words70[7] = 0x80;
-    packet.words70[8] = 0x20;
-    packet.bytes94[0] = 0;
-    packet.bytes94[1] = 7;
-    packet.shorts98[0] = 0xC;
-    packet.shorts98[1] = 0x15;
-    func_15151A38(packet.floats, arg14, 1);
+    packet.positionAndMotion[0] = x;
+    packet.positionAndMotion[1] = y;
+    packet.positionAndMotion[2] = (z + 15.0f) - random_fraction() * 30.0f;
+    packet.countAnglesCapacityLife[0] = 1;
+    packet.countAnglesCapacityLife[1] = 0;
+    packet.countAnglesCapacityLife[2] = (s32)(packet.positionAndMotion[2] * 0.07012195f) - 0x40;
+    packet.countAnglesCapacityLife[4] = 0;
+    packet.countAnglesCapacityLife[3] = 9;
+    packet.countAnglesCapacityLife[5] = 0;
+    packet.countAnglesCapacityLife[6] = 3;
+    packet.countAnglesCapacityLife[7] = 3;
+    packet.countAnglesCapacityLife[8] = 0x28;
+    packet.countAnglesCapacityLife[9] = 0x15;
+    packet.positionAndMotion[7] = 200.0f;
+    packet.positionAndMotion[8] = 150.0f;
+    packet.positionAndMotion[3] = 22.0f;
+    packet.positionAndMotion[4] = 44.0f;
+    packet.positionAndMotion[5] = 0.0f;
+    packet.positionAndMotion[6] = 0.0f;
+    packet.textureAndFlags[0] = 0xB;
+    packet.textureAndFlags[1] = 1;
+    packet.textureAndFlags[2] = 0x28;
+    packet.callbacks[0] = 1;
+    packet.callbacks[1] = 4;
+    packet.callbacks[2] = 0;
+    packet.callbacks[3] = 0;
+    packet.callbacks[4] = 0;
+    packet.callbacks[5] = 0;
+    packet.intensityAndAlpha[0] = 0xFF;
+    packet.intensityAndAlpha[1] = 0xFF;
+    packet.intensityAndAlpha[2] = 0;
+    packet.lightAndRenderSettings[0] = 3;
+    packet.lightAndRenderSettings[1] = 0xFF;
+    packet.lightAndRenderSettings[2] = 0;
+    packet.lightAndRenderSettings[3] = 0x220005;
+    packet.lightAndRenderSettings[4] = 0x1D0600;
+    packet.lightAndRenderSettings[5] = 1;
+    packet.lightAndRenderSettings[6] = 0x3B;
+    packet.lightAndRenderSettings[7] = 0x80;
+    packet.lightAndRenderSettings[8] = 0x20;
+    packet.colorModes[0] = 0;
+    packet.colorModes[1] = 7;
+    packet.fadeTiming[0] = 0xC;
+    packet.fadeTiming[1] = 0x15;
+    trail_motion_emit(packet.positionAndMotion, eventKey, 1);
     return 1;
 }
 
 
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 
-s32 func_150C2700(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
+s32 arc_point_cutscene_drops(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
-    GameEF410Spawn spawn;
+                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 eventKey) {
+    CutsceneDropBurst spawn;
 
-    spawn.position[0] = arg2;
-    spawn.position[1] = arg3;
-    spawn.position[2] = arg4;
-    spawn.field14 = 6;
-    spawn.field16 = 5;
-    spawn.field00 = 0x6B;
-    spawn.field02 = 0x46;
-    spawn.field04 = -0x1F;
-    spawn.field06 = 0x2E;
-    spawn.field20 = 0x64;
-    spawn.field22 = 0;
-    *(u8 *)&spawn.field2C = 0x9B;
-    spawn.field2D = 0x64;
-    spawn.field34 = 0.0f;
-    spawn.field38 = 1;
-    spawn.field39 = 6;
-    spawn.field3C = 0.0f;
-    spawn.field40 = 1;
-    spawn.field44 = 0.0f;
-    spawn.field18 = 30.0f;
-    spawn.field1C = 35.0f;
-    spawn.field24 = -2.328f;
-    spawn.field28 = 1.6630001f;
-    spawn.field30 = 1655.0f;
-    liquid_drop_emit(&spawn.field00, spawn.position, 0, arg14, 1);
+    spawn.position[0] = x;
+    spawn.position[1] = y;
+    spawn.position[2] = z;
+    spawn.countBase = 6;
+    spawn.countRange = 5;
+    spawn.yawBase = 0x6B;
+    spawn.yawRange = 0x46;
+    spawn.pitchBase = -0x1F;
+    spawn.pitchRange = 0x2E;
+    spawn.lifeBase = 0x64;
+    spawn.lifeRange = 0;
+    *(u8 *)&spawn.alphaBase = 0x9B;
+    spawn.alphaRange = 0x64;
+    spawn.sizeRange = 0.0f;
+    spawn.unk_38 = 1;
+    spawn.kind = 6;
+    spawn.landingChance = 0.0f;
+    spawn.wobble = 1;
+    spawn.bounceChance = 0.0f;
+    spawn.directionBase = 30.0f;
+    spawn.directionRange = 35.0f;
+    spawn.gravityBase = -2.328f;
+    spawn.gravityRange = 1.6630001f;
+    spawn.sizeBase = 1655.0f;
+    liquid_drop_emit(&spawn.yawBase, spawn.position, 0, eventKey, 1);
     return 1;
 }
 
 typedef struct {
-    s32 field_0;
-    s32 field_4;
-    s32 field_8;
-    f32 field_C;
-    f32 field_10;
-    s16 field_14;
-    s8 field_16;
-    s8 field_17;
-    s8 field_18;
-    s8 field_19;
-} GameEF410Params;
+    s32 x;
+    s32 y;
+    s32 z;
+    f32 radius;
+    f32 rate;
+    s16 lifetime;
+    s8 flags;
+    s8 emitter;
+    s8 callbackSet;
+    s8 callback;
+} CutsceneBloodTrailParams;
 
-void func_150C2804(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 group) {
-    GameEF410Params sp1C;
+void cutscene_create_blood_trail(s32 x, s32 y, s32 z, s16 lifetime, u8 eventKey, s32 group) {
+    CutsceneBloodTrailParams params;
 
-    sp1C.field_C = 10.3f;
-    sp1C.field_0 = arg0;
-    sp1C.field_4 = arg1;
-    sp1C.field_8 = arg2;
-    sp1C.field_10 = 0.5009f;
-    sp1C.field_14 = arg3;
-    sp1C.field_16 = 5;
-    sp1C.field_17 = 6;
-    sp1C.field_18 = 3;
-    sp1C.field_19 = -1;
-    blood_trail_create(&sp1C, 0, arg4, group);
+    params.radius = 10.3f;
+    params.x = x;
+    params.y = y;
+    params.z = z;
+    params.rate = 0.5009f;
+    params.lifetime = lifetime;
+    params.flags = 5;
+    params.emitter = 6;
+    params.callbackSet = 3;
+    params.callback = -1;
+    blood_trail_create(&params, 0, eventKey, group);
 }
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
 
@@ -397,47 +397,47 @@ void blood_trail_emit_drop_kind_6(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 ar
                    1, 0, 1, 0, arg6->unk_0C,
                    arg6->link.group);
 }
-typedef struct GameEF410Particle {
+typedef struct DiscFlameParams {
     f32 position[3];
-    f32 field0C;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    s16 field20;
-    s16 field22;
-    s16 field24;
-    u8 color26[4];
-    s16 field2A;
-    u8 field2C;
-    u8 field2D;
-    u8 field2E;
-    u8 field2F;
-    s32 field30;
-    u8 field34;
-    u8 pad35[3];
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-} GameEF410Particle;
+    f32 maxWidth;
+    f32 maxHeight;
+    f32 minWidth;
+    f32 minHeight;
+    f32 peakHeight;
+    s16 maxFrameSpeed;
+    s16 minFrameSpeed;
+    s16 timer;
+    u8 color[4];
+    s16 flags;
+    u8 alpha;
+    u8 intensity;
+    u8 updateCallback;
+    u8 expiredCallback;
+    s32 extraSize;
+    u8 finalUpdate;
+    u8 unk_35[3];
+    f32 accelerationY;
+    f32 ceilingY;
+    f32 shrinkRate;
+    f32 growthRate;
+} DiscFlameParams;
 
-typedef struct GameEF410Emitter {
-    u8 pad0;
+typedef struct DiscFlameEmitter {
+    u8 unk_0;
     u8 group;
-    u8 pad2[0xA];
-    u8 fieldC;
-    u8 padD;
-    s16 timerE;
-    u8 pad10[0x18];
-    f32 field28[4];
-} GameEF410Emitter;
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D;
+    s16 timer;
+    u8 unk_10[0x18];
+    f32 positionOrTime[4];
+} DiscFlameEmitter;
 
 void *flame_create(f32 *, u8, u8, u8, u8, s32);
 
-void disc_flame_emitter_expire(GameEF410Emitter *arg0) {
+void disc_flame_emitter_expire(DiscFlameEmitter *emitter) {
     f32 *position;
-    GameEF410Particle packet;
+    DiscFlameParams packet;
     f32 firstScale;
     f32 secondScale;
     u8 angle;
@@ -448,73 +448,73 @@ void disc_flame_emitter_expire(GameEF410Emitter *arg0) {
     angle = random_u32() & 0xFF;
     waveX = effect_cos_byte(angle - 0x40);
     waveZ = effect_cos_byte(angle);
-    position = arg0->field28;
+    position = emitter->positionOrTime;
     radius = position[2] * random_fraction();
-    packet.field20 = 0x6231; packet.field22 = 0x1A4D;
-    packet.color26[0] = 0;
-    packet.color26[1] = 0;
-    packet.color26[2] = 0;
-    packet.color26[3] = 0xFF;
-    packet.field2C = 0xFF;
-    packet.field2D = 0xFF;
-    packet.field30 = 0;
-    packet.field2A = 1;
-    packet.field2E = 0;
-    packet.field2F = 1;
-    packet.field24 = (random_u32() % 201U) + 100;
-    packet.field34 = 0xF;
-    packet.field38 = 0.0f;
-    packet.field40 = 0.045f;
-    packet.field44 = 0.7f;
+    packet.maxFrameSpeed = 0x6231; packet.minFrameSpeed = 0x1A4D;
+    packet.color[0] = 0;
+    packet.color[1] = 0;
+    packet.color[2] = 0;
+    packet.color[3] = 0xFF;
+    packet.alpha = 0xFF;
+    packet.intensity = 0xFF;
+    packet.extraSize = 0;
+    packet.flags = 1;
+    packet.updateCallback = 0;
+    packet.expiredCallback = 1;
+    packet.timer = (random_u32() % 201U) + 100;
+    packet.finalUpdate = 0xF;
+    packet.accelerationY = 0.0f;
+    packet.shrinkRate = 0.045f;
+    packet.growthRate = 0.7f;
     packet.position[0] = position[0] + radius * waveX;
     packet.position[1] = position[3];
     packet.position[2] = position[1] + radius * waveZ;
-    packet.field3C = 10000.0f;
+    packet.ceilingY = 10000.0f;
     firstScale = random_fraction() * 0.5f + 1.0f;
     secondScale = random_fraction() * 0.5f + 1.0f;
-    packet.field0C = 22.6f * firstScale;
-    packet.field14 = 13.786f * firstScale;
-    packet.field10 = 57.969f * secondScale;
-    packet.field18 = 42.714f * secondScale;
-    packet.field1C = 118.763f * secondScale;
-    flame_create(packet.position, 0xA, 1, 0, arg0->fieldC, arg0->group);
-    arg0->timerE = (random_u32() % 51U) + 25;
+    packet.maxWidth = 22.6f * firstScale;
+    packet.minWidth = 13.786f * firstScale;
+    packet.maxHeight = 57.969f * secondScale;
+    packet.minHeight = 42.714f * secondScale;
+    packet.peakHeight = 118.763f * secondScale;
+    flame_create(packet.position, 0xA, 1, 0, emitter->eventKey, emitter->group);
+    emitter->timer = (random_u32() % 51U) + 25;
 }
 f32 math_atan2(f32, f32);
 Vec3f *camera_get_position(s32);
 f32 angle_difference_radians(f32, f32);
 void *memcpy(void *, const void *, u32);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
-void distant_flame_emitter_update(GameEF410Emitter *arg0) {
+void distant_flame_emitter_update(DiscFlameEmitter *emitter) {
     f32 *timer;
     Vec3f *vector;
-    GameEF410Spawned *created;
-    GameEF410Particle packet;
+    DistantFlame *created;
+    DiscFlameParams packet;
     f32 distance;
     f32 angle;
 
-    timer = &arg0->field28[0];
+    timer = &emitter->positionOrTime[0];
     *timer += random_fraction() * 20.0f * 1.0e-09f * gFrameTimeStep * 36447764.0f;
     if (*timer > 1.0f) {
         vector = camera_get_position(gViewCurrent);
         distance = vector->x * vector->x + vector->z * vector->z;
         if (2500000.0f < distance) {
-            packet.field20 = 0x6231;
-            packet.field22 = 0x1A4D;
+            packet.maxFrameSpeed = 0x6231;
+            packet.minFrameSpeed = 0x1A4D;
             packet.position[1] = -390.0f;
-            packet.color26[0] = 0;
-            packet.color26[1] = 0;
-            packet.color26[2] = 0;
-            packet.color26[3] = 255;
-            packet.field2D = 255;
-            packet.field2E = 20;
-            packet.field2F = 1;
-            packet.field30 = 4;
-            packet.field2A = 1;
-            packet.field34 = 25;
-            packet.field3C = 0.0f;
-            packet.field40 = 0.045f;
-            packet.field44 = 0.7f;
+            packet.color[0] = 0;
+            packet.color[1] = 0;
+            packet.color[2] = 0;
+            packet.color[3] = 255;
+            packet.intensity = 255;
+            packet.updateCallback = 20;
+            packet.expiredCallback = 1;
+            packet.extraSize = 4;
+            packet.flags = 1;
+            packet.finalUpdate = 25;
+            packet.ceilingY = 0.0f;
+            packet.shrinkRate = 0.045f;
+            packet.growthRate = 0.7f;
             do {
                 angle = random_fraction() * 5.8659425f + 0.957204f;
                 if (angle_difference_radians(math_atan2(vector->x, vector->z), angle) < 0.4f) {
@@ -525,17 +525,17 @@ void distant_flame_emitter_update(GameEF410Emitter *arg0) {
                                   &packet.position[0], &packet.position[2]);
                     firstScale = (random_fraction() * 1991.0f + 1985.0f) * 0.001f;
                     secondScale = (random_fraction() * 1493.0f + 3000.0f) * 0.001f;
-                    packet.field0C = 22.6f * firstScale;
-                    packet.field14 = 13.786f * firstScale;
-                    packet.field10 = 57.969f * secondScale;
-                    packet.field18 = 42.714f * secondScale;
-                    packet.field1C = 118.763f * secondScale;
-                    packet.field24 = random_u32() % 151U + 50;
-                    packet.field38 = random_fraction() * 500.0f * 0.001f;
-                    packet.field2C = random_u32() % 156U + 100;
-                    created = flame_create(packet.position, 10, 1, 0, arg0->fieldC, arg0->group);
+                    packet.maxWidth = 22.6f * firstScale;
+                    packet.minWidth = 13.786f * firstScale;
+                    packet.maxHeight = 57.969f * secondScale;
+                    packet.minHeight = 42.714f * secondScale;
+                    packet.peakHeight = 118.763f * secondScale;
+                    packet.timer = random_u32() % 151U + 50;
+                    packet.accelerationY = random_fraction() * 500.0f * 0.001f;
+                    packet.alpha = random_u32() % 156U + 100;
+                    created = flame_create(packet.position, 10, 1, 0, emitter->eventKey, emitter->group);
                     if (created != 0) {
-                        memcpy(&created->unk_160, &angle, 4U);
+                        memcpy(&created->angle, &angle, 4U);
                     }
                 }
                 *timer -= 1.0f;
@@ -549,87 +549,94 @@ void distant_flame_emitter_update(GameEF410Emitter *arg0) {
 }
 
 
-typedef struct T150C { u8 pad0[0x2C]; f32 unk2C, unk30, unk34, unk38; u8 pad3C[0x10]; f32 unk4C, unk50; u8 pad54[0xFC]; f32 unk150; } T150C;
+typedef struct DistantFlameMotion {
+    u8 unk_0[0x2C];
+    f32 width, height, unk_34, y;
+    u8 unk_3C[0x10];
+    f32 accelerationY, velocityY;
+    u8 unk_54[0xFC];
+    f32 shrinkRate;
+} DistantFlameMotion;
 
-s32 func_150C2FCC(T150C *arg0) {
+s32 distant_flame_shrink_and_move(DistantFlameMotion *flame) {
     f32 *dt = &gFrameTimeStep;
 
-    arg0->unk2C = arg0->unk2C - (arg0->unk2C * arg0->unk150);
-    arg0->unk30 = arg0->unk30 - (arg0->unk30 * arg0->unk150);
-    arg0->unk38 += (arg0->unk50 * *dt) + (((0.5f * arg0->unk4C) * *dt) * *dt);
-    arg0->unk50 += arg0->unk4C * *dt;
-    if ((arg0->unk2C < 10.0f) || (arg0->unk30 < 10.0f)) {
+    flame->width = flame->width - (flame->width * flame->shrinkRate);
+    flame->height = flame->height - (flame->height * flame->shrinkRate);
+    flame->y += (flame->velocityY * *dt) + (((0.5f * flame->accelerationY) * *dt) * *dt);
+    flame->velocityY += flame->accelerationY * *dt;
+    if ((flame->width < 10.0f) || (flame->height < 10.0f)) {
         return 0;
     }
     return 1;
 }
 
-s32 func_150C308C(void *arg0) {
-    u8 flag;
+s32 distant_flame_check_view(void *flame) {
+    u8 shortenTimer;
     f32 tmp1;
-    u8 sp1F;
-    f32 x;
-    f32 z;
+    u8 clearFlag;
+    f32 cameraX;
+    f32 cameraZ;
     f32 magnitude;
-    f32 *vector;
+    f32 *position;
 
-    flag = 0;
-    if (((BeamEffect *)arg0)->timer >= 6) {
-        sp1F = 0;
-        vector = (f32 *)camera_get_position(gViewCurrent);
-        x = vector[0];
-        tmp1 = vector[2];
-        z = (magnitude = tmp1);
-        tmp1 = x;
-        magnitude = tmp1 * tmp1 + magnitude * z;
+    shortenTimer = 0;
+    if (((BeamEffect *)flame)->timer >= 6) {
+        clearFlag = 0;
+        position = (f32 *)camera_get_position(gViewCurrent);
+        cameraX = position[0];
+        tmp1 = position[2];
+        cameraZ = (magnitude = tmp1);
+        tmp1 = cameraX;
+        magnitude = tmp1 * tmp1 + magnitude * cameraZ;
         if (magnitude < 2500000.0f) {
-            flag = 1;
+            shortenTimer = 1;
         } else {
-            flag = sp1F;
-            magnitude = vector[0];
+            shortenTimer = clearFlag;
+            magnitude = position[0];
             if (0.4f <
                 angle_difference_radians(math_atan2(magnitude,
-                                           vector[2]),
-                              ((GameEF410Spawned *)arg0)->unk_160)) {
-                flag = 1;
+                                           position[2]),
+                              ((DistantFlame *)flame)->angle)) {
+                shortenTimer = 1;
             }
         }
     }
-    if (flag != 0) {
-        ((BeamEffect *)arg0)->timer = 5;
+    if (shortenTimer != 0) {
+        ((BeamEffect *)flame)->timer = 5;
     }
     return 1;
 }
-Gfx *func_150C3160(Gfx *gdl, Actor *arg1)
+Gfx *actor_scroll_tile_four(Gfx *gdl, Actor *actor)
 {
-  s32 new_var2;
-  f32 t;
-  s32 v1;
-  s32 new_var;
-  s32 a0;
-  s32 d;
-  d = arg1->unk2E8;
-  if (d != 0)
+  s32 tileEndS;
+  f32 progress;
+  s32 tileStartS;
+  s32 scrollS;
+  s32 scrollT;
+  s32 duration;
+  duration = actor->unk2E8;
+  if (duration != 0)
   {
-    t = ((f32)arg1->unk2E4.w) / ((f32) d);
+    progress = ((f32)actor->unk2E4.w) / ((f32) duration);
   }
   else
   {
-    t = 1.0f;
+    progress = 1.0f;
   }
-  t = 1.0f - t;
-  new_var = (s32) ((500.0f * t) + 2.0f);
-  a0 = 2 - arg1->unk2EC;
-  v1 = new_var;
-  arg1->unk2EC = v1 / 3;
-  while (a0 < 0)
+  progress = 1.0f - progress;
+  scrollS = (s32) ((500.0f * progress) + 2.0f);
+  scrollT = 2 - actor->unk2EC;
+  tileStartS = scrollS;
+  actor->unk2EC = tileStartS / 3;
+  while (scrollT < 0)
   {
-    a0 += 0x40;
+    scrollT += 0x40;
   }
 
- { Gfx *_g = (Gfx *) (gdl++); _g->words.w0 = ((0xF2 << 24) | ((v1 & 0xFFF) << 12)) | (a0 & 0xFFF);
-    new_var2 = 0x1FE;
-    _g->words.w1 = ((4 << 24) | (new_var2 << 12)) | 0x3E;
+ { Gfx *_g = (Gfx *) (gdl++); _g->words.w0 = ((0xF2 << 24) | ((tileStartS & 0xFFF) << 12)) | (scrollT & 0xFFF);
+    tileEndS = 0x1FE;
+    _g->words.w1 = ((4 << 24) | (tileEndS << 12)) | 0x3E;
   }
   return gdl;
 }
@@ -638,30 +645,30 @@ void actor_apply_gravity(void *);
 void actor_update_ground(u8 *, f32);
 void actor_update_landing(u8 *, f32);
 void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
-void func_1507C324(void *, void *);
+void actor_sync_child_animation_time(void *, void *);
 void bot_add_danger_area(f32, f32, f32, f32);
 void actor_remove(u8 *, s32);
-void func_1506AC8C(void *, s32, void *);
+void actor_dispatch_projectile_effect(void *, s32, void *);
 
-typedef struct GameEF410Release {
+typedef struct TimedProjectileRelease {
     void *owner;
     Vec3f position;
     s32 index;
-} GameEF410Release;
+} TimedProjectileRelease;
 
-void func_150C3230(Actor *actor) {
+void actor_update_timed_attachment(Actor *actor) {
     u32 index;
     s32 mode;
     Actor *linked;
     s32 reason;
-    GameEF410Release release;
+    TimedProjectileRelease release;
 
     actor->noShoveFlags |= 0x04000000;
-    if (actor->unk222 != 0 && actor->parentIndexPlusOne == 0) {
+    if (actor->scriptTarget != 0 && actor->parentIndexPlusOne == 0) {
         actor->old_x_position = gActors[actor->owner - 1].x_position;
         actor->old_y_position = gActors[actor->owner - 1].y_position;
         actor->old_z_position = gActors[actor->owner - 1].z_position;
-        actor->unk222 = 0;
+        actor->scriptTarget = 0;
     }
     actor_move(actor);
     actor_apply_gravity(actor);
@@ -674,7 +681,7 @@ void func_150C3230(Actor *actor) {
     if (index != 0) {
         s32 kind;
 
-        actor->unk222 = index;
+        actor->scriptTarget = index;
         kind = gActors[index - 1].animationId.uh;
         if (kind == 0x1F9) {
             mode = 2;
@@ -688,7 +695,7 @@ void func_150C3230(Actor *actor) {
     }
     actor_play_animation(actor, mode, 0.0f, 0.0f, 0.0f, 0.0f, 0);
     if (actor->parentIndexPlusOne != 0) {
-        func_1507C324(actor, &gActors[actor->parentIndexPlusOne - 1]);
+        actor_sync_child_animation_time(actor, &gActors[actor->parentIndexPlusOne - 1]);
     }
     if (actor->unk2E4.w != 0) {
         if (actor->parentIndexPlusOne != 0) {
@@ -725,7 +732,7 @@ void func_150C3230(Actor *actor) {
             } else {
                 reason = 0xE;
             }
-            func_1506AC8C(actor, reason, &release);
+            actor_dispatch_projectile_effect(actor, reason, &release);
             actor_remove((u8 *)actor, 1);
         }
     }
@@ -738,7 +745,7 @@ void actor_update_carried(u8 *);
 void actor_update_physics(u8 *);
 u16 math_heading(f32, f32, s32);
 u8 actor_turn_towards(u8 *, u8, u16);
-void func_15052490(void *, u16, f32, f32);
+void actor_pitch_by_travel_direction(void *, u16, f32, f32);
 void actor_event_play_channel2_to_1800(void);
 void actor_event_play_channel1_to_1800(void);
 void sound_stop_actor_channel2(s32);
@@ -747,119 +754,119 @@ void sound_set_actor_channel2_volume(u8 *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_150C3574(Actor *arg0) {
-    f32 speed;
-    f32 dist;
-    f32 x;
-    f32 rate;
-    f32 z;
+void actor_update_rolling(Actor *actor) {
+    f32 brakeRate;
+    f32 travelSpeed;
+    f32 velocityX;
+    f32 rollRate;
+    f32 velocityZ;
     u16 angle;
-    u16 heading;
+    u16 turnHeading;
     s32 volume;
 
-    speed = 0.25f;
-    rate = 0.5f;
-    arg0->counter2 = 10;
-    if (arg0->id == 0x25) {
-        math_approach_xz(0.0f, 0.0f, 0.15f, &arg0->extraVelocityX, &arg0->extraVelocityZ);
-        speed = 0.1f;
-        if (arg0->unk87 & 1) {
-            arg0->unk224 = arg0->y_position;
+    brakeRate = 0.25f;
+    rollRate = 0.5f;
+    actor->counter2 = 10;
+    if (actor->id == 0x25) {
+        math_approach_xz(0.0f, 0.0f, 0.15f, &actor->extraVelocityX, &actor->extraVelocityZ);
+        brakeRate = 0.1f;
+        if (actor->unk87 & 1) {
+            actor->unk224 = actor->y_position;
         }
-        arg0->shadowSize = 0;
+        actor->shadowSize = 0;
     }
-    actor_approach_speed(0.0f, arg0, 2.0f, speed, 0);
-    arg0->gravity = 3.0f;
-    if (arg0->id == 0x10) {
-        rate = 0.375f;
+    actor_approach_speed(0.0f, actor, 2.0f, brakeRate, 0);
+    actor->gravity = 3.0f;
+    if (actor->id == 0x10) {
+        rollRate = 0.375f;
     }
-    if (arg0->id == 0xAC) {
-        rate = 1.5f;
+    if (actor->id == 0xAC) {
+        rollRate = 1.5f;
     }
-    rate *= 0.75f;
-    actor_run_script_movement((u8 *)arg0);
-    if (arg0->carrierActor != 0) {
-        actor_update_carried((u8 *)arg0);
+    rollRate *= 0.75f;
+    actor_run_script_movement((u8 *)actor);
+    if (actor->carrierActor != 0) {
+        actor_update_carried((u8 *)actor);
     }
-    actor_update_physics((u8 *)arg0);
-    arg0->unk_BC = (arg0->x_position - arg0->old_x_position) * gFrameTimeStepInverse;
-    x = arg0->unk_BC;
-    arg0->unk148 = (arg0->z_position - arg0->old_z_position) * gFrameTimeStepInverse;
-    z = arg0->unk148;
-    dist = sqrtf(x * x + z * z);
-    if ((dist + 4.0f) * 2.0f < arg0->xz_velocity) {
-        arg0->xz_velocity = dist * 2.0f;
+    actor_update_physics((u8 *)actor);
+    actor->unk_BC = (actor->x_position - actor->old_x_position) * gFrameTimeStepInverse;
+    velocityX = actor->unk_BC;
+    actor->unk148 = (actor->z_position - actor->old_z_position) * gFrameTimeStepInverse;
+    velocityZ = actor->unk148;
+    travelSpeed = sqrtf(velocityX * velocityX + velocityZ * velocityZ);
+    if ((travelSpeed + 4.0f) * 2.0f < actor->xz_velocity) {
+        actor->xz_velocity = travelSpeed * 2.0f;
     }
-    if (arg0->unk87 == 4) {
+    if (actor->unk87 == 4) {
         gActorEventParameter = 0xFF020133;
         gActorCurrent = gActors;
         actor_event_play_channel1_to_1800();
-        gActorCurrent = arg0;
-        arg0->extraVelocityX = arg0->unk_BC;
-        arg0->extraVelocityZ = arg0->unk148;
-        arg0->xz_velocity = 0.0f;
+        gActorCurrent = actor;
+        actor->extraVelocityX = actor->unk_BC;
+        actor->extraVelocityZ = actor->unk148;
+        actor->xz_velocity = 0.0f;
     }
-    arg0->unk87 *= 2;
-    if (dist > 0.5f && arg0->carrierActor == 0) {
-        arg0->targetAngle = math_heading(arg0->x_position - arg0->old_x_position,
-                                              arg0->old_z_position - arg0->z_position, 0);
+    actor->unk87 *= 2;
+    if (travelSpeed > 0.5f && actor->carrierActor == 0) {
+        actor->targetAngle = math_heading(actor->x_position - actor->old_x_position,
+                                              actor->old_z_position - actor->z_position, 0);
     }
-    angle = arg0->targetAngle;
-    if ((arg0->facingAngle - angle - 0x4000) & 0x8000) {
-        heading = angle;
+    angle = actor->targetAngle;
+    if ((actor->facingAngle - angle - 0x4000) & 0x8000) {
+        turnHeading = angle;
     } else {
-        heading = angle ^ 0x8000;
+        turnHeading = angle ^ 0x8000;
     }
-    actor_turn_towards((u8 *)arg0, 2, heading);
-    if (arg0->heightAboveGround > 30.0f) {
-        arg0->stickSpeed *= 0.9f;
+    actor_turn_towards((u8 *)actor, 2, turnHeading);
+    if (actor->heightAboveGround > 30.0f) {
+        actor->stickSpeed *= 0.9f;
     } else {
-        arg0->stickSpeed = dist * 2.0f;
+        actor->stickSpeed = travelSpeed * 2.0f;
     }
-    if (arg0->carrierActor != 0) {
-        arg0->stickSpeed = 0.0f;
+    if (actor->carrierActor != 0) {
+        actor->stickSpeed = 0.0f;
     }
-    func_15052490(arg0, arg0->targetAngle, arg0->stickSpeed,
-                  (2.0f - arg0->xz_scale) * rate);
-    if (arg0->stickSpeed < 0.2f) {
-        sound_stop_actor_channel2((s32)arg0);
-    } else if (sound_actor_channel2_is_playing((u8 *)arg0) == 0) {
-        if (arg0->id == 0xAC) {
+    actor_pitch_by_travel_direction(actor, actor->targetAngle, actor->stickSpeed,
+                  (2.0f - actor->xz_scale) * rollRate);
+    if (actor->stickSpeed < 0.2f) {
+        sound_stop_actor_channel2((s32)actor);
+    } else if (sound_actor_channel2_is_playing((u8 *)actor) == 0) {
+        if (actor->id == 0xAC) {
             gActorEventParameter = 0x630;
-        } else if (arg0->id == 0x25) {
+        } else if (actor->id == 0x25) {
             gActorEventParameter = 0x67A;
         } else {
             gActorEventParameter = 0x62A;
         }
         actor_event_play_channel2_to_1800();
     } else {
-        volume = arg0->stickSpeed * 2500.0f;
+        volume = actor->stickSpeed * 2500.0f;
         if (volume > 0x6D60) {
             volume = 0x6D60;
         }
-        if (arg0->id == 0x25) {
+        if (actor->id == 0x25) {
             volume >>= 1;
         }
-        sound_set_actor_channel2_volume((u8 *)arg0, volume);
+        sound_set_actor_channel2_volume((u8 *)actor, volume);
     }
-    if (arg0->stickSpeed < 0.2f) {
-        sound_stop_actor_channel2((s32)arg0);
+    if (actor->stickSpeed < 0.2f) {
+        sound_stop_actor_channel2((s32)actor);
     }
 }
 void actor_update_physics(u8 *);
 void actor_remove(u8 *, s32);
-void func_1506AC8C(void *, s32, void *);
-void func_150C1660(f32, f32, f32, u8);
-void func_150C3D5C(Actor *);
+void actor_dispatch_projectile_effect(void *, s32, void *);
+void projectile_emit_trail_arc(f32, f32, f32, u8);
+void projectile_emit_impact(Actor *);
 void motion_trail_start(u8 *, s32, s32);
-void func_151B9BF0(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
+void radial_sprite_emitter_create(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
 s32 sound_play_at_actor(s32, void *, u32, s16, s32);
 void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
 
-void func_150C3994(Actor *actor) {
+void actor_update_spinning_projectile(Actor *actor) {
     if (actor->interaction_state == 0x14) {
         if (actor->unk2E4.w == 0) {
-            func_151B9BF0(0x2F, 1, actor->x_position, actor->y_position + 30.0f,
+            radial_sprite_emitter_create(0x2F, 1, actor->x_position, actor->y_position + 30.0f,
                           actor->z_position, 0x7D0, 0x3E8, 0x190, 0xC8, 0xC00, 0xC00, 1, 1, 0,
                           0xFF, 0);
         } else {
@@ -874,12 +881,12 @@ void func_150C3994(Actor *actor) {
     if (actor->counter5 == 0) {
         actor->unk148 = 70.0f;
         if (actor->unk2E4.w == 0) {
-            func_151B9BF0(0x2F, 1, actor->x_position, actor->y_position + 30.0f,
+            radial_sprite_emitter_create(0x2F, 1, actor->x_position, actor->y_position + 30.0f,
                           actor->z_position, 0x898, 0x500, 0x320, 0x2BC, 0xC00, 0xC00, 0x14, 1,
                           0, 0xFF, 0);
-            func_150C1660(actor->x_position, actor->y_position + 30.0f,
+            projectile_emit_trail_arc(actor->x_position, actor->y_position + 30.0f,
                           actor->z_position, 0xFF);
-            func_1506AC8C(actor, 6, NULL);
+            actor_dispatch_projectile_effect(actor, 6, NULL);
         } else {
             motion_trail_start((u8 *)actor, 0x64, 0);
         }
@@ -898,7 +905,7 @@ void func_150C3994(Actor *actor) {
     actor->unk148 *= 0.96f;
     if ((actor->heightAboveGround == 0.0f && actor->counter5 >= 21 && actor->rootOffsetY == 0) ||
         actor->hasHit != 0 || actor->health == 0) {
-        func_150C3D5C(actor);
+        projectile_emit_impact(actor);
         sound_play_at_actor_overlap(0x93, actor, 0x7D00, 0xC8, 0x9C4);
         actor_remove((u8 *)actor, 1);
     }
@@ -908,20 +915,22 @@ s32 func_150C3D48(s32 arg0) {
 }
 void memory_free(void *);
 void func_151EF040(s32, s32 *);
-void func_151709B4(s32, s32, s32, s32, f32, u8, s32);
-void func_15171200(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
-void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
+void particle_sprite_scatter_upward(s32, s32, s32, s32, f32, u8, s32);
+void model_fragment_scatter(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
+void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 
-void func_150C3D5C(Actor *arg0) {
+void projectile_emit_impact(Actor *actor) {
     s32 check;
     void (*readCode)(s32, s32 *);
     u32 *code;
     LightSettings light;
     s32 position[3];
 
-    func_151B9BF0(0x2F, 1, (s16)(s32)arg0->x_position,
-                  (s16)(s32)arg0->y_position,
-                  (s16)(s32)arg0->z_position, 0x578, 0x500, 0x320,
+    radial_sprite_emitter_create(0x2F, 1, (s16)(s32)actor->x_position,
+                  (s16)(s32)actor->y_position,
+                  (s16)(s32)actor->z_position, 0x578, 0x500, 0x320,
                   0x4B0, 0x200, 0x200, 0x1E, 1, 0, 255, 0);
     check = 0xC23459B8;
     readCode = func_151EF040;
@@ -931,15 +940,15 @@ void func_150C3D5C(Actor *arg0) {
         code[0] = 0x03E00008;
         code[1] = 0;
     }
-    func_15171200(3, 0xCB, arg0->x_position, arg0->y_position,
-                   arg0->z_position, 10.0f, 1.0f, 2.0f, 60.0f, 3,
+    model_fragment_scatter(3, 0xCB, actor->x_position, actor->y_position,
+                   actor->z_position, 10.0f, 1.0f, 2.0f, 60.0f, 3,
                    60, -0.7f, 255, 0);
-    func_151709B4((s32)arg0->x_position,
-                   (s32)(arg0->y_position + 20.0f),
-                   (s32)arg0->z_position, 10, 2000.0f, 255, 0);
-    func_1516D99C((s16)(s32)arg0->x_position,
-                   (s16)(s32)arg0->y_position,
-                   (s16)(s32)arg0->z_position,
+    particle_sprite_scatter_upward((s32)actor->x_position,
+                   (s32)(actor->y_position + 20.0f),
+                   (s32)actor->z_position, 10, 2000.0f, 255, 0);
+    particle_emitter_create((s16)(s32)actor->x_position,
+                   (s16)(s32)actor->y_position,
+                   (s16)(s32)actor->z_position,
                    0xD, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 255, 0, 0, 0,
                    20, 20, 2, 0, 0, 0, 0, 0x51, 0x51, 0x51, 0x51, 10, 1,
                    0, 255, 10, 0x578, 0x190, 1, 1, 0, 1, 0, 0, 0, 0, 0, 255, 0);
@@ -947,9 +956,9 @@ void func_150C3D5C(Actor *arg0) {
     light.updateCallback = -1;
     light.timer = random_u32() % 11U + 10;
     light.callbackSet = 0;
-    position[0] = arg0->x_position;
-    position[1] = arg0->y_position;
-    position[2] = arg0->z_position;
+    position[0] = actor->x_position;
+    position[1] = actor->y_position;
+    position[2] = actor->z_position;
     light_effect_create(&light, position, random_u32() % 52U + 40,
                    255, 255, 90, 255, 0, 0, 255, 1);
 }

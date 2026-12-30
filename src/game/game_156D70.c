@@ -10,15 +10,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/game_object_seams.md
  */
 
-typedef struct Game156160Record {
-    u8 pad0[2];
-    s16 field_2;
-    f32 field_4;
-    f32 field_8;
-    u8 padC[0x18];
-} Game156160Record;
+typedef struct CameraPointInitState {
+    u8 unk_0[2];
+    s16 unk_2;
+    f32 unk_4;
+    f32 unk_8;
+    u8 unk_C[0x18];
+} CameraPointInitState;
 
-extern Game156160Record D_800DC028[];
+extern CameraPointInitState gCameraPointInitStates[];
 
 
 /* This unit's complete .data section, 0x80089550-0x80089552 plus end-of-object
@@ -28,11 +28,11 @@ extern Game156160Record D_800DC028[];
  */
 s16 gCameraPointCount = 0;
 
-void func_151298C0(Camera *arg0, s32 arg1) {
+void camera_init_point_state(Camera *camera, s32 resource) {
     if (gCameraPointCount != 0) {
-        D_800DC028[arg0->viewIndex].field_2 = 0;
-        D_800DC028[arg0->viewIndex].field_4 = -1.0f;
-        D_800DC028[arg0->viewIndex].field_8 = 0.011111111f;
+        gCameraPointInitStates[camera->viewIndex].unk_2 = 0;
+        gCameraPointInitStates[camera->viewIndex].unk_4 = -1.0f;
+        gCameraPointInitStates[camera->viewIndex].unk_8 = 0.011111111f;
     }
 }
 void vector_scale(void *, f32, void *);

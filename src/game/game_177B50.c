@@ -9,30 +9,30 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
-typedef struct Game177B50Vertex {
+typedef struct ProgressBeamVertex {
     s16 x, y, z, flag;
     u8 other[8];
-} Game177B50Vertex;
+} ProgressBeamVertex;
 
-typedef struct Game177B50Beam {
-    u8 unknown0[0x2C];
+typedef struct ProgressBeam {
+    u8 unk_0[0x2C];
     f32 width;
     f32 progress;
     Vec3f start;
     Vec3f end;
     f32 range;
-    u8 unknown50[0x70];
+    u8 unk_50[0x70];
     u8 vertexTemplate[0x40];
     u8 *buffers[1];
-} Game177B50Beam;
+} ProgressBeam;
 
 void *memcpy(void *, const void *, u32);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void *func_1514A6A0(Game177B50Beam *arg0, s16 arg1) {
-    Game177B50Vertex *vertices;
+void *beam_build_vertices_to_progress(ProgressBeam *beam, s16 view) {
+    ProgressBeamVertex *vertices;
     void *result;
     Vec3f *eye;
     Vec3f tip;
@@ -44,39 +44,39 @@ void *func_1514A6A0(Game177B50Beam *arg0, s16 arg1) {
     f32 limit;
     u8 fresh;
 
-    double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(beam->buffers, view, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            memcpy(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
-            memcpy(arg0->buffers[arg1] + 0x40, arg0->vertexTemplate, 0x40);
+            memcpy(beam->buffers[view], beam->vertexTemplate, 0x40);
+            memcpy(beam->buffers[view] + 0x40, beam->vertexTemplate, 0x40);
         }
     } else {
         return NULL;
     }
-    dx = arg0->end.x - arg0->start.x;
-    dy = arg0->end.y - arg0->start.y;
-    dz = arg0->end.z - arg0->start.z;
-    tip.x = arg0->start.x + dx * arg0->progress;
-    tip.y = arg0->start.y + dy * arg0->progress;
-    tip.z = arg0->start.z + dz * arg0->progress;
-    eye = &gCameras[arg1].position;
-    dx = tip.x - arg0->start.x;
-    dy = tip.y - arg0->start.y;
-    dz = tip.z - arg0->start.z;
+    dx = beam->end.x - beam->start.x;
+    dy = beam->end.y - beam->start.y;
+    dz = beam->end.z - beam->start.z;
+    tip.x = beam->start.x + dx * beam->progress;
+    tip.y = beam->start.y + dy * beam->progress;
+    tip.z = beam->start.z + dz * beam->progress;
+    eye = &gCameras[view].position;
+    dx = tip.x - beam->start.x;
+    dy = tip.y - beam->start.y;
+    dz = tip.z - beam->start.z;
     distance = dx * dx + dy * dy + dz * dz;
-    limit = arg0->range * arg0->range;
+    limit = beam->range * beam->range;
     if (distance < limit) {
         f32 factor;
 
-        factor = 1.0f - sqrtf(distance) / arg0->range;
+        factor = 1.0f - sqrtf(distance) / beam->range;
         dx += dx * factor;
         dy += dy * factor;
         dz += dz * factor;
     }
-    vx = arg0->start.x - eye->x;
-    vy = arg0->start.y - eye->y;
-    vz = arg0->start.z - eye->z;
+    vx = beam->start.x - eye->x;
+    vy = beam->start.y - eye->y;
+    vz = beam->start.z - eye->z;
     nx = dy * vz - vy * dz;
     ny = dz * vx - vz * dx;
     nz = dx * vy - vx * dy;
@@ -88,19 +88,19 @@ void *func_1514A6A0(Game177B50Beam *arg0, s16 arg1) {
     } else {
         f32 scale;
 
-        scale = arg0->width / sqrtf(lengthSquared);
+        scale = beam->width / sqrtf(lengthSquared);
         nx *= scale;
         ny *= scale;
         nz *= scale;
     }
-    vertices->x = arg0->start.x + nx;
-    vertices->y = arg0->start.y + ny;
-    vertices->z = arg0->start.z + nz;
+    vertices->x = beam->start.x + nx;
+    vertices->y = beam->start.y + ny;
+    vertices->z = beam->start.z + nz;
     vertices->flag = 0;
     vertices++;
-    vertices->x = arg0->start.x - nx;
-    vertices->y = arg0->start.y - ny;
-    vertices->z = arg0->start.z - nz;
+    vertices->x = beam->start.x - nx;
+    vertices->y = beam->start.y - ny;
+    vertices->z = beam->start.z - nz;
     vertices->flag = 0;
     vertices++;
     dx = -dx;
@@ -120,7 +120,7 @@ void *func_1514A6A0(Game177B50Beam *arg0, s16 arg1) {
     } else {
         f32 scale;
 
-        scale = arg0->width / sqrtf(lengthSquared);
+        scale = beam->width / sqrtf(lengthSquared);
         nx *= scale;
         ny *= scale;
         nz *= scale;
@@ -138,36 +138,36 @@ void *func_1514A6A0(Game177B50Beam *arg0, s16 arg1) {
 }
 typedef struct {
     Vec3f position;
-    f32 field0C;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    s16 field20;
-    s16 field22;
-    s16 field24;
-    u8 color26[4];
-    s16 field2A;
-    u8 field2C;
-    u8 field2D;
-    u8 field2E;
-    u8 field2F;
-    s32 field30;
-    u8 field34;
-    u8 pad35[3];
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-} Game177B50Particle;
+    f32 maxWidth;
+    f32 maxHeight;
+    f32 minWidth;
+    f32 minHeight;
+    f32 peakHeight;
+    s16 maxFrameSpeed;
+    s16 minFrameSpeed;
+    s16 timer;
+    u8 color[4];
+    s16 flags;
+    u8 alpha;
+    u8 intensity;
+    u8 updateCallback;
+    u8 expiredCallback;
+    s32 extraSize;
+    u8 finalUpdate;
+    u8 unk_35[3];
+    f32 accelerationY;
+    f32 ceilingY;
+    f32 shrinkRate;
+    f32 growthRate;
+} CircleFlameParams;
 
 void *flame_create(f32 *, u8, u8, u8, u8, s32);
 f32 random_fraction(void);
 
-void flames_create_in_circle(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
-                   f32 arg5, f32 arg6, f32 arg7, f32 arg8,
-                   s16 arg9, s16 arg10, u8 arg11) {
-    Game177B50Particle particle;
+void flames_create_in_circle(f32 x, f32 y, f32 z, f32 radiusLimit, s16 count,
+                   f32 xScaleBase, f32 xScaleRange, f32 yScaleBase, f32 yScaleRange,
+                   s16 lifeBase, s16 lifeRange, u8 expiredCallback) {
+    CircleFlameParams particle;
     f32 radius;
     f32 xScale;
     f32 sine;
@@ -175,233 +175,233 @@ void flames_create_in_circle(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
     f32 yScale;
     u8 angle;
 
-    if (arg4 > 0) {
-        particle.field20 = 0x6231; particle.field22 = 0x1A4D;
-        particle.color26[0] = 0;
-        particle.color26[1] = 0;
-        particle.color26[2] = 0;
-        particle.color26[3] = 0xFF;
-        particle.field2A = 1;
-        particle.field2C = 0xFF;
-        particle.field2D = 0xFF;
-        particle.field30 = 0;
-        particle.field2E = 0;
-        particle.field2F = arg11;
-        particle.field34 = 0xF;
-        particle.position.y = arg1;
-        particle.field38 = 0.0f;
-        particle.field40 = 0.045f;
-        particle.field44 = 0.7f;
+    if (count > 0) {
+        particle.maxFrameSpeed = 0x6231; particle.minFrameSpeed = 0x1A4D;
+        particle.color[0] = 0;
+        particle.color[1] = 0;
+        particle.color[2] = 0;
+        particle.color[3] = 0xFF;
+        particle.flags = 1;
+        particle.alpha = 0xFF;
+        particle.intensity = 0xFF;
+        particle.extraSize = 0;
+        particle.updateCallback = 0;
+        particle.expiredCallback = expiredCallback;
+        particle.finalUpdate = 0xF;
+        particle.position.y = y;
+        particle.accelerationY = 0.0f;
+        particle.shrinkRate = 0.045f;
+        particle.growthRate = 0.7f;
         do {
             angle = random_u32() & 0xFF;
             sine = effect_cos_byte(angle - 0x40);
             cosine = effect_cos_byte(angle);
-            radius = random_fraction() * arg3;
-            xScale = random_fraction() * arg6 + arg5;
+            radius = random_fraction() * radiusLimit;
+            xScale = random_fraction() * xScaleRange + xScaleBase;
             yScale = random_fraction();
-            particle.position.x = radius * sine + arg0;
-            particle.position.z = radius * cosine + arg2;
-            particle.field0C = 22.6f * xScale;
-            particle.field14 = 13.786f * xScale;
-            yScale = yScale * arg8 + arg7;
-            particle.field10 = 57.969f * yScale;
-            particle.field18 = 42.714f * yScale;
-            particle.field1C = 118.763f * yScale;
-            particle.field24 = random_u32() % (u32)(arg10 + 1) + arg9;
+            particle.position.x = radius * sine + x;
+            particle.position.z = radius * cosine + z;
+            particle.maxWidth = 22.6f * xScale;
+            particle.minWidth = 13.786f * xScale;
+            yScale = yScale * yScaleRange + yScaleBase;
+            particle.maxHeight = 57.969f * yScale;
+            particle.minHeight = 42.714f * yScale;
+            particle.peakHeight = 118.763f * yScale;
+            particle.timer = random_u32() % (u32)(lifeRange + 1) + lifeBase;
             flame_create(&particle.position.x, 0xA, 0, 0, 0xFF, 1);
-            arg4 -= 1;
-        } while (arg4 != 0);
+            count -= 1;
+        } while (count != 0);
     }
 }
 
-void flame_create_short_lived(Vec3f *arg0, s32 arg1, s32 group) {
-    Game177B50Particle particle;
-    f32 x_scale;
-    f32 y_scale;
+void flame_create_short_lived(Vec3f *position, s32 eventKey, s32 group) {
+    CircleFlameParams particle;
+    f32 xScale;
+    f32 yScale;
     f32 random_y;
 
-    particle.field20 = 0x6231; particle.field22 = 0x1A4D;
-    particle.position = *arg0;
-    particle.color26[0] = 0;
-    particle.color26[1] = 0;
-    particle.color26[2] = 0;
-    particle.color26[3] = 0xFF;
-    particle.field2D = 0xFF;
-    particle.field2E = 0;
-    particle.field2F = 1;
-    particle.field30 = 0;
-    particle.field2A = 1;
-    particle.field34 = 0x1C;
-    particle.field3C = 0.0f;
-    particle.field40 = 0.080000006f;
-    particle.field44 = 0.4f;
-    x_scale = (random_fraction() * 501.0f + 999.0f) * 0.001f;
+    particle.maxFrameSpeed = 0x6231; particle.minFrameSpeed = 0x1A4D;
+    particle.position = *position;
+    particle.color[0] = 0;
+    particle.color[1] = 0;
+    particle.color[2] = 0;
+    particle.color[3] = 0xFF;
+    particle.intensity = 0xFF;
+    particle.updateCallback = 0;
+    particle.expiredCallback = 1;
+    particle.extraSize = 0;
+    particle.flags = 1;
+    particle.finalUpdate = 0x1C;
+    particle.ceilingY = 0.0f;
+    particle.shrinkRate = 0.080000006f;
+    particle.growthRate = 0.4f;
+    xScale = (random_fraction() * 501.0f + 999.0f) * 0.001f;
     random_y = random_fraction();
-    particle.field0C = 22.6f * x_scale;
-    particle.field14 = 13.786f * x_scale;
-    y_scale = (random_y * 1007.0f + 1505.0f) * 0.001f;
-    particle.field10 = 57.969f * y_scale;
-    particle.field18 = 42.714f * y_scale;
-    particle.field1C = 118.763f * y_scale;
-    particle.field24 = random_u32() % 17U + 0x10;
-    particle.field38 = (random_fraction() * 347.0f + 50.0f) * 0.001f;
-    particle.field2C = random_u32() % 156U + 0x64;
-    flame_create(&particle.position.x, 10, 0, 0, ((u8 *)&arg1)[3], group);
+    particle.maxWidth = 22.6f * xScale;
+    particle.minWidth = 13.786f * xScale;
+    yScale = (random_y * 1007.0f + 1505.0f) * 0.001f;
+    particle.maxHeight = 57.969f * yScale;
+    particle.minHeight = 42.714f * yScale;
+    particle.peakHeight = 118.763f * yScale;
+    particle.timer = random_u32() % 17U + 0x10;
+    particle.accelerationY = (random_fraction() * 347.0f + 50.0f) * 0.001f;
+    particle.alpha = random_u32() % 156U + 0x64;
+    flame_create(&particle.position.x, 10, 0, 0, ((u8 *)&eventKey)[3], group);
 }
 
-typedef struct Game177B50Decay {
-    u8 pad0[0x2C];
-    f32 width, height, unk34, offset;
-    u8 pad3C[0x10];
-    f32 acceleration, velocity;
-    u8 pad54[0xFC];
-    f32 decay;
-} Game177B50Decay;
+typedef struct ShrinkingFlame {
+    u8 unk_0[0x2C];
+    f32 width, height, x, y;
+    u8 unk_3C[0x10];
+    f32 accelerationY, velocityY;
+    u8 unk_54[0xFC];
+    f32 shrinkRate;
+} ShrinkingFlame;
 
-s32 func_1514AF74(Game177B50Decay *arg0) {
+s32 flame_shrink_with_acceleration(ShrinkingFlame *flame) {
     f32 *dt = &gFrameTimeStep;
 
-    arg0->width = arg0->width - (arg0->width * arg0->decay);
-    arg0->height = arg0->height - (arg0->height * arg0->decay);
-    arg0->offset += (arg0->velocity * *dt) + (((0.5f * arg0->acceleration) * *dt) * *dt);
-    arg0->velocity += arg0->acceleration * *dt;
-    if ((arg0->width < 10.0f) || (arg0->height < 10.0f)) {
+    flame->width = flame->width - (flame->width * flame->shrinkRate);
+    flame->height = flame->height - (flame->height * flame->shrinkRate);
+    flame->y += (flame->velocityY * *dt) + (((0.5f * flame->accelerationY) * *dt) * *dt);
+    flame->velocityY += flame->accelerationY * *dt;
+    if ((flame->width < 10.0f) || (flame->height < 10.0f)) {
         return 0;
     }
     return 1;
 }
 
-void flames_create_around_point(Vec3f *arg0, u8 arg1, s32 group) {
+void flames_create_around_point(Vec3f *center, u8 eventKey, s32 group) {
     f32 count;
-    Game177B50Particle particle;
+    CircleFlameParams particle;
     f32 xScale;
     f32 yScale;
 
     count = (random_fraction() * 20.0f + 29.0f) * 0.0001f * 5541.7695f;
     if (count > 1.0f) {
-        particle.field20 = 0x6231;
-        particle.field22 = 0x1A4D;
-        particle.position.y = arg0->y;
-        particle.field3C = 0.0f;
-        particle.color26[0] = 0;
-        particle.color26[1] = 0;
-        particle.color26[2] = 0;
-        particle.color26[3] = 0xFF;
-        particle.field2D = 0xFF;
-        particle.field2E = 0;
-        particle.field2F = 1;
-        particle.field30 = 0;
-        particle.field2A = 1;
-        particle.field34 = 0x1C;
+        particle.maxFrameSpeed = 0x6231;
+        particle.minFrameSpeed = 0x1A4D;
+        particle.position.y = center->y;
+        particle.ceilingY = 0.0f;
+        particle.color[0] = 0;
+        particle.color[1] = 0;
+        particle.color[2] = 0;
+        particle.color[3] = 0xFF;
+        particle.intensity = 0xFF;
+        particle.updateCallback = 0;
+        particle.expiredCallback = 1;
+        particle.extraSize = 0;
+        particle.flags = 1;
+        particle.finalUpdate = 0x1C;
         do {
             math_polar_to_xy((s16)(random_u32() & 0xFF), random_fraction() * 42.0f,
                           &particle.position.x, &particle.position.z);
-            particle.position.x += arg0->x;
-            particle.position.z += arg0->z;
-            particle.field40 = (random_fraction() * 16.0f + 29.0f) * 0.001f;
-            particle.field44 = (random_fraction() * 600.0f + 400.0f) * 0.001f;
+            particle.position.x += center->x;
+            particle.position.z += center->z;
+            particle.shrinkRate = (random_fraction() * 16.0f + 29.0f) * 0.001f;
+            particle.growthRate = (random_fraction() * 600.0f + 400.0f) * 0.001f;
             xScale = (random_fraction() * 1205.0f + 304.0f) * 0.001f;
             yScale = (random_fraction() * 1006.0f + 504.0f) * 0.001f;
-            particle.field0C = 22.6f * xScale;
-            particle.field14 = 13.786f * xScale;
-            particle.field10 = 57.969f * yScale;
-            particle.field18 = 42.714f * yScale;
-            particle.field1C = 118.763f * yScale;
-            particle.field24 = random_u32() % 31U + 0x14;
-            particle.field38 = random_fraction() * 497.0f * 0.001f;
-            particle.field2C = random_u32() % 156U + 0x64;
-            flame_create(&particle.position.x, 10, 0, 0, arg1, group);
+            particle.maxWidth = 22.6f * xScale;
+            particle.minWidth = 13.786f * xScale;
+            particle.maxHeight = 57.969f * yScale;
+            particle.minHeight = 42.714f * yScale;
+            particle.peakHeight = 118.763f * yScale;
+            particle.timer = random_u32() % 31U + 0x14;
+            particle.accelerationY = random_fraction() * 497.0f * 0.001f;
+            particle.alpha = random_u32() % 156U + 0x64;
+            flame_create(&particle.position.x, 10, 0, 0, eventKey, group);
             count -= 1.0f;
         } while (count > 1.0f);
     }
 }
 
-typedef struct Game1514B364Debris {
+typedef struct LavaTrailEmission {
     Vec3f position;
-    f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
+    f32 widthBase, widthRange, gravityBase, gravityRange, speedBase, speedRange;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
-    s16 fadeBase, fadeRange, lifeBase, lifeRange;
-    u8 green, red, pad3A[2];
+    s16 capacityBase, capacityRange, lifeBase, lifeRange;
+    u8 texture, motionFlags, unk_3A[2];
     s32 callbacks[6];
-    u8 blue, alpha;
-} Game1514B364Debris;
+    u8 intensity, alpha;
+} LavaTrailEmission;
 
 s32 collision_find_ground(f32 *, u16, f32, void *);
-void colored_trail_emit(Game152B38Config *, u8, s32);
+void colored_trail_emit(ColoredTrailEmission *, u8, s32);
 void motion_trail_emit(void *, u8);
 
-void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
+void lava_impact_create_effects(Vec3f *origin, s32 ground, u8 eventKey, s32 group) {
     Vec3f position;
 
-    position = *arg0;
+    position = *origin;
     {
         Vec3f probe;
-        Game152B38Config burst;
-        Game1514B364Debris debris;
+        ColoredTrailEmission burst;
+        LavaTrailEmission debris;
         BeamEffectParams packet;
 
-        probe.x = arg0->x;
-        probe.y = arg0->y + 200.0f;
-        probe.z = arg0->z;
-        if (collision_find_ground(&probe.x, 0, arg0->y - 200.0f, (void *)arg1) != 0) {
+        probe.x = origin->x;
+        probe.y = origin->y + 200.0f;
+        probe.z = origin->z;
+        if (collision_find_ground(&probe.x, 0, origin->y - 200.0f, (void *)ground) != 0) {
             burst.countBase = 10;
             burst.countRange = 0;
-            burst.sizeBase = 9.900001f;
-            burst.sizeRange = 21.0f;
-            burst.spreadBase = -3.0000002f;
-            burst.spreadRange = 1.016f;
+            burst.widthBase = 9.900001f;
+            burst.widthRange = 21.0f;
+            burst.gravityBase = -3.0000002f;
+            burst.gravityRange = 1.016f;
             burst.speedBase = 30.0f;
             burst.speedRange = 30.4f;
             burst.yawBase = 0;
             burst.yawRange = 0xFF;
             burst.pitchBase = -0x3F;
             burst.pitchRange = 0x2B;
-            burst.burstBase = 4;
-            burst.burstRange = 5;
+            burst.capacityBase = 4;
+            burst.capacityRange = 5;
             burst.lifeBase = 0x1E;
             burst.lifeRange = 0x1E;
-            burst.kind = 1;
-            burst.unk_42 = 0xC;
-            burst.unk_43 = 2;
-            burst.unk_44 = 3;
-            burst.colorBase[0] = 0xB4;
-            burst.colorBase[1] = 0;
-            burst.colorBase[2] = 0;
-            burst.colorBase[3] = 0x9B;
-            burst.colorRange[0] = 0x32;
-            burst.colorRange[1] = 0x64;
+            burst.trailFlags = 1;
+            burst.motionFlags = 0xC;
+            burst.primMode = 2;
+            burst.envMode = 3;
+            burst.secondColorBase[0] = 0xB4;
+            burst.secondColorBase[1] = 0;
+            burst.secondColorBase[2] = 0;
+            burst.secondColorBase[3] = 0x9B;
+            burst.secondColorRange[0] = 0x32;
+            burst.secondColorRange[1] = 0x64;
+            burst.secondColorRange[2] = 0;
+            burst.secondColorRange[3] = 0x64;
+            burst.colorBase[0] = 0xFF;
+            burst.colorBase[1] = 0xFF;
+            burst.colorBase[2] = 0xFF;
+            burst.colorBase[3] = 0xFF;
+            burst.colorRange[0] = 0;
+            burst.colorRange[1] = 0;
             burst.colorRange[2] = 0;
-            burst.colorRange[3] = 0x64;
-            burst.fadeBase[0] = 0xFF;
-            burst.fadeBase[1] = 0xFF;
-            burst.fadeBase[2] = 0xFF;
-            burst.fadeBase[3] = 0xFF;
-            burst.fadeRange[0] = 0;
-            burst.fadeRange[1] = 0;
-            burst.fadeRange[2] = 0;
-            burst.fadeRange[3] = 0;
-            burst.unk_55 = 0xFF;
-            burst.unk_56 = 0;
-            burst.unk_57 = 1;
-            burst.unk_58 = 0x24;
-            burst.flags = 0x200005;
-            burst.mode = 0x60600;
-            burst.duration = 0x14;
-            burst.period = 0xC;
-            burst.repeat = 1;
-            burst.unk_6A = 0;
-            burst.scale = 1.0;
-            burst.unk_70 = -1;
-            burst.unk_71 = 0;
+            burst.colorRange[3] = 0;
+            burst.intensityBase = 0xFF;
+            burst.intensityRange = 0;
+            burst.renderMode = 1;
+            burst.combineMode = 0x24;
+            burst.geometrySet = 0x200005;
+            burst.geometryClear = 0x60600;
+            burst.fadeOutStart = 0x14;
+            burst.fadeOutRate = 0xC;
+            burst.widthDecayStart = 1;
+            burst.widthDecayPaused = 0;
+            burst.widthDecayFactor = 1.0;
+            burst.pointCallback = -1;
+            burst.lengthCallback = 0;
             burst.unk_72 = -1;
             burst.unk_73 = -1;
             burst.position = position;
-            colored_trail_emit(&burst, arg2, group);
+            colored_trail_emit(&burst, eventKey, group);
             debris.position = position;
-            debris.sizeBase = 3.99f;
-            debris.sizeRange = 8.11f;
-            debris.growthBase = 0.60200006f;
-            debris.growthRange = 0.407f;
+            debris.widthBase = 3.99f;
+            debris.widthRange = 8.11f;
+            debris.gravityBase = 0.60200006f;
+            debris.gravityRange = 0.407f;
             debris.speedBase = 10.139999f;
             debris.speedRange = 10.2699995f;
             debris.countBase = 8;
@@ -410,22 +410,22 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
             debris.yawRange = 0xFF;
             debris.pitchBase = -0x40;
             debris.pitchRange = 0x2C;
-            debris.fadeBase = 5;
-            debris.fadeRange = 4;
+            debris.capacityBase = 5;
+            debris.capacityRange = 4;
             debris.lifeBase = 0x42;
             debris.lifeRange = 0x1E;
-            debris.green = 0xA;
-            debris.red = 0x21;
+            debris.texture = 0xA;
+            debris.motionFlags = 0x21;
             debris.callbacks[0] = 1;
             debris.callbacks[1] = 0xC;
             debris.callbacks[2] = 0;
             debris.callbacks[3] = 0;
             debris.callbacks[4] = 0;
             debris.callbacks[5] = 0;
-            debris.blue = 0xFF;
+            debris.intensity = 0xFF;
             debris.alpha = random_u32() % 101U + 0x9B;
             motion_trail_emit(&debris, 0xFF);
-            flames_create_around_point(&position, arg2, group);
+            flames_create_around_point(&position, eventKey, group);
             {
                 f32 height = position.y + 10.0f;
                 packet.texture = 0x38;
@@ -455,45 +455,45 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
                 packet.blue = random_u32() % 1U;
                 beam_effect_create_on_ground(&packet, 0, 0x12, 0x1D, 0,
                               (random_u32() & 1) + (random_u32() & 1),
-                              random_u32() & 0xFF, 100.0f, 100.0f, 0, arg1 + 4,
-                              0, 0, arg2, group);
+                              random_u32() & 0xFF, 100.0f, 100.0f, 0, ground + 4,
+                              0, 0, eventKey, group);
             }
         }
     }
 }
-s32 func_1514B844(TrailEffect *arg0) {
+s32 lava_trail_fade(TrailEffect *trail) {
     s16 timer;
-    s32 temp_a0;
+    s32 alphaLimit;
     TrailMotion *motion;
 
-    motion = arg0->data;
-    timer = arg0->timer;
+    motion = trail->data;
+    timer = trail->timer;
     if (timer < 0x10) {
-        temp_a0 = timer * 0x10;
-        if (temp_a0 < motion->alpha) {
-            motion->alpha = temp_a0;
+        alphaLimit = timer * 0x10;
+        if (alphaLimit < motion->alpha) {
+            motion->alpha = alphaLimit;
         }
     }
     return 1;
 }
 
-s32 func_1514B87C(BeamEffect *arg0) {
-    f32 temp_fv0;
+s32 lava_ground_beam_grow(BeamEffect *beam) {
+    f32 step;
 
-    temp_fv0 = arg0->unk_4C.x * gFrameTimeStep;
-    arg0->width = (arg0->width + temp_fv0);
-    arg0->height = (arg0->height + temp_fv0);
+    step = beam->unk_4C.x * gFrameTimeStep;
+    beam->width = (beam->width + step);
+    beam->height = (beam->height + step);
     return 1;
 }
-s32 func_1514B8B0(BeamEffect *arg0) {
+s32 lava_ground_beam_fade(BeamEffect *beam) {
     s16 timer;
-    s32 temp_v1;
+    s32 alphaLimit;
 
-    timer = arg0->timer;
+    timer = beam->timer;
     if (timer < 0x10) {
-        temp_v1 = timer * 0x10;
-        if (temp_v1 < (s32)arg0->alpha) {
-            arg0->alpha = (u8) temp_v1;
+        alphaLimit = timer * 0x10;
+        if (alphaLimit < (s32)beam->alpha) {
+            beam->alpha = (u8) alphaLimit;
         }
     }
     return 1;
@@ -501,46 +501,46 @@ s32 func_1514B8B0(BeamEffect *arg0) {
 void *memcpy(void *, const void *, u32);
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
-void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 lifetime, u8 arg3,
-                     Vec3f *arg4, f32 arg5, f32 arg6, f32 arg7,
-                     u8 arg8, u8 arg9, u8 arg10, s32 arg11, u8 arg12,
-                     s16 arg13, s16 arg14, s32 arg15, u8 arg16, s32 group) {
+void *rising_beam_create(Vec3f *position, f32 *size, s16 lifetime, u8 alpha,
+                     Vec3f *initialVelocity, f32 acceleration, f32 retention, f32 tipBlend,
+                     u8 updateCallback, u8 updateCallback2, u8 expiredCallback, s32 texture, u8 options,
+                     s16 fadeTime, s16 fadeRate, s32 extraBytes, u8 eventKey, s32 group) {
     BeamEffect *result;
     BeamEffectParams particle;
-    Game177B50Motion motion;
-    s32 flag1;
+    RisingBeamMotion motion;
+    s32 optionFlag;
     s32 timed;
-    s32 flag2;
+    s32 flagsOrFlip;
 
-    if (arg4 != NULL) {
-        motion.direction = *arg4;
+    if (initialVelocity != NULL) {
+        motion.velocity = *initialVelocity;
     } else {
-        motion.direction.x = 0.0f;
-        motion.direction.y = 0.0f;
-        motion.direction.z = 0.0f;
+        motion.velocity.x = 0.0f;
+        motion.velocity.y = 0.0f;
+        motion.velocity.z = 0.0f;
     }
-    motion.velocity.x = arg5;
+    motion.parameters.x = acceleration;
     motion.values[7] = 0.0f;
     motion.values[8] = 0.0f;
     motion.values[12] = 0.0f;
     particle.frameSpeed = 0x3E3F;
     motion.values[13] = 15935.0f;
     motion.values[11] = 15935.0f;
-    motion.velocity.y = arg6;
-    motion.velocity.z = arg7;
+    motion.parameters.y = retention;
+    motion.parameters.z = tipBlend;
     motion.values[9] = 6733.0f;
     motion.values[10] = 18404.0f;
-    motion.values[0] = arg1[0] * 15.045272f;
-    motion.values[2] = arg1[0] * 5.8676558f;
-    motion.values[4] = arg1[0] * 12.111444f;
+    motion.values[0] = size[0] * 15.045272f;
+    motion.values[2] = size[0] * 5.8676558f;
+    motion.values[4] = size[0] * 12.111444f;
     particle.width = 0.0f;
-    motion.values[1] = arg1[1] * 0.396174f;
-    motion.values[3] = arg1[1] * 0.1042563f;
-    motion.values[6] = arg1[1] * 0.5197371f;
-    motion.values[5] = arg1[1] * 0.34404588f;
+    motion.values[1] = size[1] * 0.396174f;
+    motion.values[3] = size[1] * 0.1042563f;
+    motion.values[6] = size[1] * 0.5197371f;
+    motion.values[5] = size[1] * 0.34404588f;
     particle.height = 0.0f;
     particle.callbackSet = 0;
-    particle.texture = arg11;
+    particle.texture = texture;
     particle.modes = 0x2203;
     if (lifetime == -1) particle.timer = 300;
     else particle.timer = lifetime;
@@ -549,64 +549,65 @@ void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 lifetime, u8 arg3,
     particle.green = 255;
     particle.blue = 255;
     particle.colorAlpha = 255;
-    particle.position = *arg0;
-    particle.unk_28.x = arg0->x;
-    particle.unk_28.y = arg0->y + 100.0f;
-    particle.unk_28.z = arg0->z;
+    particle.position = *position;
+    particle.unk_28.x = position->x;
+    particle.unk_28.y = position->y + 100.0f;
+    particle.unk_28.z = position->z;
     particle.unk_34.x = 1.0f;
     particle.unk_34.y = 1.0f;
     particle.unk_34.z = 1.0f;
-    flag1 = (arg12 & 1) ? 0x800000 : 0;
+    optionFlag = (options & 1) ? 0x800000 : 0;
     timed = (lifetime == -1) ? 0 : 1;
-    flag2 = (arg12 & 2) ? 0x2000000 : 0;
-    particle.flags = flag2 | timed | 0x40000 | 0x80000 | 0x200000 | 0x400000 | flag1 | 0x40000000;
-    particle.alpha = arg3;
+    flagsOrFlip = (options & 2) ? 0x2000000 : 0;
+    particle.flags = flagsOrFlip | timed | 0x40000 | 0x80000 | 0x200000 | 0x400000 | optionFlag | 0x40000000;
+    particle.alpha = alpha;
     particle.intensity = 255;
     particle.unk_46 = 0;
     particle.unk_47 = 7;
     particle.visibility = 0;
-    particle.fadeTime = arg13;
-    particle.fadeRate = arg14;
-    if (random_u32() & 1) flag2 = 1;
-    else flag2 = 0;
-    result = beam_effect_create_with_colors(&particle, (s32)gBeamDefaultColors, arg8, arg9, arg10,
-                           0x1C, flag2 | 2, 0, 0, arg15 + 0x50, arg16, group);
+    particle.fadeTime = fadeTime;
+    particle.fadeRate = fadeRate;
+    if (random_u32() & 1) flagsOrFlip = 1;
+    else flagsOrFlip = 0;
+    result = beam_effect_create_with_colors(&particle, (s32)gBeamDefaultColors,
+        updateCallback, updateCallback2, expiredCallback,
+        0x1C, flagsOrFlip | 2, 0, 0, extraBytes + 0x50, eventKey, group);
     if (result != NULL) {
         memcpy((u8 *)(result + 1), &motion, 0x50);
     }
     return result;
 }
 
-s32 func_1514BC08(BeamEffect *arg0, Game177B50Motion *arg1) {
+s32 rising_beam_vary_size_and_frame_speed(BeamEffect *beam, RisingBeamMotion *motion) {
     f32 width;
     f32 height;
-    f32 temp_fv0_3;
+    f32 frameSpeed;
 
-    arg1->values[7] = arg1->values[7] - gFrameTimeStep;
-    if (arg1->values[7] < 0.0f) {
-        arg1->values[7] = (f32) (random_fraction() * 4.0f);
-        arg1->values[4] = arg1->values[0] + arg1->values[2] * random_fraction();
+    motion->values[7] = motion->values[7] - gFrameTimeStep;
+    if (motion->values[7] < 0.0f) {
+        motion->values[7] = (f32) (random_fraction() * 4.0f);
+        motion->values[4] = motion->values[0] + motion->values[2] * random_fraction();
     }
-    width = arg0->width;
-    arg0->width += (arg1->values[4] - width) * 0.35f;
-    arg1->values[8] = arg1->values[8] - gFrameTimeStep;
-    if (arg1->values[8] < 0.0f) {
-        arg1->values[8] = (f32) (random_fraction() * 9.0f);
+    width = beam->width;
+    beam->width += (motion->values[4] - width) * 0.35f;
+    motion->values[8] = motion->values[8] - gFrameTimeStep;
+    if (motion->values[8] < 0.0f) {
+        motion->values[8] = (f32) (random_fraction() * 9.0f);
         if (random_u32() & 1) {
-            arg1->values[5] = arg1->values[1] + arg1->values[3] * random_fraction();
+            motion->values[5] = motion->values[1] + motion->values[3] * random_fraction();
         } else {
-            arg1->values[5] = arg1->values[1] + arg1->values[6] * random_fraction();
+            motion->values[5] = motion->values[1] + motion->values[6] * random_fraction();
         }
     }
-    height = arg0->height;
-    arg0->height += (arg1->values[5] - height) * 0.4f;
-    arg1->values[12] = arg1->values[12] - gFrameTimeStep;
-    if (arg1->values[12] < 0.0f) {
-        arg1->values[12] = (f32) (random_fraction() * 7.0f);
-        arg1->values[11] = arg1->values[9] + arg1->values[10] * random_fraction();
+    height = beam->height;
+    beam->height += (motion->values[5] - height) * 0.4f;
+    motion->values[12] = motion->values[12] - gFrameTimeStep;
+    if (motion->values[12] < 0.0f) {
+        motion->values[12] = (f32) (random_fraction() * 7.0f);
+        motion->values[11] = motion->values[9] + motion->values[10] * random_fraction();
     }
-    temp_fv0_3 = arg1->values[13];
-    arg1->values[13] += (arg1->values[11] - temp_fv0_3) * 0.4f;
-    arg0->frameSpeed = (s32)arg1->values[13];
+    frameSpeed = motion->values[13];
+    motion->values[13] += (motion->values[11] - frameSpeed) * 0.4f;
+    beam->frameSpeed = (s32)motion->values[13];
     return 1;
 }

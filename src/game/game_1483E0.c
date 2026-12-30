@@ -199,22 +199,22 @@ void placed_object_update_sliding_door(PlacedObject *object) {
     object->unk_84.f = speed;
 }
 
-typedef struct Game1483E0Rotation {
-    u8 pad0[8];
-    f32 angle;
-    u8 padC[0x30];
-    s32 flags;
-    u8 pad40[0x33];
+typedef struct CavernRotation {
+    u8 unk_0[8];
+    f32 angleZ;
+    u8 unk_C[0x30];
+    s32 settings;
+    u8 unk_40[0x33];
     u8 mode;
-    u8 pad74[8];
+    u8 unk_74[8];
     f32 restitution, acceleration, velocity;
-} Game1483E0Rotation;
+} CavernRotation;
 
 f32 math_angle_difference(f32, f32);
-void func_15173C60(s32, s32);
+void level_colors_blend(s32, s32);
 void pulse_track_set_level(s32, f32);
 
-void func_1511B51C(Game1483E0Rotation *arg0) {
+void placed_object_update_cavern_angle(CavernRotation *object) {
     f32 velocity;
     f32 desired;
     f32 angle;
@@ -226,11 +226,11 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
     s32 target;
     f32 fraction;
 
-    target = ((s16 *)&arg0->flags)[1];
-    mode = arg0->mode & 3;
+    target = ((s16 *)&object->settings)[1];
+    mode = object->mode & 3;
     desired = target;
-    angle = arg0->angle;
-    velocity = arg0->velocity;
+    angle = object->angleZ;
+    velocity = object->velocity;
     if (mode == 0 || mode == 1) {
         desired = 0.0f;
     }
@@ -241,11 +241,11 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
     if (angle == desired && velocity == 0.0f) {
         goto updateVelocity;
     } else {
-        restitution = arg0->restitution;
+        restitution = object->restitution;
         if (restitution == 0.0f) {
             restitution = 0.45f;
         }
-        acceleration = arg0->acceleration;
+        acceleration = object->acceleration;
         if (acceleration == 0.0f) {
             acceleration = 0.5f;
         }
@@ -277,17 +277,17 @@ wrapAngle:
     } else if (angle >= 360.0f) {
         angle -= 360.0f;
     }
-    arg0->mode &= ~3;
-    arg0->mode |= mode;
+    object->mode &= ~3;
+    object->mode |= mode;
 updateVelocity:
-    arg0->velocity = velocity;
-    if (gLevelStartKind != 0 || angle != arg0->angle) {
-        arg0->angle = angle;
-        sound = (arg0->flags >> 24) & 0xFF;
+    object->velocity = velocity;
+    if (gLevelStartKind != 0 || angle != object->angleZ) {
+        object->angleZ = angle;
+        sound = (object->settings >> 24) & 0xFF;
         if (sound != 0 && target != 0) {
             fraction = fabsf((angle - (f32)target) / (f32)target);
             pulse_track_set_level(sound - 1, fraction);
-            func_15173C60((1.0f - fraction) * 255.0f, sound - 1);
+            level_colors_blend((1.0f - fraction) * 255.0f, sound - 1);
         }
     }
 }
@@ -492,7 +492,7 @@ void placed_object_face_camera_y(PlacedObject *object) {
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void actor_play_sound(s32, void *);
-void func_150DDED0(void *);
+void boiler_lift_schedule_stream(void *);
 
 #define SQ(x) ((x) * (x))
 
@@ -542,7 +542,7 @@ void placed_object_update_boiler_lift(PlacedObject *object) {
         if (mode != 3 && mode != 1) {
             for (i = 0; i < gPlayerCountWithBots; i++) {
                 player = &gCameras[i];
-                if (player->actorExtension->unk6B >= 4) {
+                if (player->actorExtension->liftMode >= 4) {
                     continue;
                 }
                 obj = player->actor;
@@ -561,7 +561,7 @@ void placed_object_update_boiler_lift(PlacedObject *object) {
         }
         if (actor == NULL && (mode == 2 || mode == 1)) {
             for (i = 0; i < gPlayerCountWithBots; i++) {
-                if (gActors[i].extension->unk6B != 0) {
+                if (gActors[i].extension->liftMode != 0) {
                     actor = &gActors[i];
                     break;
                 }
@@ -577,15 +577,15 @@ void placed_object_update_boiler_lift(PlacedObject *object) {
                     timer = 50;
                     count++;
                     // RULE-EXCEPTION: always-true test, the reference tests the function address (0x1511C190 beqz $v0); a direct call scores 1177
-                    if (func_150DDED0 != NULL) {
-                        (*func_150DDED0)(object);
+                    if (boiler_lift_schedule_stream != NULL) {
+                        (*boiler_lift_schedule_stream)(object);
                     }
                 }
                 if (actor != NULL) {
                     if (timer != 0) {
-                        actor->extension->unk6B = 1;
+                        actor->extension->liftMode = 1;
                     } else {
-                        actor->extension->unk6B = 2;
+                        actor->extension->liftMode = 2;
                     }
                 }
                 if (timer != 0) {
@@ -604,26 +604,26 @@ void placed_object_update_boiler_lift(PlacedObject *object) {
                         mode = 3;
                         count = 0;
                         if (actor != NULL) {
-                            actor->extension->unk6B = 0;
+                            actor->extension->liftMode = 0;
                         }
                         sound_play(0x1A5, 0x7FFF, 0, 0, 0, object->x, object->y, object->z, 0x5DC, 0xDAC);
                     }
                 }
                 // RULE-EXCEPTION: repeated stores, the reference writes the link position here (0x1511C36C) and again after the branch (0x1511C430); without these 8053
                 if (actor != NULL) {
-                    actor->extension->unk_6C = pos[0];
-                    actor->extension->unk_6E = pos[1];
-                    actor->extension->unk_70 = pos[2];
+                    actor->extension->liftTargetX = pos[0];
+                    actor->extension->liftTargetY = pos[1];
+                    actor->extension->liftTargetZ = pos[2];
                 }
             } else if (actor != NULL) {
-                if (count == 0 && actor->extension->unk6B == 0) {
+                if (count == 0 && actor->extension->liftMode == 0) {
                     timer = 50;
                     count++;
                 }
                 if (timer != 0) {
-                    actor->extension->unk6B = 3;
-                } else if (actor->extension->unk6B == 3) {
-                    actor->extension->unk6B = 4;
+                    actor->extension->liftMode = 3;
+                } else if (actor->extension->liftMode == 3) {
+                    actor->extension->liftMode = 4;
                     count = 0;
                 }
                 if (timer != 0) {
@@ -635,9 +635,9 @@ void placed_object_update_boiler_lift(PlacedObject *object) {
                 }
             }
             if (actor != NULL) {
-                actor->extension->unk_6C = pos[0];
-                actor->extension->unk_6E = pos[1];
-                actor->extension->unk_70 = pos[2];
+                actor->extension->liftTargetX = pos[0];
+                actor->extension->liftTargetY = pos[1];
+                actor->extension->liftTargetZ = pos[2];
             }
         } else if (flag8 == 0 || mode == 1) {
             if (object->y < target) {
@@ -655,7 +655,7 @@ void placed_object_update_boiler_lift(PlacedObject *object) {
                 }
             }
             if (actor != NULL) {
-                actor->extension->unk6B = 0;
+                actor->extension->liftMode = 0;
             }
         }
         object->unk_80.w = count;
@@ -692,9 +692,9 @@ void placed_object_rock_xz(PlacedObject *object) {
     }
 }
 void sound_play_with_pan(s32, s32, s32, s32, s32);
-void func_150B2740(s32, u8);
-void func_15170F4C(u8 *, u8, s32);
-s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
+void pipe_explosion_create(s32, u8);
+void placed_object_break_child(u8 *, u8, s32);
+s32 sound_callback_play_delayed_runtime(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
 void placed_object_update_group_visibility(PlacedObject *object) {
     s32 state;
@@ -702,7 +702,7 @@ void placed_object_update_group_visibility(PlacedObject *object) {
     PlacedObject *other;
     u16 first;
     u16 second;
-    Game1483E0SoundSet sounds;
+    PlacedGroupPanSounds sounds;
 
     state = object->state & 3;
     child = &object[1];
@@ -719,7 +719,7 @@ void placed_object_update_group_visibility(PlacedObject *object) {
             other->disabled = 0;
         }
         if (object->settings.w != 0xFF) {
-            func_15173C60(0, object->settings.w);
+            level_colors_blend(0, object->settings.w);
         }
     }
     if (gLevelStartKind != 0) {
@@ -744,12 +744,12 @@ void placed_object_update_group_visibility(PlacedObject *object) {
             if (object->unk_80.w == 0) {
                 switch (child->settings.w & 0xFF) {
                 case 1:
-                    func_15170F4C((u8 *)child, 0xFF, 0);
+                    placed_object_break_child((u8 *)child, 0xFF, 0);
                     sound_play_with_pan(0x2BE, 0x7FFF, 0x40, 0, 0);
                     break;
                 case 0:
                     first = random_u32() % 3;
-                    sounds = D_800A2F84;
+                    sounds = gPlacedGroupPanSounds;
                     second = ((random_u32() & 1) + first + 1) % 3;
                     first = sounds.id[first];
                     second = sounds.id[second];
@@ -759,18 +759,22 @@ void placed_object_update_group_visibility(PlacedObject *object) {
                     first = random_u32() % 5;
                     second = ((random_u32() & 3) + first + 1) % 5;
                     sound_start_dynamic((u16)(first + 0x2B1), object->x, object->y,
-                                  object->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x1001E, 0, 0x200, 0);
+                                  object->z, 0x4000, 0x2711, 0x2710, sound_callback_play_delayed_runtime, 0x1001E,
+                                      0, 0x200, 0);
                     sound_start_dynamic((u16)(second + 0x2B1), object->x, object->y,
-                                  object->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x1001E, 0, 0, 0);
+                                  object->z, 0x4000, 0x2711, 0x2710, sound_callback_play_delayed_runtime, 0x1001E,
+                                      0, 0, 0);
                     first = random_u32() % 5;
                     second = ((random_u32() & 3) + first + 1) % 5;
                     sound_start_dynamic((u16)(first + 0x2B1), object->x, object->y,
-                                  object->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x3C, 0, 0x300, 0);
+                                  object->z, 0x4000, 0x2711, 0x2710, sound_callback_play_delayed_runtime, 0x3C, 0,
+                                      0x300, 0);
                     sound_start_dynamic((u16)(second + 0x2B1), object->x, object->y,
-                                  object->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x3C, 0, 0x100, 0);
+                                  object->z, 0x4000, 0x2711, 0x2710, sound_callback_play_delayed_runtime, 0x3C, 0,
+                                      0x100, 0);
                     break;
                 case 3:
-                    func_150B2740((child->settings.w >> 8) & 0xFF, 0xFF);
+                    pipe_explosion_create((child->settings.w >> 8) & 0xFF, 0xFF);
                     break;
                 case 2:
                     break;
@@ -787,7 +791,7 @@ void placed_object_update_group_visibility(PlacedObject *object) {
                 state = 3;
             }
             if (object->settings.w != 0xFF) {
-                func_15173C60(object->unk_80.w, object->settings.w);
+                level_colors_blend(object->unk_80.w, object->settings.w);
             }
             if (state == 3) {
                 object->unk_7C.w = 0;
@@ -799,53 +803,53 @@ void placed_object_update_group_visibility(PlacedObject *object) {
     object->state |= state;
 }
 
-void func_1511CB2C(s32 arg0, f32 *arg1) {
-    *arg1 = 22000.0f;
+void placed_object_get_flame_base_z(s32 arg0, f32 *baseZ) {
+    *baseZ = 22000.0f;
 }
-typedef struct Game1483E0Vertex {
+typedef struct FlameMeshVertex {
     s16 x, y, z, flag, s, t;
     u8 color[4];
-} Game1483E0Vertex;
+} FlameMeshVertex;
 
-typedef struct Game1483E0FlameState {
+typedef struct FlameMeshState {
     u8 *offsets;
     u16 phase;
     u16 speed;
     f32 amplitude;
     struct CharacterFlamethrowerPanel *panel;
     u8 pulse;
-    u8 pulse_offset;
+    u8 pulseOffset;
     u8 pulsing;
-    u8 speed_offset;
+    u8 speedOffset;
     f32 angle;
     Game1483E0UvPair *coords;
-} Game1483E0FlameState;
+} FlameMeshState;
 
-typedef struct Game1483E0Flame {
-    u8 pad0[0x10];
+typedef struct FlameMeshObject {
+    u8 unk_0[0x10];
     s16 x, y, z;
     u16 count;
-    u8 pad18[8];
-    Game1483E0Vertex *buffers[2];
-    Game1483E0Vertex *source;
-    u8 pad2C[0x46];
+    u8 unk_18[8];
+    FlameMeshVertex *buffers[2];
+    FlameMeshVertex *source;
+    u8 unk_2C[0x46];
     u8 kind;
-    u8 pad73[9];
-    Game1483E0FlameState *state;
-    u8 pad80[0xA];
+    u8 unk_73[9];
+    FlameMeshState *state;
+    u8 unk_80[0xA];
     u8 alpha;
-} Game1483E0Flame;
+} FlameMeshObject;
 
 void *memory_alloc(s32, s32, s32, s32);
 void texture_rotate_coordinates(void *, void *, s32, f32, s32, s32);
 
-void placed_object_update_flame_mesh(Game1483E0Flame *object) {
-    Game1483E0Vertex *dst;
-    Game1483E0Vertex *src;
-    Game1483E0FlameState *state;
+void placed_object_update_flame_mesh(FlameMeshObject *object) {
+    FlameMeshVertex *dst;
+    FlameMeshVertex *src;
+    FlameMeshState *state;
     s32 i;
     f32 scale;
-    f32 base;
+    f32 baseZ;
     f32 sine;
     s32 created;
     f32 weight;
@@ -860,8 +864,8 @@ void placed_object_update_flame_mesh(Game1483E0Flame *object) {
     s32 mode;
     s32 offset;
     f32 rate;
-    s32 wave_s;
-    s32 wave_t;
+    s32 waveS;
+    s32 waveT;
 
     rate = 0.0f;
     if (gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
@@ -870,14 +874,14 @@ void placed_object_update_flame_mesh(Game1483E0Flame *object) {
         mode = 1;
         if (object->kind == 0xFE) {
             rate = 0.453f;
-            wave_s = 0x20;
-            wave_t = 0x20;
+            waveS = 0x20;
+            waveT = 0x20;
         }
     } else {
         return;
     }
-    func_1511CB2C((s32)object, &base);
-    base -= object->z;
+    placed_object_get_flame_base_z((s32)object, &baseZ);
+    baseZ -= object->z;
     if (object->state == NULL) {
         created = 1;
         object->state = memory_alloc(0x1C, 1, 0, 0);
@@ -900,20 +904,20 @@ void placed_object_update_flame_mesh(Game1483E0Flame *object) {
     if (created) {
         if (mode == 0) {
             state->speed = 0x1DA;
-            state->speed_offset = 0x6D;
+            state->speedOffset = 0x6D;
             state->amplitude = 100.0f;
             scale = 0.1f;
         } else {
             scale = 1.0f;
             state->speed = 0x259;
-            state->speed_offset = 0x6D;
+            state->speedOffset = 0x6D;
             state->amplitude = 36.0f;
         }
         state->phase = 0;
         src = object->source;
         dst = object->buffers[gFrameBufferIndex];
         for (i = 0; i < object->count; i++) {
-            weight = base - object->source[i].z;
+            weight = baseZ - object->source[i].z;
             state->offsets[i] = weight * scale;
             dst->x = src->x + object->x;
             dst->z = src->z + object->z;
@@ -925,9 +929,9 @@ void placed_object_update_flame_mesh(Game1483E0Flame *object) {
         if (gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
             if (object->kind != 0xF2) {
                 if (object->kind == 0xF1) {
-                    state->pulse_offset = 0;
+                    state->pulseOffset = 0;
                 } else {
-                    state->pulse_offset = 0x80;
+                    state->pulseOffset = 0x80;
                 }
                 state->pulsing = 1;
             }
@@ -967,7 +971,7 @@ void placed_object_update_flame_mesh(Game1483E0Flame *object) {
     }
     speed = state->speed;
     if (mode == 0) {
-        offset = state->speed_offset;
+        offset = state->speedOffset;
         half = state->speed >> 1;
         sine = (math_cos_byte((state->phase >> 8) + offset) + 1.0f) * 0.5f * half;
         speed = (u16)(half + sine);
@@ -975,11 +979,11 @@ void placed_object_update_flame_mesh(Game1483E0Flame *object) {
     state->phase -= speed * gFrameTicks;
     if (state->pulsing != 0) {
         state->pulse += gFrameTicks * 2;
-        object->alpha = ((math_cos_byte(state->pulse + state->pulse_offset) + 1.0f) * 0.5f * 205.0f + 50.0f);
+        object->alpha = ((math_cos_byte(state->pulse + state->pulseOffset) + 1.0f) * 0.5f * 205.0f + 50.0f);
     }
     if (rate != 0.0f) {
         texture_rotate_coordinates(object->buffers[gFrameBufferIndex], state->coords, object->count, state->angle,
-                                   wave_s, wave_t);
+                                   waveS, waveT);
         state->angle += rate;
         if (state->angle >= 360.0f) {
             state->angle -= 360.0f;
@@ -1177,8 +1181,8 @@ typedef struct Game1483E0Mesh {
     s16 x, y, z;
     u16 count;
     u8 pad18[8];
-    Game1483E0Vertex *buffers[2];
-    Game1483E0Vertex *source;
+    FlameMeshVertex *buffers[2];
+    FlameMeshVertex *source;
     u8 pad2C[0x10];
     s32 flags;
     u8 pad40[0x3C];
@@ -1265,32 +1269,32 @@ void placed_object_swing_to_right_angle(PlacedObject *object) {
 void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
 void sound_play_at_actor_delayed(u16, void *, s32, s32, s32, s32);
 
-void func_1511DD98(PlacedObject *arg0, Actor *arg1) {
+void placed_object_play_sway_contact_sounds(PlacedObject *object, Actor *player) {
     s32 sound;
     s32 volume;
-    s32 type_3B;
-    s32 type_80;
+    s32 isModel3B;
+    s32 isModel80;
 
     volume = 0x6590;
-    type_3B = arg1->id == 0x3B;
-    type_80 = arg1->id == 0x80;
+    isModel3B = player->id == 0x3B;
+    isModel80 = player->id == 0x80;
     sound = 0;
-    switch (arg0->modelIndex) {
+    switch (object->modelIndex) {
     case 0x39:
     case 0x5C:
     case 0x5D:
     case 0x5E:
-        if (type_3B) {
-            sound_play_at_actor_overlap(0x542, arg1, 0x6590, 100, 1000);
-        } else if (type_80) {
-            sound_play_at_actor_overlap(0x567, arg1, 0x6590, 100, 1000);
+        if (isModel3B) {
+            sound_play_at_actor_overlap(0x542, player, 0x6590, 100, 1000);
+        } else if (isModel80) {
+            sound_play_at_actor_overlap(0x567, player, 0x6590, 100, 1000);
         }
         sound = 0x2B0;
         break;
     case 0x3A:
-        if (type_3B) {
+        if (isModel3B) {
             sound = (random_u32() & 1) + 0x53E;
-        } else if (type_80) {
+        } else if (isModel80) {
             sound = 0x567;
         } else {
             sound = 0x60A;
@@ -1327,13 +1331,13 @@ void func_1511DD98(PlacedObject *arg0, Actor *arg1) {
         break;
     case 0x53:
         sound = 0x2AF;
-        if (type_80) {
-            sound_play_at_actor_delayed(0x567, arg1, 0x7D00, 100, 1000, 30);
+        if (isModel80) {
+            sound_play_at_actor_delayed(0x567, player, 0x7D00, 100, 1000, 30);
         }
         break;
     case 0x56:
-        if (type_80) {
-            sound_play_at_actor_overlap(0x567, arg1, 0x6590, 100, 1000);
+        if (isModel80) {
+            sound_play_at_actor_overlap(0x567, player, 0x6590, 100, 1000);
         }
         sound = 0x5AE;
         break;
@@ -1350,17 +1354,17 @@ void func_1511DD98(PlacedObject *arg0, Actor *arg1) {
         break;
     }
     if (sound != 0) {
-        sound_play_at_actor_overlap(sound, arg1, volume, 100, 1000);
+        sound_play_at_actor_overlap(sound, player, volume, 100, 1000);
     }
 }
-typedef struct Game1483E0SwayState {
+typedef struct PlacedObjectSwayState {
     u16 angleX;
     u16 angleZ;
     u16 mode;
     u16 phase;
     f32 amplitude;
     f32 scale;
-} Game1483E0SwayState;
+} PlacedObjectSwayState;
 
 typedef struct Game1483E0SwayBoss {
     u8 unk_0000[0x1FE4];
@@ -1371,10 +1375,10 @@ void bzero(void *, s32);
 void *task_get_script_bss(s32);
 void *actor_find_attachment(void *, s32, s32);
 void actor_get_size(void *, s16 *, s16 *, s16 *);
-void func_151D6970(s32, s32);
+void volcano_race_create_sway_contact_effects(s32, s32);
 
 void placed_object_update_sway(PlacedObject *object) {
-    Game1483E0SwayState *state;
+    PlacedObjectSwayState *state;
     s32 i;
     f32 radius;
     f32 dist;
@@ -1459,8 +1463,8 @@ void placed_object_update_sway(PlacedObject *object) {
                     object->y - radius < player->y_position + height) {
                     object->unk_80.w = player->unique_id;
                     state->mode = 3;
-                    func_1511DD98(object, player);
-                    func_151D6970((s32)player, (s32)object);
+                    placed_object_play_sway_contact_sounds(object, player);
+                    volcano_race_create_sway_contact_effects((s32)player, (s32)object);
                     break;
                 }
             }

@@ -14,37 +14,37 @@ f32 math_wrap_two_pi(f32);                             /* extern */
 /* Moves a model up and down and turns it. It keeps the motion in velocity: x is the phase, y the middle height and z
  * the speed of the phase; gravity is the amplitude (game_39750.c fills them in). */
 
-s32 func_151B8B40(void *arg0) {
-    ((ModelEffect *)arg0)->position.y = ((ModelEffect *)arg0)->velocity.y + (((ModelEffect *)arg0)->gravity * sinf(((ModelEffect *)arg0)->velocity.x));
-    ((ModelEffect *)arg0)->velocity.x += (((ModelEffect *)arg0)->velocity.z * gFrameTimeStep);
-    ((ModelEffect *)arg0)->velocity.x = math_wrap_two_pi(((ModelEffect *)arg0)->velocity.x);
-    ((ModelEffect *)arg0)->rotation.x += (((ModelEffect *)arg0)->rotationSpeed.x * gFrameTimeStep);
-    ((ModelEffect *)arg0)->rotation.z += (((ModelEffect *)arg0)->rotationSpeed.z * gFrameTimeStep);
+s32 model_effect_bob_and_spin(void *model) {
+    ((ModelEffect *)model)->position.y = ((ModelEffect *)model)->velocity.y + (((ModelEffect *)model)->gravity * sinf(((ModelEffect *)model)->velocity.x));
+    ((ModelEffect *)model)->velocity.x += (((ModelEffect *)model)->velocity.z * gFrameTimeStep);
+    ((ModelEffect *)model)->velocity.x = math_wrap_two_pi(((ModelEffect *)model)->velocity.x);
+    ((ModelEffect *)model)->rotation.x += (((ModelEffect *)model)->rotationSpeed.x * gFrameTimeStep);
+    ((ModelEffect *)model)->rotation.z += (((ModelEffect *)model)->rotationSpeed.z * gFrameTimeStep);
     return 1;
 }
-typedef struct Game1E5FF0MotionState {
-    u8 pad0[0x44];
-    f32 field_44;
-    u8 pad48[0x10];
-    f32 field_58;
-    f32 field_5C;
-    f32 field_60;
-    f32 field_64;
-} Game1E5FF0MotionState;
+typedef struct BobbingSprite {
+    u8 unk_0[0x44];
+    f32 y;
+    u8 unk_48[0x10];
+    f32 phase;
+    f32 middleY;
+    f32 phaseSpeed;
+    f32 amplitude;
+} BobbingSprite;
 
 
-void func_151B8BE0(Game1E5FF0MotionState *arg0, void *arg1) {
-    arg0->field_44 = (sinf(arg0->field_58) * arg0->field_64) +
-                     arg0->field_5C;
-    arg0->field_58 += arg0->field_60 * gFrameTimeStep;
-    arg0->field_58 = math_wrap_two_pi(arg0->field_58);
-    liquid_drop_update_wobble(arg0, arg1);
+void sprite_effect_bob_and_wobble(BobbingSprite *sprite, void *arg1) {
+    sprite->y = (sinf(sprite->phase) * sprite->amplitude) +
+                     sprite->middleY;
+    sprite->phase += sprite->phaseSpeed * gFrameTimeStep;
+    sprite->phase = math_wrap_two_pi(sprite->phase);
+    liquid_drop_update_wobble(sprite, arg1);
 }
 /* Call context: sinf: unique active declaration in the allowed source */
 /* Call context: math_wrap_two_pi: unique active declaration in the allowed source */
 
-/* The payload of the models that func_151B8C54 turns and moves up and down. */
-typedef struct Game1E5FF0ModelMotion {
+/* The payload of the models that animated_model_effect_bob_and_spin turns and moves up and down. */
+typedef struct AnimatedModelBobbingMotion {
     Vec3f rotation;
     u8 unk_0C[4];
     f32 phase;
@@ -52,39 +52,39 @@ typedef struct Game1E5FF0ModelMotion {
     f32 phaseSpeed;
     Vec3f rotationSpeed;    // y is not read
     f32 amplitude;
-} Game1E5FF0ModelMotion;
+} AnimatedModelBobbingMotion;
 
-s32 func_151B8C54(u8 *arg0) {
-    Game1E5FF0ModelMotion *temp_v1;
+s32 animated_model_effect_bob_and_spin(u8 *model) {
+    AnimatedModelBobbingMotion *motion;
 
-    temp_v1 = (Game1E5FF0ModelMotion *)((AnimatedModelEffect *)arg0 + 1);
-    ((AnimatedModelEffect *)arg0)->position.y = temp_v1->middleY + (temp_v1->amplitude * sinf(temp_v1->phase));
-    temp_v1->phase += temp_v1->phaseSpeed * gFrameTimeStep;
-    temp_v1->phase = math_wrap_two_pi(temp_v1->phase);
-    temp_v1->rotation.x += temp_v1->rotationSpeed.x * gFrameTimeStep;
-    temp_v1->rotation.z += temp_v1->rotationSpeed.z * gFrameTimeStep;
+    motion = (AnimatedModelBobbingMotion *)((AnimatedModelEffect *)model + 1);
+    ((AnimatedModelEffect *)model)->position.y = motion->middleY + (motion->amplitude * sinf(motion->phase));
+    motion->phase += motion->phaseSpeed * gFrameTimeStep;
+    motion->phase = math_wrap_two_pi(motion->phase);
+    motion->rotation.x += motion->rotationSpeed.x * gFrameTimeStep;
+    motion->rotation.z += motion->rotationSpeed.z * gFrameTimeStep;
     return 1;
 }
 /* Call context: sinf: unique active declaration in the allowed source */
 /* Call context: math_wrap_two_pi: unique active declaration in the allowed source */
 
-/* What func_1500CE4C (game_39750.c) puts after the quads that func_151B8CFC moves. */
-typedef struct Game1E5FF0QuadMotion {
+/* What zone_spawn_bobbing_beams (game_39750.c) puts after the quads that beam_effect_bob_and_spin moves. */
+typedef struct BeamBobbingMotion {
     f32 middleY;
     f32 amplitude;
     f32 phase;
     f32 phaseSpeed;
-    Vec3f velocity;         // of unk_40; y is 0 and not read
-} Game1E5FF0QuadMotion;
+    Vec3f rotationSpeed;         // of unk_40; y is 0 and not read
+} BeamBobbingMotion;
 
-s32 func_151B8CFC(u8 *arg0) {
-    Game1E5FF0QuadMotion *temp_v1;
+s32 beam_effect_bob_and_spin(u8 *beam) {
+    BeamBobbingMotion *motion;
 
-    temp_v1 = (Game1E5FF0QuadMotion *)((BeamEffect *)arg0 + 1);
-    ((BeamEffect *)arg0)->position.y = temp_v1->middleY + (temp_v1->amplitude * sinf(temp_v1->phase));
-    temp_v1->phase += temp_v1->phaseSpeed * gFrameTimeStep;
-    temp_v1->phase = math_wrap_two_pi(temp_v1->phase);
-    ((BeamEffect *)arg0)->unk_40.x += temp_v1->velocity.x * gFrameTimeStep;
-    ((BeamEffect *)arg0)->unk_40.z += temp_v1->velocity.z * gFrameTimeStep;
+    motion = (BeamBobbingMotion *)((BeamEffect *)beam + 1);
+    ((BeamEffect *)beam)->position.y = motion->middleY + (motion->amplitude * sinf(motion->phase));
+    motion->phase += motion->phaseSpeed * gFrameTimeStep;
+    motion->phase = math_wrap_two_pi(motion->phase);
+    ((BeamEffect *)beam)->unk_40.x += motion->rotationSpeed.x * gFrameTimeStep;
+    ((BeamEffect *)beam)->unk_40.z += motion->rotationSpeed.z * gFrameTimeStep;
     return 1;
 }

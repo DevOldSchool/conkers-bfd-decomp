@@ -13,30 +13,30 @@ extern void *memory_alloc(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void bzero(void *arg0, s32 arg1);
 
 void *light_alloc_ambient(void) {
-    void *temp_v0;
+    void *ambient;
 
-    temp_v0 = memory_alloc(0x10, 1, 2, 0);
-    bzero(temp_v0, 0x10);
-    return temp_v0;
+    ambient = memory_alloc(0x10, 1, 2, 0);
+    bzero(ambient, 0x10);
+    return ambient;
 }
 /* Call context: memory_alloc: unique active project prototype */
 void * memory_alloc(s32, s32, s32, s32);
 
-void *light_alloc_array(s32 arg0) {
+void *light_alloc_array(s32 count) {
     void *allocation;
 
-    allocation = memory_alloc((arg0 * 0x60), 1, 2, 0);
-    bzero(allocation, (arg0 * 0x60));
+    allocation = memory_alloc((count * 0x60), 1, 2, 0);
+    bzero(allocation, (count * 0x60));
     return allocation;
 }
 
-void light_set_ambient(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
-    if (arg3 >= gAmbientLightPriority) {
-        gAmbientLightColor[0] = arg0;
-        gAmbientLightColor[1] = arg1;
-        gAmbientLightColor[2] = arg2;
+void light_set_ambient(s32 red, s32 green, s32 blue, u8 priority) {
+    if (priority >= gAmbientLightPriority) {
+        gAmbientLightColor[0] = red;
+        gAmbientLightColor[1] = green;
+        gAmbientLightColor[2] = blue;
         gAmbientLightChanged = 1;
-        gAmbientLightPriority = arg3;
+        gAmbientLightPriority = priority;
     }
 }
 PointLight *point_light_alloc(void) {
@@ -61,42 +61,44 @@ PointLight *point_light_alloc(void) {
 }
 PointLight *point_light_create(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
-PointLight *func_1515D5AC(s32 arg0, s32 arg1, s32 arg2, s32 range, s32 arg4, s32 arg5, s32 arg6, s32 objectMask, s32 disabled, u8 group) {
-    return point_light_create(arg0, arg1, arg2, range, arg4, arg5, arg6, objectMask, disabled, (u8) (s32) group);
+PointLight *point_light_create_for_zone(s32 x, s32 y, s32 z, s32 range, s32 red, s32 green, s32 blue,
+                                        s32 objectMask, s32 disabled, u8 group) {
+    return point_light_create(x, y, z, range, red, green, blue, objectMask, disabled, (u8) (s32) group);
 }
-PointLight *point_light_create(s32 arg0, s32 arg1, s32 arg2, s32 range, s32 arg4, s32 arg5, s32 arg6, s32 objectMask, s32 disabled, u8 group) {
-    PointLight *temp_v0;
+PointLight *point_light_create(s32 x, s32 y, s32 z, s32 range, s32 red, s32 green, s32 blue, s32 objectMask,
+                               s32 disabled, u8 group) {
+    PointLight *light;
 
-    temp_v0 = point_light_alloc();
-    if (temp_v0 != 0) {
-        temp_v0->unk_4 = 0;
-        temp_v0->color[0] = arg4;
-        temp_v0->color[1] = arg5;
-        temp_v0->color[2] = arg6;
-        temp_v0->objectMask = objectMask;
-        temp_v0->disabled = disabled;
-        temp_v0->group = group;
-        temp_v0->hiddenViews = 0;
-        temp_v0->position[0] = arg0;
-        temp_v0->position[1] = arg1;
-        temp_v0->position[2] = arg2;
-        temp_v0->range = range;
-        temp_v0->unk_2C[0] = 0x7F;
-        temp_v0->unk_2C[1] = 0;
-        temp_v0->unk_2C[2] = 0;
+    light = point_light_alloc();
+    if (light != 0) {
+        light->unk_4 = 0;
+        light->color[0] = red;
+        light->color[1] = green;
+        light->color[2] = blue;
+        light->objectMask = objectMask;
+        light->disabled = disabled;
+        light->group = group;
+        light->hiddenViews = 0;
+        light->position[0] = x;
+        light->position[1] = y;
+        light->position[2] = z;
+        light->range = range;
+        light->unk_2C[0] = 0x7F;
+        light->unk_2C[1] = 0;
+        light->unk_2C[2] = 0;
     }
-    return temp_v0;
+    return light;
 }
 void point_lights_reset_views(void) {
-    PointLight *var_v0;
+    PointLight *light;
 
-    var_v0 = gPointLights;
-    if (var_v0 != 0) {
+    light = gPointLights;
+    if (light != 0) {
         do {
-            var_v0->visibleViews = 0;
-            var_v0->cacheMask = 0;
-            var_v0 = var_v0->next;
-        } while (var_v0 != 0);
+            light->visibleViews = 0;
+            light->cacheMask = 0;
+            light = light->next;
+        } while (light != 0);
     }
 }
 void func_1515D6C8(void) {
@@ -726,21 +728,21 @@ s32 actor_take_hit(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 void zone_apply_hit_6001d(Actor *actor, s32 arg1) {
     actor_take_hit(actor, 0x6001D, actor->facingAngle, -1);
 }
-typedef struct Game18A8F0State {
-    u8 pad_0[0x3B];
-    u8 field_3B;
-} Game18A8F0State;
+typedef struct ZoneActionActor {
+    u8 unk_0[0x3B];
+    u8 uniqueId;
+} ZoneActionActor;
 
-typedef struct Game18A8F0Selection {
-    u8 pad_0[0x1C];
-    s32 field_1C;
-} Game18A8F0Selection;
+typedef struct ZoneActionSelection {
+    u8 unk_0[0x1C];
+    s32 selection;
+} ZoneActionSelection;
 
-void zone_select_ambient_light(Game18A8F0State *actor, Game18A8F0Selection *zone) {
+void zone_select_ambient_light(ZoneActionActor *actor, ZoneActionSelection *zone) {
     s32 selection;
 
-    if (actor->field_3B == 1) {
-        selection = zone->field_1C;
+    if (actor->uniqueId == 1) {
+        selection = zone->selection;
         if ((selection >= 0) && (selection < 3)) {
             gZoneAmbientHandlers[selection]();
         }
@@ -825,11 +827,11 @@ void zone_pulse_ambient_light(s32 arg0, s32 arg1) {
     }
     light_set_ambient((s32) color[0], (s32) color[1], (s32) color[2], 0);
 }
-void func_1515FB70(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
+void zone_check_action_2_selection(ZoneActionActor *actor, ZoneActionSelection *zone) {
     s32 index;
 
-    if (arg0->field_3B == 1) {
-        index = arg1->field_1C;
+    if (actor->uniqueId == 1) {
+        index = zone->selection;
         // The ROM performs only half of this empty test (ruling of 2026-12-23): `index < 3` leaves no instruction and follows
         // zone_select_ambient_light; the ROM does not show the bound, others give the same bytes. `index >= 0` alone or no test loses the
         // other half too (score 725).
@@ -841,21 +843,21 @@ void func_1515FB70(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
 void zone_apply_hit_6002d(Actor *actor, s32 arg1) {
     actor_take_hit(actor, 0x6002D, actor->facingAngle, -1);
 }
-typedef struct Game18A8F0LookupResult {
-    u8 pad0[0x98];
-    Actor *actor_98;
-} Game18A8F0LookupResult;
+typedef struct ElectricRectangleHitSource {
+    u8 unk_0[0x98];
+    Actor *sourceActor;
+} ElectricRectangleHitSource;
 
-Game18A8F0LookupResult *func_15105C24(s32);
+ElectricRectangleHitSource *electric_rectangle_find_by_zone(s32);
 
 void zone_apply_hit_6002e(Actor *target, s32 zone) {
-    Game18A8F0LookupResult *result;
+    ElectricRectangleHitSource *result;
     Actor *actor = 0;
     s32 sourceIndex;
 
-    result = func_15105C24(zone);
+    result = electric_rectangle_find_by_zone(zone);
     if (result != 0) {
-        actor = result->actor_98;
+        actor = result->sourceActor;
     }
     if (actor != 0) {
         sourceIndex = actor - gActors;
@@ -904,7 +906,7 @@ void zone_burst_player(Actor *actor, Zone *zone) {
 void (*gZoneActionHandlers[])(void *, void *) = {
     (void (*)(void *, void *))zone_apply_hit_6001d,
     (void (*)(void *, void *))zone_select_ambient_light,
-    (void (*)(void *, void *))func_1515FB70,
+    (void (*)(void *, void *))zone_check_action_2_selection,
     (void (*)(void *, void *))zone_create_ground_vapor,
     (void (*)(void *, void *))zone_apply_hit_60034,
     (void (*)(void *, void *))zone_apply_hit_6002d,

@@ -12,18 +12,18 @@ void actors_reset(void) {
     bzero(gActors, 0x4F4C);
     D_80086000 = 0;
 
-    if (gPlayerState.unk_00 == 2) {
-        *(u8 *)&D_800CC26E = 2;
-    } else if (gPlayerState.unk_00 == 3) {
-        *(u8 *)&D_800CC26E = 3;
-    } else if (gPlayerState.unk_00 == 4) {
-        *(u8 *)&D_800CC26E = 4;
+    if (gPlayerState.viewMode == 2) {
+        *(u8 *)&gActorResetViewMode = 2;
+    } else if (gPlayerState.viewMode == 3) {
+        *(u8 *)&gActorResetViewMode = 3;
+    } else if (gPlayerState.viewMode == 4) {
+        *(u8 *)&gActorResetViewMode = 4;
     } else {
-        *(u8 *)&D_800CC26E = 0;
+        *(u8 *)&gActorResetViewMode = 0;
     }
 
-    D_800CC2B0 = 0;
-    bzero(&D_800CC298, 0x18);
-    D_800CC298.scrollStep = 1;
-    D_800D18D0 = 0;
+    gActorShotRequestsPending = 0;
+    bzero(&gModelAnimationState, 0x18);
+    gModelAnimationState.scrollStep = 1;
+    gCutsceneLipSyncActorIndex = 0;
 }

@@ -13,34 +13,34 @@ typedef struct {
     f32 phaseX, phaseZ;     // radians
     f32 height;             // y of the fixed end
     s32 track;              // index into gCutsceneTrackStates[0] whose y is the height, 999 for none
-    u8 unk_18;
-    u8 pad19[3];
+    u8 sceneIndex;
+    u8 unk_19[3];
     s32 timer;              // in 1/60 s: the track is let go when it runs out
     u8 lit;
-    u8 pad21[3];
-} Game135D00Parameters;
+    u8 unk_21[3];
+} SwingingLampState;
 
 typedef struct {
-    Game135D00Parameters parameters;
+    SwingingLampState parameters;
     MeshEffectParams descriptor;
-} Game135D00SpawnWork;
+} SwingingLampSpawn;
 
 typedef struct {
     MeshEffect *owner;
     LightSettings settings;
-} Game135D00LightWork;
+} SwingingLampLight;
 
 void *mesh_effect_create(MeshEffectParams *, u8, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
-void swinging_lamp_create(PointLight *arg0) {
+void swinging_lamp_create(PointLight *pointLight) {
     MeshEffect *saved;
-    Game135D00SpawnWork first;
-    Game135D00LightWork light;
+    SwingingLampSpawn first;
+    SwingingLampLight light;
 
     first.parameters.height = 226.0f;
     first.parameters.track = 999;
-    first.parameters.unk_18 = 0xFF;
+    first.parameters.sceneIndex = 0xFF;
     first.parameters.timer = -1;
     first.parameters.lit = 1;
     first.descriptor.renderCallback = 1;
@@ -75,7 +75,7 @@ void swinging_lamp_create(PointLight *arg0) {
             light.settings.updateCallback = 8;
             light.settings.timer = 300;
             light.settings.callbackSet = 0x13;
-            lamp = light_effect_create_with_light(&light.settings, arg0, 4, 0xFF, 1);
+            lamp = light_effect_create_with_light(&light.settings, pointLight, 4, 0xFF, 1);
             if (lamp != 0) {
                 memcpy(lamp + 1, &light.owner, 4);
             }
@@ -83,11 +83,11 @@ void swinging_lamp_create(PointLight *arg0) {
     }
     {
         MeshEffect *object;
-        Game135D00SpawnWork second;
+        SwingingLampSpawn second;
 
         second.parameters.height = 226.0f;
         second.parameters.track = 999;
-        second.parameters.unk_18 = 0xFF;
+        second.parameters.sceneIndex = 0xFF;
         second.parameters.timer = -1;
         second.parameters.lit = 1;
         second.descriptor.updateCallback = 1;
@@ -120,71 +120,71 @@ void swinging_lamp_create(PointLight *arg0) {
 
 /* Call context: sinf: unique active project prototype */
 f32 sinf(f32);
-void func_15108B80(MeshEffect *);
-void func_15108BC0(MeshEffect *);
+void swinging_lamp_tick_track(MeshEffect *);
+void swinging_lamp_update_height(MeshEffect *);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
-s32 func_15108AB4(MeshEffect *arg0) {
-    Game135D00Parameters *temp_s0;
+s32 swinging_lamp_update_mesh(MeshEffect *mesh) {
+    SwingingLampState *state;
 
-    temp_s0 = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
-    temp_s0->phaseX = temp_s0->phaseX + (0.0857f * gFrameTimeStep);
-    temp_s0->phaseZ += 0.0783f * gFrameTimeStep;
-    temp_s0->phaseX = math_wrap_two_pi(temp_s0->phaseX);
-    temp_s0->phaseZ = math_wrap_two_pi(temp_s0->phaseZ);
-    temp_s0->angleX = sinf(temp_s0->phaseX) * 7.1050005f;
-    temp_s0->angleZ = sinf(temp_s0->phaseZ) * 7.1050005f;
-    func_15108B80(arg0);
-    func_15108BC0(arg0);
+    state = (SwingingLampState *)((u8 *)mesh + mesh->verticesSize + sizeof(MeshEffect));
+    state->phaseX = state->phaseX + (0.0857f * gFrameTimeStep);
+    state->phaseZ += 0.0783f * gFrameTimeStep;
+    state->phaseX = math_wrap_two_pi(state->phaseX);
+    state->phaseZ = math_wrap_two_pi(state->phaseZ);
+    state->angleX = sinf(state->phaseX) * 7.1050005f;
+    state->angleZ = sinf(state->phaseZ) * 7.1050005f;
+    swinging_lamp_tick_track(mesh);
+    swinging_lamp_update_height(mesh);
     return 1;
 }
 
-void func_15108B80(MeshEffect *arg0) {
-    Game135D00Parameters *temp_v0;
+void swinging_lamp_tick_track(MeshEffect *mesh) {
+    SwingingLampState *state;
 
-    temp_v0 = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
-    if (temp_v0->track != 0x3E7) {
-        temp_v0->timer -= gFrameTicks;
-        if (temp_v0->timer < 0) {
-            temp_v0->track = 0x3E7;
+    state = (SwingingLampState *)((u8 *)mesh + mesh->verticesSize + sizeof(MeshEffect));
+    if (state->track != 0x3E7) {
+        state->timer -= gFrameTicks;
+        if (state->timer < 0) {
+            state->track = 0x3E7;
         }
     }
 }
 
-void func_15108BC0(MeshEffect *arg0) {
+void swinging_lamp_update_height(MeshEffect *mesh) {
     s32 track;
-    Game135D00Parameters *temp_v0;
+    SwingingLampState *state;
 
-    temp_v0 = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
-    track = temp_v0->track;
+    state = (SwingingLampState *)((u8 *)mesh + mesh->verticesSize + sizeof(MeshEffect));
+    track = state->track;
     if (track == 0x3E7) {
-        temp_v0->height = 226.0f;
+        state->height = 226.0f;
     } else if (gCutsceneState[0] == 1) {
         GameTrackState *entry = &gCutsceneTrackStates[0][track];
 
-        temp_v0->height = entry->y;
+        state->height = entry->y;
     } else {
-        temp_v0->height = 226.0f;
+        state->height = 226.0f;
     }
 }
 /* Call context: sinf: unique active project prototype */
 
-s32 func_15108C38(MeshEffect *arg0) {
-    Game135D00Parameters *temp_s0;
+s32 swinging_lamp_update_lit_mesh(MeshEffect *mesh) {
+    SwingingLampState *state;
 
-    temp_s0 = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
-    temp_s0->phaseX = temp_s0->phaseX + (0.0857f * gFrameTimeStep);
-    temp_s0->phaseZ = temp_s0->phaseZ + (0.0783f * gFrameTimeStep);
-    temp_s0->phaseX = math_wrap_two_pi(temp_s0->phaseX);
-    temp_s0->phaseZ = math_wrap_two_pi(temp_s0->phaseZ);
-    temp_s0->angleX = sinf(temp_s0->phaseX) * 7.1050005f;
-    temp_s0->angleZ = sinf(temp_s0->phaseZ) * 7.1050005f;
-    func_15108B80(arg0);
-    func_15108BC0(arg0);
-    if (temp_s0->lit != 0) {
-        arg0->params.renderCallback = 4;
+    state = (SwingingLampState *)((u8 *)mesh + mesh->verticesSize + sizeof(MeshEffect));
+    state->phaseX = state->phaseX + (0.0857f * gFrameTimeStep);
+    state->phaseZ = state->phaseZ + (0.0783f * gFrameTimeStep);
+    state->phaseX = math_wrap_two_pi(state->phaseX);
+    state->phaseZ = math_wrap_two_pi(state->phaseZ);
+    state->angleX = sinf(state->phaseX) * 7.1050005f;
+    state->angleZ = sinf(state->phaseZ) * 7.1050005f;
+    swinging_lamp_tick_track(mesh);
+    swinging_lamp_update_height(mesh);
+    if (state->lit != 0) {
+        mesh->params.renderCallback = 4;
     } else {
-        arg0->params.renderCallback = 2;
+        mesh->params.renderCallback = 2;
     }
     return 1;
 }
@@ -199,11 +199,11 @@ typedef struct Game135D00MatrixWork {
 void matrix_rotate(f32 *, f32, f32, f32);
 void matrix_to_fixed(void *, s32);
 
-s32 func_15108D24(MeshEffect *arg0, s32 arg1) {
+s32 swinging_lamp_build_matrix(MeshEffect *mesh, s32 viewport) {
     f32 matrix[16];
-    Game135D00Parameters *source;
+    SwingingLampState *source;
 
-    source = (Game135D00Parameters *)((s32)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    source = (SwingingLampState *)((s32)mesh + mesh->verticesSize + sizeof(MeshEffect));
     matrix_rotate(matrix, source->angleX, 0.0f,
                   source->angleZ);
     matrix[13] = source->height;
@@ -216,7 +216,7 @@ s32 func_15108D24(MeshEffect *arg0, s32 arg1) {
     matrix[8] *= 0.157f;
     matrix[9] *= 0.157f;
     matrix[10] *= 0.157f;
-    matrix_to_fixed(matrix, (s32)arg0->matrices[gFrameBufferIndex]);
+    matrix_to_fixed(matrix, (s32)mesh->matrices[gFrameBufferIndex]);
     return 1;
 }
 
@@ -224,15 +224,15 @@ void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
-s32 swinging_lamp_update_light(LightEffect *arg0) {
+s32 swinging_lamp_update_light(LightEffect *light) {
     MeshEffect *base;
-    Game135D00Parameters *state;
+    SwingingLampState *state;
     f32 scale;
     Vec3f point;
     f32 matrix[16];
 
-    base = *(MeshEffect **)(arg0 + 1);
-    state = (Game135D00Parameters *)((u8 *)base + base->verticesSize + sizeof(MeshEffect));
+    base = *(MeshEffect **)(light + 1);
+    state = (SwingingLampState *)((u8 *)base + base->verticesSize + sizeof(MeshEffect));
     matrix_rotate(matrix, state->angleX, 0.0f, state->angleZ);
     matrix[13] = state->height;
     scale = 0.157f;
@@ -257,80 +257,80 @@ s32 swinging_lamp_update_light(LightEffect *arg0) {
         if (hit == 0) {
             output = point;
         }
-        arg0->light->position[0] = (s32)output.x;
-        arg0->light->position[1] = (s32)output.y;
-        arg0->light->position[2] = (s32)output.z;
+        light->light->position[0] = (s32)output.x;
+        light->light->position[1] = (s32)output.y;
+        light->light->position[2] = (s32)output.z;
     }
     if (state->lit != 0) {
-        arg0->light->disabled = 0;
+        light->light->disabled = 0;
     } else {
-        arg0->light->disabled = 1;
+        light->light->disabled = 1;
     }
     return 1;
 }
-typedef struct Game135D00DispatchDescriptor {
-    s32 field0;
-    s32 field4;
-} Game135D00DispatchDescriptor;
+typedef struct SwingingLampEventTypes {
+    s32 mesh;
+    s32 alternateMesh;
+} SwingingLampEventTypes;
 
-typedef struct Game135D00DispatchMessage {
+typedef struct SwingingLampTrackMessage {
     s32 track;
     s32 time;
-    u8 unk_08;
-} Game135D00DispatchMessage;
+    u8 sceneIndex;
+} SwingingLampTrackMessage;
 
 /* This unit's complete .data section, two dispatch descriptors at
  * 0x80088C50-0x80088C60.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game135D00DispatchDescriptor D_80088C50 = { 0x38, 0x54 };
-Game135D00DispatchDescriptor D_80088C58 = { 0x38, 0x54 };
-void effect_send_event(Game135D00DispatchDescriptor *, s32, Game135D00DispatchMessage *, u8);
+SwingingLampEventTypes gSwingingLampTrackEventTypes = { 0x38, 0x54 };
+SwingingLampEventTypes gSwingingLampToggleEventTypes = { 0x38, 0x54 };
+void effect_send_event(SwingingLampEventTypes *, s32, SwingingLampTrackMessage *, u8);
 
-void func_15108FFC(s32 track, s32 time, u8 arg2) {
-    Game135D00DispatchMessage message;
-    Game135D00DispatchDescriptor descriptor;
+void swinging_lamp_send_track(s32 track, s32 time, u8 sceneIndex) {
+    SwingingLampTrackMessage message;
+    SwingingLampEventTypes descriptor;
 
-    descriptor = D_80088C50;
+    descriptor = gSwingingLampTrackEventTypes;
     message.track = track;
     message.time = time;
-    message.unk_08 = arg2;
+    message.sceneIndex = sceneIndex;
     effect_send_event(&descriptor, 2, &message, 0x1D);
 }
-void func_15109064(MeshEffect *arg0, void *arg1, u8 arg2) {
-    Game135D00Parameters *temp_v0;
+void swinging_lamp_mesh_event(MeshEffect *mesh, void *data, u8 kind) {
+    SwingingLampState *state;
 
-    temp_v0 = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
-    switch (arg2) {
+    state = (SwingingLampState *)((u8 *)mesh + mesh->verticesSize + sizeof(MeshEffect));
+    switch (kind) {
     case 29: {
-        Game135D00DispatchMessage *message = arg1;
+        SwingingLampTrackMessage *message = data;
 
-        temp_v0->track = message->track;
-        temp_v0->unk_18 = message->unk_08;
-        temp_v0->timer = message->time;
+        state->track = message->track;
+        state->sceneIndex = message->sceneIndex;
+        state->timer = message->time;
     }
         break;
     case 30:
-        if (temp_v0->lit != 0) {
-            temp_v0->lit = 0;
+        if (state->lit != 0) {
+            state->lit = 0;
         } else {
-            temp_v0->lit = 1;
+            state->lit = 1;
         }
         break;
     }
 }
 
-void func_151090DC(void) {
-    Game135D00DispatchDescriptor sp18;
+void swinging_lamp_send_toggle(void) {
+    SwingingLampEventTypes types;
 
-    sp18 = D_80088C58;
-    effect_send_event(&sp18, 2, 0, 0x1E);
+    types = gSwingingLampToggleEventTypes;
+    effect_send_event(&types, 2, 0, 0x1E);
 }
-typedef struct Game109120Vertex {
+typedef struct SwingingLampVertex {
     s16 x, y, z, flag;
     s16 s, t;
     u8 color[4];
-} Game109120Vertex;
+} SwingingLampVertex;
 
 Vec3f *camera_get_position(s32);
 f32 sqrtf(f32);
@@ -338,20 +338,20 @@ f32 fabsf(f32);
 #pragma intrinsic(sqrtf)
 #pragma intrinsic(fabsf)
 
-s32 func_15109120(MeshEffect *arg0, s16 arg1) {
+s32 swinging_lamp_project_texture(MeshEffect *mesh, s16 viewport) {
     f32 matrix[16];
     f32 horizontalX, horizontalZ;
     f32 cameraX;
     s32 index;
-    Game135D00Parameters *state;
+    SwingingLampState *state;
     Vec3f *camera;
-    Game109120Vertex *vertex;
+    SwingingLampVertex *vertex;
     f32 x;
     f32 y;
     f32 z;
     Vec3f output;
 
-    state = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    state = (SwingingLampState *)((u8 *)mesh + mesh->verticesSize + sizeof(MeshEffect));
     matrix_rotate(matrix, state->angleX, 0.0f, state->angleZ);
     matrix[13] = state->height;
     matrix[0] *= 0.157f;
@@ -363,8 +363,8 @@ s32 func_15109120(MeshEffect *arg0, s16 arg1) {
     matrix[8] *= 0.157f;
     matrix[9] *= 0.157f;
     matrix[10] *= 0.157f;
-    matrix_to_fixed(matrix, (s32)arg0->matrices[gFrameBufferIndex]);
-    camera = camera_get_position(arg1);
+    matrix_to_fixed(matrix, (s32)mesh->matrices[gFrameBufferIndex]);
+    camera = camera_get_position(viewport);
     cameraX = camera->x;
     if (0.0001f < fabsf(cameraX) || 0.0001f < fabsf(camera->y)) {
         f32 cameraZ = camera->z;
@@ -379,7 +379,7 @@ s32 func_15109120(MeshEffect *arg0, s16 arg1) {
     for (index = 0; index != 16; index++) {
         f32 textureS, textureT;
 
-        vertex = (Game109120Vertex *)arg0->vertices[gFrameBufferIndex][arg1] + index;
+        vertex = (SwingingLampVertex *)mesh->vertices[gFrameBufferIndex][viewport] + index;
         x = vertex->x;
         y = vertex->y;
         z = vertex->z;

@@ -7,36 +7,36 @@
  */
 
 void rumble_stop_all(void);
-void func_15016680(void);
+void respawn_clear_points(void);
 
-void level_request_change(s32 arg0, s32 level, s32 arg2, s32 arg3, s32 arg4) {
+void level_request_change(s32 request, s32 level, s32 entrance, s32 viewMode, s32 playerMask) {
     rumble_stop_all();
-    D_800D2132 = 0;
+    gLevelChangeAirUsedTicks = 0;
 
-    switch (arg0) {
+    switch (request) {
         case 4:
         case 6:
-            D_800BEA00 = arg4;
-            D_800BEA04 = arg3;
+            gNextPlayerMask = playerMask;
+            gNextViewMode = viewMode;
             gNextLevel = level;
-            gLevelEntrances[0] = arg2;
+            gLevelEntrances[0] = entrance;
             gLevelChange = 2;
             break;
         case 1:
             gLevelChange = 3;
             gNextLevel = level;
-            D_800D2132 = D_800CC382;
+            gLevelChangeAirUsedTicks = gFirstActorAirUsedTicks;
             break;
         case 2:
             gLevelChange = 3;
             gNextLevel = level;
-            gLevelEntrances[0] = arg2;
-            D_800D2132 = D_800CC382;
+            gLevelEntrances[0] = entrance;
+            gLevelChangeAirUsedTicks = gFirstActorAirUsedTicks;
             break;
         case 3:
             if (gMultiplayer == 0) {
                 gLevelChange = 4;
-                func_15016680();
+                respawn_clear_points();
             }
             break;
         case 5:

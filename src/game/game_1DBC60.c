@@ -7,56 +7,56 @@
  */
 
 
-typedef struct Game1DBC60Packet {
-    s32 field_00;
-    s32 field_04;
-    u8 field_08;
-    u8 pad09[3];
-    void *field_0C;
-    s8 field_10;
-    u8 pad11[3];
-    f32 field_14;
-    f32 field_18;
-    f32 field_1C;
-    f32 field_20;
-    f32 field_24;
-    s16 field_28;
-    s8 field_2A;
-    s8 field_2B;
-    s8 field_2C;
-    s8 field_2D;
-} Game1DBC60Packet;
+typedef struct ImpactDripParams {
+    s32 matrix0;
+    s32 matrix1;
+    u8 actorKey;
+    u8 unk_9[3];
+    void *actor;
+    s8 joint;
+    u8 unk_11[3];
+    f32 offsetX;
+    f32 offsetY;
+    f32 offsetZ;
+    f32 radius;
+    f32 rate;
+    s16 timer;
+    s8 flags;
+    s8 emitter;
+    s8 updateCallback;
+    s8 callbackSet;
+} ImpactDripParams;
 
-void *func_151AE7B0(Actor *arg0, f32 arg1, s16 arg2, u8 arg3, s32 group) {
+void *actor_create_impact_drip(Actor *actor, f32 rate, s16 duration, u8 eventKey, s32 group) {
     void *result;
-    Game1DBC60Packet packet;
-    s16 temp_v0;
+    ImpactDripParams packet;
+    s16 timer;
 
-    if (arg0 == 0) {
+    if (actor == 0) {
         return 0;
     }
-    effect_send_actor_event_to_type(0x28, arg0, 0x11);
-    packet.field_00 = 0;
-    packet.field_04 = 0;
-    packet.field_08 = arg0->unique_id;
-    temp_v0 = arg2;
-    packet.field_10 = 1;
-    packet.field_2A = 2;
-    packet.field_0C = arg0;
-    packet.field_14 = 0.0f;
-    packet.field_18 = 0.0f;
-    packet.field_1C = 0.0f;
-    packet.field_20 = 15.400001f;
-    packet.field_24 = arg1;
-    if (temp_v0 != 0) {
-        packet.field_28 = temp_v0;
-        packet.field_2A = 6;
+    effect_send_actor_event_to_type(0x28, actor, 0x11);
+    packet.matrix0 = 0;
+    packet.matrix1 = 0;
+    packet.actorKey = actor->unique_id;
+    timer = duration;
+    packet.joint = 1;
+    packet.flags = 2;
+    packet.actor = actor;
+    packet.offsetX = 0.0f;
+    packet.offsetY = 0.0f;
+    packet.offsetZ = 0.0f;
+    packet.radius = 15.400001f;
+    packet.rate = rate;
+    if (timer != 0) {
+        packet.timer = timer;
+        packet.flags = 6;
     } else {
-        packet.field_28 = 0x12C;
+        packet.timer = 0x12C;
     }
-    packet.field_2B = 6;
-    packet.field_2C = -1;
-    packet.field_2D = 5;
-    result = blood_drip_create(&packet, 0, arg3, group);
+    packet.emitter = 6;
+    packet.updateCallback = -1;
+    packet.callbackSet = 5;
+    result = blood_drip_create(&packet, 0, eventKey, group);
     return result;
 }

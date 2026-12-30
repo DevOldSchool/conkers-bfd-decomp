@@ -5,9 +5,10 @@ rom:0x2BA2C reloc:MIPS_32 symbol:__conker_sound_player_storage
 rom:0x2BD70 reloc:MIPS_32 symbol:__osBaseTimer
 
 // init_B1B0's sequence table (0x8002B074, 150 entries of 16 bytes): the callback
-// word of 16 entries. Each is a function of that unit at the address the image
-// runs it at; the unit's C names them the same way (D_1000xxxx). Without a row
-// the disassembler names the word func_1000xxxx.
+// word of 16 entries. Keep each runtime address explicit, as in the private
+// data manifest. The report looks up the reviewed function name at that
+// address in config/symbols/us.txt. Without a row the disassembler names
+// the word func_1000xxxx.
 // Evidence: docs/evidence/data-layout/main_unit_data.md.
 rom:0x2B08C reloc:MIPS_32 symbol:D_1000B638
 rom:0x2B17C reloc:MIPS_32 symbol:D_1000B830

@@ -32,10 +32,10 @@ u8 *text_box_get_message(TextDescriptor *, s32, s16);
 s32 text_box_split_messages(u8 *);
 
 void *text_box_create(u32 descriptorIndex, s32 actorIndex, s32 arg2, TextCallback callback,
-                      TextDescriptor *suppliedDescriptor, s32 arg5) {
+                      TextDescriptor *suppliedDescriptor, s32 eventKey) {
     TextBoxEffect *object;
 
-    object = effect_create(0x51, 0, 0x74, 0, arg5, 2);
+    object = effect_create(0x51, 0, 0x74, 0, eventKey, 2);
     if (object != NULL) {
         TextDescriptor *descriptor;
         s32 i;
@@ -60,15 +60,15 @@ void *text_box_create(u32 descriptorIndex, s32 actorIndex, s32 arg2, TextCallbac
         descriptor->actorIndex = actorIndex;
         descriptor->unk_0A = arg2;
         descriptor->callback = callback;
-        object->unk_F = descriptor->flags & 0xF;
+        object->initialStyleFlags = descriptor->flags & 0xF;
         object->config = descriptor;
         object->state = 1;
         object->initialised = 0;
         if (suppliedDescriptor != NULL) {
-            object->unk_14 = 1;
+            object->blockButtonAdvance = 1;
             object->countdownStart = suppliedDescriptor->countdownStart;
         } else {
-            object->unk_14 = 0;
+            object->blockButtonAdvance = 0;
             object->countdownStart = descriptor->countdownStart >> 1;
         }
         object->fadeTicks = 0;
@@ -107,8 +107,8 @@ void *text_box_create(u32 descriptorIndex, s32 actorIndex, s32 arg2, TextCallbac
         object->text = text_box_get_message(descriptor, 0, object->textSource);
         object->messageIndex = 0;
         descriptor->flags &= ~0x7000;
-        D_800CC4B3[descriptor->actorIndex * 0x32C] = 1;
-        object->unk_E = 0;
+        gFirstActorTextBoxActive[descriptor->actorIndex * 0x32C] = 1;
+        object->drawEnabled = 0;
     }
     return object;
 }

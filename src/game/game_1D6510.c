@@ -7,25 +7,25 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_final.md
  */
 
-typedef struct Game1D6510State {
-    u8 pad0[0x16];
+typedef struct ScatterZone {
+    u8 unk_0[0x16];
     u8 flags;
-    u8 pad17;
+    u8 unk_17;
     s32 callbackIndex;
-} Game1D6510State;
+} ScatterZone;
 
-s32 func_151A9060(Game1D6510State *arg0) {
+s32 zone_dispatch_scatter(ScatterZone *zone) {
     s32 index;
-    Game1D6510Callback callback;
+    ZoneScatterCallback callback;
 
-    index = arg0->callbackIndex;
-    arg0->flags |= 4;
+    index = zone->callbackIndex;
+    zone->flags |= 4;
     if ((index < 0) || (index >= 8)) {
         return 1;
     }
-    callback = D_8008F984[index];
+    callback = gZoneScatterCallbacks[index];
     if (callback != 0) {
-        callback(arg0, index);
+        callback(zone, index);
     }
     return 1;
 }

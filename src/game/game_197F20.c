@@ -46,15 +46,15 @@ void text_box_update(TextBoxEffect *box) {
             box->scaleRate = 0.33333334f;
         }
         if (box->config->flags & 2) {
-            box->unk_1B[0] = box->unk_1B[1] = box->unk_1B[2] = 0;
-            box->unk_1E = 2;
+            box->bubbleAlpha[0] = box->bubbleAlpha[1] = box->bubbleAlpha[2] = 0;
+            box->bubbleFadeIndex = 2;
             box->countdownStart = 4;
             box->fadeTicks = 10;
             box->state = 8;
             box->scale = 1.0f;
             text_box_update_position(box);
-            box->unk_E = 1;
-            box->unk_70 = box->x;
+            box->drawEnabled = 1;
+            box->thoughtDotX = box->x;
         } else {
             box->state = 2;
         }
@@ -83,7 +83,7 @@ void text_box_update(TextBoxEffect *box) {
             box->state = 4;
             box->countdownStart = 180;
         }
-        box->unk_E = 1;
+        box->drawEnabled = 1;
         break;
     case 4:
         if (instant) {
@@ -101,9 +101,9 @@ void text_box_update(TextBoxEffect *box) {
     case 8:
         box->countdownStart -= gFrameSteps;
         box->countdownStart = (box->countdownStart < 0) ? 0 : box->countdownStart;
-        box->unk_1B[box->unk_1E] = (4 - (f32)box->countdownStart) / 4 * 170;
+        box->bubbleAlpha[box->bubbleFadeIndex] = (4 - (f32)box->countdownStart) / 4 * 170;
         if (box->countdownStart == 0) {
-            if (--box->unk_1E > 100) {
+            if (--box->bubbleFadeIndex > 100) {
                 box->state = 0x10;
                 box->fadeTicks = 10;
             } else {
@@ -175,13 +175,13 @@ void text_box_update(TextBoxEffect *box) {
         box->countdownStart = (box->countdownStart < 0) ? 0 : box->countdownStart;
         // RULE-EXCEPTION: compiler-deleted, the (u16) cast costs one ugen temp that as1 deletes; the reference's
         // andi t8 at 0x1516B398 is one temp later than without it (score 615); `& 0xFFFF` also scores 0
-        if (((u16)box->config->flags & 0x10) && box->unk_14 == 0) {
+        if (((u16)box->config->flags & 0x10) && box->blockButtonAdvance == 0) {
             if (!(box->config->flags & 0x20) || func_151F2CDC() == 0) {
                 if ((box->config->flags & 0x80) && box->messageIndex + 1 == box->config->count) {
                     if (gControllerPressed[0] & 0x4000) {
                         box->messageIndex = -1;
                         advance = 1;
-                        D_800D1994 = 0;
+                        gActionDialogueVoiceIndex = 0;
                     } else if (gControllerPressed[0] & 0x8000) {
                         advance = 1;
                     }
@@ -207,8 +207,8 @@ void text_box_update(TextBoxEffect *box) {
         if (box->config->flags & 2) {
             box->fadeTicks -= gFrameSteps;
             box->fadeTicks = (box->fadeTicks < 0) ? 0 : box->fadeTicks;
-            box->unk_1B[0] = box->fadeTicks / 5.0f * 85.0f;
-            box->unk_1B[2] = box->unk_1B[1] = box->unk_1B[0];
+            box->bubbleAlpha[0] = box->fadeTicks / 5.0f * 85.0f;
+            box->bubbleAlpha[2] = box->bubbleAlpha[1] = box->bubbleAlpha[0];
         } else {
             box->scale -= box->scaleRate * gFrameTimeStep;
         }
@@ -222,7 +222,7 @@ void text_box_update(TextBoxEffect *box) {
                 callback(box->config, box->messageIndex, box->state);
             }
             box->config->flags &= ~0x1000;
-            D_800CC4B3[box->config->actorIndex * 0x32C] = 0;
+            gFirstActorTextBoxActive[box->config->actorIndex * 0x32C] = 0;
             player->zoneCommandReceived = 0;
             box->config->count = 0;
             effect_destroy(box);
@@ -231,16 +231,16 @@ void text_box_update(TextBoxEffect *box) {
     }
     text_box_update_position(box);
 }
-typedef struct Game197F20Sprite {
-    u8 pad0[6];
+typedef struct TextBoxSprite {
+    u8 unk_0[6];
     s16 scaleX;
     s16 scaleY;
     u8 alpha;
-    u8 padB[2];
+    u8 unk_B[2];
     u8 flip;
-    u8 padE[2];
+    u8 unk_E[2];
     void *data;
-} Game197F20Sprite;
+} TextBoxSprite;
 
 s32 texture_source_load(s32, void *, s32, void *, s32, s32, s32, s32, s32);
 s32 sprite_draw(s32, void *, f32, f32);
@@ -248,119 +248,121 @@ Gfx *text_box_draw_lines(Gfx *, TextBoxEffect *, u8, u8, u8, u8);
 f32 cosf(f32);
 f32 sinf(f32);
 
-Gfx *text_box_draw(Gfx *gdl, TextBoxEffect *arg1, s16 arg2) {
-    Game197F20Sprite sprite;
+Gfx *text_box_draw(Gfx *gdl, TextBoxEffect *box, s16 arg2) {
+    TextBoxSprite sprite;
     // RULE-EXCEPTION: frame, the reference reserves a home at 0x80($sp) that no instruction touches; without this local score
-    // 204. Reading arg1->width directly in both scaleX expressions with the local unused gives the same bytes, so where it is
+    // 204. Reading box->width directly in both scaleX expressions with the local unused gives the same bytes, so where it is
     // assigned is a guess
     f32 width;
     f32 offsetX;
     f32 offsetY;
     s32 dim;
-    s32 scale;
-    s32 full;
+    s32 alphaScale;
+    s32 overLimit;
     Gfx *original = gdl;
     // RULE-EXCEPTION: compiler-deleted reads (ruling of 2026-12-25): texWidth and texHeight are read here
     // and never used. The ROM has no instruction for these reads; it only reserves two homes that no instruction touches
-    // (frame 0x98) and keeps the converted D_8009055C[0].width and .height in $f0 and $f2 and the camera width in $f14. The same reads
-    // next to the D_800D2DA8 store give the same bytes, so the names and the position are a guess. Without them the frame is
+    // (frame 0x98) and keeps the converted gSpeechBubbleTextures[0].width and .height in $f0 and $f2 and the camera width in $f14. The same reads
+    // next to the gSpritePrimRed store give the same bytes, so the names and the position are a guess. Without them the frame is
     // 0x90 (score 1067); declared but unread scores 135.
-    f32 texWidth = D_8009055C[0].width;
-    f32 texHeight = D_8009055C[0].height;
+    f32 texWidth = gSpeechBubbleTextures[0].width;
+    f32 texHeight = gSpeechBubbleTextures[0].height;
 
-    if (arg1->config->flags & 4) {
+    if (box->config->flags & 4) {
         dim = 1;
     } else {
         dim = 0;
     }
-    if (arg1->unk_E == 0) {
+    if (box->drawEnabled == 0) {
         return gdl;
     }
-    if (D_800E0BDC == 0) {
+    if (gTextBoxHudAlpha == 0) {
         return gdl;
     }
-    D_800D2DA8 = D_800D2DA9 = D_800D2DAA = 0;
-    scale = D_800E0BDC + 1;
+    gSpritePrimRed = gSpritePrimGreen = gSpritePrimBlue = 0;
+    alphaScale = gTextBoxHudAlpha + 1;
     sprite.flip = 0;
-    sprite.alpha = (scale * 64) >> 8;
-    width = arg1->width;
-    sprite.scaleX = ((2.0f * width + 1.0f) / D_8009055C[0].width) * 2355.2f * arg1->scale;
-    sprite.scaleY = ((arg1->height + 1.0f) / D_8009055C[0].height) * 4259.84f * arg1->scale;
-    offsetX = D_8009057C.width * (arg1->width / D_8009055C[0].width) * 0.25f * arg1->scale;
-    offsetY = D_8009057C.height * (arg1->height / D_8009055C[0].height) * 0.5f * arg1->scale;
-    arg1->drawX = cosf(arg1->angle + 3.1415927f) * (arg1->width * 0.5f) * 1.15f * arg1->scale + arg1->outX - offsetX;
-    arg1->drawY = sinf(arg1->angle + 3.1415927f) * (arg1->height * 0.5f) * 1.04f * arg1->scale + arg1->outY - offsetY;
+    sprite.alpha = (alphaScale * 64) >> 8;
+    width = box->width;
+    sprite.scaleX = ((2.0f * width + 1.0f) / gSpeechBubbleTextures[0].width) * 2355.2f * box->scale;
+    sprite.scaleY = ((box->height + 1.0f) / gSpeechBubbleTextures[0].height) * 4259.84f * box->scale;
+    offsetX = gSpeechTailTexture.width * (box->width / gSpeechBubbleTextures[0].width) * 0.25f * box->scale;
+    offsetY = gSpeechTailTexture.height * (box->height / gSpeechBubbleTextures[0].height) * 0.5f * box->scale;
+    box->drawX = cosf(box->angle + 3.1415927f) * (box->width * 0.5f) * 1.15f * box->scale + box->outX - offsetX;
+    box->drawY = sinf(box->angle + 3.1415927f) * (box->height * 0.5f) * 1.04f * box->scale + box->outY - offsetY;
     gDPPipeSync(gdl++);
     gDPSetCombine(gdl++, 0x30B261, 0xFF67FFFF);
     gDPSetOtherMode(gdl++, 0x2C0F, gRenderModes[25][0] | gRenderModes[25][1] | 4);
-    if (arg1->config->flags & 2) {
-        sprite.alpha = arg1->unk_1B[0] * 64.0f / 255.0f;
-        sprite.alpha = (sprite.alpha * scale) >> 8;
-        gdl = (Gfx *)texture_source_load((s32)gdl, &D_8009056C, 0, &sprite, 0, 0, 0, 2, 3);
+    if (box->config->flags & 2) {
+        sprite.alpha = box->bubbleAlpha[0] * 64.0f / 255.0f;
+        sprite.alpha = (sprite.alpha * alphaScale) >> 8;
+        gdl = (Gfx *)texture_source_load((s32)gdl, &gThoughtBubbleTexture, 0, &sprite, 0, 0, 0, 2, 3);
     } else {
-        gdl = (Gfx *)texture_source_load((s32)gdl, D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)texture_source_load((s32)gdl, gSpeechBubbleTextures, 0, &sprite, 0, 0, 0, 2, 3);
     }
     if (dim == 0) {
-        gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->drawX + 5.0f, arg1->drawY + -5.0f);
+        gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, box->drawX + 5.0f, box->drawY + -5.0f);
     }
-    if (arg1->angle > 0.0f && arg1->angle < 3.1415927f) {
+    if (box->angle > 0.0f && box->angle < 3.1415927f) {
         sprite.flip &= ~2;
     } else {
         sprite.flip |= 2;
     }
-    if (arg1->angle > 1.5707964f && arg1->angle < 4.712389f) {
+    if (box->angle > 1.5707964f && box->angle < 4.712389f) {
         sprite.flip |= 1;
     } else {
         sprite.flip &= ~1;
     }
-    full = (gDisplayListLimit < gdl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
-    if (full != 0) {
+    overLimit = (gDisplayListLimit < gdl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
+    if (overLimit != 0) {
         return original;
     }
-    if (arg1->config->flags & 2) {
-        if (arg1->state == 1) {
-            arg1->unk_70 = arg1->x;
+    if (box->config->flags & 2) {
+        if (box->state == 1) {
+            box->thoughtDotX = box->x;
         }
-        gdl = (Gfx *)texture_source_load((s32)gdl, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
-        sprite.alpha = arg1->unk_1B[1] * 64.0f / 255.0f;
-        sprite.alpha = (sprite.alpha * scale) >> 8;
-        if (arg1->angle > 1.5707964f) {
-            arg1->unk_70 += ((arg1->outX + offsetX) - arg1->unk_70) * 0.3f;
-            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->unk_70, arg1->outY - offsetY);
+        gdl = (Gfx *)texture_source_load((s32)gdl, &gThoughtDotTexture, 0, &sprite, 0, 0, 0, 2, 3);
+        sprite.alpha = box->bubbleAlpha[1] * 64.0f / 255.0f;
+        sprite.alpha = (sprite.alpha * alphaScale) >> 8;
+        if (box->angle > 1.5707964f) {
+            box->thoughtDotX += ((box->outX + offsetX) - box->thoughtDotX) * 0.3f;
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, box->thoughtDotX, box->outY - offsetY);
         } else {
-            arg1->unk_70 += ((arg1->outX - offsetX) - arg1->unk_70) * 0.3f;
-            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->unk_70, arg1->outY - offsetY);
+            box->thoughtDotX += ((box->outX - offsetX) - box->thoughtDotX) * 0.3f;
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, box->thoughtDotX, box->outY - offsetY);
         }
         sprite.scaleX /= 2;
         sprite.scaleY /= 2;
-        sprite.alpha = arg1->unk_1B[2] * 64.0f / 255.0f;
-        sprite.alpha = (sprite.alpha * scale) >> 8;
-        gdl = (Gfx *)texture_source_load((s32)gdl, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
-        if (arg1->angle > 1.5707964f) {
-            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX - 2.5f, arg1->outY + -2.5f);
+        sprite.alpha = box->bubbleAlpha[2] * 64.0f / 255.0f;
+        sprite.alpha = (sprite.alpha * alphaScale) >> 8;
+        gdl = (Gfx *)texture_source_load((s32)gdl, &gThoughtDotTexture, 0, &sprite, 0, 0, 0, 2, 3);
+        if (box->angle > 1.5707964f) {
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, box->outX - 2.5f, box->outY + -2.5f);
         } else {
-            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX + 2.5f, arg1->outY + -2.5f);
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, box->outX + 2.5f, box->outY + -2.5f);
         }
     } else {
-        gdl = (Gfx *)texture_source_load((s32)gdl, &D_8009057C, 0, &sprite, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)texture_source_load((s32)gdl, &gSpeechTailTexture, 0, &sprite, 0, 0, 0, 2, 3);
         if (dim == 0) {
-            if (arg1->angle > 1.5707964f) {
-                gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, (arg1->outX + offsetX) - 2.5f, (arg1->outY - offsetY) + -2.5f);
+            if (box->angle > 1.5707964f) {
+                gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, (box->outX + offsetX) - 2.5f,
+                       (box->outY - offsetY) + -2.5f);
             } else {
-                gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, (arg1->outX - offsetX) + 2.5f, (arg1->outY - offsetY) + -2.5f);
+                gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, (box->outX - offsetX) + 2.5f,
+                       (box->outY - offsetY) + -2.5f);
             }
         }
     }
-    full = (gDisplayListLimit < gdl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
-    if (full != 0) {
+    overLimit = (gDisplayListLimit < gdl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
+    if (overLimit != 0) {
         return original;
     }
     if (dim != 0) {
-        D_800D2DA8 = D_800D2DA9 = D_800D2DAA = 0;
+        gSpritePrimRed = gSpritePrimGreen = gSpritePrimBlue = 0;
     } else {
-        D_800D2DA8 = arg1->config->rgb[0];
-        D_800D2DA9 = arg1->config->rgb[1];
-        D_800D2DAA = arg1->config->rgb[2];
+        gSpritePrimRed = box->config->rgb[0];
+        gSpritePrimGreen = box->config->rgb[1];
+        gSpritePrimBlue = box->config->rgb[2];
     }
     sprite.flip = 0;
     if (dim != 0) {
@@ -368,68 +370,68 @@ Gfx *text_box_draw(Gfx *gdl, TextBoxEffect *arg1, s16 arg2) {
     } else {
         sprite.alpha = 0xFF;
     }
-    sprite.alpha = (sprite.alpha * scale) >> 8;
+    sprite.alpha = (sprite.alpha * alphaScale) >> 8;
     gDPPipeSync(gdl++);
     gDPSetCombine(gdl++, 0x30B261, 0xFF67FFFF);
     gDPSetOtherMode(gdl++, 0x2C0F, gRenderModes[25][0] | gRenderModes[25][1] | 4);
-    if (arg1->angle > 0.0f && arg1->angle < 3.1415927f) {
+    if (box->angle > 0.0f && box->angle < 3.1415927f) {
         sprite.flip &= ~2;
     } else {
         sprite.flip |= 2;
     }
-    if (arg1->angle > 1.5707964f && arg1->angle < 4.712389f) {
+    if (box->angle > 1.5707964f && box->angle < 4.712389f) {
         sprite.flip |= 1;
     } else {
         sprite.flip &= ~1;
     }
-    sprite.scaleX = (arg1->width / D_8009055C[0].width) * 2355.2f * arg1->scale;
-    sprite.scaleY = (arg1->height / D_8009055C[0].height) * 4259.84f * arg1->scale;
-    if (arg1->config->flags & 2) {
-        gdl = (Gfx *)texture_source_load((s32)gdl, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
-        sprite.alpha = arg1->unk_1B[1];
-        sprite.alpha = (sprite.alpha * scale) >> 8;
-        gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->unk_70, arg1->outY - offsetY);
+    sprite.scaleX = (box->width / gSpeechBubbleTextures[0].width) * 2355.2f * box->scale;
+    sprite.scaleY = (box->height / gSpeechBubbleTextures[0].height) * 4259.84f * box->scale;
+    if (box->config->flags & 2) {
+        gdl = (Gfx *)texture_source_load((s32)gdl, &gThoughtDotTexture, 0, &sprite, 0, 0, 0, 2, 3);
+        sprite.alpha = box->bubbleAlpha[1];
+        sprite.alpha = (sprite.alpha * alphaScale) >> 8;
+        gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, box->thoughtDotX, box->outY - offsetY);
         sprite.scaleX /= 2;
         sprite.scaleY /= 2;
-        gdl = (Gfx *)texture_source_load((s32)gdl, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
-        sprite.alpha = arg1->unk_1B[2];
-        sprite.alpha = (sprite.alpha * scale) >> 8;
-        if (arg1->angle > 1.5707964f) {
-            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX, arg1->outY);
+        gdl = (Gfx *)texture_source_load((s32)gdl, &gThoughtDotTexture, 0, &sprite, 0, 0, 0, 2, 3);
+        sprite.alpha = box->bubbleAlpha[2];
+        sprite.alpha = (sprite.alpha * alphaScale) >> 8;
+        if (box->angle > 1.5707964f) {
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, box->outX, box->outY);
         } else {
-            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX, arg1->outY);
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, box->outX, box->outY);
         }
-    } else if (arg1->config->flags & 8) {
-        gdl = (Gfx *)texture_source_load((s32)gdl, &D_8009059C, 0, &sprite, 0, 0, 0, 2, 3);
-        if (arg1->angle > 1.5707964f) {
-            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX + offsetX, arg1->outY - offsetY);
+    } else if (box->config->flags & 8) {
+        gdl = (Gfx *)texture_source_load((s32)gdl, &gTallSpeechTailTexture, 0, &sprite, 0, 0, 0, 2, 3);
+        if (box->angle > 1.5707964f) {
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, box->outX + offsetX, box->outY - offsetY);
         } else {
-            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX - offsetX, arg1->outY - offsetY);
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, box->outX - offsetX, box->outY - offsetY);
         }
     } else {
-        gdl = (Gfx *)texture_source_load((s32)gdl, &D_8009057C, 0, &sprite, 0, 0, 0, 2, 3);
-        if (arg1->angle > 1.5707964f) {
-            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX + offsetX, arg1->outY - offsetY);
+        gdl = (Gfx *)texture_source_load((s32)gdl, &gSpeechTailTexture, 0, &sprite, 0, 0, 0, 2, 3);
+        if (box->angle > 1.5707964f) {
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, box->outX + offsetX, box->outY - offsetY);
         } else {
-            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX - offsetX, arg1->outY - offsetY);
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, box->outX - offsetX, box->outY - offsetY);
         }
     }
-    width = arg1->width;
-    sprite.scaleX = ((2.0f * width) / D_8009055C[0].width) * 2355.2f * arg1->scale;
-    sprite.scaleY = (arg1->height / D_8009055C[0].height) * 4259.84f * arg1->scale;
-    if (arg1->config->flags & 2) {
-        sprite.alpha = arg1->unk_1B[0];
-        sprite.alpha = (sprite.alpha * scale) >> 8;
-        gdl = (Gfx *)texture_source_load((s32)gdl, &D_8009056C, 0, &sprite, 0, 0, 0, 2, 3);
+    width = box->width;
+    sprite.scaleX = ((2.0f * width) / gSpeechBubbleTextures[0].width) * 2355.2f * box->scale;
+    sprite.scaleY = (box->height / gSpeechBubbleTextures[0].height) * 4259.84f * box->scale;
+    if (box->config->flags & 2) {
+        sprite.alpha = box->bubbleAlpha[0];
+        sprite.alpha = (sprite.alpha * alphaScale) >> 8;
+        gdl = (Gfx *)texture_source_load((s32)gdl, &gThoughtBubbleTexture, 0, &sprite, 0, 0, 0, 2, 3);
     } else {
-        gdl = (Gfx *)texture_source_load((s32)gdl, D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)texture_source_load((s32)gdl, gSpeechBubbleTextures, 0, &sprite, 0, 0, 0, 2, 3);
     }
-    gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, (s32)arg1->drawX, (s32)arg1->drawY);
-    full = (gDisplayListLimit < gdl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
-    if (full != 0) {
+    gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, (s32)box->drawX, (s32)box->drawY);
+    overLimit = (gDisplayListLimit < gdl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
+    if (overLimit != 0) {
         return original;
     }
-    return text_box_draw_lines(gdl, arg1, 0, 0, 0, (arg1->alpha * scale) >> 8);
+    return text_box_draw_lines(gdl, box, 0, 0, 0, (box->alpha * alphaScale) >> 8);
 }
 
 u8 *text_box_get_message(TextDescriptor *descriptor, s32 messageIndex, s16 source) {
@@ -498,7 +500,7 @@ Gfx *text_box_draw_lines(Gfx *gdl, TextBoxEffect *box, u8 red, u8 green, u8 blue
 
         x = box->screenX - box->textHalfWidth;
         y = box->screenY - box->textHalfHeight;
-        gSPDisplayList(gdl++, D_800859A0);
+        gSPDisplayList(gdl++, gTextDrawSetupDL);
         first = 1;
         while (text->text[index] == '\n') {
             index++;
@@ -548,7 +550,7 @@ Gfx *text_box_draw_lines(Gfx *gdl, TextBoxEffect *box, u8 red, u8 green, u8 blue
         return gdl;
     }
 }
-void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);
+void view_project_to_viewport(s16, f32, f32, f32, f32 *, f32 *, f32 *);
 void text_box_clamp_to_view(TextBoxEffect *, f32 *, f32 *, f32 *);
 f32 cosf(f32);
 f32 sinf(f32);
@@ -578,11 +580,11 @@ void text_box_update_position(TextBoxEffect *box) {
             text_box_clamp_to_view(box, &box->x, &box->y, &box->angle);
         }
     } else {
-        func_1501A764(0, config->position.x, config->position.y, config->position.z, &x, &y, &z);
+        view_project_to_viewport(0, config->position.x, config->position.y, config->position.z, &x, &y, &z);
         if (box->initialised == 0) {
             box->baseX = x;
             box->baseY = y;
-            box->yaw = ((f32 (*)[0x32C / 4])&D_800CC310)[box->config->actorIndex][0] - gCameras->yaw - 180.0f;
+            box->yaw = ((f32 (*)[0x32C / 4])&gActorFirstYaw)[box->config->actorIndex][0] - gCameras->yaw - 180.0f;
             box->initialised = 1;
         }
         value = box->yaw;
@@ -607,8 +609,8 @@ void text_box_update_position(TextBoxEffect *box) {
     }
     box->outX = box->x;
     box->outY = box->y;
-    offsetX = D_8009057C.width * (box->width / D_8009055C[0].width) * 0.25f;
-    offsetY = D_8009057C.height * (box->height / D_8009055C[0].height) * 0.5f;
+    offsetX = gSpeechTailTexture.width * (box->width / gSpeechBubbleTextures[0].width) * 0.25f;
+    offsetY = gSpeechTailTexture.height * (box->height / gSpeechBubbleTextures[0].height) * 0.5f;
     box->screenX = (s32)(cosf(box->angle + 3.1415927f) * (box->width * 0.5f) * 1.15f + box->x - offsetX);
     box->screenY = sinf(box->angle + 3.1415927f) * (box->height * 0.5f) * 1.04f + box->y - offsetY;
 }
@@ -621,7 +623,7 @@ void text_box_clamp_to_view(TextBoxEffect *box, f32 *anchorX, f32 *anchorY, f32 
     f32 offset;
     f32 x;
 
-    offset = box->width / D_8009055C[0].width * D_8009057C.width * 0.25f * box->scale;
+    offset = box->width / gSpeechBubbleTextures[0].width * gSpeechTailTexture.width * 0.25f * box->scale;
     x = *anchorX + cosf(box->angle + 3.1415927f) * (box->width * 0.5f) * 1.15f * box->scale - offset;
     top = *anchorY - box->height;
     bottom = *anchorY;

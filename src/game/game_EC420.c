@@ -8,56 +8,59 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
-typedef struct GameEC420Word { s32 value; } GameEC420Word;
+typedef struct RockChipModel { s32 value; } RockChipModel;
 
-typedef struct GameEC420Scale { f32 value; } GameEC420Scale;
+typedef struct RockChipScale { f32 value; } RockChipScale;
 
-typedef struct GameEC420Head {
+typedef struct ImpactDebrisScale {
     f32 value;
-} GameEC420Head;
+} ImpactDebrisScale;
 
-/* Initial values of four small locals, one entry each: the model id and scale that func_150C01DC passes to the debris spawner model_effect_emit, and the scales that func_150C04C0 and func_150C0648 pass to func_15150400.
- * Extent: docs/evidence/data-layout/game_rodata_tables.md
+/* The rock contact uses a single model and scale. The two generations of splitting
+ * debris have separate copies of a unit scale.
+ * Extent is recorded in docs/evidence/data-layout/game_rodata_tables.md.
  */
-const GameEC420Word D_800A0100 = { 5 };
-const GameEC420Scale D_800A0104 = { 1.0f };
-const GameEC420Head D_800A0108 = { 1.0f };
-const GameEC420Head D_800A010C = { 1.0f };
+const RockChipModel gRockFragmentChipModel = { 5 };
+const RockChipScale gRockFragmentChipScale = { 1.0f };
+const ImpactDebrisScale gImpactDebrisScale = { 1.0f };
+const ImpactDebrisScale gSplitDebrisScale = { 1.0f };
 
 void level_w1_bronto_cavern_update(s32 arg0) {
 
 }
-/* Call context: func_1516D99C: matched US definition in src/game/game_19A8B0.c */
-void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
+/* Call context: particle_emitter_create: matched US definition in src/game/game_19A8B0.c */
+void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 
-void func_150BEF7C(s32 arg0) {
-    s32 var_s0;
-    s32 var_s1;
+void particle_emitter_create_mirrored_z_pair(s32 lifetime) {
+    s32 z;
+    s32 index;
 
-    var_s0 = 0x17C;
-    var_s1 = 0;
+    z = 0x17C;
+    index = 0;
     do {
-        func_1516D99C(
-            0x1FDB, 0x25, (s16)var_s0, 0xD,
+        particle_emitter_create(
+            0x1FDB, 0x25, (s16)z, 0xD,
             0, 0x50, 0x8F, 0,
             0, 0, 0, 0,
             8, 0xC8, 0xA, 0,
             0, 0, 0, 0,
             0x28, 0x28, 4, 0,
             0, 0, 0, 0x555,
-            0x555, 0x555, 0x555, arg0 & 0xFFFF,
+            0x555, 0x555, 0x555, lifetime & 0xFFFF,
             0x32, 0, 0xFF, 0x14,
             0xFA0, 0x7D0, 1, 6,
             0, 1, 0, 0,
             0, 0, 3, 0xFFU,
             0);
-        var_s1 += 1;
-        var_s0 = -var_s0;
-    } while (var_s1 != 2);
+        index += 1;
+        z = -z;
+    } while (index != 2);
 }
 
-s32 func_150BF0F4(void *arg0) {
-    Game19A8B0Motion *motion = arg0;
+s32 particle_sprite_update_alpha_steps(void *arg0) {
+    ParticleSprite *motion = arg0;
     s32 var_v1;
     s32 var_v0;
 
@@ -253,10 +256,10 @@ void placed_object_update_cavern_mesh_motion(Game150BF21CObj *object) {
     }
 }
 void actor_remove(u8 *, s32);
-s32 func_150825C0(s32, s32);
+s32 spawns_try_record(s32, s32);
 s32 spawn_find_index_by_id(u8);
 void *actor_find_by_id(u8);
-void func_1511B51C(void *);
+void placed_object_update_cavern_angle(void *);
 
 /* This object also turns the next object of the list. */
 
@@ -268,7 +271,7 @@ void placed_object_update_cavern_rotation_and_scroll(u8 *object) {
     f32 ratio = 0.0f;
 
     if (gCutsceneState[0] != 1 || gCutsceneIndex[0] == 1) {
-        func_1511B51C(object);
+        placed_object_update_cavern_angle(object);
         if (((PlacedObject *)object)[1].unk_84.p == 0) {
             ((PlacedObject *)object)[1].unk_84.p = texture_scroll_add_to_object((PlacedObject *)object,
                 gSharedTextureIds[8], 1, -1, 0, 0, -8);
@@ -287,7 +290,7 @@ void placed_object_update_cavern_rotation_and_scroll(u8 *object) {
             if (actor == 0) {
                 index = spawn_find_index_by_id(0x14);
                 gSpawnRecords[index].inactive = 0;
-                func_150825C0(index, 0);
+                spawns_try_record(index, 0);
                 actor = actor_find_by_id(0x14);
             }
             if (actor->scriptKey != 2) {
@@ -312,7 +315,7 @@ void placed_object_update_cavern_rotation_and_scroll(u8 *object) {
             if (actor == 0) {
                 index = spawn_find_index_by_id(0x14);
                 gSpawnRecords[index].inactive = 0;
-                func_150825C0(index, 0);
+                spawns_try_record(index, 0);
                 actor = actor_find_by_id(0x14);
             }
             /* Preserve the null test in the original US routine. */
@@ -326,9 +329,9 @@ void placed_object_update_cavern_rotation_and_scroll(u8 *object) {
 
 void scene_group_remove_by_member(u16, u16);
 void *camera_shake_effect_create(u8, u8, void *, u8, s32);
-void func_1518B6B0(f32, f32, f32, u8, s32);
-void func_1518CD20(void *, u8, s32);
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void fragment_burst_create(f32, f32, f32, u8, s32);
+void lift_emit_semicircle_sprites(void *, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 s32 guRandom(void);
 
 /* Move the platform and keep its paired section at the same displacement.
@@ -343,7 +346,7 @@ void placed_object_update_lift(PlacedObject *lift) {
     s32 difference;
     s32 state;
     s32 kind;
-    Game205C90EffectParams pulse;
+    RumbleEffectParams pulse;
 
     speed = 16;
     kind = (lift->settings.w >> 16) & 0xFFFF;
@@ -370,11 +373,11 @@ void placed_object_update_lift(PlacedObject *lift) {
         return;
     }
 
-    if ((lift->flags & 4) && gActors[0].extension->unk57 == 1) {
-        func_1518B6B0(gActors[0].x_position, gActors[0].y_position,
+    if ((lift->flags & 4) && gActors[0].extension->slamLanded == 1) {
+        fragment_burst_create(gActors[0].x_position, gActors[0].y_position,
                       gActors[0].z_position, 255, 0);
         if (state == 0) {
-            camera_shake_effect_create(3, D_800BE9EB, NULL, 255, 0);
+            camera_shake_effect_create(3, gPlayerViewLastIndexByte, NULL, 255, 0);
             pulse.flags = 1;
             pulse.timer = 60;
             pulse.viewMask = 1;
@@ -411,7 +414,7 @@ void placed_object_update_lift(PlacedObject *lift) {
                 if (kind == 0) {
                     speed = ((lift->y - bottom + 16) * speed) / travel;
                     if (lift->unk_84.w == 0) {
-                        func_1518CD20(lift, 255, 0);
+                        lift_emit_semicircle_sprites(lift, 255, 0);
                         lift->unk_84.w = 1;
                     }
                 }
@@ -432,7 +435,7 @@ void placed_object_update_lift(PlacedObject *lift) {
                 lift[1].unk_7C.w |= 0x80000000;
                 lift[1].unk_80.w = 0;
                 if (kind == 4 && state != 3) {
-                    func_1518CD20(lift, 255, 0);
+                    lift_emit_semicircle_sprites(lift, 255, 0);
                 }
                 state = 3;
                 lift->angleX = lift->angleZ = 0.0f;
@@ -457,124 +460,124 @@ void placed_object_update_lift(PlacedObject *lift) {
     lift->state |= state;
 }
 
-typedef struct GameEC420Spawn {
-    s16 field00;
-    s16 field02;
-    u8 field04;
-    s16 field06;
-    s32 field08;
-    s32 field0C;
-    s16 field10;
-    s16 field12;
-    s32 field14;
-    s32 field18;
-    u8 field1C;
-    u8 field1D;
-    u8 field1E;
-    u8 field1F;
-    u8 field20;
-    u8 field21;
-    u8 field22;
-    u8 field23;
-    u8 field24;
-    u8 field25;
-    s16 field26;
-    s16 field28;
-    s16 field2A;
-    f32 field2C;
-    f32 field30;
-    f32 field34;
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    s16 field44;
-    s16 field46;
-    s16 field48;
-    s16 field4A;
-    f32 field4C;
-    f32 field50;
-    f32 field54;
-    f32 field58;
-    s32 field5C;
-    s8 field60;
-    s8 field61;
-    s8 field62;
-    s8 field63;
-    s8 field64;
-    f32 field68;
-} GameEC420Spawn;
+typedef struct ImpactSpriteBurst {
+    s16 countBase;
+    s16 countRange;
+    u8 texture;
+    s16 renderModes;
+    s32 geometrySet;
+    s32 geometryClear;
+    s16 lifeBase;
+    s16 lifeRange;
+    s32 frameSpeedBase;
+    s32 frameSpeedRange;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
+    u8 red2;
+    u8 green2;
+    u8 blue2;
+    u8 alphaBase;
+    u8 alphaRange;
+    u8 intensity;
+    s16 fadeTime;
+    s16 fadeRate;
+    s16 resizeTime;
+    f32 resizeRate;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 x;
+    f32 y;
+    f32 z;
+    s16 yawBase;
+    s16 pitchBase;
+    s16 yawRange;
+    s16 pitchRange;
+    f32 speedBase;
+    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    s32 spriteFlags;
+    s8 updateCallback;
+    s8 expiredCallback;
+    s8 primMode;
+    s8 envMode;
+    s8 spawnKind;
+    f32 damping;
+} ImpactSpriteBurst;
 
 void actor_burst_into_parts(Actor *, u8, u8, u8, u8, u8, u8, s32);
-void sprite_effect_emit(GameEC420Spawn *, u8, u8, s32);
+void sprite_effect_emit(ImpactSpriteBurst *, u8, u8, s32);
 
-void func_150BFFE0(Actor *arg0) {
+void actor_death_parts_and_sprites(Actor *actor) {
     f32 position[3];
-    GameEC420Spawn spawn;
+    ImpactSpriteBurst spawn;
 
-    position[0] = arg0->x_position;
-    position[1] = arg0->groundY + 70.0f;
-    position[2] = arg0->z_position;
-    actor_burst_into_parts(arg0, 0, 0, 1, 0, 0, 0xFF, 1);
-    spawn.field00 = 0x11;
-    spawn.field02 = 7;
-    spawn.field04 = 0x6C;
-    spawn.field06 = 0x5103;
-    spawn.field08 = 0x200005;
-    spawn.field0C = 0;
-    spawn.field10 = 0x28;
-    spawn.field12 = 0x14;
-    spawn.field14 = 0;
-    spawn.field18 = 0;
-    spawn.field1F = 0xFF;
-    spawn.field1C = 0x4E;
-    spawn.field1D = 0x54;
-    spawn.field1E = 0x7B;
-    spawn.field20 = 0xA4;
-    spawn.field21 = 0xA1;
-    spawn.field22 = 0xC8;
-    spawn.field23 = 0x9B;
-    spawn.field24 = 0x64;
-    spawn.field25 = 0xFF;
-    spawn.field26 = 0x1E;
-    spawn.field28 = 8;
-    spawn.field2A = 0x1E;
-    spawn.field2C = 1.02f;
-    spawn.field30 = 451.0f;
-    spawn.field34 = 501.0f;
-    spawn.field38 = position[0];
-    spawn.field3C = position[1] + 35.0f;
-    spawn.field40 = position[2];
-    spawn.field44 = 0;
-    spawn.field46 = -0x14;
-    spawn.field48 = 0xFF;
-    spawn.field4A = 0x1E;
-    spawn.field4C = 15.0f;
-    spawn.field50 = 39.0f;
-    spawn.field54 = 0.354f;
-    spawn.field58 = 0.62600005f;
-    spawn.field5C = 0x40040E07;
-    spawn.field60 = 0x10;
-    spawn.field61 = -1;
-    spawn.field62 = 8;
-    spawn.field63 = 6;
-    spawn.field64 = 1;
-    spawn.field68 = 0.877551f;
+    position[0] = actor->x_position;
+    position[1] = actor->groundY + 70.0f;
+    position[2] = actor->z_position;
+    actor_burst_into_parts(actor, 0, 0, 1, 0, 0, 0xFF, 1);
+    spawn.countBase = 0x11;
+    spawn.countRange = 7;
+    spawn.texture = 0x6C;
+    spawn.renderModes = 0x5103;
+    spawn.geometrySet = 0x200005;
+    spawn.geometryClear = 0;
+    spawn.lifeBase = 0x28;
+    spawn.lifeRange = 0x14;
+    spawn.frameSpeedBase = 0;
+    spawn.frameSpeedRange = 0;
+    spawn.colorAlpha = 0xFF;
+    spawn.red = 0x4E;
+    spawn.green = 0x54;
+    spawn.blue = 0x7B;
+    spawn.red2 = 0xA4;
+    spawn.green2 = 0xA1;
+    spawn.blue2 = 0xC8;
+    spawn.alphaBase = 0x9B;
+    spawn.alphaRange = 0x64;
+    spawn.intensity = 0xFF;
+    spawn.fadeTime = 0x1E;
+    spawn.fadeRate = 8;
+    spawn.resizeTime = 0x1E;
+    spawn.resizeRate = 1.02f;
+    spawn.sizeBase = 451.0f;
+    spawn.sizeRange = 501.0f;
+    spawn.x = position[0];
+    spawn.y = position[1] + 35.0f;
+    spawn.z = position[2];
+    spawn.yawBase = 0;
+    spawn.pitchBase = -0x14;
+    spawn.yawRange = 0xFF;
+    spawn.pitchRange = 0x1E;
+    spawn.speedBase = 15.0f;
+    spawn.speedRange = 39.0f;
+    spawn.gravityBase = 0.354f;
+    spawn.gravityRange = 0.62600005f;
+    spawn.spriteFlags = 0x40040E07;
+    spawn.updateCallback = 0x10;
+    spawn.expiredCallback = -1;
+    spawn.primMode = 8;
+    spawn.envMode = 6;
+    spawn.spawnKind = 1;
+    spawn.damping = 0.877551f;
     sprite_effect_emit(&spawn, 0xFF, 0xFF, 1);
 }
-void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32, u8, u8, s32);
 
-s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
+s32 rock_fragment_break_on_ground(void *effect, s32 previousX, s32 previousY, s32 previousZ, f32 groundHeight) {
     Vec3f position;
 
-    position.x = ((ModelEffect *)arg0)->position.x;
-    position.y = arg4 + 20.0f;
-    position.z = ((ModelEffect *)arg0)->position.z;
+    position.x = ((ModelEffect *)effect)->position.x;
+    position.y = groundHeight + 20.0f;
+    position.z = ((ModelEffect *)effect)->position.z;
     {
-        Game152190Config burst;
-        GameEC420Word word1;
-        GameEC420Scale word2;
-        word1 = D_800A0100;
-        word2 = D_800A0104;
+        RandomModelBurst burst;
+        RockChipModel model;
+        RockChipScale scale;
+        model = gRockFragmentChipModel;
+        scale = gRockFragmentChipScale;
         burst.countBase = 5;
         burst.countRange = 4;
         burst.position = position;
@@ -591,267 +594,270 @@ s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
         burst.sizeBase = 0.8f;
         burst.sizeRange = 1.2f;
         burst.spinRange = 15.299001f;
-        model_effect_emit(&burst, &word1, &word2, 1, 0.0f, 1, (s32) ((ModelEffect *)arg0)->unk_0C, (s32) ((ModelEffect *)arg0)->link.group);
+        model_effect_emit(&burst, &model, &scale, 1, 0.0f, 1, (s32) ((ModelEffect *)effect)->eventKey,
+                          (s32) ((ModelEffect *)effect)->link.group);
     }
     {
-        GameEC420Spawn spawn;
-        spawn.field00 = 5;
-        spawn.field02 = 8;
-        spawn.field04 = 0x6C;
-        spawn.field06 = 0x5103;
-        spawn.field08 = 0x200005;
-        spawn.field0C = 0;
-        spawn.field10 = 0x1E;
-        spawn.field12 = 0xF;
-        spawn.field14 = 0;
-        spawn.field18 = 0;
-        spawn.field1F = 0xFF;
-        spawn.field1C = 0x4E;
-        spawn.field1D = 0x54;
-        spawn.field1E = 0x7B;
-        spawn.field20 = 0xA4;
-        spawn.field21 = 0xA1;
-        spawn.field22 = 0xC8;
-        spawn.field23 = 0x64;
-        spawn.field24 = 0x9B;
-        spawn.field25 = 0xFF;
-        spawn.field26 = 0xE;
-        spawn.field28 = 0x12;
-        spawn.field2A = 0xE;
-        spawn.field2C = 1.046154f;
-        spawn.field30 = 218.0f;
-        spawn.field34 = 305.0f;
-        *(Vec3f *)&spawn.field38 = position;
-        spawn.field44 = 0;
-        spawn.field46 = -0x28;
-        spawn.field48 = 0xFF;
-        spawn.field4A = 0x28;
-        spawn.field4C = 19.0f;
-        spawn.field50 = 8.0f;
-        spawn.field54 = 0.26200002f;
-        spawn.field58 = 0.26200002f;
-        spawn.field5C = 0x840E07;
-        spawn.field60 = 0x10;
-        spawn.field61 = -1;
-        spawn.field62 = 8;
-        spawn.field63 = 6;
-        spawn.field64 = 1;
-        spawn.field68 = 0.897767f;
-        sprite_effect_emit(&spawn, 0xFF, (s32) ((ModelEffect *)arg0)->unk_0C, (s32) ((ModelEffect *)arg0)->link.group);
+        ImpactSpriteBurst spawn;
+        spawn.countBase = 5;
+        spawn.countRange = 8;
+        spawn.texture = 0x6C;
+        spawn.renderModes = 0x5103;
+        spawn.geometrySet = 0x200005;
+        spawn.geometryClear = 0;
+        spawn.lifeBase = 0x1E;
+        spawn.lifeRange = 0xF;
+        spawn.frameSpeedBase = 0;
+        spawn.frameSpeedRange = 0;
+        spawn.colorAlpha = 0xFF;
+        spawn.red = 0x4E;
+        spawn.green = 0x54;
+        spawn.blue = 0x7B;
+        spawn.red2 = 0xA4;
+        spawn.green2 = 0xA1;
+        spawn.blue2 = 0xC8;
+        spawn.alphaBase = 0x64;
+        spawn.alphaRange = 0x9B;
+        spawn.intensity = 0xFF;
+        spawn.fadeTime = 0xE;
+        spawn.fadeRate = 0x12;
+        spawn.resizeTime = 0xE;
+        spawn.resizeRate = 1.046154f;
+        spawn.sizeBase = 218.0f;
+        spawn.sizeRange = 305.0f;
+        *(Vec3f *)&spawn.x = position;
+        spawn.yawBase = 0;
+        spawn.pitchBase = -0x28;
+        spawn.yawRange = 0xFF;
+        spawn.pitchRange = 0x28;
+        spawn.speedBase = 19.0f;
+        spawn.speedRange = 8.0f;
+        spawn.gravityBase = 0.26200002f;
+        spawn.gravityRange = 0.26200002f;
+        spawn.spriteFlags = 0x840E07;
+        spawn.updateCallback = 0x10;
+        spawn.expiredCallback = -1;
+        spawn.primMode = 8;
+        spawn.envMode = 6;
+        spawn.spawnKind = 1;
+        spawn.damping = 0.897767f;
+        sprite_effect_emit(&spawn, 0xFF, (s32) ((ModelEffect *)effect)->eventKey,
+                           (s32) ((ModelEffect *)effect)->link.group);
     }
     return 0;
 }
 
-typedef struct GameEC420Packet {
-    f32 base;
-    GameEC420Head head;
-    s32 arg2;
-    s16 config[4];
-    s32 count;
-    s32 mode;
+typedef struct ImpactDebrisBurst {
+    f32 splitChance;
+    ImpactDebrisScale scale;
+    s32 modelIndex;
+    s16 angles[4];
+    s32 countBase;
+    s32 countRange;
     Vec3i position;
-    f32 value4;
-    f32 value7;
-    f32 value2C;
-    f32 value30;
-    s16 value50;
-    s16 value3C;
-    f32 value38;
-    f32 value3CFloat;
-    f32 value40;
-    s32 arg1;
-    f32 value48;
-    f32 value4C;
-    f32 value50Float;
-    f32 value10;
-    s32 *arg2Pointer;
-    s32 *headPointer;
-    s32 one;
-    f32 value78;
-    s8 enabled;
-    s8 value14;
-    u8 pad6A[2];
-    s32 four;
-    f32 *basePointer;
-} GameEC420Packet;
+    f32 speedBase;
+    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 spinRange;
+    s32 ground;
+    f32 groundChance;
+    f32 bounceBase;
+    f32 bounceRange;
+    f32 groundOffsetFactor;
+    s32 *models;
+    s32 *scales;
+    s32 modelCount;
+    f32 radius;
+    s8 flags;
+    s8 groundCallback;
+    u8 unk_6E[2];
+    s32 payloadSize;
+    f32 *payload;
+} ImpactDebrisBurst;
 
-void func_15150400(s32 *, s16 *, u8, s32);
+void model_effect_emit_with_ground(s32 *, s16 *, u8, s32);
 
-void func_150C04C0(void *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s32 group) {
-    GameEC420Packet packet;
-    s8 enabled;
+void impact_create_splitting_debris(void *position, s32 ground, s32 modelIndex, u8 lit, u8 eventKey, s32 group) {
+    ImpactDebrisBurst packet;
+    s8 lightFlag;
 
-    packet.head = D_800A0108;
-    packet.arg2 = arg2;
-    packet.count = 9;
-    packet.mode = 4;
-    packet.base = 0.65000004f;
-    packet.position = *(Vec3i *)arg0;
-    packet.value4 = 4.0f;
-    packet.value7 = 7.0f;
-    packet.value2C = -1.2800001f;
-    packet.value30 = 0.33600003f;
-    packet.value38 = 0.6f;
-    packet.value3CFloat = 0.45000002f;
-    packet.value50 = 0x50;
-    packet.value3C = 0x3C;
-    packet.arg1 = arg1;
-    packet.arg2Pointer = &packet.arg2;
-    packet.headPointer = &packet.head.value;
-    packet.one = 1;
-    packet.value40 = 17.077002f;
-    packet.value48 = 0.75200003f;
-    packet.value4C = 0.20400001f;
-    packet.value50Float = 0.164f;
-    packet.value10 = 10.0f;
-    packet.value78 = 78.0f;
-    if (arg3 != 0) {
-        enabled = 1;
+    packet.scale = gImpactDebrisScale;
+    packet.modelIndex = modelIndex;
+    packet.countBase = 9;
+    packet.countRange = 4;
+    packet.splitChance = 0.65000004f;
+    packet.position = *(Vec3i *)position;
+    packet.speedBase = 4.0f;
+    packet.speedRange = 7.0f;
+    packet.gravityBase = -1.2800001f;
+    packet.gravityRange = 0.33600003f;
+    packet.sizeBase = 0.6f;
+    packet.sizeRange = 0.45000002f;
+    packet.lifeBase = 0x50;
+    packet.lifeRange = 0x3C;
+    packet.ground = ground;
+    packet.models = &packet.modelIndex;
+    packet.scales = &packet.scale.value;
+    packet.modelCount = 1;
+    packet.spinRange = 17.077002f;
+    packet.groundChance = 0.75200003f;
+    packet.bounceBase = 0.20400001f;
+    packet.bounceRange = 0.164f;
+    packet.groundOffsetFactor = 10.0f;
+    packet.radius = 78.0f;
+    if (lit != 0) {
+        lightFlag = 1;
     } else {
-        enabled = 0;
+        lightFlag = 0;
     }
-    packet.enabled = enabled;
-    packet.value14 = 0xE;
-    packet.four = 4;
-    packet.basePointer = &packet.base;
-    packet.config[0] = 0;
-    packet.config[1] = 0xFF;
-    packet.config[2] = -0x32;
-    packet.config[3] = 0x23;
-    func_15150400(&packet.count, packet.config, arg4, group);
+    packet.flags = lightFlag;
+    packet.groundCallback = 0xE;
+    packet.payloadSize = 4;
+    packet.payload = &packet.splitChance;
+    packet.angles[0] = 0;
+    packet.angles[1] = 0xFF;
+    packet.angles[2] = -0x32;
+    packet.angles[3] = 0x23;
+    model_effect_emit_with_ground(&packet.countBase, packet.angles, eventKey, group);
 }
-typedef struct GameEC420CollisionPacket {
-    GameEC420Head head;
-    s32 arg2;
-    s16 config[4];
-    s32 count;
-    s32 mode;
+typedef struct SplitDebrisBurst {
+    ImpactDebrisScale scale;
+    s32 modelIndex;
+    s16 angles[4];
+    s32 countBase;
+    s32 countRange;
     Vec3f position;
-    f32 value4;
-    f32 value7;
-    f32 value2C;
-    f32 value30;
-    s16 value50;
-    s16 value3C;
-    f32 value38;
-    f32 value3CFloat;
-    f32 value40;
-    s32 arg1;
-    f32 value48;
-    f32 value4C;
-    f32 value50Float;
-    f32 value10;
-    s32 *arg2Pointer;
-    s32 *headPointer;
-    s32 one;
-    f32 value78;
-    s8 enabled;
-    s8 value14;
-    u8 pad6A[2];
-    s32 four;
-    f32 *basePointer;
-} GameEC420CollisionPacket;
+    f32 speedBase;
+    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 spinRange;
+    s32 ground;
+    f32 groundChance;
+    f32 bounceBase;
+    f32 bounceRange;
+    f32 groundOffsetFactor;
+    s32 *models;
+    s32 *scales;
+    s32 modelCount;
+    f32 radius;
+    s8 flags;
+    s8 groundCallback;
+    u8 unk_6A[2];
+    s32 payloadSize;
+    f32 *payload;
+} SplitDebrisBurst;
 
 f32 random_fraction(void);
 s32 model_effect_bounce_until_slow(ModelEffect *, f32, f32, f32, f32, s32);
 
-s32 func_150C0648(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
-    s32 enabled;
+s32 impact_debris_split_or_bounce(ModelEffect *effect, f32 previousX, f32 previousY, f32 previousZ,
+                                  f32 groundHeight, s32 triangle) {
+    s32 lightFlag;
 
-    if (random_fraction() < *(f32 *)(arg0 + 1)) {
+    if (random_fraction() < *(f32 *)(effect + 1)) {
         {
-            GameEC420CollisionPacket packet;
+            SplitDebrisBurst packet;
 
-            packet.head = D_800A010C;
-            packet.arg2 = arg0->modelIndex;
-            packet.count = 2;
-            packet.mode = 0;
-            packet.position.x = arg0->position.x;
-            packet.position.y = arg4 + 20.0f;
-            packet.position.z = arg0->position.z;
-            packet.value50 = 0x28;
-            packet.value3C = 0x1E;
-            packet.value4 = 5.0f;
-            packet.value7 = 4.0f;
-            packet.value2C = -1.21f;
-            packet.value30 = 0.47200003f;
-            packet.value38 = arg0->unk_18 * 0.36f;
-            packet.value3CFloat = arg0->unk_18 * 0.41300002f;
-            packet.arg1 = (s32)&arg0->ground;
-            packet.value4C = 0;
-            packet.value50Float = 0;
-            packet.arg2Pointer = &packet.arg2;
-            packet.headPointer = &packet.head.value;
-            packet.one = 1;
-            packet.value78 = 0;
-            packet.value40 = 31.527002f;
-            packet.value48 = 1.0f;
-            packet.value10 = 10.0f;
-            if (arg0->flags & 0x800) {
-                enabled = 1;
+            packet.scale = gSplitDebrisScale;
+            packet.modelIndex = effect->modelIndex;
+            packet.countBase = 2;
+            packet.countRange = 0;
+            packet.position.x = effect->position.x;
+            packet.position.y = groundHeight + 20.0f;
+            packet.position.z = effect->position.z;
+            packet.lifeBase = 0x28;
+            packet.lifeRange = 0x1E;
+            packet.speedBase = 5.0f;
+            packet.speedRange = 4.0f;
+            packet.gravityBase = -1.21f;
+            packet.gravityRange = 0.47200003f;
+            packet.sizeBase = effect->xzScale * 0.36f;
+            packet.sizeRange = effect->xzScale * 0.41300002f;
+            packet.ground = (s32)&effect->ground;
+            packet.bounceBase = 0;
+            packet.bounceRange = 0;
+            packet.models = &packet.modelIndex;
+            packet.scales = &packet.scale.value;
+            packet.modelCount = 1;
+            packet.radius = 0;
+            packet.spinRange = 31.527002f;
+            packet.groundChance = 1.0f;
+            packet.groundOffsetFactor = 10.0f;
+            if (effect->flags & 0x800) {
+                lightFlag = 1;
             } else {
-                enabled = 0;
+                lightFlag = 0;
             }
-            packet.enabled = enabled;
-            packet.value14 = 10;
-            packet.four = 0;
-            packet.basePointer = 0;
-            packet.config[0] = 0;
-            packet.config[1] = 0xFF;
-            packet.config[2] = -0x2A;
-            packet.config[3] = 0x19;
-            func_15150400(&packet.count, packet.config, arg0->unk_0C, arg0->link.group);
+            packet.flags = lightFlag;
+            packet.groundCallback = 10;
+            packet.payloadSize = 0;
+            packet.payload = 0;
+            packet.angles[0] = 0;
+            packet.angles[1] = 0xFF;
+            packet.angles[2] = -0x2A;
+            packet.angles[3] = 0x19;
+            model_effect_emit_with_ground(&packet.countBase, packet.angles, effect->eventKey, effect->link.group);
         }
         {
-            GameEC420Spawn spawn;
+            ImpactSpriteBurst spawn;
 
-            spawn.field00 = 1;
-            spawn.field02 = 2;
-            spawn.field04 = 0x6C;
-            spawn.field06 = 0x5103;
-            spawn.field08 = 0x200005;
-            spawn.field10 = 0x1E;
-            spawn.field12 = 0x10;
-            spawn.field1F = 0xFF;
-            spawn.field1C = 0x4E;
-            spawn.field1D = 0x54;
-            spawn.field0C = 0;
-            spawn.field14 = 0;
-            spawn.field18 = 0;
-            spawn.field1E = 0x7B;
-            spawn.field20 = 0xA4;
-            spawn.field21 = 0xA1;
-            spawn.field22 = 0xC8;
-            spawn.field23 = 0xC8;
-            spawn.field24 = 0x37;
-            spawn.field25 = 0xFF;
-            spawn.field26 = 0x14;
-            spawn.field28 = 0xC;
-            spawn.field2A = 0x14;
-            spawn.field2C = 1.024462f;
-            spawn.field30 = 178.0f;
-            spawn.field34 = 91.0f;
-            spawn.field38 = arg0->position.x;
-            spawn.field3C = arg4 + 20.0f;
-            spawn.field40 = arg0->position.z;
-            spawn.field44 = 0;
-            spawn.field46 = -0x12;
-            spawn.field48 = 0xFF;
-            spawn.field4A = 0xB;
-            spawn.field5C = 0x40040E07;
-            spawn.field60 = 0x10;
-            spawn.field61 = -1;
-            spawn.field62 = 8;
-            spawn.field63 = 6;
-            spawn.field64 = 1;
-            spawn.field4C = 4.0f;
-            spawn.field50 = 6.0f;
-            spawn.field54 = 0.006f;
-            spawn.field58 = 0.0f;
-            spawn.field68 = 0.9536f;
-            sprite_effect_emit(&spawn, 0xFF, arg0->unk_0C, arg0->link.group);
+            spawn.countBase = 1;
+            spawn.countRange = 2;
+            spawn.texture = 0x6C;
+            spawn.renderModes = 0x5103;
+            spawn.geometrySet = 0x200005;
+            spawn.lifeBase = 0x1E;
+            spawn.lifeRange = 0x10;
+            spawn.colorAlpha = 0xFF;
+            spawn.red = 0x4E;
+            spawn.green = 0x54;
+            spawn.geometryClear = 0;
+            spawn.frameSpeedBase = 0;
+            spawn.frameSpeedRange = 0;
+            spawn.blue = 0x7B;
+            spawn.red2 = 0xA4;
+            spawn.green2 = 0xA1;
+            spawn.blue2 = 0xC8;
+            spawn.alphaBase = 0xC8;
+            spawn.alphaRange = 0x37;
+            spawn.intensity = 0xFF;
+            spawn.fadeTime = 0x14;
+            spawn.fadeRate = 0xC;
+            spawn.resizeTime = 0x14;
+            spawn.resizeRate = 1.024462f;
+            spawn.sizeBase = 178.0f;
+            spawn.sizeRange = 91.0f;
+            spawn.x = effect->position.x;
+            spawn.y = groundHeight + 20.0f;
+            spawn.z = effect->position.z;
+            spawn.yawBase = 0;
+            spawn.pitchBase = -0x12;
+            spawn.yawRange = 0xFF;
+            spawn.pitchRange = 0xB;
+            spawn.spriteFlags = 0x40040E07;
+            spawn.updateCallback = 0x10;
+            spawn.expiredCallback = -1;
+            spawn.primMode = 8;
+            spawn.envMode = 6;
+            spawn.spawnKind = 1;
+            spawn.speedBase = 4.0f;
+            spawn.speedRange = 6.0f;
+            spawn.gravityBase = 0.006f;
+            spawn.gravityRange = 0.0f;
+            spawn.damping = 0.9536f;
+            sprite_effect_emit(&spawn, 0xFF, effect->eventKey, effect->link.group);
         }
         return 0;
     }
-    return model_effect_bounce_until_slow(arg0, arg1, arg2, arg3, arg4, arg5);
+    return model_effect_bounce_until_slow(effect, previousX, previousY, previousZ, groundHeight, triangle);
 }

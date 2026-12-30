@@ -11,20 +11,20 @@
 /* Raw 1502B7F0 consumes count-selected word varargs and returns its size word. */
 s32 asset_load_path(s32 *, s32, ...);
 
-void func_15016850(void) {
+void spawns_load_actor_sound_tables(void) {
     s32 i;
     s32 j;
     s32 found;
     s32 *table;
-    s32 id;
+    s32 model;
 
-    D_800BE590 = 0;
+    gActorSoundTableCount = 0;
     table = NULL;
     for (i = 0; i < gSpawnRecordCount; i++) {
-        id = gSpawnRecords[i].kind;
+        model = gSpawnRecords[i].kind;
         found = 0;
-        for (j = 0; j < D_800BE590; j++) {
-            if (id == D_800BE598[j]) {
+        for (j = 0; j < gActorSoundTableCount; j++) {
+            if (model == gActorSoundTableModels[j]) {
                 found = 1;
                 break;
             }
@@ -32,38 +32,38 @@ void func_15016850(void) {
         if (found) {
             continue;
         }
-        if (id < 0xBB) {
-            asset_load_path((s32 *)&table, 2, 0x12, id);
+        if (model < 0xBB) {
+            asset_load_path((s32 *)&table, 2, 0x12, model);
         }
         if (table != NULL) {
-            D_800BE5A8[D_800BE590] = table;
-            D_800BE598[D_800BE590] = id;
-            D_800BE590++;
+            gActorSoundTables[gActorSoundTableCount] = table;
+            gActorSoundTableModels[gActorSoundTableCount] = model;
+            gActorSoundTableCount++;
         }
     }
 }
 
-void func_15004F30(void);
-s32 func_1502B9B4(s32, ...);
-s32 func_1502B8E0(s32, s32, s32, ...);
+void model_reset_resource_tables(void);
+s32 asset_get_path_load_size(s32, ...);
+s32 asset_load_path_into(s32, s32, s32, ...);
 void *memory_alloc(s32, s32, s32, s32);
 void rom_read(s32, s32, s32, s32);
 void bzero(void *, s32);
-void func_15017114(s32);
+void spawns_load_paths(s32);
 s32 player_get_stat(s16, s16);
-s32 func_15083DA0(void);
+s32 spawns_choose_record_id(void);
 void spawns_update(s32, s32, s32);
 void player_clear_pending_warp(s32);
 
-void func_150169A0(s32 level) {
+void spawns_load_level(s32 level) {
     s32 j;
     s32 end;
     s32 start;
-    s32 kind;
+    s32 appearance;
     u32 size;
     s32 count;
 
-    func_15004F30();
+    model_reset_resource_tables();
     switch (level) {
     case LEVEL_WMP_HEIST:
     case LEVEL_WMP_TANK:
@@ -82,20 +82,21 @@ void func_150169A0(s32 level) {
         break;
     }
     size = end - start;
-    gSpawnRecords = memory_alloc(func_1502B9B4(2, 0xE, level) + size, 1, 2, 0);
+    gSpawnRecords = memory_alloc(asset_get_path_load_size(2, 0xE, level) + size, 1, 2, 0);
     rom_read(start, (s32)gSpawnRecords, size, 1);
     gSpawnRecordCount = size / sizeof(SpawnRecord);
-    D_800D2101 = gSpawnRecordCount;
-    gSpawnRecordCount += func_1502B8E0((s32)&gSpawnRecords[gSpawnRecordCount], 0, 2, 0xE, level) / sizeof(SpawnRecord);
-    func_15017114(level);
+    gSpawnPrefixCount = gSpawnRecordCount;
+    gSpawnRecordCount += asset_load_path_into((s32)&gSpawnRecords[gSpawnRecordCount], 0, 2, 0xE,
+        level) / sizeof(SpawnRecord);
+    spawns_load_paths(level);
     count = gSpawnRecordCount;
     gSpawnStates = memory_alloc(count, 1, 0, 0);
     size = count * 2;
     gSpawnDelays = memory_alloc(size, 1, 0, 0);
     bzero(gSpawnStates, count);
     bzero(gSpawnDelays, size);
-    D_800D1548 = 0;
-    // RULE-EXCEPTION: block scope, the D_800D1548 store (0x15016B48 sw $zero) stays ahead of the gPlayerCountWithBots
+    gActorUpdateCount = 0;
+    // RULE-EXCEPTION: block scope, the gActorUpdateCount store (0x15016B48 sw $zero) stays ahead of the gPlayerCountWithBots
     // loop-entry load only when the locals of this loop open a block here; at function scope they score 340
     {
         s32 i;
@@ -103,9 +104,9 @@ void func_150169A0(s32 level) {
 
         for (i = 0; i < gPlayerCountWithBots; i++) {
             if ((1 << i) & gPlayerMask) {
-                kind = player_get_stat(i, 1);
+                appearance = player_get_stat(i, 1);
                 gSpawnRecords[i].inactive = 0;
-                switch (kind) {
+                switch (appearance) {
                 case 0:
                     if (gLevel == LEVEL_W5_BANK || gLevel == LEVEL_W5_BANK_END || gLevel == LEVEL_W5_END_ARENA) {
                         gSpawnRecords[i].kind = 0x96;
@@ -240,10 +241,10 @@ void func_150169A0(s32 level) {
             }
         }
     }
-    func_15016850();
+    spawns_load_actor_sound_tables();
     for (j = 0; j < gSpawnRecordCount; j++) {
         if (gSpawnRecords[j].id == 0) {
-            gSpawnRecords[j].id = func_15083DA0();
+            gSpawnRecords[j].id = spawns_choose_record_id();
         }
     }
     spawns_update(level, 1, 1);
@@ -251,12 +252,12 @@ void func_150169A0(s32 level) {
     spawns_update(level, 1, 0);
 }
 
-typedef struct Game43D00Entry {
+typedef struct SpawnPathEntry {
     s32 offset;
-    s32 kind;
-} Game43D00Entry;
+    s32 length;
+} SpawnPathEntry;
 
-void func_15017114(s32 arg0) {
+void spawns_load_paths(s32 level) {
     s32 index;
     s32 data;
     s32 count;
@@ -272,11 +273,11 @@ void func_15017114(s32 arg0) {
         bzero(gSpawnPaths[index], 0x10);
         gSpawnPathLengths[index] = 2;
     }
-    if (asset_load_path(&data, 2, 0x10, arg0) != 0) {
-        for (index = D_800D2101; index < gSpawnRecordCount; index++) {
-            if (((Game43D00Entry *)data)[index - D_800D2101].offset != 0) {
-                gSpawnPathLengths[index] = ((Game43D00Entry *)data)[index - D_800D2101].kind;
-                gSpawnPaths[index] = (void *)(((Game43D00Entry *)data)[index - D_800D2101].offset + data);
+    if (asset_load_path(&data, 2, 0x10, level) != 0) {
+        for (index = gSpawnPrefixCount; index < gSpawnRecordCount; index++) {
+            if (((SpawnPathEntry *)data)[index - gSpawnPrefixCount].offset != 0) {
+                gSpawnPathLengths[index] = ((SpawnPathEntry *)data)[index - gSpawnPrefixCount].length;
+                gSpawnPaths[index] = (void *)(((SpawnPathEntry *)data)[index - gSpawnPrefixCount].offset + data);
             }
         }
     }

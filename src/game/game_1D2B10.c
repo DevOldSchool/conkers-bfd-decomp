@@ -12,107 +12,107 @@ typedef struct {
     s16 x;
     s16 y;
     s16 z;
-    s16 radiusX;
+    s16 halfWidth;
     s16 height;
-    s16 radiusZ;
-    u8 padC[4];
-    f32 rotation;
-    u8 state;
-    u8 flags;
-} Game1D2B10Region;
+    s16 halfDepth;
+    u8 unk_C[4];
+    f32 yaw;
+    u8 disabled;
+    u8 kindAndShape;
+} FlameEmitterZone;
 
 typedef struct {
-    Game1D2B10Region *region;
-    f32 rate;
-    f32 scale;
+    FlameEmitterZone *zone;
+    f32 area;
+    f32 density;
     f32 pending;
-    f32 field10;
+    f32 ceilingY;
     f32 xScaleBase;
     f32 xScaleRange;
     f32 yScaleBase;
     f32 yScaleRange;
-    s16 field24Base;
-    s16 field24Range;
-    f32 field38Base;
-    f32 field38Range;
-    f32 field40Base;
-    f32 field40Range;
-    f32 field44Base;
-    f32 field44Range;
+    s16 timerBase;
+    s16 timerRange;
+    f32 accelerationYBase;
+    f32 accelerationYRange;
+    f32 shrinkRateBase;
+    f32 shrinkRateRange;
+    f32 growthRateBase;
+    f32 growthRateRange;
     u8 useGround;
-    u8 field2CBase;
-    u8 field2CRange;
-    u8 pad43[5];
+    u8 alphaBase;
+    u8 alphaRange;
+    u8 unk_43[5];
     f32 groundY;
-    u8 pad4C[0x20];
-    s16 *shape;
-} Game1D2B10Emitter;
+    u8 unk_4C[0x20];
+    s16 *visibility;
+} FlameEmitter;
 
 typedef struct {
     Vec3f position;
-    f32 field0C;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    s16 field20;
-    s16 field22;
-    s16 field24;
-    u8 color26[4];
-    s16 field2A;
-    u8 field2C;
-    u8 field2D;
-    u8 field2E;
-    u8 field2F;
-    s32 field30;
-    u8 field34;
-    u8 pad35[3];
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-} Game1D2B10Particle;
+    f32 maxWidth;
+    f32 maxHeight;
+    f32 minWidth;
+    f32 minHeight;
+    f32 peakHeight;
+    s16 maxFrameSpeed;
+    s16 minFrameSpeed;
+    s16 timer;
+    u8 color[4];
+    s16 flags;
+    u8 alpha;
+    u8 intensity;
+    u8 updateCallback;
+    u8 expiredCallback;
+    s32 extraSize;
+    u8 finalUpdate;
+    u8 unk_35[3];
+    f32 accelerationY;
+    f32 ceilingY;
+    f32 shrinkRate;
+    f32 growthRate;
+} EmitterFlameParams;
 
 void *flame_create(f32 *, u8, u8, u8, u8, s32);
 f32 random_fraction(void);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 
-void flame_emitter_update(TimedEffect *arg0) {
-    Game1D2B10Emitter *emitter;
-    Game1D2B10Particle particle;
+void flame_emitter_update(TimedEffect *effect) {
+    FlameEmitter *emitter;
+    EmitterFlameParams particle;
     f32 low;
     f32 high;
     f32 xScale;
     f32 yScale;
 
-    emitter = (Game1D2B10Emitter *)(arg0 + 1);
-    if (emitter->region == NULL) {
-        arg0->timer = -1;
+    emitter = (FlameEmitter *)(effect + 1);
+    if (emitter->zone == NULL) {
+        effect->timer = -1;
         return;
     }
-    if (emitter->region->state == 1) {
+    if (emitter->zone->disabled == 1) {
         return;
     }
-    if (emitter->shape != NULL && view_mask_is_hidden(emitter->shape) != 0) {
+    if (emitter->visibility != NULL && view_mask_is_hidden(emitter->visibility) != 0) {
         return;
     }
-    emitter->pending += emitter->scale * emitter->rate * gFrameTimeStep;
+    emitter->pending += emitter->density * emitter->area * gFrameTimeStep;
     if (emitter->pending > 1.0f) {
-        particle.field20 = 0x6231;
-        particle.field22 = 0x1A4D;
-        particle.color26[0] = 0;
-        particle.color26[1] = 0;
-        particle.color26[2] = 0;
-        particle.color26[3] = 0xFF;
-        particle.field2A = 1;
-        particle.field2D = 0xFF;
-        particle.field30 = 0;
-        particle.field2E = 0;
-        particle.field2F = 0;
-        particle.field34 = 0x10;
-        particle.field3C = emitter->field10;
+        particle.maxFrameSpeed = 0x6231;
+        particle.minFrameSpeed = 0x1A4D;
+        particle.color[0] = 0;
+        particle.color[1] = 0;
+        particle.color[2] = 0;
+        particle.color[3] = 0xFF;
+        particle.flags = 1;
+        particle.intensity = 0xFF;
+        particle.extraSize = 0;
+        particle.updateCallback = 0;
+        particle.expiredCallback = 0;
+        particle.finalUpdate = 0x10;
+        particle.ceilingY = emitter->ceilingY;
         do {
-            switch (emitter->region->flags & 3) {
+            switch (emitter->zone->kindAndShape & 3) {
             case 2: {
                 u8 angle;
                 f32 cosine;
@@ -120,15 +120,15 @@ void flame_emitter_update(TimedEffect *arg0) {
                 f32 x;
                 f32 z;
 
-                angle = emitter->region->rotation * 0.7111111f;
+                angle = emitter->zone->yaw * 0.7111111f;
                 cosine = effect_cos_byte(angle - 0x40);
                 sine = effect_cos_byte(angle);
-                x = random_fraction() * (2.0f * emitter->region->radiusX) + -emitter->region->radiusX;
-                z = random_fraction() * (2.0f * emitter->region->radiusZ) + -emitter->region->radiusZ;
-                particle.position.x = emitter->region->x + (x * sine + z * cosine);
-                particle.position.z = emitter->region->z + (z * sine - x * cosine);
-                high = emitter->region->y + emitter->region->height;
-                low = emitter->region->y - emitter->region->height;
+                x = random_fraction() * (2.0f * emitter->zone->halfWidth) + -emitter->zone->halfWidth;
+                z = random_fraction() * (2.0f * emitter->zone->halfDepth) + -emitter->zone->halfDepth;
+                particle.position.x = emitter->zone->x + (x * sine + z * cosine);
+                particle.position.z = emitter->zone->z + (z * sine - x * cosine);
+                high = emitter->zone->y + emitter->zone->height;
+                low = emitter->zone->y - emitter->zone->height;
             } break;
             case 0: {
                 u8 angle;
@@ -139,11 +139,11 @@ void flame_emitter_update(TimedEffect *arg0) {
                 angle = random_u32() & 0xFF;
                 cosine = effect_cos_byte(angle - 0x40);
                 sine = effect_cos_byte(angle);
-                x = random_fraction() * emitter->region->radiusX;
-                particle.position.x = emitter->region->x + x * sine;
-                particle.position.z = emitter->region->z - x * cosine;
-                high = emitter->region->y + emitter->region->height;
-                low = emitter->region->y;
+                x = random_fraction() * emitter->zone->halfWidth;
+                particle.position.x = emitter->zone->x + x * sine;
+                particle.position.z = emitter->zone->z - x * cosine;
+                high = emitter->zone->y + emitter->zone->height;
+                low = emitter->zone->y;
             } break;
             case 1: {
                 u8 angle;
@@ -154,17 +154,17 @@ void flame_emitter_update(TimedEffect *arg0) {
                 angle = random_u32() & 0xFF;
                 cosine = effect_cos_byte(angle - 0x40);
                 sine = effect_cos_byte(angle);
-                x = random_fraction() * emitter->region->radiusX;
-                particle.position.x = emitter->region->x + x * sine;
-                particle.position.z = emitter->region->z - x * cosine;
-                high = emitter->region->y + emitter->region->height;
-                low = emitter->region->y - emitter->region->height;
+                x = random_fraction() * emitter->zone->halfWidth;
+                particle.position.x = emitter->zone->x + x * sine;
+                particle.position.z = emitter->zone->z - x * cosine;
+                high = emitter->zone->y + emitter->zone->height;
+                low = emitter->zone->y - emitter->zone->height;
             } break;
             default:
-                particle.position.x = emitter->region->x;
-                particle.position.z = emitter->region->z;
-                high = emitter->region->y + emitter->region->height;
-                low = emitter->region->y - emitter->region->height;
+                particle.position.x = emitter->zone->x;
+                particle.position.z = emitter->zone->z;
+                high = emitter->zone->y + emitter->zone->height;
+                low = emitter->zone->y - emitter->zone->height;
                 break;
             }
             if (emitter->useGround != 0) {
@@ -183,79 +183,80 @@ void flame_emitter_update(TimedEffect *arg0) {
             }
             xScale = random_fraction() * emitter->xScaleRange + emitter->xScaleBase;
             yScale = random_fraction() * emitter->yScaleRange + emitter->yScaleBase;
-            particle.field0C = 22.6f * xScale;
-            particle.field14 = 13.786f * xScale;
-            particle.field10 = 57.969f * yScale;
-            particle.field18 = 42.714f * yScale;
-            particle.field1C = 118.763f * yScale;
-            particle.field24 = random_u32() % (emitter->field24Range + 1) + emitter->field24Base;
-            particle.field38 = random_fraction() * emitter->field38Range + emitter->field38Base;
-            particle.field40 = random_fraction() * emitter->field40Range + emitter->field40Base;
-            particle.field44 = random_fraction() * emitter->field44Range + emitter->field44Base;
-            particle.field2C = random_u32() % (emitter->field2CRange + 1) + emitter->field2CBase;
-            flame_create(&particle.position.x, 10, 0, 0, arg0->unk_0C, arg0->link.group);
+            particle.maxWidth = 22.6f * xScale;
+            particle.minWidth = 13.786f * xScale;
+            particle.maxHeight = 57.969f * yScale;
+            particle.minHeight = 42.714f * yScale;
+            particle.peakHeight = 118.763f * yScale;
+            particle.timer = random_u32() % (emitter->timerRange + 1) + emitter->timerBase;
+            particle.accelerationY = random_fraction() * emitter->accelerationYRange + emitter->accelerationYBase;
+            particle.shrinkRate = random_fraction() * emitter->shrinkRateRange + emitter->shrinkRateBase;
+            particle.growthRate = random_fraction() * emitter->growthRateRange + emitter->growthRateBase;
+            particle.alpha = random_u32() % (emitter->alphaRange + 1) + emitter->alphaBase;
+            flame_create(&particle.position.x, 10, 0, 0, effect->unk_0C, effect->link.group);
             emitter->pending -= 1.0f;
         } while (emitter->pending > 1.0f);
     }
 }
 /* Call context: timed_effect_free_later: unique active project prototype */
 
-extern void func_151A5D2C(u16 arg0, void *arg1);
+extern void flame_emitter_stop_sound(u16 arg0, void *arg1);
 
-/* The payload of the timed effect that func_151A5CAC ends. */
-typedef struct Game1D2B10Sound {
+/* The payload of the timed effect that flame_emitter_free_later ends. */
+typedef struct FlameEmitterSound {
     u8 unk_00[0x14];
     u16 handle;
-} Game1D2B10Sound;
+} FlameEmitterSound;
 
-typedef struct Game1D2B10SoundPayload {
+typedef struct FlameEmitterSoundPayload {
     u8 unk_00[0x30];
-    Game1D2B10Sound sound;
-} Game1D2B10SoundPayload;
+    FlameEmitterSound sound;
+} FlameEmitterSoundPayload;
 
-void func_151A5CAC(TimedEffect *arg0) {
-    Game1D2B10Sound *state;
+void flame_emitter_free_later(TimedEffect *effect) {
+    FlameEmitterSound *state;
 
-    state = &((Game1D2B10SoundPayload *)(arg0 + 1))->sound;
-    if (((Game1D2B10SoundPayload *)(arg0 + 1))->sound.handle != 0) {
-        func_151A5D2C(state->handle, arg0);
+    state = &((FlameEmitterSoundPayload *)(effect + 1))->sound;
+    if (((FlameEmitterSoundPayload *)(effect + 1))->sound.handle != 0) {
+        flame_emitter_stop_sound(state->handle, effect);
     }
-    timed_effect_free_later(arg0);
+    timed_effect_free_later(effect);
 }
 
-void func_151A5CEC(TimedEffect *arg0) {
-    Game1D2B10Sound *state;
+void flame_emitter_free(TimedEffect *effect) {
+    FlameEmitterSound *state;
 
-    state = &((Game1D2B10SoundPayload *)(arg0 + 1))->sound;
-    if (((Game1D2B10SoundPayload *)(arg0 + 1))->sound.handle != 0) {
-        func_151A5D2C(state->handle, arg0);
+    state = &((FlameEmitterSoundPayload *)(effect + 1))->sound;
+    if (((FlameEmitterSoundPayload *)(effect + 1))->sound.handle != 0) {
+        flame_emitter_stop_sound(state->handle, effect);
     }
-    timed_effect_free(arg0);
+    timed_effect_free(effect);
 }
 /* Call context: sound_stop: unique active project prototype */
 void sound_stop(u16, void *);
 
-void func_151A5D2C(u16 arg0, void *arg1) {
-    sound_stop(arg0, arg1);
+void flame_emitter_stop_sound(u16 handle, void *effect) {
+    sound_stop(handle, effect);
 }
 void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 
-void *func_151A5D58(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, u8 arg6, u8 arg7, s32 group) {
+void *ground_glow_create(f32 size, u8 alpha, s32 triangle, f32 *position, s16 lifetime, u8 arg5, u8 arg6,
+                         u8 eventKey, s32 group) {
     s32 visible;
     QuadEffectParams effect;
 
-    if (arg4 <= 0) {
+    if (lifetime <= 0) {
         return 0;
     }
     effect.fadeTime = 0x14;
     effect.fadeRate = 0xC;
     effect.texture = 0x38;
     effect.callbackSet = 0;
-    visible = (arg4 == -1) ? 0 : 1;
+    visible = (lifetime == -1) ? 0 : 1;
     effect.flags = (arg5 ? 0x400 : 0) | visible | 0x1000 | 0x200 | 0x100 | 0x2000 | 0x8000 | 0x20000;
-    effect.timer = (arg4 == -1) ? 0x12C : arg4 + 0x14;
+    effect.timer = (lifetime == -1) ? 0x12C : lifetime + 0x14;
     effect.frame = 0;
-    effect.frameSpeed = (arg4 == -1) ? 0 : 0x140000 / (arg4 + 0x14);
+    effect.frameSpeed = (lifetime == -1) ? 0 : 0x140000 / (lifetime + 0x14);
     effect.alpha = alpha;
     effect.intensity = 0xFF;
     effect.red = 0xFF;
@@ -266,44 +267,46 @@ void *func_151A5D58(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, 
     effect.unk_16 = 0;
     effect.unk_17 = 6;
     effect.viewMask = 0xFF;
-    return quad_effect_create_on_triangle_with_lights(&effect, 0, 0, arg2, arg3[0], arg3[1], arg3[2], arg0, arg0, random_u32() & 0xFF,
-                         (random_u32() & 1) + (random_u32() & 1) * 2, arg5 ? 3 : 0, arg5 ? 0xFF : 0, 0, arg7, group);
+    return quad_effect_create_on_triangle_with_lights(&effect, 0, 0, triangle, position[0], position[1],
+        position[2], size, size, random_u32() & 0xFF,
+                         (random_u32() & 1) + (random_u32() & 1) * 2, arg5 ? 3 : 0, arg5 ? 0xFF : 0, 0, eventKey,
+                          group);
 }
 
-typedef struct Game1D3420Object {
+typedef struct FlameColumnZone {
     s16 position[3];
     s16 radius;
     s16 height;
     u8 unk_A[0xA];
-    u8 active;
-} Game1D3420Object;
+    u8 disabled;
+} FlameColumnZone;
 
-void flame_column_create(Game1D3420Object *, s32, u8, u8, u8, s32);
+void flame_column_create(FlameColumnZone *, s32, u8, u8, u8, s32);
 
-typedef struct Game1D3420Message {
+typedef struct FlameColumnEvent {
     s32 count;
     u8 *ids;
-    s32 value;
-} Game1D3420Message;
+    s32 sourceActor;
+} FlameColumnEvent;
 
-typedef struct Game1D3420Target {
-    Game1D3420Object *object;
+typedef struct FlameColumnTrigger {
+    FlameColumnZone *object;
     u8 id;
-    u8 pad05[3];
-    s32 argument;
+    u8 unk_5[3];
+    s32 visibility;
     u8 flags;
-    u8 pad0D[3];
-    s32 value;
-} Game1D3420Target;
+    u8 unk_D[3];
+    s32 sourceActor;
+} FlameColumnTrigger;
 
-void flame_column_event(TimedEffect *arg0, void *arg1, u8 arg2) {
-    Game1D3420Message *msg = arg1;
+void flame_column_event(TimedEffect *effect, void *message, u8 eventType) {
+    FlameColumnEvent *msg = message;
     s32 i;
     s32 found;
-    Game1D3420Target *target;
+    FlameColumnTrigger *target;
 
-    if (arg2 == 0x35) {
-        target = (Game1D3420Target *)(arg0 + 1);
+    if (eventType == 0x35) {
+        target = (FlameColumnTrigger *)(effect + 1);
         i = 0;
         found = 0;
         while (i < msg->count && found == 0) {
@@ -314,50 +317,52 @@ void flame_column_event(TimedEffect *arg0, void *arg1, u8 arg2) {
             }
         }
         if (found != 0) {
-            if (target->object->active == 1) {
-                flame_column_create(target->object, target->argument, target->flags & 1, target->flags & 2, arg0->unk_0C, arg0->link.group);
-                target->object->active = 0;
-                target->value = msg->value;
+            if (target->object->disabled == 1) {
+                flame_column_create(target->object, target->visibility, target->flags & 1, target->flags & 2,
+                                    effect->unk_0C, effect->link.group);
+                target->object->disabled = 0;
+                target->sourceActor = msg->sourceActor;
             }
         }
     }
 }
-typedef struct Game1D3420Extension {
+typedef struct FlameColumnMotion {
     void *owner;
-    f32 angle, velocity, scale;
+    f32 textureStart, scrollSpeed, textureLength;
     LightEffect *light;
-    u8 phase, step, brightness, enabled;
-    f32 elapsed;
-} Game1D3420Extension;
+    u8 phase, step, alpha, botDanger;
+    f32 pending;
+} FlameColumnMotion;
 
-typedef struct Game1D3420Effect {
+typedef struct FlameColumn {
     u8 unk_0[0x110];
-    Game1D3420Extension extension;
-} Game1D3420Effect;
+    FlameColumnMotion extension;
+} FlameColumn;
 
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
-s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
+s32 sound_callback_stop_when_silent_runtime(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 #define RANDOM_U8() ((u8)random_u32())
 #define RAND_RANGE(min, range) (random_fraction() * (range) + (min))
 
-void flame_column_create(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 enabled, u8 arg4, s32 group) {
+void flame_column_create(FlameColumnZone *owner, s32 visibility, u8 lightAndSound, u8 enabled, u8 eventKey,
+                         s32 group) {
     BeamEffectParams spawn;
-    Game1D3420Extension extension;
-    Game1D3420Effect *result;
+    FlameColumnMotion extension;
+    FlameColumn *result;
 
     extension.owner = owner;
-    extension.angle = 0.0f;
-    extension.velocity = RAND_RANGE(-380.0f, 80.0f);
-    extension.scale = RAND_RANGE(2700.0f, 1300.0f);
+    extension.textureStart = 0.0f;
+    extension.scrollSpeed = RAND_RANGE(-380.0f, 80.0f);
+    extension.textureLength = RAND_RANGE(2700.0f, 1300.0f);
     extension.light = 0;
     extension.phase = RANDOM_U8();
     extension.step = (RANDOM_U8() & 3) + 4;
-    extension.brightness = 255;
-    extension.elapsed = 0.0f;
-    extension.enabled = enabled;
+    extension.alpha = 255;
+    extension.pending = 0.0f;
+    extension.botDanger = enabled;
     spawn.texture = 0x6B;
     spawn.callbackSet = 10;
     spawn.modes = 0x4C03;
@@ -387,12 +392,12 @@ void flame_column_create(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 en
     spawn.unk_34.y = 1.0f;
     spawn.unk_34.z = 1.0f;
     result = beam_effect_create_with_colors(&spawn, (s32)gBeamDefaultColors,
-        0, 0x28, 0, 0x20, 0, 0, 0, 0x1C, arg4, group);
+        0, 0x28, 0, 0x20, 0, 0, 0, 0x1C, eventKey, group);
     if (result != NULL) {
-        Game1D3420Extension *payload = &result->extension;
+        FlameColumnMotion *payload = &result->extension;
 
         memcpy(payload, &extension, 0x1C);
-        if (arg2 != 0) {
+        if (lightAndSound != 0) {
             LightSettings light;
             s32 position[3];
 
@@ -404,12 +409,12 @@ void flame_column_create(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 en
             light.timer = 300;
             light.callbackSet = 6;
             payload->light = light_effect_create_flicker_at(&light, position,
-                255, 0x79, 0, 255, 0, 0, 14, arg4, group);
+                255, 0x79, 0, 255, 0, 0, 14, eventKey, group);
         }
     }
-    if (arg2 != 0) {
+    if (lightAndSound != 0) {
         sound_start_dynamic(0x1AA, owner->position[0], owner->position[1],
-            owner->position[2], 0x4000, 1000, 750, D_1000EF40,
+            owner->position[2], 0x4000, 1000, 750, sound_callback_stop_when_silent_runtime,
             (s32)owner, 0, 8, random_u32() & 0x300);
     }
 }
@@ -419,37 +424,37 @@ typedef struct {
     u16 flag;
     s16 s, t;
     u8 color[3], alpha;
-} Game1D3800Vertex;
-typedef struct Game1D3800Owner {
-    u8 pad0[0x2C];
-    f32 scale, height, x, y, z;
-    u8 pad40[0x80];
-    Game1D3800Vertex template[4];
-    Game1D3800Vertex *buffers[4];
-    u8 pad110[4];
+} FlameColumnVertex;
+typedef struct FlameColumnQuad {
+    u8 unk_0[0x2C];
+    f32 width, height, x, y, z;
+    u8 unk_40[0x80];
+    FlameColumnVertex template[4];
+    FlameColumnVertex *buffers[4];
+    u8 unk_110[4];
     f32 textureStart;
-    u8 pad118[4];
+    u8 unk_118[4];
     f32 textureLength;
-    u8 pad120[6];
+    u8 unk_120[6];
     u8 alpha;
-} Game1D3800Owner;
+} FlameColumnQuad;
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 
-Game1D3800Vertex *func_151A6350(Game1D3800Owner *owner, s16 arg1) {
-    Game1D3800Vertex *vertices;
-    Game1D3800Vertex *result;
+FlameColumnVertex *flame_column_build_vertices(FlameColumnQuad *owner, s16 view) {
+    FlameColumnVertex *vertices;
+    FlameColumnVertex *result;
     f32 offsetZ;
     f32 offsetX;
     s32 firstS;
     s32 lastS;
     u8 fresh;
 
-    double_buffer_get(owner->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(owner->buffers, view, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh) {
-            memcpy(owner->buffers[arg1], owner->template, 0x40);
-            memcpy(owner->buffers[arg1] + 4, owner->template, 0x40);
+            memcpy(owner->buffers[view], owner->template, 0x40);
+            memcpy(owner->buffers[view] + 4, owner->template, 0x40);
         }
     } else {
         return NULL;
@@ -462,8 +467,8 @@ Game1D3800Vertex *func_151A6350(Game1D3800Owner *owner, s16 arg1) {
         // RULE-EXCEPTION: value-neutral cast, the s16 casts emit no code, but without them mfc1 $t3,$ft0 at 0x151A6428 uses $v1 and the temporaries after it shift (score 415); as s16 locals the frame is 0x48, not 0x50 (score 240)
         firstS = (s16)owner->textureStart;
         lastS = (s16)(owner->textureStart + owner->textureLength);
-        offsetZ = gViewYawSin[arg1] * owner->scale;
-        offsetX = gViewYawCos[arg1] * owner->scale;
+        offsetZ = gViewYawSin[view] * owner->width;
+        offsetX = gViewYawCos[view] * owner->width;
         vertices->x = owner->x + offsetX;
         vertices->y = owner->y;
         vertices->z = owner->z - offsetZ;

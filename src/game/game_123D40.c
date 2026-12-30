@@ -7,58 +7,58 @@
  */
 
 typedef struct {
-    u8 field0;
-    u8 pad1[3];
-    void *field4;
-    s8 field8;
-    u8 pad9[3];
-    f32 fieldC;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    s8 field24;
-    u8 pad25;
-    s16 field26;
-    s16 field28;
-    s16 field2A;
-    s16 field2C;
-    s8 field2E;
-    s8 field2F;
-    s8 field30;
-    u8 pad31[3];
-    f32 field34;
-    s8 field38;
-    s8 field39;
-} Game123D40Packet;
+    u8 actorKey;
+    u8 unk_1[3];
+    void *actor;
+    s8 joint;
+    u8 unk_9[3];
+    f32 startX;
+    f32 startY;
+    f32 startZ;
+    f32 endX;
+    f32 endY;
+    f32 endZ;
+    s8 cycleFlags;
+    u8 unk_25;
+    s16 onTime;
+    s16 offTime;
+    s16 timer;
+    s16 sound;
+    s8 cycleCallback;
+    s8 shapeCallback;
+    s8 scaleCallback;
+    u8 unk_31[3];
+    f32 rate;
+    s8 callbackSet;
+    s8 updateCallback;
+} CutsceneBloodSprayParams;
 
 void *blood_spray_create(void *, s32);
 
-void func_150F6890(Actor *arg0, s16 arg1, s32 arg2, s32 arg3) {
-    Game123D40Packet packet;
+void cutscene_create_actor_blood_spray(Actor *actor, s16 timer, s32 sceneIndex, s32 unused) {
+    CutsceneBloodSprayParams packet;
 
-    packet.field0 = arg0->unique_id;
-    packet.field1C = 4.7000003f;
-    packet.field20 = 8.5f;
-    packet.field34 = 1.0f;
-    packet.field4 = arg0;
-    packet.field8 = 3;
-    packet.fieldC = 0.0f;
-    packet.field10 = 0.0f;
-    packet.field14 = 0.0f;
-    packet.field18 = 0.0f;
-    packet.field24 = 2;
-    packet.field26 = 0x28;
-    packet.field28 = 0x10;
-    packet.field2A = arg1;
-    packet.field2E = 5;
-    packet.field2F = 8;
-    packet.field30 = -1;
-    packet.field38 = 0;
-    packet.field39 = -1;
-    packet.field2C = 0;
-    blood_spray_create(&packet.field0, 0);
+    packet.actorKey = actor->unique_id;
+    packet.endY = 4.7000003f;
+    packet.endZ = 8.5f;
+    packet.rate = 1.0f;
+    packet.actor = actor;
+    packet.joint = 3;
+    packet.startX = 0.0f;
+    packet.startY = 0.0f;
+    packet.startZ = 0.0f;
+    packet.endX = 0.0f;
+    packet.cycleFlags = 2;
+    packet.onTime = 0x28;
+    packet.offTime = 0x10;
+    packet.timer = timer;
+    packet.cycleCallback = 5;
+    packet.shapeCallback = 8;
+    packet.scaleCallback = -1;
+    packet.callbackSet = 0;
+    packet.updateCallback = -1;
+    packet.sound = 0;
+    blood_spray_create(&packet.actorKey, 0);
 }
 void blood_spray_get_drop(void *, void *, void *, void *, f32, void *, void *, void *,
                    void *, f32 *, s16 *, s8 *, f32 *);
@@ -114,5 +114,5 @@ void blood_spray_emit_drop_random_size(void *arg0, void *arg1, void *arg2, void 
     liquid_drop_create(local.vectorA4, local.vector8C, 1, local.field88,
                    local.field86, (u8)local.field85, local.scale, selected,
                    1.8f, 1.8f, 1, (s32)&local.value, 1,
-                   variant, arg5->unk_0C, arg5->link.group);
+                   variant, arg5->eventKey, arg5->link.group);
 }

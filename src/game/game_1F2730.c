@@ -13,17 +13,17 @@
  * muzzle_flash_create; game_50D80 transforms the first.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_800AAA90 = { -113.8288f, -14.082394f, 14.5422f };
-const Vec3f D_800AAA9C = { -124.648605f, -14.082394f, 14.5422f };
-const Vec3f D_800AAAA8 = { 7.3199987f, -14.082394f, 4.5422006f };
+const Vec3f gAttachedGunMuzzle = { -113.8288f, -14.082394f, 14.5422f };
+const Vec3f gAttachedGunFlashEnd = { -124.648605f, -14.082394f, 14.5422f };
+const Vec3f gAttachedGunBulletEnd = { 7.3199987f, -14.082394f, 4.5422006f };
 
-typedef struct Game1F2730PointPair {
+typedef struct AttachedGunOutputs {
     void *points[2];
-} Game1F2730PointPair;
+} AttachedGunOutputs;
 
-typedef struct Game1F2730InputPair {
+typedef struct AttachedGunPoints {
     const Vec3f *points[2];
-} Game1F2730InputPair;
+} AttachedGunPoints;
 
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 attachment_transform_points(void *, s32, s32, const Vec3f **, void **, s32);
@@ -33,14 +33,14 @@ void attached_gun_muzzle_flash_create(s32, s32, s16, u8, s32);
 s32 bullet_create(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 f32 random_fraction(void);
 
-void attached_gun_fire(Actor *owner, u8 arg1, s32 group) {
+void attached_gun_fire(Actor *owner, u8 eventKey, s32 group) {
     Vec3f position;
     Vec3f endpoint;
     Vec3f direction;
     Vec3f side;
     void *model;
-    Game1F2730InputPair inputs;
-    Game1F2730PointPair outputs;
+    AttachedGunPoints inputs;
+    AttachedGunOutputs outputs;
     s32 mode;
     s32 alpha;
     u32 random;
@@ -53,8 +53,8 @@ void attached_gun_fire(Actor *owner, u8 arg1, s32 group) {
         direction.y *= 0.001f;
         direction.z *= 0.001f;
         if (owner->jointMatrices != 0) {
-            inputs.points[0] = &D_800AAA90;
-            inputs.points[1] = &D_800AAAA8;
+            inputs.points[0] = &gAttachedGunMuzzle;
+            inputs.points[1] = &gAttachedGunBulletEnd;
             outputs.points[0] = &position;
             outputs.points[1] = &endpoint;
             model = actor_find_attachment(owner, 0x46, 0);
@@ -64,9 +64,9 @@ void attached_gun_fire(Actor *owner, u8 arg1, s32 group) {
             if (attachment_transform_points(owner, (s32)model, 0, inputs.points, outputs.points, 2) == 0) {
                 return;
             }
-            muzzle_flash_small_light_create(&position, arg1, group);
+            muzzle_flash_small_light_create(&position, eventKey, group);
             if (random_u32() & 1) {
-                attached_gun_muzzle_flash_create((s32)owner, (s32)&position, 0x46, arg1, group);
+                attached_gun_muzzle_flash_create((s32)owner, (s32)&position, 0x46, eventKey, group);
             }
         } else {
             position.x = owner->x_position;
@@ -96,25 +96,25 @@ void attached_gun_fire(Actor *owner, u8 arg1, s32 group) {
                       300.0f, 0.0033333334f, random1 * 10.0f + 25.0f,
                       random2 * 150.0f + 400.0f, 80.0f, random % 56U + 0xC8,
                       owner, 1, 1, 0, alpha, 0, 1, 0, 0x1A, 0.0f,
-                      0xFF, mode, 0, arg1, group);
+                      0xFF, mode, 0, eventKey, group);
     }
 }
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 f32 random_fraction(void);
 
-void attached_gun_muzzle_flash_create(s32 actor, s32 arg1, s16 part, u8 arg3, s32 group) {
+void attached_gun_muzzle_flash_create(s32 actor, s32 spritePosition, s16 part, u8 eventKey, s32 group) {
     f32 scale[2];
-    f32 random_angle;
+    f32 randomAngle;
     u32 random[2];
 
     scale[1] = ((random_fraction() * 1001.0f) + 604.0f) * 0.01f;
     scale[0] = ((random_fraction() * 59.0f) + 141.0f) * 0.1f;
     random[0] = random_u32();
     random[1] = random_u32();
-    random_angle = random_fraction();
-    muzzle_flash_create(actor, 0, (s32)&D_800AAA90, (s32)&D_800AAA9C,
-                  scale, (random[0] & 3) + 6, 0xFF, (random_angle * 270.0f) + 359.0f,
-                  arg1, 0xFF, 0, part, arg3, group);
+    randomAngle = random_fraction();
+    muzzle_flash_create(actor, 0, (s32)&gAttachedGunMuzzle, (s32)&gAttachedGunFlashEnd,
+                  scale, (random[0] & 3) + 6, 0xFF, (randomAngle * 270.0f) + 359.0f,
+                  spritePosition, 0xFF, 0, part, eventKey, group);
 }
 
 void muzzle_flash_small_light_create(Vec3f *arg0, u8 arg1, s32 group) {
@@ -203,8 +203,8 @@ void stuffing_create_hit(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5
         packet.fadeTime = 0x14;
         packet.fadeRate = 0xC;
         packet.flags = 0x80D207;
-        packet.unk_60 = 8;
-        packet.unk_61 = 6;
+        packet.primMode = 8;
+        packet.envMode = 6;
         packet.updateCallback = 0x10;
         packet.geometryClear = 0;
         packet.frame = 0;
@@ -212,8 +212,8 @@ void stuffing_create_hit(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5
         packet.expiredCallback = -1;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        packet.unk_22 = 1;
-        packet.unk_24 = 1.0f;
+        packet.resizeTime = 1;
+        packet.resizeRate = 1.0f;
         packet.red = 0xE2;
         packet.green = 0xB2;
         packet.blue = 0x60;
@@ -263,18 +263,18 @@ void blood_spray_emit_drop_kind_1(void *arg0, void *arg1, void *arg2, void *arg3
 
 void *memcpy(void *, const void *, u32);
 
-s32 stuffing_sprite_create(Vec3f *arg0, Vec3f *arg1,
-                   f32 arg2, f32 arg3, u8 arg4, s16 lifetime,
-                   f32 arg6, u8 arg7, s32 arg8, u8 arg9, s32 group) {
+s32 stuffing_sprite_create(Vec3f *position, Vec3f *velocity,
+                   f32 gravity, f32 damping, u8 alpha, s16 lifetime,
+                   f32 size, u8 testLanding, s32 ground, u8 eventKey, s32 group) {
     SpriteEffectParams packet;
-    f32 value;
+    f32 dampingCopy;
     s32 result;
-    Game15D730Bounce extra;
-    s32 second_flag;
-    s32 has_lifetime;
-    s32 first_flag;
+    SpriteLandingParams landing;
+    s32 flipY;
+    s32 timed;
+    s32 flipX;
 
-    value = arg3;
+    dampingCopy = damping;
     packet.texture = 0x6C;
     packet.modes = 0x5103;
     packet.geometrySet = 0x200005;
@@ -283,23 +283,23 @@ s32 stuffing_sprite_create(Vec3f *arg0, Vec3f *arg1,
     packet.frameSpeed = 0;
     packet.fadeTime = 0x14;
     packet.fadeRate = 0xC;
-    first_flag = (random_u32() & 1) ? 0x40 : 0;
-    has_lifetime = (lifetime == -1) ? 0 : 1;
-    second_flag = (random_u32() & 1) ? 0x80 : 0;
-    packet.flags = second_flag | has_lifetime | 2 | 4 | first_flag | 0x8000 | 0x4000 | 0x200 | 0x800000;
-    packet.unk_60 = 8;
-    packet.unk_61 = 6;
-    if (arg7 != 0) {
+    flipX = (random_u32() & 1) ? 0x40 : 0;
+    timed = (lifetime == -1) ? 0 : 1;
+    flipY = (random_u32() & 1) ? 0x80 : 0;
+    packet.flags = flipY | timed | 2 | 4 | flipX | 0x8000 | 0x4000 | 0x200 | 0x800000;
+    packet.primMode = 8;
+    packet.envMode = 6;
+    if (testLanding != 0) {
         packet.updateCallback = 0x1D;
     } else {
         packet.updateCallback = 0xA;
     }
     packet.expiredCallback = -1;
     packet.drawCallback = -1;
-    packet.unk_22 = 1;
+    packet.resizeTime = 1;
     packet.callbackSet = 0;
-    extra.flags = 1;
-    extra.callback = 0;
+    landing.flags = 1;
+    landing.callback = 0;
     packet.red = 0xE2;
     packet.green = 0xB2;
     packet.blue = 0x60;
@@ -308,78 +308,78 @@ s32 stuffing_sprite_create(Vec3f *arg0, Vec3f *arg1,
     packet.green2 = 0xF;
     packet.blue2 = 0;
     packet.intensity = 0xFF;
-    packet.unk_24 = 1.0f;
-    extra.speed = 0.703f;
-    packet.position = *arg0;
+    packet.resizeRate = 1.0f;
+    landing.speed = 0.703f;
+    packet.position = *position;
     packet.offset.x = 0.0f;
     packet.offset.y = 0.0f;
     packet.offset.z = 0.0f;
-    packet.velocity = *arg1;
-    packet.gravity = arg2;
-    packet.alpha = arg4;
+    packet.velocity = *velocity;
+    packet.gravity = gravity;
+    packet.alpha = alpha;
     if (lifetime == -1) {
         packet.timer = 0x12C;
     } else {
         packet.timer = lifetime;
     }
-    packet.halfHeight = arg6;
-    packet.halfWidth = arg6;
-    result = sprite_effect_create_with_ground(&packet, 1, arg8, 0x10, arg9, group);
+    packet.halfHeight = size;
+    packet.halfWidth = size;
+    result = sprite_effect_create_with_ground(&packet, 1, ground, 0x10, eventKey, group);
     if (result != 0) {
-        memcpy(&((Game15D730FallPayload *)((SpriteEffect *)result + 1))->damping, &value, 4U);
-        memcpy(&((Game15D730FallPayload *)((SpriteEffect *)result + 1))->landing, &extra, 8U);
+        memcpy(&((SpriteFallPayload *)((SpriteEffect *)result + 1))->damping, &dampingCopy, 4U);
+        memcpy(&((SpriteFallPayload *)((SpriteEffect *)result + 1))->landing, &landing, 8U);
     }
     return result;
 }
 
 typedef struct {
-    s16 field00;
-    s16 field02;
-    s32 field04;
-    s16 field08;
-    s16 field0A;
-    s16 field0C;
-    s16 field0E;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    u8 field24;
-    s8 field25;
-    s16 field26;
-    s16 field28;
-    u8 pad2A[2];
-    f32 field2C;
-    f32 field30;
-    f32 field34;
-    s32 field38;
-} Game1F2730Packet;
+    s16 countBase;
+    s16 countRange;
+    s32 position;
+    s16 unk_08;
+    s16 pitchBase;
+    s16 unk_0C;
+    s16 pitchRange;
+    f32 speedBase;
+    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    f32 damping;
+    u8 alphaBase;
+    s8 alphaRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    u8 unk_2A[2];
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 landingChance;
+    s32 ground;
+} StuffingBurstParams;
 
-void func_15154684(s16 *, u8, s32);
+void stuffing_emit_sprites(s16 *, u8, s32);
 
-void func_151C61A0(s32 arg0, s32 arg1, u8 arg2, s32 group) {
-    Game1F2730Packet packet;
+void stuffing_create_burst(s32 position, s32 ground, u8 eventKey, s32 group) {
+    StuffingBurstParams packet;
 
-    packet.field10 = 5.0f;
-    packet.field00 = 0xA;
-    packet.field14 = 7.0f;
-    packet.field02 = 4;
-    packet.field04 = arg0;
-    packet.field08 = 0;
-    packet.field0C = 0xFF;
-    packet.field0A = -0x18;
-    packet.field0E = 0x19;
-    packet.field24 = 0xBE;
-    packet.field25 = 0x41;
-    packet.field26 = 0xC8;
-    packet.field28 = 0x96;
-    packet.field18 = -0.208f;
-    packet.field1C = 0.085f;
-    packet.field20 = 0.970632f;
-    packet.field2C = 96.0f;
-    packet.field30 = 109.0f;
-    packet.field34 = 1.0f;
-    packet.field38 = arg1;
-    func_15154684(&packet.field00, arg2, group);
+    packet.speedBase = 5.0f;
+    packet.countBase = 0xA;
+    packet.speedRange = 7.0f;
+    packet.countRange = 4;
+    packet.position = position;
+    packet.unk_08 = 0;
+    packet.unk_0C = 0xFF;
+    packet.pitchBase = -0x18;
+    packet.pitchRange = 0x19;
+    packet.alphaBase = 0xBE;
+    packet.alphaRange = 0x41;
+    packet.lifeBase = 0xC8;
+    packet.lifeRange = 0x96;
+    packet.gravityBase = -0.208f;
+    packet.gravityRange = 0.085f;
+    packet.damping = 0.970632f;
+    packet.sizeBase = 96.0f;
+    packet.sizeRange = 109.0f;
+    packet.landingChance = 1.0f;
+    packet.ground = ground;
+    stuffing_emit_sprites(&packet.countBase, eventKey, group);
 }

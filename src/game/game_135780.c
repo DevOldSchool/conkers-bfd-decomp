@@ -8,43 +8,43 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-typedef struct Game135780EmitterState {
+typedef struct RedArcEmitterState {
     f32 accumulator;
     s16 *configuration;
     u8 flags;
-} Game135780EmitterState;
+} RedArcEmitterState;
 
-typedef struct Game135780Emitter {
+typedef struct RedArcEmitter {
     u8 unk_0;
     u8 group;
     u8 unk_2[0xA];
-    u8 unk_C;
+    u8 eventKey;
     u8 unk_D[0x1B];
-    Game135780EmitterState state;
-} Game135780Emitter;
+    RedArcEmitterState state;
+} RedArcEmitter;
 
-typedef struct Game135780Effect {
+typedef struct RedArcSprite {
     u8 unk_0[0xA8];
-    f32 unk_A8[5];
-} Game135780Effect;
+    f32 timers[5];
+} RedArcSprite;
 
 void *memcpy(void *, const void *, u32);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
 f32 random_fraction(void);
 
-void func_151082D0(Game135780Emitter *arg0) {
-    f32 random;
+void red_arc_emitter_tick(RedArcEmitter *emitter) {
+    f32 rateSample;
     SpriteEffectParams packet;
-    f32 extra[5];
-    Game135780EmitterState *state;
+    f32 timers[5];
+    RedArcEmitterState *state;
 
-    state = &arg0->state;
-    // RULE-EXCEPTION: once-used copy, random is read before the 0.03f/0.01f literal loads at 0x1510831C; inline scores 563, an unused f32 355
-    random = random_fraction();
-    state->accumulator = state->accumulator + (0.030000001f + random * 0.010000001f) * gFrameTimeStep;
+    state = &emitter->state;
+    // RULE-EXCEPTION: once-used copy, rateSample is read before the 0.03f/0.01f literal loads at 0x1510831C; inline scores 563, an unused f32 355
+    rateSample = random_fraction();
+    state->accumulator = state->accumulator + (0.030000001f + rateSample * 0.010000001f) * gFrameTimeStep;
     if (state->accumulator > 1.0f) {
         if (state->flags & 1) {
-            Game135780Effect *spawned;
+            RedArcSprite *sprite;
 
             packet.texture = 0x74;
             packet.modes = 0x5310;
@@ -66,10 +66,10 @@ void func_151082D0(Game135780Emitter *arg0) {
             packet.velocity.z = 0.0f;
             packet.gravity = 0.0f;
             packet.fadeRate = 0xFF;
-            packet.unk_22 = 1;
-            packet.unk_24 = 1.0f;
-            packet.unk_60 = 6;
-            packet.unk_61 = 6;
+            packet.resizeTime = 1;
+            packet.resizeRate = 1.0f;
+            packet.primMode = 6;
+            packet.envMode = 6;
             packet.updateCallback = 0x18;
             packet.expiredCallback = -1;
             packet.drawCallback = -1;
@@ -79,12 +79,12 @@ void func_151082D0(Game135780Emitter *arg0) {
             packet.red2 = 0xFF;
             packet.green2 = 0xFF;
             packet.blue2 = 0xFF;
-            extra[4] = 0.0f;
+            timers[4] = 0.0f;
             do {
-                extra[1] = (random_fraction() * 20.0f) + 30.0f;
-                extra[0] = extra[1];
-                extra[2] = extra[1] * 0.15f;
-                extra[3] = extra[2] * 0.5f;
+                timers[1] = (random_fraction() * 20.0f) + 30.0f;
+                timers[0] = timers[1];
+                timers[2] = timers[1] * 0.15f;
+                timers[3] = timers[2] * 0.5f;
                 packet.halfWidth = (random_fraction() * 500.0f) + 600.0f;
                 packet.halfHeight = packet.halfWidth * 0.5f;
                 math_polar_to_xz(2.0f * (random_fraction() * 3.1415927f), state->configuration[3], &packet.position.x, &packet.position.z);
@@ -94,9 +94,9 @@ void func_151082D0(Game135780Emitter *arg0) {
                 // RULE-EXCEPTION: split flag bits, the reference's temporaries from 0x15108588 (ori t9,v0,0xc000) need the two constants; | 0xC000 scores 50
                 packet.flags = ((random_u32() & 1) ? 0x40 : 0) | 0x8000 | 0x4000;
                 packet.alpha = (random_u32() & 0x7F) + 0x80;
-                spawned = sprite_effect_create_with_ground(&packet, 2, 0, 0x14, arg0->unk_C, arg0->group);
-                if (spawned != NULL) {
-                    memcpy(spawned->unk_A8, extra, 0x14);
+                sprite = sprite_effect_create_with_ground(&packet, 2, 0, 0x14, emitter->eventKey, emitter->group);
+                if (sprite != NULL) {
+                    memcpy(sprite->timers, timers, 0x14);
                 }
                 state->accumulator -= 1.0f;
             } while (state->accumulator > 1.0f);
@@ -109,52 +109,52 @@ void func_151082D0(Game135780Emitter *arg0) {
 }
 f32 random_fraction();                                /* extern */
 
-s32 func_15108658(SpriteEffect *arg0, s32 arg1) {
-    f32 *timer;
-    f32 span;
+s32 red_arc_sprite_update(SpriteEffect *sprite, s32 arg1) {
+    f32 *timers;
+    f32 elapsed;
 
-    timer = (f32 *)(arg0 + 1);
-    span = timer[1] - timer[0];
-    if ((timer[0] < timer[3]) || (span < timer[3])) {
-        arg0->frame = 0;
-    } else if ((timer[0] < timer[2]) || (span < timer[2])) {
-        arg0->frame = 0x10000;
+    timers = (f32 *)(sprite + 1);
+    elapsed = timers[1] - timers[0];
+    if ((timers[0] < timers[3]) || (elapsed < timers[3])) {
+        sprite->frame = 0;
+    } else if ((timers[0] < timers[2]) || (elapsed < timers[2])) {
+        sprite->frame = 0x10000;
     } else {
-        arg0->frame = 0x20000;
+        sprite->frame = 0x20000;
     }
-    if (timer[4] != 0) {
-        f32 remaining = 11.0f - timer[4];
+    if (timers[4] != 0) {
+        f32 blinkElapsed = 11.0f - timers[4];
 
-        if ((timer[4] < 1.5730001f) || (remaining < 1.5730001f)) {
-            arg0->frame = 0;
-            arg0->drawCallback = -1;
+        if ((timers[4] < 1.5730001f) || (blinkElapsed < 1.5730001f)) {
+            sprite->frame = 0;
+            sprite->drawCallback = -1;
         } else {
-            arg0->drawCallback = 3;
+            sprite->drawCallback = 3;
         }
-        timer[4] -= gFrameTimeStep;
-        if (timer[4] < 0.0f) {
-            timer[4] = 0.0f;
-            arg0->drawCallback = -1;
+        timers[4] -= gFrameTimeStep;
+        if (timers[4] < 0.0f) {
+            timers[4] = 0.0f;
+            sprite->drawCallback = -1;
         }
     } else {
-        timer[0] -= gFrameTimeStep;
-        if (timer[0] < 0.0f) {
+        timers[0] -= gFrameTimeStep;
+        if (timers[0] < 0.0f) {
             return 0;
         }
-        if (arg0->frame == 0x20000) {
+        if (sprite->frame == 0x20000) {
             if (random_fraction() < 0.051000003f) {
-                timer[4] = 11.0f;
+                timers[4] = 11.0f;
             }
         }
     }
     return 1;
 }
-void func_151087FC(u8 *arg0, u8 arg1, u8 arg2) {
-    u8 *state = arg0 + 0x28;
+void red_arc_emitter_event(u8 *effect, u8 arg1, u8 event) {
+    u8 *state = effect + 0x28;
 
-    if (arg2 == 0x2B) {
+    if (event == 0x2B) {
         state[8] |= 1;
-    } else if (arg2 == 0x2C) {
+    } else if (event == 0x2C) {
         state[8] &= ~1;
     }
 }

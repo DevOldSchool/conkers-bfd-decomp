@@ -7,57 +7,57 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
  */
 
-void *func_1513EDE4(void *, s16);
-void func_150FDC2C(BeamEffect *);
+void *beam_effect_build_billboard_shifted(void *, s16);
+void actor_strike_beam_cleanup(BeamEffect *);
 
-typedef struct Game12B050Cleanup {
-    u8 pad0[0x14];
-    f32 unk_14;
-    f32 unk_18;
+typedef struct ActorStrikeBeamResources {
+    u8 unk_0[0x14];
+    f32 opaqueS;
+    f32 transparentS;
     u8 unk_1C[8];
-    void *unk_24;
-    void *resource;
-    u8 pad2C[0x28];
-    u16 sound1;
-    u16 sound2;
-} Game12B050Cleanup;
+    void *light;
+    void *glow;
+    u8 unk_2C[0x28];
+    u16 soundHandle;
+    u16 secondSound;
+} ActorStrikeBeamResources;
 
-void *func_150FDBA0(BeamEffect *arg0, s16 arg1) {
-    Vtx *temp_v0;
+void *actor_strike_beam_build_vertices(BeamEffect *beam, s16 view) {
+    Vtx *vertices;
 
-    temp_v0 = func_1513EDE4(arg0, arg1);
-    if (temp_v0 != 0) {
-        temp_v0->v.tc[0] = (s16)(s32)((Game12B050Cleanup *)(arg0 + 1))->unk_14;
-        temp_v0[1].v.tc[0] = (s16)(s32)((Game12B050Cleanup *)(arg0 + 1))->unk_18;
-        temp_v0[2].v.tc[0] = (s16)(s32)((Game12B050Cleanup *)(arg0 + 1))->unk_18;
-        temp_v0[3].v.tc[0] = (s16)(s32)((Game12B050Cleanup *)(arg0 + 1))->unk_14;
+    vertices = beam_effect_build_billboard_shifted(beam, view);
+    if (vertices != 0) {
+        vertices->v.tc[0] = (s16)(s32)((ActorStrikeBeamResources *)(beam + 1))->opaqueS;
+        vertices[1].v.tc[0] = (s16)(s32)((ActorStrikeBeamResources *)(beam + 1))->transparentS;
+        vertices[2].v.tc[0] = (s16)(s32)((ActorStrikeBeamResources *)(beam + 1))->transparentS;
+        vertices[3].v.tc[0] = (s16)(s32)((ActorStrikeBeamResources *)(beam + 1))->opaqueS;
     }
-    return temp_v0;
+    return vertices;
 }
 void sound_stop(u16);
 
-void func_150FDC2C(BeamEffect *arg0) {
-    Game12B050Cleanup *state = (Game12B050Cleanup *)(arg0 + 1);
+void actor_strike_beam_cleanup(BeamEffect *beam) {
+    ActorStrikeBeamResources *state = (ActorStrikeBeamResources *)(beam + 1);
 
-    if (state->unk_24 != NULL) {
-        effect_destroy(state->unk_24);
+    if (state->light != NULL) {
+        effect_destroy(state->light);
     }
-    if (state->resource != NULL) {
-        effect_destroy(state->resource);
+    if (state->glow != NULL) {
+        effect_destroy(state->glow);
     }
-    if (state->sound1 != 0) {
-        sound_stop(state->sound1);
+    if (state->soundHandle != 0) {
+        sound_stop(state->soundHandle);
     }
-    if (state->sound2 != 0) {
-        sound_stop(state->sound2);
+    if (state->secondSound != 0) {
+        sound_stop(state->secondSound);
     }
 }
 
-void func_150FDCAC(void *arg0) {
-    func_150FDC2C(arg0);
-    beam_effect_free_later(arg0);
+void actor_strike_beam_free_later(void *beam) {
+    actor_strike_beam_cleanup(beam);
+    beam_effect_free_later(beam);
 }
-void func_150FDCD8(void *arg0) {
-    func_150FDC2C(arg0);
-    beam_effect_free(arg0);
+void actor_strike_beam_free(void *beam) {
+    actor_strike_beam_cleanup(beam);
+    beam_effect_free(beam);
 }

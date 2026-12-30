@@ -7,12 +7,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_next_compact_units.md
  */
 
-void func_15177410(u8, u8, s16, s16, s16, f32, u16, f32, s8, s8, u8, u8, u8, u8, u8, u8);
+void vertex_effect_create(u8, u8, s16, s16, s16, f32, u16, f32, s8, s8, u8, u8, u8, u8, u8, u8);
 
 void level_w2_warboss_init(void) {
-    func_15177410(1, 0xFF, 0, 0x6C, 0, 0.0f, 0x3A98, 80.0f,
+    vertex_effect_create(1, 0xFF, 0, 0x6C, 0, 0.0f, 0x3A98, 80.0f,
                   0x4D, 0xF, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F);
-    func_15177410(0, 0xFF, 0x19E4, 0x6C, 0, 0.0f, 0x3A98, 80.0f,
+    vertex_effect_create(0, 0xFF, 0x19E4, 0x6C, 0, 0.0f, 0x3A98, 80.0f,
                   0x4D, 0xF, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F);
 }
 typedef struct Game3DC30Packet {
@@ -23,61 +23,61 @@ typedef struct Game3DC30Packet {
 } Game3DC30Packet;
 
 void *memcpy(void *, const void *, u32);
-void func_150DE32C(s32, s32, s32);
+void canyon_handle_rocket_impact(s32, s32, s32);
 
-typedef struct Game3DC30Temp { s16 unk0; s16 pad2; Zone *unk4; Zone *unk8; } Game3DC30Temp;
+typedef struct CanyonBeamRequest { s16 timer; s16 unk_2; Zone *source; Zone *target; } CanyonBeamRequest;
 
 void level_w2_canyon_init(void) {
-    Game3DC30Temp tmp;
-    struct37 *temp_v0;
+    CanyonBeamRequest request;
+    struct37 *emitter;
 
-    func_15177410(0x10, 0xE9, -437, 0x463, -0xCBF, 90.0f, 15000, 36.0f, 0x4D, 15, 127, 127, 127, 127, 127, 127);
+    vertex_effect_create(0x10, 0xE9, -437, 0x463, -0xCBF, 90.0f, 15000, 36.0f, 0x4D, 15, 127, 127, 127, 127, 127, 127);
     {
-        void (*callback)(s32, s32, s32) = func_150DE32C;
+        void (*callback)(s32, s32, s32) = canyon_handle_rocket_impact;
 
-        D_800E0934 = callback;
+        gRocketImpactCallback = callback;
     }
-    tmp.unk0 = 0;
-    tmp.unk4 = &gZones[72];
-    tmp.unk8 = &gZones[73];
-    temp_v0 = timer_callback_object_create(300, -1, 94, -1, 0, 0, 12, 255, 1);
-    if (temp_v0 != 0) {
-        memcpy(&temp_v0->unk28, &tmp, 12);
+    request.timer = 0;
+    request.source = &gZones[72];
+    request.target = &gZones[73];
+    emitter = timer_callback_object_create(300, -1, 94, -1, 0, 0, 12, 255, 1);
+    if (emitter != 0) {
+        memcpy(&emitter->unk28, &request, 12);
     }
     if ((gTaskDoneBits[TASK_CANYON_LOCK >> 3] & (1 << (TASK_CANYON_LOCK & 7))) != 0) {
         timer_callback_object_create(5, 9, -1, -1, 1, 0, 0, 255, 1);
     }
 }
-typedef struct Game3DC30PositionBlock {
+typedef struct MachineGunNestRopeEnds {
     f32 values[6];
-} Game3DC30PositionBlock;
+} MachineGunNestRopeEnds;
 
 /* The upper and lower end of one hanging line, which level_w2_machinegunnest_init copies into the request it passes to
- * func_151ACBD4.
+ * climb_rope_create.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game3DC30PositionBlock D_80096430 = { { -2495.0f, 729.0f, -906.0f, -2495.0f, 129.0f, -906.0f } };
+const MachineGunNestRopeEnds gMachineGunNestRope = { { -2495.0f, 729.0f, -906.0f, -2495.0f, 129.0f, -906.0f } };
 
-typedef struct Game3DC30Request {
-    s8 enabled;
-    u8 pad1[3];
-    Game3DC30PositionBlock position;
-    f32 distance;
-    s8 unused;
-} Game3DC30Request;
+typedef struct MachineGunNestRopeRequest {
+    s8 id;
+    u8 unk_1[3];
+    MachineGunNestRopeEnds ends;
+    f32 height;
+    s8 unk_20;
+} MachineGunNestRopeRequest;
 
 void distant_blast_timer_create(void);
-void func_151ACBD4(Game3DC30Request *, s32);
+void climb_rope_create(MachineGunNestRopeRequest *, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
 void level_w2_machinegunnest_init(void) {
-    Game3DC30Request request;
+    MachineGunNestRopeRequest request;
 
-    request.unused = 0;
-    request.position = D_80096430;
-    request.enabled = 1;
-    request.distance = fabsf(request.position.values[1] - request.position.values[4]);
-    func_151ACBD4(&request, 0);
+    request.unk_20 = 0;
+    request.ends = gMachineGunNestRope;
+    request.id = 1;
+    request.height = fabsf(request.ends.values[1] - request.ends.values[4]);
+    climb_rope_create(&request, 0);
     distant_blast_timer_create();
 }

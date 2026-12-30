@@ -10,13 +10,13 @@
 
 void level_w2_harbour_init(void) {
     typedef struct {
-        u8 unk[3];
-    } Col;
-    Col *c = (Col *)&D_800D9950;
+        u8 ticks[3];
+    } HarbourScrollCounters;
+    HarbourScrollCounters *counters = (HarbourScrollCounters *)&gHarbourScrollTicks;
 
-    c->unk[0] = c->unk[1] = c->unk[2] = 0;
+    counters->ticks[0] = counters->ticks[1] = counters->ticks[2] = 0;
     ((PlacedObject *)placed_object_find_by_id(0xF6))->unk_7C.f = 2.0f;
-    D_80088980 = 0;
+    gPatchMeshStarted = 0;
 }
 
 void *memcpy(void *, const void *, u32);
@@ -52,7 +52,7 @@ void level_w2_boilerroom_init(void) {
     s32 i;
 
     D_800D9921 = 0;
-    D_800D9920 = 0;
+    gEventEffect2Flag = 0;
     for (i = 0; i < 14; i++) {
         D_800D9928[i] = 0;
         D_800D9938[i] = 0;

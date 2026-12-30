@@ -30,9 +30,9 @@ typedef struct GameA9D90Status {
 } GameA9D90Status;
 
 void actor_fade(Actor *, u8, u8, u8, u8);
-void func_1507CD0C(Actor *);
+void player_begin_death_wipe(Actor *);
 void player_lose_life(s32);
-void func_1507E1D0(Actor *, f32 *, f32 *, f32 *);
+void actor_get_camera_look_point(Actor *, f32 *, f32 *, f32 *);
 s32 player_get_stat(s32, s16);
 void wipe_set_center(s32, f32, f32, f32, s32);
 
@@ -76,7 +76,7 @@ void player_update_deaths(void) {
                     if (player->extension->deathStageTicks > 0) {
                         player->extension->deathStageTicks -= gFrameTicks;
                     } else {
-                        func_1507CD0C(player);
+                        player_begin_death_wipe(player);
                     }
                 } else if (player->extension->deathStage == 7) {
                     if (player->extension->deathStageTicks > 0) {
@@ -94,7 +94,7 @@ void player_update_deaths(void) {
                 if (gMatchFlags & 0x80) {
                     player->extension->respawnRequested = 0;
                 }
-                func_1507E1D0(player, &x, &y, &z);
+                actor_get_camera_look_point(player, &x, &y, &z);
                 wipe_set_center(0, x, y, z, i);
                 if (player->extension->respawnRequested != 0 && player->extension->deathStage == 5) {
                     player->extension->deathStage = 6;
@@ -126,28 +126,28 @@ void player_update_deaths(void) {
 }
 void wipe_start_closing(s32);
 
-void func_1507CD0C(Actor *arg0) {
-    s32 temp_a1;
-    s32 temp_lo;
+void player_begin_death_wipe(Actor *actor) {
+    s32 actorOffset;
+    s32 slot;
 
-    temp_a1 = (s32)((u32)arg0 - (u32)gActors);
-    temp_lo = temp_a1 / 812;
-    arg0->extension->deathStage = 3;
-    if (temp_lo <= gViewLastIndex) {
-        wipe_start_closing(temp_lo);
+    actorOffset = (s32)((u32)actor - (u32)gActors);
+    slot = actorOffset / 812;
+    actor->extension->deathStage = 3;
+    if (slot <= gViewLastIndex) {
+        wipe_start_closing(slot);
     }
 }
-typedef struct GameA9D90ActorState {
-    u8 pad0[0x46];
-    s16 field_46;
-    u8 pad48[0xD8];
-    u8 field_120;
-    u8 field_121;
-    u8 pad122[0x8A];
-    u8 field_1AC;
-} GameA9D90ActorState;
+typedef struct PlayerDeathExtension {
+    u8 unk_0[0x46];
+    s16 bitten;
+    u8 unk_48[0xD8];
+    u8 deathStage;
+    u8 deathType;
+    u8 unk_122[0x8A];
+    u8 onFire;
+} PlayerDeathExtension;
 
-void func_1504BAF0(void *);
+void actor_drop_carried_with_flag_script(void *);
 void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
 void player_die(Actor *, s32);
 void player_set_stat(s16, s16, s32);
@@ -155,51 +155,51 @@ f32 random_fraction(void);
 void *screen_impact_marks_create(s16, f32, u8, s32);
 void effect_send_event_to_all(s32, u8);
 
-void player_die(Actor *arg0, s32 arg1) {
+void player_die(Actor *actor, s32 deathType) {
     s32 slot;
     s32 sound;
     s32 flag;
     s32 mode;
     s32 restart;
 
-    if (arg0->extension != NULL) {
-        slot = arg0 - gActors;
+    if (actor->extension != NULL) {
+        slot = actor - gActors;
         if (slot < gPlayerCountWithBots) {
-            if (arg0->extension->deathStage != 0) {
-                if (arg1 != 9) {
+            if (actor->extension->deathStage != 0) {
+                if (deathType != 9) {
                     return;
                 }
-                if (arg1 == arg0->extension->unk121) {
+                if (deathType == actor->extension->deathType) {
                     return;
                 }
                 restart = 1;
             } else {
                 restart = 0;
             }
-            arg0->extension->unk121 = arg1;
+            actor->extension->deathType = deathType;
             if (gMultiplayer != 0 && restart == 0) {
                 if (slot < 0x10) {
                     gPlayerDeaths[slot]++;
                 }
-                if ((gMatchFlags & 0x20) && arg0->team == 0) {
+                if ((gMatchFlags & 0x20) && actor->team == 0) {
                     player_set_stat(1, 0xA, 1);
                 }
             }
             {
                 struct { void *object; u8 kind; } descriptor;
 
-                descriptor.object = arg0;
-                descriptor.kind = arg0->unique_id;
+                descriptor.object = actor;
+                descriptor.kind = actor->unique_id;
                 effect_send_event_to_all((s32)&descriptor, 3);
             }
-            D_800D18A9 = 0;
+            gPlayerDeathScriptValue = 0;
             sound = -1;
             flag = 0;
             mode = 0;
-            if (((GameA9D90ActorState *)arg0->extension)->field_1AC != 0) {
-                D_800D18A9 = 2;
+            if (((PlayerDeathExtension *)actor->extension)->onFire != 0) {
+                gPlayerDeathScriptValue = 2;
             }
-            switch (arg1) {
+            switch (deathType) {
             case 11:
                 sound = 0x2D4;
                 break;
@@ -219,20 +219,21 @@ void player_die(Actor *arg0, s32 arg1) {
                 break;
             case 3:
                 sound = 0x28;
-                D_800D18A9 = 1;
+                gPlayerDeathScriptValue = 1;
                 break;
             case 4:
                 sound = 0x24;
                 mode = 1;
-                D_800D18A9 = 1;
+                gPlayerDeathScriptValue = 1;
                 break;
             case 5:
                 sound = 0x24;
                 mode = 1;
-                D_800D18A9 = 3;
+                gPlayerDeathScriptValue = 3;
                 break;
             case 6:
-                if (arg0->interaction_state == 1 || arg0->interaction_state == 0x15 || arg0->drawType == 3 || arg0->parentIndexPlusOne != 0) {
+                if (actor->interaction_state == 1 || actor->interaction_state == 0x15 || actor->drawType == 3 ||
+                     actor->parentIndexPlusOne != 0) {
                     sound = 0x170;
                 }
                 mode = 1;
@@ -243,19 +244,19 @@ void player_die(Actor *arg0, s32 arg1) {
             case 8:
                 sound = 0x170;
                 mode = 1;
-                D_800D18A9 = 3;
+                gPlayerDeathScriptValue = 3;
                 break;
             case 15:
                 sound = 0x170;
                 mode = 3;
-                D_800D18A9 = 3;
+                gPlayerDeathScriptValue = 3;
                 break;
             case 9:
                 mode = 2;
                 break;
             case 10:
                 sound = 0x2F;
-                D_800D18A9 = 3;
+                gPlayerDeathScriptValue = 3;
                 break;
             case 14:
                 sound = 0x1E;
@@ -271,31 +272,31 @@ void player_die(Actor *arg0, s32 arg1) {
                 break;
             }
             if (sound != -1) {
-                actor_play_animation(arg0, sound & 0xFFFF, 1.0f, 3.0f, 0.0f, 0.0f, flag);
+                actor_play_animation(actor, sound & 0xFFFF, 1.0f, 3.0f, 0.0f, 0.0f, flag);
             }
-            arg0->health = 0;
-            arg0->immune = 0xFF;
-            arg0->stunned = 0xFF;
-            arg0->disable_run = 0xFF;
-            arg0->noShoveFlags |= 0x200;
-            arg0->collisionRadius = 0;
-            arg0->collisionHalfHeight = 0;
-            arg0->xz_velocity = 0.0f;
-            ((GameA9D90ActorState *)arg0->extension)->field_46 = 0;
-            if (arg0->carriedActor != 0) {
+            actor->health = 0;
+            actor->immune = 0xFF;
+            actor->stunned = 0xFF;
+            actor->disable_run = 0xFF;
+            actor->noShoveFlags |= 0x200;
+            actor->collisionRadius = 0;
+            actor->collisionHalfHeight = 0;
+            actor->xz_velocity = 0.0f;
+            ((PlayerDeathExtension *)actor->extension)->bitten = 0;
+            if (actor->carriedActor != 0) {
                 void *saved = gActorCurrent;
 
-                gActorCurrent = arg0;
-                func_1504BAF0(arg0);
+                gActorCurrent = actor;
+                actor_drop_carried_with_flag_script(actor);
                 gActorCurrent = saved;
             }
             if (mode == 0 || mode == 3) {
-                arg0->extension->deathStage = 1;
+                actor->extension->deathStage = 1;
             } else {
-                player_finish_death(arg0, 0);
+                player_finish_death(actor, 0);
             }
             if (mode == 2) {
-                arg0->extension->deathStage = 0xB;
+                actor->extension->deathStage = 0xB;
             } else if (mode == 3) {
                 player_lose_life(slot);
             }
@@ -312,11 +313,11 @@ void player_die(Actor *arg0, s32 arg1) {
 }
 s32 event_script_command(s32, s32, s32, ...);
 
-void func_1507D158(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u8 temp_v0;
+void player_run_script_command_three(s32 player, s32 command, s32 first, s32 second, s32 third) {
+    u8 spawnIndex;
 
-    temp_v0 = (&D_800CC40F)[arg0 * 0x32C];
-    event_script_command(3, temp_v0 | 0x2000, arg1, arg2, arg3, arg4);
+    spawnIndex = (&gActorFirstSpawnIndex)[player * 0x32C];
+    event_script_command(3, spawnIndex | 0x2000, command, first, second, third);
 }
 void camera_init(Camera *, u32, s16, s32);
 void actor_remove(u8 *, s32);
@@ -330,21 +331,21 @@ void race_place_player_on_track(Actor *);
 void player_respawn(Actor *actor) {
     s32 value;
     s32 saved;
-    s8 player;
-    s8 state;
-    s8 actorState;
+    s8 respawnIndex;
+    s8 lastTeamRespawnIndex;
+    s8 savedTeamPlusOne;
     s8 mode;
     s32 choice;
     s32 slot;
 
     saved = actor->extension->attackCount;
-    state = actor->extension->unk_1B0;
-    actorState = actor->unk_328;
+    lastTeamRespawnIndex = actor->extension->lastTeamRespawnIndex;
+    savedTeamPlusOne = actor->teamPlusOne;
     mode = actor->extension->unk_1AF;
     if (gMultiplayer != 0) {
-        player = actor->extension->unk_11B;
+        respawnIndex = actor->extension->respawnIndex;
     } else {
-        player = -1;
+        respawnIndex = -1;
     }
     if (gLevel == LEVEL_WMP_BEACH) {
         slot = actor - gActors;
@@ -363,16 +364,16 @@ void player_respawn(Actor *actor) {
     actor_remove((u8 *)actor, 0);
     gRespawnAfterDeath = 1;
     actor_spawn(&gSpawnRecords[slot], slot, 0, 0, 0);
-    actor->extension->unk_1B0 = state;
+    actor->extension->lastTeamRespawnIndex = lastTeamRespawnIndex;
     actor->extension->unk_1AF = mode;
-    actor->unk_328 = actorState;
+    actor->teamPlusOne = savedTeamPlusOne;
     if (gViewLastIndex >= slot) {
-        camera_init(&gCameras[slot], slot, D_800BE9F2, (s8)player);
+        camera_init(&gCameras[slot], slot, gLevelLowHalf, (s8)respawnIndex);
         wipe_reset(slot);
         fade_start(0, 0, 0, 0, 1, slot);
         fade_start(0, 0, 0, 0x1E, 0, slot);
     } else {
-        player_place_at_respawn(actor, (s8)player, 0);
+        player_place_at_respawn(actor, (s8)respawnIndex, 0);
     }
     gRespawnAfterDeath = 0;
     actor->extension->deathStage = 0;
@@ -387,12 +388,12 @@ void player_respawn(Actor *actor) {
     actor->goalPathNode = 0xFF;
     actor->scriptKey = 1;
     actor->scriptCommand = 0;
-    actor->extension->unk_11B = (s8)player;
+    actor->extension->respawnIndex = (s8)respawnIndex;
     if (gMultiplayer != 0) {
         actor->immune = 0x96;
         actor->extension->unk_1B1 = actor->immune;
         if (gLevel == LEVEL_WMP_VOLCANO_RACE) {
-            func_1507D158(slot, 0x78, 0, 0, 0);
+            player_run_script_command_three(slot, 0x78, 0, 0, 0);
             race_place_player_on_track(actor);
         }
     }
@@ -418,7 +419,7 @@ void player_lose_life(s32 arg0) {
     if (player_get_stat(index.word, 3) != 0) {
         player_set_stat(index.halves[1], 5, gStartingHealth);
         actor = (Actor *)((s32)gActors + arg0 * 0x32C);
-        actor->unkB2 = 0;
+        actor->airUsedTicks = 0;
         if (gMultiplayer != 0) {
             if (gMatchOver == 0) {
                 player_respawn(actor);
@@ -471,26 +472,26 @@ typedef struct GameA9D90Spawn {
     u8 field_8A;
 } GameA9D90Spawn;
 
-void func_1507DB44(void *, s32);
+void actor_detach_all_parts(void *, s32);
 s32 *actor_find_rider(s32);
 void actor_create_death_drips(void *);
-void func_150B0348(void *, s32, s32);
-void func_150B7B40(void *, u8, s32);
-s32 func_150BBB5C(void *);
-s32 func_150BC488(void *);
-void func_150BE494(void *, u8, s32);
-void func_150BFFE0(void *);
-void func_150D85AC(void *);
-void func_150E0870(void *, u8, s32);
-void func_150F1D10(u8 *, u8, s32);
+void actor_death_model_7f_burst(void *, s32, s32);
+void actor_death_model_0d_burst(void *, u8, s32);
+s32 actor_death_model_20_burst(void *);
+s32 actor_death_model_20_fast_fall(void *);
+void actor_death_model_79_burst(void *, u8, s32);
+void actor_death_parts_and_sprites(void *);
+void actor_death_scorch_and_smoke(void *);
+void actor_death_model_34_explosion(void *, u8, s32);
+void actor_death_model_4a_explosion(u8 *, u8, s32);
 void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
 void actor_hide_body(u8 *);
-void func_151A6C90(void *, u8, s32);
-void func_151BA518(void *, s32, s32);
+void actor_create_debris_explosion(void *, u8, s32);
+void actor_emit_death_model_fragments(void *, s32, s32);
 void actor_create_explosion(Actor *, u8, s32);
-void func_151CFA4C(void *, u8, s32);
+void actor_death_model_25_burst(void *, u8, s32);
 // The callee homes a1 and reads it as a byte (sw $a1,0x19C($sp) at 0x151D22C0; lbu $t3,0x19F($sp) at 0x151D23C8).
-void func_151D22B0(void *, u8, s32);
+void actor_death_model_44_burst(void *, u8, s32);
 
 s32 actor_create_death_effect(Actor *owner) {
     GameA9D90Spawn *spawn;
@@ -498,37 +499,37 @@ s32 actor_create_death_effect(Actor *owner) {
 
     switch (owner->id) {
     case 0x7F:
-        func_150B0348(owner, 0xFF, 1);
+        actor_death_model_7f_burst(owner, 0xFF, 1);
         break;
     case 0x10:
     case 0x38:
     case 0x91:
-        func_150BFFE0(owner);
+        actor_death_parts_and_sprites(owner);
         break;
     case 0x3A:
     case 0x3D:
-        func_150D85AC(owner);
+        actor_death_scorch_and_smoke(owner);
         break;
     case 0x4A:
-        func_150F1D10((u8 *)owner, 0xFF, 1);
+        actor_death_model_4a_explosion((u8 *)owner, 0xFF, 1);
         break;
     case 0x47:
         actor_create_explosion(owner, 0xFF, 1);
         break;
     case 0x25:
         if (owner->unk2EC != 0 || gLevel == LEVEL_THE_WINDMILL || gLevel == LEVEL_W1_WINDMILL_EXPLODED) {
-            func_151CFA4C(owner, 0xFF, 1);
+            actor_death_model_25_burst(owner, 0xFF, 1);
         }
         return 0;
     case 0x79:
-        func_150BE494(owner, 0xFF, 1);
+        actor_death_model_79_burst(owner, 0xFF, 1);
         break;
     case 0x5:
     case 0xAD:
     case 0xAE:
     case 0xAF:
-        owner->unk_328 = 0;
-        func_1507DB44(owner, 0);
+        owner->teamPlusOne = 0;
+        actor_detach_all_parts(owner, 0);
         actor_create_death_drips(owner);
         return 1;
     case 0x53:
@@ -546,7 +547,7 @@ s32 actor_create_death_effect(Actor *owner) {
     case 0x28:
     case 0x77:
         spawn = NULL;
-        func_151BA518(owner, 0xFF, 1);
+        actor_emit_death_model_fragments(owner, 0xFF, 1);
         actor_hide_body((u8 *)owner);
         if (gMultiplayer != 0) {
             player_die(owner, 6);
@@ -578,24 +579,24 @@ s32 actor_create_death_effect(Actor *owner) {
         }
         break;
     case 0xD:
-        func_150B7B40(owner, 0xFF, 1);
+        actor_death_model_0d_burst(owner, 0xFF, 1);
         break;
     case 0x20:
         if (owner->y_velocity < -20.0f) {
-            func_150BC488(owner);
+            actor_death_model_20_fast_fall(owner);
         } else {
-            func_150BBB5C(owner);
+            actor_death_model_20_burst(owner);
         }
         break;
     case 0x4F:
     case 0x83:
-        func_151A6C90(owner, 0xFF, 1);
+        actor_create_debris_explosion(owner, 0xFF, 1);
         break;
     case 0x34:
-        func_150E0870(owner, 0xFF, 1);
+        actor_death_model_34_explosion(owner, 0xFF, 1);
         break;
     case 0x44:
-        func_151D22B0(owner, 0xFF, 1);
+        actor_death_model_44_burst(owner, 0xFF, 1);
         break;
     }
     return 0;
@@ -607,58 +608,58 @@ void func_1507DB34(void) {
 void func_1507DB3C(void) {
 }
 
-void func_1507DB44(void *arg0, s32 arg1) {
-    actor_detach_parts(arg0, arg1, -1);
+void actor_detach_all_parts(void *actor, s32 kind) {
+    actor_detach_parts(actor, kind, -1);
 }
 
 void func_1507DB64(void) {
 }
-typedef struct GameA9D90Command { u32 first, second; } GameA9D90Command;
+typedef struct PlayerOutCommand { u32 first, second; } PlayerOutCommand;
 
 s32 flat_asset_load(s32, s32 *, s32, s32);
 void wipe_reset(s32);
 
-GameA9D90Command *player_out_draw(GameA9D90Command *arg0, s32 arg1) {
+PlayerOutCommand *player_out_draw(PlayerOutCommand *dl, s32 viewIndex) {
     s32 texture;
     s32 size;
     s32 right, left, bottom, top;
     s32 scale;
 
-    { GameA9D90Command *command = arg0++; command->first = 0xDE000000; command->second = (u32)D_80086B80; }
+    { PlayerOutCommand *command = dl++; command->first = 0xDE000000; command->second = (u32)gPlayerOutSetupDL; }
     texture = flat_asset_load((s32)&D_D0F, 0, 3, 0);
-    { GameA9D90Command *command = arg0++; command->first = 0xFD180000; command->second = texture; }
-    { GameA9D90Command *command = arg0++; command->first = 0xF5180000; command->second = 0x07080200; }
-    { GameA9D90Command *command = arg0++; command->first = 0xE6000000; command->second = 0; }
-    { GameA9D90Command *command = arg0++; command->first = 0xF3000000; command->second = 0x073FF000; }
-    { GameA9D90Command *command = arg0++; command->first = 0xE7000000; command->second = 0; }
-    { GameA9D90Command *command = arg0++; command->first = 0xF5181000; command->second = 0x00080200; }
-    { GameA9D90Command *command = arg0++; command->first = 0xF2000000; command->second = 0x0007C07C; }
-    { GameA9D90Command *command = arg0++; command->first = 0xEF002C3F; command->second = 0x0F0A4004; }
-    if (gPlayersOutFading & (1 << arg1)) {
-        if (gPlayersOutAlpha[arg1] >= 4) {
-            gPlayersOutAlpha[arg1] -= 4;
+    { PlayerOutCommand *command = dl++; command->first = 0xFD180000; command->second = texture; }
+    { PlayerOutCommand *command = dl++; command->first = 0xF5180000; command->second = 0x07080200; }
+    { PlayerOutCommand *command = dl++; command->first = 0xE6000000; command->second = 0; }
+    { PlayerOutCommand *command = dl++; command->first = 0xF3000000; command->second = 0x073FF000; }
+    { PlayerOutCommand *command = dl++; command->first = 0xE7000000; command->second = 0; }
+    { PlayerOutCommand *command = dl++; command->first = 0xF5181000; command->second = 0x00080200; }
+    { PlayerOutCommand *command = dl++; command->first = 0xF2000000; command->second = 0x0007C07C; }
+    { PlayerOutCommand *command = dl++; command->first = 0xEF002C3F; command->second = 0x0F0A4004; }
+    if (gPlayersOutFading & (1 << viewIndex)) {
+        if (gPlayersOutAlpha[viewIndex] >= 4) {
+            gPlayersOutAlpha[viewIndex] -= 4;
         } else {
-            gPlayersOutFading &= ~(1 << arg1);
-            wipe_reset(arg1);
-            fade_start(0, 0, 0, 120, 0, arg1);
-            return arg0;
+            gPlayersOutFading &= ~(1 << viewIndex);
+            wipe_reset(viewIndex);
+            fade_start(0, 0, 0, 120, 0, viewIndex);
+            return dl;
         }
     } else {
-        gPlayersOutAlpha[arg1] += 4;
-        if (gPlayersOutAlpha[arg1] > 60) {
-            gPlayersOutAlpha[arg1] = 60;
+        gPlayersOutAlpha[viewIndex] += 4;
+        if (gPlayersOutAlpha[viewIndex] > 60) {
+            gPlayersOutAlpha[viewIndex] = 60;
         }
     }
-    size = gPlayersOutAlpha[arg1] + 4;
-    left = right = (s32)(gViews[arg1].left + gViews[arg1].right) * 2;
-    top = bottom = (s32)(gViews[arg1].top + gViews[arg1].bottom) * 2;
+    size = gPlayersOutAlpha[viewIndex] + 4;
+    left = right = (s32)(gViews[viewIndex].left + gViews[viewIndex].right) * 2;
+    top = bottom = (s32)(gViews[viewIndex].top + gViews[viewIndex].bottom) * 2;
     left -= size;
     right += size;
     top -= size;
     bottom += size;
     scale = 0x20000 / (right - left);
-    gSPTextureRectangle(arg0++, left, top, right, bottom, 0, 0, 0, scale, scale);
-    return arg0;
+    gSPTextureRectangle(dl++, left, top, right, bottom, 0, 0, 0, scale, scale);
+    return dl;
 }
 void actor_remove_attachment_set(void *, s32);
 
@@ -682,31 +683,31 @@ void actor_hide_head(Actor *arg0) {
         arg0->hiddenJoints |= 0xFF8;
     }
 }
-void func_1507DF10(Actor *arg0, s32 arg1) {
-    switch (arg1) {
+void actor_hide_parts_by_hit_priority(Actor *actor, s32 priority) {
+    switch (priority) {
     case 9:
-        arg0->hiddenParts = (arg0->hiddenParts | 0x20);
-        arg0->hiddenJoints = (arg0->hiddenJoints | 0x78);
-        arg0->unk2E4.w = 1;
+        actor->hiddenParts = (actor->hiddenParts | 0x20);
+        actor->hiddenJoints = (actor->hiddenJoints | 0x78);
+        actor->unk2E4.w = 1;
         return;
     case 8:
-        arg0->hiddenParts |= 0x40;
-        arg0->hiddenParts &= ~0x200;
-        arg0->hiddenJoints = (arg0->hiddenJoints | 0xF00);
-        arg0->unk2E4.w = 2;
+        actor->hiddenParts |= 0x40;
+        actor->hiddenParts &= ~0x200;
+        actor->hiddenJoints = (actor->hiddenJoints | 0xF00);
+        actor->unk2E4.w = 2;
         return;
     case 6:
     case 7:
-        arg0->hiddenParts |= 0xE;
-        arg0->hiddenParts &= ~0x410;
-        arg0->hiddenJoints = (arg0->hiddenJoints | 0xEE0000);
-        arg0->unk2E4.w = 4;
+        actor->hiddenParts |= 0xE;
+        actor->hiddenParts &= ~0x410;
+        actor->hiddenJoints = (actor->hiddenJoints | 0xEE0000);
+        actor->unk2E4.w = 4;
         return;
     case 4:
     case 5:
-        arg0->hiddenParts |= 0x80;
-        arg0->hiddenParts &= ~0x500;
-        arg0->unk2E4.w = 8;
+        actor->hiddenParts |= 0x80;
+        actor->hiddenParts &= ~0x500;
+        actor->unk2E4.w = 8;
         /* fallthrough */
     default:
         return;
@@ -772,29 +773,29 @@ s32 respawn_find_checkpoint(s32 arg0) {
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-void func_1507E1D0(Actor *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
-    if (arg0->jointMatrices != 0) {
+void actor_get_camera_look_point(Actor *actor, f32 *x, f32 *y, f32 *z) {
+    if (actor->jointMatrices != 0) {
         f32 (*jointMatrices)[4][4];
         Vec3f input;
         Vec3f output;
 
         input.x = 0.0f;
-        input.y = arg0->y_scale * 30.0f;
+        input.y = actor->y_scale * 30.0f;
         input.z = 0.0f;
-        jointMatrices = arg0->jointMatrices;
-        if (arg0->interaction_state == 1) {
+        jointMatrices = actor->jointMatrices;
+        if (actor->interaction_state == 1) {
             jointMatrices += 12;
-        } else if (arg0->interaction_state == 0x1E) {
+        } else if (actor->interaction_state == 0x1E) {
             jointMatrices += 3;
         }
         matrix_transform_offset(&input.x, &output.x, (s32)jointMatrices);
-        *arg1 = output.x;
-        *arg2 = output.y;
-        *arg3 = output.z;
+        *x = output.x;
+        *y = output.y;
+        *z = output.z;
     } else {
-        *arg1 = arg0->x_position;
-        *arg2 = arg0->y_position;
-        *arg3 = arg0->z_position;
+        *x = actor->x_position;
+        *y = actor->y_position;
+        *z = actor->z_position;
     }
 }
 
@@ -803,7 +804,7 @@ void func_1507E1D0(Actor *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
  * player_out_draw calls first, 0x80086B80-0x80086BA0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Gfx D_80086B80[] = {
+Gfx gPlayerOutSetupDL[] = {
     gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
     gsDPPipeSync(),
     gsDPSetCombineMode(G_CC_DECALRGBA, G_CC_DECALRGBA),

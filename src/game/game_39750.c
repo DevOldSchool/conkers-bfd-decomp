@@ -19,14 +19,14 @@ void model_resources_reset(void) {
     gModelEffectCount = 0;
 }
 u32 osGetCount(void);
-void func_15008340(void *, f32 *, f32 *, f32 *, f32 *);
+void zone_sample_xz_and_heights(void *, f32 *, f32 *, f32 *, f32 *);
 void collision_select_layer(s32);
 void *spatial_tree_find_leaf(s32, s32);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_1500C2F0(void *arg0, f32 arg1) {
+void zone_spawn_from_nine_models(void *zone, f32 density) {
     f32 count;
     f32 range;
     ModelEffectParams particle;
@@ -34,10 +34,10 @@ void func_1500C2F0(void *arg0, f32 arg1) {
     f32 low;
     f32 y;
 
-    count = zone_get_volume(arg0) * arg1 * 2e-06f;
+    count = zone_get_volume(zone) * density * 2e-06f;
     if (count > 1.0f) {
-        particle.unk_00 = 1.0f;
-        particle.unk_04 = 1.0f;
+        particle.groundOffset = 1.0f;
+        particle.bounce = 1.0f;
         particle.scale.x = 1.0f;
         particle.scale.y = 1.0f;
         particle.scale.z = 1.0f;
@@ -48,12 +48,12 @@ void func_1500C2F0(void *arg0, f32 arg1) {
         particle.updateCallback = 0xE;
         particle.updateCallback2 = 0;
         particle.groundCallback = 0;
-        particle.unk_64 = 0;
+        particle.secondListCallback = 0;
         particle.wallCallback = 0;
         particle.expiredCallback = 0;
-        particle.unk_67 = 0;
+        particle.impactCallback = 0;
         particle.matrixCallback = 2;
-        particle.unk_6A = 0;
+        particle.lightMode = 0;
         particle.actor = 0;
         particle.actorKey = 0;
         particle.fadeTime = 1;
@@ -63,7 +63,7 @@ void func_1500C2F0(void *arg0, f32 arg1) {
             const u16 resources[9] = { 0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4E, 0x4F, 0x50, 0x51 };
             u32 ticks;
 
-            func_15008340(arg0, &particle.position.x, &particle.position.z, &high, &low);
+            zone_sample_xz_and_heights(zone, &particle.position.x, &particle.position.z, &high, &low);
             range = high - low;
             ticks = osGetCount();
             y = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * (range * 0.5f) + (low + range * 0.25f);
@@ -98,10 +98,12 @@ void func_1500C2F0(void *arg0, f32 arg1) {
             if (particle.modelIndex == 0x4B || particle.modelIndex == 0x48 || particle.modelIndex == 0x4E ||
                 particle.modelIndex == 0x4F || particle.modelIndex == 0x50 || particle.modelIndex == 0x51) {
                 ticks = osGetCount();
-                particle.unk_08 = particle.unk_0C = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
+                particle.xzScale = particle.yScale =
+                    (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
             } else {
                 ticks = osGetCount();
-                particle.unk_08 = particle.unk_0C = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
+                particle.xzScale = particle.yScale =
+                    (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
             }
             collision_select_layer(0);
             particle.visibility = spatial_tree_find_leaf((s32)particle.position.x, (s32)particle.position.z);
@@ -116,24 +118,24 @@ void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8,
 
 #define RANDF() ((f32)((osGetCount() * random_u32()) & 0xFFFF) * inv)
 
-typedef struct Game39750SparkExtra {
+typedef struct ZoneSpriteWobble {
     f32 size;
-    u8 bytes4[4];
-    f32 rangeX;
-    f32 rangeZ;
+    u8 anglesAndSteps[4];
+    f32 amplitudeX;
+    f32 amplitudeY;
     f32 scaleX;
-    f32 scaleZ;
-    f32 unused;
-} Game39750SparkExtra;
+    f32 scaleY;
+    f32 unk_18;
+} ZoneSpriteWobble;
 
-void func_1500C8D0(Zone *arg0, f32 arg1) {
+void zone_spawn_dark_bobbing_sprites(Zone *zone, f32 density) {
     f32 count;
     f32 inv;
 
-    count = zone_get_volume(arg0) * arg1 * 2e-06f;
+    count = zone_get_volume(zone) * density * 2e-06f;
     if (count > 1.0f) {
         SpriteEffectParams packet;
-        Game39750SparkExtra extra;
+        ZoneSpriteWobble extra;
         f32 size;
         f32 top;
         f32 bottom;
@@ -154,21 +156,21 @@ void func_1500C8D0(Zone *arg0, f32 arg1) {
         packet.offset.x = 0.0f;
         packet.offset.y = 0.0f;
         packet.offset.z = 0.0f;
-        packet.unk_22 = 1;
-        packet.unk_24 = 1.0f;
+        packet.resizeTime = 1;
+        packet.resizeRate = 1.0f;
         packet.timer = 300;
         packet.fadeTime = 1;
         packet.fadeRate = 0xFF;
-        packet.unk_60 = 6;
-        packet.unk_61 = 8;
+        packet.primMode = 6;
+        packet.envMode = 8;
         packet.updateCallback = 0x17;
         packet.expiredCallback = -1;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        extra.bytes4[0] = 0;
-        extra.bytes4[1] = 0;
+        extra.anglesAndSteps[0] = 0;
+        extra.anglesAndSteps[1] = 0;
         extra.scaleX = 1.0f;
-        extra.scaleZ = 1.0f;
+        extra.scaleY = 1.0f;
         inv = 0.000015259022f;
         do {
             SpriteEffect *result;
@@ -196,13 +198,13 @@ void func_1500C8D0(Zone *arg0, f32 arg1) {
                         extra.size = size * 0.7f;
                     }
                     packet.alpha = (osGetCount() * random_u32()) % 101 + 50;
-                    extra.bytes4[2] = ((osGetCount() * random_u32()) & 3) + 2;
-                    extra.bytes4[3] = ((osGetCount() * random_u32()) & 3) + 2;
-                    extra.rangeX = (RANDF() * 0.25f + 0.2f) * extra.size;
-                    extra.rangeZ = (RANDF() * 0.25f + 0.2f) * extra.size;
+                    extra.anglesAndSteps[2] = ((osGetCount() * random_u32()) & 3) + 2;
+                    extra.anglesAndSteps[3] = ((osGetCount() * random_u32()) & 3) + 2;
+                    extra.amplitudeX = (RANDF() * 0.25f + 0.2f) * extra.size;
+                    extra.amplitudeY = (RANDF() * 0.25f + 0.2f) * extra.size;
                     bit40 = (random_u32() & 1) ? 0x40 : 0;
                     packet.flags = bit40 | ((random_u32() & 1) ? 0x80 : 0) | 0x4000 | 0x8000 | 0x10000 | 0x20000;
-                    func_15008340(arg0, &packet.position.x, &packet.position.z, &top, &bottom);
+                    zone_sample_xz_and_heights(zone, &packet.position.x, &packet.position.z, &top, &bottom);
                     range = top - bottom;
                     y = RANDF() * (range * 0.5f) + (bottom + range * 0.25f);
                     packet.velocity.y = y;
@@ -226,11 +228,11 @@ void func_1500C8D0(Zone *arg0, f32 arg1) {
     }
 }
 
-void func_1500CE4C(Zone *arg0, f32 arg1) {
+void zone_spawn_bobbing_beams(Zone *zone, f32 density) {
     f32 count;
     f32 inv;
 
-    count = zone_get_volume(arg0) * arg1 * 0.0000002f;
+    count = zone_get_volume(zone) * density * 0.0000002f;
     if (count > 1.0f) {
         BeamEffectParams effect;
         f32 extra[7];
@@ -260,7 +262,7 @@ void func_1500CE4C(Zone *arg0, f32 arg1) {
             BeamEffect *result;
 
             effect.width = effect.height = RANDF() * 12.0f + 10.0f;
-            func_15008340(arg0, &effect.position.x, &effect.position.z, &top, &bottom);
+            zone_sample_xz_and_heights(zone, &effect.position.x, &effect.position.z, &top, &bottom);
             {
                 f32 range;
 
@@ -297,7 +299,7 @@ void func_1500CE4C(Zone *arg0, f32 arg1) {
     }
 }
 
-void func_1500D3AC(void *arg0, f32 arg1) {
+void zone_spawn_bobbing_model_53(void *zone, f32 density) {
     f32 count;
     f32 range;
     ModelEffectParams particle;
@@ -306,10 +308,10 @@ void func_1500D3AC(void *arg0, f32 arg1) {
     f32 y;
     u32 ticks;
 
-    count = zone_get_volume(arg0) * arg1 * 2e-07f;
+    count = zone_get_volume(zone) * density * 2e-07f;
     if (count > 1.0f) {
-        particle.unk_00 = 1.0f;
-        particle.unk_04 = 1.0f;
+        particle.groundOffset = 1.0f;
+        particle.bounce = 1.0f;
         particle.scale.x = 1.0f;
         particle.scale.y = 1.0f;
         particle.scale.z = 1.0f;
@@ -320,12 +322,12 @@ void func_1500D3AC(void *arg0, f32 arg1) {
         particle.updateCallback = 0xE;
         particle.updateCallback2 = 0;
         particle.groundCallback = 0;
-        particle.unk_64 = 0;
+        particle.secondListCallback = 0;
         particle.wallCallback = 0;
         particle.expiredCallback = 0;
-        particle.unk_67 = 0;
+        particle.impactCallback = 0;
         particle.matrixCallback = 2;
-        particle.unk_6A = 0;
+        particle.lightMode = 0;
         particle.actor = 0;
         particle.actorKey = 0;
         particle.fadeTime = 1;
@@ -333,7 +335,7 @@ void func_1500D3AC(void *arg0, f32 arg1) {
         particle.modelIndex = 0x53;
         particle.rotationSpeed.y = 0.0f;
         do {
-            func_15008340(arg0, &particle.position.x, &particle.position.z, &high, &low);
+            zone_sample_xz_and_heights(zone, &particle.position.x, &particle.position.z, &high, &low);
             range = high - low;
             ticks = osGetCount();
             y = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * (range * 0.5f) + (low + range * 0.25f);
@@ -364,7 +366,8 @@ void func_1500D3AC(void *arg0, f32 arg1) {
             ticks = osGetCount();
             particle.rotationSpeed.z = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
             ticks = osGetCount();
-            particle.unk_08 = particle.unk_0C = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
+            particle.xzScale = particle.yScale =
+                    (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
             collision_select_layer(0);
             particle.visibility = spatial_tree_find_leaf((s32)particle.position.x, (s32)particle.position.z);
             model_effect_create(&particle, 3, 0xFF, 0, 0xFF, 1);
@@ -372,7 +375,7 @@ void func_1500D3AC(void *arg0, f32 arg1) {
         } while (count > 1.0f);
     }
 }
-void func_1500D8C8(void *arg0, f32 arg1) {
+void zone_spawn_from_fourteen_models(void *zone, f32 density) {
     f32 count;
     f32 range;
     ModelEffectParams particle;
@@ -380,10 +383,10 @@ void func_1500D8C8(void *arg0, f32 arg1) {
     f32 low;
     f32 y;
 
-    count = zone_get_volume(arg0) * arg1 * 2e-06f;
+    count = zone_get_volume(zone) * density * 2e-06f;
     if (count > 1.0f) {
-        particle.unk_00 = 1.0f;
-        particle.unk_04 = 1.0f;
+        particle.groundOffset = 1.0f;
+        particle.bounce = 1.0f;
         particle.scale.x = 1.0f;
         particle.scale.y = 1.0f;
         particle.scale.z = 1.0f;
@@ -394,12 +397,12 @@ void func_1500D8C8(void *arg0, f32 arg1) {
         particle.updateCallback = 0xE;
         particle.updateCallback2 = 0;
         particle.groundCallback = 0;
-        particle.unk_64 = 0;
+        particle.secondListCallback = 0;
         particle.wallCallback = 0;
         particle.expiredCallback = 0;
-        particle.unk_67 = 0;
+        particle.impactCallback = 0;
         particle.matrixCallback = 2;
-        particle.unk_6A = 0;
+        particle.lightMode = 0;
         particle.actor = 0;
         particle.actorKey = 0;
         particle.fadeTime = 1;
@@ -409,7 +412,7 @@ void func_1500D8C8(void *arg0, f32 arg1) {
             const u16 resources[14] = { 0x76, 0x77, 0x78, 0x79, 0x53, 0x3E, 0x3D, 0x39, 0x02, 0x03, 0x4E, 0x4F, 0x50, 0x51 };
             u32 ticks;
 
-            func_15008340(arg0, &particle.position.x, &particle.position.z, &high, &low);
+            zone_sample_xz_and_heights(zone, &particle.position.x, &particle.position.z, &high, &low);
             range = high - low;
             ticks = osGetCount();
             y = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * (range * 0.5f) + (low + range * 0.25f);
@@ -442,11 +445,11 @@ void func_1500D8C8(void *arg0, f32 arg1) {
             ticks = osGetCount();
             particle.modelIndex = resources[(random_u32() * ticks) % 14];
             ticks = osGetCount();
-            particle.unk_0C = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
-            particle.unk_08 = particle.unk_0C;
+            particle.yScale = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
+            particle.xzScale = particle.yScale;
             if (particle.modelIndex == 0x39) {
-                particle.unk_08 *= 0.35f;
-                particle.unk_0C *= 0.35f;
+                particle.xzScale *= 0.35f;
+                particle.yScale *= 0.35f;
             }
             collision_select_layer(0);
             particle.visibility = spatial_tree_find_leaf((s32)particle.position.x, (s32)particle.position.z);
@@ -457,14 +460,14 @@ void func_1500D8C8(void *arg0, f32 arg1) {
 }
 #define RANDF_LIT() ((f32)((osGetCount() * random_u32()) & 0xFFFF) * 1.5259022e-05f)
 
-void func_1500DE88(Zone *arg0, f32 arg1) {
+void zone_spawn_red_bobbing_sprites(Zone *zone, f32 density) {
     f32 count;
     f32 y;
 
-    count = zone_get_volume(arg0) * arg1 * 2e-06f;
+    count = zone_get_volume(zone) * density * 2e-06f;
     if (count > 1.0f) {
         SpriteEffectParams packet;
-        Game39750SparkExtra extra;
+        ZoneSpriteWobble extra;
         f32 size;
         f32 top;
         f32 bottom;
@@ -483,21 +486,21 @@ void func_1500DE88(Zone *arg0, f32 arg1) {
         packet.offset.x = 0.0f;
         packet.offset.y = 0.0f;
         packet.offset.z = 0.0f;
-        packet.unk_22 = 1;
-        packet.unk_24 = 1.0f;
+        packet.resizeTime = 1;
+        packet.resizeRate = 1.0f;
         packet.timer = 300;
         packet.fadeTime = 1;
         packet.fadeRate = 0xFF;
-        packet.unk_60 = 8;
-        packet.unk_61 = 6;
+        packet.primMode = 8;
+        packet.envMode = 6;
         packet.updateCallback = 0x17;
         packet.expiredCallback = -1;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        extra.bytes4[0] = 0;
-        extra.bytes4[1] = 0;
+        extra.anglesAndSteps[0] = 0;
+        extra.anglesAndSteps[1] = 0;
         extra.scaleX = 1.0f;
-        extra.scaleZ = 1.0f;
+        extra.scaleY = 1.0f;
         packet.texture = 0x6C;
         do {
             SpriteEffect *result;
@@ -516,15 +519,15 @@ void func_1500DE88(Zone *arg0, f32 arg1) {
                     packet.halfWidth = size;
                     extra.size = size;
                     packet.alpha = (osGetCount() * random_u32()) % 71 + 50;
-                    extra.bytes4[2] = (osGetCount() * random_u32()) % 3;
-                    extra.bytes4[3] = (osGetCount() * random_u32()) % 3;
-                    extra.rangeX = (RANDF_LIT() * 0.15f + 0.3f) * extra.size;
-                    extra.rangeZ = (RANDF_LIT() * 0.15f + 0.3f) * extra.size;
+                    extra.anglesAndSteps[2] = (osGetCount() * random_u32()) % 3;
+                    extra.anglesAndSteps[3] = (osGetCount() * random_u32()) % 3;
+                    extra.amplitudeX = (RANDF_LIT() * 0.15f + 0.3f) * extra.size;
+                    extra.amplitudeY = (RANDF_LIT() * 0.15f + 0.3f) * extra.size;
                     bit40 = (random_u32() & 1) ? 0x40 : 0;
                     packet.flags = bit40 | ((random_u32() & 1) ? 0x80 : 0) | 0x4000 | 0x8000 | 0x20000 | 0x800000;
                     packet.red2 = (osGetCount() * random_u32()) % 56 + 80;
                     packet.red = (osGetCount() * random_u32()) % 46 + 180;
-                    func_15008340(arg0, &packet.position.x, &packet.position.z, &top, &bottom);
+                    zone_sample_xz_and_heights(zone, &packet.position.x, &packet.position.z, &top, &bottom);
                     range = top - bottom;
                     y = RANDF_LIT() * (range * 0.5f) + (bottom + range * 0.25f);
                     packet.velocity.y = y;

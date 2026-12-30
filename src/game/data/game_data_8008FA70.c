@@ -11,13 +11,13 @@
  * Candidates: an object of its own between game_1D9F10 and game_1DBB60. Those
  * two are adjacent in link order, and eight zero bytes separate the tables
  * from the literals of each.
- * Read by: game_1BDC20 (body_drip_update, func_15191400).
+ * Read by: game_1BDC20 (body_drip_update, body_drip_release_all).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
 /* Points of the four emitters, in address order: emitters 0, 3, 1 and 2. Emitter 0 uses 51 of the 52 points
  * of its table; no code reaches the last one. */
-const Game1BDC20Point D_800A92A0[52] = {
+const BodyDripPoint gBodyDripPoints0[52] = {
     { { 26.0f, 0.0f, 0.0f }, 1 },
     { { 0.0f, 0.0f, -22.0f }, 1 },
     { { -29.0f, 0.0f, 9.0f }, 1 },
@@ -72,7 +72,7 @@ const Game1BDC20Point D_800A92A0[52] = {
     { { -32.0f, -14.0f, -6.0f }, 25 },
 };
 
-const Game1BDC20Point D_800A95E0[38] = {
+const BodyDripPoint gBodyDripPoints3[38] = {
     { { 26.0f, 0.0f, 0.0f }, 1 },
     { { 0.0f, 0.0f, -22.0f }, 1 },
     { { -29.0f, 0.0f, 9.0f }, 1 },
@@ -113,7 +113,7 @@ const Game1BDC20Point D_800A95E0[38] = {
     { { 0.0f, 10.0f, 15.0f }, 23 },
 };
 
-const Game1BDC20Point D_800A9840[54] = {
+const BodyDripPoint gBodyDripPoints1[54] = {
     { { 24.580349f, 11.935625f, -38.640125f }, 1 },
     { { 13.186944f, 23.62253f, -55.9259f }, 1 },
     { { 40.734787f, 15.471451f, -27.063978f }, 1 },
@@ -170,7 +170,7 @@ const Game1BDC20Point D_800A9840[54] = {
     { { 22.564465f, 9.463692f, -27.660866f }, 3 },
 };
 
-const Game1BDC20Point D_800A9BA0[26] = {
+const BodyDripPoint gBodyDripPoints2[26] = {
     { { -12.302568f, -11.073044f, 73.77853f }, 7 },
     { { 0.933646f, 14.902878f, 78.23062f }, 6 },
     { { 20.601831f, -3.224731f, 58.55275f }, 7 },
@@ -199,16 +199,16 @@ const Game1BDC20Point D_800A9BA0[26] = {
     { { -28.065804f, -24.735062f, 26.466034f }, 5 },
 };
 
-/* Delay and spread of the two emitter shapes. */
-const Game1BDC20Delay D_800A9D40[2] = {
+/* Released lifetime and oscillating size of the two emitter shapes. */
+const BodyDripShape gBodyDripShapes[2] = {
     { 20, 20, { 4.0f, 20.0f }, { 2.0f, 6.0f } },
     { 30, 20, { 4.0f, 42.0f }, { 6.0f, 15.0f } },
 };
 
 /* The four emitters: shape, point count, points, rate, limit, life and its range. */
-Game1BDC20Emitter D_8008FA70[4] = {
-    { 0, { 0 }, 51, D_800A92A0, 0.45f, 51, 10, 20 },
-    { 0, { 0 }, 54, D_800A9840, 0.45f, 54, 10, 20 },
-    { 1, { 0 }, 26, D_800A9BA0, 0.18f, 20, 20, 40 },
-    { 0, { 0 }, 38, D_800A95E0, 0.45f, 38, 10, 20 },
+BodyDripEmitter gBodyDripEmitters[4] = {
+    { 0, { 0 }, 51, gBodyDripPoints0, 0.45f, 51, 10, 20 },
+    { 0, { 0 }, 54, gBodyDripPoints1, 0.45f, 54, 10, 20 },
+    { 1, { 0 }, 26, gBodyDripPoints2, 0.18f, 20, 20, 40 },
+    { 0, { 0 }, 38, gBodyDripPoints3, 0.45f, 38, 10, 20 },
 };

@@ -16,54 +16,54 @@
 /* The two end points of the strand between two characters, each in the space of a joint of its character. actor_pair_strand_draw reads them.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const f32 D_800AA400[3] = { -3.0f, 11.0f, -4.0f };
-const f32 D_800AA40C[3] = { 0.0f, -5.0f, -7.0f };
+const f32 gPairStrandStart[3] = { -3.0f, 11.0f, -4.0f };
+const f32 gPairStrandEnd[3] = { 0.0f, -5.0f, -7.0f };
 
 void *memcpy(void *, const void *, u32);
 s32 actor_find_by_id(u8);
 
-s32 actor_pair_strand_create(s16 initialTimer, u8 arg1, s32 group) {
-    s32 temp_v0;
-    f32 temp_fv0;
+s32 actor_pair_strand_create(s16 initialTimer, u8 eventKey, s32 group) {
+    s32 effect;
+    f32 fadeEnd;
     u8 packet[0x5A8];
 
     packet[0x584] = 0x17;
     packet[0x58C] = 0x16;
     *(s32 *)(packet + 0x580) = actor_find_by_id(0x17);
     *(s32 *)(packet + 0x588) = actor_find_by_id(packet[0x58C]);
-    temp_fv0 = 250.0f;
-    *(f32 *)(packet + 0x598) = temp_fv0;
+    fadeEnd = 250.0f;
+    *(f32 *)(packet + 0x598) = fadeEnd;
     *(f32 *)(packet + 0x590) = 18.0f;
     *(f32 *)(packet + 0x594) = 0.0f;
     *(f32 *)(packet + 0x5A0) = 0.9f;
-    *(f32 *)(packet + 0x59C) = 1.0f / temp_fv0;
-    temp_v0 = timer_callback_object_create(initialTimer, -1, -1, 1, 1, 0x15, 0x5A8, arg1, group);
-    if (temp_v0 != 0) {
-        memcpy((void *)(temp_v0 + 0x28), packet, 0x5A8);
+    *(f32 *)(packet + 0x59C) = 1.0f / fadeEnd;
+    effect = timer_callback_object_create(initialTimer, -1, -1, 1, 1, 0x15, 0x5A8, eventKey, group);
+    if (effect != 0) {
+        memcpy((void *)(effect + 0x28), packet, 0x5A8);
     }
-    return temp_v0;
+    return effect;
 }
 typedef struct {
     Actor *first;
     Actor *second;
-    u8 firstFlag;
-    u8 secondFlag;
-} Game1E26F0Pair;
+    u8 firstKey;
+    u8 secondKey;
+} ActorPairStrandSwap;
 
 typedef struct {
     Vtx_t vertices[2][44];
     Actor *first;
-    u8 firstFlag;
-    u8 pad585[3];
+    u8 firstKey;
+    u8 unk_585[3];
     Actor *second;
-    u8 secondFlag;
-    u8 pad58D[3];
+    u8 secondKey;
+    u8 unk_58D[3];
     f32 width;
     f32 fadeStart;
     f32 fadeEnd;
     f32 fadeScale;
     f32 fadeMax;
-} Game1E26F0State;
+} ActorPairStrand;
 f32 sinf(f32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
@@ -75,8 +75,8 @@ Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-Gfx *actor_pair_strand_draw(Gfx *gdl, TimedEffect *arg1, s16 arg2) {
-    Game1E26F0State *state;
+Gfx *actor_pair_strand_draw(Gfx *gdl, TimedEffect *effect, s16 view) {
+    ActorPairStrand *state;
     u8 failed;
     u8 changed;
     s32 i;
@@ -101,19 +101,19 @@ Gfx *actor_pair_strand_draw(Gfx *gdl, TimedEffect *arg1, s16 arg2) {
     f32 wave;
 
     failed = 0;
-    state = (Game1E26F0State *)(arg1 + 1);
-    if (state->first->interaction_state == 0 || state->first->unique_id != state->firstFlag) {
+    state = (ActorPairStrand *)(effect + 1);
+    if (state->first->interaction_state == 0 || state->first->unique_id != state->firstKey) {
         failed = 1;
     }
-    if (state->second->interaction_state == 0 || state->second->unique_id != state->secondFlag) {
+    if (state->second->interaction_state == 0 || state->second->unique_id != state->secondKey) {
         failed = 1;
     }
     if (!failed && state->first->jointMatrices != NULL && state->second->jointMatrices != NULL) {
-        matrix_transform_offset(D_800AA400, &start.x, (s32)&state->first->jointMatrices[D_8008FB80]);
-        matrix_transform_offset(D_800AA40C, &end.x, (s32)&state->second->jointMatrices[D_8008FB84]);
+        matrix_transform_offset(gPairStrandStart, &start.x, (s32)&state->first->jointMatrices[gPairStrandStartJoint]);
+        matrix_transform_offset(gPairStrandEnd, &end.x, (s32)&state->second->jointMatrices[gPairStrandEndJoint]);
         changed = 1;
         vtx = state->vertices[gFrameBufferIndex];
-        pos = &gCameras[arg2].position;
+        pos = &gCameras[view].position;
         gdl = render_set_geometry_mode(gdl, 0x200005, 0x60600);
         gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[86], 0, 0, 0, 0, 0x56, 0, 0, &changed, 3);
         gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
@@ -213,37 +213,37 @@ Gfx *actor_pair_strand_draw(Gfx *gdl, TimedEffect *arg1, s16 arg2) {
         } while (i != 10);
     }
     if (failed) {
-        arg1->timer = -1;
+        effect->timer = -1;
     }
     return gdl;
 }
 
-void actor_pair_strand_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Game1E26F0State *state = (Game1E26F0State *)(arg0 + 1);
+void actor_pair_strand_event(TimedEffect *effect, EffectEvent *event, u8 eventType) {
+    ActorPairStrand *state = (ActorPairStrand *)(effect + 1);
 
-    if (arg2 == 0x2D) {
-        Game1E26F0Pair *pair = (Game1E26F0Pair *)arg1;
+    if (eventType == 0x2D) {
+        ActorPairStrandSwap *pair = (ActorPairStrandSwap *)event;
 
         if (state->first == pair->first) {
             state->first = pair->second;
-            state->firstFlag = pair->secondFlag;
+            state->firstKey = pair->secondKey;
         } else if (state->first == pair->second) {
             state->first = pair->first;
-            state->firstFlag = pair->firstFlag;
+            state->firstKey = pair->firstKey;
         }
         if (state->second == pair->first) {
             state->second = pair->second;
-            state->secondFlag = pair->secondFlag;
+            state->secondKey = pair->secondKey;
         } else if (state->second == pair->second) {
             state->second = pair->first;
-            state->secondFlag = pair->firstFlag;
+            state->secondKey = pair->firstKey;
         }
-    } else if (arg2 == 0) {
-        s32 current = arg1->subject.address;
+    } else if (eventType == 0) {
+        s32 current = event->subject.address;
 
         if (current == (s32)state->first || current == (s32)state->second ||
-            arg1->unk_04.key == state->firstFlag || arg1->unk_04.key == state->secondFlag) {
-            effect_destroy(arg0);
+            event->unk_04.key == state->firstKey || event->unk_04.key == state->secondKey) {
+            effect_destroy(effect);
         }
     }
 }
@@ -252,5 +252,5 @@ void actor_pair_strand_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
  * This unit's complete .data section, 0x8008FB80-0x8008FB85 plus end-of-object padding to 0x8008FB90.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u8 D_8008FB80 = 1;
-u8 D_8008FB84 = 1;
+u8 gPairStrandStartJoint = 1;
+u8 gPairStrandEndJoint = 1;

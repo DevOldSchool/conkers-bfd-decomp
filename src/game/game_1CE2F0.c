@@ -83,39 +83,44 @@ void func_151A11CC(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                   s32 arg24, s32 arg25, s32 arg26, s32 arg27) {
 }
 void *memcpy(void *, const void *, u32);
-typedef struct { s16 mul; s16 base; s16 lim; } Game1CE2F0Ramp3;
-typedef struct { s16 lim; s16 mul; } Game1CE2F0Ramp2;
-typedef struct { Game1CE2F0Ramp3 a; Game1CE2F0Ramp3 b; Game1CE2F0Ramp2 c; Game1CE2F0Ramp2 d; } Game1CE2F0RampSet;
+typedef struct { s16 rate; s16 base; s16 limit; } SparkRise;
+typedef struct { s16 limit; s16 rate; } SparkFade;
+typedef struct {
+    SparkRise alphaIn;
+    SparkRise scaleIn;
+    SparkFade alphaOrColorOut;
+    SparkFade scaleOrAlphaOut;
+} SparkRamps;
 f32 random_fraction(void);
 
-typedef struct Game1CE2F0SparkSource {
+typedef struct SparkSource {
     f32 x, y, z;
     f32 radius;
     f32 pending;
     f32 rate;
-    s16 delayBase, delayRange;
-    s16 lifeBase, lifeRange;
-    s16 field20, field22;
-} Game1CE2F0SparkSource;
+    s16 stepBase, stepRange;
+    s16 scaleBase, scaleRange;
+    s16 scaleStepBase, scaleStepRange;
+} SparkSource;
 
-typedef struct Game1CE2F0SparkOwner {
+typedef struct SparkEmitter {
     u8 unk_00;
     u8 group;
     u8 unk_02[0xA];
-    u8 mode;
+    u8 eventKey;
     u8 unk_0D[0x1B];
-    Game1CE2F0SparkSource source;
-} Game1CE2F0SparkOwner;
+    SparkSource source;
+} SparkEmitter;
 
-typedef struct Game1CE2F0SparkEmit {
-    TextureSource *data;
-    s32 flags;
+typedef struct SparkParams {
+    TextureSource *texture;
+    s32 renderModes;
     u8 unk_08[4];
     s16 frame, step;
-    s16 pos[3];
+    s16 position[3];
     s16 vx, vz;
     u8 unk_1A[2];
-    s8 frac[3];
+    s8 fractions[3];
     s8 callback;
     s16 vy, gravity, scaleX, scaleY;
     s16 lifetime;
@@ -124,31 +129,31 @@ typedef struct Game1CE2F0SparkEmit {
     u8 red, green, blue;
     s8 alpha, env0, env1, env2;
     u8 unk_33;
-    u16 flags34;
+    u16 flags;
     u8 unk_36[2];
-} Game1CE2F0SparkEmit;
+} SparkParams;
 
-typedef struct Game1CE2F0SparkFade {
-    Game1CE2F0RampSet ramp;
-    s16 unk_14;
-    s16 unk_16;
-    s16 unk_18;
+typedef struct FallingSpark {
+    SparkRamps ramp;
+    s16 growBelow;
+    s16 scaleStep;
+    s16 gravityBelow;
     s16 gravity;
-} Game1CE2F0SparkFade;
+} FallingSpark;
 
-typedef struct Game1CE2F0SparkTrail {
-    Game1CE2F0Ramp3 a;
-    Game1CE2F0Ramp3 b;
-    s16 steps;
+typedef struct OutwardSpark {
+    SparkRise alphaIn;
+    SparkRise scaleIn;
+    s16 moveUntil;
     s16 velocity[3];
-    s16 frac[3];
-    Game1CE2F0Ramp2 c;
-    Game1CE2F0Ramp2 d;
-} Game1CE2F0SparkTrail;
+    s16 velocityFractions[3];
+    SparkFade alphaOut;
+    SparkFade scaleOut;
+} OutwardSpark;
 
-typedef struct Game1CE2F0SparkTrailEmit {
-    TextureSource *data;
-    s32 flags;
+typedef struct OutwardSparkParams {
+    TextureSource *texture;
+    s32 renderModes;
     u8 unk_08[4];
     s16 frame, step;
     s16 x, y, z;
@@ -163,26 +168,26 @@ typedef struct Game1CE2F0SparkTrailEmit {
     u8 red, green, blue;
     s8 alpha, env0, env1, env2;
     u8 unk_33;
-    u16 flags34;
+    u16 flags;
     u8 unk_36[2];
-} Game1CE2F0SparkTrailEmit;
+} OutwardSparkParams;
 
-void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
-    Game1CE2F0SparkSource *src;
-    Game1CE2F0SparkTrailEmit emit;
-    Game1CE2F0SparkTrail motion;
-    u8 a;
-    u8 b;
-    f32 cosA, sinA, cosB, sinB;
-    f32 r;
+void spark_emit_outward(SparkEmitter *emitter) {
+    SparkSource *src;
+    OutwardSparkParams emit;
+    OutwardSpark motion;
+    u8 yaw;
+    u8 pitch;
+    f32 yawSin, yawCos, pitchSin, pitchCos;
+    f32 radius;
     f32 x, z, y;
-    s16 life;
-    f32 inv;
+    s16 peakScale;
+    f32 inverseSteps;
     u8 *result;
 
-    arg0->source.pending += arg0->source.rate * gFrameTimeStep;
-    src = &arg0->source;
-    if (arg0->source.pending > 1.0f) {
+    emitter->source.pending += emitter->source.rate * gFrameTimeStep;
+    src = &emitter->source;
+    if (emitter->source.pending > 1.0f) {
         emit.red = 0xFF;
         emit.green = 0xFF;
         emit.blue = 0xFF;
@@ -190,10 +195,10 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
         emit.env1 = 0;
         emit.env2 = 0;
         emit.callback = 0x10;
-        emit.flags34 = 0x120;
-        emit.flags = 0xC0001;
+        emit.flags = 0x120;
+        emit.renderModes = 0xC0001;
         emit.frame = 0;
-        emit.data = &gTextureSources[39];
+        emit.texture = &gTextureSources[39];
         emit.vx = 0;
         emit.vy = 0;
         emit.vz = 0;
@@ -204,53 +209,53 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
         emit.scaleX = 0x7D0;
         do {
             f32 dx, dy, dz;
-            a = random_u32() & 0xFF;
-            b = random_u32() & 0xFF;
-            cosA = effect_cos_byte(a - 0x40);
-            sinA = effect_cos_byte(a);
-            cosB = effect_cos_byte(b - 0x40);
-            sinB = effect_cos_byte(b);
-            r = random_fraction() * src->radius;
-            x = src->x + r * sinB * cosA;
-            y = src->y - r * cosB;
-            z = src->z + r * sinB * sinA;
+            yaw = random_u32() & 0xFF;
+            pitch = random_u32() & 0xFF;
+            yawSin = effect_cos_byte(yaw - 0x40);
+            yawCos = effect_cos_byte(yaw);
+            pitchSin = effect_cos_byte(pitch - 0x40);
+            pitchCos = effect_cos_byte(pitch);
+            radius = random_fraction() * src->radius;
+            x = src->x + radius * pitchCos * yawSin;
+            y = src->y - radius * pitchSin;
+            z = src->z + radius * pitchCos * yawCos;
             if (random_u32() & 1) {
-                emit.flags34 |= 4;
+                emit.flags |= 4;
             }
             if (random_u32() & 1) {
-                emit.flags34 |= 8;
+                emit.flags |= 8;
             }
-            emit.step = random_u32() % (src->delayRange + 1) + src->delayBase;
-            life = random_u32() % (src->lifeRange + 1) + src->lifeBase;
+            emit.step = random_u32() % (src->stepRange + 1) + src->stepBase;
+            peakScale = random_u32() % (src->scaleRange + 1) + src->scaleBase;
             emit.lifetime = gTextureSources[39].frames * (0x100 / emit.step);
-            motion.a.base = emit.lifetime;
-            motion.b.base = emit.lifetime;
-            motion.b.lim = motion.b.base >> 1;
-            motion.a.lim = motion.a.base - (motion.a.base >> 2);
-            motion.a.mul = 0xFF / (motion.a.base - motion.a.lim);
-            motion.b.mul = life / (motion.b.base - motion.b.lim);
-            motion.c.lim = emit.lifetime >> 2;
-            motion.c.mul = 0xFF / motion.c.lim;
-            motion.d.lim = emit.lifetime >> 1;
-            motion.d.mul = life / motion.d.lim;
+            motion.alphaIn.base = emit.lifetime;
+            motion.scaleIn.base = emit.lifetime;
+            motion.scaleIn.limit = motion.scaleIn.base >> 1;
+            motion.alphaIn.limit = motion.alphaIn.base - (motion.alphaIn.base >> 2);
+            motion.alphaIn.rate = 0xFF / (motion.alphaIn.base - motion.alphaIn.limit);
+            motion.scaleIn.rate = peakScale / (motion.scaleIn.base - motion.scaleIn.limit);
+            motion.alphaOut.limit = emit.lifetime >> 2;
+            motion.alphaOut.rate = 0xFF / motion.alphaOut.limit;
+            motion.scaleOut.limit = emit.lifetime >> 1;
+            motion.scaleOut.rate = peakScale / motion.scaleOut.limit;
             emit.x = src->x;
             emit.y = src->y;
             emit.z = src->z;
             emit.fracX = (s32)(src->x * 256.0f) & 0xFF;
             emit.fracY = (s32)(src->y * 256.0f) & 0xFF;
             emit.fracZ = (s32)(src->z * 256.0f) & 0xFF;
-            motion.steps = motion.d.lim;
-            inv = 1.0f / motion.d.lim;
-            dx = (x - src->x) * inv;
-            dy = (y - src->y) * inv;
-            dz = (z - src->z) * inv;
+            motion.moveUntil = motion.scaleOut.limit;
+            inverseSteps = 1.0f / motion.scaleOut.limit;
+            dx = (x - src->x) * inverseSteps;
+            dy = (y - src->y) * inverseSteps;
+            dz = (z - src->z) * inverseSteps;
             motion.velocity[0] = dx;
             motion.velocity[1] = dy;
             motion.velocity[2] = dz;
-            motion.frac[0] = (s32)(dx * 256.0f) & 0xFF;
-            motion.frac[1] = (s32)(dy * 256.0f) & 0xFF;
-            motion.frac[2] = (s32)(dz * 256.0f) & 0xFF;
-            result = moving_effect_create(&emit, 0, 0x22, -1, arg0->mode, arg0->group);
+            motion.velocityFractions[0] = (s32)(dx * 256.0f) & 0xFF;
+            motion.velocityFractions[1] = (s32)(dy * 256.0f) & 0xFF;
+            motion.velocityFractions[2] = (s32)(dz * 256.0f) & 0xFF;
+            result = moving_effect_create(&emit, 0, 0x22, -1, emitter->eventKey, emitter->group);
             if (result != NULL) {
                 memcpy(result + 0x50, &motion, sizeof(motion));
             }
@@ -259,120 +264,120 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
     }
 }
 
-void func_151A175C(u8 *arg0) {
-    s16 temp_lo;
-    s16 temp_lo_2;
-    Game1CE2F0SparkTrail *temp_v0 = (Game1CE2F0SparkTrail *)((Game1944C0MovingEffect *)arg0 + 1);
+void spark_update_outward(u8 *spark) {
+    s16 growScale;
+    s16 fadeScale;
+    OutwardSpark *motion = (OutwardSpark *)((MovingEffect *)spark + 1);
 
-    if (temp_v0->a.lim < ((Game1944C0MovingEffect *)arg0)->lifetime) {
-        ((Game1944C0MovingEffect *)arg0)->alpha = (temp_v0->a.base - ((Game1944C0MovingEffect *)arg0)->lifetime) * temp_v0->a.mul;
+    if (motion->alphaIn.limit < ((MovingEffect *)spark)->lifetime) {
+        ((MovingEffect *)spark)->alpha =
+        (motion->alphaIn.base - ((MovingEffect *)spark)->lifetime) * motion->alphaIn.rate;
     }
-    if (temp_v0->b.lim < ((Game1944C0MovingEffect *)arg0)->lifetime) {
-        temp_lo = (temp_v0->b.base - ((Game1944C0MovingEffect *)arg0)->lifetime) * temp_v0->b.mul;
-        ((Game1944C0MovingEffect *)arg0)->scaleY = temp_lo;
-        ((Game1944C0MovingEffect *)arg0)->scaleX = temp_lo;
+    if (motion->scaleIn.limit < ((MovingEffect *)spark)->lifetime) {
+        growScale = (motion->scaleIn.base - ((MovingEffect *)spark)->lifetime) * motion->scaleIn.rate;
+        ((MovingEffect *)spark)->scaleY = growScale;
+        ((MovingEffect *)spark)->scaleX = growScale;
     }
-    if (temp_v0->steps < ((Game1944C0MovingEffect *)arg0)->lifetime) {
+    if (motion->moveUntil < ((MovingEffect *)spark)->lifetime) {
         s32 x;
         s32 y;
         s32 z;
         s32 vx;
-        s32 v;
+        s32 velocity;
 
-        x = ((Game1944C0MovingEffect *)arg0)->x;
+        x = ((MovingEffect *)spark)->x;
         x <<= 8;
-        x |= ((Game1944C0MovingEffect *)arg0)->fx;
-        vx = temp_v0->velocity[0];
+        x |= ((MovingEffect *)spark)->fx;
+        vx = motion->velocity[0];
         vx <<= 8;
-        vx |= temp_v0->frac[0];
+        vx |= motion->velocityFractions[0];
         x += vx * gFrameTicks;
-        ((Game1944C0MovingEffect *)arg0)->x = x >> 8;
-        ((Game1944C0MovingEffect *)arg0)->fx = x & 0xFF;
-        y = ((Game1944C0MovingEffect *)arg0)->y;
+        ((MovingEffect *)spark)->x = x >> 8;
+        ((MovingEffect *)spark)->fx = x & 0xFF;
+        y = ((MovingEffect *)spark)->y;
         y <<= 8;
-        y |= ((Game1944C0MovingEffect *)arg0)->fy;
-        v = temp_v0->velocity[1];
-        v <<= 8;
-        v |= temp_v0->frac[1];
-        y += v * gFrameTicks;
-        ((Game1944C0MovingEffect *)arg0)->y = y >> 8;
-        ((Game1944C0MovingEffect *)arg0)->fy = y & 0xFF;
-        z = ((Game1944C0MovingEffect *)arg0)->z;
+        y |= ((MovingEffect *)spark)->fy;
+        velocity = motion->velocity[1];
+        velocity <<= 8;
+        velocity |= motion->velocityFractions[1];
+        y += velocity * gFrameTicks;
+        ((MovingEffect *)spark)->y = y >> 8;
+        ((MovingEffect *)spark)->fy = y & 0xFF;
+        z = ((MovingEffect *)spark)->z;
         z <<= 8;
-        z |= ((Game1944C0MovingEffect *)arg0)->fz;
-        v = temp_v0->velocity[2];
-        v <<= 8;
-        v |= temp_v0->frac[2];
-        z += v * gFrameTicks;
-        ((Game1944C0MovingEffect *)arg0)->z = z >> 8;
-        ((Game1944C0MovingEffect *)arg0)->fz = z & 0xFF;
+        z |= ((MovingEffect *)spark)->fz;
+        velocity = motion->velocity[2];
+        velocity <<= 8;
+        velocity |= motion->velocityFractions[2];
+        z += velocity * gFrameTicks;
+        ((MovingEffect *)spark)->z = z >> 8;
+        ((MovingEffect *)spark)->fz = z & 0xFF;
     }
-    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->c.lim) {
-        ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->c.mul;
+    if (((MovingEffect *)spark)->lifetime < motion->alphaOut.limit) {
+        ((MovingEffect *)spark)->alpha = ((MovingEffect *)spark)->lifetime * motion->alphaOut.rate;
     }
-    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->d.lim) {
-        temp_lo_2 = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->d.mul;
-        ((Game1944C0MovingEffect *)arg0)->scaleY = temp_lo_2;
-        ((Game1944C0MovingEffect *)arg0)->scaleX = temp_lo_2;
+    if (((MovingEffect *)spark)->lifetime < motion->scaleOut.limit) {
+        fadeScale = ((MovingEffect *)spark)->lifetime * motion->scaleOut.rate;
+        ((MovingEffect *)spark)->scaleY = fadeScale;
+        ((MovingEffect *)spark)->scaleX = fadeScale;
     }
 }
 
-/* The payload of the timed effects whose end func_151A18DC and func_151A1EE8 handle: the settings of the emitter
- * (Game1CE2F0SparkSource) that starts then. */
-typedef struct Game1CE2F0SparkDelay {
+/* Settings copied on expiry to start a scattered or falling spark emitter. */
+typedef struct SparkDelay {
     Vec3f position;
     f32 radius;
     f32 rate;
     s16 duration;           // of the emitter
-    s16 delayBase, delayRange;
-    s16 lifeBase, lifeRange;
-    s16 field16, field18;   // only read by func_151A1EE8
-} Game1CE2F0SparkDelay;
+    s16 stepBase, stepRange;
+    s16 scaleBase, scaleRange;
+    s16 scaleStepBase, scaleStepRange;   // only read by spark_start_falling_emitter
+} SparkDelay;
 
-void func_151A18DC(TimedEffect *arg0) {
+void spark_start_scatter_emitter(TimedEffect *timer) {
     TimedEffect *result;
     struct {
-        Vec3f header;
-        f32 value40;
-        f32 value44;
-        f32 value48;
-        s16 value4C;
-        s16 value4E;
-        s16 value50;
-        s16 value52;
+        Vec3f position;
+        f32 radius;
+        f32 pending;
+        f32 rate;
+        s16 stepBase;
+        s16 stepRange;
+        s16 scaleBase;
+        s16 scaleRange;
     } packet;
-    Game1CE2F0SparkDelay *delay = (Game1CE2F0SparkDelay *)(arg0 + 1);
+    SparkDelay *delay = (SparkDelay *)(timer + 1);
 
-    packet.header = delay->position;
-    packet.value40 = delay->radius;
-    packet.value44 = 0.0f;
-    packet.value48 = delay->rate;
-    packet.value4C = delay->delayBase;
-    packet.value4E = delay->delayRange;
-    packet.value50 = delay->lifeBase;
-    packet.value52 = delay->lifeRange;
+    packet.position = delay->position;
+    packet.radius = delay->radius;
+    packet.pending = 0.0f;
+    packet.rate = delay->rate;
+    packet.stepBase = delay->stepBase;
+    packet.stepRange = delay->stepRange;
+    packet.scaleBase = delay->scaleBase;
+    packet.scaleRange = delay->scaleRange;
     result = timer_callback_object_create_without_draw_callback(delay->duration, -1, 3, 1, 0,
-                           0x20, arg0->unk_0C,
-                           arg0->link.group);
+                           0x20, timer->unk_0C,
+                           timer->link.group);
     if (result != 0) {
         memcpy(result + 1, &packet, 0x20);
     }
 }
-void func_151A1998(Game1CE2F0SparkOwner *arg0) {
-    Game1CE2F0SparkSource *src;
-    Game1CE2F0SparkEmit emit;
-    Game1CE2F0RampSet fade;
-    u8 a;
-    u8 b;
-    s16 scale;
-    f32 cosA, sinA, cosB, sinB;
+void spark_emit_scattered(SparkEmitter *emitter) {
+    SparkSource *src;
+    SparkParams emit;
+    SparkRamps fade;
+    u8 yaw;
+    u8 pitch;
+    s16 lifetime;
+    f32 yawSin, yawCos, pitchSin, pitchCos;
     f32 x, y, z;
-    s16 life;
+    s16 peakScale;
     u8 *result;
 
-    arg0->source.pending += arg0->source.rate * gFrameTimeStep;
-    src = &arg0->source;
-    if (arg0->source.pending > 1.0f) {
+    emitter->source.pending += emitter->source.rate * gFrameTimeStep;
+    src = &emitter->source;
+    if (emitter->source.pending > 1.0f) {
         emit.red = 0xFF;
         emit.green = 0xFF;
         emit.blue = 0xFF;
@@ -380,10 +385,10 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
         emit.env1 = 0;
         emit.env2 = 0;
         emit.callback = 0x11;
-        emit.flags34 = 0x120;
-        emit.flags = 0xC0001;
+        emit.flags = 0x120;
+        emit.renderModes = 0xC0001;
         emit.frame = 0;
-        emit.data = &gTextureSources[39];
+        emit.texture = &gTextureSources[39];
         emit.vx = 0;
         emit.vy = 0;
         emit.vz = 0;
@@ -392,44 +397,44 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
         emit.alpha = 0;
         emit.scaleX = emit.scaleY = 0x7D0;
         do {
-            f32 r;
-            a = random_u32() & 0xFF;
-            b = random_u32() & 0xFF;
-            cosA = effect_cos_byte(a - 0x40);
-            sinA = effect_cos_byte(a);
-            cosB = effect_cos_byte(b - 0x40);
-            sinB = effect_cos_byte(b);
-            r = random_fraction() * src->radius;
-            x = src->x + r * sinB * cosA;
-            y = src->y - r * cosB;
-            z = src->z + r * sinB * sinA;
+            f32 radius;
+            yaw = random_u32() & 0xFF;
+            pitch = random_u32() & 0xFF;
+            yawSin = effect_cos_byte(yaw - 0x40);
+            yawCos = effect_cos_byte(yaw);
+            pitchSin = effect_cos_byte(pitch - 0x40);
+            pitchCos = effect_cos_byte(pitch);
+            radius = random_fraction() * src->radius;
+            x = src->x + radius * pitchCos * yawSin;
+            y = src->y - radius * pitchSin;
+            z = src->z + radius * pitchCos * yawCos;
             if (random_u32() & 1) {
-                emit.flags34 |= 4;
+                emit.flags |= 4;
             }
             if (random_u32() & 1) {
-                emit.flags34 |= 8;
+                emit.flags |= 8;
             }
-            emit.step = random_u32() % (src->delayRange + 1) + src->delayBase;
-            life = random_u32() % (src->lifeRange + 1) + src->lifeBase;
+            emit.step = random_u32() % (src->stepRange + 1) + src->stepBase;
+            peakScale = random_u32() % (src->scaleRange + 1) + src->scaleBase;
             emit.lifetime = gTextureSources[39].frames * (0x100 / emit.step);
-            scale = emit.lifetime;
-            fade.a.base = scale;
-            fade.a.lim = scale - (scale >> 2);
-            fade.b.base = scale;
-            fade.a.mul = 0xFF / (scale - fade.a.lim);
-            fade.b.lim = scale >> 1;
-            fade.b.mul = life / (scale - fade.b.lim);
-            fade.c.lim = scale >> 2;
-            fade.c.mul = 0xFF / (s16)(scale >> 2);
-            fade.d.lim = scale >> 1;
-            fade.d.mul = life / (s16)(scale >> 1);
-            emit.pos[0] = x;
-            emit.pos[1] = y;
-            emit.pos[2] = z;
-            emit.frac[0] = (s32)(x * 256.0f) & 0xFF;
-            emit.frac[2] = (s32)(y * 256.0f) & 0xFF;
-            emit.frac[1] = (s32)(z * 256.0f) & 0xFF;
-            result = moving_effect_create(&emit, 0, 0x14, -1, arg0->mode, arg0->group);
+            lifetime = emit.lifetime;
+            fade.alphaIn.base = lifetime;
+            fade.alphaIn.limit = lifetime - (lifetime >> 2);
+            fade.scaleIn.base = lifetime;
+            fade.alphaIn.rate = 0xFF / (lifetime - fade.alphaIn.limit);
+            fade.scaleIn.limit = lifetime >> 1;
+            fade.scaleIn.rate = peakScale / (lifetime - fade.scaleIn.limit);
+            fade.alphaOrColorOut.limit = lifetime >> 2;
+            fade.alphaOrColorOut.rate = 0xFF / (s16)(lifetime >> 2);
+            fade.scaleOrAlphaOut.limit = lifetime >> 1;
+            fade.scaleOrAlphaOut.rate = peakScale / (s16)(lifetime >> 1);
+            emit.position[0] = x;
+            emit.position[1] = y;
+            emit.position[2] = z;
+            emit.fractions[0] = (s32)(x * 256.0f) & 0xFF;
+            emit.fractions[2] = (s32)(y * 256.0f) & 0xFF;
+            emit.fractions[1] = (s32)(z * 256.0f) & 0xFF;
+            result = moving_effect_create(&emit, 0, 0x14, -1, emitter->eventKey, emitter->group);
             if (result != NULL) {
                 memcpy(result + 0x50, &fade, sizeof(fade));
             }
@@ -437,78 +442,79 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
         } while (src->pending > 1.0f);
     }
 }
-void func_151A1E34(u8 *arg0) {
-    s16 t;
-    Game1CE2F0RampSet *p;
+void spark_update_scattered(u8 *spark) {
+    s16 lifetime;
+    SparkRamps *ramps;
 
-    p = (Game1CE2F0RampSet *)((Game1944C0MovingEffect *)arg0 + 1);
-    t = ((Game1944C0MovingEffect *)arg0)->lifetime;
+    ramps = (SparkRamps *)((MovingEffect *)spark + 1);
+    lifetime = ((MovingEffect *)spark)->lifetime;
 
-    if (p->a.lim < t) {
-        ((Game1944C0MovingEffect *)arg0)->alpha = (p->a.base - t) * p->a.mul;
+    if (ramps->alphaIn.limit < lifetime) {
+        ((MovingEffect *)spark)->alpha = (ramps->alphaIn.base - lifetime) * ramps->alphaIn.rate;
     }
-    if (p->b.lim < t) {
-        ((Game1944C0MovingEffect *)arg0)->scaleX = ((Game1944C0MovingEffect *)arg0)->scaleY = (p->b.base - t) * p->b.mul;
+    if (ramps->scaleIn.limit < lifetime) {
+        ((MovingEffect *)spark)->scaleX = ((MovingEffect *)spark)->scaleY =
+        (ramps->scaleIn.base - lifetime) * ramps->scaleIn.rate;
     }
-    if (t < p->c.lim) {
-        ((Game1944C0MovingEffect *)arg0)->alpha = t * p->c.mul;
+    if (lifetime < ramps->alphaOrColorOut.limit) {
+        ((MovingEffect *)spark)->alpha = lifetime * ramps->alphaOrColorOut.rate;
     }
-    if (t < p->d.lim) {
-        ((Game1944C0MovingEffect *)arg0)->scaleX = ((Game1944C0MovingEffect *)arg0)->scaleY = t * p->d.mul;
+    if (lifetime < ramps->scaleOrAlphaOut.limit) {
+        ((MovingEffect *)spark)->scaleX = ((MovingEffect *)spark)->scaleY = lifetime * ramps->scaleOrAlphaOut.rate;
     }
 }
-typedef struct Game1CE2F0CopyHeader {
+typedef struct SparkPosition {
     s32 words[3];
-} Game1CE2F0CopyHeader;
+} SparkPosition;
 
-typedef union Game1CE2F0CopyParams {
+typedef union FallingSparkParams {
     struct {
-        Game1CE2F0CopyHeader header;
+        SparkPosition position;
         f32 radius;
-        f32 value10;
+        f32 pending;
         f32 rate;
-        s16 values18[6];
+        s16 ranges[6];
     } fields;
     f64 align;
-} Game1CE2F0CopyParams;
+} FallingSparkParams;
 
-void func_151A1EE8(TimedEffect *arg0) {
-    Game1CE2F0CopyParams params;
+void spark_start_falling_emitter(TimedEffect *timer) {
+    FallingSparkParams params;
     TimedEffect *result;
-    Game1CE2F0SparkDelay *delay = (Game1CE2F0SparkDelay *)(arg0 + 1);
+    SparkDelay *delay = (SparkDelay *)(timer + 1);
 
-    params.fields.header = *(Game1CE2F0CopyHeader *)&delay->position;
+    params.fields.position = *(SparkPosition *)&delay->position;
     params.fields.radius = delay->radius;
-    params.fields.value10 = 0.0f;
+    params.fields.pending = 0.0f;
     params.fields.rate = delay->rate;
-    params.fields.values18[0] = delay->delayBase;
-    params.fields.values18[1] = delay->delayRange;
-    params.fields.values18[2] = delay->lifeBase;
-    params.fields.values18[3] = delay->lifeRange;
-    params.fields.values18[4] = delay->field16;
-    params.fields.values18[5] = delay->field18;
+    params.fields.ranges[0] = delay->stepBase;
+    params.fields.ranges[1] = delay->stepRange;
+    params.fields.ranges[2] = delay->scaleBase;
+    params.fields.ranges[3] = delay->scaleRange;
+    params.fields.ranges[4] = delay->scaleStepBase;
+    params.fields.ranges[5] = delay->scaleStepRange;
     result = timer_callback_object_create_without_draw_callback(delay->duration, -1, 4, 1, 0, 0x24,
-                           arg0->unk_0C, arg0->link.group);
+                           timer->unk_0C, timer->link.group);
     if (result != 0) {
         memcpy(result + 1, &params, 0x24);
     }
 }
 
-void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
-    Game1CE2F0SparkSource *src;
-    Game1CE2F0SparkEmit emit;
-    Game1CE2F0SparkFade fade;
-    u8 a;
-    u8 b;
-    f32 cosA, sinA, cosB, sinB;
+void spark_emit_falling(SparkEmitter *emitter) {
+    SparkSource *src;
+    SparkParams emit;
+    FallingSpark fade;
+    u8 yaw;
+    u8 pitch;
+    f32 yawSin, yawCos, pitchSin, pitchCos;
     f32 x, y, z;
-    s16 life;
-    s16 half;
+    s16 peakScale;
+    s16 halfLife;
     u8 *result;
 
-    arg0->source.pending += arg0->source.rate * gFrameTimeStep;
-    src = &arg0->source;
-    if (arg0->source.pending > 1.0f) {
+    emitter->source.pending += emitter->source.rate * gFrameTimeStep;
+    src = &emitter->source;
+    if (emitter->source.pending > 1.0f) {
         emit.red = 5;
         emit.green = 0;
         emit.blue = 0;
@@ -516,10 +522,10 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
         emit.env1 = 0;
         emit.env2 = 0;
         emit.callback = 0x12;
-        emit.flags34 = 0x120;
-        emit.flags = 0xC0001;
+        emit.flags = 0x120;
+        emit.renderModes = 0xC0001;
         emit.frame = 0;
-        emit.data = &gTextureSources[39];
+        emit.texture = &gTextureSources[39];
         emit.vx = 0;
         emit.vy = 0;
         emit.vz = 0;
@@ -529,48 +535,48 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
         emit.scaleY = 0x7D0;
         emit.scaleX = 0x7D0;
         do {
-            f32 r;
-            a = random_u32() & 0xFF;
-            b = random_u32() & 0xFF;
-            cosA = effect_cos_byte(a - 0x40);
-            sinA = effect_cos_byte(a);
-            cosB = effect_cos_byte(b - 0x40);
-            sinB = effect_cos_byte(b);
-            r = random_fraction() * src->radius;
-            x = src->x + r * sinB * cosA;
-            y = src->y - r * cosB;
-            z = src->z + r * sinB * sinA;
+            f32 radius;
+            yaw = random_u32() & 0xFF;
+            pitch = random_u32() & 0xFF;
+            yawSin = effect_cos_byte(yaw - 0x40);
+            yawCos = effect_cos_byte(yaw);
+            pitchSin = effect_cos_byte(pitch - 0x40);
+            pitchCos = effect_cos_byte(pitch);
+            radius = random_fraction() * src->radius;
+            x = src->x + radius * pitchCos * yawSin;
+            y = src->y - radius * pitchSin;
+            z = src->z + radius * pitchCos * yawCos;
             if (random_u32() & 1) {
-                emit.flags34 |= 4;
+                emit.flags |= 4;
             }
             if (random_u32() & 1) {
-                emit.flags34 |= 8;
+                emit.flags |= 8;
             }
-            emit.step = random_u32() % (src->delayRange + 1) + src->delayBase;
-            life = random_u32() % (src->lifeRange + 1) + src->lifeBase;
+            emit.step = random_u32() % (src->stepRange + 1) + src->stepBase;
+            peakScale = random_u32() % (src->scaleRange + 1) + src->scaleBase;
             emit.lifetime = gTextureSources[39].frames * (0x100 / emit.step);
-            fade.ramp.a.base = emit.lifetime;
-            fade.ramp.a.lim = emit.lifetime - (emit.lifetime >> 2);
-            fade.ramp.b.base = emit.lifetime;
-            fade.ramp.a.mul = 0xFF / (emit.lifetime - fade.ramp.a.lim);
-            half = emit.lifetime >> 1;
-            fade.ramp.b.lim = half;
-            fade.ramp.b.mul = life / (emit.lifetime - half);
-            fade.ramp.c.lim = emit.lifetime >> 1;
-            fade.ramp.c.mul = 0xFF / (emit.lifetime >> 1);
-            fade.ramp.d.lim = emit.lifetime >> 2;
-            fade.ramp.d.mul = 0xFF / (emit.lifetime >> 2);
-            fade.unk_14 = emit.lifetime >> 1;
-            fade.unk_16 = random_u32() % (src->field22 + 1) + src->field20;
-            fade.unk_18 = emit.lifetime >> 1;
+            fade.ramp.alphaIn.base = emit.lifetime;
+            fade.ramp.alphaIn.limit = emit.lifetime - (emit.lifetime >> 2);
+            fade.ramp.scaleIn.base = emit.lifetime;
+            fade.ramp.alphaIn.rate = 0xFF / (emit.lifetime - fade.ramp.alphaIn.limit);
+            halfLife = emit.lifetime >> 1;
+            fade.ramp.scaleIn.limit = halfLife;
+            fade.ramp.scaleIn.rate = peakScale / (emit.lifetime - halfLife);
+            fade.ramp.alphaOrColorOut.limit = emit.lifetime >> 1;
+            fade.ramp.alphaOrColorOut.rate = 0xFF / (emit.lifetime >> 1);
+            fade.ramp.scaleOrAlphaOut.limit = emit.lifetime >> 2;
+            fade.ramp.scaleOrAlphaOut.rate = 0xFF / (emit.lifetime >> 2);
+            fade.growBelow = emit.lifetime >> 1;
+            fade.scaleStep = random_u32() % (src->scaleStepRange + 1) + src->scaleStepBase;
+            fade.gravityBelow = emit.lifetime >> 1;
             fade.gravity = random_u32() % 81 + 0x50;
-            emit.pos[0] = x;
-            emit.pos[1] = y;
-            emit.pos[2] = z;
-            emit.frac[0] = (s32)(x * 256.0f) & 0xFF;
-            emit.frac[2] = (s32)(y * 256.0f) & 0xFF;
-            emit.frac[1] = (s32)(z * 256.0f) & 0xFF;
-            result = moving_effect_create(&emit, 0, 0x1C, -1, arg0->mode, arg0->group);
+            emit.position[0] = x;
+            emit.position[1] = y;
+            emit.position[2] = z;
+            emit.fractions[0] = (s32)(x * 256.0f) & 0xFF;
+            emit.fractions[2] = (s32)(y * 256.0f) & 0xFF;
+            emit.fractions[1] = (s32)(z * 256.0f) & 0xFF;
+            result = moving_effect_create(&emit, 0, 0x1C, -1, emitter->eventKey, emitter->group);
             if (result != NULL) {
                 memcpy(result + 0x50, &fade, sizeof(fade));
             }
@@ -579,75 +585,77 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
     }
 }
 
-void func_151A24A8(u8 *arg0) {
-    s16 temp_lo;
-    u8 temp_lo_3;
-    Game1CE2F0SparkFade *temp_v0 = (Game1CE2F0SparkFade *)((Game1944C0MovingEffect *)arg0 + 1);
+void spark_begin_fall(u8 *spark) {
+    s16 scale;
+    u8 grey;
+    FallingSpark *fade = (FallingSpark *)((MovingEffect *)spark + 1);
 
-    if (temp_v0->ramp.a.lim < ((Game1944C0MovingEffect *)arg0)->lifetime) {
-        ((Game1944C0MovingEffect *)arg0)->alpha = (temp_v0->ramp.a.base - ((Game1944C0MovingEffect *)arg0)->lifetime) * temp_v0->ramp.a.mul;
+    if (fade->ramp.alphaIn.limit < ((MovingEffect *)spark)->lifetime) {
+        ((MovingEffect *)spark)->alpha =
+        (fade->ramp.alphaIn.base - ((MovingEffect *)spark)->lifetime) * fade->ramp.alphaIn.rate;
     }
-    if (temp_v0->ramp.b.lim < ((Game1944C0MovingEffect *)arg0)->lifetime) {
-        temp_lo = (temp_v0->ramp.b.base - ((Game1944C0MovingEffect *)arg0)->lifetime) * temp_v0->ramp.b.mul;
-        ((Game1944C0MovingEffect *)arg0)->scaleY = temp_lo;
-        ((Game1944C0MovingEffect *)arg0)->scaleX = temp_lo;
+    if (fade->ramp.scaleIn.limit < ((MovingEffect *)spark)->lifetime) {
+        scale = (fade->ramp.scaleIn.base - ((MovingEffect *)spark)->lifetime) * fade->ramp.scaleIn.rate;
+        ((MovingEffect *)spark)->scaleY = scale;
+        ((MovingEffect *)spark)->scaleX = scale;
     }
-    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->ramp.d.lim) {
-        ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->ramp.d.mul;
+    if (((MovingEffect *)spark)->lifetime < fade->ramp.scaleOrAlphaOut.limit) {
+        ((MovingEffect *)spark)->alpha = ((MovingEffect *)spark)->lifetime * fade->ramp.scaleOrAlphaOut.rate;
     }
-    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->unk_14) {
-        s16 temp_lo_2 = temp_v0->unk_16 * gFrameTicks;
+    if (((MovingEffect *)spark)->lifetime < fade->growBelow) {
+        s16 scaleChange = fade->scaleStep * gFrameTicks;
 
-        ((Game1944C0MovingEffect *)arg0)->scaleX += temp_lo_2;
-        ((Game1944C0MovingEffect *)arg0)->scaleY += temp_lo_2;
+        ((MovingEffect *)spark)->scaleX += scaleChange;
+        ((MovingEffect *)spark)->scaleY += scaleChange;
     }
-    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->ramp.c.lim) {
-        ((Game1944C0MovingEffect *)arg0)->callback = 0x13;
-        ((Game1944C0MovingEffect *)arg0)->flags |= 0x101;
-        temp_lo_3 = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->ramp.c.mul;
-        ((Game1944C0MovingEffect *)arg0)->unk_14 = 0x520003;
-        ((Game1944C0MovingEffect *)arg0)->env2 = temp_lo_3;
-        ((Game1944C0MovingEffect *)arg0)->env1 = temp_lo_3;
-        ((Game1944C0MovingEffect *)arg0)->env0 = temp_lo_3;
+    if (((MovingEffect *)spark)->lifetime < fade->ramp.alphaOrColorOut.limit) {
+        ((MovingEffect *)spark)->callback = 0x13;
+        ((MovingEffect *)spark)->flags |= 0x101;
+        grey = ((MovingEffect *)spark)->lifetime * fade->ramp.alphaOrColorOut.rate;
+        ((MovingEffect *)spark)->unk_14 = 0x520003;
+        ((MovingEffect *)spark)->env2 = grey;
+        ((MovingEffect *)spark)->env1 = grey;
+        ((MovingEffect *)spark)->env0 = grey;
     }
-    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->unk_18) {
-        ((Game1944C0MovingEffect *)arg0)->gravity = temp_v0->gravity;
-        temp_v0->unk_18 = -0x270F;
+    if (((MovingEffect *)spark)->lifetime < fade->gravityBelow) {
+        ((MovingEffect *)spark)->gravity = fade->gravity;
+        fade->gravityBelow = -0x270F;
     }
 }
 
-void func_151A25E0(u8 *arg0) {
-    s16 temp_lo;
-    u8 temp_lo_3;
-    Game1CE2F0SparkFade *temp_v0 = (Game1CE2F0SparkFade *)((Game1944C0MovingEffect *)arg0 + 1);
+void spark_update_fall(u8 *spark) {
+    s16 scale;
+    u8 grey;
+    FallingSpark *fade = (FallingSpark *)((MovingEffect *)spark + 1);
 
-    if (temp_v0->ramp.a.lim < ((Game1944C0MovingEffect *)arg0)->lifetime) {
-        ((Game1944C0MovingEffect *)arg0)->alpha = (temp_v0->ramp.a.base - ((Game1944C0MovingEffect *)arg0)->lifetime) * temp_v0->ramp.a.mul;
+    if (fade->ramp.alphaIn.limit < ((MovingEffect *)spark)->lifetime) {
+        ((MovingEffect *)spark)->alpha =
+        (fade->ramp.alphaIn.base - ((MovingEffect *)spark)->lifetime) * fade->ramp.alphaIn.rate;
     }
-    if (temp_v0->ramp.b.lim < ((Game1944C0MovingEffect *)arg0)->lifetime) {
-        temp_lo = (temp_v0->ramp.b.base - ((Game1944C0MovingEffect *)arg0)->lifetime) * temp_v0->ramp.b.mul;
-        ((Game1944C0MovingEffect *)arg0)->scaleY = temp_lo;
-        ((Game1944C0MovingEffect *)arg0)->scaleX = temp_lo;
+    if (fade->ramp.scaleIn.limit < ((MovingEffect *)spark)->lifetime) {
+        scale = (fade->ramp.scaleIn.base - ((MovingEffect *)spark)->lifetime) * fade->ramp.scaleIn.rate;
+        ((MovingEffect *)spark)->scaleY = scale;
+        ((MovingEffect *)spark)->scaleX = scale;
     }
-    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->ramp.d.lim) {
-        ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->ramp.d.mul;
+    if (((MovingEffect *)spark)->lifetime < fade->ramp.scaleOrAlphaOut.limit) {
+        ((MovingEffect *)spark)->alpha = ((MovingEffect *)spark)->lifetime * fade->ramp.scaleOrAlphaOut.rate;
     }
-    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->unk_14) {
-        s16 temp_lo_2 = temp_v0->unk_16 * gFrameTicks;
+    if (((MovingEffect *)spark)->lifetime < fade->growBelow) {
+        s16 scaleChange = fade->scaleStep * gFrameTicks;
 
-        ((Game1944C0MovingEffect *)arg0)->scaleX += temp_lo_2;
-        ((Game1944C0MovingEffect *)arg0)->scaleY += temp_lo_2;
+        ((MovingEffect *)spark)->scaleX += scaleChange;
+        ((MovingEffect *)spark)->scaleY += scaleChange;
     }
-    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->unk_18) {
-        ((Game1944C0MovingEffect *)arg0)->gravity = temp_v0->gravity;
-        temp_v0->unk_18 = -0x270F;
+    if (((MovingEffect *)spark)->lifetime < fade->gravityBelow) {
+        ((MovingEffect *)spark)->gravity = fade->gravity;
+        fade->gravityBelow = -0x270F;
     }
-    temp_lo_3 = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->ramp.c.mul;
-    ((Game1944C0MovingEffect *)arg0)->env2 = temp_lo_3;
-    ((Game1944C0MovingEffect *)arg0)->env1 = temp_lo_3;
-    ((Game1944C0MovingEffect *)arg0)->env0 = temp_lo_3;
+    grey = ((MovingEffect *)spark)->lifetime * fade->ramp.alphaOrColorOut.rate;
+    ((MovingEffect *)spark)->env2 = grey;
+    ((MovingEffect *)spark)->env1 = grey;
+    ((MovingEffect *)spark)->env0 = grey;
 }
-typedef struct Game1CE2F0Particle {
+typedef struct StreamSpriteParams {
     s32 geometrySet;
     s32 geometryClear;
     s16 modes;
@@ -660,8 +668,8 @@ typedef struct Game1CE2F0Particle {
     u8 texture;
     s16 fadeSteps;
     s16 fadeRate;
-    s16 field22;
-    f32 field24;
+    s16 unk_22;
+    f32 unk_24;
     f32 halfWidth;
     f32 halfHeight;
     Vec3f position;
@@ -670,57 +678,57 @@ typedef struct Game1CE2F0Particle {
     f32 gravity;
     s32 flags;
     u8 visibility[4];
-    u8 field60;
-    u8 field61;
+    u8 unk_60;
+    u8 unk_61;
     u8 updateCallback;
     s8 expiredCallback;
     s8 drawCallback;
     u8 callbackSet;
     u8 unk_66[0xA];
-} Game1CE2F0Particle;
+} StreamSpriteParams;
 
-typedef struct Game1CE2F0ParticleTrack {
-    s16 threshold;
-    s16 multiplier;
-    s16 current;
-    s8 callbackIndex;
-} Game1CE2F0ParticleTrack;
+typedef struct StreamSpriteTrack {
+    s16 intensitySteps;
+    s16 intensityRate;
+    s16 burstTimer;
+    s8 burstIndex;
+} StreamSpriteTrack;
 
-/* What func_151A26EC puts after the SpriteEffect. */
-typedef struct Game1CE2F0ParticlePayload {
-    f32 drag;
+/* What particle_stream_create_sprite puts after the SpriteEffect. */
+typedef struct StreamSpritePayload {
+    f32 damping;
     u8 unk_04[4];
-    Game1CE2F0ParticleTrack track;
-} Game1CE2F0ParticlePayload;
+    StreamSpriteTrack track;
+} StreamSpritePayload;
 
-typedef struct Game1CE2F0ParticleMotion {
-    f32 drag;
-    Game1CE2F0ParticleTrack track;
-} Game1CE2F0ParticleMotion;
+typedef struct StreamSpriteMotion {
+    f32 damping;
+    StreamSpriteTrack track;
+} StreamSpriteMotion;
 
 void *sprite_effect_create(void *, u8, s32, u8, s32);
 
-s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
-                  f32 field54, f32 size, s16 duration, u8 alpha, s16 fadeSteps,
-                  s16 trackSteps, s16 trackCurrent, s8 callbackIndex, u8 red,
-                  u8 green, u8 blue, u8 mode, s32 group) {
-    Game1CE2F0ParticleMotion motion;
+s32 particle_stream_create_sprite(Vec3f *position, Vec3f *scatter, Vec3f *initialVelocity, f32 damping,
+                  f32 gravity, f32 size, s16 duration, u8 alpha, s16 fadeSteps,
+                  s16 intensitySteps, s16 burstTimer, s8 burstIndex, u8 red,
+                  u8 green, u8 blue, u8 eventKey, s32 group) {
+    StreamSpriteMotion motion;
     u8 *result;
-    Game1CE2F0Particle packet;
+    StreamSpriteParams packet;
 
     if (fadeSteps <= 0) {
         fadeSteps = 1;
     }
-    if (trackSteps <= 0) {
-        trackSteps = 1;
+    if (intensitySteps <= 0) {
+        intensitySteps = 1;
     }
-    motion.drag = drag;
-    motion.track.threshold = trackSteps;
-    motion.track.multiplier = 0xFF / trackSteps;
+    motion.damping = damping;
+    motion.track.intensitySteps = intensitySteps;
+    motion.track.intensityRate = 0xFF / intensitySteps;
     packet.fadeSteps = fadeSteps;
     packet.fadeRate = 0xFF / fadeSteps;
-    motion.track.current = trackCurrent;
-    motion.track.callbackIndex = callbackIndex;
+    motion.track.burstTimer = burstTimer;
+    motion.track.burstIndex = burstIndex;
     packet.texture = 0x27;
     packet.modes = 0x5203;
     packet.geometrySet = 0x200005;
@@ -739,23 +747,23 @@ s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
     packet.intensity = 0xFF;
     packet.halfWidth = packet.halfHeight = size;
     packet.position = *position;
-    packet.offset = *velocity;
-    packet.velocity = *direction;
-    packet.field22 = 1;
-    packet.gravity = field54;
-    packet.field24 = 1.0f;
+    packet.offset = *scatter;
+    packet.velocity = *initialVelocity;
+    packet.unk_22 = 1;
+    packet.gravity = gravity;
+    packet.unk_24 = 1.0f;
     packet.flags = ((random_u32() & 1) ? 0x40 : 0) |
                      (((random_u32() & 1) ? 0x80 : 0) | 7) |
                      0x200 | 0x1000 | 0x4000 | 0x8000 | 0x800000;
-    packet.field60 = 7;
-    packet.field61 = 2;
+    packet.unk_60 = 7;
+    packet.unk_61 = 2;
     packet.updateCallback = 0x11;
     packet.expiredCallback = -1;
     packet.drawCallback = -1;
     packet.callbackSet = 2;
-    result = sprite_effect_create(&packet, 1, 0x10, mode, group);
+    result = sprite_effect_create(&packet, 1, 0x10, eventKey, group);
     if (result != NULL) {
-        /* The ROM copies 8 bytes from the drag field, overlapping the track copy. */
+        /* The ROM copies 8 bytes from the damping field, overlapping the track copy. */
         memcpy(result + 0xA8, &motion, 8);
         memcpy(result + 0xB0, &motion.track, sizeof(motion.track));
     }
@@ -763,89 +771,92 @@ s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
 }
 s32 sprite_effect_damp(SpriteEffect *, s32);
 
-void func_151A2960(SpriteEffect *arg0, s32 arg1) {
-    Game1CE2F0ParticleTrack *track;
+void particle_stream_update_sprite(SpriteEffect *sprite, s32 arg1) {
+    StreamSpriteTrack *track;
 
-    track = &((Game1CE2F0ParticlePayload *)(arg0 + 1))->track;
-    if (arg0->timer < track->threshold) {
-        arg0->intensity = arg0->timer * track->multiplier;
+    track = &((StreamSpritePayload *)(sprite + 1))->track;
+    if (sprite->timer < track->intensitySteps) {
+        sprite->intensity = sprite->timer * track->intensityRate;
     }
-    if (gMultiplayer == 0 && track->current != -1 && track->callbackIndex != -1 &&
-        track->current >= arg0->timer) {
-        D_8008F8E0[track->callbackIndex](arg0);
-        track->current = -1;
+    if (gMultiplayer == 0 && track->burstTimer != -1 && track->burstIndex != -1 &&
+        track->burstTimer >= sprite->timer) {
+        gParticleStreamBurstCallbacks[track->burstIndex](sprite);
+        track->burstTimer = -1;
     }
-    sprite_effect_damp(arg0, arg1);
+    sprite_effect_damp(sprite, arg1);
 }
-void func_151A2C24(Vec3f *, Vec3f *, s16, s16, f32, f32, f32, s32,
+void particle_stream_emit(Vec3f *, Vec3f *, s16, s16, f32, f32, f32, s32,
     f32, f32, f32, f32, s16, s16, s16, s16, s16, s16, s8, u8, s32, u8);
-void func_151A2A14(Vec3f *position, s16 arg1, s16 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6,
-    f32 speed, f32 drag, f32 arg9, f32 arg10, s16 lifeBase, s16 lifeRange, s16 arg13,
-    s16 arg14, s16 fadeSteps, s16 trackSteps, s8 eventIndex, u8 arg18, s32 arg19) {
-    func_151A2C24(position, NULL, arg1, arg2, arg3, arg4, arg5, arg6,
-        speed, drag, arg9, arg10, lifeBase, lifeRange, arg13,
-        arg14, fadeSteps, trackSteps, eventIndex, arg18, arg19, 1);
+void particle_stream_emit_by_angles(Vec3f *position, s16 yaw, s16 pitch, f32 initialSpeed, f32 startSize,
+                                    f32 growth, s32 count,
+    f32 scatterRadius, f32 damping, f32 gravityBase, f32 gravityRange, s16 lifeBase, s16 lifeRange, s16 alphaBase,
+    s16 alphaRange, s16 fadeSteps, s16 intensitySteps, s8 burstIndex, u8 eventKey, s32 group) {
+    particle_stream_emit(position, NULL, yaw, pitch, initialSpeed, startSize, growth, count,
+        scatterRadius, damping, gravityBase, gravityRange, lifeBase, lifeRange, alphaBase,
+        alphaRange, fadeSteps, intensitySteps, burstIndex, eventKey, group, 1);
 }
 
-void func_151A2AD4(Vec3f *position, Vec3f *origin, f32 arg2, f32 arg3, s32 arg4,
-    f32 speed, f32 drag, f32 arg7, f32 arg8, s16 lifeBase, s16 lifeRange,
-    s16 arg11, s16 arg12, s16 fadeSteps, s16 trackSteps, s8 eventIndex, u8 arg16,
-    s32 arg17) {
-    func_151A2C24(position, origin, 0, 0, 0.0f, arg2, arg3, arg4,
-        speed, drag, arg7, arg8, lifeBase, lifeRange, arg11, arg12, fadeSteps,
-        trackSteps, eventIndex, arg16, arg17, 0);
+void particle_stream_emit_by_vector(Vec3f *position, Vec3f *initialVelocity, f32 startSize, f32 growth, s32 count,
+    f32 scatterRadius, f32 damping, f32 gravityBase, f32 gravityRange, s16 lifeBase, s16 lifeRange,
+    s16 alphaBase, s16 alphaRange, s16 fadeSteps, s16 intensitySteps, s8 burstIndex, u8 eventKey,
+    s32 group) {
+    particle_stream_emit(position, initialVelocity, 0, 0, 0.0f, startSize, growth, count,
+        scatterRadius, damping, gravityBase, gravityRange, lifeBase, lifeRange, alphaBase, alphaRange, fadeSteps,
+        intensitySteps, burstIndex, eventKey, group, 0);
 }
-/* One event-function type for the emitter callbacks: func_151A2C24 calls
+/* One event-function type for the emitter callbacks: particle_stream_emit calls
    either through a single jalr with A1/A2 halfwords and A3 float bits. */
-typedef void (*Game1CE2F0EmitFunc)(Vec3f *, s16, s16, f32, f32, Vec3f *);
+typedef void (*ParticleStreamVelocity)(Vec3f *, s16, s16, f32, f32, Vec3f *);
 
-void func_151A2B84(Vec3f *arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, Vec3f *arg5) {
-    f32 temp_fv0;
+void particle_stream_scale_velocity(Vec3f *initialVelocity, s16 arg1, s16 arg2, f32 arg3, f32 fraction,
+                                    Vec3f *velocity) {
+    f32 scale;
 
-    temp_fv0 = 1.0f - arg4;
-    arg5->x = arg0->x * temp_fv0;
-    arg5->y = arg0->y * temp_fv0;
-    arg5->z = arg0->z * temp_fv0;
+    scale = 1.0f - fraction;
+    velocity->x = initialVelocity->x * scale;
+    velocity->y = initialVelocity->y * scale;
+    velocity->z = initialVelocity->z * scale;
 }
 /* Call context: math_spherical_to_vector: unique active project prototype */
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-void func_151A2BD0(Vec3f *arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, Vec3f *arg5) {
-    math_spherical_to_vector(arg1, arg2, (1.0f - arg4) * arg3, arg5);
+void particle_stream_velocity_from_angles(Vec3f *arg0, s16 yaw, s16 pitch, f32 initialSpeed, f32 fraction,
+                                          Vec3f *velocity) {
+    math_spherical_to_vector(yaw, pitch, (1.0f - fraction) * initialSpeed, velocity);
 }
-typedef struct Game1CE2F0EmitColors {
+typedef struct ParticleStreamColors {
     u8 rgb[4][3];
-} Game1CE2F0EmitColors;
+} ParticleStreamColors;
 
-extern Game1CE2F0EmitColors D_8008F8E8;
+extern ParticleStreamColors gParticleStreamColors;
 
-void func_151A2C24(Vec3f *position, Vec3f *origin, s16 arg2, s16 arg3, f32 arg4,
-    f32 arg5, f32 arg6, s32 count, f32 speed, f32 drag, f32 arg10, f32 arg11,
-    s16 lifeBase, s16 lifeRange, s16 arg14, s16 arg15, s16 fadeSteps, s16 trackSteps,
-    s8 eventIndex, u8 owner, s32 list, u8 useAngles) {
-    s16 minLife;
+void particle_stream_emit(Vec3f *position, Vec3f *initialVelocity, s16 yaw, s16 pitch, f32 initialSpeed,
+    f32 startSize, f32 growth, s32 count, f32 scatterRadius, f32 damping, f32 gravityBase, f32 gravityRange,
+    s16 lifeBase, s16 lifeRange, s16 alphaBase, s16 alphaRange, s16 fadeSteps, s16 intensitySteps,
+    s8 burstIndex, u8 eventKey, s32 group, u8 useAngles) {
+    s16 extraLife;
     u32 randA;
     u32 randB;
-    Game1CE2F0EmitFunc emit;
-    Vec3f angles;
-    Vec3f offset;
+    ParticleStreamVelocity getVelocity;
+    Vec3f scatter;
+    Vec3f velocity;
     s32 pick;
-    Game1CE2F0EmitColors colors;
-    f32 t;
+    ParticleStreamColors colors;
+    f32 fraction;
     f32 step;
     f32 roll;
 
     if (useAngles == 0) {
-        emit = func_151A2B84;
+        getVelocity = particle_stream_scale_velocity;
     } else {
-        emit = func_151A2BD0;
+        getVelocity = particle_stream_velocity_from_angles;
     }
-    if (fadeSteps < trackSteps) {
-        minLife = fadeSteps;
+    if (fadeSteps < intensitySteps) {
+        extraLife = fadeSteps;
     } else {
-        minLife = trackSteps;
+        extraLife = intensitySteps;
     }
-    t = 0.0f;
+    fraction = 0.0f;
     step = 1.0f / count;
     while (count != 0) {
         s16 life;
@@ -853,9 +864,9 @@ void func_151A2C24(Vec3f *position, Vec3f *origin, s16 arg2, s16 arg3, f32 arg4,
         randA = random_u32();
         randB = random_u32();
         roll = random_fraction();
-        math_spherical_to_vector(randA & 0xFF, randB & 0xFF, roll * speed, &angles);
-        emit(origin, arg2, arg3, arg4, t, &offset);
-        colors = D_8008F8E8;
+        math_spherical_to_vector(randA & 0xFF, randB & 0xFF, roll * scatterRadius, &scatter);
+        getVelocity(initialVelocity, yaw, pitch, initialSpeed, fraction, &velocity);
+        colors = gParticleStreamColors;
         pick = random_u32() & 3;
         roll = random_fraction();
         randA = random_u32();
@@ -864,19 +875,19 @@ void func_151A2C24(Vec3f *position, Vec3f *origin, s16 arg2, s16 arg3, f32 arg4,
         } else {
             randB = -1;
         }
-        func_151A26EC(position, &angles, &offset, drag, (roll * arg11) + arg10,
-            (arg6 * t) + arg5, life + minLife, (randA % (u32)(arg15 + 1)) + arg14,
-            fadeSteps, trackSteps, randB, eventIndex, colors.rgb[pick][0], colors.rgb[pick][1],
-            colors.rgb[pick][2], owner, list);
-        t += step;
+        particle_stream_create_sprite(position, &scatter, &velocity, damping, (roll * gravityRange) + gravityBase,
+            (growth * fraction) + startSize, life + extraLife, (randA % (u32)(alphaRange + 1)) + alphaBase,
+            fadeSteps, intensitySteps, randB, burstIndex, colors.rgb[pick][0], colors.rgb[pick][1],
+            colors.rgb[pick][2], eventKey, group);
+        fraction += step;
         count--;
     }
 }
 
-typedef struct Game1CE2F0EmitterParticle {
+typedef struct StreamBurstParams {
     s32 countBase;
     s32 countRange;
-    Vec3f position8;
+    Vec3f position;
     f32 sizeBase;
     f32 sizeRange;
     f32 spreadBase;
@@ -887,51 +898,51 @@ typedef struct Game1CE2F0EmitterParticle {
     s16 yawRange;
     s16 pitchBase;
     s16 pitchRange;
-    s32 burstBase;
-    s32 burstRange;
+    s32 capacityBase;
+    s32 capacityRange;
     s16 lifeBase;
     s16 lifeRange;
-    s16 kind;
-    u8 fields42[23];
-    s32 flags;
-    s32 mode;
+    s16 trailFlags;
+    u8 colorsAndModes[23];
+    s32 geometrySet;
+    s32 geometryClear;
     s16 duration;
     s16 period;
     s16 repeat;
-    u8 field6A;
+    u8 unk_6A;
     f32 scale;
-    s8 fields70[4];
-} Game1CE2F0EmitterParticle;
+    s8 callbacks[4];
+} StreamBurstParams;
 
-typedef struct Game1CE2F0EmitterOwner {
-    u8 pad0;
+typedef struct StreamBurstSprite {
+    u8 unk_0;
     u8 group;
-    u8 pad2[0xA];
-    u8 fieldC;
-    u8 padD[0x2B];
-    f32 field38;
-    f32 field3C;
-    Vec3f position40;
-    Vec3f offset4C;
-    u8 pad58[0x10];
-    s32 flags68;
-} Game1CE2F0EmitterOwner;
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D[0x2B];
+    f32 halfWidth;
+    f32 halfHeight;
+    Vec3f position;
+    Vec3f offset;
+    u8 unk_58[0x10];
+    s32 flags;
+} StreamBurstSprite;
 
 void colored_trail_emit(void *, u8, s32, void *);
 
-void func_151A2F0C(Game1CE2F0EmitterOwner *arg0) {
-    Game1CE2F0EmitterParticle descriptor;
+void particle_stream_burst_8_to_14(StreamBurstSprite *sprite) {
+    StreamBurstParams descriptor;
 
     descriptor.countBase = 8;
     descriptor.countRange = 6;
-    descriptor.position8 = arg0->position40;
-    if (arg0->flags68 & 0x1000) {
-        descriptor.position8.x += arg0->offset4C.x;
-        descriptor.position8.y += arg0->offset4C.y;
-        descriptor.position8.z += arg0->offset4C.z;
+    descriptor.position = sprite->position;
+    if (sprite->flags & 0x1000) {
+        descriptor.position.x += sprite->offset.x;
+        descriptor.position.y += sprite->offset.y;
+        descriptor.position.z += sprite->offset.z;
     }
-    descriptor.sizeBase = (arg0->field38 + arg0->field3C) * 0.5f * 0.02f;
-    descriptor.sizeRange = (arg0->field38 + arg0->field3C) * 0.5f * 0.035299998f;
+    descriptor.sizeBase = (sprite->halfWidth + sprite->halfHeight) * 0.5f * 0.02f;
+    descriptor.sizeRange = (sprite->halfWidth + sprite->halfHeight) * 0.5f * 0.035299998f;
     descriptor.spreadBase = -0.268f;
     descriptor.spreadRange = 0.0f;
     descriptor.speedBase = 8.0f;
@@ -940,58 +951,58 @@ void func_151A2F0C(Game1CE2F0EmitterOwner *arg0) {
     descriptor.yawRange = 0xFF;
     descriptor.pitchBase = -0x40;
     descriptor.pitchRange = 0x56;
-    descriptor.burstBase = 3;
-    descriptor.burstRange = 1;
+    descriptor.capacityBase = 3;
+    descriptor.capacityRange = 1;
     descriptor.lifeBase = 0x11;
     descriptor.lifeRange = 0x12;
-    descriptor.kind = 1;
-    descriptor.fields42[0] = 4;
-    descriptor.fields42[1] = 2;
-    descriptor.fields42[2] = 3;
-    descriptor.fields42[3] = 0xFF;
-    descriptor.fields42[4] = 0xC8;
-    descriptor.fields42[5] = 0xC8;
-    descriptor.fields42[6] = 0xFF;
-    descriptor.fields42[7] = 0;
-    descriptor.fields42[8] = 0x37;
-    descriptor.fields42[9] = 0x37;
-    descriptor.fields42[10] = 0;
-    descriptor.fields42[11] = 0xFF;
-    descriptor.fields42[12] = 0xFF;
-    descriptor.fields42[13] = 0xFF;
-    descriptor.fields42[14] = 0xFF;
-    descriptor.fields42[15] = 0;
-    descriptor.fields42[16] = 0;
-    descriptor.fields42[17] = 0;
-    descriptor.fields42[18] = 0;
-    descriptor.fields42[19] = 0xFF;
-    descriptor.fields42[20] = 0;
-    descriptor.fields42[21] = 1;
-    descriptor.fields42[22] = 0x24;
-    descriptor.flags = 0x200005;
-    descriptor.mode = 0x60600;
+    descriptor.trailFlags = 1;
+    descriptor.colorsAndModes[0] = 4;
+    descriptor.colorsAndModes[1] = 2;
+    descriptor.colorsAndModes[2] = 3;
+    descriptor.colorsAndModes[3] = 0xFF;
+    descriptor.colorsAndModes[4] = 0xC8;
+    descriptor.colorsAndModes[5] = 0xC8;
+    descriptor.colorsAndModes[6] = 0xFF;
+    descriptor.colorsAndModes[7] = 0;
+    descriptor.colorsAndModes[8] = 0x37;
+    descriptor.colorsAndModes[9] = 0x37;
+    descriptor.colorsAndModes[10] = 0;
+    descriptor.colorsAndModes[11] = 0xFF;
+    descriptor.colorsAndModes[12] = 0xFF;
+    descriptor.colorsAndModes[13] = 0xFF;
+    descriptor.colorsAndModes[14] = 0xFF;
+    descriptor.colorsAndModes[15] = 0;
+    descriptor.colorsAndModes[16] = 0;
+    descriptor.colorsAndModes[17] = 0;
+    descriptor.colorsAndModes[18] = 0;
+    descriptor.colorsAndModes[19] = 0xFF;
+    descriptor.colorsAndModes[20] = 0;
+    descriptor.colorsAndModes[21] = 1;
+    descriptor.colorsAndModes[22] = 0x24;
+    descriptor.geometrySet = 0x200005;
+    descriptor.geometryClear = 0x60600;
     descriptor.duration = 7;
     descriptor.period = 0x24;
     descriptor.repeat = 1;
-    descriptor.field6A = 0;
+    descriptor.unk_6A = 0;
     descriptor.scale = 1.0f;
-    descriptor.fields70[0] = -1;
-    descriptor.fields70[1] = 0;
-    descriptor.fields70[2] = -1;
-    descriptor.fields70[3] = -1;
-    colored_trail_emit(&descriptor, (s32) arg0->fieldC, (s32) arg0->group, arg0);
+    descriptor.callbacks[0] = -1;
+    descriptor.callbacks[1] = 0;
+    descriptor.callbacks[2] = -1;
+    descriptor.callbacks[3] = -1;
+    colored_trail_emit(&descriptor, (s32) sprite->eventKey, (s32) sprite->group, sprite);
 }
 
 /*
  * This unit's complete .data section, 0x8008F8E0-0x8008F8F4 plus end-of-object
  * padding to 0x8008F900: the callback table indexed by the state byte at 0xB6
- * and the four colours func_151A2C24 picks from.
+ * and the four colours particle_stream_emit picks from.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void (*D_8008F8E0[])(SpriteEffect *) = {
-    (void (*)(SpriteEffect *))func_151A2F0C,
-    (void (*)(SpriteEffect *))func_151A3150,
+void (*gParticleStreamBurstCallbacks[])(SpriteEffect *) = {
+    (void (*)(SpriteEffect *))particle_stream_burst_8_to_14,
+    (void (*)(SpriteEffect *))particle_stream_burst_10_to_25,
 };
-Game1CE2F0EmitColors D_8008F8E8 = {
+ParticleStreamColors gParticleStreamColors = {
     { { 0x00, 0x00, 0x00 }, { 0x59, 0x00, 0x00 }, { 0xFF, 0xFF, 0xFF }, { 0x80, 0x80, 0x80 } },
 };

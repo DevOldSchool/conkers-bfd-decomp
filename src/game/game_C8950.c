@@ -194,7 +194,7 @@ void *event_script_allocate_with_bss(void *arg) {
     memory_free((s32)arg0);
     return new;
 }
-void func_1509C228(void);
+void task_update_swim_override(void);
 
 void event_scripts_update(s32 arg0) {
     EventScript *node;
@@ -208,9 +208,9 @@ void event_scripts_update(s32 arg0) {
 
     count = gEventScripts.count;
     node = gEventScripts.head;
-    if (D_800D2E69 != 0) {
-        func_1509C228();
-        D_800D2E69 = 0;
+    if (gSwimOverrideUpdatePending != 0) {
+        task_update_swim_override();
+        gSwimOverrideUpdatePending = 0;
     }
     i = 0;
     if (count > 0) {
@@ -257,12 +257,12 @@ void task_run_scripts(s32 mode) {
         (event_script_query(0, 0x2000, 0x93) == 0) && (mode == 2)) {
         return;
     }
-    func_1509C228();
+    task_update_swim_override();
     index = 0;
     if ((s32)gEventScripts.count > 0) {
         do {
             key = node->key & 0x3FF;
-            D_800D2E48 = key;
+            gCurrentEventScriptKey = key;
             flags = node->key;
             marked = flags & TASK_FLAG_PURGE;
             if (marked != 0) {
@@ -312,11 +312,11 @@ loop_tail:
     }
     if (gTasksChanged != 0) {
         gTasksChanged = 0;
-        task_start_level_list(D_800BE9F2, 0);
+        task_start_level_list(gLevelLowHalf, 0);
     }
     D_800D3858 = 0;
 }
-s32 D_800D2F60[20];
+s32 gEventScriptArguments[20];
 
 // descriptor and first are named parameters: the reference re-reads both with va_arg
 // and keeps first in the a2 home (sw t4,0x38(sp) at 0x1509BEA8, lw a1,0x38(sp) at 0x1509BF8C).
@@ -325,25 +325,25 @@ s32 event_script_query(s32 count, s32 descriptor, s32 first, ...) {
     va_list args;
     s32 type;
     s32 index;
-    s32 old_count;
+    s32 savedCount;
 
     va_start(args, count); // RULE-EXCEPTION: va_start, the reference walks the list from count's home (addiu t6,sp,0x37 at 0x1509BE64); va_start(args, first) scores 2480, 3811 without the va_arg re-reads
     // RULE-EXCEPTION: reuse, the reference reads descriptor through the va_list (lw a3,0(v0) at 0x1509BE6C); a separate local scores 13
     descriptor = va_arg(args, s32);
-    old_count = gEventArgumentCount;
+    savedCount = gEventArgumentCount;
     type = ((descriptor & 0xF000) >> 12) - 1;
     descriptor &= 0xFFF;
     // RULE-EXCEPTION: reuse, the reference stores the value read here into the a2 home (sw t4,0x38(sp) at 0x1509BEA8); a separate local scores 45
     first = va_arg(args, s32);
-    D_800D2F60[0] = descriptor;
-    D_800D2F60[1] = first;
+    gEventScriptArguments[0] = descriptor;
+    gEventScriptArguments[1] = first;
     for (index = 0; index < count; index++) {
-        D_800D2F60[index + 2] = va_arg(args, s32);
+        gEventScriptArguments[index + 2] = va_arg(args, s32);
     }
     va_end(args);
     gEventArgumentCount = count + 2;
-    result = gEventQueryHandlers[type](descriptor, first, D_800D2F60);
-    gEventArgumentCount = old_count;
+    result = gEventQueryHandlers[type](descriptor, first, gEventScriptArguments);
+    gEventArgumentCount = savedCount;
     return result;
 }
 
@@ -356,25 +356,25 @@ s32 event_script_command(s32 count, s32 descriptor, s32 first, ...) {
     va_list args;
     s32 type;
     s32 index;
-    s32 old_count;
+    s32 savedCount;
 
     va_start(args, count); // RULE-EXCEPTION: va_start, the reference walks the list from count's home (addiu t6,sp,0x37 at 0x1509BFD4); va_start(args, first) scores 2480
     // RULE-EXCEPTION: reuse, the reference reads descriptor through the va_list (lw a3,0(v0) at 0x1509BFDC); a separate local scores 13
     descriptor = va_arg(args, s32);
-    old_count = gEventArgumentCount;
+    savedCount = gEventArgumentCount;
     type = ((descriptor & 0xF000) >> 12) - 1;
     descriptor &= 0xFFF;
     // RULE-EXCEPTION: reuse, the reference stores the value read here into the a2 home (sw t4,0x38(sp) at 0x1509C018); a separate local scores 45
     first = va_arg(args, s32);
-    D_800D2F60[0] = descriptor;
-    D_800D2F60[1] = first;
+    gEventScriptArguments[0] = descriptor;
+    gEventScriptArguments[1] = first;
     for (index = 0; index < count; index++) {
-        D_800D2F60[index + 2] = va_arg(args, s32);
+        gEventScriptArguments[index + 2] = va_arg(args, s32);
     }
     va_end(args);
     gEventArgumentCount = count + 2;
-    result = gEventCommandHandlers[type](descriptor, first, D_800D2F60);
-    gEventArgumentCount = old_count;
+    result = gEventCommandHandlers[type](descriptor, first, gEventScriptArguments);
+    gEventArgumentCount = savedCount;
     return result;
 }
 
@@ -410,8 +410,8 @@ void task_move_done_bits(void) {
 
 s32 event_script_command(s32, s32, s32, ...);
 
-void func_1509C228(void) {
-    if ((D_800D2E68 & 8) ||
+void task_update_swim_override(void) {
+    if ((gKnownActionsLastByte & 8) ||
         (gTaskDoneBits[TASK_LEAVE_POO_CABIN >> 3] & (1 << (TASK_LEAVE_POO_CABIN & 7)))) {
         event_script_command(2, 0x2000, 0x36, 0, 1);
         return;

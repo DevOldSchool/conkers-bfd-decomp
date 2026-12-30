@@ -10,72 +10,74 @@
  */
 
 
-void joint_emitter_release(JointEmitterEffect *arg0) {
-    joint_emitter_clear((struct Game1BA670State *)arg0);
-    actor_detach_effect(arg0, arg0->actor);
+void joint_emitter_release(JointEmitterEffect *emitter) {
+    joint_emitter_clear((struct JointEmitterState *)emitter);
+    actor_detach_effect(emitter, emitter->actor);
 }
-void joint_emitter_free_later(void *arg0) {
-    joint_emitter_release(arg0);
-    effect_free_later(arg0);
+void joint_emitter_free_later(void *emitter) {
+    joint_emitter_release(emitter);
+    effect_free_later(emitter);
 }
-void joint_emitter_free(void *arg0) {
-    joint_emitter_release(arg0);
-    effect_free(arg0);
+void joint_emitter_free(void *emitter) {
+    joint_emitter_release(emitter);
+    effect_free(emitter);
 }
 
-void func_1518E524(s8 *arg0, u8 *arg1, s8 *arg2, s8 *arg3, s8 *arg4, u8 *arg5, s16 *arg6) {
-    s32 temp_v1;
+void joint_particle_setup_flame(s8 *texture, u8 *flips, s8 *red, s8 *green, s8 *blue, u8 *colorAlpha, s16 *modes) {
+    s32 variant;
 
-    *arg1 = 2;
+    *flips = 2;
     if (random_u32() & 1) {
-        *arg1 |= 1;
+        *flips |= 1;
     }
-    temp_v1 = random_u32() & 1;
-    switch (temp_v1) {                              /* irregular */
+    variant = random_u32() & 1;
+    switch (variant) {                              /* irregular */
     case 0:
-        *arg0 = 0x13;
+        *texture = 0x13;
         break;
     case 1:
-        *arg0 = 0x14;
+        *texture = 0x14;
         break;
     }
-    *arg2 = 0;
-    *arg3 = 0;
-    *arg4 = 0;
-    *arg5 = 0xFF;
-    *arg6 = 0x301;
+    *red = 0;
+    *green = 0;
+    *blue = 0;
+    *colorAlpha = 0xFF;
+    *modes = 0x301;
 }
 /* Call context: color_palette_random: unique active project prototype */
 void color_palette_random(u8, u8 *, u8 *, u8 *);
 
-void func_1518E5D8(s8 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, u8 *arg4, u8 *arg5, s16 *arg6) {
-    s32 var_v0;
+void joint_particle_setup_smoke(s8 *texture, u8 *flips, u8 *red, u8 *green, u8 *blue, u8 *colorAlpha, s16 *modes) {
+    s32 palette;
 
     if (random_u32() & 1) {
-        *arg1 |= 1;
+        *flips |= 1;
     }
-    *arg0 = 0x16;
+    *texture = 0x16;
     if (random_u32() & 1) {
-        var_v0 = 3;
+        palette = 3;
     } else {
-        var_v0 = 4;
+        palette = 4;
     }
-    color_palette_random(var_v0, arg2, arg3, arg4);
-    *arg5 = 0xC8;
-    *arg6 = 0x401;
+    color_palette_random(palette, red, green, blue);
+    *colorAlpha = 0xC8;
+    *modes = 0x401;
 }
 void *joint_emitter_create_preset(s32, s16, s16, u8, u8, s32, const void *);
 
-s32 effect_character_body_fire_to_smoke(JointEmitterEffect *arg0) {
-    joint_emitter_create_preset((s32)arg0->actor, 3, 0, 0, arg0->unk_0C, arg0->link.group, D_800A7460);
-    arg0->timer = 0x80;
-    arg0->callback = -1;
+s32 effect_character_body_fire_to_smoke(JointEmitterEffect *emitter) {
+    joint_emitter_create_preset((s32)emitter->actor, 3, 0, 0, emitter->eventKey, emitter->link.group,
+                                gBodyFireToSmokeName);
+    emitter->timer = 0x80;
+    emitter->callback = -1;
     return 0;
 }
-s32 effect_character_tail_fire_to_smoke(JointEmitterEffect *arg0) {
-    joint_emitter_create_preset((s32)arg0->actor, 4, 0, 0, arg0->unk_0C, arg0->link.group, D_800A749C);
-    arg0->timer = 0x80;
-    arg0->callback = -1;
+s32 effect_character_tail_fire_to_smoke(JointEmitterEffect *emitter) {
+    joint_emitter_create_preset((s32)emitter->actor, 4, 0, 0, emitter->eventKey, emitter->link.group,
+                                gTailFireToSmokeName);
+    emitter->timer = 0x80;
+    emitter->callback = -1;
     return 0;
 }
 f32 sqrtf(f32);
@@ -85,83 +87,84 @@ f32 sqrtf(f32);
 void *memcpy(void *, const void *, u32);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 
-typedef struct Game1BB950Strip {
+typedef struct JointParticleStrip {
     u8 unk_0[0x2C];
     f32 width;
     f32 height;
     Vec3f position;
-    Vec3f target;
+    Vec3f previous;
     u8 unk_4C[0x74];
     u8 vertexTemplate[0x40];
     void *buffers[4];
     u8 unk_110[0x50];
     f32 swing;
-} Game1BB950Strip;
+} JointParticleStrip;
 
-void *func_1518E73C(Game1BB950Strip *arg0, s16 arg1) {
+void *joint_particle_build_swing_vertices(JointParticleStrip *strip, s16 view) {
     Vtx *verts;
     void *result;
-    f32 sinY;
-    f32 cosY;
-    f32 c;
-    f32 s;
-    f32 dist;
-    f32 speed;
-    f32 ac;
-    f32 bs;
-    f32 bc;
-    f32 as;
+    f32 viewCos;
+    f32 viewSin;
+    f32 cosine;
+    f32 sine;
+    f32 lateralSpeed;
+    f32 swingAngle;
+    f32 widthCos;
+    f32 heightSin;
+    f32 heightCos;
+    f32 widthSin;
 
     {
-        u8 angle;
-        s32 sign;
+        u8 angleByte;
+        s32 negateAngle;
         u8 fresh;
 
-        double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&verts, &fresh);
+        double_buffer_get(strip->buffers, view, 0x40, (void **)&verts, &fresh);
         // RULE-EXCEPTION: once-used copy, the reference stores the returned copy to its own slot (0x1518E77C sw $v0,0x70($sp)); returning verts scores 755 (frame 0x70)
         result = verts;
         if (verts != NULL) {
             if (fresh) {
-                memcpy(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
-                memcpy((Vtx *)arg0->buffers[arg1] + 4, arg0->vertexTemplate, 0x40);
+                memcpy(strip->buffers[view], strip->vertexTemplate, 0x40);
+                memcpy((Vtx *)strip->buffers[view] + 4, strip->vertexTemplate, 0x40);
             }
         } else {
             return NULL;
         }
-        cosY = gViewYawSin[arg1];
-        sinY = gViewYawCos[arg1];
-        sign = -1;
-        dist = ((arg0->target.x - arg0->position.x) * sinY - cosY * (arg0->target.z - arg0->position.z)) * gFrameTimeStepInverse;
-        if (dist < 0.0f) {
-            dist = -dist;
-            sign = 0;
+        viewSin = gViewYawSin[view];
+        viewCos = gViewYawCos[view];
+        negateAngle = -1;
+        lateralSpeed = ((strip->previous.x - strip->position.x) * viewCos -
+                        viewSin * (strip->previous.z - strip->position.z)) * gFrameTimeStepInverse;
+        if (lateralSpeed < 0.0f) {
+            lateralSpeed = -lateralSpeed;
+            negateAngle = 0;
         }
-        speed = arg0->swing * sqrtf(dist);
-        if (1.5707964f < speed) {
-            speed = 1.5707964f;
+        swingAngle = strip->swing * sqrtf(lateralSpeed);
+        if (1.5707964f < swingAngle) {
+            swingAngle = 1.5707964f;
         }
-        if (sign) {
-            speed = -speed;
+        if (negateAngle) {
+            swingAngle = -swingAngle;
         }
-        angle = speed * 40.743664f;
-        s = math_sin_byte(angle);
-        c = math_cos_byte(angle);
+        angleByte = swingAngle * 40.743664f;
+        sine = math_sin_byte(angleByte);
+        cosine = math_cos_byte(angleByte);
     }
-    ac = arg0->width * c;
-    as = arg0->width * s;
-    bs = arg0->height * s;
-    bc = arg0->height * c;
-    verts[0].v.ob[0] = arg0->position.x + ac * sinY;
-    verts[0].v.ob[1] = arg0->position.y + as;
-    verts[0].v.ob[2] = arg0->position.z - ac * cosY;
-    verts[1].v.ob[0] = arg0->position.x + -ac * sinY;
-    verts[1].v.ob[1] = arg0->position.y - as;
-    verts[1].v.ob[2] = arg0->position.z - -ac * cosY;
-    verts[2].v.ob[0] = arg0->position.x + -(ac + bs) * sinY;
-    verts[2].v.ob[1] = arg0->position.y + bc - as;
-    verts[2].v.ob[2] = arg0->position.z - -(ac + bs) * cosY;
-    verts[3].v.ob[0] = arg0->position.x + (ac - bs) * sinY;
-    verts[3].v.ob[1] = arg0->position.y + bc + as;
-    verts[3].v.ob[2] = arg0->position.z - (ac - bs) * cosY;
+    widthCos = strip->width * cosine;
+    widthSin = strip->width * sine;
+    heightSin = strip->height * sine;
+    heightCos = strip->height * cosine;
+    verts[0].v.ob[0] = strip->position.x + widthCos * viewCos;
+    verts[0].v.ob[1] = strip->position.y + widthSin;
+    verts[0].v.ob[2] = strip->position.z - widthCos * viewSin;
+    verts[1].v.ob[0] = strip->position.x + -widthCos * viewCos;
+    verts[1].v.ob[1] = strip->position.y - widthSin;
+    verts[1].v.ob[2] = strip->position.z - -widthCos * viewSin;
+    verts[2].v.ob[0] = strip->position.x + -(widthCos + heightSin) * viewCos;
+    verts[2].v.ob[1] = strip->position.y + heightCos - widthSin;
+    verts[2].v.ob[2] = strip->position.z - -(widthCos + heightSin) * viewSin;
+    verts[3].v.ob[0] = strip->position.x + (widthCos - heightSin) * viewCos;
+    verts[3].v.ob[1] = strip->position.y + heightCos + widthSin;
+    verts[3].v.ob[2] = strip->position.z - (widthCos - heightSin) * viewSin;
     return result;
 }

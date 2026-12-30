@@ -21,7 +21,7 @@ typedef struct GameAEB40NestedState {
     u8 field_1AD;
     u8 pad1AE;
     u8 unk_1AF;
-    s8 unk_1B0;
+    s8 lastTeamRespawnIndex;
     u8 pad1B1[7];
     f32 unk_1B8;
 } GameAEB40NestedState;
@@ -35,77 +35,79 @@ typedef struct GameAEB40Blend {
 
 void bzero(void *, s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-s32 func_1508114C(Actor *, void *, void *, void *, void *, void *, f32 *, s32 *, s32 *, s32 *, void *);
-s32 func_15081C20(void *arg0, void *arg1, Actor *arg2, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6);
+s32 shot_intersect_joint_spheres(Actor *, void *, void *, void *, void *, void *, f32 *, s32 *, s32 *, s32 *, void *);
+s32 shot_intersect_actor_ellipsoid(void *arg0, void *arg1, Actor *arg2, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6);
 
 typedef struct {
     f32 x;
     f32 y;
     f32 z;
-} Vec3fAEB40;
+} ShotRayVector;
 
 typedef struct {
     Actor *actor;
     f32 dist;
-    Vec3fAEB40 hit;
-    Vec3fAEB40 normal;
-    Vec3fAEB40 point;
-    Vec3fAEB40 start;
-    Vec3fAEB40 end;
+    ShotRayVector hit;
+    ShotRayVector normal;
+    ShotRayVector point;
+    ShotRayVector start;
+    ShotRayVector end;
     s16 surface[9];
     u16 joint;
-    u8 field_58;
+    u8 priority;
     u8 type;
-    u8 field_5A;
-    u8 pad5B;
-    PlacedObject *field_5C;
-    s32 field_60;
-} HitAEB40;
+    u8 sphereIndex;
+    u8 unk_5B;
+    PlacedObject *placedObject;
+    s32 surfaceFlags;
+} ShotRayHit;
 
-void shot_cast_ray(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, HitAEB40 *arg7, f32 arg8, s32 arg9, s32 arg10, s32 arg11, s8 arg12, s32 arg13, s32 arg14) {
+void shot_cast_ray(Actor *shooter, f32 originX, f32 originY, f32 originZ, f32 dirX, f32 dirY, f32 dirZ,
+                   ShotRayHit *result, f32 maxDistance, s32 skipWorld, s32 skipActors, s32 skipJointSpheres,
+                   s8 filterIndex, s32 filterArg, s32 excludedActors) {
     f32 sp124;
-    f32 sp120;
-    f32 sp11C;
-    f32 sp118;
+    f32 worldX;
+    f32 worldY;
+    f32 worldZ;
     f32 dist;
-    f32 sp110;
-    s32 sp10C;
-    s32 sp108;
+    f32 secondDistance;
+    s32 priority;
+    s32 joint;
     s32 sp104;
-    s32 sp100;
+    s32 localOffset;
     Actor *actor;
     s32 i;
     s32 best;
     s32 self;
     s32 r;
     u8 map[0x1C];
-    Vec3fAEB40 hit;
-    Vec3fAEB40 point;
-    Vec3fAEB40 normal;
-    Vec3fAEB40 start;
-    Vec3fAEB40 end;
-    s32 sp90;
-    s32 sp8C;
+    ShotRayVector hit;
+    ShotRayVector point;
+    ShotRayVector normal;
+    ShotRayVector start;
+    ShotRayVector end;
+    s32 sphereIndex;
+    s32 placedIndex;
 
-    start.x = arg1;
-    start.y = arg2;
-    start.z = arg3;
-    end.x = arg4;
-    end.y = arg5;
-    end.z = arg6;
-    arg7->dist = -1.0f;
-    arg7->actor = NULL;
-    arg7->type = 0;
-    arg7->start = start;
+    start.x = originX;
+    start.y = originY;
+    start.z = originZ;
+    end.x = dirX;
+    end.y = dirY;
+    end.z = dirZ;
+    result->dist = -1.0f;
+    result->actor = NULL;
+    result->type = 0;
+    result->start = start;
     best = -1;
-    arg7->end = end;
-    arg7->field_5C = NULL;
-    arg7->field_60 = 0;
-    if (arg8 == 0.0f) {
-        arg8 = 9999999.0f;
+    result->end = end;
+    result->placedObject = NULL;
+    result->surfaceFlags = 0;
+    if (maxDistance == 0.0f) {
+        maxDistance = 9999999.0f;
     }
-    if (arg0 != NULL) {
-        self = arg0->owner - 1;
+    if (shooter != NULL) {
+        self = shooter->owner - 1;
     } else {
         self = -1;
     }
@@ -119,24 +121,25 @@ void shot_cast_ray(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5
             map[actor->parentIndexPlusOne - 1] = i + 1;
         }
     }
-    if (arg9 == 0 && collision_cast_ray(arg1, arg2, arg3, arg4, arg5, arg6, &sp124, arg7->surface, &sp120, &sp11C, &sp118, &dist, &sp8C, &arg7->field_60, 0.0f) != 0 && dist < arg8) {
-        arg7->dist = dist;
-        arg7->type = 1;
-        arg7->hit.x = sp120;
-        arg7->hit.y = sp11C;
-        arg7->hit.z = sp118;
-        arg7->point = arg7->hit;
-        if (sp8C != -1) {
-            arg7->field_5C = &gPlacedObjects[sp8C];
+    if (skipWorld == 0 &&
+         collision_cast_ray(originX, originY, originZ, dirX, dirY, dirZ, &sp124, result->surface, &worldX, &worldY, &worldZ, &dist, &placedIndex, &result->surfaceFlags, 0.0f) != 0 && dist < maxDistance) {
+        result->dist = dist;
+        result->type = 1;
+        result->hit.x = worldX;
+        result->hit.y = worldY;
+        result->hit.z = worldZ;
+        result->point = result->hit;
+        if (placedIndex != -1) {
+            result->placedObject = &gPlacedObjects[placedIndex];
         } else {
-            arg7->field_5C = NULL;
+            result->placedObject = NULL;
         }
     }
-    if (arg10 != 0) {
+    if (skipActors != 0) {
         return;
     }
     for (i = 0; i != 0x19; i++) {
-        if ((1 << i) & arg14) {
+        if ((1 << i) & excludedActors) {
             continue;
         }
         if (self == i) {
@@ -149,123 +152,124 @@ void shot_cast_ray(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5
         if (actor->drawType == 3) {
             continue;
         }
-        if (actor == arg0) {
+        if (actor == shooter) {
             continue;
         }
         if (!(actor->noShoveFlags & 0x40)) {
             continue;
         }
-        if (arg12 != -1 && gShotFilterCallbacks[arg12](actor, arg0, arg13) == 0) {
+        if (filterIndex != -1 && gShotFilterCallbacks[filterIndex](actor, shooter, filterArg) == 0) {
             continue;
         }
-        if (arg11 == 0) {
-            r = func_1508114C(actor, &start, &end, &hit, &point, &normal, &dist, &sp90, &sp108, &sp10C, &sp100);
-            if (r > 0 && dist < arg8 && (arg7->dist == -1.0f || dist < arg7->dist) && best != map[i]) {
-                arg7->dist = dist;
-                arg7->actor = actor;
+        if (skipJointSpheres == 0) {
+            r = shot_intersect_joint_spheres(actor, &start, &end, &hit, &point, &normal, &dist, &sphereIndex,
+                                             &joint, &priority, &localOffset);
+            if (r > 0 && dist < maxDistance && (result->dist == -1.0f || dist < result->dist) && best != map[i]) {
+                result->dist = dist;
+                result->actor = actor;
                 best = i + 1;
-                arg7->field_58 = sp10C;
-                arg7->joint = sp108;
-                arg7->hit = hit;
-                arg7->normal = normal;
-                arg7->field_5A = sp90;
-                arg7->point = point;
-                arg7->type = 3;
+                result->priority = priority;
+                result->joint = joint;
+                result->hit = hit;
+                result->normal = normal;
+                result->sphereIndex = sphereIndex;
+                result->point = point;
+                result->type = 3;
             }
             if (r != -1) {
                 continue;
             }
         }
-        if (func_15081C20(&start, &end, actor, (s32)&hit, (s32)&point, &dist, &sp110) != 0 && dist < arg8 && (arg7->dist == -1.0f || dist < arg7->dist) && best != map[i]) {
-            arg7->dist = dist;
-            arg7->actor = actor;
+        if (shot_intersect_actor_ellipsoid(&start, &end, actor, (s32)&hit, (s32)&point, &dist, &secondDistance) != 0 && dist < maxDistance && (result->dist == -1.0f || dist < result->dist) && best != map[i]) {
+            result->dist = dist;
+            result->actor = actor;
             best = i + 1;
-            arg7->hit = hit;
-            arg7->point = point;
-            arg7->type = 2;
+            result->hit = hit;
+            result->point = point;
+            result->type = 2;
         }
     }
 }
 s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 s32 vector_normalize(void *, void *, f32 *, f32 *);
 
-s32 func_15081C20(void *arg0, void *arg1, Actor *arg2,
-                   s32 arg3, s32 arg4, f32 *arg5, f32 *arg6) {
+s32 shot_intersect_actor_ellipsoid(void *rayOrigin, void *rayDirection, Actor *actor,
+                   s32 outHit, s32 outSecondPoint, f32 *outDistance, f32 *outSecondDistance) {
     f32 world[3];
 
-    world[0] = arg2->x_position;
-    world[1] = arg2->y_position + (f32)arg2->hitCenterY;
-    world[2] = arg2->z_position;
+    world[0] = actor->x_position;
+    world[1] = actor->y_position + (f32)actor->hitCenterY;
+    world[2] = actor->z_position;
     {
         f32 origin[3];
         f32 direction[3];
         f32 center[3];
-        f32 scale = arg2->hitRadiusOverHeight;
-        f32 inverse = arg2->hitHeightOverRadius;
+        f32 scale = actor->hitRadiusOverHeight;
+        f32 inverse = actor->hitHeightOverRadius;
 
-        origin[0] = ((f32 *)arg0)[0];
-        origin[1] = ((f32 *)arg0)[1] * scale;
-        origin[2] = ((f32 *)arg0)[2];
-        direction[0] = ((f32 *)arg1)[0];
-        direction[1] = ((f32 *)arg1)[1] * scale;
-        direction[2] = ((f32 *)arg1)[2];
+        origin[0] = ((f32 *)rayOrigin)[0];
+        origin[1] = ((f32 *)rayOrigin)[1] * scale;
+        origin[2] = ((f32 *)rayOrigin)[2];
+        direction[0] = ((f32 *)rayDirection)[0];
+        direction[1] = ((f32 *)rayDirection)[1] * scale;
+        direction[2] = ((f32 *)rayDirection)[2];
         if (vector_normalize(direction, direction, NULL, NULL) == 0) {
             return 0;
         }
         center[0] = world[0];
         center[1] = world[1] * scale;
         center[2] = world[2];
-        if (ray_intersect_sphere(origin, direction, (Vec3f *)center, (f32)arg2->hitRadius,
-                           (Vec3f *)arg3, (Vec3f *)arg4, arg5, arg6) == 0) {
+        if (ray_intersect_sphere(origin, direction, (Vec3f *)center, (f32)actor->hitRadius,
+                           (Vec3f *)outHit, (Vec3f *)outSecondPoint, outDistance, outSecondDistance) == 0) {
             return 0;
         }
-        ((f32 *)arg3)[1] *= inverse;
-        ((f32 *)arg4)[1] *= inverse;
+        ((f32 *)outHit)[1] *= inverse;
+        ((f32 *)outSecondPoint)[1] *= inverse;
         {
             f32 delta[3];
 
-            delta[0] = ((f32 *)arg3)[0] - ((f32 *)arg0)[0];
-            delta[1] = ((f32 *)arg3)[1] - ((f32 *)arg0)[1];
-            delta[2] = ((f32 *)arg3)[2] - ((f32 *)arg0)[2];
-            *arg5 = vector_length(delta);
-            delta[0] = ((f32 *)arg4)[0] - ((f32 *)arg0)[0];
-            delta[1] = ((f32 *)arg4)[1] - ((f32 *)arg0)[1];
-            delta[2] = ((f32 *)arg4)[2] - ((f32 *)arg0)[2];
-            *arg6 = vector_length(delta);
+            delta[0] = ((f32 *)outHit)[0] - ((f32 *)rayOrigin)[0];
+            delta[1] = ((f32 *)outHit)[1] - ((f32 *)rayOrigin)[1];
+            delta[2] = ((f32 *)outHit)[2] - ((f32 *)rayOrigin)[2];
+            *outDistance = vector_length(delta);
+            delta[0] = ((f32 *)outSecondPoint)[0] - ((f32 *)rayOrigin)[0];
+            delta[1] = ((f32 *)outSecondPoint)[1] - ((f32 *)rayOrigin)[1];
+            delta[2] = ((f32 *)outSecondPoint)[2] - ((f32 *)rayOrigin)[2];
+            *outSecondDistance = vector_length(delta);
         }
     }
     return 1;
 }
-void func_1507DF10(void *, s32);
+void actor_hide_parts_by_hit_priority(void *, s32);
 
-void func_15081E0C(Actor *arg0, u16 arg1, u8 arg2) {
+void actor_apply_shot_part_damage(Actor *actor, u16 priority, u8 distant) {
     if (gMultiplayer == 0) {
-        if (arg0->health != 0) {
-            arg0->health = 7;
+        if (actor->health != 0) {
+            actor->health = 7;
         }
-        if ((arg2 == 0) || (arg1 != 0xA)) {
-            func_1507DF10(arg0, arg1);
+        if ((distant == 0) || (priority != 0xA)) {
+            actor_hide_parts_by_hit_priority(actor, priority);
         }
     }
 }
-void func_15104608(f32, f32, f32, s32);
-void func_1506AC8C(void *, s32, s32);
-void func_150D728C(void *, void *, f32 *, u8, s32);
-s32 func_150EB484(Vec3f *, f32 *, void *);
-void func_151D3480(void *, f32 *, void *, s32, u8, s32);
+void actor_shot_part_hit_noop(f32, f32, f32, s32);
+void actor_dispatch_projectile_effect(void *, s32, s32);
+void explosion_create_with_particle_streams(void *, void *, f32 *, u8, s32);
+s32 tank_factory_test_shot_segment(Vec3f *, f32 *, void *);
+void shot_create_surface_impact(void *, f32 *, void *, s32, u8, s32);
 void vector_to_yaw_pitch(void *, f32 *, f32 *);
 void spark_trail_burst_create_large(void *, u8, s32, void *);
-void func_150B6754(u8, s32);
+void shot_create_spark_flash(u8, s32);
 void actor_hide_head(void *);
 void actor_play_voice_sound(s32, void *);
 void actor_play_sound(s32, void *);
 void actor_create_head_burst(void *, u8, s32);
 void actor_create_hit_effects(void *, void *, void *, void *, u8, s32);
-void func_150D7120(void *, u8, s32);
+void explosion_create_with_particle_spread(void *, u8, s32);
 s32 actor_take_hit(void *, s32, u16, s32);
 
-s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
-    s32 sound;
+s32 shot_apply_hit(Actor *shooter, ShotRayHit *shot, u32 attackIndex) {
+    s32 attackMove;
     f32 yaw;
     f32 pitch;
     u8 collide;
@@ -275,16 +279,16 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
     s32 far;
 
     collide = 1;
-    if (arg0->extension != NULL) {
-        arg0->extension->attackCount++;
+    if (shooter->extension != NULL) {
+        shooter->extension->attackCount++;
     }
-    if (arg1->type == 0) {
+    if (shot->type == 0) {
         return 0;
     }
-    if (arg1->type == 1) {
+    if (shot->type == 1) {
         s32 effect;
 
-        switch (arg2) {
+        switch (attackIndex) {
         case 18:
             effect = 4;
             break;
@@ -305,7 +309,7 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
             break;
         case 13:
             effect = -1;
-            func_150D728C(arg1->surface, &arg1->hit, &arg1->end.x, 0xFF, 1);
+            explosion_create_with_particle_streams(shot->surface, &shot->hit, &shot->end.x, 0xFF, 1);
             break;
         case 5:
             if (gLevel == LEVEL_W2_TANK_FACTORY) {
@@ -313,32 +317,32 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
                 Vec3f near;
                 Vec3f farPoint;
 
-                near.x = arg1->hit.x + arg1->end.x * 5.0f;
-                near.y = arg1->hit.y + arg1->end.y * 5.0f;
-                near.z = arg1->hit.z + arg1->end.z * 5.0f;
-                farPoint.x = arg1->hit.x - arg1->end.x * 5.0f;
-                farPoint.y = arg1->hit.y - arg1->end.y * 5.0f;
-                farPoint.z = arg1->hit.z - arg1->end.z * 5.0f;
-                func_150EB484(&near, &farPoint.x, result);
+                near.x = shot->hit.x + shot->end.x * 5.0f;
+                near.y = shot->hit.y + shot->end.y * 5.0f;
+                near.z = shot->hit.z + shot->end.z * 5.0f;
+                farPoint.x = shot->hit.x - shot->end.x * 5.0f;
+                farPoint.y = shot->hit.y - shot->end.y * 5.0f;
+                farPoint.z = shot->hit.z - shot->end.z * 5.0f;
+                tank_factory_test_shot_segment(&near, &farPoint.x, result);
             }
         case 9:
         case 10:
             effect = -1;
-            func_15104608(arg1->hit.x, arg1->hit.y, arg1->hit.z, arg0->owner);
-            func_1506AC8C(arg0, 2, 0);
+            actor_shot_part_hit_noop(shot->hit.x, shot->hit.y, shot->hit.z, shooter->owner);
+            actor_dispatch_projectile_effect(shooter, 2, 0);
             break;
         default:
             effect = 5;
             break;
         }
         if (effect != -1) {
-            func_151D3480(&arg1->hit, &arg1->end.x, arg1->surface, effect & 0xFF, 0xFF, 1);
+            shot_create_surface_impact(&shot->hit, &shot->end.x, shot->surface, effect & 0xFF, 0xFF, 1);
         }
         return 1;
     }
-    actor = arg1->actor;
-    if (arg2 == 5 || arg2 == 9 || arg2 == 10) {
-        func_1506AC8C(arg0, 3, 0);
+    actor = shot->actor;
+    if (attackIndex == 5 || attackIndex == 9 || attackIndex == 10) {
+        actor_dispatch_projectile_effect(shooter, 3, 0);
     }
     if (actor->health == 0) {
         alive = 1;
@@ -349,46 +353,47 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
         return 2;
     }
     far = 0;
-    sound = D_80099AC4[arg2];
-    if (arg2 == 7 && gLevel == LEVEL_WMP_BEACH) {
-        sound = 0x27;
+    attackMove = D_80099AC4[attackIndex];
+    if (attackIndex == 7 && gLevel == LEVEL_WMP_BEACH) {
+        attackMove = 0x27;
     }
-    vector_to_yaw_pitch(&arg1->end, &yaw, &pitch);
-    if (arg1->type == 2) {
+    vector_to_yaw_pitch(&shot->end, &yaw, &pitch);
+    if (shot->type == 2) {
         if (actor->id == 0x94) {
             collide = 0;
-            spark_trail_burst_create_large(&arg1->hit, 0xFF, 1, (void *)arg2);
-            func_150B6754(0xFF, 1);
+            spark_trail_burst_create_large(&shot->hit, 0xFF, 1, (void *)attackIndex);
+            shot_create_spark_flash(0xFF, 1);
         }
-    } else if (arg1->type == 3) {
-        if (gMultiplayer == 0 && (actor->id == 0x9F || actor->id == 0xA0) && arg1->dist > 1000.0f) {
+    } else if (shot->type == 3) {
+        if (gMultiplayer == 0 && (actor->id == 0x9F || actor->id == 0xA0) && shot->dist > 1000.0f) {
             far = 1;
         }
-        if (arg1->field_58 == 10 && (actor->extension == NULL || ((GameAEB40NestedState *)actor->extension)->field_1AD == 0) && far == 0) {
-            if (arg2 != 2 && arg2 != 0x12 && arg2 != 0xB && arg2 != 0xC) {
+        if (shot->priority == 10 && (actor->extension == NULL ||
+             ((GameAEB40NestedState *)actor->extension)->field_1AD == 0) && far == 0) {
+            if (attackIndex != 2 && attackIndex != 0x12 && attackIndex != 0xB && attackIndex != 0xC) {
                 actor_hide_head(actor);
                 if (actor->extension != NULL) {
                     ((GameAEB40NestedState *)actor->extension)->field_1AD = 1;
                 }
-                if (actor->id == 0x80 && arg1->field_5A == 0 && arg1->normal.y < arg1->hit.y - 5.5f) {
+                if (actor->id == 0x80 && shot->sphereIndex == 0 && shot->normal.y < shot->hit.y - 5.5f) {
                     actor_play_voice_sound((random_u32() & 7) + 0x2E3, actor);
                 }
                 actor_create_head_burst(actor, 0xFF, 1);
-                sound = 0x20;
+                attackMove = 0x20;
                 if ((actor->id == 0x9F || actor->id == 0xA0) && actor->unk2EC != 0) {
-                    sound = 0x3D;
+                    attackMove = 0x3D;
                 }
                 actor_play_sound(0xAA, actor);
             } else {
                 actor_play_sound(0x107, actor);
             }
-            if (arg2 != 0xB && arg2 != 0xC && actor->health != 0) {
+            if (attackIndex != 0xB && attackIndex != 0xC && actor->health != 0) {
                 actor->health = 1;
             }
         } else if (actor->id == 0x9F || actor->id == 0xA0) {
-            func_15081E0C(actor, arg1->field_58, far);
+            actor_apply_shot_part_damage(actor, shot->priority, far);
         }
-        switch (arg2) {
+        switch (attackIndex) {
         case 2:
             effect2 = 0x2A;
             break;
@@ -408,36 +413,36 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
         if (effect2 != 0 && actor->health < 2) {
             Actor spawn;
 
-            spawn.x_position = arg1->hit.x;
-            spawn.y_position = arg1->hit.y;
-            spawn.z_position = arg1->hit.z;
+            spawn.x_position = shot->hit.x;
+            spawn.y_position = shot->hit.y;
+            spawn.z_position = shot->hit.z;
             spawn.pitch = pitch;
             spawn.yaw = yaw + 180.0f;
             spawn.roll = 0.0f;
             spawn.xz_scale = actor->xz_scale;
             spawn.y_scale = actor->y_scale;
-            attachment_create_from_actor_transform(&spawn, actor, effect2, arg1->joint, 1, 0);
-            if (arg1->field_58 == 10) {
-                sound = 0x20;
+            attachment_create_from_actor_transform(&spawn, actor, effect2, shot->joint, 1, 0);
+            if (shot->priority == 10) {
+                attackMove = 0x20;
             }
         }
     }
     if (collide) {
-        actor_create_hit_effects(arg1->actor, &arg1->hit, &arg1->point, &arg1->end, 0xFF, 1);
+        actor_create_hit_effects(shot->actor, &shot->hit, &shot->point, &shot->end, 0xFF, 1);
     }
-    if (D_80099AD1 == &D_80099AC4[arg2]) {
-        func_150D7120(&arg1->hit, 0xFF, 1);
+    if (D_80099AD1 == &D_80099AC4[attackIndex]) {
+        explosion_create_with_particle_spread(&shot->hit, 0xFF, 1);
     }
     if (alive == 0) {
-        actor_take_hit(actor, sound | 0x80000, (yaw - 90.0f) * 182.04445f, arg0 - gActors);
+        actor_take_hit(actor, attackMove | 0x80000, (yaw - 90.0f) * 182.04445f, shooter - gActors);
     }
     return 2;
 }
 s32 view_test_box(void *, void *, f32, f32, f32, f32, f32, f32);
 s32 actor_spawn(SpawnRecord *, s32, s32, s32, s32);
 
-s32 func_150825C0(s32 arg0, s32 arg1) {
-    f32 radius;
+s32 spawns_try_record(s32 index, s32 arg1) {
+    f32 radiusSquared;
     s32 i;
     u8 flags;
     u8 mode;
@@ -446,29 +451,29 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
     f32 dx;
     f32 dz;
 
-    if (gSpawnStates[arg0] != 0) {
+    if (gSpawnStates[index] != 0) {
         return 0;
     }
-    if (gSpawnRecords[arg0].inactive == 1) {
+    if (gSpawnRecords[index].inactive == 1) {
         return 0;
     }
-    if (gSpawnRecords[arg0].x == 0x7FFF) {
+    if (gSpawnRecords[index].x == 0x7FFF) {
         return 0;
     }
-    if (gSpawnDelays[arg0]) {
-        gSpawnDelays[arg0] = (gFrameSteps >= gSpawnDelays[arg0]) ? 0 : gSpawnDelays[arg0] - gFrameSteps;
+    if (gSpawnDelays[index]) {
+        gSpawnDelays[index] = (gFrameSteps >= gSpawnDelays[index]) ? 0 : gSpawnDelays[index] - gFrameSteps;
         return 0;
     }
-    flags = gSpawnRecords[arg0].spawnFlags;
-    if (arg0 >= 5) {
+    flags = gSpawnRecords[index].spawnFlags;
+    if (index >= 5) {
         mode = flags & 6;
         if (mode != 0) {
             if (mode == 2) {
-                radius = 422500.0f;
+                radiusSquared = 422500.0f;
             } else if (mode == 4) {
-                radius = 1690000.0f;
+                radiusSquared = 1690000.0f;
             } else {
-                radius = 7562500.0f;
+                radiusSquared = 7562500.0f;
             }
             blocked = 1;
             for (i = 0; i < gPlayerCountWithBots; i++) {
@@ -479,12 +484,12 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
                     continue;
                 }
                 if ((1 << gActors[i].playerIndex) & gPlayerState.playerMask) {
-                    dx = gActors[i].x_position - gSpawnRecords[arg0].x;
-                    dz = gActors[i].z_position - gSpawnRecords[arg0].z;
+                    dx = gActors[i].x_position - gSpawnRecords[index].x;
+                    dz = gActors[i].z_position - gSpawnRecords[index].z;
                     // RULE-EXCEPTION: in-place update, the reference squares dx and dz in their own registers (0x150827C8 mul.s $f0,$f0,$f0); dx * dx + dz * dz scores 30
                     dx *= dx;
                     dz *= dz;
-                    if (dx + dz <= radius) {
+                    if (dx + dz <= radiusSquared) {
                         blocked = 0;
                         break;
                     }
@@ -498,8 +503,8 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
     if (flags & 8) {
         allowed = 1;
         for (i = 0; i <= gViewLastIndex; i++) {
-            if (view_test_box(&gViews[i], gViewMatricesFloat + i * 0x40, gSpawnRecords[arg0].x,
-                              gSpawnRecords[arg0].y + 150, gSpawnRecords[arg0].z, 150.0f, 150.0f,
+            if (view_test_box(&gViews[i], gViewMatricesFloat + i * 0x40, gSpawnRecords[index].x,
+                              gSpawnRecords[index].y + 150, gSpawnRecords[index].z, 150.0f, 150.0f,
                               20000.0f) != 0) {
                 allowed = 0;
             }
@@ -508,35 +513,35 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
             return 0;
         }
     }
-    return actor_spawn(&gSpawnRecords[arg0], arg0, 0, 0, 0);
+    return actor_spawn(&gSpawnRecords[index], index, 0, 0, 0);
 }
-s32 func_150825C0(s32, s32);
+s32 spawns_try_record(s32, s32);
 
-void spawns_update(s32 level, s32 arg1, s32 arg2) {
+void spawns_update(s32 level, s32 arg1, s32 prefix) {
     s32 current;
     s32 end;
     s32 start;
 
-    if (arg2 != 0) {
+    if (prefix != 0) {
         start = 0;
-        end = D_800D2101;
+        end = gSpawnPrefixCount;
     } else {
-        start = D_800D2101;
+        start = gSpawnPrefixCount;
         end = gSpawnRecordCount;
     }
     current = start;
     if (start < end) {
         do {
-            func_150825C0(current, arg1);
+            spawns_try_record(current, arg1);
             current++;
         } while (current != end);
     }
 }
 
-void func_150829D8(Actor *arg0) {
-    arg0->noShoveFlags &= 0xF7FFFFFD;
-    arg0->noShoveFlags |= 4;
-    if ((arg0->extension != 0) && (((GameAEB40NestedState *)arg0->extension)->field_56 == 0)) {
+void actor_init_no_shove_flags(Actor *actor) {
+    actor->noShoveFlags &= 0xF7FFFFFD;
+    actor->noShoveFlags |= 4;
+    if ((actor->extension != 0) && (((GameAEB40NestedState *)actor->extension)->field_56 == 0)) {
         switch (gLevel) {
             case LEVEL_W1_BULL_PADDOCK:
             case LEVEL_W2_BOILERROOM:
@@ -553,7 +558,7 @@ void func_150829D8(Actor *arg0) {
             case LEVEL_W1_RAPTOR_NEST_FLOODED:
                 break;
             default:
-                arg0->noShoveFlags |= 2;
+                actor->noShoveFlags |= 2;
                 break;
         }
     }
@@ -569,12 +574,12 @@ s32 actor_allocate_animation(Actor *, s32, s32, f32);
 s32 actor_prepare_representation_model(Actor *, s32, s32, s32);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 s32 player_get_stat(s16, s16);
-struct GameAEB40CommandState;
-void func_15083384(struct GameAEB40CommandState *, s32);
+struct ActorAppearanceState;
+void actor_apply_appearance(struct ActorAppearanceState *, s32);
 void actor_allocate_view_lights(Actor *);
-s32 func_15084CB0(s32);
+s32 actor_find_sound_table(s32);
 s32 actor_create_start_effects(Actor *);
-void func_15084C30(Actor *);
+void actor_randomize_model_94_animation(Actor *);
 u8 *actor_find_free(void);
 
 s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
@@ -626,7 +631,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
         ((GameAEB40NestedState *)actor->extension)->unk_1B8 = 5.0f;
     }
     actor->unique_id = spawnRecord->id;
-    actor->unk1D0 = 2;
+    actor->wantedBlendTime = 2;
     actor->xz_scale = spawnRecord->xzScale;
     actor->y_scale = spawnRecord->yScale;
     actor->targetXzScale = spawnRecord->xzScale;
@@ -635,7 +640,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
     actor->x_position = spawnRecord->x;
     actor->y_position = spawnRecord->y;
     actor->z_position = spawnRecord->z;
-    actor->unk212[0] = 0xFF;
+    actor->pathNodeHints[0] = 0xFF;
     actor->pathNode = 0xFF;
     actor->previousPathNode = 0xFF;
     actor->goalPathNode = 0xFF;
@@ -660,12 +665,12 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
             actor->team = player_get_team(actor->playerIndex);
             actor->extension->grenade_count = gStartingGrenades;
             ((GameAEB40NestedState *)actor->extension)->unk_1AF = 0x40;
-            ((GameAEB40NestedState *)actor->extension)->unk_1B0 = -1;
+            ((GameAEB40NestedState *)actor->extension)->lastTeamRespawnIndex = -1;
         }
         actor->health = spawnRecord->healthAndFlags & 0xF;
         actor->moveTurnStep = spawnRecord->moveTurnStep;
         actor->faceTurnStep = actor->moveTurnStep;
-        actor->unk221 = 1;
+        actor->pathStep = 1;
         actor->defaultNearRange = spawnRecord->defaultNearRange;
         actor->sightRange = spawnRecord->sightRange;
         actor->moveAngle = spawnRecord->heading << 8;
@@ -682,7 +687,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
             actor->removeBelowY = actor->y_position - 500.0f;
         }
         if (actor->noShoveFlags & 0x800000) {
-            D_800C67F0 = 1;
+            gActorCullCandidateSeen = 1;
         }
         actor->zoneSetId = spawnRecord->zoneSetId;
         actor->drawFlags = spawnRecord->drawFlags;
@@ -698,9 +703,9 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
         actor->deceleration = 0x64;
         actor->motionFlags |= 2;
         actor_apply_character_defaults(actor, model, spawnRecord);
-        low = spawnRecord->unk_13 & 0x7F;
-        actor->unk92 = ((spawnRecord->unk_13 & 0x80) << 8) | low;
-        actor->unk90 = spawnRecord->unk_14;
+        low = spawnRecord->objectLink & 0x7F;
+        actor->objectLink = ((spawnRecord->objectLink & 0x80) << 8) | low;
+        actor->objectOffsetY = spawnRecord->objectOffsetY;
         actor_assign_model(index, model, 1);
     }
     if (model != 0xFF) {
@@ -716,16 +721,16 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
     }
     if (actor->playerIndex != 0xFF) {
         actor->health = player_get_stat(actor->playerIndex, 4);
-        actor->unkB2 = D_800D2132;
-        func_150829D8(actor);
-        func_15083384((struct GameAEB40CommandState *)actor, player_get_stat(index, 1));
+        actor->airUsedTicks = gLevelChangeAirUsedTicks;
+        actor_init_no_shove_flags(actor);
+        actor_apply_appearance((struct ActorAppearanceState *)actor, player_get_stat(index, 1));
     }
     if (((actor->drawFlags & 0xC) == 8) || ((actor->drawFlags & 0xC) == 0xC)) {
         actor_allocate_view_lights(actor);
     } else {
         actor->ambientLight = 0;
     }
-    actor->soundTableIndex = func_15084CB0(model);
+    actor->soundTableIndex = actor_find_sound_table(model);
     if (gMultiplayer != 0) {
         variant = player_get_team(actor->playerIndex);
         if (variant >= 4) {
@@ -753,7 +758,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
     kind = actor_get_override_or_base_representation_model(actor);
     found = 0;
     for (i = 0; i < 2; i++) {
-        if (kind == D_800A7230[i].set) {
+        if (kind == gModelMorphConfigs[i].set) {
             found = 1;
             break;
         }
@@ -767,7 +772,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
             alloc->unk_04 = 1.0f;
         }
     }
-    func_15084C30(actor);
+    actor_randomize_model_94_animation(actor);
     return index + 1;
 }
 void *light_alloc_array(s32);                              /* extern */
@@ -795,51 +800,51 @@ void actor_allocate_view_lights(Actor *actor) {
         actor->ambientLight = light_alloc_ambient();
     }
 }
-typedef struct GameAEB40CommandState {
-    u8 pad00[0x94];
-    u32 flags;
-    u8 pad98[0x284];
-    u8 *nested;
-} GameAEB40CommandState;
+typedef struct ActorAppearanceState {
+    u8 unk_0[0x94];
+    u32 hiddenParts;
+    u8 unk_98[0x284];
+    u8 *extension;
+} ActorAppearanceState;
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 
-void func_15083384(GameAEB40CommandState *arg0, s32 arg1) {
-    s32 command = -1;
+void actor_apply_appearance(ActorAppearanceState *actor, s32 appearance) {
+    s32 attachmentSet = -1;
 
-    switch (arg1) {
+    switch (appearance) {
     case 37:
     case 38:
-        if (arg0->nested != 0) {
-            arg0->nested[0x1B2] = 1;
+        if (actor->extension != 0) {
+            actor->extension[0x1B2] = 1;
         }
         break;
     case 9:
-        arg0->flags |= 2;
+        actor->hiddenParts |= 2;
         break;
     case 13:
-        command = 0x76;
+        attachmentSet = 0x76;
         break;
     case 14:
-        command = 0x78;
+        attachmentSet = 0x78;
         break;
     case 15:
-        command = 0x77;
-        arg0->flags |= 2;
+        attachmentSet = 0x77;
+        actor->hiddenParts |= 2;
         break;
     case 29:
     case 30:
     case 31:
     case 32: {
-        s32 group = arg1 - 29;
+        s32 group = appearance - 29;
 
-        arg0->flags = 0x1E;
+        actor->hiddenParts = 0x1E;
         if (group < 2) {
-            arg0->flags &= ~0x14;
+            actor->hiddenParts &= ~0x14;
         } else {
-            arg0->flags &= ~8;
+            actor->hiddenParts &= ~8;
         }
         if (group >> 1) {
-            arg0->flags &= ~2;
+            actor->hiddenParts &= ~2;
         }
     }
         break;
@@ -855,61 +860,61 @@ void func_15083384(GameAEB40CommandState *arg0, s32 arg1) {
     case 26:
     case 27:
     case 28: {
-        s32 group = (arg1 - 17) >> 2;
+        s32 group = (appearance - 17) >> 2;
 
-        arg0->flags = 0x3E;
+        actor->hiddenParts = 0x3E;
         switch (group) {
-        case 0: arg0->flags &= ~4; break;
-        case 1: arg0->flags &= ~8; break;
-        case 2: arg0->flags &= ~0x10; break;
+        case 0: actor->hiddenParts &= ~4; break;
+        case 1: actor->hiddenParts &= ~8; break;
+        case 2: actor->hiddenParts &= ~0x10; break;
         }
-        switch (arg1 - (group << 2) - 17) {
-        case 1: arg0->flags &= ~2; break;
-        case 2: arg0->flags &= ~0x20; break;
-        case 3: arg0->flags &= ~0x22; break;
+        switch (appearance - (group << 2) - 17) {
+        case 1: actor->hiddenParts &= ~2; break;
+        case 2: actor->hiddenParts &= ~0x20; break;
+        case 3: actor->hiddenParts &= ~0x22; break;
         }
     }
         break;
     }
-    if (command != -1) {
-        actor_add_attachment_set((s32)arg0, command, 0.0f, 0);
+    if (attachmentSet != -1) {
+        actor_add_attachment_set((s32)actor, attachmentSet, 0.0f, 0);
     }
 }
 typedef struct {
     u8 *entries;
     u8 count;
-    u8 pad5[3];
-} GameAEB40EntryList;
+    u8 unk_5[3];
+} AttachmentSet;
 
-extern GameAEB40EntryList gAttachmentSets[];
+extern AttachmentSet gAttachmentSets[];
 s32 actor_spawn_child(s32, s32, s32, s32, s32, s32, s32, s32, f32);
 s32 attachment_create(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8 *, s32, s32, s32);
 
-s32 actor_add_attachment_set(s32 arg0, s32 arg1, f32 animationSpeed, s32 lifetime) {
+s32 actor_add_attachment_set(s32 actor, s32 setId, f32 animationSpeed, s32 lifetime) {
     u8 *entry;
     s32 index;
     s32 result;
     u8 *entries;
 
-    arg1 -= 1;
+    setId -= 1;
     result = 0;
-    entries = gAttachmentSets[arg1].entries;
-    for (index = 0; index < gAttachmentSets[arg1].count; index++) {
+    entries = gAttachmentSets[setId].entries;
+    for (index = 0; index < gAttachmentSets[setId].count; index++) {
         entry = entries + index * 0x10;
         if (entry[3] == 0) {
-            result = actor_spawn_child(arg0, entry[1], entry[0], 0,
+            result = actor_spawn_child(actor, entry[1], entry[0], 0,
                                     entry[2], entry[4], entry[5], entry[6], animationSpeed);
         } else {
-            s32 special;
+            s32 animationSet;
 
             if (entry[3] == 2) {
-                special = entry[6];
+                animationSet = entry[6];
             } else {
-                special = -1;
+                animationSet = -1;
             }
-            result = attachment_create(arg0, entry[0], entry[1], entry[7],
-                                   entry[4], entry[5], lifetime, arg1 + 1,
-                                   entry[2], entry + 8, special,
+            result = attachment_create(actor, entry[0], entry[1], entry[7],
+                                   entry[4], entry[5], lifetime, setId + 1,
+                                   entry[2], entry + 8, animationSet,
                                    entry[0xE], entry[0xF]);
         }
     }
@@ -920,33 +925,33 @@ void actor_remove_attachments_by_id(void *, s32);
 Actor *actor_find_active_by_id(s32);
 void actor_remove(Actor *, s32);
 
-void actor_remove_attachment_set(Actor *arg0, s32 arg1) {
-    s32 var_s1;
-    Actor *temp_v0;
-    GameAEB40EntryList *temp_s2;
+void actor_remove_attachment_set(Actor *actor, s32 setOrEntry) {
+    s32 index;
+    Actor *child;
+    AttachmentSet *set;
     s32 first;
 
-    actor_remove_attachments_by_id(arg0, arg1);
-    arg1 -= 1;
-    temp_s2 = &gAttachmentSets[arg1];
-    first = (s32)temp_s2->entries;
-    var_s1 = 0;
-    if ((s32)temp_s2->count > 0) {
-        arg1 = first;
+    actor_remove_attachments_by_id(actor, setOrEntry);
+    setOrEntry -= 1;
+    set = &gAttachmentSets[setOrEntry];
+    first = (s32)set->entries;
+    index = 0;
+    if ((s32)set->count > 0) {
+        setOrEntry = first;
         do {
-            if (((GameAEB40Entry *)arg1)->unk_03 == 0) {
-                temp_v0 = actor_find_active_by_id(((GameAEB40Entry *)arg1)->unk_00);
-                if ((temp_v0 != NULL) &&
-                    (temp_v0->parentIndexPlusOne == (((s32)(arg0 - gActors)) + 1))) {
-                    actor_remove(temp_v0, 0);
+            if (((AttachmentSetEntry *)setOrEntry)->kind == 0) {
+                child = actor_find_active_by_id(((AttachmentSetEntry *)setOrEntry)->modelIndex);
+                if ((child != NULL) &&
+                    (child->parentIndexPlusOne == (((s32)(actor - gActors)) + 1))) {
+                    actor_remove(child, 0);
                 }
             }
-            var_s1 += 1;
-            arg1 += 0x10;
-        } while (var_s1 < (s32)temp_s2->count);
+            index += 1;
+            setOrEntry += 0x10;
+        } while (index < (s32)set->count);
     }
 }
-s32 func_1502B020(s32, s32, ...);
+s32 asset_find_rom_address(s32, s32, ...);
 s32 actor_get_animation_model_representative(void *);
 
 /* Semantic role: actor_assign_model.
@@ -980,7 +985,7 @@ void actor_assign_model(s32 arg0, s32 arg1, s32 arg2) {
     }
     state->animationModel = actor_get_animation_model_representative(state);
     if (gModelAnimationRouteCounts[state->animationModel] != 0) {
-        state->unk_58 = (u8 *)func_1502B020(0, 2, 2, state->animationModel);
+        state->unk_58 = (u8 *)asset_find_rom_address(0, 2, 2, state->animationModel);
     }
 }
 void *memory_alloc(s32, s32, s32, s32);
@@ -1043,7 +1048,7 @@ void actor_apply_character_defaults(Actor *actor, s32 modelIndex, SpawnRecord *s
         actor->textureIndex[1] = defaults->texture1;
         actor->shadowSize = defaults->shadowSize;
         if (defaults->linkedCount != 0) {
-            actor->representationModels = D_80086CAC[defaults->linkedList];
+            actor->representationModels = gActorRepresentationModelLists[defaults->linkedList];
             actor->automaticRepresentationCount = defaults->linkedCount;
         }
         actor->representationCount =
@@ -1056,25 +1061,25 @@ void actor_apply_character_defaults(Actor *actor, s32 modelIndex, SpawnRecord *s
 s32 model_load_animation_routes(s32, s32);
 s32 model_load_bank11_defaults(s32, s32);
 u8 *actor_find_free(void);
-void func_150615DC(void *);
+void actor_reset_opacity(void *);
 void actor_assign_model(s32, s32, s32);
 
-s32 actor_spawn_child(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
-    s32 arg4, s32 arg5, s32 arg6, s32 arg7, f32 animationSpeed) {
+s32 actor_spawn_child(s32 parentAddress, s32 parentJoint, s32 modelIndex, s32 arg3,
+    s32 interactionState, s32 childFlags, s32 inheritScale, s32 animationId, f32 animationSpeed) {
     Actor *parent;
     Actor *actor;
     s32 mode;
     s32 index;
     u32 restore;
 
-    parent = (Actor *)arg0;
+    parent = (Actor *)parentAddress;
     model_load_bank11_defaults(modelIndex, 0);
     model_load_animation_routes(modelIndex, 0);
     actor = (Actor *)actor_find_free();
     actor->unique_id = 0xFF - (actor - gActors);
     actor->unkAB = arg3;
-    actor->interaction_state = arg4;
-    func_150615DC(actor);
+    actor->interaction_state = interactionState;
+    actor_reset_opacity(actor);
     actor->scriptKey = 1;
     actor->health = 1;
     actor->immune = 0xFF;
@@ -1091,7 +1096,7 @@ s32 actor_spawn_child(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
     actor->unk_1E0[0] = parent->unk_1E0[0];
     actor->unk_1E0[1] = parent->unk_1E0[1];
     actor->unk_1E0[2] = parent->unk_1E0[2];
-    if (arg6 == 0) {
+    if (inheritScale == 0) {
         actor->xz_scale = 1.0f;
         actor->y_scale = 1.0f;
         actor->targetXzScale = 1.0f;
@@ -1102,15 +1107,15 @@ s32 actor_spawn_child(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
         actor->targetXzScale = parent->targetXzScale;
         actor->targetYScale = parent->targetYScale;
     }
-    actor->unk101 = arg6;
-    actor->unk_AC = arg5;
+    actor->unk101 = inheritScale;
+    actor->unk_AC = childFlags;
     model_load_bank11_defaults(modelIndex, 0);
-    if (arg5 & 1) {
+    if (childFlags & 1) {
         actor->noShoveFlags |= 0x4000;
         actor->scaledRadius = actor->xz_scale * (f32)gModelDescriptors[modelIndex]->radius;
     }
     mode = 0;
-    if (arg5 & 2) {
+    if (childFlags & 2) {
         mode = 1;
     }
     for (index = 0; index <= gViewLastIndex; index++) {
@@ -1130,33 +1135,33 @@ s32 actor_spawn_child(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
     }
     actor_apply_character_defaults(actor, modelIndex, 0);
     actor_assign_model(actor - gActors, modelIndex, 1);
-    actor_allocate_animation(actor, arg7, mode, animationSpeed);
+    actor_allocate_animation(actor, animationId, mode, animationSpeed);
     if (restore != 0) {
         gCutsceneActorsOnly = 1;
     }
     return (s32)actor;
 }
 
-s32 func_15083DA0(void) {
-    s32 var_v0;
-    s32 var_v1;
+s32 spawns_choose_record_id(void) {
+    s32 index;
+    s32 candidate;
     s32 temp_v1;
 
-    var_v1 = 1;
-    var_v0 = 0;
+    candidate = 1;
+    index = 0;
     if ((s32) gSpawnRecordCount > 0) {
         do {
-            if (var_v1 == gSpawnRecords[var_v0].id) {
-                var_v1 += 1;
-                var_v0 = 0;
+            if (candidate == gSpawnRecords[index].id) {
+                candidate += 1;
+                index = 0;
             }
-            var_v0 += 1;
-        } while (var_v0 < (s32) gSpawnRecordCount);
+            index += 1;
+        } while (index < (s32) gSpawnRecordCount);
     }
-    if (var_v1 >= 0x100) {
-        var_v1 = 0xFF;
+    if (candidate >= 0x100) {
+        candidate = 0xFF;
     }
-    return var_v1;
+    return candidate;
 }
 s32 spawn_find_index_by_id(u8 arg0) {
     s32 i;
@@ -1249,7 +1254,7 @@ s32 actor_prepare_representation_vertices(Actor *actor, s32 representation) {
         if (actor->representationVertices[representation][0] == 0 ||
             actor->representationVertices[representation][0] == gModelVertices[model]) {
             if (gModelVertexReferences[model] != 0) {
-                size = D_800C57A0[model] * 0x10;
+                size = gModelVertexCounts[model] * 0x10;
                 actor->representationVertices[representation][0] = memory_alloc(size, 1, 2, 2);
                 if (actor->representationVertices[representation][0] == 0) {
                     failed = 1;
@@ -1276,7 +1281,7 @@ s32 actor_prepare_representation_vertices(Actor *actor, s32 representation) {
                 (i == 1 && actor->representationVertices[representation][0] ==
                     actor->representationVertices[representation][1])) {
                 if (gModelVertexReferences[model] != 0) {
-                    size = D_800C57A0[model] * 0x10;
+                    size = gModelVertexCounts[model] * 0x10;
                     actor->representationVertices[representation][i] = memory_alloc(size, 1, 2, 2);
                     if (actor->representationVertices[representation][i] == 0) {
                         failed = 1;
@@ -1373,7 +1378,7 @@ void actor_load_representation_resources(u8 *spawnRecord, s32 arg1, s32 arg2) {
         if (modelCount == 0) {
             modelCount = 1;
         } else {
-            modelIndices = D_80086CAC[defaults->linkedList];
+            modelIndices = gActorRepresentationModelLists[defaults->linkedList];
         }
         modelOffset = 0;
         modelEntry = modelIndices;
@@ -1458,7 +1463,7 @@ void actor_release_model_resources(Actor *actor) {
             if (freeRoute) {
                 if (gModelAnimationRoutes[list[i]] != NULL) {
                     route = gModelAnimationRoutes[list[i]];
-                    memory_set_tag((s32)((GameA28B0RouteHeader *)route - 1), 3);
+                    memory_set_tag((s32)((ModelRouteHeader *)route - 1), 3);
                     for (k = 0; k < 187; k++) {
                         if (route == gModelAnimationRoutes[k]) {
                             gModelAnimationRoutes[k] = NULL;
@@ -1479,8 +1484,8 @@ void actor_release_model_resources(Actor *actor) {
                     if (gModelVertexBatches[model] != NULL) {
                         memory_free((s32)gModelVertexBatches[model]);
                         gModelVertexBatches[model] = NULL;
-                        memory_free((s32)D_800C6070[model]);
-                        D_800C6070[model] = NULL;
+                        memory_free((s32)gModelTriangleOffsets[model]);
+                        gModelTriangleOffsets[model] = NULL;
                     }
                     // RULE-EXCEPTION: value-neutral cast, the reference loads, tests and passes one copy in $a0 (0x15084948-0x15084954); without it a move $a0,$v0 is added
                     if ((s32)gModelSavedTextureCoords[model] != 0) {
@@ -1572,27 +1577,27 @@ void model_update_release_timers(void) {
     }
 }
 
-void func_15084C30(Actor *arg0) {
+void actor_randomize_model_94_animation(Actor *actor) {
     struct {
-        u32 pad;
-        struct197 *ptr;
+        u32 unk_0;
+        struct197 *animation;
     } local;
-    f32 value;
+    f32 animationTime;
 
-    if (arg0->id == 0x94) {
-        local.ptr = arg0->animation;
-        value = (f32)(random_u32() % (u32)(s32)local.ptr->duration);
-        local.ptr->animationTime = value;
+    if (actor->id == 0x94) {
+        local.animation = actor->animation;
+        animationTime = (f32)(random_u32() % (u32)(s32)local.animation->duration);
+        local.animation->animationTime = animationTime;
     }
 }
 
-s32 func_15084CB0(s32 arg0) {
+s32 actor_find_sound_table(s32 model) {
     s32 i;
     s32 result;
 
     result = 0;
-    for (i = 0; i < D_800BE590; i++) {
-        if (arg0 == D_800BE598[i]) {
+    for (i = 0; i < gActorSoundTableCount; i++) {
+        if (model == gActorSoundTableModels[i]) {
             result = i;
             break;
         }
@@ -1600,89 +1605,106 @@ s32 func_15084CB0(s32 arg0) {
     return result;
 }
 
-typedef s32 (*GameAEB40Filter)(Actor *, void *, s32);
+typedef s32 (*ShotFilterCallback)(Actor *, void *, s32);
 
 /* Model index lists and command entry lists in this unit's .rodata. */
 
 /*
  * This unit's complete .data section, 0x80086C90-0x8008723C plus
  * end-of-object padding to 0x80087240, in address order. game_200930 reads
- * gShotFilterCallbacks and game_981E0 reads D_80086CAC; both keep their extern.
+ * gShotFilterCallbacks and game_981E0 reads gActorRepresentationModelLists; both keep their extern.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 /* Hit filters shot_cast_ray calls by index; handlers of later units. */
 s32 (*gShotFilterCallbacks[5])(Actor *, void *, s32) = {
-    (GameAEB40Filter)func_150FC930,
-    (GameAEB40Filter)func_150FF6B4,
-    (GameAEB40Filter)func_151C6290,
-    (GameAEB40Filter)shot_filter_rocket,
-    (GameAEB40Filter)func_150EF784,
+    (ShotFilterCallback)shot_filter_exclude_models_12_23_73_8a,
+    (ShotFilterCallback)shot_filter_exclude_helmet_weasel,
+    (ShotFilterCallback)shot_filter_exclude_tediz_set,
+    (ShotFilterCallback)shot_filter_rocket,
+    (ShotFilterCallback)shot_filter_only_model_28,
 };
 /* Unreferenced by native code; two zero words. */
 s32 D_80086CA4[] = { 0, 0 };
 /* Model index lists, indexed by the defaults byte at +5. */
-u8 *D_80086CAC[] = {
-    NULL, (u8 *)D_8009CDD0, (u8 *)D_8009CDE0, (u8 *)D_8009CDD8, (u8 *)D_8009CDE8, (u8 *)D_8009CDEC,
+u8 *gActorRepresentationModelLists[] = {
+    NULL, (u8 *)gActorModel0Representations, (u8 *)gActorModel58Representations,
+    (u8 *)gActorModel150Representations, (u8 *)gActorModel84Representations, (u8 *)gActorModel90Representations,
 };
 /* Command entry lists (16-byte entries) and their counts. */
-GameAEB40EntryList gAttachmentSets[] = {
-    { (u8 *)D_8009CDF0, 1 }, { (u8 *)D_8009CE20, 1 }, { (u8 *)D_8009CE30, 1 },
-    { (u8 *)D_8009CE40, 1 }, { (u8 *)D_8009CE50, 1 }, { (u8 *)D_8009CE60, 1 },
-    { (u8 *)D_8009CE70, 1 }, { (u8 *)D_8009CE80, 1 }, { (u8 *)D_8009CE90, 1 },
-    { (u8 *)D_8009CEB0, 1 }, { (u8 *)D_8009CED0, 2 }, { (u8 *)D_8009CEA0, 1 },
-    { (u8 *)D_8009CEC0, 1 }, { (u8 *)D_8009CEF0, 2 }, { (u8 *)D_8009CF10, 1 },
-    { (u8 *)D_8009CF20, 1 }, { (u8 *)D_8009D260, 1 }, { (u8 *)D_8009CE10, 1 },
-    { (u8 *)D_8009D270, 1 }, { (u8 *)D_8009D540, 1 }, { (u8 *)D_8009CF30, 1 },
-    { (u8 *)D_8009CFB0, 1 }, { (u8 *)D_8009D570, 1 }, { (u8 *)D_8009D530, 1 },
-    { (u8 *)D_8009D500, 1 }, { (u8 *)D_8009D2F0, 1 }, { (u8 *)D_8009D5C0, 1 },
-    { (u8 *)D_8009D290, 1 }, { (u8 *)D_8009CF40, 1 }, { (u8 *)D_8009CF50, 1 },
-    { (u8 *)D_8009D000, 1 }, { (u8 *)D_8009D010, 1 }, { (u8 *)D_8009D4D0, 1 },
-    { (u8 *)D_8009D1D0, 1 }, { (u8 *)D_8009D1E0, 1 }, { (u8 *)D_8009CFC0, 1 },
-    { (u8 *)D_8009D5A0, 1 }, { (u8 *)D_8009D5B0, 1 }, { (u8 *)D_8009D180, 1 },
-    { (u8 *)D_8009D190, 1 }, { (u8 *)D_8009D1B0, 1 }, { (u8 *)D_8009D1C0, 1 },
-    { (u8 *)D_8009D280, 1 }, { (u8 *)D_8009CFF0, 1 }, { (u8 *)D_8009D590, 1 },
-    { (u8 *)D_8009D3B0, 1 }, { (u8 *)D_8009D1A0, 1 }, { (u8 *)D_8009D8C0, 1 },
-    { (u8 *)D_8009D370, 1 }, { (u8 *)D_8009D380, 1 }, { (u8 *)D_8009D170, 1 },
-    { (u8 *)D_8009D5D0, 1 }, { (u8 *)D_8009D020, 1 }, { (u8 *)D_8009D470, 1 },
-    { (u8 *)D_8009D030, 1 }, { (u8 *)D_8009D450, 2 }, { (u8 *)D_8009D3C0, 1 },
-    { (u8 *)D_8009D040, 1 }, { (u8 *)D_8009D050, 1 }, { (u8 *)D_8009D3E0, 1 },
-    { (u8 *)D_8009D420, 1 }, { (u8 *)D_8009D400, 1 }, { (u8 *)D_8009D410, 1 },
-    { (u8 *)D_8009D080, 1 }, { (u8 *)D_8009D070, 1 }, { (u8 *)D_8009D090, 1 },
-    { (u8 *)D_8009D130, 1 }, { (u8 *)D_8009D1F0, 1 }, { (u8 *)D_8009D220, 1 },
-    { (u8 *)D_8009D140, 1 }, { (u8 *)D_8009D160, 1 }, { (u8 *)D_8009D230, 1 },
-    { (u8 *)D_8009D240, 1 }, { (u8 *)D_8009D250, 1 }, { (u8 *)D_8009D0F0, 1 },
-    { (u8 *)D_8009D120, 1 }, { (u8 *)D_8009D0A0, 1 }, { (u8 *)D_8009D0C0, 1 },
-    { (u8 *)D_8009D390, 1 }, { (u8 *)D_8009D0D0, 1 }, { (u8 *)D_8009D3D0, 1 },
-    { (u8 *)D_8009D0E0, 1 }, { (u8 *)D_8009D100, 1 }, { (u8 *)D_8009D110, 1 },
-    { (u8 *)D_8009D3A0, 1 }, { (u8 *)D_8009D4A0, 1 }, { (u8 *)D_8009D4B0, 1 },
-    { (u8 *)D_8009D4E0, 1 }, { (u8 *)D_8009D510, 1 }, { (u8 *)D_8009D550, 1 },
-    { (u8 *)D_8009D2A0, 1 }, { (u8 *)D_8009D520, 1 }, { (u8 *)D_8009D560, 1 },
-    { (u8 *)D_8009D150, 1 }, { (u8 *)D_8009D5E0, 1 }, { (u8 *)D_8009D5F0, 1 },
-    { (u8 *)D_8009D580, 1 }, { (u8 *)D_8009D600, 1 }, { (u8 *)D_8009D720, 1 },
-    { (u8 *)D_8009D710, 1 }, { (u8 *)D_8009D200, 1 }, { (u8 *)D_8009D210, 1 },
-    { (u8 *)D_8009D320, 1 }, { (u8 *)D_8009D300, 1 }, { (u8 *)D_8009D360, 1 },
-    { (u8 *)D_8009D610, 1 }, { (u8 *)D_8009D620, 1 }, { (u8 *)D_8009D630, 1 },
-    { (u8 *)D_8009D640, 1 }, { (u8 *)D_8009D8D0, 1 }, { (u8 *)D_8009D8E0, 1 },
-    { (u8 *)D_8009D650, 1 }, { (u8 *)D_8009D6E0, 1 }, { (u8 *)D_8009D6F0, 1 },
-    { (u8 *)D_8009D700, 1 }, { (u8 *)D_8009D310, 1 }, { (u8 *)D_8009D340, 1 },
-    { (u8 *)D_8009D660, 1 }, { (u8 *)D_8009D670, 1 }, { (u8 *)D_8009D680, 1 },
-    { (u8 *)D_8009D690, 1 }, { (u8 *)D_8009D6D0, 1 }, { (u8 *)D_8009D6A0, 1 },
-    { (u8 *)D_8009D6C0, 1 }, { (u8 *)D_8009D730, 1 }, { (u8 *)D_8009D740, 1 },
-    { (u8 *)D_8009D750, 1 }, { (u8 *)D_8009D760, 1 }, { (u8 *)D_8009D770, 1 },
-    { (u8 *)D_8009D440, 1 }, { (u8 *)D_8009CE00, 1 }, { (u8 *)D_8009D8A0, 1 },
-    { (u8 *)D_8009D780, 1 }, { (u8 *)D_8009D480, 1 }, { (u8 *)D_8009D8B0, 1 },
-    { (u8 *)D_8009D0B0, 1 }, { (u8 *)D_8009D790, 1 }, { (u8 *)D_8009D7A0, 1 },
-    { (u8 *)D_8009D7B0, 1 }, { (u8 *)D_8009CFA0, 1 }, { (u8 *)D_8009CF80, 1 },
-    { (u8 *)D_8009D7D0, 1 }, { (u8 *)D_8009D330, 1 }, { (u8 *)D_8009D350, 1 },
-    { (u8 *)D_8009CF90, 1 }, { (u8 *)D_8009CFE0, 1 }, { (u8 *)D_8009D430, 1 },
-    { (u8 *)D_8009D7E0, 1 }, { (u8 *)D_8009D7F0, 1 }, { (u8 *)D_8009D810, 1 },
-    { (u8 *)D_8009D830, 1 }, { (u8 *)D_8009D840, 1 }, { (u8 *)D_8009D860, 1 },
-    { (u8 *)D_8009D870, 1 }, { (u8 *)D_8009D880, 1 }, { (u8 *)D_8009D890, 1 },
-    { (u8 *)D_8009D850, 1 }, { (u8 *)D_8009D3F0, 1 }, { (u8 *)D_8009D490, 1 },
-    { (u8 *)D_8009D4C0, 1 }, { (u8 *)D_8009D6B0, 1 }, { (u8 *)D_8009D800, 1 },
-    { (u8 *)D_8009D820, 1 }, { (u8 *)D_8009CF60, 1 }, { (u8 *)D_8009CF70, 1 },
-    { (u8 *)D_8009D4F0, 1 }, { (u8 *)D_8009D8F0, 1 }, { (u8 *)D_8009D2B0, 1 },
-    { (u8 *)D_8009D2D0, 1 }, { (u8 *)D_8009D2E0, 1 }, { (u8 *)D_8009D2C0, 1 },
-    { (u8 *)D_8009D060, 1 }, { (u8 *)D_8009D7C0, 1 }, { (u8 *)D_8009CFD0, 1 },
-    { (u8 *)D_8009D900, 1 },
+AttachmentSet gAttachmentSets[] = {
+    { (u8 *)gAttachmentSet1Rigid, 1 }, { (u8 *)gAttachmentSet2Child, 1 }, { (u8 *)gAttachmentSet3Rigid, 1 },
+    { (u8 *)gAttachmentSet4Rigid, 1 },
+    { (u8 *)gAttachmentSet5ExpressionAnimated, 1 },
+    { (u8 *)gAttachmentSet6ExpressionRigid, 1 },
+    { (u8 *)gAttachmentSet7ExpressionRigid, 1 }, { (u8 *)gAttachmentSet8Rigid, 1 }, { (u8 *)gAttachmentSet9Rigid, 1 },
+    { (u8 *)gAttachmentSet10ExpressionRigid, 1 },
+    { (u8 *)gAttachmentSet11ExpressionMixedPair, 2 },
+    { (u8 *)gAttachmentSet12Rigid, 1 },
+    { (u8 *)gAttachmentSet13Rigid, 1 }, { (u8 *)gAttachmentSet14RigidPair, 2 }, { (u8 *)gAttachmentSet15Child, 1 },
+    { (u8 *)gAttachmentSet16Rigid, 1 }, { (u8 *)gAttachmentSet17Child, 1 }, { (u8 *)gAttachmentSet18Rigid, 1 },
+    { (u8 *)gAttachmentSet19Animated, 1 }, { (u8 *)gAttachmentSet20Rigid, 1 }, { (u8 *)gAttachmentSet21Rigid, 1 },
+    { (u8 *)gAttachmentSet22Rigid, 1 }, { (u8 *)gAttachmentSet23Rigid, 1 }, { (u8 *)gAttachmentSet24Rigid, 1 },
+    { (u8 *)gAttachmentSet25Rigid, 1 }, { (u8 *)gAttachmentSet26Animated, 1 }, { (u8 *)gAttachmentSet27Rigid, 1 },
+    { (u8 *)gAttachmentSet28Animated, 1 }, { (u8 *)gAttachmentSet29Rigid, 1 }, { (u8 *)gAttachmentSet30Rigid, 1 },
+    { (u8 *)gAttachmentSet31Animated, 1 }, { (u8 *)gAttachmentSet32Rigid, 1 }, { (u8 *)gAttachmentSet33Rigid, 1 },
+    { (u8 *)gAttachmentSet34Rigid, 1 }, { (u8 *)gAttachmentSet35Animated, 1 }, { (u8 *)gAttachmentSet36Rigid, 1 },
+    { (u8 *)gAttachmentSet37Rigid, 1 }, { (u8 *)gAttachmentSet38Rigid, 1 }, { (u8 *)gAttachmentSet39Rigid, 1 },
+    { (u8 *)gAttachmentSet40Rigid, 1 }, { (u8 *)gAttachmentSet41Rigid, 1 }, { (u8 *)gAttachmentSet42Rigid, 1 },
+    { (u8 *)gAttachmentSet43Animated, 1 }, { (u8 *)gAttachmentSet44Rigid, 1 }, { (u8 *)gAttachmentSet45Rigid, 1 },
+    { (u8 *)gAttachmentSet46Child, 1 }, { (u8 *)gAttachmentSet47Rigid, 1 }, { (u8 *)gAttachmentSet48Rigid, 1 },
+    { (u8 *)gAttachmentSet49Rigid, 1 }, { (u8 *)gAttachmentSet50Rigid, 1 }, { (u8 *)gAttachmentSet51Animated, 1 },
+    { (u8 *)gAttachmentSet52Rigid, 1 }, { (u8 *)gAttachmentSet53Rigid, 1 }, { (u8 *)gAttachmentSet54Child, 1 },
+    { (u8 *)gAttachmentSet55Animated, 1 }, { (u8 *)gAttachmentSet56RigidPair, 2 }, { (u8 *)gAttachmentSet57Rigid, 1 },
+    { (u8 *)gAttachmentSet58Animated, 1 }, { (u8 *)gAttachmentSet59Animated, 1 }, { (u8 *)gAttachmentSet60Rigid, 1 },
+    { (u8 *)gAttachmentSet61Rigid, 1 }, { (u8 *)gAttachmentSet62Rigid, 1 }, { (u8 *)gAttachmentSet63Rigid, 1 },
+    { (u8 *)gAttachmentSet64Animated, 1 },
+    { (u8 *)gAttachmentSet65Animated, 1 },
+    { (u8 *)gAttachmentSet66Animated, 1 },
+    { (u8 *)gAttachmentSet67Animated, 1 }, { (u8 *)gAttachmentSet68Rigid, 1 }, { (u8 *)gAttachmentSet69Rigid, 1 },
+    { (u8 *)gAttachmentSet70Animated, 1 }, { (u8 *)gAttachmentSet71Animated, 1 }, { (u8 *)gAttachmentSet72Rigid, 1 },
+    { (u8 *)gAttachmentSet73Rigid, 1 }, { (u8 *)gAttachmentSet74Rigid, 1 }, { (u8 *)gAttachmentSet75Rigid, 1 },
+    { (u8 *)gAttachmentSet76Rigid, 1 }, { (u8 *)gAttachmentSet77Rigid, 1 }, { (u8 *)gAttachmentSet78Rigid, 1 },
+    { (u8 *)gAttachmentSet79Child, 1 }, { (u8 *)gAttachmentSet80Rigid, 1 }, { (u8 *)gAttachmentSet81Rigid, 1 },
+    { (u8 *)gAttachmentSet82Rigid, 1 }, { (u8 *)gAttachmentSet83Rigid, 1 }, { (u8 *)gAttachmentSet84Animated, 1 },
+    { (u8 *)gAttachmentSet85Child, 1 }, { (u8 *)gAttachmentSet86Rigid, 1 }, { (u8 *)gAttachmentSet87Rigid, 1 },
+    { (u8 *)gAttachmentSet88Rigid, 1 }, { (u8 *)gAttachmentSet89Rigid, 1 }, { (u8 *)gAttachmentSet90Rigid, 1 },
+    { (u8 *)gAttachmentSet91Animated, 1 }, { (u8 *)gAttachmentSet92Rigid, 1 }, { (u8 *)gAttachmentSet93Rigid, 1 },
+    { (u8 *)gAttachmentSet94Animated, 1 }, { (u8 *)gAttachmentSet95Rigid, 1 }, { (u8 *)gAttachmentSet96Rigid, 1 },
+    { (u8 *)gAttachmentSet97Rigid, 1 }, { (u8 *)gAttachmentSet98Rigid, 1 }, { (u8 *)gAttachmentSet99Rigid, 1 },
+    { (u8 *)gAttachmentSet100Rigid, 1 }, { (u8 *)gAttachmentSet101Rigid, 1 }, { (u8 *)gAttachmentSet102Rigid, 1 },
+    { (u8 *)gAttachmentSet103Animated, 1 },
+    { (u8 *)gAttachmentSet104Animated, 1 },
+    { (u8 *)gAttachmentSet105Rigid, 1 },
+    { (u8 *)gAttachmentSet106Rigid, 1 }, { (u8 *)gAttachmentSet107Rigid, 1 }, { (u8 *)gAttachmentSet108Rigid, 1 },
+    { (u8 *)gAttachmentSet109Rigid, 1 }, { (u8 *)gAttachmentSet110Rigid, 1 }, { (u8 *)gAttachmentSet111Rigid, 1 },
+    { (u8 *)gAttachmentSet112Rigid, 1 }, { (u8 *)gAttachmentSet113Rigid, 1 }, { (u8 *)gAttachmentSet114Rigid, 1 },
+    { (u8 *)gAttachmentSet115Rigid, 1 },
+    { (u8 *)gAttachmentSet116Animated, 1 },
+    { (u8 *)gAttachmentSet117Animated, 1 },
+    { (u8 *)gAttachmentSet118AppearanceRigid, 1 },
+    { (u8 *)gAttachmentSet119AppearanceRigid, 1 },
+    { (u8 *)gAttachmentSet120AppearanceRigid, 1 },
+    { (u8 *)gAttachmentSet121Rigid, 1 }, { (u8 *)gAttachmentSet122Rigid, 1 }, { (u8 *)gAttachmentSet123Rigid, 1 },
+    { (u8 *)gAttachmentSet124Rigid, 1 }, { (u8 *)gAttachmentSet125Rigid, 1 }, { (u8 *)gAttachmentSet126Rigid, 1 },
+    { (u8 *)gAttachmentSet127Rigid, 1 }, { (u8 *)gAttachmentSet128Rigid, 1 }, { (u8 *)gAttachmentSet129Rigid, 1 },
+    { (u8 *)gAttachmentSet130Rigid, 1 }, { (u8 *)gAttachmentSet131Rigid, 1 }, { (u8 *)gAttachmentSet132Animated, 1 },
+    { (u8 *)gAttachmentSet133Rigid, 1 }, { (u8 *)gAttachmentSet134Child, 1 }, { (u8 *)gAttachmentSet135Rigid, 1 },
+    { (u8 *)gAttachmentSet136Rigid, 1 }, { (u8 *)gAttachmentSet137Rigid, 1 }, { (u8 *)gAttachmentSet138Rigid, 1 },
+    { (u8 *)gAttachmentSet139Rigid, 1 }, { (u8 *)gAttachmentSet140Rigid, 1 }, { (u8 *)gAttachmentSet141Rigid, 1 },
+    { (u8 *)gAttachmentSet142Rigid, 1 },
+    { (u8 *)gAttachmentSet143Animated, 1 },
+    { (u8 *)gAttachmentSet144Animated, 1 },
+    { (u8 *)gAttachmentSet145Rigid, 1 }, { (u8 *)gAttachmentSet146Rigid, 1 }, { (u8 *)gAttachmentSet147Rigid, 1 },
+    { (u8 *)gAttachmentSet148Rigid, 1 }, { (u8 *)gAttachmentSet149Rigid, 1 }, { (u8 *)gAttachmentSet150Rigid, 1 },
+    { (u8 *)gAttachmentSet151Rigid, 1 }, { (u8 *)gAttachmentSet152Rigid, 1 }, { (u8 *)gAttachmentSet153Rigid, 1 },
+    { (u8 *)gAttachmentSet154Rigid, 1 }, { (u8 *)gAttachmentSet155Rigid, 1 }, { (u8 *)gAttachmentSet156Rigid, 1 },
+    { (u8 *)gAttachmentSet157Rigid, 1 }, { (u8 *)gAttachmentSet158Rigid, 1 }, { (u8 *)gAttachmentSet159Child, 1 },
+    { (u8 *)gAttachmentSet160Rigid, 1 }, { (u8 *)gAttachmentSet161Rigid, 1 }, { (u8 *)gAttachmentSet162Rigid, 1 },
+    { (u8 *)gAttachmentSet163Rigid, 1 }, { (u8 *)gAttachmentSet164Rigid, 1 }, { (u8 *)gAttachmentSet165Rigid, 1 },
+    { (u8 *)gAttachmentSet166Rigid, 1 }, { (u8 *)gAttachmentSet167Rigid, 1 }, { (u8 *)gAttachmentSet168Animated, 1 },
+    { (u8 *)gAttachmentSet169Animated, 1 },
+    { (u8 *)gAttachmentSet170Rigid, 1 },
+    { (u8 *)gAttachmentSet171Animated, 1 },
+    { (u8 *)gAttachmentSet172Animated, 1 }, { (u8 *)gAttachmentSet173Rigid, 1 }, { (u8 *)gAttachmentSet174Rigid, 1 },
+    { (u8 *)gAttachmentSet175Rigid, 1 },
 };

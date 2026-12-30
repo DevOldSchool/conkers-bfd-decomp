@@ -75,7 +75,7 @@ s32 model_load_bank01_resources(s32 model, s32 arg1, void *arg2, s32 arg3, s32 a
     gModelVertexOffsetCounts[model] = header->vertexSize >> 2;
     // RULE-EXCEPTION: reuse, count holds the data end then the alt list count; both share home 0x68(sp) (sw 0x1503D09C, sw 0x1503D140); a separate local scores 1927
     count = gModelVertexOffsets[model] != NULL ? (u32)gModelVertexOffsets[model] : (u32)gModelDisplayLists[model];
-    D_800C57A0[model] = (count - (u32)header - 0x38) >> 4;
+    gModelVertexCounts[model] = (count - (u32)header - 0x38) >> 4;
     gModelDisplayListCounts[model] = header->displayListSize >> 2;
     for (i = 0; i < gModelDisplayListCounts[model]; i++) {
         asset_relocate_untagged_offset((s32 *)&gModelDisplayLists[model][i], (s32)header);
@@ -121,9 +121,9 @@ s32 model_load_bank01_resources(s32 model, s32 arg1, void *arg2, s32 arg3, s32 a
             memory_free((s32)gModelVertexBatches[model]);
             gModelVertexBatches[model] = 0;
         }
-        if (D_800C6070[model] != 0) {
-            memory_free((s32)D_800C6070[model]);
-            D_800C6070[model] = 0;
+        if (gModelTriangleOffsets[model] != 0) {
+            memory_free((s32)gModelTriangleOffsets[model]);
+            gModelTriangleOffsets[model] = 0;
         }
         if (gModelVertices[model] != 0) {
             memory_free((s32)((ModelStreamHeader *)gModelVertices[model] - 1));
@@ -355,7 +355,7 @@ void model_count_display_list_triangles(s32 model) {
             }
         }
     }
-    D_800C5918[model] = count;
+    gModelTriangleCounts[model] = count;
 }
 
 s32 model_get_data_byte(s32 modelIndex, s32 byteIndex) {

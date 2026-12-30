@@ -7,19 +7,19 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
  */
 
-void func_151906E0(CharacterFireEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 temp_v1;
-    CharacterFireDamage *temp_v0;
+void character_fire_swap_damage_source(CharacterFireEffect *fire, EffectEvent *event, u8 code) {
+    s32 firstAddress;
+    CharacterFireDamage *damage;
 
-    temp_v0 = (CharacterFireDamage *)(arg0 + 1);
-    if (arg2 == 0x2D) {
-        temp_v1 = arg1->subject.address;
-        if (temp_v1 == (s32)temp_v0->source) {
-            temp_v0->source = (Actor *)arg1->unk_04.address;
+    damage = (CharacterFireDamage *)(fire + 1);
+    if (code == 0x2D) {
+        firstAddress = event->subject.address;
+        if (firstAddress == (s32)damage->source) {
+            damage->source = (Actor *)event->unk_04.address;
             return;
         }
-        if ((s32)temp_v0->source == arg1->unk_04.address) {
-            temp_v0->source = (Actor *)temp_v1;
+        if ((s32)damage->source == event->unk_04.address) {
+            damage->source = (Actor *)firstAddress;
         }
     }
 }

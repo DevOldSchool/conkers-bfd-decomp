@@ -66,18 +66,18 @@ void actor_create_trail_ring_burst(Actor *arg0, u8 arg1) {
         } while (active != 0 && --count != 0);
     }
 }
-s32 func_150AF1C0(TrailEffect *arg0) {
+s32 trail_ring_burst_fade(TrailEffect *trail) {
     TrailMotion *motion;
-    s32 var_v1;
+    s32 alpha;
 
-    motion = arg0->data;
-    var_v1 = arg0->timer;
-    var_v1 *= 32;
-    if (var_v1 >= 0x100) {
-        var_v1 = 0xFF;
+    motion = trail->data;
+    alpha = trail->timer;
+    alpha *= 32;
+    if (alpha >= 0x100) {
+        alpha = 0xFF;
     }
-    motion->alpha = var_v1;
-    if ((var_v1 & 0xFF) < 0) {
+    motion->alpha = alpha;
+    if ((alpha & 0xFF) < 0) {
         return 0;
     }
     return 1;

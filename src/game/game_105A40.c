@@ -8,10 +8,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
  */
 
-GameCommand *func_150D8590(GameCommand *arg0, s32 arg1) {
-    arg0->opcode = 0x42;
-    arg0->value = 0;
-    return arg0 + 1;
+GameCommand *model_2b_append_zero_angle(GameCommand *commands, s32 arg1) {
+    commands->opcode = 0x42;
+    commands->value = 0;
+    return commands + 1;
 }
 
 typedef struct GameDC6B0Burst {
@@ -42,12 +42,12 @@ void *scorch_mark_create(f32, u8, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 void smoke_column_create(void *, s16, u8, s32);
 void sprite_effect_emit(GameDC6B0Burst *, u8, u8, s32);
 
-void func_150D85AC(Actor *arg0) {
+void actor_death_scorch_and_smoke(Actor *actor) {
     f32 position[3];
 
-    position[0] = arg0->x_position;
-    position[1] = arg0->groundY;
-    position[2] = arg0->z_position;
+    position[0] = actor->x_position;
+    position[1] = actor->groundY;
+    position[2] = actor->z_position;
     {
         f32 probe[3];
         Game71820Hit hit;
@@ -55,7 +55,7 @@ void func_150D85AC(Actor *arg0) {
         probe[0] = position[0];
         probe[1] = position[1] + 100.0f;
         probe[2] = position[2];
-        collision_get_actor_ground(&hit, arg0);
+        collision_get_actor_ground(&hit, actor);
         if (collision_find_ground((Vec3f *)probe, 0, position[1] - 200.0f, &hit) != 0 && (hit.flags & 1)) {
             position[0] = probe[0];
             position[1] = hit.height;
@@ -116,14 +116,14 @@ void func_150D85AC(Actor *arg0) {
         sprite_effect_emit(&packet, 255, 255, 1);
     }
 }
-s32 func_150D88AC(LightEffect *arg0) {
-    u8 var_v0;
+s32 light_effect_joint_test_expression(LightEffect *effect) {
+    u8 keep;
 
-    var_v0 = 1;
-    if (((LightOwner *)(arg0 + 1))->actor->expression != 0) {
-        arg0->light->disabled = 0;
+    keep = 1;
+    if (((LightOwner *)(effect + 1))->actor->expression != 0) {
+        effect->light->disabled = 0;
     } else {
-        arg0->light->disabled = 1;
+        effect->light->disabled = 1;
     }
-    return (s32) var_v0;
+    return (s32) keep;
 }

@@ -9,158 +9,158 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_animated_emission_controllers.md
  */
 
-void func_15178EB0(void) {
-    D_800DD434 = 0;
-    D_800DD446 = 0;
-    D_800DD444 = 0x258;
-    D_800DD432 = 0xF0;
-    D_800DD433 = 0x14;
-    D_800DD436 = 0;
-    D_800DD440 = NULL;
+void rain_reset(void) {
+    gRainMode = 0;
+    gRainState = 0;
+    gRainStateTimer = 0x258;
+    gRainGustTimer = 0xF0;
+    gRainGustStrength = 0x14;
+    gRainDropCount = 0;
+    gRainDrops = NULL;
 }
 void memory_free(s32);
 void sound_stop(u16);
 
-void func_15178EFC(s32 arg0) {
+void rain_set_mode(s32 mode) {
     s32 i;
     void *entry;
 
-    if (arg0 == 2) {
-        D_800DD434 = 0;
-        D_800DD446 = 0;
-        if (D_800DD440 != NULL) {
+    if (mode == 2) {
+        gRainMode = 0;
+        gRainState = 0;
+        if (gRainDrops != NULL) {
             for (i = 0; i < 300; i++) {
-                entry = D_800DD440[i];
+                entry = gRainDrops[i];
                 if (entry != NULL) {
                     effect_destroy(entry);
-                    D_800DD440[i] = NULL;
+                    gRainDrops[i] = NULL;
                 }
             }
-            memory_free((s32)D_800DD440);
-            D_800DD440 = NULL;
+            memory_free((s32)gRainDrops);
+            gRainDrops = NULL;
         }
-        sound_stop(D_800DD430);
-        D_800DD444 = 0;
-        D_800DD436 = 0;
+        sound_stop(gRainSoundHandle);
+        gRainStateTimer = 0;
+        gRainDropCount = 0;
         return;
     }
-    if (arg0 == 3) {
-        if (D_800DD446 == 0) {
-            D_800DD444 = 0x258;
-        } else if (D_800DD446 == 3) {
-            D_800DD446 = 1;
+    if (mode == 3) {
+        if (gRainState == 0) {
+            gRainStateTimer = 0x258;
+        } else if (gRainState == 3) {
+            gRainState = 1;
         }
-        D_800DD434 = arg0;
+        gRainMode = mode;
         return;
     }
-    D_800DD434 = arg0;
+    gRainMode = mode;
 }
 void *memory_alloc(s32, s32, s32, s32);
 void sound_set_parameter(u16, s32, s32);
 s32 sound_play_with_pan(s32, s32, s32, s32, s32);
-void func_151794C8(void);
-void func_15179600(s32, s32);
-void func_15179AB8(void);
-void func_15179B14(s32);
+void rain_update_center(void);
+void rain_create_drop(s32, s32);
+void rain_retire_one_drop(void);
+void rain_create_ground_splashes(s32);
 
-void func_15179008(s32 arg0) {
+void rain_update(s32 view) {
     s32 timer;
     s32 i;
     s32 count = 300;
 
-    timer = D_800DD432;
+    timer = gRainGustTimer;
     timer -= gFrameTicks;
     if (timer <= 0) {
-        if (D_800DD433 < 40) {
+        if (gRainGustStrength < 40) {
             timer = random_u32() % 31 + 20;
-            D_800DD433 = (random_u32() & 0xF) + 170;
+            gRainGustStrength = (random_u32() & 0xF) + 170;
         } else {
             timer = random_u32() % 63 + 60;
-            D_800DD433 = (random_u32() & 0xF) + 20;
+            gRainGustStrength = (random_u32() & 0xF) + 20;
         }
     }
-    D_800DD432 = timer;
-    switch (D_800DD446) {
+    gRainGustTimer = timer;
+    switch (gRainState) {
     case 0:
-        if (D_800DD434 != 0) {
-            if (D_800DD434 == 4 || D_800DD444 >= 600) {
-                D_800DD440 = memory_alloc(count * 4, 1, 0, 0);
+        if (gRainMode != 0) {
+            if (gRainMode == 4 || gRainStateTimer >= 600) {
+                gRainDrops = memory_alloc(count * 4, 1, 0, 0);
                 i = 0;
                 do {
-                    D_800DD440[i] = NULL;
+                    gRainDrops[i] = NULL;
                     i++;
                 } while (i < count);
-                if (D_800DD440 != NULL) {
-                    D_800DD446 = 1;
-                    D_800DD444 = 0;
-                    D_800DD430 = sound_play_with_pan(0x6F, 0xC8, 0x40, 0, 0x80);
+                if (gRainDrops != NULL) {
+                    gRainState = 1;
+                    gRainStateTimer = 0;
+                    gRainSoundHandle = sound_play_with_pan(0x6F, 0xC8, 0x40, 0, 0x80);
                 }
-            } else if (gCutsceneState[arg0] == 0) {
-                D_800DD444 += gFrameTicks;
+            } else if (gCutsceneState[view] == 0) {
+                gRainStateTimer += gFrameTicks;
             }
         }
         break;
     case 1:
-        if (D_800DD436 == count) {
-            D_800DD446 = 2;
-            D_800DD444 = 0;
+        if (gRainDropCount == count) {
+            gRainState = 2;
+            gRainStateTimer = 0;
         } else {
             for (i = 0; i < 4; i++) {
-                if (D_800DD436 != count) {
-                    func_15179600(1, 1);
+                if (gRainDropCount != count) {
+                    rain_create_drop(1, 1);
                 }
             }
-            if (D_800DD444 > 10 && D_800DD436 < count) {
-                sound_set_parameter(D_800DD430, 8, (D_800DD436 << 14) / count);
-                sound_set_parameter(D_800DD430, 0x2000, 0);
+            if (gRainStateTimer > 10 && gRainDropCount < count) {
+                sound_set_parameter(gRainSoundHandle, 8, (gRainDropCount << 14) / count);
+                sound_set_parameter(gRainSoundHandle, 0x2000, 0);
             }
-            D_800DD444 += gFrameTicks;
+            gRainStateTimer += gFrameTicks;
         }
         break;
     case 2:
-        if (D_800DD434 == 1) {
-            D_800DD446 = 4;
-            D_800DD444 = D_800DD436;
-        } else if (D_800DD434 == 0 || D_800DD444 >= 120) {
-            D_800DD446 = 3;
-            D_800DD444 = D_800DD436;
-        } else if (D_800DD434 == 3 && gCutsceneState[arg0] == 0) {
-            D_800DD444 += gFrameTicks;
+        if (gRainMode == 1) {
+            gRainState = 4;
+            gRainStateTimer = gRainDropCount;
+        } else if (gRainMode == 0 || gRainStateTimer >= 120) {
+            gRainState = 3;
+            gRainStateTimer = gRainDropCount;
+        } else if (gRainMode == 3 && gCutsceneState[view] == 0) {
+            gRainStateTimer += gFrameTicks;
         }
         break;
     case 3:
-        if (D_800DD436 == 0) {
-            D_800DD446 = 0;
-            D_800DD444 = 0;
-            sound_stop(D_800DD430);
-            memory_free((s32)D_800DD440);
-            D_800DD440 = NULL;
+        if (gRainDropCount == 0) {
+            gRainState = 0;
+            gRainStateTimer = 0;
+            sound_stop(gRainSoundHandle);
+            memory_free((s32)gRainDrops);
+            gRainDrops = NULL;
         } else {
             for (i = 0; i < 4; i++) {
-                func_15179AB8();
+                rain_retire_one_drop();
             }
-            if (D_800DD444 != 0) {
-                sound_set_parameter(D_800DD430, 8, (D_800DD436 << 13) / D_800DD444);
+            if (gRainStateTimer != 0) {
+                sound_set_parameter(gRainSoundHandle, 8, (gRainDropCount << 13) / gRainStateTimer);
             }
         }
         break;
     case 4:
-        for (i = 0; i < D_800DD436; i++) {
-            func_15179AB8();
+        for (i = 0; i < gRainDropCount; i++) {
+            rain_retire_one_drop();
         }
-        D_800DD446 = 3;
-        D_800DD434 = 0;
+        gRainState = 3;
+        gRainMode = 0;
         break;
     }
-    if (D_800DD436 != 0) {
-        func_151794C8();
-        func_15179B14(D_800DD436 / 30);
+    if (gRainDropCount != 0) {
+        rain_update_center();
+        rain_create_ground_splashes(gRainDropCount / 30);
     }
 }
 f32 math_cos(f32);
 f32 math_sin(f32);
 
-void func_151794C8(void) {
+void rain_update_center(void) {
     s32 x;
     s32 y;
     s32 z;
@@ -185,19 +185,19 @@ void func_151794C8(void) {
     x = (s32)((f32)x + (zero + (depth * trig)));
     z = (s32)((f32)z + ((depth * cosine) - zero));
     y = (s32)((f32)y + horizontal);
-    D_800DD438[0] = x;
-    D_800DD438[2] = z;
-    D_800DD438[1] = y;
+    gRainCenter[0] = x;
+    gRainCenter[2] = z;
+    gRainCenter[1] = y;
 }
-void func_1516865C(u8 *, u8, u8, u8, u8);
+void upright_sprite_init_vertices(u8 *, u8, u8, u8, u8);
 
-void func_15179600(s32 arg0, s32 arg1) {
+void rain_create_drop(s32 randomizeHeight, s32 flags) {
     s32 x;
     s32 y;
     s32 z;
-    s32 base_x;
-    s32 base_y;
-    s32 base_z;
+    s32 baseX;
+    s32 baseY;
+    s32 baseZ;
     Camera *camera;
     void *effect;
     s32 random;
@@ -208,17 +208,17 @@ void func_15179600(s32 arg0, s32 arg1) {
     *(s16 *)(packet + 0x8A) = 0x33;
     packet[0xA2] = 1;
     *(s16 *)(packet + 0x98) = 0;
-    func_1516865C(packet, 0xFF, 0xFF, 0xFF, 0x50);
+    upright_sprite_init_vertices(packet, 0xFF, 0xFF, 0xFF, 0x50);
     camera = gCameras;
-    base_x = (s32)camera->position.x;
-    base_y = (s32)camera->position.y;
-    base_z = (s32)camera->position.z;
-    x = ((s32)random_u32() % 500) + base_x;
-    z = ((s32)random_u32() % 500) + base_z;
-    if (arg0 == 0) {
-        y = base_y + 500;
+    baseX = (s32)camera->position.x;
+    baseY = (s32)camera->position.y;
+    baseZ = (s32)camera->position.z;
+    x = ((s32)random_u32() % 500) + baseX;
+    z = ((s32)random_u32() % 500) + baseZ;
+    if (randomizeHeight == 0) {
+        y = baseY + 500;
     } else {
-        y = ((s32)random_u32() % 500) + base_y;
+        y = ((s32)random_u32() % 500) + baseY;
     }
     random = (u32)random_u32() % 10U;
     *(s16 *)(packet + 0x8C) = x;
@@ -230,24 +230,24 @@ void func_15179600(s32 arg0, s32 arg1) {
     *(s16 *)(packet + 0x94) = random + 0x23;
     *(u16 *)(packet + 0x98) = 0x8C00;
     packet[0xA1] = random + 0xA;
-    *(s32 *)(packet + 0x80) = arg1;
-    *(s16 *)(packet + 0x84) = D_800DD436;
-    effect = func_15168800(packet, 0xFF, 0);
+    *(s32 *)(packet + 0x80) = flags;
+    *(s16 *)(packet + 0x84) = gRainDropCount;
+    effect = upright_sprite_create(packet, 0xFF, 0);
     if (effect != 0) {
-        *(void **)((u8 *)(s32)D_800DD440 + (D_800DD436 * 4)) = effect;
-        D_800DD436 += 1;
+        *(void **)((u8 *)(s32)gRainDrops + (gRainDropCount * 4)) = effect;
+        gRainDropCount += 1;
     }
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-/* A quad of type 0xE that falls near the camera; func_15179600 makes it. */
-typedef struct Game1A6360Drop {
+/* A quad of type 0xE that falls near the camera; rain_create_drop makes it. */
+typedef struct RainDrop {
     EffectLink link;
     u8 unk_0C[4];
     u8 vertices[2][0x40];
     s32 flags;              // 1: hidden until it wraps, 2: ends when it wraps
-    s16 index;              // in D_800DD440
+    s16 index;              // in gRainDrops
     s16 unk_96;
     s16 progress;
     s16 progressSpeed;
@@ -261,9 +261,9 @@ typedef struct Game1A6360Drop {
     u8 unk_B2[2];
     u8 alpha;
     u8 unk_B5[3];
-} Game1A6360Drop;           // size 0xB8
+} RainDrop;           // size 0xB8
 
-void func_151797B0(Game1A6360Drop *arg0) {
+void rain_update_drop(RainDrop *drop) {
     s32 value;
     s32 centerX;
     s32 centerY;
@@ -273,102 +273,102 @@ void func_151797B0(Game1A6360Drop *arg0) {
     s32 temp;
     f32 trig;
 
-    trig = sqrtf(((f32)arg0->z - gCameras->position.z) *
-                     ((f32)arg0->z - gCameras->position.z) +
-                 ((f32)arg0->x - gCameras->position.x) *
-                     ((f32)arg0->x - gCameras->position.x));
+    trig = sqrtf(((f32)drop->z - gCameras->position.z) *
+                     ((f32)drop->z - gCameras->position.z) +
+                 ((f32)drop->x - gCameras->position.x) *
+                     ((f32)drop->x - gCameras->position.x));
     value = 80.0f - (80.0f * trig) / 1000.0f;
     if (value < 0) {
         value = 0;
     }
-    temp = arg0->angle;
-    arg0->alpha = value;
-    temp += ((u32)(D_800DD433 * 0x10 * ((random_u32() & 0xFF) + 0x80))) >> 9;
+    temp = drop->angle;
+    drop->alpha = value;
+    temp += ((u32)(gRainGustStrength * 0x10 * ((random_u32() & 0xFF) + 0x80))) >> 9;
     temp = (f32)temp * 0.88889f;
     if (temp > 0x3200) {
         temp = 0x3200;
     }
-    arg0->angle = temp;
-    step = (s32)(arg0->speed * gFrameTicks);
-    trig = math_sin_byte(arg0->angle >> 8);
-    arg0->x = arg0->x + step * trig;
-    trig = math_cos_byte(arg0->angle >> 8);
-    temp = arg0->x;
-    arg0->y = arg0->y - step * trig;
-    centerX = D_800DD438[0];
-    centerY = D_800DD438[1];
-    centerZ = D_800DD438[2];
+    drop->angle = temp;
+    step = (s32)(drop->speed * gFrameTicks);
+    trig = math_sin_byte(drop->angle >> 8);
+    drop->x = drop->x + step * trig;
+    trig = math_cos_byte(drop->angle >> 8);
+    temp = drop->x;
+    drop->y = drop->y - step * trig;
+    centerX = gRainCenter[0];
+    centerY = gRainCenter[1];
+    centerZ = gRainCenter[2];
     wrapped = 0;
     if (temp < centerX - 500) {
-        arg0->x = (centerX - 500) - ((centerX - 500) - temp) + 1000;
+        drop->x = (centerX - 500) - ((centerX - 500) - temp) + 1000;
         wrapped = 1;
     } else if (centerX + 500 < temp) {
-        arg0->x = (centerX + 500) + (temp - (centerX + 500) - 1000);
+        drop->x = (centerX + 500) + (temp - (centerX + 500) - 1000);
         wrapped = 1;
     }
     {
         s32 pos;
 
-        pos = arg0->y;
+        pos = drop->y;
         if (pos < centerY - 500) {
-            arg0->y = (centerY - 500) - ((centerY - 500) - pos) + 1000;
+            drop->y = (centerY - 500) - ((centerY - 500) - pos) + 1000;
             wrapped = 1;
         } else if (centerY + 500 < pos) {
-            arg0->y = (centerY + 500) + (pos - (centerY + 500) - 1000);
+            drop->y = (centerY + 500) + (pos - (centerY + 500) - 1000);
             wrapped = 1;
         }
-        pos = arg0->z;
+        pos = drop->z;
         if (pos < centerZ - 500) {
-            arg0->z = (centerZ - 500) - ((centerZ - 500) - pos) + 1000;
+            drop->z = (centerZ - 500) - ((centerZ - 500) - pos) + 1000;
             wrapped = 1;
         } else if (centerZ + 500 < pos) {
-            arg0->z = (centerZ + 500) + (pos - (centerZ + 500) - 1000);
+            drop->z = (centerZ + 500) + (pos - (centerZ + 500) - 1000);
             wrapped = 1;
         }
     }
-    if ((arg0->flags & 2) && wrapped) {
-        D_800DD436 -= 1;
-        D_800DD440[arg0->index] = 0;
-        effect_destroy(arg0);
-    } else if (arg0->flags & 1) {
+    if ((drop->flags & 2) && wrapped) {
+        gRainDropCount -= 1;
+        gRainDrops[drop->index] = 0;
+        effect_destroy(drop);
+    } else if (drop->flags & 1) {
         if (wrapped) {
-            arg0->flags ^= 1;
+            drop->flags ^= 1;
         } else {
-            arg0->alpha = 0;
+            drop->alpha = 0;
         }
     }
 }
-void func_15179AB8(void) {
+void rain_retire_one_drop(void) {
     void **ptr;
-    Game1A6360Drop *temp_v0_2;
-    s32 var_v1;
-    int tmp1;
-    s32 temp_v0;
+    RainDrop *drop;
+    s32 offset;
+    int lastIndex;
+    s32 index;
     s32 flags;
 
-    tmp1 = D_800DD436 - 1;
-    temp_v0 = tmp1;
-    if (temp_v0 >= 0) {
-        var_v1 = temp_v0 * 4;
-        ptr = (void **)((u8 *)(s32)D_800DD440 + var_v1);
+    lastIndex = gRainDropCount - 1;
+    index = lastIndex;
+    if (index >= 0) {
+        offset = index * 4;
+        ptr = (void **)((u8 *)(s32)gRainDrops + offset);
         do {
-            temp_v0_2 = *ptr;
-            var_v1 -= 4;
-            if (temp_v0_2 != 0) {
-                flags = temp_v0_2->flags;
+            drop = *ptr;
+            offset -= 4;
+            if (drop != 0) {
+                flags = drop->flags;
                 if (!(flags & 2)) {
-                    temp_v0_2->flags = flags | 2;
+                    drop->flags = flags | 2;
                     return;
                 }
             }
             ptr--;
-        } while (var_v1 >= 0);
+        } while (offset >= 0);
     }
 }
 s32 collision_get_level_height(s32, s32, s32, s32 *);
-void func_1516865C(u8 *, u8, u8, u8, u8);
+void upright_sprite_init_vertices(u8 *, u8, u8, u8, u8);
 
-void func_15179B14(s32 arg0) {
+void rain_create_ground_splashes(s32 attempts) {
     s16 baseX;
     s16 baseZ;
     s32 x;
@@ -377,10 +377,10 @@ void func_15179B14(s32 arg0) {
     s32 count;
     f32 sentinel;
 
-    baseX = D_800DD438[0];
-    baseZ = D_800DD438[2];
+    baseX = gRainCenter[0];
+    baseZ = gRainCenter[2];
     count = 0;
-    if (arg0 > 0) {
+    if (attempts > 0) {
         sentinel = -10000.0f;
         do {
             x = baseX + (s32)random_u32() % 500;
@@ -401,22 +401,22 @@ void func_15179B14(s32 arg0) {
                 packet[0xA0] = 0x12;
                 *(u16 *)(packet + 0x98) = 0x9804;
                 packet[0xA1] = 0;
-                func_1516865C(packet, 0xFF, 0xFF, 0xFF, 0xFF);
-                func_15168800(packet, 0xFF, 0);
+                upright_sprite_init_vertices(packet, 0xFF, 0xFF, 0xFF, 0xFF);
+                upright_sprite_create(packet, 0xFF, 0);
             }
             count++;
-        } while (count != arg0);
+        } while (count != attempts);
     }
 }
 
-void func_15179CB0(Game1A6360Drop *arg0) {
-    f32 temp_fa0;
-    f32 temp_fv1;
+void rain_update_splash_alpha(RainDrop *splash) {
+    f32 dx;
+    f32 dz;
     f32 scale;
 
-    temp_fv1 = (f32) arg0->z - gCameras->position.z;
-    temp_fa0 = (f32) arg0->x - gCameras->position.x;
+    dz = (f32) splash->z - gCameras->position.z;
+    dx = (f32) splash->x - gCameras->position.x;
     scale = 160.0f;
-    scale *= sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0));
-    arg0->alpha = (s8) (u32) (255.0f - (scale / 1000.0f));
+    scale *= sqrtf((dz * dz) + (dx * dx));
+    splash->alpha = (s8) (u32) (255.0f - (scale / 1000.0f));
 }

@@ -8,12 +8,12 @@
 
 void camera_apply_distance_preset(void *arg0);
 
-void level_wmp_raptor_camera_init(Camera *arg0) {
-    arg0->movementMode = 8;
-    arg0->availableModes |= 0x300000;
-    arg0->availableModes &= ~4;
-    arg0->distancePreset = 1;
-    arg0->allowedPresets = 3;
-    camera_apply_distance_preset(arg0);
-    arg0->angleOffsetPreset = 0;
+void level_wmp_raptor_camera_init(Camera *camera) {
+    camera->movementMode = 8;
+    camera->availableModes |= 0x300000;
+    camera->availableModes &= ~4;
+    camera->distancePreset = 1;
+    camera->allowedPresets = 3;
+    camera_apply_distance_preset(camera);
+    camera->angleOffsetPreset = 0;
 }

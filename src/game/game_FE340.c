@@ -12,28 +12,28 @@ void actor_burst_into_parts();
 void actor_hide_body(u8 *);
 void sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 void player_die(void *, s32);
-void func_151951E0(u8 *);
+void player_split_in_two(u8 *);
 
 void level_w1_u_bend_update(s32 arg0) {
     s32 i;
-    s32 index;
+    s32 objectIndex;
 
-    D_80088890 += gFrameTicks * 0x28;
-    D_80088894 += gFrameTicks * -0x42;
-    D_80088898 += gFrameTicks * -8;
-    D_8008889C += gFrameTicks * 0x5C;
+    gLevelTile0ScrollS += gFrameTicks * 0x28;
+    gLevelTile0ScrollT += gFrameTicks * -0x42;
+    gLevelTile1ScrollS += gFrameTicks * -8;
+    gLevelTile1ScrollT += gFrameTicks * 0x5C;
     i = 0;
     if (gActors[0].extension->deathStage == 0) {
         do {
-            index = (PlacedObject *)placed_object_find_by_id(0xFA - i) - gPlacedObjects;
-            if (gPlacedObjectContactMasks[index] & 1) {
-                func_151951E0((u8 *)gActors);
+            objectIndex = (PlacedObject *)placed_object_find_by_id(0xFA - i) - gPlacedObjects;
+            if (gPlacedObjectContactMasks[objectIndex] & 1) {
+                player_split_in_two((u8 *)gActors);
                 sound_play_at_actor_channel2(0x627, gActors, 0x7FFF, 0xC8, 0x2BC);
             }
             i++;
         } while (i != 3);
-        index = (PlacedObject *)placed_object_find_by_id(0xFB) - gPlacedObjects;
-        if (gPlacedObjectContactMasks[index] & 1) {
+        objectIndex = (PlacedObject *)placed_object_find_by_id(0xFB) - gPlacedObjects;
+        if (gPlacedObjectContactMasks[objectIndex] & 1) {
             sound_play_at_actor_channel2(0x627, gActors, 0x7FFF, 0xC8, 0x2BC);
             actor_burst_into_parts(gActors, 1, 1, 1, 1, 0, 0xFF, 1);
             actor_hide_body((u8 *)gActors);
@@ -41,99 +41,106 @@ void level_w1_u_bend_update(s32 arg0) {
         }
     }
 }
-typedef struct GameFE340Packet {
-    u8 id;
-    u8 pad1[3];
-    void *object;
-    s8 value8;
-    u8 pad9[3];
-    f32 valueC;
-    f32 value10;
-    f32 value14;
-    f32 value18;
-    f32 value1C;
-    f32 value20;
-    s8 value24;
-    u8 pad25;
-    s16 value26;
-    s16 value28;
-    s16 value2A;
-    s16 value2C;
-    s8 value2E;
-    s8 value2F;
-    s8 value30;
-    u8 pad31[3];
-    f32 value34;
-    s8 value38;
-    s8 value39;
-    u8 pad3A[2];
-} GameFE340Packet;
+typedef struct SplitBodySprayParams {
+    u8 actorKey;
+    u8 unk_1[3];
+    void *actor;
+    s8 joint;
+    u8 unk_9[3];
+    f32 startX;
+    f32 startY;
+    f32 startZ;
+    f32 endX;
+    f32 endY;
+    f32 endZ;
+    s8 cycleFlags;
+    u8 unk_25;
+    s16 onTime;
+    s16 offTime;
+    s16 timer;
+    s16 sound;
+    s8 cycleCallback;
+    s8 shapeCallback;
+    s8 scaleCallback;
+    u8 unk_31[3];
+    f32 rate;
+    s8 callbackSet;
+    s8 updateCallback;
+    u8 unk_3A[2];
+} SplitBodySprayParams;
 
 void *blood_spray_create(void *, s32);
 
 // Takes two arguments: the reference never reads $a2/$a3 (0x150D10E4-0x150D11B0), and its
 // callee blood_spray_create (blood.c) is defined with two; callers at 0x15195500/0x1519550C set only $a0/$a1.
-void func_150D10E4(u8 *arg0, u8 arg1) {
-    GameFE340Packet packet;
+void blood_spray_create_for_split_half(u8 *actor, u8 upperHalf) {
+    SplitBodySprayParams packet;
 
-    packet.id = arg0[0x3B];
-    packet.object = arg0;
-    packet.value8 = 0;
-    packet.valueC = 0.0f;
-    packet.value10 = 0.0f;
-    packet.value14 = 0.0f;
-    packet.value18 = 0.0f;
-    if (arg1 != 0) {
-        packet.value1C = -30.0f;
+    packet.actorKey = actor[0x3B];
+    packet.actor = actor;
+    packet.joint = 0;
+    packet.startX = 0.0f;
+    packet.startY = 0.0f;
+    packet.startZ = 0.0f;
+    packet.endX = 0.0f;
+    if (upperHalf != 0) {
+        packet.endY = -30.0f;
     } else {
-        packet.value1C = 30.0f;
+        packet.endY = 30.0f;
     }
-    packet.value20 = 0.0f;
-    packet.value24 = 2;
-    packet.value26 = 0x32;
-    packet.value28 = 0x16;
-    packet.value2A = 0x7D0;
-    packet.value2C = 0;
-    packet.value2E = 6;
-    packet.value2F = 7;
-    packet.value30 = -1;
-    packet.value38 = 0;
-    packet.value39 = -1;
-    packet.value34 = 0.35085f;
-    blood_spray_create(&packet.id, 0);
+    packet.endZ = 0.0f;
+    packet.cycleFlags = 2;
+    packet.onTime = 0x32;
+    packet.offTime = 0x16;
+    packet.timer = 0x7D0;
+    packet.sound = 0;
+    packet.cycleCallback = 6;
+    packet.shapeCallback = 7;
+    packet.scaleCallback = -1;
+    packet.callbackSet = 0;
+    packet.updateCallback = -1;
+    packet.rate = 0.35085f;
+    blood_spray_create(&packet.actorKey, 0);
 }
 f32 random_fraction();                                /* extern */
 
-s32 blood_spray_update_random_low_power(BloodSprayEffect *arg0) {
-    arg0->unk_74 = (f32) (((random_fraction() * 150.0f) + 350.0f) * 0.001f);
+s32 blood_spray_update_random_low_power(BloodSprayEffect *spray) {
+    spray->power = (f32) (((random_fraction() * 150.0f) + 350.0f) * 0.001f);
     return 1;
 }
 
 void *liquid_mist_create(u8, void *, void *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 
-typedef struct Fx150D1204 { u8 unk0; u8 group; u8 pad2[0xA]; u8 unkC; u8 padD[0x67]; f32 unk74; } Fx150D1204;
+typedef struct BloodMistSource {
+    u8 type;
+    u8 group;
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D[0x67];
+    f32 power;
+} BloodMistSource;
 
-void blood_spray_emit_mist(Vec3f *arg0, Vec3f *arg1,
-                    Vec3f *arg2, Vec3f *arg3,
-                    f32 arg4, Fx150D1204 *arg5) {
+void blood_spray_emit_mist(Vec3f *startPoint, Vec3f *endPoint,
+                           Vec3f *startVelocity, Vec3f *endVelocity,
+                           f32 sampleAge, BloodMistSource *spray) {
     Vec3f start;
     f32 endX;
     f32 endY;
     f32 endZ;
     f32 delta[3];
 
-    start.x = arg0->x + arg2->x * arg4;
-    start.y = arg0->y + arg2->y * arg4;
-    start.z = arg0->z + arg2->z * arg4;
-    endX = arg1->x + arg3->x * arg4;
-    endY = arg1->y + arg3->y * arg4;
-    endZ = arg1->z + arg3->z * arg4;
-    delta[0] = (endX - start.x) * arg5->unk74;
-    delta[1] = (endY - start.y) * arg5->unk74;
-    delta[2] = (endZ - start.z) * arg5->unk74;
+    start.x = startPoint->x + startVelocity->x * sampleAge;
+    start.y = startPoint->y + startVelocity->y * sampleAge;
+    start.z = startPoint->z + startVelocity->z * sampleAge;
+    endX = endPoint->x + endVelocity->x * sampleAge;
+    endY = endPoint->y + endVelocity->y * sampleAge;
+    endZ = endPoint->z + endVelocity->z * sampleAge;
+    delta[0] = (endX - start.x) * spray->power;
+    delta[1] = (endY - start.y) * spray->power;
+    delta[2] = (endZ - start.z) * spray->power;
     liquid_mist_create(0, &start, delta,
                   random_fraction() * 61.0f + 60.0f, 1.035714f, 0.970408f,
                   random_fraction() * 0.157f + -0.080000006f,
                   (random_u32() & 0xF) + 0x23, (random_u32() % 156U) + 0x64,
-                  0x1E, 8, 0, arg5->unkC, arg5->group);
+                  0x1E, 8, 0, spray->eventKey, spray->group);
 }

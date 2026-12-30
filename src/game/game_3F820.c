@@ -12,25 +12,25 @@
 void guOrtho(void *, f32, f32, f32, f32, f32, f32, f32);
 
 void effects_init_projection(void) {
-    s32 i;
-    f32 foo;
+    s32 viewport;
+    f32 farPlane;
 
-    i = 0;
+    viewport = 0;
     if (gViewLastIndex >= 0) {
-        foo = 20000.0f;
+        farPlane = 20000.0f;
         do {
-            guOrtho(&D_800DCC10[i],
-                    -(gViews[i].width * 0.5f),
-                    (gViews[i].width * 0.5f),
-                    -(gViews[i].height * 0.5f),
-                    gViews[i].height * 0.5f,
-                    1.0f, foo, 1.0f);
-            i = (i + 1) & 0xFF;
-        } while (gViewLastIndex >= i);
+            guOrtho(&gEffectOrthoMatrices[viewport],
+                    -(gViews[viewport].width * 0.5f),
+                    (gViews[viewport].width * 0.5f),
+                    -(gViews[viewport].height * 0.5f),
+                    gViews[viewport].height * 0.5f,
+                    1.0f, farPlane, 1.0f);
+            viewport = (viewport + 1) & 0xFF;
+        } while (gViewLastIndex >= viewport);
     }
 }
-void func_15012470(void) {
-    D_80088750 = func_1518AADC(4, 0x12C, 0);
+void heavy_footstep_queue_init(void) {
+    gHeavyFootstepQueue = effect_queue_create(4, 0x12C, 0);
 }
 void *memcpy(void *, const void *, u32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
@@ -54,7 +54,7 @@ void barn_arena_create_sparking_walls(void) {
         s32 i;
 
         for (i = 0; i < 10; i++) {
-            yaw = D_8009F920[row].angle + random_u32() % 13U - 0x86;
+            yaw = gPipeOrigins[row].angle + random_u32() % 13U - 0x86;
             pitch = (random_u32() & 0xF) - 10;
             yawCos = effect_cos_byte(yaw - 0x40);
             yawSin = effect_cos_byte(yaw);

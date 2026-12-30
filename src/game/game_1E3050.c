@@ -5,15 +5,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-typedef struct Game1E3050Data {
-    u8 pad_0[4];
+typedef struct GrabDripActor {
+    u8 unk_0[4];
     u8 id;
-} Game1E3050Data;
+} GrabDripActor;
 
-void *func_151B4FE0(void *, u8, s32);
+void *actor_create_grab_drip(void *, u8, s32);
 
-void func_151B5BA0(Game1E3050Data *arg0, Game1E3050Data *arg1) {
-    if ((arg0->id == 0x53) && (arg1->id == 0x16)) {
-        func_151B4FE0(arg1, 0xFF, 1);
+void actor_maybe_create_grab_drip(GrabDripActor *source, GrabDripActor *target) {
+    if ((source->id == 0x53) && (target->id == 0x16)) {
+        actor_create_grab_drip(target, 0xFF, 1);
     }
 }

@@ -9,9 +9,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
-/* hoist-externs: leave, IDO orders this unit's own .bss (D_800DC1F0 to D_800DC1F8 and camera_swing_past_obstacle's
- * static) by the number of symbols the file declares, modulo 256, so a changed globals.h in
- * view can move it. Its globals come from game_157840.h and game_main_loop.h. game_functions.h
+/* hoist-externs: leave, IDO orders this unit's own .bss (gCameraTargetScreenX to gCameraTargetDepth
+ * and camera_swing_past_obstacle's static) by the number of symbols the file declares, modulo 256, so a changed
+ * globals.h in view can move it. Its globals come from game_157840.h and game_main_loop.h. game_functions.h
  * stays in view, because tests/test_overlay_headers.py requires it for the three shared functions
  * called here, so its size still counts: with 84 to 88 more declarations in view, or 168 to 172
  * fewer, the storage moves; no other count does.
@@ -399,17 +399,17 @@ typedef struct Game157840Owner {
 s32 camera_clear_depth(Camera *);
 void camera_scan_depth(Game157840Owner *, s32, s32, s32);
 s32 camera_get_swing_angle(Game157840Owner *, f32 *, f32 *);
-void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);
+void view_project_to_viewport(s16, f32, f32, f32, f32 *, f32 *, f32 *);
 void vector_rotate_about_point(f32 *, f32 *, f32, f32 *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 /* Defined here with camera_swing_past_obstacle's static after them: docs/evidence/data-layout/game_unit_defined_globals.md. */
-f32 D_800DC1F0;
-f32 D_800DC1F4;
-f32 D_800DC1F8;
+f32 gCameraTargetScreenX;
+f32 gCameraTargetScreenY;
+f32 gCameraTargetDepth;
 
-void camera_swing_past_obstacle(Game157840Owner *arg0) {
+void camera_swing_past_obstacle(Game157840Owner *camera) {
     /* 0x800DC1FC. Only this function references it, and camera_get_swing_angle ignores the pointer, so no known code
      * writes it. As an extern or a file-scope definition the float registers at the end differ. */
     static f32 height_offset;
@@ -419,60 +419,67 @@ void camera_swing_past_obstacle(Game157840Owner *arg0) {
     f32 height;
     Vec3f target;
 
-    height = arg0->lookAt.y;
-    if (camera_clear_depth((Camera *)arg0) != 0) {
+    height = camera->lookAt.y;
+    if (camera_clear_depth((Camera *)camera) != 0) {
         return;
     }
-    if (!(arg0->unk_084 & 0x10)) {
-        if (arg0->actor->unk_180 < arg0->actor->unk_17C) {
-            if (arg0->actor->unk_17C - 40.0f <= height) {
-                height = arg0->actor->unk_17C - 40.0f;
+    if (!(camera->unk_084 & 0x10)) {
+        if (camera->actor->unk_180 < camera->actor->unk_17C) {
+            if (camera->actor->unk_17C - 40.0f <= height) {
+                height = camera->actor->unk_17C - 40.0f;
             }
         }
     }
-    func_1501A764(arg0->viewIndex, arg0->lookAt.x, height, arg0->lookAt.z, &D_800DC1F0, &D_800DC1F4, &D_800DC1F8);
-    z = D_800DC1F8;
-    x = ((s32)D_800DC1F0 < (s32)gViews[arg0->viewIndex].left) ? (s32)gViews[arg0->viewIndex].left
-        : (((s32)gViews[arg0->viewIndex].right < (s32)D_800DC1F0) ? (s32)gViews[arg0->viewIndex].right : (s32)D_800DC1F0);
-    y = ((s32)D_800DC1F4 < (s32)gViews[arg0->viewIndex].top) ? (s32)gViews[arg0->viewIndex].top
-        : (((s32)gViews[arg0->viewIndex].bottom < (s32)D_800DC1F4) ? (s32)gViews[arg0->viewIndex].bottom : (s32)D_800DC1F4);
-    if (((f32)x < gViews[arg0->viewIndex].left) || (gViews[arg0->viewIndex].right <= (f32)x) || ((f32)y < gViews[arg0->viewIndex].top) || (gViews[arg0->viewIndex].bottom <= (f32)y)) {
-        arg0->sideHitsClear = 1;
-        arg0->depthRowValid = 0;
+    view_project_to_viewport(camera->viewIndex, camera->lookAt.x, height, camera->lookAt.z, &gCameraTargetScreenX,
+                             &gCameraTargetScreenY, &gCameraTargetDepth);
+    z = gCameraTargetDepth;
+    x = ((s32)gCameraTargetScreenX < (s32)gViews[camera->viewIndex].left) ? (s32)gViews[camera->viewIndex].left
+        : (((s32)gViews[camera->viewIndex].right < (s32)gCameraTargetScreenX) ? (s32)gViews[camera->viewIndex].right
+             : (s32)gCameraTargetScreenX);
+    y = ((s32)gCameraTargetScreenY < (s32)gViews[camera->viewIndex].top) ? (s32)gViews[camera->viewIndex].top
+        : (((s32)gViews[camera->viewIndex].bottom < (s32)gCameraTargetScreenY) ? (s32)gViews[camera->viewIndex].bottom
+             : (s32)gCameraTargetScreenY);
+    if (((f32)x < gViews[camera->viewIndex].left) || (gViews[camera->viewIndex].right <= (f32)x) ||
+         ((f32)y < gViews[camera->viewIndex].top) || (gViews[camera->viewIndex].bottom <= (f32)y)) {
+        camera->sideHitsClear = 1;
+        camera->depthRowValid = 0;
         return;
     }
-    arg0->depthRowValid = 1;
-    arg0->depthRow = y;
-    camera_scan_depth(arg0, x, y, z);
-    target = arg0->position;
-    camera_get_swing_angle(arg0, &arg0->swingAngle, &height_offset);
-    if (fabsf(arg0->swingAngle) > 3.0f) {
-        vector_rotate_about_point(&target.x, &arg0->lookAt.x, arg0->swingAngle, &target.x);
+    camera->depthRowValid = 1;
+    camera->depthRow = y;
+    camera_scan_depth(camera, x, y, z);
+    target = camera->position;
+    camera_get_swing_angle(camera, &camera->swingAngle, &height_offset);
+    if (fabsf(camera->swingAngle) > 3.0f) {
+        vector_rotate_about_point(&target.x, &camera->lookAt.x, camera->swingAngle, &target.x);
         {
             f32 rate;
             f32 limit;
 
             rate = 6.0f;
             limit = 8.0f;
-            if (*arg0->controller & 3) {
+            if (*camera->controller & 3) {
                 rate *= 1.2f;
                 limit *= 1.2f;
             }
-            math_spring_to_target(&arg0->position.x, target.x, &arg0->swingVelocity.x, rate, limit, arg0->timeStep);
-            math_spring_to_target(&arg0->position.y, target.y, &arg0->swingVelocity.y, rate, limit, arg0->timeStep);
-            math_spring_to_target(&arg0->position.z, target.z, &arg0->swingVelocity.z, rate, limit, arg0->timeStep);
-            arg0->sideHitsClear = 0;
+            math_spring_to_target(&camera->position.x, target.x, &camera->swingVelocity.x, rate, limit,
+                                  camera->timeStep);
+            math_spring_to_target(&camera->position.y, target.y, &camera->swingVelocity.y, rate, limit,
+                                  camera->timeStep);
+            math_spring_to_target(&camera->position.z, target.z, &camera->swingVelocity.z, rate, limit,
+                                  camera->timeStep);
+            camera->sideHitsClear = 0;
         }
     } else {
-        arg0->sideHitsClear = 1;
+        camera->sideHitsClear = 1;
     }
     if (0.0f != height_offset) {
-        arg0->position.y -= height_offset;
+        camera->position.y -= height_offset;
     }
-    if (arg0->specialMoveFlags == 1) {
-        arg0->specialMoveFlags = 0;
+    if (camera->specialMoveFlags == 1) {
+        camera->specialMoveFlags = 0;
     }
-    arg0->unk_698 = 0;
+    camera->unk_698 = 0;
 }
 
 void camera_update_obstacle_scan(Camera *arg0) {
@@ -521,7 +528,7 @@ void camera_scan_depth(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
         if (gViews[arg0->viewIndex].left < (f32)(arg1 - index)) {
             packed = arg0->rowDepths[arg1 - index];
             {
-                DepthEncoding *entry = &D_80089630[packed >> 13];
+                DepthEncoding *entry = &gDepthEncodings[packed >> 13];
 
                 depths[radius - index] = arg3 - ((u32)(entry->base + (((packed >> 2) & 0x7FF) << entry->shift)) >> 3);
                 hit = camera_depth_hit_test(arg0, &gCameraDepthHits[arg0->viewIndex].slots[0].state, depths[radius - index], index,
@@ -536,7 +543,7 @@ void camera_scan_depth(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
         if ((f32)(arg1 + index) < gViews[arg0->viewIndex].right) {
             packed = arg0->rowDepths[arg1 + index];
             {
-                DepthEncoding *entry = &D_80089630[packed >> 13];
+                DepthEncoding *entry = &gDepthEncodings[packed >> 13];
 
                 depths[index + radius] = arg3 - ((u32)(entry->base + (((packed >> 2) & 0x7FF) << entry->shift)) >> 3);
                 hit = camera_depth_hit_test(arg0, &gCameraDepthHits[arg0->viewIndex].slots[1].state, depths[index + radius], index,
@@ -720,20 +727,20 @@ void camera_update_special_flags(u8 *);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 
 void camera_resolve_collision(Camera *camera) {
-    s32 savedDD3;
+    s32 savedPushTest;
     s32 flag;
     Game1512BB10Probe probe;
     s32 flags;
-    s32 savedFlag2;
-    s32 savedFlag1;
-    s32 savedDD4;
+    s32 savedLayer2;
+    s32 savedLayer1;
+    s32 savedSkipMoveLimit;
 
     flags = camera->availableModes;
     flag = 0;
     if (!(flags & 0x40000) && (camera->actorExtension->climbZone == 0) &&
         camera->movementMode != 0x40 && !(flags & 0x80) && !(flags & 0x200)) {
-        savedFlag2 = D_80089120[2];
-        savedFlag1 = D_80089120[1];
+        savedLayer2 = gCollisionLayerEnabled[2];
+        savedLayer1 = gCollisionLayerEnabled[1];
         flags = camera->specialFlags;
         if (flags & 0x800) {
             camera->unk_94C = 20.0f;
@@ -791,30 +798,30 @@ void camera_resolve_collision(Camera *camera) {
         probe.yVelocity = 0.0f;
         probe.yaw = camera->yaw;
         if ((camera->availableModes & 0x80000000) || gLevel == LEVEL_W1_U_BEND) {
-            D_80089120[2] = 0;
+            gCollisionLayerEnabled[2] = 0;
         }
         if (camera->availableModes & 0x10000) {
-            D_80089120[1] = 0;
+            gCollisionLayerEnabled[1] = 0;
         }
-        D_800CBDD2 = 1;
-        savedDD3 = D_800CBDD3;
+        gCollisionBlockAllSlopes = 1;
+        savedPushTest = gCollisionExtraPushTest;
         if (camera->actor->unk102 != 0) {
-            D_800CBDD3 = 1;
+            gCollisionExtraPushTest = 1;
         } else {
-            D_800CBDD3 = 0;
+            gCollisionExtraPushTest = 0;
         }
-        savedDD4 = D_800CBDD4;
+        savedSkipMoveLimit = gCollisionSkipMoveLimit;
         if (camera->snapUpdates != 0 || (camera->movementMode == 0x100 && flag == 0)) {
-            D_800CBDD4 = 1;
+            gCollisionSkipMoveLimit = 1;
         } else {
-            D_800CBDD4 = 0;
+            gCollisionSkipMoveLimit = 0;
         }
         flags = actor_collide_with_triangles(camera->previousPosition.x, camera->previousPosition.y, camera->previousPosition.z, &probe, 0, 0);
-        D_800CBDD4 = savedDD4;
-        D_800CBDD2 = 0;
-        D_800CBDD3 = savedDD3;
-        D_80089120[2] = savedFlag2;
-        D_80089120[1] = savedFlag1;
+        gCollisionSkipMoveLimit = savedSkipMoveLimit;
+        gCollisionBlockAllSlopes = 0;
+        gCollisionExtraPushTest = savedPushTest;
+        gCollisionLayerEnabled[2] = savedLayer2;
+        gCollisionLayerEnabled[1] = savedLayer1;
         if (flags != 0) {
             camera->collisionFree = 0;
             camera->slackenFactor = 0.005f;

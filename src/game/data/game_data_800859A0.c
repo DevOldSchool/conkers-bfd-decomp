@@ -20,7 +20,7 @@
  */
 
 /* The display list that sets up text drawing; four units call it. It ends with its end command. */
-Gfx D_800859A0[5] = {
+Gfx gTextDrawSetupDL[5] = {
     gsDPPipeSync(),
     gsDPSetOtherMode(G_AD_PATTERN | G_CD_MAGICSQ | G_CK_NONE | G_TC_FILT | G_TF_BILERP | G_TT_NONE |
                      G_TL_TILE | G_TD_CLAMP | G_TP_NONE | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,

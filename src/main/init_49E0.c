@@ -19,7 +19,7 @@ typedef struct {
 
 SchedulerTask *gSchedulerGraphicsTask = 0;
 SchedulerTask *gSchedulerAudioTask = 0;
-SchedulerTask *D_8002AC58 = 0;
+SchedulerTask *gLastStartedGraphicsTask = 0;
 u8 gShuttingDown = 0;
 s8 D_8002AC60 = 1;
 s16 D_8002AC64 = 800;
@@ -48,9 +48,9 @@ void scheduler_thread(void *arg0) {
 
     gAudioTaskRunning = 0;
     gGraphicsTaskState = 0;
-    D_8003A584 = 1;
-    D_8003A583 = 0;
-    *(s16 *)D_8003B240 = 1;
+    gGraphicsDpDone = 1;
+    gGraphicsSpBusy = 0;
+    *(s16 *)gSchedulerRetraceMessage = 1;
     message = 0;
     arg0 = 0;
     D_8003A5C8 = 4;
@@ -61,24 +61,24 @@ void scheduler_thread(void *arg0) {
             client = gSchedulerClients;
             while (client != 0) {
                 if ((client->flags & 1) == 0) {
-                    osSendMesg(client->queue, D_8003B240, 0);
+                    osSendMesg(client->queue, gSchedulerRetraceMessage, 0);
                 }
                 client = client->next;
             }
             if ((gRetraceCount != 0xFF) && (gRetraceCount < 0xFF)) {
                 gRetraceCount++;
             }
-            if (D_8003B23A != 0) {
-                D_8003B23A--;
+            if (gSchedulerRetraceCountdown != 0) {
+                gSchedulerRetraceCountdown--;
             }
             arg0 = (void *)(u32)gAudioTaskRunning;
             if ((arg0 == 0) && (gAudioTimerPending == 0)) {
-                if (osRecvMesg(&D_8003B200, (void **)&gSchedulerAudioTask, 0) == 0) {
+                if (osRecvMesg(&gAudioTaskQueue, (void **)&gSchedulerAudioTask, 0) == 0) {
                     delay = 200000;
                     if ((gGraphicsTaskState != 0) || ((osAiGetStatus() & 0x80000000U) == 0)) {
                         delay = 20000;
                     }
-                    osSetTimer(&D_8003A588, delay, 0, &gSchedulerQueue, (void *)3);
+                    osSetTimer(&gSchedulerAudioTimer, delay, 0, &gSchedulerQueue, (void *)3);
                     gAudioTimerPending = 1;
                 }
             }
@@ -99,7 +99,7 @@ void scheduler_thread(void *arg0) {
                     osSpTaskLoad(&gSchedulerAudioTask->task);
                     osSpTaskStartGo(&gSchedulerAudioTask->task);
                     gAudioTaskRunning = 1;
-                    D_8003A583 = 0;
+                    gGraphicsSpBusy = 0;
                 }
             } else if (gAudioTaskRunning != 0) {
                 osSendMesg(gSchedulerAudioTask->completionQueue, gSchedulerAudioTask->completionMessage, 1);
@@ -107,25 +107,25 @@ void scheduler_thread(void *arg0) {
                 if (gGraphicsTaskState == 4) {
                     osSpTaskLoad(&gSchedulerGraphicsTask->task);
                     osSpTaskStartGo(&gSchedulerGraphicsTask->task);
-                    D_8003A580 = 1;
+                    gGraphicsTaskResumed = 1;
                     gGraphicsTaskState = 1;
                 }
             } else {
-                D_8003A583 = 0;
-                if (D_8003A584 == 1) {
+                gGraphicsSpBusy = 0;
+                if (gGraphicsDpDone == 1) {
                     scheduler_try_finish_graphics_task();
                 }
             }
             break;
         case 1:
-            D_8003A584 = 1;
-            if (D_8003A583 == 0) {
+            gGraphicsDpDone = 1;
+            if (gGraphicsSpBusy == 0) {
                 scheduler_try_finish_graphics_task();
             }
             break;
         case 3:
             gAudioTimerPending = (s32)arg0;
-            if (D_8003A583 != 0) {
+            if (gGraphicsSpBusy != 0) {
                 osSpTaskYield();
                 gGraphicsTaskState = 3;
             } else {
@@ -152,10 +152,10 @@ void scheduler_start_next_graphics_task(void) {
         if (osRecvMesg(&gGraphicsTaskQueue, (void **)&gSchedulerGraphicsTask, 0) == 0) {
             if ((osViGetCurrentFramebuffer() != gSchedulerGraphicsTask->framebuffer) &&
                 (osViGetNextFramebuffer() != gSchedulerGraphicsTask->framebuffer) &&
-                ((D_8003B23A == 0) || (gRetraceCount >= D_8003B239))) {
+                ((gSchedulerRetraceCountdown == 0) || (gRetraceCount >= gSchedulerRetraceTarget))) {
                 if ((gRetraceCount != 0xFF) &&
-                    ((gRetraceCount >= D_8003B239) || (D_8003B23A == 0))) {
-                    D_8003B239 = gRetraceCount;
+                    ((gRetraceCount >= gSchedulerRetraceTarget) || (gSchedulerRetraceCountdown == 0))) {
+                    gSchedulerRetraceTarget = gRetraceCount;
                 }
                 scheduler_start_graphics_task();
                 return;
@@ -163,7 +163,7 @@ void scheduler_start_next_graphics_task(void) {
             gGraphicsTaskState = 2;
         }
     } else if (gGraphicsTaskState == 2) {
-        if ((D_8003B23A == 0) || (gRetraceCount >= D_8003B239)) {
+        if ((gSchedulerRetraceCountdown == 0) || (gRetraceCount >= gSchedulerRetraceTarget)) {
             scheduler_start_graphics_task();
         }
     } else if (gGraphicsTaskState == 6) {
@@ -177,17 +177,17 @@ void scheduler_start_graphics_task(void) {
     if (gShuttingDown == 0) {
         osSpTaskLoad(&gSchedulerGraphicsTask->task);
         osSpTaskStartGo(&gSchedulerGraphicsTask->task);
-        D_8003A580 = 0;
-        D_8002AC58 = gSchedulerGraphicsTask;
-        D_8003A583 = 1;
-        D_8003A584 = 0;
+        gGraphicsTaskResumed = 0;
+        gLastStartedGraphicsTask = gSchedulerGraphicsTask;
+        gGraphicsSpBusy = 1;
+        gGraphicsDpDone = 0;
         if ((gRetraceCount == 0xFF) || ((gRetraceCount >= 0xB) && ((gRetraceCount >= 0x15) || (gCutsceneState[0] != 1)))) {
             gRetraceCount = 2;
         }
         gFrameTicks = gRetraceCount;
         gRetraceCount = 0;
         gGraphicsTaskState = 1;
-        osSendMesg(D_8003B230, D_8003B240, 0);
+        osSendMesg(gSchedulerGameQueue, gSchedulerRetraceMessage, 0);
     }
 }
 void scheduler_try_finish_graphics_task(void) {

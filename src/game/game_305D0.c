@@ -100,11 +100,11 @@ void level_load_model(s32 level) {
         }
     }
     if (gSceneHeader->assetList != 0) {
-        value = D_80082B20[gSceneHeader->assetList][0];
+        value = gLevelAssetLists[gSceneHeader->assetList][0];
         offset = 1;
         while (value != 0) {
             flat_asset_load(value, &ignored, 0x3E, 0);
-            value = D_80082B20[gSceneHeader->assetList][offset];
+            value = gLevelAssetLists[gSceneHeader->assetList][offset];
             offset++;
         }
     }
@@ -117,8 +117,8 @@ void flat_assets_reset(void) {
         gFlatAssetData[i] = -1;
         gFlatAssetUsers[i] = 0;
     }
-    D_800D9F58 = 0xFFFF;
-    D_800D9F5C = -1;
+    gFlatAssetScanFirst = 0xFFFF;
+    gFlatAssetScanLast = -1;
     if ((gLevel != LEVEL_W1_BARN_INSIDE) && (gLevel != LEVEL_W1_VOLCANO_RACE)) {
         gFlatAssetScanRestricted = 0;
         return;
@@ -658,9 +658,9 @@ void collision_load_level(s32 level) {
     s32 index;
     s32 start;
 
-    D_800DBE62 = 0;
+    gCollisionTreesReady = 0;
     collision_alloc_triangles();
-    D_800D2C68 = 0;
+    gCollisionVertexSegment = 0;
     collision_layer_begin(0);
     collision_count_display_list((s32)gLevelDisplayLists[0]);
     collision_layer_alloc();
@@ -678,8 +678,8 @@ void collision_load_level(s32 level) {
         }
     }
     collision_layer_alloc();
-    D_800D2C68 = 1;
-    D_800D2C2C = 0;
+    gCollisionVertexSegment = 1;
+    gCollisionSegmentOneBase = 0;
     for (index = 0; index < gPlacedObjectCount; index++) {
         if ((gPlacedObjects[index].flags & 0x60) != 0x20) {
             start = gCollisionCount;
@@ -692,13 +692,13 @@ void collision_load_level(s32 level) {
         }
     }
     collision_layer_end(2);
-    D_800D2C68 = 0;
+    gCollisionVertexSegment = 0;
     gSurfaceCandidates[0].height = 0;
     gSurfaceCandidates[0].tri = (s16 *(*)[3])((s32)gCollisionTriangles << 8);
     collision_select_layer(0);
     size = (collision_get_max_triangles() + 7) & ~7;
-    D_800D3668 = (u8 *)D_8003809C;
-    D_800D366C = (s32)(D_800D3668 + size);
+    gVisibilityTriangleMarks = (u8 *)D_8003809C;
+    gVisibilityTriangleMarksEnd = (s32)(gVisibilityTriangleMarks + size);
     collision_select_layer(2);
 }
 void collision_tree_alloc(void);
@@ -713,7 +713,7 @@ void collision_build_trees(void) {
     collision_tree_build_single(2);
     collision_select_layer(0);
     visibility_load_level();
-    D_800DBE62 = 1;
+    gCollisionTreesReady = 1;
 }
 /* Descriptive role: flat_asset_find_cached_index.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
@@ -748,4 +748,4 @@ void collision_set_surface_flags(s32 arg0) {
  * the per-scene asset lists level_load_model indexes by gSceneHeader->assetList (index 0 is unused).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 *D_80082B20[5] = { NULL, D_8009016C, D_80090184, D_800901C4, D_80090150 };
+s32 *gLevelAssetLists[5] = { NULL, gLevelAssetList1, gLevelAssetList2, gLevelAssetList3, gLevelAssetList4 };

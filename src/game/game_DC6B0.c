@@ -8,25 +8,26 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
-/* The five model ids and their size factors that func_150B0348 gives to model_effect_emit, which picks one pair at random for each particle.
+/* actor_death_model_7f_burst gives model_effect_emit five model IDs and their size factors.
+ * It picks one pair at random per particle.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const s32 D_8009F790[5] = { 6, 6, 6, 82, 82 };
-const f32 D_8009F7A4[5] = { 0.2f, 0.2f, 0.2f, 0.2f, 0.2f };
+const s32 gModel7FDeathModels[5] = { 6, 6, 6, 82, 82 };
+const f32 gModel7FDeathScales[5] = { 0.2f, 0.2f, 0.2f, 0.2f, 0.2f };
 
 s32 actor_take_hit(void *, s32, u16, s32);
 
-void func_150AF200(s32 arg0, s32 arg1) {
-    s32 delta;
+void windmill_hit_first_actor_on_contact(s32 firstObjectId, s32 secondObjectId) {
+    s32 objectIndex;
 
-    if (D_800CC3D4 == 0) {
-        delta = (PlacedObject *)placed_object_find_by_id((u8)arg0) - gPlacedObjects;
-        if (gPlacedObjectContactMasks[delta] & 1) {
+    if (gFirstActorStunned == 0) {
+        objectIndex = (PlacedObject *)placed_object_find_by_id((u8)firstObjectId) - gPlacedObjects;
+        if (gPlacedObjectContactMasks[objectIndex] & 1) {
             actor_take_hit(gActors, 0x3F, 0x6E00, -1);
             return;
         }
-        delta = (PlacedObject *)placed_object_find_by_id((u8)arg1) - gPlacedObjects;
-        if (gPlacedObjectContactMasks[delta] & 1) {
+        objectIndex = (PlacedObject *)placed_object_find_by_id((u8)secondObjectId) - gPlacedObjects;
+        if (gPlacedObjectContactMasks[objectIndex] & 1) {
             actor_take_hit(gActors, 0x3F, 0xEE00, -1);
         }
     }
@@ -39,32 +40,32 @@ void zone_create_ground_vapor(void *actor, Zone *zone) {
     bottom = zone->y;
     ground_vapor_create_near_camera(actor, (f32)(zone->y + zone->height), (f32)bottom);
 }
-typedef struct GameAF328Extension {
-    u8 field0, field1, field2, field3;
-    f32 x, y, scale;
-} GameAF328Extension;
+typedef struct GroundVaporSway {
+    u8 phaseX, phaseZ, stepX, stepZ;
+    f32 amplitudeX, amplitudeZ, damping;
+} GroundVaporSway;
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 
-void ground_vapor_update(TimedEffect *arg0) {
-    GameAF328State *state;
+void ground_vapor_update(TimedEffect *effect) {
+    GroundVaporState *state;
     SpriteEffectParams packet;
 
-    state = (GameAF328State *)(arg0 + 1);
+    state = (GroundVaporState *)(effect + 1);
     state->counter += (1352.0f + random_fraction() * 1698.0f) * 0.0001f * gFrameTimeStep;
     if (state->counter > 1.0f) {
-        GameAF328Extension extension;
-        extension.scale = 0.97047f;
+        GroundVaporSway extension;
+        extension.damping = 0.97047f;
         packet.texture = 0x6C;
         packet.modes = 0x5103;
         packet.geometrySet = 0x200005;
         packet.fadeTime = 0x46;
         packet.fadeRate = 3;
         packet.flags = 0x80DE07;
-        packet.unk_60 = 8;
-        packet.unk_61 = 6;
-        extension.field0 = 0;
-        extension.field1 = 0;
+        packet.primMode = 8;
+        packet.envMode = 6;
+        extension.phaseX = 0;
+        extension.phaseZ = 0;
         packet.geometryClear = 0;
         packet.frame = 0;
         packet.frameSpeed = 0;
@@ -72,7 +73,7 @@ void ground_vapor_update(TimedEffect *arg0) {
         packet.expiredCallback = -1;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        packet.unk_22 = 0x46;
+        packet.resizeTime = 0x46;
         packet.red = 0xC7;
         packet.green = 0x78;
         packet.blue = 8;
@@ -81,7 +82,7 @@ void ground_vapor_update(TimedEffect *arg0) {
         packet.green2 = 0xE;
         packet.blue2 = 0;
         packet.intensity = 0xFF;
-        packet.unk_24 = 1.021029f;
+        packet.resizeRate = 1.021029f;
         packet.position = state->position;
         packet.offset.x = 0.0f;
         packet.offset.y = 0.0f;
@@ -91,17 +92,17 @@ void ground_vapor_update(TimedEffect *arg0) {
         packet.velocity.z = 0.0f;
         do {
             SpriteEffect *result;
-            extension.field2 = random_u32() % 5U + 4;
-            extension.field3 = random_u32() % 5U + 4;
-            extension.x = random_fraction() * 11.0f;
-            extension.y = random_fraction() * 11.0f;
+            extension.stepX = random_u32() % 5U + 4;
+            extension.stepZ = random_u32() % 5U + 4;
+            extension.amplitudeX = random_fraction() * 11.0f;
+            extension.amplitudeZ = random_fraction() * 11.0f;
             packet.gravity = random_fraction() * 0.172f + 0.098000005f;
             packet.flags &= ~0xC0;
             packet.flags |= (random_u32() & 1 ? 0x40 : 0) | (random_u32() & 1 ? 0x80 : 0);
             packet.alpha = random_u32() % 101U + 0x64;
             packet.timer = random_u32() % 51U + 0x50;
             packet.halfWidth = packet.halfHeight = random_fraction() * 71.0f + 80.0f;
-            result = sprite_effect_create_with_ground(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
+            result = sprite_effect_create_with_ground(&packet, 0, NULL, 0x10, effect->unk_0C, effect->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &extension, 0x10);
             }
@@ -110,84 +111,85 @@ void ground_vapor_update(TimedEffect *arg0) {
     }
 }
 
-/* Call context: func_15131828: unique active project prototype */
+/* Call context: sprite_apply_horizontal_sway: unique active project prototype */
 /* Call context: vector_damp: unique active project prototype */
-void func_15131828(s32, s32, s32, s32);
+void sprite_apply_horizontal_sway(s32, s32, s32, s32);
 void vector_damp(void *, f32, s32);
 
-s32 func_150AF6E4(s32 arg0, s32 arg1) {
-    SpriteSway *sp20;
-    SpriteSway *temp_a2;
+s32 sprite_effect_sway_and_damp(s32 sprite, s32 previousPosition) {
+    SpriteSway *savedMotion;
+    SpriteSway *motion;
 
-    temp_a2 = (SpriteSway *)((SpriteEffect *)arg0 + 1);
-    sp20 = temp_a2;
-    func_15131828(arg0, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->speed, (s32)temp_a2, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->phaseStep);
-    vector_damp(&((SpriteEffect *)arg0)->velocity, temp_a2->damping, (s32)temp_a2);
+    motion = (SpriteSway *)((SpriteEffect *)sprite + 1);
+    savedMotion = motion;
+    sprite_apply_horizontal_sway(sprite, (s32)((SpriteSway *)((SpriteEffect *)sprite + 1))->amplitude, (s32)motion,
+                                 (s32)((SpriteSway *)((SpriteEffect *)sprite + 1))->phaseStep);
+    vector_damp(&((SpriteEffect *)sprite)->velocity, motion->damping, (s32)motion);
     return 1;
 }
 struct ColourFramebufferEffect;
-struct ColourFramebufferEffect *func_1515FF74(void *, s32, u8, s32);
+struct ColourFramebufferEffect *colour_framebuffer_create(void *, s32, u8, s32);
 
-void func_150AF738(s16 arg0, u8 arg1, void *arg2) {
+void cutscene_create_grayscale_filter(s16 lifetime, u8 eventKey, void *group) {
     struct {
-        s8 sp18;
-        s8 sp19;
-        s8 sp1A;
-        u8 pad1B;
-        s16 sp1C;
-        s8 sp1E;
-    } locals;
+        s8 flags;
+        s8 updateCallback;
+        s8 applyCallback;
+        u8 unk_3;
+        s16 timer;
+        s8 eventCallback;
+    } descriptor;
 
-    locals.sp18 = 1;
-    locals.sp19 = -1;
-    locals.sp1A = 2;
-    locals.sp1E = 0;
-    locals.sp1C = arg0;
-    func_1515FF74(&locals.sp18, 0, arg1, (s32) arg2);
+    descriptor.flags = 1;
+    descriptor.updateCallback = -1;
+    descriptor.applyCallback = 2;
+    descriptor.eventCallback = 0;
+    descriptor.timer = lifetime;
+    colour_framebuffer_create(&descriptor.flags, 0, eventKey, (s32) group);
 }
 void func_150B1DB0(s32 arg0, s32 arg1, s32 arg2);
 
-void func_150AF790(s32 arg0, s32 arg1) {
-    func_150B1DB0(arg1, arg1 + 0x1ECC0, arg1);
+void colour_framebuffer_grayscale_from_green(s32 effect, s32 pixels) {
+    func_150B1DB0(pixels, pixels + 0x1ECC0, pixels);
 }
-typedef struct GameDC6B0SmokeTimers {
+typedef struct CutscenePuffTimers {
     s16 puff;
     s16 spark;
-} GameDC6B0SmokeTimers;
+} CutscenePuffTimers;
 
-typedef struct GameDC6B0SmokeSource {
-    u8 pad0;
-    u8 owner;
-    u8 pad2[0xA];
+typedef struct CutscenePuffEmitter {
+    u8 unk_0;
     u8 group;
-    u8 padD;
-    s16 maxLifetime;
-    u8 pad10[0x18];
-    GameDC6B0SmokeTimers timers;
-} GameDC6B0SmokeSource;
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D;
+    s16 timer;
+    u8 unk_10[0x18];
+    CutscenePuffTimers timers;
+} CutscenePuffEmitter;
 
-typedef struct GameDC6B0SmokeMotion {
-    f32 x, y, speed, angle;
-} GameDC6B0SmokeMotion;
+typedef struct ScreenSwayMotion {
+    f32 centerX, amplitude, phase, angularSpeed;
+} ScreenSwayMotion;
 
 u8 liquid_pick_drop_texture_kind_0(void);
 
-void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
+void cutscene_update_puffs_and_sparks(CutscenePuffEmitter *emitter) {
     ScreenEffect *result;
     struct {
-        GameDC6B0SmokeMotion motion;
+        ScreenSwayMotion motion;
         ScreenEffectParams packet;
     } puff;
-    GameDC6B0SmokeTimers *timers;
+    CutscenePuffTimers *timers;
     ScreenEffectParams spark;
 
-    timers = &arg0->timers;
+    timers = &emitter->timers;
     timers->puff -= gFrameTicks;
     if (timers->puff < 0) {
-        puff.motion.x = random_fraction() * 280.0f + -140.0f;
-        puff.motion.y = random_fraction() * 50.0f;
-        puff.motion.speed = 2.0f * (random_fraction() * 3.1415927f);
-        puff.motion.angle = random_fraction() * 0.268f;
+        puff.motion.centerX = random_fraction() * 280.0f + -140.0f;
+        puff.motion.amplitude = random_fraction() * 50.0f;
+        puff.motion.phase = 2.0f * (random_fraction() * 3.1415927f);
+        puff.motion.angularSpeed = random_fraction() * 0.268f;
         puff.packet.x = 0.0f;
         puff.packet.y = 0.0f;
         random_fraction();
@@ -195,8 +197,8 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         puff.packet.halfWidth = 1.0f;
         puff.packet.halfHeight = 115.0f;
         puff.packet.timer = random_u32() % 71U + 20;
-        if (arg0->maxLifetime < puff.packet.timer) {
-            puff.packet.timer = arg0->maxLifetime;
+        if (emitter->timer < puff.packet.timer) {
+            puff.packet.timer = emitter->timer;
         }
         puff.packet.flags = 0x21;
         puff.packet.fadeTime = 1;
@@ -210,7 +212,7 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         puff.packet.prim[1] = 0xFF;
         puff.packet.prim[2] = 0xFF;
         puff.packet.prim[3] = 0xFF;
-        puff.packet.unk_23 = 0xFF;
+        puff.packet.intensity = 0xFF;
         puff.packet.renderFlags = 0;
         puff.packet.geometrySet = 0x200004;
         puff.packet.geometryClear = 0x1F0601;
@@ -221,7 +223,7 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         puff.packet.primMode = 0;
         puff.packet.envMode = 0xA;
         puff.packet.view = 0;
-        result = screen_effect_create(&puff.packet, 6, 0, 0, 0x10, arg0->group, arg0->owner);
+        result = screen_effect_create(&puff.packet, 6, 0, 0, 0x10, emitter->eventKey, emitter->group);
         if (result != NULL) {
             memcpy(result + 1, &puff.motion, sizeof(puff.motion));
         }
@@ -234,8 +236,8 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         spark.halfWidth = spark.halfHeight = 2.0f * random_fraction() + 1.0f;
         spark.texture = liquid_pick_drop_texture_kind_0();
         spark.timer = random_u32() % 7U + 5;
-        if (arg0->maxLifetime < spark.timer) {
-            spark.timer = arg0->maxLifetime;
+        if (emitter->timer < spark.timer) {
+            spark.timer = emitter->timer;
         }
         spark.flags = 1 | (random_u32() ? 2 : 0) | (random_u32() ? 4 : 0) | 0x20;
         spark.fadeTime = 1;
@@ -249,7 +251,7 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         spark.prim[1] = 0xFF;
         spark.prim[2] = 0xFF;
         spark.prim[3] = 0xFF;
-        spark.unk_23 = 0xFF;
+        spark.intensity = 0xFF;
         spark.renderFlags = 0;
         spark.geometrySet = 0x200004;
         spark.geometryClear = 0x1F0601;
@@ -260,7 +262,7 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         spark.primMode = 0;
         spark.envMode = 7;
         spark.view = 0;
-        screen_effect_create(&spark, 0, 0, 0, 0, arg0->group, arg0->owner);
+        screen_effect_create(&spark, 0, 0, 0, 0, emitter->eventKey, emitter->group);
         timers->spark = random_u32() % 11U + 3;
     }
 }
@@ -268,29 +270,35 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
-s32 func_150AFBF4(ScreenEffect *arg0) {
-    f32 *temp_v1;
+s32 screen_effect_sway_x(ScreenEffect *sprite) {
+    f32 *motion;
 
-    temp_v1 = (f32 *)(arg0 + 1);
-    temp_v1[2] = (temp_v1[3] * gFrameTimeStep) + temp_v1[2];
-    temp_v1[2] = math_wrap_two_pi(temp_v1[2]);
-    arg0->x = (f32) (temp_v1[0] + (temp_v1[1] * sinf(temp_v1[2])));
+    motion = (f32 *)(sprite + 1);
+    motion[2] = (motion[3] * gFrameTimeStep) + motion[2];
+    motion[2] = math_wrap_two_pi(motion[2]);
+    sprite->x = (f32) (motion[0] + (motion[1] * sinf(motion[2])));
     return 1;
 }
-void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
+void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 
-void func_150AFC68(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
-    func_1516D99C(1, 0, 0, 0xD, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0, 0xFF, 0, 1, 0, 0, 0, 0, 0xAA, 0xAA, 0xAA, 0xAA, arg2, arg3, 0, arg0, 0xF0, 0x50, 0x50, 1, 4, 0, 1, 0, 0, 0, arg1, 0, (u8) (s32) arg4, group);
+void particle_emitter_create_at_actor_joint(s32 actorIndex, s32 jointIndex, s32 lifetime, s32 radius, u8 eventKey,
+                                            s32 group) {
+    particle_emitter_create(1, 0, 0, 0xD, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0, 0xFF, 0, 1, 0, 0,
+                            0, 0, 0xAA, 0xAA, 0xAA, 0xAA, lifetime, radius, 0, actorIndex, 0xF0, 0x50, 0x50, 1, 4,
+                                0, 1, 0, 0,
+                            0, jointIndex, 0, (u8) (s32) eventKey, group);
 }
 
-void func_150AFDB0(void) {
+void actor_destroy_group_zero_particle_emitters(void) {
     EffectLink *node;
 
-    node = D_800DCE94;
+    node = gGroupZeroParticleEmitters;
     gEffectWalkDepth++;
     while (node != 0) {
         gEffectWalkNext[gEffectWalkDepth] = node->next;
-        if (gDebugActorIndex == ((Game19A8B0Emitter *)node)->data[0x1B]) {
+        if (gDebugActorIndex == ((ParticleSpriteEmitter *)node)->data[0x1B]) {
             effect_destroy(node);
         }
         node = gEffectWalkNext[gEffectWalkDepth];
@@ -298,10 +306,11 @@ void func_150AFDB0(void) {
     gEffectWalkDepth--;
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_150E1AB0(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8, s32, u8, u8, f32, f32, f32, f32, f32, f32);
-void func_150E2DB4(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
+void shot_tracer_create(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8,
+                        s32, u8, u8, f32, f32, f32, f32, f32, f32);
+void shot_tracer_attach(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
 
-void func_150AFE64(s32 owner) {
+void actor_fire_joint_2_or_3_tracers(s32 owner) {
     f32 near_x;
     f32 near_y;
     f32 near_z;
@@ -329,55 +338,55 @@ void func_150AFE64(s32 owner) {
         far_y = 0.0f;
         far_z = -150.0f;
         matrix_transform_point(matrix[0], 0.0f, 0.0f, -150.0f, &far_x, &far_y, &far_z);
-        func_150E1AB0(0, near_x, near_y, near_z, far_x, far_y, far_z,
+        shot_tracer_create(0, near_x, near_y, near_z, far_x, far_y, far_z,
                      40.0f, 0.0f, 2.0f, 120.0f, 60, 35,
                      0, 0, 0, 0, 0, 0, 0, 0, 0,
                      0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         owner = (s32)gActorCurrent;
-        func_150E2DB4(owner, ((Actor *)owner)->unique_id,
+        shot_tracer_attach(owner, ((Actor *)owner)->unique_id,
                      (s16)index, -1, 0.0f, 0.0f, -39.0f,
                      0.0f, 0.0f, -150.0f, 3, 255, 4, 0);
     }
 }
-void func_15179008(s32);
-void func_150AF200(s32, s32);
+void rain_update(s32);
+void windmill_hit_first_actor_on_contact(s32, s32);
 
 void level_the_windmill_update(s32 arg0) {
     if (gLevel == LEVEL_THE_WINDMILL) {
-        func_15179008(0);
-        func_150AF200(0xE2, 0xE1);
+        rain_update(0);
+        windmill_hit_first_actor_on_contact(0xE2, 0xE1);
         return;
     }
-    func_150AF200(0xDF, 0xDE);
+    windmill_hit_first_actor_on_contact(0xDF, 0xDE);
 }
 
-typedef struct GameDC6B0Link {
+typedef struct CutsceneModelTrailTarget {
     ModelEffect *object;
     s32 zero;
-} GameDC6B0Link;
+} CutsceneModelTrailTarget;
 
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void vector_to_yaw_pitch(Vec3f *, f32 *, f32 *);
-void *func_151B7328(void *, u8, u32, u8, s32);
+void *trail_create_with_linked_sprite(void *, u8, u32, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
-void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
+void cutscene_launch_model_with_trail(Vec3f *start, Vec3f *end, u8 eventKey, s32 group) {
     ModelEffectParams packet;
     Vec3f delta;
     f32 length;
     f32 inverse_length;
     ModelEffect *created;
-    GameDC6B0Link link;
-    void **slot;
+    CutsceneModelTrailTarget link;
+    void **trailSlot;
 
     link.zero = 0;
-    delta.x = arg1->x - arg0->x;
-    delta.y = arg1->y - arg0->y;
-    delta.z = arg1->z - arg0->z;
+    delta.x = end->x - start->x;
+    delta.y = end->y - start->y;
+    delta.z = end->z - start->z;
     if (vector_normalize(&delta.x, &delta.x, &length, &inverse_length) != 0) {
-        packet.unk_04 = packet.unk_00 = 1.0f;
-        packet.unk_08 = packet.unk_0C = 0.7f;
-        packet.position = *arg0;
+        packet.bounce = packet.groundOffset = 1.0f;
+        packet.xzScale = packet.yScale = 0.7f;
+        packet.position = *start;
         packet.velocity.x = delta.x * 80.0f;
         packet.velocity.y = delta.y * 80.0f;
         packet.velocity.z = delta.z * 80.0f;
@@ -394,44 +403,44 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
         packet.updateCallback = 8;
         packet.updateCallback2 = 0;
         packet.groundCallback = 0;
-        packet.unk_64 = 0;
+        packet.secondListCallback = 0;
         packet.wallCallback = 0;
         packet.expiredCallback = 0;
-        packet.unk_67 = 0;
+        packet.impactCallback = 0;
         packet.matrixCallback = 2;
-        packet.unk_6A = 0;
+        packet.lightMode = 0;
         packet.actor = 0;
         packet.actorKey = 0;
         packet.fadeTime = 1;
         packet.fadeRate = 0xFF;
         packet.soundHandle = 0;
         packet.gravity = 0.0f;
-        created = model_effect_create_with_params(&packet, 3, 0xFF, 0, 4, arg2, group);
+        created = model_effect_create_with_params(&packet, 3, 0xFF, 0, 4, eventKey, group);
         if (created != 0) {
-            slot = (void **)(created + 1);
-            memcpy(slot, &link.zero, 4);
+            trailSlot = (void **)(created + 1);
+            memcpy(trailSlot, &link.zero, 4);
             link.object = created;
-            *slot = func_151B7328(&link, 1, sizeof(link), arg2, group);
+            *trailSlot = trail_create_with_linked_sprite(&link, 1, sizeof(link), eventKey, group);
         }
     }
 }
-void func_150B02C0(ModelEffect *arg0);
+void cutscene_model_release_trail(ModelEffect *arg0);
 
-void func_150B02C0(ModelEffect *arg0) {
-    void **field_170 = (void **)(arg0 + 1);
+void cutscene_model_release_trail(ModelEffect *model) {
+    void **trailSlot = (void **)(model + 1);
 
-    if (*field_170 != 0) {
-        effect_destroy((void *)*field_170);
+    if (*trailSlot != 0) {
+        effect_destroy((void *)*trailSlot);
     }
 }
 
-void func_150B02F0(void *arg0) {
-    func_150B02C0(arg0);
-    model_effect_free_later(arg0);
+void cutscene_model_with_trail_free_later(void *model) {
+    cutscene_model_release_trail(model);
+    model_effect_free_later(model);
 }
-void func_150B031C(void *arg0) {
-    func_150B02C0(arg0);
-    model_effect_free(arg0);
+void cutscene_model_with_trail_free(void *model) {
+    cutscene_model_release_trail(model);
+    model_effect_free(model);
 }
 typedef struct GameDC6B0Burst {
     s16 count, countRange;
@@ -455,15 +464,15 @@ typedef struct GameDC6B0Burst {
 } GameDC6B0Burst;
 
 void sprite_effect_emit(GameDC6B0Burst *, u8, u8, s32);
-void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32, u8, u8, s32);
 
-void func_150B0348(Actor *arg0, s32 arg1, s32 group) {
+void actor_death_model_7f_burst(Actor *actor, s32 eventKey, s32 group) {
     Vec3f position;
     GameDC6B0Burst burst;
-    Game152190Config emission;
+    RandomModelBurst emission;
 
     {
-        Vec3f *src = (Vec3f *)&arg0->x_position;
+        Vec3f *src = (Vec3f *)&actor->x_position;
 
         position.x = src->x;
         position.y = src->y + 30.0f;
@@ -511,7 +520,7 @@ void func_150B0348(Actor *arg0, s32 arg1, s32 group) {
     burst.field54 = 0.008f;
     burst.field58 = 0.266f;
     burst.field68 = 0.938608f;
-    sprite_effect_emit(&burst, 255, *((u8 *) &arg1 + 3), group);
+    sprite_effect_emit(&burst, 255, *((u8 *) &eventKey + 3), group);
     emission.countBase = 36;
     emission.countRange = 10;
     emission.position = position;
@@ -528,25 +537,26 @@ void func_150B0348(Actor *arg0, s32 arg1, s32 group) {
     emission.sizeBase = 0.30200002f;
     emission.sizeRange = 0.31800002f;
     emission.spinRange = 9.687f;
-    model_effect_emit(&emission, D_8009F790, D_8009F7A4, 5, 65.0f, 0, *((u8 *) &arg1 + 3), group);
+    model_effect_emit(&emission, gModel7FDeathModels, gModel7FDeathScales, 5, 65.0f, 0, *((u8 *) &eventKey + 3),
+                      group);
 }
 
 /* Call context: placed_object_find_by_id: unique active project prototype */
 
-s32 func_150B060C(u8 objectId, void *arg1) {
-    PlacedObject *temp_v0;
-    PlacedObject *temp_v1;
+s32 light_pendulum_init_attachment(u8 objectId, void *attachment) {
+    PlacedObject *found;
+    PlacedObject *object;
 
-    temp_v0 = placed_object_find_by_id(objectId);
-    ((Game16DC80Reach *)arg1)->object = temp_v0;
-    if (temp_v0 == 0) {
+    found = placed_object_find_by_id(objectId);
+    ((SwingAttachment *)attachment)->object = found;
+    if (found == 0) {
         return 0;
     }
-    temp_v1 = ((Game16DC80Reach *)arg1)->object;
-    ((Game16DC80Reach *)arg1)->unk_00 = -150.0f;
-    ((Game16DC80Reach *)arg1)->unk_04 = 4.5f;
-    ((Game16DC80Reach *)arg1)->position.x = (f32)temp_v1->x;
-    ((Game16DC80Reach *)arg1)->position.y = (f32)temp_v1->y;
-    ((Game16DC80Reach *)arg1)->position.z = (f32)temp_v1->z;
+    object = ((SwingAttachment *)attachment)->object;
+    ((SwingAttachment *)attachment)->offset = -150.0f;
+    ((SwingAttachment *)attachment)->scale = 4.5f;
+    ((SwingAttachment *)attachment)->position.x = (f32)object->x;
+    ((SwingAttachment *)attachment)->position.y = (f32)object->y;
+    ((SwingAttachment *)attachment)->position.z = (f32)object->z;
     return 1;
 }

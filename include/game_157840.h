@@ -10,12 +10,12 @@
  * changes the unit's symbol count, as every prototype in game_functions.h
  * does: 84 to 88 more, or 168 to 172 fewer, move its storage.
  */
-extern u8 D_80089120[];
+extern u8 gCollisionLayerEnabled[];
 extern f32 gCameraKeepOutDistance;
-extern DepthEncoding D_80089630[8];
+extern DepthEncoding gDepthEncodings[8];
 extern u8 gCutsceneIsGeneric;
-extern u8 D_800CBDD2;
-extern u8 D_800CBDD3;
-extern u8 D_800CBDD4;
+extern u8 gCollisionBlockAllSlopes;
+extern u8 gCollisionExtraPushTest;
+extern u8 gCollisionSkipMoveLimit;
 
 #endif

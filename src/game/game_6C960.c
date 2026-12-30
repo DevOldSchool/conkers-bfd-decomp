@@ -15,7 +15,7 @@ void memory_free(s32);
 void animation_read_frame_data(void *, void *, s32);
 void animation_build_matrices(void *, void *, void *, s32, s32, s16 *, s32, s32);
 void matrix_array_to_fixed(void *, u16);
-void func_1507BDB0(s32, f32, void *, s32);
+void animation_advance(s32, f32, void *, s32);
 
 typedef struct {
     f32 (*matrices)[4][4];
@@ -44,7 +44,7 @@ void attached_model_build_matrices(AttachedModel *model) {
                       model->jointCount);
         model->matricesReady = 1;
     }
-    func_1507BDB0((s32)model, gFrameTimeStep, 0, 0);
+    animation_advance((s32)model, gFrameTimeStep, 0, 0);
     if (locals.allocation != 0) {
         memory_free((s32)locals.allocation);
     }

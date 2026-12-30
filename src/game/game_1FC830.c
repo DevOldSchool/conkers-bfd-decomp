@@ -13,19 +13,19 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
-typedef struct Game1FC830RibbonOffset {
+typedef struct RibbonDrawOffset {
     f32 x;
     f32 z;
-} Game1FC830RibbonOffset;
+} RibbonDrawOffset;
 
-typedef struct Game1FC830RibbonPoint {
+typedef struct RibbonDrawPoint {
     Vec3f position;
-    u8 padC[8];
-    f32 width;
-    Game1FC830RibbonOffset offset;
+    u8 unk_C[8];
+    f32 wave;
+    RibbonDrawOffset offset;
     f32 directionX;
     f32 directionZ;
-} Game1FC830RibbonPoint;
+} RibbonDrawPoint;
 
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
@@ -33,7 +33,7 @@ Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-typedef struct Game1FC830Ribbon {
+typedef struct RibbonDrawRing {
     u8 unk_00[0x25];
     u8 capacity;
     u8 unk_26[6];
@@ -41,60 +41,60 @@ typedef struct Game1FC830Ribbon {
     s8 tail;
     s8 head;
     u8 unk_2F[0x55];
-    u8 unk_84[0x10];
-    Game1FC830RibbonPoint *points;
+    u8 buffers[0x10];
+    RibbonDrawPoint *points;
     Actor **target;
-} Game1FC830Ribbon;
+} RibbonDrawRing;
 
-Gfx *func_151CF380(Game1FC830Ribbon *arg0, Gfx *gdl, s16 arg2) {
+Gfx *ribbon_trail_draw(RibbonDrawRing *trail, Gfx *gdl, s16 viewport) {
     Actor **state;
     Vec3f next;
     Vec3f first;
     s32 index;
     s32 previous;
-    Game1FC830RibbonPoint *points;
+    RibbonDrawPoint *points;
     u8 flag;
     f32 firstX;
     f32 firstZ;
     f32 nextX;
     f32 nextZ;
-    f32 firstWidth;
-    f32 nextWidth;
-    Game1FC830RibbonOffset nextOffset;
-    Game1FC830RibbonOffset firstOffset;
+    f32 firstWave;
+    f32 nextWave;
+    RibbonDrawOffset nextOffset;
+    RibbonDrawOffset firstOffset;
     Vtx_t *vtx;
 
-    if (arg0->count < 2) {
+    if (trail->count < 2) {
         return gdl;
     }
-    state = arg0->target;
-    points = arg0->points;
+    state = trail->target;
+    points = trail->points;
     if (*state != NULL && (*state)->jointMatrices == NULL) {
         return gdl;
     }
-    double_buffer_get(arg0->unk_84, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    double_buffer_get(trail->buffers, viewport, (trail->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
     flag = 1;
     gdl = render_set_env_color(gdl, 0xED, 0xD2, 0x85, 0xC8, &flag);
     gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
     gdl = render_set_combine_mode(gdl, 0x54, &flag);
     gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[1][0] | gRenderModes[1][1], &flag);
-    previous = arg0->head - 1;
+    previous = trail->head - 1;
     if (previous < 0) {
-        previous = arg0->capacity - 1;
+        previous = trail->capacity - 1;
     }
     index = previous - 1;
     if (index < 0) {
-        index = arg0->capacity - 1;
+        index = trail->capacity - 1;
     }
     first = points[previous].position;
-    firstWidth = points[previous].width;
-    firstX = firstWidth * points[previous].directionX;
-    firstZ = firstWidth * points[previous].directionZ;
+    firstWave = points[previous].wave;
+    firstX = firstWave * points[previous].directionX;
+    firstZ = firstWave * points[previous].directionZ;
     firstOffset = points[previous].offset;
     next = points[index].position;
-    nextWidth = points[index].width;
-    nextX = nextWidth * points[index].directionX;
-    nextZ = nextWidth * points[index].directionZ;
+    nextWave = points[index].wave;
+    nextX = nextWave * points[index].directionX;
+    nextZ = nextWave * points[index].directionZ;
     nextOffset = points[index].offset;
     vtx->ob[0] = first.x + firstOffset.x + firstX;
     vtx->ob[1] = first.y;
@@ -122,33 +122,33 @@ Gfx *func_151CF380(Game1FC830Ribbon *arg0, Gfx *gdl, s16 arg2) {
         previous = index;
         index--;
         if (index < 0) {
-            index = arg0->capacity - 1;
+            index = trail->capacity - 1;
         }
-        if (previous != arg0->tail) {
+        if (previous != trail->tail) {
             // RULE-EXCEPTION: compiler-deleted, nothing after the pre-loop vertices reads first or firstOffset, so this in-loop refresh of both is dead; without first the score is 6026, without firstOffset 4856, without both 7422 (frame 0x90 not 0xa0)
             first = points[previous].position;
-            // RULE-EXCEPTION: compiler-deleted, dead recompute whose loads end the uopt block after nextZ, giving the reference frame 0xa0 (two temp words) and its address registers; without it the frame is 0x98 (score 1059); a firstWidth/firstX/firstZ triple also scores 0
-            firstX = points[previous].width * points[previous].directionX;
+            // RULE-EXCEPTION: compiler-deleted, dead recompute whose loads end the uopt block after nextZ, giving the reference frame 0xa0 (two temp words) and its address registers; without it the frame is 0x98 (score 1059); a firstWave/firstX/firstZ triple also scores 0
+            firstX = points[previous].wave * points[previous].directionX;
             // RULE-EXCEPTION: compiler-deleted, second half of the dead recompute above; without it the frame is 0x98 (score 1059)
-            firstZ = points[previous].width * points[previous].directionZ;
+            firstZ = points[previous].wave * points[previous].directionZ;
             next = points[index].position;
-            nextWidth = points[index].width;
-            nextX = nextWidth * points[index].directionX;
-            nextZ = nextWidth * points[index].directionZ;
+            nextWave = points[index].wave;
+            nextX = nextWave * points[index].directionX;
+            nextZ = nextWave * points[index].directionZ;
             nextOffset = points[index].offset;
             firstOffset = points[previous].offset;
         }
-    } while (previous != arg0->tail);
+    } while (previous != trail->tail);
     return gdl;
 }
 void effect_follow_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void func_151CF844(TrailEffect *arg0, s32 arg1, u8 arg2) {
-    void *temp_v0;
+void ribbon_trail_event(TrailEffect *trail, s32 event, u8 kind) {
+    void *state;
 
-    temp_v0 = arg0->data;
-    if (*(s32 *)temp_v0 != 0) {
-        effect_follow_owner_event(arg1, (s32) arg2, (s32) temp_v0, (s32) temp_v0 + 4, (s32) arg0);
+    state = trail->data;
+    if (*(s32 *)state != 0) {
+        effect_follow_owner_event(event, (s32) kind, (s32) state, (s32) state + 4, (s32) trail);
     }
 }
 
@@ -160,27 +160,27 @@ f32 camera_get_view_yaw(s32);
 Vec3f *camera_get_position(s32);
 void *memcpy(void *, const void *, u32);
 
-void ground_vapor_create_near_camera(Actor *arg0, f32 arg1, f32 arg2) {
-    Camera *entity;
+void ground_vapor_create_near_camera(Actor *actor, f32 top, f32 bottom) {
+    Camera *viewCamera;
     Vec3f position;
     f32 *camera;
     f32 yaw;
     f32 angle;
     f32 distance;
-    GameAF328State effect;
+    GroundVaporState effect;
     TimedEffect *result;
 
-    entity = arg0->camera;
-    if (entity != 0 && random_fraction() < 0.22200002f) {
-        camera = (f32 *)camera_get_position(entity->viewIndex);
-        yaw = camera_get_view_yaw(entity->viewIndex);
+    viewCamera = actor->camera;
+    if (viewCamera != 0 && random_fraction() < 0.22200002f) {
+        camera = (f32 *)camera_get_position(viewCamera->viewIndex);
+        yaw = camera_get_view_yaw(viewCamera->viewIndex);
         angle = ((random_fraction() * 80.0f) + (yaw - 40.0f)) * 0.017453292f;
         distance = random_fraction() * 2000.0f;
         position.x = camera[0] - (sinf(angle) * distance);
-        position.y = arg1;
+        position.y = top;
         position.z = camera[2] - (cosf(angle) * distance);
-        if (collision_find_ground(&position, 0, arg2, &D_800D9860) != 0) {
-            position.y = D_800D9860.height;
+        if (collision_find_ground(&position, 0, bottom, &gGroundVaporHit) != 0) {
+            position.y = gGroundVaporHit.height;
             effect.position = position;
             effect.counter = 0.0f;
             result = timer_callback_object_create((s16)((random_u32() % 131U) + 0x33), -1, 0x20, -1, 1, 0, 0x10, 0xFF, 1);
@@ -190,19 +190,19 @@ void ground_vapor_create_near_camera(Actor *arg0, f32 arg1, f32 arg2) {
         }
     }
 }
-typedef struct Game1FC830ImpactSpray {
+typedef struct Model25TrailBurst {
     Vec3f position;
-    f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
+    f32 widthBase, widthRange, gravityBase, gravityRange, speedBase, speedRange;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
-    s16 fadeBase, fadeRange, lifeBase, lifeRange;
-    u8 green, enabled, red, unk_3B;
+    s16 capacityBase, capacityRange, lifeBase, lifeRange;
+    u8 texture, trailFlags, motionFlags, unk_3B;
     s32 callbacks[6];
-    u8 blue, alphaBase, alphaRange, unk_57;
-    s32 words58[9];
-    u8 bytes7C[4];
-    s16 unk_80, unk_82;
-    s32 unk_84;
-} Game1FC830ImpactSpray;
+    u8 intensity, alphaBase, alphaRange, unk_57;
+    s32 lightAndRenderSettings[9];
+    u8 colorModes[4];
+    s16 fadeOutStart, fadeOutRate;
+    s32 groundMaterial;
+} Model25TrailBurst;
 
 typedef struct Game1FC830ImpactBurst {
     s32 countBase, countRange;
@@ -218,12 +218,12 @@ void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
-void func_15151A38(Game1FC830ImpactSpray *, u8, s32);
+void trail_motion_emit(Model25TrailBurst *, u8, s32);
 void liquid_splat_emit_by_rays(Game1FC830ImpactBurst *, u8, s32);
 void collision_get_actor_ground(Game71820Hit *, void *);
 void ground_points_run_callback(f32 *, f32, f32, f32 *, s32, u8, s32, u8, s32);
 
-void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
+void actor_death_model_25_burst(Actor *owner, u8 eventKey, s32 group) {
     Vec3f angles;
     Vec3f position;
     Vec3f first;
@@ -238,14 +238,14 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
                       (s32)&second.y, (s32)&second.z);
         {
             ModelEffectParams particle;
-            Game1FC830ImpactResources resources;
+            Model25DeathPieces resources;
             u8 i;
 
-            resources = D_800AAF40;
-            particle.unk_00 = 1.0f;
-            particle.unk_04 = 0.64900005f;
-            particle.unk_0C = (owner->xz_scale + owner->y_scale) * 0.5f;
-            particle.unk_08 = particle.unk_0C;
+            resources = gModel25DeathPieceModels;
+            particle.groundOffset = 1.0f;
+            particle.bounce = 0.64900005f;
+            particle.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
+            particle.xzScale = particle.yScale;
             particle.rotation = angles;
             particle.scale.x = 1.0f;
             particle.scale.y = 0.0f;
@@ -255,11 +255,11 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
             particle.visibility = 0;
             particle.alpha = 0xFF;
             particle.updateCallback2 = 0;
-            particle.unk_64 = 0;
+            particle.secondListCallback = 0;
             particle.wallCallback = 0;
             particle.expiredCallback = 0;
-            particle.unk_67 = 0;
-            particle.unk_6A = 1;
+            particle.impactCallback = 0;
+            particle.lightMode = 1;
             particle.actor = owner;
             particle.actorKey = owner->unique_id;
             particle.fadeTime = 0xC;
@@ -270,24 +270,24 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
             particle.groundCallback = 7;
             for (i = 0; i < 7; i++) {
                 particle.modelIndex = resources.ids[i];
-                matrix_transform_offset(D_800AAEEC[i], &particle.position.x, (s32)owner->jointMatrices);
+                matrix_transform_offset(gModel25DeathPieceOffsets[i], &particle.position.x, (s32)owner->jointMatrices);
                 math_spherical_to_vector(random_u32() & 0xFF, random_u32() % 25 - 0x40,
                               random_fraction() * 11.45f + 16.93f, &particle.velocity.x);
                 particle.rotationSpeed.x = random_fraction() * 19.752f + -9.876f;
                 particle.rotationSpeed.z = random_fraction() * 19.752f + -9.876f;
                 particle.gravity = random_fraction() * 0.518f + -1.539f;
                 particle.timer = random_u32() % 101 + 100;
-                model_effect_create(&particle, 3, 0xFF, 0, arg1, group);
+                model_effect_create(&particle, 3, 0xFF, 0, eventKey, group);
             }
         }
         {
-            Game1FC830ImpactSpray spray;
+            Model25TrailBurst spray;
 
             spray.position = position;
-            spray.sizeBase = 8.0f;
-            spray.sizeRange = 13.0f;
-            spray.growthBase = 0.8f;
-            spray.growthRange = 0.4f;
+            spray.widthBase = 8.0f;
+            spray.widthRange = 13.0f;
+            spray.gravityBase = 0.8f;
+            spray.gravityRange = 0.4f;
             spray.speedBase = 23.0f;
             spray.speedRange = 7.0f;
             spray.countBase = 0xD;
@@ -296,36 +296,36 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
             spray.yawRange = 0xFF;
             spray.pitchBase = -0x40;
             spray.pitchRange = 0x32;
-            spray.fadeBase = 3;
-            spray.fadeRange = 2;
+            spray.capacityBase = 3;
+            spray.capacityRange = 2;
             spray.lifeBase = 0x28;
             spray.lifeRange = 0x19;
-            spray.green = 9;
-            spray.enabled = 1;
-            spray.red = 0x48;
+            spray.texture = 9;
+            spray.trailFlags = 1;
+            spray.motionFlags = 0x48;
             spray.callbacks[0] = 1;
             spray.callbacks[1] = 0;
             spray.callbacks[2] = 0;
             spray.callbacks[3] = 0;
             spray.callbacks[4] = 0;
             spray.callbacks[5] = 0;
-            spray.blue = 0;
+            spray.intensity = 0;
             spray.alphaBase = 0x96;
             spray.alphaRange = 0x69;
-            spray.words58[0] = 3;
-            spray.words58[1] = 0xFF;
-            spray.words58[2] = 0;
-            spray.words58[3] = 0x220005;
-            spray.words58[4] = 0x1D0600;
-            spray.words58[5] = 3;
-            spray.words58[6] = 0x3B;
-            spray.words58[7] = 0x80;
-            spray.words58[8] = 0x20;
-            spray.bytes7C[0] = 0;
-            spray.bytes7C[1] = 7;
-            spray.unk_80 = 0xA;
-            spray.unk_82 = 0x19;
-            func_15151A38(&spray, arg1, group);
+            spray.lightAndRenderSettings[0] = 3;
+            spray.lightAndRenderSettings[1] = 0xFF;
+            spray.lightAndRenderSettings[2] = 0;
+            spray.lightAndRenderSettings[3] = 0x220005;
+            spray.lightAndRenderSettings[4] = 0x1D0600;
+            spray.lightAndRenderSettings[5] = 3;
+            spray.lightAndRenderSettings[6] = 0x3B;
+            spray.lightAndRenderSettings[7] = 0x80;
+            spray.lightAndRenderSettings[8] = 0x20;
+            spray.colorModes[0] = 0;
+            spray.colorModes[1] = 7;
+            spray.fadeOutStart = 0xA;
+            spray.fadeOutRate = 0x19;
+            trail_motion_emit(&spray, eventKey, group);
         }
         {
             Game1FC830ImpactBurst burst;
@@ -343,7 +343,7 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
             burst.maxDistance = 375.0f;
             burst.sizeBase = 20.0f;
             burst.sizeRange = 40.0f;
-            liquid_splat_emit_by_rays(&burst, arg1, group);
+            liquid_splat_emit_by_rays(&burst, eventKey, group);
         }
         {
             Game71820Hit hit;
@@ -352,146 +352,147 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
             collision_get_actor_ground(&hit, owner);
             mode = 2;
             ground_points_run_callback(&position.x, position.y - 2000.0f, 200.0f, &hit.height, (random_u32() & 3) + 7, 0,
-                          (s32)&mode, arg1, group);
+                          (s32)&mode, eventKey, group);
         }
     }
 }
 
-void joint_strands_stop(Actor *arg0) {
+void joint_strands_stop(Actor *actor) {
     struct {
-        void *sp18;
-        u8 sp1C;
-    } sp;
+        void *actor;
+        u8 actorKey;
+    } event;
 
-    sp.sp18 = arg0;
-    sp.sp1C = arg0->unique_id;
-    timed_effect_send_event(&sp, 0x18);
+    event.actor = actor;
+    event.actorKey = actor->unique_id;
+    timed_effect_send_event(&event, 0x18);
 }
 void *memcpy(void *, const void *, u32);
 
 /* The payload of the beam that lasts as long as the actor's animation. */
-typedef struct Game1FC830Beam {
+typedef struct JointStrandState {
     Actor *owner;
-    u8 ownerId;
+    u8 ownerKey;
     u8 unk_05;
     u16 animation;
-    f32 width;
+    f32 widthScale;
     u8 alpha;
     u8 index;
-} Game1FC830Beam;           // size 0x10
+} JointStrandState;           // size 0x10
 
-void joint_strand_create(Actor *owner, u8 arg1, u8 arg2, s32 group) {
+void joint_strand_create(Actor *owner, u8 index, u8 eventKey, s32 group) {
     struct {
-        Game1FC830Beam beam;
+        JointStrandState beam;
         u32 unused;
     } packet;
     TimedEffect *result;
 
     packet.beam.owner = owner;
-    packet.beam.ownerId = owner->unique_id;
-    packet.beam.width = (owner->xz_scale +
+    packet.beam.ownerKey = owner->unique_id;
+    packet.beam.widthScale = (owner->xz_scale +
                     owner->y_scale) * 0.5f;
-    packet.beam.index = (u8)arg1;
+    packet.beam.index = (u8)index;
     packet.beam.alpha = (random_u32() % 56U) + 0xC8;
     packet.beam.animation = owner->animationId.uh;
-    result = timer_callback_object_create(0x12C, -1, 0x61, 4, 0, 0x31, 0x10, arg2, group);
+    result = timer_callback_object_create(0x12C, -1, 0x61, 4, 0, 0x31, 0x10, eventKey, group);
     if (result != 0) {
         memcpy(result + 1, &packet, 0x10);
     }
 }
-void joint_strand_update(TimedEffect *arg0) {
+void joint_strand_update(TimedEffect *effect) {
     Actor *owner;
 
-    owner = ((Game1FC830Beam *)(arg0 + 1))->owner;
-    if (((Game1FC830Beam *)(arg0 + 1))->animation != owner->animationId.uh) {
-        arg0->timer = -1;
+    owner = ((JointStrandState *)(effect + 1))->owner;
+    if (((JointStrandState *)(effect + 1))->animation != owner->animationId.uh) {
+        effect->timer = -1;
     }
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-typedef struct Game1FC830BeamActor {
+typedef struct JointStrandEffect {
     u8 unk_00[0xE];
-    s16 unk_0E;
+    s16 timer;
     u8 unk_10[4];
-    u8 unk_14[0x14];
-    Game1FC830Beam beam;
-} Game1FC830BeamActor;
+    u8 buffers[0x14];
+    JointStrandState beam;
+} JointStrandEffect;
 
 s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 
 // Draws a wavy six-segment beam between two points on the owner.
-Gfx *joint_strand_draw(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
-    Game1FC830Beam *state;
+Gfx *joint_strand_draw(Gfx *gdl, JointStrandEffect *effect, s16 view) {
+    JointStrandState *state;
     Vtx_t *vtx;
     s32 i;
     u8 changed;
-    Vec3f *pos;
-    f32 lenSq;
-    f32 inv;
+    Vec3f *cameraPosition;
+    f32 normalLengthSq;
+    f32 scale;
     Actor *owner;
-    Vec3f perp;
-    f32 w;
+    Vec3f normal;
+    f32 widthFactor;
     Vec3f start;
     Vec3f end;
-    Vec3f dir;
+    Vec3f direction;
     f32 dx, dy, dz;
-    Vec3f cur;
+    Vec3f current;
     f32 t;
     f32 count;
     f32 length;
     f32 fade;
     f32 stepX, stepY, stepZ;
     f32 angle;
-    f32 mag;
+    f32 baseWidth;
     f32 wave;
 
-    state = &arg1->beam;
+    state = &effect->beam;
     owner = state->owner;
-    if (owner->interaction_state == 0 || owner->unique_id != state->ownerId) {
-        arg1->unk_0E = -1;
+    if (owner->interaction_state == 0 || owner->unique_id != state->ownerKey) {
+        effect->timer = -1;
         return gdl;
     }
     if (owner->jointMatrices == NULL) {
         return gdl;
     }
-    double_buffer_get(arg1->unk_14, arg2, 0x1C0, (void **)&vtx, NULL);
+    double_buffer_get(effect->buffers, view, 0x1C0, (void **)&vtx, NULL);
     if (vtx == NULL) {
         return gdl;
     }
     changed = 1;
-    matrix_transform_offset(&D_800AAF5C[state->index].x, &start.x, (s32)&owner->jointMatrices[2]);
-    matrix_transform_offset(&D_800AAF74.x, &end.x, (s32)&owner->jointMatrices[D_800AAF80[state->index]]);
-    pos = camera_get_position(arg2);
+    matrix_transform_offset(&gJointStrandStarts[state->index].x, &start.x, (s32)&owner->jointMatrices[2]);
+    matrix_transform_offset(&gJointStrandEnd.x, &end.x,
+                            (s32)&owner->jointMatrices[gJointStrandEndJoints[state->index]]);
+    cameraPosition = camera_get_position(view);
     gdl = render_set_geometry_mode(gdl, 0x200005, 0x60600);
     gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[127], 0, 0, 0, 0, 0x7F, 0, 0, &changed, 3);
     gdl = render_set_combine_mode(gdl, 0x3B, &changed);
     gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, state->alpha, &changed);
     gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[3][0] | gRenderModes[3][1], &changed);
-    dir.x = end.x - start.x;
-    dir.y = end.y - start.y;
-    dir.z = end.z - start.z;
-    length = vector_length(&dir);
-    dx = dir.x * 0.5f + start.x - pos->x;
-    dy = dir.y * 0.5f + start.y - pos->y;
-    dz = dir.z * 0.5f + start.z - pos->z;
-    perp.x = dir.y * dz - dy * dir.z;
-    perp.y = dir.z * dx - dz * dir.x;
-    perp.z = dir.x * dy - dx * dir.y;
-    lenSq = perp.x * perp.x + perp.y * perp.y + perp.z * perp.z;
-    if (lenSq == 0.0f) {
-        perp.x = 0.0f;
-        perp.y = 0.0f;
-        perp.z = 0.0f;
+    direction.x = end.x - start.x;
+    direction.y = end.y - start.y;
+    direction.z = end.z - start.z;
+    length = vector_length(&direction);
+    dx = direction.x * 0.5f + start.x - cameraPosition->x;
+    dy = direction.y * 0.5f + start.y - cameraPosition->y;
+    dz = direction.z * 0.5f + start.z - cameraPosition->z;
+    normal.x = direction.y * dz - dy * direction.z;
+    normal.y = direction.z * dx - dz * direction.x;
+    normal.z = direction.x * dy - dx * direction.y;
+    normalLengthSq = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
+    if (normalLengthSq == 0.0f) {
+        normal.x = 0.0f;
+        normal.y = 0.0f;
+        normal.z = 0.0f;
     } else {
-        mag = 35.0f;
-        inv = mag * state->width / sqrtf(lenSq);
-        perp.x *= inv;
-        perp.y *= inv;
-        perp.z *= inv;
+        baseWidth = 35.0f;
+        scale = baseWidth * state->widthScale / sqrtf(normalLengthSq);
+        normal.x *= scale;
+        normal.y *= scale;
+        normal.z *= scale;
     }
-    stepX = dir.x * 0.16666667f;
-    stepY = dir.y * 0.16666667f;
-    stepZ = dir.z * 0.16666667f;
+    stepX = direction.x * 0.16666667f;
+    stepY = direction.y * 0.16666667f;
+    stepZ = direction.z * 0.16666667f;
     if (length < 20.0f) {
         fade = 0.0f;
     } else if (length < 70.0f) {
@@ -499,13 +500,13 @@ Gfx *joint_strand_draw(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
     } else {
         fade = 0.6f;
     }
-    // RULE-EXCEPTION: layout, the four initialisers share the for line; on separate lines the &cur address is set up before the hoisted 0x05000406 (0x151D03A4 ori $s6 precedes addiu $t2,$sp,0xDC) and the function scores 60
-    cur = start; angle = 0.0f; t = 0.0f; count = 0.0f; for (i = 0; i != 6;) {
+    // RULE-EXCEPTION: layout, the four initialisers share the for line; on separate lines the &current address is set up before the hoisted 0x05000406 (0x151D03A4 ori $s6 precedes addiu $t2,$sp,0xDC) and the function scores 60
+    current = start; angle = 0.0f; t = 0.0f; count = 0.0f; for (i = 0; i != 6;) {
         wave = sinf(angle);
-        w = 1.0f - wave * fade;
-        vtx[0].ob[0] = perp.x * w + cur.x;
-        vtx[0].ob[1] = perp.y * w + cur.y;
-        vtx[0].ob[2] = perp.z * w + cur.z;
+        widthFactor = 1.0f - wave * fade;
+        vtx[0].ob[0] = normal.x * widthFactor + current.x;
+        vtx[0].ob[1] = normal.y * widthFactor + current.y;
+        vtx[0].ob[2] = normal.z * widthFactor + current.z;
         vtx[0].cn[0] = 0xFF;
         vtx[0].cn[1] = 0xFF;
         vtx[0].cn[2] = 0xFF;
@@ -513,9 +514,9 @@ Gfx *joint_strand_draw(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
         vtx[0].tc[0] = 0;
         vtx[0].tc[1] = t;
         vtx++;
-        vtx[0].ob[0] = cur.x - perp.x * w;
-        vtx[0].ob[1] = cur.y - perp.y * w;
-        vtx[0].ob[2] = cur.z - perp.z * w;
+        vtx[0].ob[0] = current.x - normal.x * widthFactor;
+        vtx[0].ob[1] = current.y - normal.y * widthFactor;
+        vtx[0].ob[2] = current.z - normal.z * widthFactor;
         vtx[0].cn[0] = 0xFF;
         vtx[0].cn[1] = 0xFF;
         vtx[0].cn[2] = 0xFF;
@@ -524,10 +525,10 @@ Gfx *joint_strand_draw(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
         vtx[0].tc[1] = t;
         vtx++;
         wave = sinf(angle + 0.5235988f);
-        w = 1.0f - wave * fade;
-        vtx[0].ob[0] = cur.x + stepX - perp.x * w;
-        vtx[0].ob[1] = cur.y + stepY - perp.y * w;
-        vtx[0].ob[2] = cur.z + stepZ - perp.z * w;
+        widthFactor = 1.0f - wave * fade;
+        vtx[0].ob[0] = current.x + stepX - normal.x * widthFactor;
+        vtx[0].ob[1] = current.y + stepY - normal.y * widthFactor;
+        vtx[0].ob[2] = current.z + stepZ - normal.z * widthFactor;
         vtx[0].cn[0] = 0xFF;
         vtx[0].cn[1] = 0xFF;
         vtx[0].cn[2] = 0xFF;
@@ -535,9 +536,9 @@ Gfx *joint_strand_draw(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
         vtx[0].tc[0] = 0x7C0;
         vtx[0].tc[1] = t + 341.33334f;
         vtx++;
-        vtx[0].ob[0] = cur.x + stepX + perp.x * w;
-        vtx[0].ob[1] = cur.y + stepY + perp.y * w;
-        vtx[0].ob[2] = cur.z + stepZ + perp.z * w;
+        vtx[0].ob[0] = current.x + stepX + normal.x * widthFactor;
+        vtx[0].ob[1] = current.y + stepY + normal.y * widthFactor;
+        vtx[0].ob[2] = current.z + stepZ + normal.z * widthFactor;
         vtx[0].cn[0] = 0xFF;
         vtx[0].cn[1] = 0xFF;
         vtx[0].cn[2] = 0xFF;
@@ -549,9 +550,9 @@ Gfx *joint_strand_draw(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
         gSPVertex(gdl++, vtx - 4, 4, 0);
         gSP1Triangle(gdl++, 0, 1, 2, 0);
         gSP1Triangle(gdl++, 0, 2, 3, 0);
-        cur.x += stepX;
-        cur.y += stepY;
-        cur.z += stepZ;
+        current.x += stepX;
+        current.y += stepY;
+        current.z += stepZ;
         angle += 0.5235988f;
         t += 341.33334f;
         count += 0.16666667f;
@@ -560,39 +561,39 @@ Gfx *joint_strand_draw(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
 }
 /* Call context: effect_destroy: unique active declaration in the allowed source */
 
-void joint_strand_event(void *arg0, u8 *arg1, u8 arg2) {
-    EffectOwner *temp_v0;
+void joint_strand_event(void *effect, u8 *event, u8 code) {
+    EffectOwner *owner;
     Actor *actor;
 
-    temp_v0 = (EffectOwner *)((TimedEffect *)arg0 + 1);
-    if ((arg2 == 0) || (arg2 == 0x18)) {
-        actor = ((EffectEvent *)arg1)->subject.actor;
-        if ((actor == temp_v0->actor) ||
-            (((EffectEvent *)arg1)->unk_04.key == temp_v0->actorKey)) {
-            effect_destroy(arg0);
+    owner = (EffectOwner *)((TimedEffect *)effect + 1);
+    if ((code == 0) || (code == 0x18)) {
+        actor = ((EffectEvent *)event)->subject.actor;
+        if ((actor == owner->actor) ||
+            (((EffectEvent *)event)->unk_04.key == owner->actorKey)) {
+            effect_destroy(effect);
         }
-    } else if (arg2 == 0x2D) {
-        if (temp_v0->actor == ((EffectEvent *)arg1)->subject.actor) {
-            temp_v0->actor = ((EffectEvent *)arg1)->unk_04.actor;
-            temp_v0->actorKey = ((EffectEvent *)arg1)->unk_09;
+    } else if (code == 0x2D) {
+        if (owner->actor == ((EffectEvent *)event)->subject.actor) {
+            owner->actor = ((EffectEvent *)event)->unk_04.actor;
+            owner->actorKey = ((EffectEvent *)event)->unk_09;
             return;
         }
-        if (temp_v0->actor == ((EffectEvent *)arg1)->unk_04.actor) {
-            temp_v0->actor = ((EffectEvent *)arg1)->subject.actor;
-            temp_v0->actorKey = ((EffectEvent *)arg1)->unk_08;
+        if (owner->actor == ((EffectEvent *)event)->unk_04.actor) {
+            owner->actor = ((EffectEvent *)event)->subject.actor;
+            owner->actorKey = ((EffectEvent *)event)->unk_08;
         }
     }
 }
-typedef struct Game1FC830Emitter {
+typedef struct JointSprayCone {
     u8 flags;
     u8 unk_01[3];
-    Vec3f direction;
-    Vec3f origin;
-    Vec3f target;
-    f32 range;
-} Game1FC830Emitter;
+    Vec3f normal;
+    Vec3f tangent0;
+    Vec3f tangent1;
+    f32 spread;
+} JointSprayCone;
 
-typedef struct Game1FC830BurstConfig {
+typedef struct JointSprayDrops {
     Vec3f position;
     s16 countBase;
     s16 countRange;
@@ -600,77 +601,77 @@ typedef struct Game1FC830BurstConfig {
     f32 directionRange;
     s16 lifeBase;
     s16 lifeRange;
-    f32 speedBase;
-    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
     u8 alphaBase;
     u8 alphaRange;
     u8 unk_26[2];
     f32 sizeBase;
     f32 sizeRange;
-    u8 mode;
+    u8 unk_30;
     u8 kind;
     u8 unk_32[2];
-    f32 variantChance;
-    u8 flag;
+    f32 landingChance;
+    u8 wobble;
     u8 unk_39[3];
-    f32 flagChance;
-} Game1FC830BurstConfig;
+    f32 bounceChance;
+} JointSprayDrops;
 
-typedef struct Game1FC830SprayConfig {
+typedef struct JointSprayTrails {
     Vec3f position;
-    f32 magnitudeBase, magnitudeRange;
-    f32 scaleBase, scaleRange;
-    f32 directionBase, directionRange;
+    f32 widthBase, widthRange;
+    f32 gravityBase, gravityRange;
+    f32 speedBase, speedRange;
     s16 countBase, countRange;
-    s16 variantBase, variantRange;
+    s16 capacityBase, capacityRange;
     s16 lifeBase, lifeRange;
-    s16 modeBase, modeRange;
+    s16 alphaBase, alphaRange;
     u8 kind;
     u8 unk_35[3];
     f32 chance;
-    s16 field3C, field3E;
-    s32 field40;
-} Game1FC830SprayConfig;
+    s16 fadeOutStart, fadeOutRate;
+    s32 groundMaterial;
+} JointSprayTrails;
 
-typedef struct Game1FC830Spark {
+typedef struct JointSpraySprite {
     u8 unk_00[0xA8];
-    void *unk_A8;
-} Game1FC830Spark;
+    void *trail;
+} JointSpraySprite;
 
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void collision_get_actor_ground(Game71820Hit *, void *);
-void liquid_drop_emit_in_cone(void *, Game1FC830BurstConfig *, s32, u8, s32);
-void liquid_trail_emit_in_cone(void *, Game1FC830SprayConfig *, void *, u8, s32);
+void liquid_drop_emit_in_cone(void *, JointSprayDrops *, s32, u8, s32);
+void liquid_trail_emit_in_cone(void *, JointSprayTrails *, void *, u8, s32);
 s32 particle_cone_normalize(void *);
 void particle_cone_random_direction(u8 *, f32, f32 *);
-void *func_151CEAAC(void *, s32, u8, u8, s32);
+void *trail_create_from_actor_or_sprite(void *, s32, u8, u8, s32);
 
-void actor_create_joint_2_spray(Actor *arg0, u8 arg1, s32 group) {
+void actor_create_joint_2_spray(Actor *actor, u8 eventKey, s32 group) {
     Vec3f position;
-    Vec3f offset;
-    Game71820Hit frame;
-    Game1FC830Emitter emitter;
+    Vec3f direction;
+    Game71820Hit ground;
+    JointSprayCone emitter;
 
-    if (arg0->jointMatrices != NULL) {
+    if (actor->jointMatrices != NULL) {
         {
             f32 *sources[2];
             f32 *outputs[2];
 
-            sources[0] = &D_800AAF84.x;
-            sources[1] = &D_800AAF90.x;
+            sources[0] = &gJointSprayOrigin.x;
+            sources[1] = &gJointSprayTarget.x;
             outputs[0] = &position.x;
-            outputs[1] = &offset.x;
-            matrix_transform_offsets(sources, outputs, (s32)&arg0->jointMatrices[2], 2);
-            offset.x -= position.x;
-            offset.y -= position.y;
-            offset.z -= position.z;
+            outputs[1] = &direction.x;
+            matrix_transform_offsets(sources, outputs, (s32)&actor->jointMatrices[2], 2);
+            direction.x -= position.x;
+            direction.y -= position.y;
+            direction.z -= position.z;
         }
-        collision_get_actor_ground(&frame, arg0);
+        collision_get_actor_ground(&ground, actor);
         emitter.flags = 0;
-        emitter.direction = offset;
-        emitter.origin = emitter.target = gVectorZero;
+        emitter.normal = direction;
+        emitter.tangent0 = emitter.tangent1 = gVectorZero;
         {
-            Game1FC830BurstConfig burst;
+            JointSprayDrops burst;
 
             burst.position = position;
             burst.countBase = 6;
@@ -679,54 +680,54 @@ void actor_create_joint_2_spray(Actor *arg0, u8 arg1, s32 group) {
             burst.directionRange = 0.03f;
             burst.lifeBase = 0x1E;
             burst.lifeRange = 0x1E;
-            burst.speedBase = -1.4670001f;
-            burst.speedRange = 0.75600004f;
+            burst.gravityBase = -1.4670001f;
+            burst.gravityRange = 0.75600004f;
             burst.alphaBase = 0x9B;
             burst.alphaRange = 0x64;
             burst.sizeBase = 403.0f;
             burst.sizeRange = 455.0f;
-            burst.mode = 1;
+            burst.unk_30 = 1;
             burst.kind = 2;
-            burst.variantChance = 0.0f;
-            burst.flag = 1;
-            burst.flagChance = 0.0f;
-            emitter.range = 750.0f;
-            liquid_drop_emit_in_cone(&emitter, &burst, (s32)&frame, arg1, group);
+            burst.landingChance = 0.0f;
+            burst.wobble = 1;
+            burst.bounceChance = 0.0f;
+            emitter.spread = 750.0f;
+            liquid_drop_emit_in_cone(&emitter, &burst, (s32)&ground, eventKey, group);
         }
         {
-            Game1FC830SprayConfig spray;
+            JointSprayTrails spray;
 
             spray.position = position;
             spray.countBase = 0xF;
             spray.countRange = 8;
-            spray.variantBase = 3;
-            spray.variantRange = 2;
+            spray.capacityBase = 3;
+            spray.capacityRange = 2;
             spray.lifeBase = 0x1E;
             spray.lifeRange = 0x19;
-            spray.modeBase = 0x9B;
-            spray.modeRange = 0x64;
+            spray.alphaBase = 0x9B;
+            spray.alphaRange = 0x64;
             spray.chance = 0.0f;
-            spray.field3C = 0x10;
-            spray.field3E = 0xF;
-            spray.field40 = 0;
+            spray.fadeOutStart = 0x10;
+            spray.fadeOutRate = 0xF;
+            spray.groundMaterial = 0;
             spray.kind = 2;
-            /* RULE-EXCEPTION: same-value store, the reference stores 750.0f to emitter.range again at 0x151D0C78 (swc1 $fs1,0x1A8($sp)); dropping it scores 1021 */
-            emitter.range = 750.0f;
-            spray.magnitudeBase = 10.0f;
-            spray.magnitudeRange = 25.0f;
-            spray.scaleBase = 1.253f;
-            spray.scaleRange = 0.823f;
-            spray.directionBase = 0.035f;
-            spray.directionRange = 0.031999998f;
-            liquid_trail_emit_in_cone(&emitter, &spray, &frame, arg1, group);
+            /* RULE-EXCEPTION: same-value store, the reference stores 750.0f to emitter.spread again at 0x151D0C78 (swc1 $fs1,0x1A8($sp)); dropping it scores 1021 */
+            emitter.spread = 750.0f;
+            spray.widthBase = 10.0f;
+            spray.widthRange = 25.0f;
+            spray.gravityBase = 1.253f;
+            spray.gravityRange = 0.823f;
+            spray.speedBase = 0.035f;
+            spray.speedRange = 0.031999998f;
+            liquid_trail_emit_in_cone(&emitter, &spray, &ground, eventKey, group);
         }
         if (particle_cone_normalize(&emitter) != 0) {
             s32 count;
             SpriteEffectParams packet;
-            f32 spread;
-            Game1FC830Spark *result;
+            f32 speedFactor;
+            JointSpraySprite *result;
 
-            emitter.range = 1000.0f;
+            emitter.spread = 1000.0f;
             count = random_u32() % 6U + 5;
             packet.texture = 0x3E;
             packet.modes = 0x2203;
@@ -745,14 +746,14 @@ void actor_create_joint_2_spray(Actor *arg0, u8 arg1, s32 group) {
             packet.intensity = 0xFF;
             packet.position = position;
             packet.offset = gVectorZero;
-            packet.unk_22 = 1;
+            packet.resizeTime = 1;
             packet.flags = 0xC007;
-            packet.unk_24 = 1.0f;
+            packet.resizeRate = 1.0f;
             packet.timer = random_u32() % 11U + 0x28;
             packet.fadeTime = 1;
             packet.fadeRate = 0xFF;
-            packet.unk_60 = 6;
-            packet.unk_61 = 8;
+            packet.primMode = 6;
+            packet.envMode = 8;
             packet.drawCallback = -1;
             packet.updateCallback = -1;
             packet.expiredCallback = -1;
@@ -764,222 +765,223 @@ void actor_create_joint_2_spray(Actor *arg0, u8 arg1, s32 group) {
             packet.halfWidth = 0.0f;
             packet.maxSize = 10000.0f;
             while (count != 0) {
-                spread = random_fraction() * 0.04f + 0.049999997f;
-                particle_cone_random_direction((u8 *)&emitter, spread, &packet.velocity.x);
+                speedFactor = random_fraction() * 0.04f + 0.049999997f;
+                particle_cone_random_direction((u8 *)&emitter, speedFactor, &packet.velocity.x);
                 packet.gravity = random_fraction() * 1.34f + -2.329f;
-                result = sprite_effect_create_with_ground(&packet, 1, NULL, 4, arg1, group);
+                result = sprite_effect_create_with_ground(&packet, 1, NULL, 4, eventKey, group);
                 if (result != NULL) {
-                    result->unk_A8 = func_151CEAAC(NULL, (s32)result, 0, arg1, group);
+                    result->trail = trail_create_from_actor_or_sprite(NULL, (s32)result, 0, eventKey, group);
                 }
                 count--;
             }
         }
     }
 }
-void func_151D0ED8(SpriteEffect *arg0) {
-    void **field_A8 = (void **)(arg0 + 1);
+void joint_spray_destroy_trail(SpriteEffect *sprite) {
+    void **trail = (void **)(sprite + 1);
 
-    if (*field_A8 != 0) {
-        effect_destroy((void *)*field_A8);
+    if (*trail != 0) {
+        effect_destroy((void *)*trail);
     }
 }
 
-void func_151D0F08(void *arg0) {
-    func_151D0ED8(*(void **)&arg0);
-    sprite_effect_free_later(arg0);
+void joint_spray_sprite_free_later(void *sprite) {
+    joint_spray_destroy_trail(*(void **)&sprite);
+    sprite_effect_free_later(sprite);
 }
-void func_151D0F34(void *arg0) {
-    func_151D0ED8(arg0);
-    sprite_effect_free(arg0);
+void joint_spray_sprite_free(void *sprite) {
+    joint_spray_destroy_trail(sprite);
+    sprite_effect_free(sprite);
 }
 
-typedef s32 (*Game1FC830PositionCallback)(void *, Vec3f *);
+typedef s32 (*GroundTrackPointCallback)(void *, Vec3f *);
 
-typedef struct Game1FC830ParticlePacket {
-    void *object;
-    u8 object_type;
-    u8 pad5[3];
+typedef struct GroundTrackState {
+    void *actor;
+    u8 actorKey;
+    u8 unk_5[3];
     TrailEffect *trail;
+    Vec3f previous;
     Vec3f position;
-    Vec3f callback_position;
-    Vec3f default_position;
-    f32 field_30;
-    u8 type;
-    u8 pad35[3];
-    u8 tail_pad[4];
-} Game1FC830ParticlePacket;
+    Vec3f delta;
+    f32 distance;
+    u8 pointCallback;
+    u8 unk_35[3];
+    u8 unk_38[4];
+} GroundTrackState;
 
-void actor_ground_track_create(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
-    Game1FC830ParticlePacket packet;
+void actor_ground_track_create(Actor *actor, u8 pointCallback, u8 eventKey, s32 group) {
+    GroundTrackState packet;
     register void *result;
 
-    packet.object = arg0;
-    packet.object_type = arg0->unique_id;
+    packet.actor = actor;
+    packet.actorKey = actor->unique_id;
     packet.trail = NULL;
-    if (gGroundTrackPointCallbacks[arg1](arg0, &packet.callback_position) == 0) {
-        packet.callback_position = gVectorZero;
+    if (gGroundTrackPointCallbacks[pointCallback](actor, &packet.position) == 0) {
+        packet.position = gVectorZero;
     }
-    packet.position = packet.callback_position;
-    packet.default_position = gVectorZero;
-    packet.field_30 = 0.0f;
-    packet.type = arg1;
-    result = timer_callback_object_create(0x12C, -1, 0x5F, -1, 0, 0x48, 0x38, arg2, group);
+    packet.previous = packet.position;
+    packet.delta = gVectorZero;
+    packet.distance = 0.0f;
+    packet.pointCallback = pointCallback;
+    result = timer_callback_object_create(0x12C, -1, 0x5F, -1, 0, 0x48, 0x38, eventKey, group);
     if (result != 0) {
         memcpy((TimedEffect *)result + 1, &packet, 0x38);
     }
 }
-s32 func_151D1074(Actor *arg0, Vec3f *arg1) {
-    arg1->x = arg0->x_position;
-    arg1->y = (arg0->groundY + 8.0f);
-    arg1->z = arg0->z_position;
+s32 ground_track_get_actor_point(Actor *actor, Vec3f *position) {
+    position->x = actor->x_position;
+    position->y = (actor->groundY + 8.0f);
+    position->z = actor->z_position;
     return 1;
 }
-s32 func_151D10E4(Actor *arg0, s32 arg1, u8 arg2);
+s32 ground_track_transform_point(Actor *arg0, s32 arg1, u8 arg2);
 
-void func_151D10A4(Actor *arg0, s32 arg1) {
-    func_151D10E4(arg0, arg1, 0);
+void ground_track_get_positive_x_point(Actor *actor, s32 position) {
+    ground_track_transform_point(actor, position, 0);
 }
-void func_151D10C4(Actor *arg0, s32 arg1) {
-    func_151D10E4(arg0, arg1, 1);
+void ground_track_get_negative_x_point(Actor *actor, s32 position) {
+    ground_track_transform_point(actor, position, 1);
 }
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-s32 func_151D10E4(Actor *arg0, s32 arg1, u8 arg2) {
-    if (arg0->jointMatrices == NULL) {
+s32 ground_track_transform_point(Actor *actor, s32 position, u8 index) {
+    if (actor->jointMatrices == NULL) {
         return 0;
     }
-    matrix_transform_offset(&D_800AAF9C[arg2].x, (f32 *)arg1, (s32)arg0->jointMatrices);
+    matrix_transform_offset(&gGroundTrackRootOffsets[index].x, (f32 *)position, (s32)actor->jointMatrices);
     return 1;
 }
 s32 material_get_kind(s32);
-void func_151D13E0();
-void func_151D1448(struct TimedEffect *);
+void ground_track_end_strip();
+void ground_track_start_strip(struct TimedEffect *);
 
-typedef struct Game1FC830TrailOwner {
+typedef struct GroundTrackOwnerLink {
     TimedEffect *effect;    // that made the trail
-} Game1FC830TrailOwner;
+} GroundTrackOwnerLink;
 
-void actor_ground_track_update(TimedEffect *arg0) {
-    Game1FC830ParticlePacket *packet;
+void actor_ground_track_update(TimedEffect *effect) {
+    GroundTrackState *packet;
     Actor *actor;
     u8 failed;
-    s32 mode;
+    s32 materialKind;
 
-    packet = (Game1FC830ParticlePacket *)(arg0 + 1);
-    actor = packet->object;
+    packet = (GroundTrackState *)(effect + 1);
+    actor = packet->actor;
     failed = 0;
-    if (actor->interaction_state == 0 || actor->unique_id != packet->object_type) {
-        arg0->timer = -1;
+    if (actor->interaction_state == 0 || actor->unique_id != packet->actorKey) {
+        effect->timer = -1;
         return;
     }
-    packet->position = packet->callback_position;
-    if (gGroundTrackPointCallbacks[packet->type](actor, &packet->callback_position) == 0) {
+    packet->previous = packet->position;
+    if (gGroundTrackPointCallbacks[packet->pointCallback](actor, &packet->position) == 0) {
         failed = 1;
-        packet->callback_position = packet->position;
+        packet->position = packet->previous;
     }
-    packet->default_position.x = packet->callback_position.x - packet->position.x;
-    packet->default_position.y = packet->callback_position.y - packet->position.y;
-    packet->default_position.z = packet->callback_position.z - packet->position.z;
-    packet->field_30 = vector_length(&packet->default_position);
-    mode = material_get_kind(actor->groundMaterial);
-    if (packet->field_30 > 300.0f || packet->field_30 <= 0.0f ||
+    packet->delta.x = packet->position.x - packet->previous.x;
+    packet->delta.y = packet->position.y - packet->previous.y;
+    packet->delta.z = packet->position.z - packet->previous.z;
+    packet->distance = vector_length(&packet->delta);
+    materialKind = material_get_kind(actor->groundMaterial);
+    if (packet->distance > 300.0f || packet->distance <= 0.0f ||
         actor->heightAboveGround != 0.0f || actor->in_water != 0 ||
-        mode == 5 || mode == 6 || mode == 9 || mode == 13 || mode == 14) {
+        materialKind == 5 || materialKind == 6 || materialKind == 9 || materialKind == 13 || materialKind == 14) {
         failed = 1;
     }
     if (failed != 0) {
-        func_151D13E0(arg0);
+        ground_track_end_strip(effect);
         return;
     }
     if (packet->trail == NULL) {
-        func_151D1448(arg0);
+        ground_track_start_strip(effect);
     }
 }
 
-void actor_ground_track_event(s32 arg0, s32 arg1, u8 arg2) {
-    effect_follow_owner_event(arg1, (s32) arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+void actor_ground_track_event(s32 effect, s32 event, u8 code) {
+    effect_follow_owner_event(event, (s32) code, effect + 0x28, effect + 0x2C, effect);
 }
-void func_151D13E0();
+void ground_track_end_strip();
 
-void func_151D1368() {
-    func_151D13E0();
-}
-
-void actor_ground_track_free_later(void *arg0) {
-    func_151D1368(arg0);
-    timed_effect_free_later(arg0);
+void ground_track_release_strip() {
+    ground_track_end_strip();
 }
 
-void actor_ground_track_free(void *arg0) {
-    func_151D1368(arg0);
-    timed_effect_free(arg0);
+void actor_ground_track_free_later(void *effect) {
+    ground_track_release_strip(effect);
+    timed_effect_free_later(effect);
 }
-void func_151D13E0(TimedEffect *arg0) {
-    Game1FC830TrailOwner *temp_v1;
-    Game1FC830ParticlePacket *temp_v0;
 
-    temp_v0 = (Game1FC830ParticlePacket *)(arg0 + 1);
-    if (temp_v0->trail != 0) {
-        temp_v1 = temp_v0->trail->data;
-        temp_v0->trail->updateCallback2 = 0;
-        temp_v0->trail->flags &= 0xFFFD;
-        temp_v0->trail->flags |= 8;
-        temp_v0->trail->flags |= 1;
-        temp_v0->trail->timer = 0x28;
-        temp_v1->effect = 0;
-        temp_v0->trail = 0;
+void actor_ground_track_free(void *effect) {
+    ground_track_release_strip(effect);
+    timed_effect_free(effect);
+}
+void ground_track_end_strip(TimedEffect *effect) {
+    GroundTrackOwnerLink *ownerLink;
+    GroundTrackState *packet;
+
+    packet = (GroundTrackState *)(effect + 1);
+    if (packet->trail != 0) {
+        ownerLink = packet->trail->data;
+        packet->trail->updateCallback2 = 0;
+        packet->trail->flags &= 0xFFFD;
+        packet->trail->flags |= 8;
+        packet->trail->flags |= 1;
+        packet->trail->timer = 0x28;
+        ownerLink->effect = 0;
+        packet->trail = 0;
     }
 }
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-void func_151D1448(TimedEffect *arg0) {
-    Game1FC830ParticlePacket *link;
+void ground_track_start_strip(TimedEffect *effect) {
+    GroundTrackState *link;
     struct {
-        u8 *object;
-        f32 zero;
-        u8 color;
-        u8 pad_09[3];
-        f32 range;
-        f32 width;
-        f32 height;
-        f32 extent;
-        f32 source_value;
+        u8 *owner;
+        f32 textureT;
+        u8 alpha;
+        u8 unk_09[3];
+        f32 limit;
+        f32 widthBase;
+        f32 widthRange;
+        f32 maxAlpha;
+        f32 actorScale;
     } trail;
     TrailEffectParams params;
-    Actor *state;
+    Actor *actor;
     TrailEffect *result;
 
-    link = (Game1FC830ParticlePacket *)(arg0 + 1);
-    state = link->object;
-    trail.object = (u8 *)arg0;
-    trail.color = 0xFF;
-    trail.zero = 0.0f;
-    if (state->id == 0x25) {
-        trail.range = 800.0f;
-        trail.width = 36.0f;
-        trail.height = 50.0f;
-        trail.extent = 200.0f;
+    link = (GroundTrackState *)(effect + 1);
+    actor = link->actor;
+    trail.owner = (u8 *)effect;
+    trail.alpha = 0xFF;
+    trail.textureT = 0.0f;
+    if (actor->id == 0x25) {
+        trail.limit = 800.0f;
+        trail.widthBase = 36.0f;
+        trail.widthRange = 50.0f;
+        trail.maxAlpha = 200.0f;
     } else {
         if (gViewLastIndex > 0) {
-            trail.range = 260.0f;
+            trail.limit = 260.0f;
         } else {
-            trail.range = 500.0f;
+            trail.limit = 500.0f;
         }
-        trail.width = 40.0f;
-        trail.height = 40.0f;
-        trail.extent = 180.0f;
+        trail.widthBase = 40.0f;
+        trail.widthRange = 40.0f;
+        trail.maxAlpha = 180.0f;
     }
-    trail.source_value = ((Actor *)link->object)->xz_scale;
+    trail.actorScale = ((Actor *)link->actor)->xz_scale;
     params.capacity = 0x19;
-    params.position = link->callback_position;
+    params.position = link->position;
     params.timer = 0x12C;
     params.flags = 0x36;
     params.callbackSet = 0x13;
     params.updateCallback3 = 6;
-    params.unk_18 = 0;
-    result = trail_effect_create(&params, (void *)0x20, 0x28, 0, 0x11, 0x12, 0, 0, 0, arg0->unk_0C, arg0->link.group);
+    params.groundMaterial = 0;
+    result = trail_effect_create(&params, (void *)0x20, 0x28, 0, 0x11, 0x12, 0, 0, 0, effect->unk_0C,
+                                 effect->link.group);
     if (result != 0) {
-        memcpy(result->data, &trail.object, 0x20);
+        memcpy(result->data, &trail.owner, 0x20);
         link->trail = result;
     }
 }
@@ -989,7 +991,7 @@ void func_151D1448(TimedEffect *arg0) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 s32 (*gGroundTrackPointCallbacks[])(void *, Vec3f *) = {
-    (Game1FC830PositionCallback)func_151D1074,
-    (Game1FC830PositionCallback)func_151D10A4,
-    (Game1FC830PositionCallback)func_151D10C4,
+    (GroundTrackPointCallback)ground_track_get_actor_point,
+    (GroundTrackPointCallback)ground_track_get_positive_x_point,
+    (GroundTrackPointCallback)ground_track_get_negative_x_point,
 };

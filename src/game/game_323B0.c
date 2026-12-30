@@ -9,6 +9,6 @@
 void actor_attachments_reset(void) {
     gActorAttachments = 0;
 }
-void func_15004F10(void) {
-    D_800C4000 = 0xF;
+void actor_reset_joint_chains(void) {
+    gJointChainResetMask = 0xF;
 }

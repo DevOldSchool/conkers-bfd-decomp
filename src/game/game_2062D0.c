@@ -176,35 +176,35 @@ s32 liquid_pick_drop_texture_kind_12(void) {
     textures = *(s32 *)gLiquidDropTexturesKind12;
     return ((u8 *)&textures)[random_u32() & 3];
 }
-typedef struct Game1D9014Motion {
+typedef struct LiquidDropMotion {
     f32 size;
     u8 angleX, angleY;
     s8 stepX, stepY;
     f32 amplitudeX, amplitudeY;
-    f32 scaleX, scaleY;
+    f32 groundScale, waterScale;
     u8 kind, flags;
-    u8 pad1A[2];
-} Game1D9014Motion;
+    u8 unk_1A[2];
+} LiquidDropMotion;
 
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 
 void *liquid_drop_create(f32 *position, f32 *velocity, u8 kind, f32 gravity,
-                   s16 arg4, u8 alpha, f32 halfHeight, u8 arg7, f32 scaleX,
-                   f32 scaleY, u8 arg10, void *arg11, u8 arg12, u8 arg13,
-                   u8 arg14, s32 group) {
+                   s16 life, u8 alpha, f32 halfSize, u8 checkLanding, f32 groundScale,
+                   f32 waterScale, u8 lit, void *ground, u8 wobble, u8 bounce,
+                   u8 eventKey, s32 group) {
     SpriteEffect *result;
     SpriteEffectParams packet;
-    Game1D9014Motion motion;
+    LiquidDropMotion motion;
     // RULE-EXCEPTION: reuse, mode holds the blend, special and motion bits and timed the visible and motion enable bits in turn (as in liquid_mist_create); separate locals grow the frame (addiu sp,sp,-200 at 0x151D9014 becomes -208) and score 699-729, other pairings score 30-155
     s32 timed;
     s32 mode;
-    s32 random2;
-    s32 random1;
-    s32 mask;
+    s32 flipX;
+    s32 flipY;
+    s32 lightingFlag;
 
     packet.texture = gLiquidDropTextureCallbacks[kind]();
-    if (arg10 != 0) mode = 0x44;
+    if (lit != 0) mode = 0x44;
     else mode = 0x22;
     packet.modes = (mode << 8) + 3;
     packet.geometrySet = 0x200005;
@@ -223,34 +223,34 @@ void *liquid_drop_create(f32 *position, f32 *velocity, u8 kind, f32 gravity,
     packet.position = *(Vec3f *)position;
     packet.offset = gVectorZero;
     packet.velocity = *(Vec3f *)velocity;
-    packet.unk_22 = 1;
+    packet.resizeTime = 1;
     packet.gravity = gravity;
-    packet.unk_24 = 1.0f;
-    if (arg10 != 0) mask = 0x10000;
-    else mask = 0;
-    if (random_u32() & 1) random1 = 0x80;
-    else random1 = 0;
-    if (random_u32() & 1) random2 = 0x40;
-    else random2 = 0;
-    if (arg4 == -0x63) timed = 0;
+    packet.resizeRate = 1.0f;
+    if (lit != 0) lightingFlag = 0x10000;
+    else lightingFlag = 0;
+    if (random_u32() & 1) flipY = 0x80;
+    else flipY = 0;
+    if (random_u32() & 1) flipX = 0x40;
+    else flipX = 0;
+    if (life == -0x63) timed = 0;
     else timed = 1;
     if (gLiquidModeFlags[kind] != 0) mode = 0x800000;
     else mode = 0;
     // RULE-EXCEPTION: split flag bits, the reference ORs each bit as its own constant; 6 | 0xC200 scores 300, 4 | 2 with 0xC200 scores 270
-    packet.flags = mode | timed | 4 | 2 | random2 | random1 | 0x8000 | 0x4000 | 0x200 | mask;
-    if (arg4 == -0x63) {
+    packet.flags = mode | timed | 4 | 2 | flipX | flipY | 0x8000 | 0x4000 | 0x200 | lightingFlag;
+    if (life == -0x63) {
         packet.timer = 0x12C;
         packet.fadeTime = 1;
         packet.fadeRate = 0xFF;
     } else {
-        packet.timer = arg4 + 0x12;
+        packet.timer = life + 0x12;
         packet.fadeTime = 0x12;
         packet.fadeRate = 0xE;
     }
-    packet.unk_60 = 6;
-    packet.unk_61 = 8;
+    packet.primMode = 6;
+    packet.envMode = 8;
     packet.drawCallback = -1;
-    if (arg7 != 0) packet.updateCallback = 0x21;
+    if (checkLanding != 0) packet.updateCallback = 0x21;
     else packet.updateCallback = 0x22;
     packet.expiredCallback = -1;
     packet.callbackSet = 0;
@@ -262,22 +262,22 @@ void *liquid_drop_create(f32 *position, f32 *velocity, u8 kind, f32 gravity,
     motion.angleX = random_u32() & 0xFF;
     motion.angleY = random_u32() & 0xFF;
     if (packet.texture == 0x40 || packet.texture == 0x67) {
-        motion.size = packet.halfWidth = packet.halfHeight = halfHeight * 0.7f;
+        motion.size = packet.halfWidth = packet.halfHeight = halfSize * 0.7f;
     } else {
-        motion.size = packet.halfWidth = packet.halfHeight = halfHeight;
+        motion.size = packet.halfWidth = packet.halfHeight = halfSize;
     }
     motion.stepX = random_u32() % 6U + 5;
     motion.stepY = random_u32() % 6U + 5;
     motion.amplitudeX = (random_fraction() * 0.25f + 0.2f) * motion.size;
     motion.amplitudeY = (random_fraction() * 0.25f + 0.2f) * motion.size;
-    motion.scaleX = scaleX;
+    motion.groundScale = groundScale;
     motion.kind = kind;
-    motion.scaleY = scaleY;
+    motion.waterScale = waterScale;
     // RULE-EXCEPTION: layout, both motion bit tests share a line; split over lines, li $v1,1 at 0x151D9354 moves before lbu $t4,0xFF($sp) (scores 60)
-    if (arg12 != 0) timed = 0; else timed = 1; if (arg13 != 0) mode = 2; else mode = 0;
+    if (wobble != 0) timed = 0; else timed = 1; if (bounce != 0) mode = 2; else mode = 0;
     motion.flags = mode | timed;
-    result = sprite_effect_create_with_ground(&packet, 1, arg11,
-                          0x1C, arg14, group);
+    result = sprite_effect_create_with_ground(&packet, 1, ground,
+                          0x1C, eventKey, group);
     if (result != NULL) memcpy(result + 1, &motion, 0x1C);
     return result;
 }
@@ -285,32 +285,32 @@ void *liquid_drop_create(f32 *position, f32 *velocity, u8 kind, f32 gravity,
 
 s32 liquid_drop_land(SpriteEffect *, Vec3f *);
 
-s32 liquid_drop_update(s32 actor, s32 arg1) {
-    s32 var_v1;
+s32 liquid_drop_update(s32 sprite, s32 previousPosition) {
+    s32 active;
 
-    if (liquid_drop_update_wobble((void *)actor, (void *)arg1) != 0) {
-        if (liquid_drop_land((SpriteEffect *)actor, (Vec3f *)arg1) != 0) {
-            var_v1 = 1;
+    if (liquid_drop_update_wobble((void *)sprite, (void *)previousPosition) != 0) {
+        if (liquid_drop_land((SpriteEffect *)sprite, (Vec3f *)previousPosition) != 0) {
+            active = 1;
         } else {
-            var_v1 = 0;
+            active = 0;
         }
     } else {
-        var_v1 = 0;
+        active = 0;
     }
-    return var_v1;
+    return active;
 }
-s32 liquid_drop_update_wobble(void *arg0, void *arg1) {
-    Game1D9014Motion *motion;
+s32 liquid_drop_update_wobble(void *effect, void *sprite) {
+    LiquidDropMotion *motion;
 
-    arg1 = arg0;
-    motion = (Game1D9014Motion *)((SpriteEffect *)arg1 + 1);
+    sprite = effect;
+    motion = (LiquidDropMotion *)((SpriteEffect *)sprite + 1);
     if (motion->flags & 1) {
         return 1;
     }
     motion->angleX += motion->stepX * gFrameTicks;
     motion->angleY += motion->stepY * gFrameTicks;
-    ((SpriteEffect *)arg1)->halfWidth = effect_cos_byte((u8)(motion->angleX - 0x40)) * motion->amplitudeX + motion->size;
-    ((SpriteEffect *)arg1)->halfHeight = effect_cos_byte((u8)(motion->angleY - 0x40)) * motion->amplitudeY + motion->size;
+    ((SpriteEffect *)sprite)->halfWidth = effect_cos_byte((u8)(motion->angleX - 0x40)) * motion->amplitudeX + motion->size;
+    ((SpriteEffect *)sprite)->halfHeight = effect_cos_byte((u8)(motion->angleY - 0x40)) * motion->amplitudeY + motion->size;
     return 1;
 }
 s32 vector_is_in_world(f32 *);
@@ -320,47 +320,48 @@ void liquid_splash_create(u8, f32, u8, s32, f32 *, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 liquid_drop_land(SpriteEffect *actor, Vec3f *arg1) {
+s32 liquid_drop_land(SpriteEffect *sprite, Vec3f *previousPosition) {
     u8 active;
     Vec3f point;
     f32 damping;
     f32 average;
-    Game1D9014Motion *motion;
+    LiquidDropMotion *motion;
 
     active = 1;
-    if (actor->position.y < arg1->y) {
-        point.x = actor->position.x;
-        point.y = arg1->y;
-        point.z = actor->position.z;
+    if (sprite->position.y < previousPosition->y) {
+        point.x = sprite->position.x;
+        point.y = previousPosition->y;
+        point.z = sprite->position.z;
         if (vector_is_in_world(&point.x) == 0) return 0;
-        if (collision_find_ground(&point.x, 0, actor->position.y, &actor->ground) != 0) {
-            point.y = actor->ground.height + 2.0f;
-            if (((Game1D9014Motion *)(actor + 1))->flags & 2) {
+        if (collision_find_ground(&point.x, 0, sprite->position.y, &sprite->ground) != 0) {
+            point.y = sprite->ground.height + 2.0f;
+            if (((LiquidDropMotion *)(sprite + 1))->flags & 2) {
                 damping = 0.39900002f;
-                actor->position.y = actor->halfHeight * 0.060000002f + point.y;
-                actor->velocity.x *= damping;
-                actor->velocity.y *= -0.39900002f;
-                actor->velocity.z *= damping;
-                if (fabsf(actor->velocity.y) < 0.326f) {
-                    actor->velocity.x = 0.0f;
-                    actor->flags &= ~6;
-                    actor->velocity.y = 0.0f;
-                    actor->velocity.z = 0.0f;
-                    actor->gravity = 0.0f;
+                sprite->position.y = sprite->halfHeight * 0.060000002f + point.y;
+                sprite->velocity.x *= damping;
+                sprite->velocity.y *= -0.39900002f;
+                sprite->velocity.z *= damping;
+                if (fabsf(sprite->velocity.y) < 0.326f) {
+                    sprite->velocity.x = 0.0f;
+                    sprite->flags &= ~6;
+                    sprite->velocity.y = 0.0f;
+                    sprite->velocity.z = 0.0f;
+                    sprite->gravity = 0.0f;
                 }
             } else {
                 active = 0;
-                average = (actor->halfWidth + actor->halfHeight) * 0.5f;
-                motion = (Game1D9014Motion *)(actor + 1);
-                if (actor->ground.active == 3) {
-                    liquid_splash_create(motion->kind, motion->scaleY * average,
-                        actor->alpha, (s32)actor->ground.points, &point.x, actor->unk_0C, actor->link.group);
+                average = (sprite->halfWidth + sprite->halfHeight) * 0.5f;
+                motion = (LiquidDropMotion *)(sprite + 1);
+                if (sprite->ground.active == 3) {
+                    liquid_splash_create(motion->kind, motion->waterScale * average,
+                        sprite->alpha, (s32)sprite->ground.points, &point.x, sprite->unk_0C, sprite->link.group);
                 } else if (random_u32() & 1) {
-                    liquid_splat_create(motion->kind, average * 0.09f * motion->scaleX,
-                        actor->alpha, (s32)actor->ground.points, &point.x, 0x64, 0, 1, 0, actor->unk_0C, actor->link.group);
+                    liquid_splat_create(motion->kind, average * 0.09f * motion->groundScale,
+                        sprite->alpha, (s32)sprite->ground.points, &point.x, 0x64, 0, 1, 0, sprite->unk_0C,
+                                        sprite->link.group);
                 } else {
-                    liquid_splash_sprite_create(motion->kind, average * 0.025f * motion->scaleX,
-                        actor->alpha, &point.x, 1, actor->unk_0C, actor->link.group);
+                    liquid_splash_sprite_create(motion->kind, average * 0.025f * motion->groundScale,
+                        sprite->alpha, &point.x, 1, sprite->unk_0C, sprite->link.group);
                 }
             }
         }
@@ -459,39 +460,39 @@ u8 liquid_pick_splat_texture_kind_12(void) {
 }
 typedef struct {
     s16 timer;
-    u8 pad2[2];
+    u8 unk_2[2];
     f32 size;
-    Vec3f direction;
-    u8 color, mode, kind, pad17;
-} Game2062D0Secondary;
+    Vec3f position;
+    u8 alpha, lit, kind, unk_17;
+} LiquidSplatDrip;
 void *memcpy(void *, const void *, u32);
 void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 f32 vec3f_dot(Vec3f *, Vec3f *);
 s32 triangle_get_normal(void *, void *, void *, void *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 
-void liquid_splat_create(u8 kind, f32 size, u8 color, s32 triangle, f32 *position,
-                   s16 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, s32 group) {
+void liquid_splat_create(u8 kind, f32 size, u8 alpha, s32 triangle, f32 *position,
+                   s16 duration, u8 useMode2, u8 lit, u8 allowDrip, u8 eventKey, s32 group) {
     QuadEffectParams particle;
     s32 timed;
-    Vec3f first, second, normal, up;
+    Vec3f first, second, normal, down;
     s32 mode;
-    Game2062D0Secondary secondary;
+    LiquidSplatDrip drip;
     s32 lifetime;
     s32 enabled;
-    s32 random3;
-    s32 random2;
-    s32 random1;
+    s32 randomFlip1;
+    s32 randomFlip0;
+    s32 randomAngle;
 
     particle.fadeTime = 32;
     particle.fadeRate = 7;
     particle.texture = gLiquidSplatTextureCallbacks[kind]();
-    timed = arg5 == -1 ? 0 : 1;
+    timed = duration == -1 ? 0 : 1;
     mode = gLiquidModeFlags[kind] != 0 ? 0x20000 : 0;
     particle.flags = mode | timed | 0x8000 | 0x4000 | 0x2000 | 0x1000 | 0x400 | 0x200 | 0x100;
-    if (arg5 == -1) particle.timer = 300;
-    else particle.timer = arg5;
-    particle.alpha = color;
+    if (duration == -1) particle.timer = 300;
+    else particle.timer = duration;
+    particle.alpha = alpha;
     particle.frame = 0;
     particle.frameSpeed = 0;
     particle.intensity = 255;
@@ -500,39 +501,39 @@ void liquid_splat_create(u8 kind, f32 size, u8 color, s32 triangle, f32 *positio
     particle.red = 0;
     particle.colorAlpha = 255;
     // RULE-EXCEPTION: reuse, timed and mode take the particle mode halves after the flag bits (as in liquid_mist_create); separate step/shape locals make the frame 0xe0 not 0xd8 (score 468; neither reuse 0xe8, 876); reusing lifetime/enabled here and below also scores 0
-    timed = arg6 ? 2 : 3;
-    mode = arg7 ? 0x3B : 0x22;
+    timed = useMode2 ? 2 : 3;
+    mode = lit ? 0x3B : 0x22;
     particle.unk_18 = (mode << 16) + timed;
     particle.callbackSet = 0;
     particle.unk_16 = 0;
     particle.unk_17 = 7;
     particle.viewMask = 255;
     particle.unk_1C = 0;
-    random1 = random_u32();
-    random2 = random_u32();
-    random3 = random_u32();
+    randomAngle = random_u32();
+    randomFlip0 = random_u32();
+    randomFlip1 = random_u32();
     // RULE-EXCEPTION: reuse, timed and mode then hold the fade and alpha arguments; separate fade/alpha locals keep the frame at 0xe0 not 0xd8 (score 468); reusing lifetime/enabled also scores 0
-    timed = arg7 ? 3 : 0;
-    mode = arg7 ? 255 : 0;
+    timed = lit ? 3 : 0;
+    mode = lit ? 255 : 0;
     if (quad_effect_create_on_triangle_with_lights(&particle, 0, 0, triangle, position[0], position[1], position[2],
-                      size, size, random1 & 255, ((random3 & 1) * 2) + (random2 & 1),
-                      timed, mode, 0, arg9, group) != NULL && arg8 &&
+                      size, size, randomAngle & 255, ((randomFlip1 & 1) * 2) + (randomFlip0 & 1),
+                      timed, mode, 0, eventKey, group) != NULL && allowDrip &&
         triangle_get_normal((void *)triangle, &first, &second, &normal) != 0) {
-        up = gLiquidSplatDownVector;
+        down = gLiquidSplatDownVector;
         vector_normalize(&normal, &normal, NULL, NULL);
-        if (vec3f_dot(&normal, &up) < -0.5f) {
+        if (vec3f_dot(&normal, &down) < -0.5f) {
             u8 *object;
 
-            secondary.timer = 0;
-            secondary.size = size * 4.5f;
-            secondary.direction = *(Vec3f *)position;
-            secondary.color = color;
-            secondary.mode = arg7;
-            secondary.kind = kind;
-            lifetime = arg5 == -1 ? 300 : arg5;
-            enabled = arg5 == -1 ? 0 : 1;
-            object = timer_callback_object_create(lifetime, -1, 0x4A, -1, enabled, 0, 0x18, arg9, group);
-            if (object != NULL) memcpy(object + 0x28, &secondary, 0x18);
+            drip.timer = 0;
+            drip.size = size * 4.5f;
+            drip.position = *(Vec3f *)position;
+            drip.alpha = alpha;
+            drip.lit = lit;
+            drip.kind = kind;
+            lifetime = duration == -1 ? 300 : duration;
+            enabled = duration == -1 ? 0 : 1;
+            object = timer_callback_object_create(lifetime, -1, 0x4A, -1, enabled, 0, 0x18, eventKey, group);
+            if (object != NULL) memcpy(object + 0x28, &drip, 0x18);
         }
     }
 }
@@ -540,21 +541,21 @@ f32 random_fraction(void);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32,
                    f32, u8, void *, u8, u8, u8, s32);
 
-void liquid_splat_update_drip(TimedEffect *arg0) {
-    Game2062D0Secondary *temp_v1;
+void liquid_splat_update_drip(TimedEffect *effect) {
+    LiquidSplatDrip *drip;
 
-    ((Game2062D0Secondary *)(arg0 + 1))->timer =
-        (s16)(((Game2062D0Secondary *)(arg0 + 1))->timer - gFrameTicks);
-    if (((Game2062D0Secondary *)(arg0 + 1))->timer < 0) {
-        temp_v1 = (Game2062D0Secondary *)(arg0 + 1);
-        liquid_drop_create(&temp_v1->direction.x, &gVectorZero.x,
-                       (s32)temp_v1->kind,
+    ((LiquidSplatDrip *)(effect + 1))->timer =
+        (s16)(((LiquidSplatDrip *)(effect + 1))->timer - gFrameTicks);
+    if (((LiquidSplatDrip *)(effect + 1))->timer < 0) {
+        drip = (LiquidSplatDrip *)(effect + 1);
+        liquid_drop_create(&drip->position.x, &gVectorZero.x,
+                       (s32)drip->kind,
                        (random_fraction() * 0.157f) + -0.657f,
                        (random_u32() % 41U) + 0x23,
-                       (s32)temp_v1->color, temp_v1->size, 0,
-                       1.0f, 1.0f, (s32)temp_v1->mode, 0, 1, 0,
-                       (s32)arg0->unk_0C, (s32)arg0->link.group);
-        temp_v1->timer =
+                       (s32)drip->alpha, drip->size, 0,
+                       1.0f, 1.0f, (s32)drip->lit, 0, 1, 0,
+                       (s32)effect->unk_0C, (s32)effect->link.group);
+        drip->timer =
             (s16)((random_u32() % 111U) + 0x1E);
     }
 }
@@ -562,42 +563,42 @@ void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
 void *liquid_splash_create_flat(u8, f32, f32, u8, s16, s32, f32 *, s32, s32);
 
 void liquid_splash_create(u8 kind, f32 size, u8 alpha, s32 triangle, f32 *position,
-                   u8 arg5, s32 group) {
-    liquid_ripple_create(kind, size * 0.5f, alpha, triangle, position, arg5, group);
+                   u8 eventKey, s32 group) {
+    liquid_ripple_create(kind, size * 0.5f, alpha, triangle, position, eventKey, group);
     if ((kind != 5) && (kind != 2)) {
         liquid_splash_create_flat(kind, size * 0.0003f, 1.01f, alpha, 0x64,
-                      triangle, position, arg5, group);
+                      triangle, position, eventKey, group);
     }
 }
-typedef struct Game1DA368Motion {
-    u8 angle0, angle1;
-    s8 speed0, speed1;
-    f32 amplitude0, amplitude1;
-    f32 phase, center, decay;
+typedef struct LiquidFlatSplashMotion {
+    u8 widthAngle, heightAngle;
+    s8 widthSpeed, heightSpeed;
+    f32 widthAmplitude, heightAmplitude;
+    f32 mistPhase, baseSize, decay;
     u8 kind;
-} Game1DA368Motion;
+} LiquidFlatSplashMotion;
 
 /* What follows a BeamEffect made by beam_effect_create_on_ground: the 0x18 bytes that function fills, then the caller's own data. */
-typedef struct Game1DA368Payload {
-    u8 unk_00[0x18];
-    Game1DA368Motion motion;
-} Game1DA368Payload;
+typedef struct LiquidFlatSplashPayload {
+    u8 unk_0[0x18];
+    LiquidFlatSplashMotion motion;
+} LiquidFlatSplashPayload;
 
 void *liquid_splash_create_flat(u8 kind, f32 size, f32 decay, u8 alpha, s16 duration, s32 triangle, f32 *position,
-                                s32 arg7, s32 arg8) {
+                                s32 eventKey, s32 group) {
     BeamEffect *result;
     BeamEffectParams packet;
-    Game1DA368Motion motion;
+    LiquidFlatSplashMotion motion;
 
-    motion.angle0 = 0;
-    motion.angle1 = 0;
-    motion.center = size;
-    motion.speed0 = random_u32() % 5U + 2;
-    motion.speed1 = random_u32() % 5U + 2;
-    motion.amplitude0 = (random_fraction() * 0.2f + 0.1f) * motion.center;
-    motion.amplitude1 = (random_fraction() * 0.2f + 0.1f) * motion.center;
+    motion.widthAngle = 0;
+    motion.heightAngle = 0;
+    motion.baseSize = size;
+    motion.widthSpeed = random_u32() % 5U + 2;
+    motion.heightSpeed = random_u32() % 5U + 2;
+    motion.widthAmplitude = (random_fraction() * 0.2f + 0.1f) * motion.baseSize;
+    motion.heightAmplitude = (random_fraction() * 0.2f + 0.1f) * motion.baseSize;
     motion.kind = kind;
-    motion.phase = 0.0f;
+    motion.mistPhase = 0.0f;
     packet.texture = gLiquidSplatTextureCallbacks[kind]();
     packet.modes = 3;
     packet.frame = 0;
@@ -642,11 +643,11 @@ void *liquid_splash_create_flat(u8 kind, f32 size, f32 decay, u8 alpha, s16 dura
     packet.unk_47 = 5;
     packet.visibility = 0;
     packet.viewMask = 0xFF;
-    packet.unk_50 = 0;
+    packet.groundMaterial = 0;
     result = beam_effect_create_on_ground(&packet, 0, 0xE, 0x13, 0, (random_u32() & 1) + (random_u32() & 1),
                            random_u32() & 0xFF, 500.0f, 500.0f, 0, triangle, 0, 0x1C, 0xFF, 0);
     if (result != NULL) {
-        memcpy(&((Game1DA368Payload *)(result + 1))->motion, &motion, 0x1C);
+        memcpy(&((LiquidFlatSplashPayload *)(result + 1))->motion, &motion, 0x1C);
     }
     return result;
 }
@@ -654,14 +655,14 @@ void *liquid_mist_create(u8, f32 *, f32 *, f32, f32, f32, f32,
                     s16, u8, s16, s16, u8, u8, s32);
 
 
-s32 liquid_splash_flat_update(BeamEffect *arg0) {
-    Game1DA368Motion *motion;
+s32 liquid_splash_flat_update(BeamEffect *beam) {
+    LiquidFlatSplashMotion *motion;
 
-    motion = &((Game1DA368Payload *)(arg0 + 1))->motion;
-    motion->angle0 += motion->speed0 * gFrameTicks;
-    motion->angle1 += motion->speed1 * gFrameTicks;
-    arg0->width = effect_cos_byte(motion->angle0 - 0x40) * motion->amplitude0 + motion->center;
-    arg0->height = effect_cos_byte(motion->angle1 - 0x40) * motion->amplitude1 + motion->center;
+    motion = &((LiquidFlatSplashPayload *)(beam + 1))->motion;
+    motion->widthAngle += motion->widthSpeed * gFrameTicks;
+    motion->heightAngle += motion->heightSpeed * gFrameTicks;
+    beam->width = effect_cos_byte(motion->widthAngle - 0x40) * motion->widthAmplitude + motion->baseSize;
+    beam->height = effect_cos_byte(motion->heightAngle - 0x40) * motion->heightAmplitude + motion->baseSize;
     {
         f32 average;
         Vec3f position;
@@ -671,9 +672,9 @@ s32 liquid_splash_flat_update(BeamEffect *arg0) {
         f32 radius;
         f32 speed;
 
-        motion->phase += (0.15f + random_fraction() * 0.1f) * gFrameTimeStep;
-        average = (arg0->width + arg0->height) * 0.5f;
-        if (motion->phase > 1.0f) {
+        motion->mistPhase += (0.15f + random_fraction() * 0.1f) * gFrameTimeStep;
+        average = (beam->width + beam->height) * 0.5f;
+        if (motion->mistPhase > 1.0f) {
             do {
                 {
                     f32 cosine;
@@ -683,9 +684,9 @@ s32 liquid_splash_flat_update(BeamEffect *arg0) {
                     radius = random_fraction() * (average * 500.0f);
                     cosine = effect_cos_byte(angle - 0x40);
                     sine = effect_cos_byte(angle);
-                    position.x = arg0->position.x + sine * radius;
-                    position.y = arg0->position.y + -3.5f;
-                    position.z = arg0->position.z + cosine * radius;
+                    position.x = beam->position.x + sine * radius;
+                    position.y = beam->position.y + -3.5f;
+                    position.z = beam->position.z + cosine * radius;
                 }
                 velocity.x = 0.0f;
                 velocity.y = 0.0f;
@@ -695,23 +696,23 @@ s32 liquid_splash_flat_update(BeamEffect *arg0) {
                 liquid_mist_create(motion->kind, &position.x, &velocity.x, average * 471.0f,
                               ((speed * 154.0f) + 10106.0f) * 0.0001f,
                               1.0f, ((random_fraction() * 25.0f) + -50.0f) * 0.001f,
-                              lifetime, 0x9B, lifetime, 0xFF / lifetime, 1, arg0->unk_0C, arg0->link.group);
-                motion->phase -= 1.0f;
-            } while (motion->phase > 1.0f);
+                              lifetime, 0x9B, lifetime, 0xFF / lifetime, 1, beam->unk_0C, beam->link.group);
+                motion->mistPhase -= 1.0f;
+            } while (motion->mistPhase > 1.0f);
         }
     }
     return 1;
 }
 
-s32 liquid_splash_flat_update_2(BeamEffect *arg0) {
-    s32 var_v1;
-    Game1DA368Motion *temp_v0;
+s32 liquid_splash_flat_update_2(BeamEffect *beam) {
+    s32 ticks;
+    LiquidFlatSplashMotion *motion;
 
-    if (arg0->flags & 1) {
-        temp_v0 = &((Game1DA368Payload *)(arg0 + 1))->motion;
-        var_v1 = gFrameTicks;
-        while (var_v1--) {
-            temp_v0->center *= temp_v0->decay;
+    if (beam->flags & 1) {
+        motion = &((LiquidFlatSplashPayload *)(beam + 1))->motion;
+        ticks = gFrameTicks;
+        while (ticks--) {
+            motion->baseSize *= motion->decay;
         }
     }
     return 1;
@@ -719,61 +720,61 @@ s32 liquid_splash_flat_update_2(BeamEffect *arg0) {
 
 
 typedef struct {
-    f32 scaleX, scaleY;
+    f32 groundScale, waterScale;
     u8 kind;
-    u8 pad9[3];
-} Game1DA6F8Extension;
+    u8 unk_9[3];
+} LiquidTrailImpact;
 
 void *memcpy(void *, const void *, u32);
 
 void *liquid_trail_create(Vec3f *position, Vec3f *velocity,
-                    f32 scale, s16 arg3, u8 arg4, f32 magnitude, s32 capacity,
-                    u8 arg7, f32 scaleX, f32 scaleY, u8 arg10, u8 kind,
-                    s32 arg12, s16 arg13, s16 arg14, s32 arg15,
-                    u8 arg16, s32 group) {
+                    f32 gravity, s16 life, u8 alpha, f32 width, s32 capacity,
+                    u8 checkHits, f32 groundScale, f32 waterScale, u8 lit, u8 kind,
+                    s32 ground, s16 fadeOutStart, s16 fadeOutRate, s32 groundMaterial,
+                    u8 eventKey, s32 group) {
     TrailEffect *result;
     TrailEffectParams descriptor;
     TrailMotionParams config;
-    Game1DA6F8Extension extension;
-    s32 mode0;
-    s32 mode1;
-    s32 flagA;
-    s32 flagB;
+    LiquidTrailImpact extension;
+    s32 groundCallback;
+    s32 waterCallback;
+    s32 colorFlag;
+    s32 modeFlag;
     TrailRenderParams preset;
 
     descriptor.capacity = capacity;
     descriptor.position = *position;
-    descriptor.timer = arg3 + 0x10;
+    descriptor.timer = life + 0x10;
     descriptor.flags = 0x35;
     descriptor.callbackSet = 1;
     descriptor.updateCallback3 = -1;
-    descriptor.unk_18 = arg15;
-    config.width = magnitude;
+    descriptor.groundMaterial = groundMaterial;
+    config.width = width;
     config.velocity = *velocity;
-    config.gravity = scale;
+    config.gravity = gravity;
     config.unk_14 = -10000.0f;
-    flagA = gLiquidColorFlags[kind] != 0 ? 0x20 : 0;
-    flagB = gLiquidModeFlags[kind] != 0 ? 0x80 : 0;
-    config.flags = flagB | 8 | flagA | 0x40;
+    colorFlag = gLiquidColorFlags[kind] != 0 ? 0x20 : 0;
+    modeFlag = gLiquidModeFlags[kind] != 0 ? 0x80 : 0;
+    config.flags = modeFlag | 8 | colorFlag | 0x40;
     config.texture = gLiquidTrailTextures[kind];
     config.intensity = 0xFF;
-    config.alpha = arg4;
-    config.fadeOutStart = arg13;
-    config.fadeOutRate = arg14;
-    if (arg7 != 0) {
-        mode0 = 7;
+    config.alpha = alpha;
+    config.fadeOutStart = fadeOutStart;
+    config.fadeOutRate = fadeOutRate;
+    if (checkHits != 0) {
+        groundCallback = 7;
         config.flags |= 3;
-        mode1 = 4;
+        waterCallback = 4;
     } else {
-        mode0 = 0;
-        mode1 = 0;
+        groundCallback = 0;
+        waterCallback = 0;
     }
     extension.kind = kind;
-    extension.scaleX = scaleX;
-    extension.scaleY = scaleY;
+    extension.groundScale = groundScale;
+    extension.waterScale = waterScale;
     {
-        s32 extraA;
-        s32 extraB;
+        s32 lightMask;
+        s32 maxLights;
 
         preset.renderFlags = 0;
         preset.geometrySet = 0x220005;
@@ -784,16 +785,16 @@ void *liquid_trail_create(Vec3f *position, Vec3f *velocity,
         preset.renderFlags3 = 0x20;
         preset.primMode = 0;
         preset.envMode = 0xC;
-        if (arg10 != 0) {
-            extraB = 2;
-            extraA = 0xFF;
+        if (lit != 0) {
+            maxLights = 2;
+            lightMask = 0xFF;
         } else {
-            extraB = 0;
-            extraA = 0;
+            maxLights = 0;
+            lightMask = 0;
     }
     result = trail_effect_create_with_motion(&descriptor, &config, 0x10, 1, 0, 0,
-                           mode0, mode1, 0, extraB, extraA, &preset,
-                           arg12, arg16, group);
+                           groundCallback, waterCallback, 0, maxLights, lightMask, &preset,
+                           ground, eventKey, group);
     }
     if (result != NULL) {
         memcpy((TrailMotion *)result->data + 1, &extension, 0xC);
@@ -802,73 +803,74 @@ void *liquid_trail_create(Vec3f *position, Vec3f *velocity,
 }
 
 void liquid_splat_create(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
-typedef struct Game1DA6F8Payload {
+typedef struct LiquidTrailPayload {
     TrailMotion motion;
-    Game1DA6F8Extension extension;
-} Game1DA6F8Payload;
-s32 liquid_trail_hit_ground(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
-                   s32 arg5) {
-    Game1DA6F8Extension *extension;
+    LiquidTrailImpact extension;
+} LiquidTrailPayload;
+s32 liquid_trail_hit_ground(TrailEffect *trail, s32 oldX, s32 oldY, s32 oldZ, f32 height,
+                   s32 triangle) {
+    LiquidTrailImpact *extension;
     s32 random;
     f32 position[3];
     TrailMotionPoint *points;
-    Game1DA6F8Payload *payload;
+    LiquidTrailPayload *payload;
 
-    points = arg0->points;
-    payload = arg0->data;
-    position[0] = points[arg0->tail].position.x;
-    position[1] = arg4 + 2.0f;
-    position[2] = points[arg0->tail].position.z;
+    points = trail->points;
+    payload = trail->data;
+    position[0] = points[trail->tail].position.x;
+    position[1] = height + 2.0f;
+    position[2] = points[trail->tail].position.z;
     extension = &payload->extension;
     random = random_u32();
     if (random & 1) {
-        liquid_splat_create(extension->kind, payload->motion.width * 3.0f * extension->scaleX,
-                       payload->motion.alpha, arg5, position, 0x64, 0, 1, 0,
-                       arg0->unk_0C, arg0->link.group);
+        liquid_splat_create(extension->kind, payload->motion.width * 3.0f * extension->groundScale,
+                       payload->motion.alpha, triangle, position, 0x64, 0, 1, 0,
+                       trail->unk_0C, trail->link.group);
     } else {
-        liquid_splash_sprite_create(extension->kind, payload->motion.width * 1.1f * extension->scaleX,
-                       payload->motion.alpha, position, 1, arg0->unk_0C, arg0->link.group);
+        liquid_splash_sprite_create(extension->kind, payload->motion.width * 1.1f * extension->groundScale,
+                       payload->motion.alpha, position, 1, trail->unk_0C, trail->link.group);
     }
     payload->motion.update = 4;
     return 1;
 }
 void liquid_splash_create(u8, f32, u8, s32, f32 *, u8, s32);
 
-s32 liquid_trail_hit_water(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
-                  s32 arg5) {
-    Game1DA6F8Payload *payload;
+s32 liquid_trail_hit_water(TrailEffect *trail, s32 oldX, s32 oldY, s32 oldZ, f32 height,
+                  s32 triangle) {
+    LiquidTrailPayload *payload;
     TrailMotionPoint *points;
     f32 position[3];
 
-    points = arg0->points;
-    payload = arg0->data;
-    position[0] = points[arg0->tail].position.x;
-    position[1] = arg4;
-    position[2] = points[arg0->tail].position.z;
-    liquid_splash_create(payload->extension.kind, payload->motion.width * 11.0f * payload->extension.scaleY, payload->motion.alpha, arg5, position,
-                    arg0->unk_0C, arg0->link.group);
+    points = trail->points;
+    payload = trail->data;
+    position[0] = points[trail->tail].position.x;
+    position[1] = height;
+    position[2] = points[trail->tail].position.z;
+    liquid_splash_create(payload->extension.kind, payload->motion.width * 11.0f * payload->extension.waterScale,
+                         payload->motion.alpha, triangle, position,
+                    trail->unk_0C, trail->link.group);
     payload->motion.update = 4;
     return 1;
 }
-typedef struct Game1DAB58Extension {
+typedef struct LiquidSplashPulse {
     u8 phase;
     s8 step;
-    u8 pad2[2];
-    f32 scaleX, scaleY;
-} Game1DAB58Extension;
+    u8 unk_2[2];
+    f32 widthAmplitude, heightAmplitude;
+} LiquidSplashPulse;
 
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
-void liquid_splash_sprite_create(u8 kind, f32 size, u8 alpha, f32 *position, s32 arg4, u8 arg5, s32 group) {
-    s32 resource;
+void liquid_splash_sprite_create(u8 kind, f32 size, u8 alpha, f32 *position, s32 lit, u8 eventKey, s32 group) {
+    s32 maxLights;
     BeamEffectParams packet;
-    Game1DAB58Extension extension;
+    LiquidSplashPulse extension;
     s32 mode;
-    s32 flags;
+    s32 flip;
     register BeamEffect *effect;
 
     packet.texture = gLiquidDropTextureCallbacks[kind]();
-    if (((u8 *)&arg4)[3] != 0) {
+    if (((u8 *)&lit)[3] != 0) {
         mode = 0x3B;
     } else {
         mode = 0x22;
@@ -902,24 +904,24 @@ void liquid_splash_sprite_create(u8 kind, f32 size, u8 alpha, f32 *position, s32
     packet.unk_47 = 7;
     extension.phase = 0;
     extension.step = (random_u32() % 3U) + 6;
-    extension.scaleX = random_fraction() * 0.2f + 0.1f;
-    extension.scaleY = random_fraction() * 0.2f + 0.1f;
+    extension.widthAmplitude = random_fraction() * 0.2f + 0.1f;
+    extension.heightAmplitude = random_fraction() * 0.2f + 0.1f;
     packet.callbackSet = 0;
     packet.visibility = 0;
     packet.viewMask = 0xFF;
-    packet.unk_50 = 0;
+    packet.groundMaterial = 0;
     packet.fadeTime = 0x20;
     packet.fadeRate = 7;
     if (random_u32() & 1) {
-        flags = 1;
+        flip = 1;
     } else {
-        flags = 0;
+        flip = 0;
     }
-    mode = (u8)arg4;
+    mode = (u8)lit;
     if (mode != 0) {
-        resource = 3;
+        maxLights = 3;
     } else {
-        resource = 0;
+        maxLights = 0;
     }
     if (mode != 0) {
         mode = 0xFF;
@@ -927,74 +929,74 @@ void liquid_splash_sprite_create(u8 kind, f32 size, u8 alpha, f32 *position, s32
         mode = 0;
     }
     effect = beam_effect_create_with_colors(&packet, gBeamDefaultColors, 0, 0x14, 0, 0xE,
-                           flags | 2, resource, mode, 0xC, (u8)arg5, group);
+                           flip | 2, maxLights, mode, 0xC, (u8)eventKey, group);
     if (effect != 0) {
         memcpy(effect + 1, &extension, 0xC);
     }
 }
 /* Call context: effect_cos_byte: unique active project prototype */
 
-s32 liquid_splash_sprite_update_2(BeamEffect *arg0) {
-    Game1DAB58Extension *extension = (Game1DAB58Extension *)(arg0 + 1);
-    f32 s;
+s32 liquid_splash_sprite_update_2(BeamEffect *beam) {
+    LiquidSplashPulse *extension = (LiquidSplashPulse *)(beam + 1);
+    f32 pulse;
 
-    s = effect_cos_byte((u8)((extension->phase += extension->step * gFrameTicks) - 0x40));
-    arg0->unk_4C.x = extension->scaleX * s + 1.0f;
-    arg0->unk_4C.y = 1.3f - extension->scaleY * s;
+    pulse = effect_cos_byte((u8)((extension->phase += extension->step * gFrameTicks) - 0x40));
+    beam->unk_4C.x = extension->widthAmplitude * pulse + 1.0f;
+    beam->unk_4C.y = 1.3f - extension->heightAmplitude * pulse;
     return 1;
 }
-typedef struct Game2062D0MeshVertex {
+typedef struct LiquidSplashVertex {
     s16 x, y, z, flag;
     u8 other[8];
-} Game2062D0MeshVertex;
+} LiquidSplashVertex;
 
-typedef struct Game2062D0QuadMesh {
-    u8 pad0[0x2C];
-    f32 scale;
+typedef struct LiquidSplashMesh {
+    u8 unk_0[0x2C];
+    f32 halfWidth;
     f32 height;
     f32 x, y, z;
-    u8 pad40[0xC];
-    f32 scaleMultiplier;
+    u8 unk_40[0xC];
+    f32 widthMultiplier;
     f32 heightMultiplier;
-    u8 pad54[0x6C];
-    u8 templateData[0x40];
+    u8 unk_54[0x6C];
+    u8 templateVertices[0x40];
     u8 *buffers[1];
-} Game2062D0QuadMesh;
+} LiquidSplashMesh;
 
 void double_buffer_get(void *, s16, s32, void **, u8 *);
-void *liquid_splash_sprite_build_vertices(Game2062D0QuadMesh *arg0, s16 arg1) {
-    Game2062D0MeshVertex *vertices;
+void *liquid_splash_sprite_build_vertices(LiquidSplashMesh *mesh, s16 view) {
+    LiquidSplashVertex *vertices;
     void *result;
-    f32 scale;
+    f32 halfWidth;
     f32 height;
     f32 offsetZ;
     f32 offsetX;
     u8 fresh;
 
-    double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(mesh->buffers, view, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
-            memcpy(arg0->buffers[arg1], arg0->templateData, 0x40);
-            memcpy(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
+            memcpy(mesh->buffers[view], mesh->templateVertices, 0x40);
+            memcpy(mesh->buffers[view] + 0x40, mesh->templateVertices, 0x40);
         }
     } else {
         return 0;
     }
-    scale = arg0->scale * arg0->scaleMultiplier;
-    height = arg0->height * arg0->heightMultiplier;
-    offsetZ = gViewYawSin[arg1] * scale;
-    offsetX = gViewYawCos[arg1] * scale;
+    halfWidth = mesh->halfWidth * mesh->widthMultiplier;
+    height = mesh->height * mesh->heightMultiplier;
+    offsetZ = gViewYawSin[view] * halfWidth;
+    offsetX = gViewYawCos[view] * halfWidth;
     vertices[0].flag = 0;
     vertices[1].flag = 0;
     vertices[2].flag = 0;
     vertices[3].flag = 0;
-    vertices[0].x = vertices[3].x = (s32)(arg0->x + offsetX);
-    vertices[0].y = vertices[1].y = (s32)arg0->y;
-    vertices[0].z = vertices[3].z = (s32)(arg0->z - offsetZ);
-    vertices[1].x = vertices[2].x = (s32)(arg0->x - offsetX);
-    vertices[2].y = vertices[3].y = (s32)(arg0->y + height);
-    vertices[1].z = vertices[2].z = (s32)(arg0->z + offsetZ);
+    vertices[0].x = vertices[3].x = (s32)(mesh->x + offsetX);
+    vertices[0].y = vertices[1].y = (s32)mesh->y;
+    vertices[0].z = vertices[3].z = (s32)(mesh->z - offsetZ);
+    vertices[1].x = vertices[2].x = (s32)(mesh->x - offsetX);
+    vertices[2].y = vertices[3].y = (s32)(mesh->y + height);
+    vertices[1].z = vertices[2].z = (s32)(mesh->z + offsetZ);
     return result;
 }
 void liquid_set_mist_color_kind_0(void *packet) {
@@ -1105,46 +1107,46 @@ void liquid_set_mist_color_kind_12(void *packet) {
 }
 
 
-typedef struct Game1DB5D0Extension {
+typedef struct LiquidMistParams {
     u8 flags;
-    u8 pad1[3];
-    f32 scale;
+    u8 unk_1[3];
+    f32 damping;
     s8 angleX, angleY, angleZ;
     s8 stepX, stepY, stepZ;
-    u8 padE[2];
+    u8 unk_E[2];
     Vec3f amplitude;
-} Game1DB5D0Extension;
+} LiquidMistParams;
 
-typedef struct Game1DB5D0Effect {
+typedef struct LiquidMistSprite {
     u8 unk_0[0xA8];
-    Game1DB5D0Extension extension;
-} Game1DB5D0Effect;
+    LiquidMistParams extension;
+} LiquidMistSprite;
 
-void *liquid_mist_create(u8 kind, f32 *position, f32 *velocity, f32 arg3, f32 arg4,
-                    f32 scale, f32 gravity, s16 timer, u8 alpha, s16 fadeTime,
-                    s16 fadeRate, u8 arg11, u8 arg12, s32 group) {
+void *liquid_mist_create(u8 kind, f32 *position, f32 *velocity, f32 halfSize, f32 resizeRate,
+                    f32 damping, f32 gravity, s16 timer, u8 alpha, s16 fadeTime,
+                    s16 fadeRate, u8 wobble, u8 eventKey, s32 group) {
     SpriteEffectParams packet;
-    Game1DB5D0Effect *result;
-    Game1DB5D0Extension extension;
-    s32 random2;
+    LiquidMistSprite *result;
+    LiquidMistParams extension;
+    s32 flipX;
     s32 timed;
     s32 mode;
-    s32 random1;
+    s32 flipY;
 
-    timed = arg11 ? 1 : 0;
-    mode = scale == 1.0f ? 0 : 2;
+    timed = wobble ? 1 : 0;
+    mode = damping == 1.0f ? 0 : 2;
     extension.flags = mode | timed;
-    extension.scale = scale;
+    extension.damping = damping;
     extension.angleX = 0;
     extension.angleY = 0;
     extension.angleZ = 0;
-    if (arg11 != 0) {
+    if (wobble != 0) {
         extension.stepX = random_u32() % 7U - 3;
         extension.stepY = random_u32() % 7U - 3;
         extension.stepZ = random_u32() % 7U - 3;
-        extension.amplitude.x = (random_fraction() * 0.05f + 0.05f) * arg3;
-        extension.amplitude.y = (random_fraction() * 0.03f + 0.03f) * arg3;
-        extension.amplitude.z = (random_fraction() * 0.05f + 0.05f) * arg3;
+        extension.amplitude.x = (random_fraction() * 0.05f + 0.05f) * halfSize;
+        extension.amplitude.y = (random_fraction() * 0.03f + 0.03f) * halfSize;
+        extension.amplitude.z = (random_fraction() * 0.05f + 0.05f) * halfSize;
     } else {
         extension.stepX = 0;
         extension.stepY = 0;
@@ -1166,8 +1168,8 @@ void *liquid_mist_create(u8 kind, f32 *position, f32 *velocity, f32 arg3, f32 ar
     packet.colorAlpha = 255;
     packet.alpha = alpha;
     packet.intensity = 255;
-    packet.halfHeight = arg3;
-    packet.halfWidth = arg3;
+    packet.halfHeight = halfSize;
+    packet.halfWidth = halfSize;
     packet.position = *(Vec3f *)position;
     packet.offset = gVectorZero;
     packet.velocity = *(Vec3f *)velocity;
@@ -1175,20 +1177,20 @@ void *liquid_mist_create(u8 kind, f32 *position, f32 *velocity, f32 arg3, f32 ar
     packet.fadeTime = fadeTime;
     packet.fadeRate = fadeRate;
     if (timer == -1) {
-        packet.unk_22 = 1;
+        packet.resizeTime = 1;
     } else {
-        packet.unk_22 = timer;
+        packet.resizeTime = timer;
     }
-    packet.unk_24 = arg4;
-    random1 = (random_u32() & 1) ? 0x80 : 0;
-    random2 = (random_u32() & 1) ? 0x40 : 0;
+    packet.resizeRate = resizeRate;
+    flipY = (random_u32() & 1) ? 0x80 : 0;
+    flipX = (random_u32() & 1) ? 0x40 : 0;
     // RULE-EXCEPTION: reuse, timed and mode take the packet's timed and mode bits after the extension's; separate locals grow the frame (addiu sp,sp,-192 at 0x151DB5D0 becomes -200) and score 686, swapped names score 45
     timed = timer == -1 ? 0 : 1;
-    mode = arg11 ? 0x1000 : 0;
+    mode = wobble ? 0x1000 : 0;
     // RULE-EXCEPTION: split flag bits, the reference ORs 0x6 and 0xCE00 with the temps of the split form (0x151DB8B4 or $t9,$v0,$v1; 0x151DB8B8 ori $t4,$t9,0x6); 6 | 0xCE00 renumbers them and scores 160, the folded 0x84CE06 scores 655
-    packet.flags = mode | timed | 2 | 4 | random2 | random1 | 0x8000 | 0x4000 | 0x800 | 0x400 | 0x200 | 0x40000 | 0x800000;
-    packet.unk_60 = 8;
-    packet.unk_61 = 6;
+    packet.flags = mode | timed | 2 | 4 | flipX | flipY | 0x8000 | 0x4000 | 0x800 | 0x400 | 0x200 | 0x40000 | 0x800000;
+    packet.primMode = 8;
+    packet.envMode = 6;
     packet.updateCallback = 5;
     packet.expiredCallback = -1;
     packet.drawCallback = -1;
@@ -1197,7 +1199,7 @@ void *liquid_mist_create(u8 kind, f32 *position, f32 *velocity, f32 arg3, f32 ar
     packet.viewMask = 255;
     packet.minSize = 1000;
     packet.maxSize = 1000.0f;
-    result = sprite_effect_create_with_ground(&packet, 1, NULL, 0x1C, arg12, group);
+    result = sprite_effect_create_with_ground(&packet, 1, NULL, 0x1C, eventKey, group);
     if (result != NULL) {
         memcpy(&result->extension, &extension, 0x1C);
     }
@@ -1209,107 +1211,107 @@ void vector_damp_horizontal(void *, f32);
 
 typedef struct {
     u8 flags;
-    u8 pad1[3];
-    f32 unk4;
+    u8 unk_1[3];
+    f32 damping;
     u8 angle[3];
-    u8 speed[3];
-    u8 padE[2];
-    f32 scale[3];
-} Game2062D0Motion;
+    u8 step[3];
+    u8 unk_E[2];
+    f32 amplitude[3];
+} LiquidMistMotion;
 
-typedef struct Game2062D0Owner {
-    u8 pad0[0x4C];
-    f32 out[3];
-    u8 unk58[0x50];
-    Game2062D0Motion motion;
-} Game2062D0Owner;
+typedef struct LiquidMistOwner {
+    u8 unk_0[0x4C];
+    f32 offset[3];
+    u8 velocityAndRest[0x50];
+    LiquidMistMotion motion;
+} LiquidMistOwner;
 
-s32 liquid_mist_update(Game2062D0Owner *arg0, s32 arg1) {
-    Game2062D0Motion *m = &arg0->motion;
-    f32 temp_fv0;
-    f32 sp24;
-    f32 sp20;
+s32 liquid_mist_update(LiquidMistOwner *sprite, s32 oldPosition) {
+    LiquidMistMotion *motion = &sprite->motion;
+    f32 waveZ;
+    f32 waveY;
+    f32 waveX;
 
-    if (m->flags & 2) {
-        vector_damp_horizontal(arg0->unk58, m->unk4);
+    if (motion->flags & 2) {
+        vector_damp_horizontal(sprite->velocityAndRest, motion->damping);
     }
-    if (m->flags & 1) {
-        m->angle[0] += m->speed[0] * gFrameTicks;
-        m->angle[1] += m->speed[1] * gFrameTicks;
-        m->angle[2] += m->speed[2] * gFrameTicks;
-        sp20 = effect_cos_byte(m->angle[0] - 0x40);
-        sp24 = effect_cos_byte(m->angle[1] - 0x40);
-        temp_fv0 = effect_cos_byte(m->angle[2] - 0x40);
-        arg0->out[0] = m->scale[0] * sp20;
-        arg0->out[1] = m->scale[1] * sp24;
-        arg0->out[2] = m->scale[2] * temp_fv0;
+    if (motion->flags & 1) {
+        motion->angle[0] += motion->step[0] * gFrameTicks;
+        motion->angle[1] += motion->step[1] * gFrameTicks;
+        motion->angle[2] += motion->step[2] * gFrameTicks;
+        waveX = effect_cos_byte(motion->angle[0] - 0x40);
+        waveY = effect_cos_byte(motion->angle[1] - 0x40);
+        waveZ = effect_cos_byte(motion->angle[2] - 0x40);
+        sprite->offset[0] = motion->amplitude[0] * waveX;
+        sprite->offset[1] = motion->amplitude[1] * waveY;
+        sprite->offset[2] = motion->amplitude[2] * waveZ;
     }
     return 1;
 }
 
-void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
+void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, s32, u8, s32);
 
-void liquid_trail_emit_upward(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
-    Game153CCCConfig config;
-    Game17CAF0AngleRanges angles;
+void liquid_trail_emit_upward(Vec3f *position, s32 count, u8 kind, u8 eventKey, s32 group) {
+    LiquidTrailEmission config;
+    LiquidTrailAngles angles;
 
-    config.position = *arg0;
-    config.countBase = (s16) arg1;
+    config.position = *position;
+    config.countBase = (s16) count;
     angles.yawRange = 0xFF;
     angles.pitchBase = -0x40;
     angles.pitchRange = 0x2E;
-    config.magnitudeBase = 5.5f;
+    config.widthBase = 5.5f;
     config.countRange = 0;
     angles.yawBase = 0;
-    config.variantBase = 3;
-    config.variantRange = 2;
+    config.capacityBase = 3;
+    config.capacityRange = 2;
     config.lifeBase = 0x1E;
     config.lifeRange = 0x1E;
-    config.modeBase = 0x9B;
-    config.modeRange = 0x64;
-    config.unk_3C = 0x10;
-    config.unk_3E = 0xF;
-    config.unk_40 = 0;
-    config.magnitudeRange = 2.9399998f;
-    config.scaleBase = 0.61300004f;
-    config.scaleRange = 0.60300004f;
-    config.directionBase = 10.0f;
-    config.directionRange = 10.2f;
+    config.alphaBase = 0x9B;
+    config.alphaRange = 0x64;
+    config.fadeOutStart = 0x10;
+    config.fadeOutRate = 0xF;
+    config.groundMaterial = 0;
+    config.widthRange = 2.9399998f;
+    config.gravityBase = 0.61300004f;
+    config.gravityRange = 0.60300004f;
+    config.speedBase = 10.0f;
+    config.speedRange = 10.2f;
     config.chance = 0.5f;
-    config.kind = arg2;
-    liquid_trail_emit(&angles, &config, 0, arg3, group);
+    config.kind = kind;
+    liquid_trail_emit(&angles, &config, 0, eventKey, group);
 }
 f32 random_fraction(void);
 void liquid_splat_create(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 
 typedef struct {
-    f32 random_f;
-    s32 random_i;
-    u8 pad_8[7];
-    u8 type;
+    f32 sizeFraction;
+    s32 alphaRandom;
+    u8 unk_8[7];
+    u8 kind;
     f32 position[3];
-} Game2062D0Spawn;
+} GroundPointSplat;
 
-void ground_point_create_splat(f32 *arg0, s32 arg1, u8 *arg2, u8 arg3, s32 group) {
-    Game2062D0Spawn spawn;
+void ground_point_create_splat(f32 *position, s32 hit, u8 *kind, u8 eventKey, s32 group) {
+    GroundPointSplat spawn;
 
-    spawn.position[0] = arg0[0];
-    spawn.position[1] = arg0[1] + 5.0f;
-    spawn.position[2] = arg0[2];
-    spawn.type = *arg2;
-    spawn.random_f = random_fraction();
-    spawn.random_i = random_u32();
+    spawn.position[0] = position[0];
+    spawn.position[1] = position[1] + 5.0f;
+    spawn.position[2] = position[2];
+    spawn.kind = *kind;
+    spawn.sizeFraction = random_fraction();
+    spawn.alphaRandom = random_u32();
     liquid_splat_create(
-        spawn.type,
-        (spawn.random_f * 25.0f) + 10.0f,
-        (spawn.random_i % 56U) + 0xC8,
-        arg1 + 4,
+        spawn.kind,
+        (spawn.sizeFraction * 25.0f) + 10.0f,
+        (spawn.alphaRandom % 56U) + 0xC8,
+        hit + 4,
         spawn.position,
         (random_u32() % 151U) + 0x96,
         0,
         1,
         0,
-        arg3,
+        eventKey,
         group);
 }
 
@@ -1375,7 +1377,7 @@ void liquid_ripple_create_on_ground(u8 kind, f32 arg1, f32 magnitude, s16 durati
     packet.unk_47 = 6;
     packet.visibility = 0;
     packet.viewMask = 0xFF;
-    packet.unk_50 = 0;
+    packet.groundMaterial = 0;
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
     packet.unk_34.y = 1.0f;
@@ -1389,12 +1391,12 @@ void liquid_ripple_create_on_ground(u8 kind, f32 arg1, f32 magnitude, s16 durati
                    0, 0, arg8, group);
 }
 
-void liquid_hit_sprite_create(Vec3f *position, f32 arg1, u8 alpha,
-                   s16 timer, u8 kind, u8 arg5, s32 group) {
+void liquid_hit_sprite_create(Vec3f *position, f32 halfSize, u8 alpha,
+                   s16 timer, u8 kind, u8 eventKey, s32 group) {
     SpriteEffectParams packet;
-    s32 random2;
+    s32 flipX;
     s32 flags;
-    s32 random1;
+    s32 flipY;
 
     packet.texture = gLiquidHitTextures[kind];
     packet.modes = 0x4403;
@@ -1412,22 +1414,22 @@ void liquid_hit_sprite_create(Vec3f *position, f32 arg1, u8 alpha,
     packet.blue2 = 0xFF;
     packet.alpha = alpha;
     packet.intensity = 0xFF;
-    packet.halfHeight = arg1;
-    packet.halfWidth = arg1;
+    packet.halfHeight = halfSize;
+    packet.halfWidth = halfSize;
     packet.position = *position;
     packet.offset = gVectorZero;
     packet.velocity = gVectorZero;
     packet.fadeTime = 4;
     packet.fadeRate = 0x3F;
-    packet.unk_22 = 1;
+    packet.resizeTime = 1;
     packet.gravity = 0.0f;
-    packet.unk_24 = 1.0f;
-    random1 = (random_u32() & 1) ? 0x80 : 0;
-    random2 = (random_u32() & 1) ? 0x40 : 0;
+    packet.resizeRate = 1.0f;
+    flipY = (random_u32() & 1) ? 0x80 : 0;
+    flipX = (random_u32() & 1) ? 0x40 : 0;
     flags = (gLiquidModeFlags[kind] != 0) ? 0x800000 : 0;
-    packet.flags = flags | 1 | random2 | random1 | 0x8000 | 0x4000 | 0x200 | 0x10000;
-    packet.unk_60 = 6;
-    packet.unk_61 = 8;
+    packet.flags = flags | 1 | flipX | flipY | 0x8000 | 0x4000 | 0x200 | 0x10000;
+    packet.primMode = 6;
+    packet.envMode = 8;
     packet.updateCallback = -1;
     packet.expiredCallback = -1;
     packet.drawCallback = -1;
@@ -1436,154 +1438,154 @@ void liquid_hit_sprite_create(Vec3f *position, f32 arg1, u8 alpha,
     packet.viewMask = 0xFF;
     packet.minSize = 0x3E8;
     packet.maxSize = 1000.0f;
-    sprite_effect_create_with_ground(&packet, 1, 0, 0, arg5, group);
+    sprite_effect_create_with_ground(&packet, 1, 0, 0, eventKey, group);
 }
 
 /* The second descriptor has the same 0x48-byte layout used by
- * GameEF410Spawn; position-relative fields are consumed by liquid_drop_emit. */
+ * CutsceneDropBurst; position-relative fields are consumed by liquid_drop_emit. */
 typedef struct {
-    s16 field00;
-    s16 field02;
-    s16 field04;
-    s16 field06;
-    Vec3f vector;
-    s16 field14;
-    s16 field16;
-    f32 field18;
-    f32 field1C;
-    s16 field20;
-    s16 field22;
-    f32 field24;
-    f32 field28;
-    u8 field2C;
-    u8 field2D;
-    u8 pad2E[2];
-    f32 field30;
-    f32 field34;
-    s8 field38;
-    u8 field39;
-    u8 pad3A[2];
-    f32 field3C;
-    s8 field40;
-    u8 pad41[3];
-    f32 field44;
-} Game2062D0SecondaryParams;
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
+    Vec3f position;
+    s16 countBase;
+    s16 countRange;
+    f32 directionBase;
+    f32 directionRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    u8 alphaBase;
+    u8 alphaRange;
+    u8 unk_2E[2];
+    f32 sizeBase;
+    f32 sizeRange;
+    s8 unk_38;
+    u8 kind;
+    u8 unk_3A[2];
+    f32 landingChance;
+    s8 wobble;
+    u8 unk_41[3];
+    f32 bounceChance;
+} WoundDropBurst;
 
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 
-void liquid_wound_spray_create(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
-    Game153CCCConfig config;
-    Game17CAF0AngleRanges angles;
+void liquid_wound_spray_create(Vec3f *position, s32 ground, u8 kind, u8 eventKey, s32 group) {
+    LiquidTrailEmission config;
+    LiquidTrailAngles angles;
 
-    config.position = *arg0;
+    config.position = *position;
     config.countBase = 0xA;
     config.countRange = 0xA;
     angles.yawRange = 0xFF;
     angles.pitchBase = -0x40;
     angles.pitchRange = 0x28;
-    config.magnitudeBase = 3.0f;
+    config.widthBase = 3.0f;
     angles.yawBase = 0;
-    config.variantBase = 3;
-    config.variantRange = 1;
+    config.capacityBase = 3;
+    config.capacityRange = 1;
     config.lifeBase = 0x3C;
     config.lifeRange = 0x28;
-    config.modeBase = 0x64;
-    config.modeRange = 0x64;
-    config.unk_3C = 0x10;
-    config.unk_3E = 0xF;
-    config.unk_40 = 0;
-    config.magnitudeRange = 4.0f;
-    config.scaleBase = 0.80700004f;
-    config.scaleRange = 0.51000005f;
-    config.directionBase = 12.0f;
-    config.directionRange = 11.0f;
+    config.alphaBase = 0x64;
+    config.alphaRange = 0x64;
+    config.fadeOutStart = 0x10;
+    config.fadeOutRate = 0xF;
+    config.groundMaterial = 0;
+    config.widthRange = 4.0f;
+    config.gravityBase = 0.80700004f;
+    config.gravityRange = 0.51000005f;
+    config.speedBase = 12.0f;
+    config.speedRange = 11.0f;
     config.chance = 1.0f;
-    config.kind = arg2;
-    liquid_trail_emit(&angles, &config, arg1, arg3, group);
+    config.kind = kind;
+    liquid_trail_emit(&angles, &config, ground, eventKey, group);
     {
-        Game2062D0SecondaryParams secondary;
+        WoundDropBurst secondary;
 
-        secondary.vector = *arg0;
-        secondary.field14 = 0xC;
-        secondary.field16 = 6;
-        secondary.field02 = 0xFF;
-        secondary.field18 = 6.0f;
-        secondary.field1C = 8.0f;
-        secondary.field00 = 0;
-        secondary.field04 = -0x40;
-        secondary.field06 = 0x24;
-        secondary.field20 = 0x23;
-        secondary.field22 = 0xF;
-        secondary.field2C = 0x9B;
-        secondary.field2D = 0x64;
-        secondary.field38 = 1;
-        secondary.field39 = arg2;
-        secondary.field40 = 1;
-        secondary.field24 = -1.266f;
-        secondary.field28 = 0.46600002f;
-        secondary.field30 = 123.0f;
-        secondary.field34 = 134.0f;
-        secondary.field3C = 0.6f;
-        secondary.field44 = 0.0f;
-        liquid_drop_emit(&secondary.field00, (f32 *)&secondary.vector, arg1, arg3, group);
+        secondary.position = *position;
+        secondary.countBase = 0xC;
+        secondary.countRange = 6;
+        secondary.yawRange = 0xFF;
+        secondary.directionBase = 6.0f;
+        secondary.directionRange = 8.0f;
+        secondary.yawBase = 0;
+        secondary.pitchBase = -0x40;
+        secondary.pitchRange = 0x24;
+        secondary.lifeBase = 0x23;
+        secondary.lifeRange = 0xF;
+        secondary.alphaBase = 0x9B;
+        secondary.alphaRange = 0x64;
+        secondary.unk_38 = 1;
+        secondary.kind = kind;
+        secondary.wobble = 1;
+        secondary.gravityBase = -1.266f;
+        secondary.gravityRange = 0.46600002f;
+        secondary.sizeBase = 123.0f;
+        secondary.sizeRange = 134.0f;
+        secondary.landingChance = 0.6f;
+        secondary.bounceChance = 0.0f;
+        liquid_drop_emit(&secondary.yawBase, (f32 *)&secondary.position, ground, eventKey, group);
     }
 }
 
-void liquid_wound_spray_create_small(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
-    Game153CCCConfig config;
-    Game17CAF0AngleRanges angles;
+void liquid_wound_spray_create_small(Vec3f *position, s32 ground, u8 kind, u8 eventKey, s32 group) {
+    LiquidTrailEmission config;
+    LiquidTrailAngles angles;
 
-    config.position = *arg0;
+    config.position = *position;
     config.countBase = 8;
     config.countRange = 6;
     angles.yawRange = 0xFF;
     angles.pitchBase = -0x40;
-    config.magnitudeBase = 3.0f;
+    config.widthBase = 3.0f;
     angles.yawBase = 0;
     angles.pitchRange = 0x28;
-    config.variantBase = 3;
-    config.variantRange = 0;
+    config.capacityBase = 3;
+    config.capacityRange = 0;
     config.lifeBase = 0x3C;
     config.lifeRange = 0x28;
-    config.modeBase = 0x64;
-    config.modeRange = 0x64;
-    config.unk_3C = 0x10;
-    config.unk_3E = 0xF;
-    config.unk_40 = 0;
-    config.magnitudeRange = 2.0f;
-    config.scaleBase = 0.642f;
-    config.scaleRange = 0.314f;
-    config.directionBase = 8.0f;
-    config.directionRange = 5.0f;
+    config.alphaBase = 0x64;
+    config.alphaRange = 0x64;
+    config.fadeOutStart = 0x10;
+    config.fadeOutRate = 0xF;
+    config.groundMaterial = 0;
+    config.widthRange = 2.0f;
+    config.gravityBase = 0.642f;
+    config.gravityRange = 0.314f;
+    config.speedBase = 8.0f;
+    config.speedRange = 5.0f;
     config.chance = 1.0f;
-    config.kind = arg2;
-    liquid_trail_emit(&angles, &config, arg1, arg3, group);
+    config.kind = kind;
+    liquid_trail_emit(&angles, &config, ground, eventKey, group);
     {
-        Game2062D0SecondaryParams secondary;
+        WoundDropBurst secondary;
 
-        secondary.vector = *arg0;
-        secondary.field14 = 0xC;
-        secondary.field16 = 6;
-        secondary.field02 = 0xFF;
-        secondary.field00 = 0;
-        secondary.field04 = -0x40;
-        secondary.field06 = 0x1A;
-        secondary.field20 = 0x23;
-        secondary.field22 = 0xF;
-        secondary.field2C = 0x9B;
-        secondary.field2D = 0x64;
-        secondary.field30 = 59.0f;
-        secondary.field34 = 59.0f;
-        secondary.field38 = 1;
-        secondary.field18 = 7.0f;
-        secondary.field1C = 3.0f;
-        secondary.field24 = -1.23f;
-        secondary.field28 = 0.47500002f;
-        secondary.field39 = arg2;
-        secondary.field40 = 1;
-        secondary.field3C = 0.6f;
-        secondary.field44 = 0.0f;
-        liquid_drop_emit(&secondary.field00, (f32 *)&secondary.vector, arg1, arg3, group);
+        secondary.position = *position;
+        secondary.countBase = 0xC;
+        secondary.countRange = 6;
+        secondary.yawRange = 0xFF;
+        secondary.yawBase = 0;
+        secondary.pitchBase = -0x40;
+        secondary.pitchRange = 0x1A;
+        secondary.lifeBase = 0x23;
+        secondary.lifeRange = 0xF;
+        secondary.alphaBase = 0x9B;
+        secondary.alphaRange = 0x64;
+        secondary.sizeBase = 59.0f;
+        secondary.sizeRange = 59.0f;
+        secondary.unk_38 = 1;
+        secondary.directionBase = 7.0f;
+        secondary.directionRange = 3.0f;
+        secondary.gravityBase = -1.23f;
+        secondary.gravityRange = 0.47500002f;
+        secondary.kind = kind;
+        secondary.wobble = 1;
+        secondary.landingChance = 0.6f;
+        secondary.bounceChance = 0.0f;
+        liquid_drop_emit(&secondary.yawBase, (f32 *)&secondary.position, ground, eventKey, group);
     }
 }
 
@@ -1591,8 +1593,8 @@ void liquid_wound_spray_create_small(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s3
  * This unit's complete .data section, 0x8008FCD0-0x8008FD6C plus end-of-object
  * padding to 0x8008FD70 (maintainer ruling 2026-12-07, bounded): three 13-entry
  * tables of this unit's functions. game_FC9E0 and game_1BF090 read the first,
- * game_11D030 its last entry (D_8008FD00), game_173D40 and game_188440 the
- * second (game_173D40 also its entries 6 and 11, D_8008FD1C and D_8008FD30).
+ * game_11D030 its last entry (gLiquidDropTextureCallback12), game_173D40 and game_188440 the
+ * second (game_173D40 also its entries 6 and 11, gLiquidSplatTextureCallback6 and gLiquidSplatTextureCallback11).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 s32 (*gLiquidDropTextureCallbacks[])(void) = {

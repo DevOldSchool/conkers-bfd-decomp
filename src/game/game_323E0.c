@@ -8,7 +8,7 @@
 
 void bzero(void *, s32);
 
-void func_15004F30(void) {
+void model_reset_resource_tables(void) {
     bzero(gModelVertices, 0x2EC);
     bzero(gModelDescriptors, 0x2EC);
     bzero(gModelVertexReferences, 0xBB);
@@ -16,6 +16,6 @@ void func_15004F30(void) {
     bzero(gModelAnimationRoutes, 0x2EC);
     bzero(gModelAnimationRouteCounts, 0x176);
     bzero(gModelVertexBatches, 0x2EC);
-    bzero(D_800C6070, 0x2EC);
+    bzero(gModelTriangleOffsets, 0x2EC);
     bzero(gModelSavedTextureCoords, 0x2EC);
 }

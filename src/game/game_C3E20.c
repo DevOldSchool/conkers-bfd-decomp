@@ -118,69 +118,69 @@ void camera_set_second_actor(void *, s32);
 void camera_update_floor(void *);
 void camera_shake(Camera *, s32, s32);
 
-s32 event_command_camera(s32 arg0, s32 arg1, s32 *arg2) {
-    Camera *actor;
+s32 event_command_camera(s32 viewIndex, s32 command, s32 *args) {
+    Camera *view;
 
-    actor = &gCameras[arg0];
-    if (gViewLastIndex < arg0) {
+    view = &gCameras[viewIndex];
+    if (gViewLastIndex < viewIndex) {
         return 0;
     }
-    switch (arg1) {
+    switch (command) {
     case 12:
-        ((GameC3E20Command *)&gCameraPointViews)[arg2[2]].finalSpeed = actor->yaw;
-        ((GameC3E20Command *)&gCameraPointViews)[arg2[2]].actor = arg0;
-        ((GameC3E20Command *)&gCameraPointViews)[arg2[2]].pose = arg2[3];
-        ((GameC3E20Command *)&gCameraPointViews)[arg2[2]].timer = arg2[4];
-        ((GameC3E20Command *)&gCameraPointViews)[arg2[2]].state = 1;
+        ((GameC3E20Command *)&gCameraPointViews)[args[2]].finalSpeed = view->yaw;
+        ((GameC3E20Command *)&gCameraPointViews)[args[2]].actor = viewIndex;
+        ((GameC3E20Command *)&gCameraPointViews)[args[2]].pose = args[3];
+        ((GameC3E20Command *)&gCameraPointViews)[args[2]].timer = args[4];
+        ((GameC3E20Command *)&gCameraPointViews)[args[2]].state = 1;
         if (gEventArgumentCount >= 6) {
-            ((GameC3E20Command *)&gCameraPointViews)[arg2[2]].flags = arg2[5];
+            ((GameC3E20Command *)&gCameraPointViews)[args[2]].flags = args[5];
         } else {
-            ((GameC3E20Command *)&gCameraPointViews)[arg2[2]].flags = 0;
+            ((GameC3E20Command *)&gCameraPointViews)[args[2]].flags = 0;
         }
         if (gEventArgumentCount >= 7) {
-            ((GameC3E20Command *)&gCameraPointViews)[arg2[2]].duration = (f32)arg2[6] * (1.0f / 65536.0f);
+            ((GameC3E20Command *)&gCameraPointViews)[args[2]].duration = (f32)args[6] * (1.0f / 65536.0f);
         } else {
-            ((GameC3E20Command *)&gCameraPointViews)[arg2[2]].duration = 1.0f;
+            ((GameC3E20Command *)&gCameraPointViews)[args[2]].duration = 1.0f;
         }
-        if (camera_point_view_test_earlier(arg2[2]) == 0) {
-            camera_point_view_update(arg2[2]);
+        if (camera_point_view_test_earlier(args[2]) == 0) {
+            camera_point_view_update(args[2]);
         }
         break;
     case 13:
         break;
     case 4:
-        camera_save_mode(actor, arg2[2], arg2[3], arg2[4], CAMERA_SLOT_TASK);
+        camera_save_mode(view, args[2], args[3], args[4], CAMERA_SLOT_TASK);
         return 1;
     case 5:
-        camera_restore_mode(actor, CAMERA_SLOT_TASK);
+        camera_restore_mode(view, CAMERA_SLOT_TASK);
         return 1;
     case 6:
-        if (arg2[2] != 0) {
-            actor->availableModes |= arg2[3];
+        if (args[2] != 0) {
+            view->availableModes |= args[3];
         } else {
-            actor->availableModes &= ~arg2[3];
+            view->availableModes &= ~args[3];
         }
         return 1;
     case 8:
-        if (actor->actorExtension->deathStage == 0) {
-            actor->targetDistance = arg2[2];
-            actor->defaultHeight = arg2[3];
-            actor->targetHeight = arg2[3];
+        if (view->actorExtension->deathStage == 0) {
+            view->targetDistance = args[2];
+            view->defaultHeight = args[3];
+            view->targetHeight = args[3];
         }
         return 1;
     case 7:
-        actor->allowedPresets = arg2[2];
-        actor->distancePreset = arg2[3];
+        view->allowedPresets = args[2];
+        view->distancePreset = args[3];
         return 1;
     case 9:
-        actor->angleOffsetPreset = arg2[2];
+        view->angleOffsetPreset = args[2];
         return 1;
     case 10: {
         CameraPacket *packet = &gCutsceneCameraPacket;
         CameraPoint *pose = gCameraPoints;
-        pose = &pose[arg2[2] & 0xFFF];
+        pose = &pose[args[2] & 0xFFF];
         gCameraPointViewActive = 1;
-        gCameraSnapFrames[arg0] = 3;
+        gCameraSnapFrames[viewIndex] = 3;
         packet->unk_0 = 1;
         packet->unk_4 = 0;
         packet->position.x = (f32)pose->x;
@@ -190,111 +190,111 @@ s32 event_command_camera(s32 arg0, s32 arg1, s32 *arg2) {
         packet->unk_24 = pose->pitch;
         packet->unk_28 = pose->yaw;
         packet->fovOffset = 0.0f;
-        D_800C365C[0] = 0;
-        camera_push_command(actor, 5, 0);
-        camera_push_command(actor, 7, packet);
+        gCutsceneEvent13Values[0] = 0;
+        camera_push_command(view, 5, 0);
+        camera_push_command(view, 7, packet);
         gActors[0].taskAttributes |= 0x200;
     }
         break;
     case 11:
-        camera_push_command(actor, 6, 0);
+        camera_push_command(view, 6, 0);
         gCameraPointViewActive = 0;
         gActors[0].taskAttributes &= ~0x200;
         break;
     case 14:
-        actor->focus.x = arg2[2];
-        actor->focus.y = arg2[3];
-        actor->focus.z = arg2[4];
-        actor->lookAt.x = arg2[2];
-        actor->lookAt.y = arg2[3];
-        actor->lookAt.z = arg2[4];
-        actor->position.x = arg2[5];
-        actor->position.y = arg2[6];
-        actor->position.z = arg2[7];
-        actor->unk358 = actor->position.y;
-        camera_update_floor(actor);
+        view->focus.x = args[2];
+        view->focus.y = args[3];
+        view->focus.z = args[4];
+        view->lookAt.x = args[2];
+        view->lookAt.y = args[3];
+        view->lookAt.z = args[4];
+        view->position.x = args[5];
+        view->position.y = args[6];
+        view->position.z = args[7];
+        view->unk358 = view->position.y;
+        camera_update_floor(view);
         break;
     case 2:
-        actor->position.x = arg2[2];
-        actor->position.y = arg2[3];
-        actor->position.z = arg2[4];
-        actor->unk358 = actor->position.y;
-        camera_update_floor(actor);
+        view->position.x = args[2];
+        view->position.y = args[3];
+        view->position.z = args[4];
+        view->unk358 = view->position.y;
+        camera_update_floor(view);
         break;
     case 3:
-        actor->focus.x = arg2[2];
-        actor->focus.y = arg2[3];
-        actor->focus.z = arg2[4];
+        view->focus.x = args[2];
+        view->focus.y = args[3];
+        view->focus.z = args[4];
         break;
     case 15:
-        actor->targetSideOffset = arg2[2];
+        view->targetSideOffset = args[2];
         if (gEventArgumentCount == 4) {
-            actor->sideOffset = arg2[3];
+            view->sideOffset = args[3];
         }
         break;
     case 16:
-        actor->targetVerticalOffset = arg2[2];
+        view->targetVerticalOffset = args[2];
         if (gEventArgumentCount == 4) {
-            actor->verticalOffset = arg2[3];
+            view->verticalOffset = args[3];
         }
         break;
     case 17:
-        if (gEventArgumentCount == 5 && arg2[4] != 0) {
-            camera_shake(actor, arg2[2], arg2[3]);
+        if (gEventArgumentCount == 5 && args[4] != 0) {
+            camera_shake(view, args[2], args[3]);
             return 1;
         }
-        if (D_800DC310[arg0][0] == 5) {
-            camera_shake(actor, arg2[2], arg2[3]);
+        if (gCameraShakeStateWords[viewIndex][0] == 5) {
+            camera_shake(view, args[2], args[3]);
             return 1;
         }
         return 0;
     case 18:
-        camera_enter_aim(actor, actor_slot_from_spawn_index(arg2[2] & 0xFFF));
+        camera_enter_aim(view, actor_slot_from_spawn_index(args[2] & 0xFFF));
         break;
     case 19:
-        camera_set_second_actor(actor, actor_slot_from_spawn_index(arg2[2] & 0xFFF));
+        camera_set_second_actor(view, actor_slot_from_spawn_index(args[2] & 0xFFF));
         break;
     case 20:
-        actor->targetFovOffsetX = (f32)arg2[2] * (1.0f / 65536.0f);
-        actor->targetFovOffsetY = (f32)arg2[3] * (1.0f / 65536.0f);
-        if (gEventArgumentCount == 5 && arg2[4] != 0) {
-            actor->fovOffsetX = actor->targetFovOffsetX;
-            actor->fovOffsetY = actor->targetFovOffsetY;
+        view->targetFovOffsetX = (f32)args[2] * (1.0f / 65536.0f);
+        view->targetFovOffsetY = (f32)args[3] * (1.0f / 65536.0f);
+        if (gEventArgumentCount == 5 && args[4] != 0) {
+            view->fovOffsetX = view->targetFovOffsetX;
+            view->fovOffsetY = view->targetFovOffsetY;
         }
         break;
     case 21: {
         CameraPoint *pose = gCameraPoints;
-        pose = &pose[arg2[2] & 0xFFF];
-        pose->x = arg2[3];
-        pose->y = arg2[4];
-        pose->z = arg2[5];
+        pose = &pose[args[2] & 0xFFF];
+        pose->x = args[3];
+        pose->y = args[4];
+        pose->z = args[5];
     }
         break;
     case 22:
-        actor->snapUpdates = 1;
+        view->snapUpdates = 1;
         break;
     case 23:
-        actor->targetCenterBias = (f32)arg2[2] * (1.0f / 65536.0f);
+        view->targetCenterBias = (f32)args[2] * (1.0f / 65536.0f);
         break;
     case 24:
         if (gEventArgumentCount == 5) {
-            actor->unk_78C = 1;
-            actor->unk_794 = arg2[2];
-            actor->unk_790 = arg2[3];
-            actor->unk_798 = arg2[4];
+            view->unk_78C = 1;
+            view->unk_794 = args[2];
+            view->unk_790 = args[3];
+            view->unk_798 = args[4];
         } else {
-            actor->unk_78C = 0;
+            view->unk_78C = 0;
         }
         break;
     case 25:
-        actor->returnYaw = (f32)arg2[2] * (1.0f / 65536.0f);
-        gCameraSceneReturnYaw = actor->returnYaw;
+        view->returnYaw = (f32)args[2] * (1.0f / 65536.0f);
+        gCameraSceneReturnYaw = view->returnYaw;
         break;
     case 26:
-        camera_reset_to_player(actor);
+        camera_reset_to_player(view);
         break;
     case 27:
-        gCameraIgnoredSceneEnds = arg2[2] - 1;
+        gCameraIgnoredSceneEnds = args[2] - 1;
         break;
     default:
         return 0;
@@ -309,7 +309,7 @@ u8 *actor_find_by_spawn_index(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-s32 event_query_camera(s32 arg0, s32 arg1, s32 *arg2) {
+s32 event_query_camera(s32 viewIndex, s32 query, s32 *args) {
     Camera *view;
     s32 result;
     f32 direction[3];
@@ -320,25 +320,25 @@ s32 event_query_camera(s32 arg0, s32 arg1, s32 *arg2) {
     f32 dz;
     CameraPoint *pose;
 
-    view = &gCameras[arg0];
-    if (gViewLastIndex < arg0) {
+    view = &gCameras[viewIndex];
+    if (gViewLastIndex < viewIndex) {
         return 0;
     }
-    switch (arg1) {
+    switch (query) {
     case 31:
         return (s32)(view->relativeYaw * 65536.0f);
     case 30:
         return (s32)(view->yaw * 65536.0f);
     case 29:
-        return (&gCameraPointViews)[arg2[2] * 0x24];
+        return (&gCameraPointViews)[args[2] * 0x24];
     case 32:
         pose = gCameraPoints;
-        pose = &pose[arg2[2] & 0xFFF];
+        pose = &pose[args[2] & 0xFFF];
         dx = view->position.x - pose->x;
         dz = view->position.z - pose->z;
         return (s32)sqrtf(dx * dx + dz * dz);
     case 33:
-        actor = actor_find_by_spawn_index(arg2[2] & 0xFFF);
+        actor = actor_find_by_spawn_index(args[2] & 0xFFF);
         if (actor == 0) return -1;
         angle = view->yawRadians + 1.5707964f;
         direction[0] = sinf(angle);

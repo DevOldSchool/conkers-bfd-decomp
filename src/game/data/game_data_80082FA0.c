@@ -16,11 +16,11 @@
  * before and which stores the second word; or an object of its own.
  * Read by: gViewLastIndex and gViewCurrent by many units (59 and 20 at the last
  * count; game_476D0 stores the first, game_45B80 and game_70200 the second);
- * D_80082FA8 by game_476D0 (view_layout). Of the tables no code reads an
+ * gViewLayoutBaseScaleX by game_476D0 (view_layout). Of the tables no code reads an
  * entry: game_58F80 (actor_draw_model), game_5D2C0
  * (attachment_draw), game_623D0 (attachment_draw_reflections), game_BC510 (air_gauge_draw),
  * game_13F9D0 (placed_object_draw), game_15F680 (model_effect_draw), game_1844C0
- * (animated_model_effect_draw) and game_204310 (func_151D710C) load a table's address into
+ * (animated_model_effect_draw) and game_204310 (animated_model_bind_texture_pair) load a table's address into
  * segment 8 for the model display lists.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
@@ -30,11 +30,11 @@
 s32 gViewLastIndex = 0;
 s32 gViewCurrent = 0;
 
-/* A base for each of five views; view_layout indexes it like D_800BE638 and D_800BE650. */
-f32 D_80082FA8[5] = { 1.66f, 0.83f, 1.68f, 1.68f, 1.66f };
+/* A base for each of five views; view_layout indexes it like gViewLayoutWidths and gViewLayoutHeights. */
+f32 gViewLayoutBaseScaleX[5] = { 1.66f, 0.83f, 1.68f, 1.68f, 1.66f };
 
 /* Eleven tables of 24 two-command display lists, each a render mode and an end. */
-Gfx D_80082FC0[24][2] = {
+Gfx gActorFadedRenderLists[24][2] = {
     { gsDPSetOtherMode(0x182C3F, 0x04D049D8), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182C3F, 0x04D049D8), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182C3F, 0x04D04DD8), gsSPEndDisplayList() },
@@ -61,7 +61,7 @@ Gfx D_80082FC0[24][2] = {
     { gsDPSetOtherMode(0x19EC3F, 0x04D049D8), gsSPEndDisplayList() },
 };
 
-Gfx D_80083140[24][2] = {
+Gfx gActorFullAlphaRenderLists[24][2] = {
     { gsDPSetOtherMode(0x182C3F, 0x04D12078), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182C3F, 0x04D13078), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182C3F, 0x04D12D58), gsSPEndDisplayList() },
@@ -88,7 +88,7 @@ Gfx D_80083140[24][2] = {
     { gsDPSetOtherMode(0x19EC3F, 0x04D12278), gsSPEndDisplayList() },
 };
 
-Gfx D_800832C0[24][2] = {
+Gfx gActorNoDepthRenderLists[24][2] = {
     { gsDPSetOtherMode(0x182C3F, 0x07C24000), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182C3F, 0x07C27008), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182C3F, 0x07C24000), gsSPEndDisplayList() },
@@ -115,7 +115,7 @@ Gfx D_800832C0[24][2] = {
     { gsDPSetOtherMode(0x19EC3F, 0x07C24000), gsSPEndDisplayList() },
 };
 
-Gfx D_80083440[24][2] = {
+Gfx gAirGaugeFadedRenderLists[24][2] = {
     { gsDPSetOtherMode(0x182C3F, 0x04D041C8), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182C3F, 0x04D041C8), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182C3F, 0x04D041C8), gsSPEndDisplayList() },
@@ -142,7 +142,7 @@ Gfx D_80083440[24][2] = {
     { gsDPSetOtherMode(0x19EC3F, 0x04D041C8), gsSPEndDisplayList() },
 };
 
-Gfx D_800835C0[24][2] = {
+Gfx gAirGaugeFullAlphaRenderLists[24][2] = {
     { gsDPSetOtherMode(0x182C3F, 0x04D12048), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182C3F, 0x04D13048), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182C3F, 0x04D12048), gsSPEndDisplayList() },
@@ -169,7 +169,7 @@ Gfx D_800835C0[24][2] = {
     { gsDPSetOtherMode(0x19EC3F, 0x04D12248), gsSPEndDisplayList() },
 };
 
-Gfx D_80083740[24][2] = {
+Gfx gModelEffectFadedRenderLists[24][2] = {
     { gsDPSetOtherMode(0x182CAF, 0x0C1849D8), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182CAF, 0x0C1849D8), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182CAF, 0x0C184DD8), gsSPEndDisplayList() },
@@ -196,7 +196,7 @@ Gfx D_80083740[24][2] = {
     { gsDPSetOtherMode(0x19ECAF, 0x0C1849D8), gsSPEndDisplayList() },
 };
 
-Gfx D_800838C0[24][2] = {
+Gfx gModelEffectFullAlphaRenderLists[24][2] = {
     { gsDPSetOtherMode(0x182CAF, 0x0C192078), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182CAF, 0x0C193078), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182CAF, 0x0C192D58), gsSPEndDisplayList() },
@@ -223,7 +223,7 @@ Gfx D_800838C0[24][2] = {
     { gsDPSetOtherMode(0x19ECAF, 0x0C192278), gsSPEndDisplayList() },
 };
 
-Gfx D_80083A40[24][2] = {
+Gfx gAnimatedModelFadedRenderLists[24][2] = {
     { gsDPSetOtherMode(0x182CAF, 0x0C1841C8), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182CAF, 0x0C1841C8), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182CAF, 0x0C184DD8), gsSPEndDisplayList() },
@@ -250,7 +250,7 @@ Gfx D_80083A40[24][2] = {
     { gsDPSetOtherMode(0x19ECAF, 0x0C1841C8), gsSPEndDisplayList() },
 };
 
-Gfx D_80083BC0[24][2] = {
+Gfx gAnimatedModelFullAlphaRenderLists[24][2] = {
     { gsDPSetOtherMode(0x182CAF, 0x0C192048), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182CAF, 0x0C193048), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182CAF, 0x0C192D58), gsSPEndDisplayList() },
@@ -277,7 +277,7 @@ Gfx D_80083BC0[24][2] = {
     { gsDPSetOtherMode(0x19ECAF, 0x0C192248), gsSPEndDisplayList() },
 };
 
-Gfx D_80083D40[24][2] = {
+Gfx gPlacedObjectFadedRenderLists[24][2] = {
     { gsDPSetOtherMode(0x182C3F, 0x0C1849D8), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182C3F, 0x0C1849D8), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182C3F, 0x0C184DD8), gsSPEndDisplayList() },
@@ -304,7 +304,7 @@ Gfx D_80083D40[24][2] = {
     { gsDPSetOtherMode(0x19EC3F, 0x0C1849D8), gsSPEndDisplayList() },
 };
 
-Gfx D_80083EC0[24][2] = {
+Gfx gPlacedObjectFullAlphaRenderLists[24][2] = {
     { gsDPSetOtherMode(0x182C3F, 0x0C192078), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182C3F, 0x0C193078), gsSPEndDisplayList() },
     { gsDPSetOtherMode(0x182C3F, 0x0C192D58), gsSPEndDisplayList() },

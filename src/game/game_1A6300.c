@@ -8,8 +8,8 @@
  */
 
 
-s32 func_15178E50(s32 level) {
-    if (gSceneHeader->unk_14 == 1) {
+s32 scene_camera_above_threshold(s32 level) {
+    if (gSceneHeader->testCameraHeight == 1) {
         s32 value = (s32) gCameras->position.y;
         if (gSceneHeader->threshold < value) {
             return 1;

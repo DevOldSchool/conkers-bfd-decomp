@@ -20,8 +20,8 @@ typedef struct {
     Vtx *baseVertices;
     f32 scale[3];
     u8 unk_38[0x37];
-    u8 unk_6F;
-} Game1A48C0Object;
+    u8 viewMask;
+} VertexEffectObject;
 
 void func_150A6FA0(Vtx *, s32, f32 *, u8 *, f32 *, Vtx *);
 void func_150A70C0(Vtx *, s32, f32 *, u8 *, Vtx *);
@@ -29,7 +29,7 @@ void func_150A71C8(Vtx *, s32, f32 *, u8 *, u8 *, Vtx *);
 void func_150A7360(Vtx *, s32, f32 *, u8 *, u8 *, f32 *, Vtx *);
 void func_150A751C(Vtx *, s32, f32 *, u8 *, u8 *, f32 *, Vtx *);
 void matrix_transform_point(f32 (*)[4], f32, f32, f32, f32 *, f32 *, f32 *);
-void placed_object_build_transform(f32 (*)[4], Game1A48C0Object *);
+void placed_object_build_transform(f32 (*)[4], VertexEffectObject *);
 void *memory_alloc(s32, s32, s32, s32);
 f32 cosf(f32);
 f32 sinf(f32);
@@ -38,10 +38,11 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 /* Register a vertex effect on an object and precompute its per-vertex weights. */
-void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 radius, f32 strength, s8 phaseSpeed,
-                   s8 phaseStep, u8 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, u8 arg15) {
+void vertex_effect_create(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 radius, f32 strength,
+                          s8 phaseSpeed,
+                   s8 phaseStep, u8 redBase, u8 redRange, u8 greenBase, u8 greenRange, u8 blueBase, u8 blueRange) {
     VertexEffect *effect;
-    Game1A48C0Object *object;
+    VertexEffectObject *object;
     s32 i;
     s32 shared;
     f32 scale;
@@ -93,12 +94,12 @@ void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 ra
             scale = 0.01f;
         }
         if ((flags & 3) == 1) {
-            effect->colorWave[0] = arg10;
-            effect->colorWave[1] = arg11;
-            effect->colorWave[2] = arg12;
-            effect->colorWave[3] = arg13;
-            effect->colorWave[4] = arg14;
-            effect->colorWave[5] = arg15;
+            effect->colorWave[0] = redBase;
+            effect->colorWave[1] = redRange;
+            effect->colorWave[2] = greenBase;
+            effect->colorWave[3] = greenRange;
+            effect->colorWave[4] = blueBase;
+            effect->colorWave[5] = blueRange;
         }
         effect->vertexPhases = memory_alloc(object->vertexCount, 1, 0, 0);
         if ((flags & 3) == 2) {
@@ -163,7 +164,7 @@ void vertex_effects_update(void) {
     s32 i;
     s32 j;
     VertexEffect *effect;
-    Game1A48C0Object *object;
+    VertexEffectObject *object;
     f32 transform[4][4];
     f32 x;
     f32 y;
@@ -173,7 +174,7 @@ void vertex_effects_update(void) {
     for (i = 0; i < gVertexEffectCount; i++) {
         effect = gVertexEffects[i];
         object = placed_object_find_by_id(effect->objectId);
-        if (!(object->unk_6F & 0xF)) {
+        if (!(object->viewMask & 0xF)) {
             continue;
         }
         if (effect->shared == 0) {
@@ -207,7 +208,7 @@ void vertex_effects_update(void) {
     for (i = 0; i < gVertexEffectCount; i++) {
         effect = gVertexEffects[i];
         object = placed_object_find_by_id(effect->objectId);
-        if (object->unk_6F & 0xF) {
+        if (object->viewMask & 0xF) {
 
             if (effect->shared == 0) {
                 object = placed_object_find_by_id(effect->objectId);

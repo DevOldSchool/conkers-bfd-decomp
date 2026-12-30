@@ -6,20 +6,20 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_units_up_to_64_bytes.md
  */
 
-typedef struct Game33620State {
-    u8 pad0[0x84];
-    s32 flags84;
-    u8 pad88[0x12C];
+typedef struct Presets0And2Camera {
+    u8 unk_0[0x84];
+    s32 availableModes;
+    u8 unk_88[0x12C];
     s16 distancePreset;
-    u8 pad1B6[0x2A];
+    u8 unk_1B6[0x2A];
     s16 allowedPresets;
-} Game33620State;
+} Presets0And2Camera;
 
 void camera_apply_distance_preset(void *);
 
-void func_15006170(Game33620State *arg0) {
-    arg0->allowedPresets = 5;
-    arg0->distancePreset = 2;
-    camera_apply_distance_preset(arg0);
-    arg0->flags84 |= 0x4000;
+void camera_init_presets_0_and_2(Presets0And2Camera *camera) {
+    camera->allowedPresets = 5;
+    camera->distancePreset = 2;
+    camera_apply_distance_preset(camera);
+    camera->availableModes |= 0x4000;
 }

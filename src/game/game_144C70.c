@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups_continued.md
  */
 
-void func_15104A80(void *);
+void tunnels_switch_send_event(void *);
 
 void placed_object_update_drop_and_return(PlacedObject *object) {
     s32 step = 0x28;
@@ -31,7 +31,7 @@ void placed_object_update_drop_and_return(PlacedObject *object) {
         step = 0xA;
         boost = 1;
         drop = 6;
-        callback = func_15104A80;
+        callback = tunnels_switch_send_event;
     } else if (object->modelIndex == 4) {
         step = 0xF;
     }
@@ -164,19 +164,19 @@ void placed_object_move_between_points(PlacedObject *object) {
     object->state &= ~3;
     object->state |= state;
 }
-typedef struct Game144C70NestedState {
-    u8 pad0[0x17];
+typedef struct HingePlayerExtension {
+    u8 unk_0[0x17];
     u8 unk17;
-    u8 pad18[0xF];
+    u8 unk_18[0xF];
     u8 unk27;
-    u8 pad28[0x2F];
+    u8 unk_28[0x2F];
     u8 enabled;
-    u8 pad58[0x13];
-    u8 unk6B;
-    s16 unk6C;
-    s16 unk6E;
-    s16 unk70;
-} Game144C70NestedState;
+    u8 unk_58[0x13];
+    u8 liftMode;
+    s16 liftTargetX;
+    s16 liftTargetY;
+    s16 liftTargetZ;
+} HingePlayerExtension;
 
 typedef struct Game144C70MotionState {
     f32 angle;
@@ -204,7 +204,7 @@ void placed_object_contact_lift(PlacedObject *object, Actor *actor) {
     lo = object->settings.w & 0xFFFF;
     if ((actor->interaction_state == 1) && (object->flags & 4)) {
         motion = object->state;
-        if (!(motion & 3) && !(motion & 4) && (lo == 0 || actor->extension->unk57 == 1)) {
+        if (!(motion & 3) && !(motion & 4) && (lo == 0 || actor->extension->slamLanded == 1)) {
             object->state = motion & 0xFFFC;
             object->state |= 2;
         }
@@ -252,7 +252,7 @@ void placed_object_update_proximity_hinge(Game144C70MotionState *object) {
     f32 speed;
     f32 accel;
     Actor *actor;
-    Game144C70NestedState *nested;
+    HingePlayerExtension *nested;
     f32 dy;
     f32 dz;
     f32 dist;
@@ -376,13 +376,13 @@ void placed_object_update_proximity_hinge(Game144C70MotionState *object) {
             if (actor->stunned != 0) {
                 continue;
             }
-            if (((Game144C70NestedState *)actor->extension)->unk17 != 0) {
+            if (((HingePlayerExtension *)actor->extension)->unk17 != 0) {
                 continue;
             }
             if (actor->extension->jumpOnActor != 0) {
                 continue;
             }
-            if (actor->extension->unk6B >= 4) {
+            if (actor->extension->liftMode >= 4) {
                 continue;
             }
             top = actor->y_position;
@@ -401,7 +401,7 @@ void placed_object_update_proximity_hinge(Game144C70MotionState *object) {
     if (found == NULL && state == 2) {
         for (i = 0; i < gPlayerCountWithBots; i++) {
             other = &gActors[i];
-            if (other->extension->unk6B != 0) {
+            if (other->extension->liftMode != 0) {
                 found = other;
                 break;
             }
@@ -420,9 +420,9 @@ void placed_object_update_proximity_hinge(Game144C70MotionState *object) {
             }
             if (found != NULL) {
                 if (timer != 0) {
-                    found->extension->unk6B = 1;
+                    found->extension->liftMode = 1;
                 } else {
-                    found->extension->unk6B = 2;
+                    found->extension->liftMode = 2;
                 }
             }
             if (timer != 0) {
@@ -450,27 +450,27 @@ void placed_object_update_proximity_hinge(Game144C70MotionState *object) {
                     accel = 0.0f;
                     placed_object_play_sound(object, 0x14, 0x7D00, 0x5DC, 0xDAC, 4);
                     if (found != NULL) {
-                        found->extension->unk6B = 0;
+                        found->extension->liftMode = 0;
                     }
                 }
             }
             if (found != NULL) {
                 placed_object_transform_hinge_point((PlacedObject *)object, x, y, z, pos);
-                ((Game144C70NestedState *)found->extension)->unk6C = pos[0];
-                ((Game144C70NestedState *)found->extension)->unk6E = pos[1];
-                ((Game144C70NestedState *)found->extension)->unk70 = pos[2];
+                ((HingePlayerExtension *)found->extension)->liftTargetX = pos[0];
+                ((HingePlayerExtension *)found->extension)->liftTargetY = pos[1];
+                ((HingePlayerExtension *)found->extension)->liftTargetZ = pos[2];
             }
         } else if (found != NULL) {
-            nested = (Game144C70NestedState *)found->extension;
+            nested = (HingePlayerExtension *)found->extension;
             if (nested != NULL) {
-                if (!started && nested->unk6B == 0) {
+                if (!started && nested->liftMode == 0) {
                     timer = 50;
                     started++;
                 }
                 if (timer != 0) {
-                    nested->unk6B = 3;
-                } else if (nested->unk6B == 3) {
-                    nested->unk6B = 4;
+                    nested->liftMode = 3;
+                } else if (nested->liftMode == 3) {
+                    nested->liftMode = 4;
                     started = 0;
                 }
                 if (timer != 0) {
@@ -485,9 +485,9 @@ void placed_object_update_proximity_hinge(Game144C70MotionState *object) {
         }
         if (found != NULL && found->extension != NULL) {
             placed_object_transform_hinge_point((PlacedObject *)object, x, y, z, pos);
-            ((Game144C70NestedState *)found->extension)->unk6C = pos[0];
-            ((Game144C70NestedState *)found->extension)->unk6E = pos[1];
-            ((Game144C70NestedState *)found->extension)->unk70 = pos[2];
+            ((HingePlayerExtension *)found->extension)->liftTargetX = pos[0];
+            ((HingePlayerExtension *)found->extension)->liftTargetY = pos[1];
+            ((HingePlayerExtension *)found->extension)->liftTargetZ = pos[2];
         }
     } else if (!flag8 || state == 1) {
         if (object->angle > 0.0f) {
@@ -511,7 +511,7 @@ void placed_object_update_proximity_hinge(Game144C70MotionState *object) {
             }
         }
         if (found != NULL) {
-            found->extension->unk6B = 0;
+            found->extension->liftMode = 0;
         }
     }
     object->motion &= ~3;
@@ -534,12 +534,12 @@ void placed_object_update_y_door_mode_3(PlacedObject *object) {
     placed_object_update_y_door(object, 3);
 }
 f32 math_angle_difference(f32, f32);
-void func_15173C60(s32, s32);
-void func_15173C90(s32, s32, s32);
+void level_colors_blend(s32, s32);
+void object_blend_vertex_colors(s32, s32, s32);
 void pulse_track_set_level(s32, f32);
 void placed_object_sync_door_group(void *, s32);
 s32 cutscene_has_object_track(s32, s32);
-void func_1000E75C(s32);
+void music_set_rock_solid_door_state(s32);
 void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -657,22 +657,22 @@ void placed_object_update_y_door(PlacedObject *door, s32 initialMode) {
         }
         index = (door->settings.w >> 24) & 0xFF;
         if (gLevel == LEVEL_W1_BRONTO_CAVERN) {
-            func_1000E75C(255.0f - fabsf(((angle - (f32)openAngle) * 255.0f) / (f32)openAngle));
+            music_set_rock_solid_door_state(255.0f - fabsf(((angle - (f32)openAngle) * 255.0f) / (f32)openAngle));
             return;
         }
         if (index != 0) {
             scale = 1.0f - fabsf((fabsf(angle) - (openAngle < 0 ? -openAngle : openAngle)) / (f32)openAngle);
             pulse_track_set_level(index - 1, scale);
-            func_15173C60(scale * 255.0f, index - 1);
+            level_colors_blend(scale * 255.0f, index - 1);
             if (gLevel == LEVEL_W1_BARN_INSIDE && index - 1 == 0) {
-                func_15173C90(scale * 255.0f, 0, 0xF8);
+                object_blend_vertex_colors(scale * 255.0f, 0, 0xF8);
             }
         }
     }
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 math_angle_difference(f32, f32);
-void func_15173C60(s32, s32);
+void level_colors_blend(s32, s32);
 void pulse_track_set_level(s32, f32);
 void placed_object_sync_door_group(void *, s32);
 f32 fabsf(f32);
@@ -742,7 +742,7 @@ void placed_object_update_z_door(PlacedObject *object) {
             } else {
                 object->unk_80.f *= 0.5f;
             }
-            func_151669A0(object->x, object->y, object->z, 0.15f,
+            triple_strip_create(object->x, object->y, object->z, 0.15f,
                           0xFF, 0);
         } else if (remaining > 0.0f) {
             speed += accel;
@@ -770,7 +770,7 @@ void placed_object_update_z_door(PlacedObject *object) {
         if (index != 0 && openAngle != 0) {
             scale = 1.0f - fabsf((angle - (f32)openAngle) / (f32)openAngle);
             pulse_track_set_level(index - 1, scale);
-            func_15173C60(scale * 255.0f, index - 1);
+            level_colors_blend(scale * 255.0f, index - 1);
         }
     }
 }
@@ -1052,7 +1052,7 @@ void placed_object_animate_vertex_transform(Game144C70VertexState *object) {
             z = player->z_position - object->z;
             dist = x * x + y * y + z * z;
             if (dist < 3072.0f) {
-                if (player->extension->unk57 == 1) {
+                if (player->extension->slamLanded == 1) {
                     object->timer = 0x420;
                 } else {
                     object->timer = 0x41F;

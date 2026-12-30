@@ -12,8 +12,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
-s32 func_151BC580(BloodTrailEffect *arg0) {
-    Actor *actor = ((EffectOwner *)(arg0 + 1))->actor;
+s32 blood_trail_check_owner(BloodTrailEffect *trail) {
+    Actor *actor = ((EffectOwner *)(trail + 1))->actor;
     s32 result = 1;
 
     if (actor->interaction_state == 0) {
@@ -22,66 +22,66 @@ s32 func_151BC580(BloodTrailEffect *arg0) {
     return result;
 }
 
-void func_151BC5A4(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void blood_trail_owner_event(BloodTrailEffect *trail, EffectEvent *event, u8 kind) {
     s32 actor;
-    EffectOwner *temp_v0;
+    EffectOwner *owner;
 
-    actor = (s32)((EffectOwner *)(arg0 + 1))->actor;
-    if (arg2 == 0) {
-        if ((actor == arg1->subject.address) || (((EffectOwner *)(arg0 + 1))->actorKey == arg1->unk_04.key)) {
-            effect_destroy(arg0);
+    actor = (s32)((EffectOwner *)(trail + 1))->actor;
+    if (kind == 0) {
+        if ((actor == event->subject.address) || (((EffectOwner *)(trail + 1))->actorKey == event->unk_04.key)) {
+            effect_destroy(trail);
         }
     } else {
-        temp_v0 = (EffectOwner *)(arg0 + 1);
-        if (arg2 == 0x2D) {
-            if ((s32)temp_v0->actor == arg1->subject.address) {
-                temp_v0->actor = (Actor *)arg1->unk_04.address;
-                temp_v0->actorKey = arg1->unk_09;
-            } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
-                temp_v0->actor = (Actor *)arg1->subject.address;
-                temp_v0->actorKey = arg1->unk_08;
+        owner = (EffectOwner *)(trail + 1);
+        if (kind == 0x2D) {
+            if ((s32)owner->actor == event->subject.address) {
+                owner->actor = (Actor *)event->unk_04.address;
+                owner->actorKey = event->unk_09;
+            } else if ((s32)owner->actor == event->unk_04.address) {
+                owner->actor = (Actor *)event->subject.address;
+                owner->actorKey = event->unk_08;
             }
         }
     }
 }
-typedef struct Game1E9A30Trail {
+typedef struct LitProjectileTrailPoint {
     Vec3f position;
     s16 lifetime;
     u8 alpha;
-    u8 pad_F;
+    u8 unk_F;
     f32 texture;
-} Game1E9A30Trail;
+} LitProjectileTrailPoint;
 
-s32 func_151BC64C(TrailEffect *actor) {
-    Game1E9A30Trail *entries;
-    Game1E9A30Trail *entry;
+s32 lit_projectile_trail_age(TrailEffect *trail) {
+    LitProjectileTrailPoint *entries;
+    LitProjectileTrailPoint *entry;
     s32 cursor;
     s16 lifetime;
     s32 opacity;
 
-    entries = actor->points;
-    if ((actor->count < 2) && (actor->flags & 8)) {
+    entries = trail->points;
+    if ((trail->count < 2) && (trail->flags & 8)) {
         return 0;
     }
-    cursor = actor->head;
-    if (cursor != actor->tail) {
+    cursor = trail->head;
+    if (cursor != trail->tail) {
         do {
             cursor--;
             if (cursor < 0) {
-                cursor = actor->capacity - 1;
+                cursor = trail->capacity - 1;
             }
             entry = &entries[cursor];
             entry->lifetime -= gFrameTicks;
             lifetime = entry->lifetime;
             if (lifetime < 0) {
-                if (cursor != actor->tail) {
+                if (cursor != trail->tail) {
                     do {
-                        actor->tail += 1;
-                        if (actor->tail == actor->capacity) {
-                            actor->tail = 0;
+                        trail->tail += 1;
+                        if (trail->tail == trail->capacity) {
+                            trail->tail = 0;
                         }
-                        actor->count -= 1;
-                    } while (cursor != actor->tail);
+                        trail->count -= 1;
+                    } while (cursor != trail->tail);
                 }
             } else if (lifetime < 0xA) {
                 opacity = lifetime * 0x19;
@@ -89,107 +89,107 @@ s32 func_151BC64C(TrailEffect *actor) {
                     entry->alpha = opacity;
                 }
             }
-        } while (cursor != actor->tail);
+        } while (cursor != trail->tail);
     }
-    if (actor->count > 0) {
-        actor->unk_54 = entries[actor->tail].position;
+    if (trail->count > 0) {
+        trail->lightPosition = entries[trail->tail].position;
     } else {
-        actor->unk_54.x = 0.0f;
-        actor->unk_54.y = 0.0f;
-        actor->unk_54.z = 0.0f;
+        trail->lightPosition.x = 0.0f;
+        trail->lightPosition.y = 0.0f;
+        trail->lightPosition.z = 0.0f;
     }
     return 1;
 }
 
-typedef struct Game1E9A30TrailPart {
-    Actor *unk_0;
-    u8 unk_4;
+typedef struct LitProjectileTrailState {
+    Actor *owner;
+    u8 actorKey;
     u8 unk_5[3];
-    Vec3f unk_8;
-    f32 unk_14;
-    f32 unk_18;
-    f32 unk_1C;
-    f32 unk_20;
-} Game1E9A30TrailPart;
-s32 func_151BC794(TrailEffect *arg0) {
-    Game1E9A30TrailPart *part;
-    Game1E9A30Trail *entries;
-    Actor *header;
+    Vec3f position;
+    f32 samples;
+    f32 age;
+    f32 textureTarget;
+    f32 texture;
+} LitProjectileTrailState;
+s32 lit_projectile_trail_sample(TrailEffect *trail) {
+    LitProjectileTrailState *state;
+    LitProjectileTrailPoint *entries;
+    Actor *actor;
     Vec3f delta;
     f32 distance;
 
-    part = arg0->data;
-    entries = arg0->points;
-    header = part->unk_0;
-    if ((header->interaction_state == 0) || (header->unique_id != part->unk_4)) {
-        arg0->flags |= 8;
+    state = trail->data;
+    entries = trail->points;
+    actor = state->owner;
+    if ((actor->interaction_state == 0) || (actor->unique_id != state->actorKey)) {
+        trail->flags |= 8;
         return 1;
     }
-    arg0->position.x = header->x_position;
-    arg0->position.y = header->y_position;
-    arg0->position.z = header->z_position;
-    delta.x = arg0->position.x - part->unk_8.x;
-    delta.y = arg0->position.y - part->unk_8.y;
-    delta.z = arg0->position.z - part->unk_8.z;
+    trail->position.x = actor->x_position;
+    trail->position.y = actor->y_position;
+    trail->position.z = actor->z_position;
+    delta.x = trail->position.x - state->position.x;
+    delta.y = trail->position.y - state->position.y;
+    delta.z = trail->position.z - state->position.z;
     distance = vector_length(&delta);
-    part->unk_14 += distance * 0.048708f * gFrameTimeStep;
-    part->unk_1C += distance * 9.708836f;
-    if (part->unk_14 > 1.0f) {
+    state->samples += distance * 0.048708f * gFrameTimeStep;
+    state->textureTarget += distance * 9.708836f;
+    if (state->samples > 1.0f) {
         f32 scale;
-        f32 height;
-        f32 heightStep;
+        f32 age;
+        f32 ageStep;
         Vec3f position;
         f32 stepX;
         f32 stepY;
         f32 stepZ;
-        f32 angle;
-        f32 angleStep;
-        Game1E9A30Trail *entry;
-        f32 turn;
+        f32 texture;
+        f32 textureStep;
+        LitProjectileTrailPoint *entry;
+        f32 textureDelta;
 
-        scale = 1.0f / part->unk_14;
-        height = part->unk_18 + gFrameTimeStep;
-        position = part->unk_8;
-        angle = part->unk_20;
-        heightStep = -(height * scale);
+        scale = 1.0f / state->samples;
+        age = state->age + gFrameTimeStep;
+        position = state->position;
+        texture = state->texture;
+        ageStep = -(age * scale);
         stepX = delta.x * scale;
         stepY = delta.y * scale;
         stepZ = delta.z * scale;
-        turn = part->unk_1C - part->unk_20;
-        angleStep = turn * scale;
+        textureDelta = state->textureTarget - state->texture;
+        textureStep = textureDelta * scale;
         do {
-            entry = &entries[arg0->head];
+            entry = &entries[trail->head];
             entry->position = position;
             entry->lifetime = 0xC;
             entry->alpha = 0x64;
-            entry->texture = angle;
-            if (angle > 16384.0f) {
+            entry->texture = texture;
+            if (texture > 16384.0f) {
                 do {
                     entry->texture -= 32768.0f;
                 } while (entry->texture > 16384.0f);
             }
-            arg0->head += 1;
-            if (arg0->head == arg0->capacity) {
-                arg0->head = 0;
+            trail->head += 1;
+            if (trail->head == trail->capacity) {
+                trail->head = 0;
             }
-            arg0->count += 1;
-            if (arg0->head == arg0->tail) {
-                arg0->tail += 1;
-                if (arg0->tail == arg0->capacity) {
-                    arg0->tail = 0;
+            trail->count += 1;
+            if (trail->head == trail->tail) {
+                trail->tail += 1;
+                if (trail->tail == trail->capacity) {
+                    trail->tail = 0;
                 }
-                arg0->count -= 1;
+                trail->count -= 1;
             }
-            angle += angleStep;
+            texture += textureStep;
             position.x += stepX;
             position.y += stepY;
-            height += heightStep;
+            age += ageStep;
             position.z += stepZ;
-            part->unk_14 -= 1.0f;
-        } while (part->unk_14 > 1.0f);
-        part->unk_8 = position;
-        part->unk_20 = angle;
-        part->unk_18 = height;
+            state->samples -= 1.0f;
+        } while (state->samples > 1.0f);
+        state->position = position;
+        state->texture = texture;
+        state->age = age;
     }
     return 1;
 }
@@ -203,9 +203,9 @@ Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151BCA90(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
+Gfx *lit_projectile_trail_draw(TrailEffect *trail, Gfx *gdl, s16 viewport) {
     Vtx_t *vtx;
-    Game1E9A30Trail *records;
+    LitProjectileTrailPoint *records;
     Vec3f *camera;
     u8 flag;
     Vec3f next;
@@ -222,33 +222,33 @@ Gfx *func_151BCA90(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     s32 curAlpha;
     s32 nextAlpha;
 
-    if (arg0->count >= 2) {
-        double_buffer_get(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    if (trail->count >= 2) {
+        double_buffer_get(trail->buffers, viewport, (trail->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
-            records = arg0->points;
-            camera = camera_get_position(arg2);
+            records = trail->points;
+            camera = camera_get_position(viewport);
             flag = 1;
             gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
             gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
             gdl = render_set_combine_mode(gdl, 0x4E, &flag);
             gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
             gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[3][0] | gRenderModes[3][1], &flag);
-            if (arg0->flags & 2) {
-                index = arg0->head - 1;
+            if (trail->flags & 2) {
+                index = trail->head - 1;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
-                cur = arg0->position;
+                cur = trail->position;
                 curAlpha = 0x80;
                 curTexture = 0.0f;
             } else {
-                previous = arg0->head - 1;
+                previous = trail->head - 1;
                 if (previous < 0) {
-                    previous = arg0->capacity - 1;
+                    previous = trail->capacity - 1;
                 }
                 index = previous - 1;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
                 cur = records[previous].position;
                 curAlpha = records[previous].alpha;
@@ -348,162 +348,163 @@ Gfx *func_151BCA90(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
                 previous = index;
                 index--;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
-                if (previous != arg0->tail) {
+                if (previous != trail->tail) {
                     cur = next;
                     next = records[index].position;
                     nextAlpha = records[index].alpha;
                     nextTexture = records[index].texture;
                 }
-            } while (previous != arg0->tail);
+            } while (previous != trail->tail);
         }
     }
     return gdl;
 }
-void func_151BD21C(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Game1E9A30TrailPart *target;
+void lit_projectile_trail_event(TrailEffect *trail, EffectEvent *event, u8 kind) {
+    LitProjectileTrailState *target;
     s32 current;
     s32 value;
 
-    target = arg0->data;
-    current = (s32)target->unk_0;
-    if (arg2 == 0) {
-        if (current == arg1->subject.address || arg1->unk_04.key == target->unk_4) {
-            u16 *flags = &arg0->flags;
+    target = trail->data;
+    current = (s32)target->owner;
+    if (kind == 0) {
+        if (current == event->subject.address || event->unk_04.key == target->actorKey) {
+            u16 *flags = &trail->flags;
 
-            arg0->updateCallback2 = 0;
+            trail->updateCallback2 = 0;
             *flags |= 8;
         }
-    } else if (arg2 == 0x2D) {
-        value = arg1->subject.address;
-        if (value == (s32)target->unk_0) {
-            target->unk_0 = (Actor *)arg1->unk_04.address;
-            target->unk_4 = arg1->unk_09;
+    } else if (kind == 0x2D) {
+        value = event->subject.address;
+        if (value == (s32)target->owner) {
+            target->owner = (Actor *)event->unk_04.address;
+            target->actorKey = event->unk_09;
             return;
         }
-        if ((s32)target->unk_0 == arg1->unk_04.address) {
-            target->unk_0 = (Actor *)value;
-            target->unk_4 = arg1->unk_08;
+        if ((s32)target->owner == event->unk_04.address) {
+            target->owner = (Actor *)value;
+            target->actorKey = event->unk_08;
         }
     }
 }
-/* The light func_151BC104 makes: update row 14, then its owner. */
-typedef struct Game1E9A30Light {
+/* The light projectile_create_lit_trail makes: update row 14, then its owner. */
+typedef struct LitProjectileLight {
     LightEffect light;
     u8 target[0x10];
     Actor *actor;
     u8 uniqueId;
-} Game1E9A30Light;
+} LitProjectileLight;
 
-s32 func_151BD2BC(LightEffect *arg0) {
+s32 lit_projectile_light_check_owner(LightEffect *effect) {
     Actor *actor;
 
-    actor = ((Game1E9A30Light *)arg0)->actor;
+    actor = ((LitProjectileLight *)effect)->actor;
     if (actor->interaction_state == 0) {
         return 0;
     }
-    if (actor->unique_id != ((Game1E9A30Light *)arg0)->uniqueId) {
+    if (actor->unique_id != ((LitProjectileLight *)effect)->uniqueId) {
         return 0;
     }
     return 1;
 }
 typedef struct {
-    s16 copyValue;
-    u8 pad02[2];
-    u8 id;
-    u8 pad05[3];
-    void *object;
-    s8 active;
-    u8 pad0D[3];
-    f32 x1;
-    f32 y1;
-    f32 z1;
-    f32 x2;
-    f32 y2;
-    f32 z2;
-    s8 field28;
-    u8 pad29;
-    s16 field2A;
-    s16 field2C;
-    s16 field2E;
-    u8 pad30[2];
-    s8 field32;
-    s8 field33;
-    s8 field34;
-    u8 pad35[3];
-    f32 scale;
-    s8 field3C;
-    s8 field3D;
-    u8 pad3E[2];
-} Game1E9A30Spawn;
+    s16 growthTicks;
+    u8 unk_2[2];
+    u8 actorKey;
+    u8 unk_5[3];
+    void *actor;
+    s8 joint;
+    u8 unk_D[3];
+    f32 startX;
+    f32 startY;
+    f32 startZ;
+    f32 endX;
+    f32 endY;
+    f32 endZ;
+    s8 cycleFlags;
+    u8 unk_29;
+    s16 onTime;
+    s16 offTime;
+    s16 timer;
+    u8 unk_30[2];
+    s8 cycleCallback;
+    s8 shapeCallback;
+    s8 scaleCallback;
+    u8 unk_35[3];
+    f32 rate;
+    s8 callbackSet;
+    s8 updateCallback;
+    u8 unk_3E[2];
+} ActorSmokeSprayParams;
 
 void *memcpy(void *, const void *, u32);
 void *blood_spray_create(void *, s32);
 
-void actor_create_smoke_spray_pair(Actor *arg0, s32 arg1, s32 arg2) {
-    Game1E9A30Spawn spawn;
+void actor_create_smoke_spray_pair(Actor *actor, s32 arg1, s32 arg2) {
+    ActorSmokeSprayParams spawn;
     BloodSprayEffect *result;
 
-    if (arg0 != 0) {
-        spawn.id = arg0->unique_id;
-        spawn.object = arg0;
-        spawn.active = 1;
-        spawn.x1 = 31.0f;
-        spawn.y1 = -34.0f;
-        spawn.z1 = -117.0f;
-        spawn.x2 = 35.0f;
-        spawn.y2 = -24.0f;
-        spawn.z2 = -182.0f;
-        spawn.scale = 0.30061f;
-        spawn.field28 = 0;
-        spawn.field2A = 0x32;
-        spawn.field2C = 0x64;
-        spawn.field2E = 0x12C;
-        spawn.field32 = 4;
-        spawn.field33 = 4;
-        spawn.field34 = 3;
-        spawn.field3C = 5;
-        spawn.field3D = -1;
-        spawn.copyValue = 0;
-        result = blood_spray_create(&spawn.id, 2);
+    if (actor != 0) {
+        spawn.actorKey = actor->unique_id;
+        spawn.actor = actor;
+        spawn.joint = 1;
+        spawn.startX = 31.0f;
+        spawn.startY = -34.0f;
+        spawn.startZ = -117.0f;
+        spawn.endX = 35.0f;
+        spawn.endY = -24.0f;
+        spawn.endZ = -182.0f;
+        spawn.rate = 0.30061f;
+        spawn.cycleFlags = 0;
+        spawn.onTime = 0x32;
+        spawn.offTime = 0x64;
+        spawn.timer = 0x12C;
+        spawn.cycleCallback = 4;
+        spawn.shapeCallback = 4;
+        spawn.scaleCallback = 3;
+        spawn.callbackSet = 5;
+        spawn.updateCallback = -1;
+        spawn.growthTicks = 0;
+        result = blood_spray_create(&spawn.actorKey, 2);
         if (result != 0) {
-            memcpy(result + 1, &spawn.copyValue, 2);
+            memcpy(result + 1, &spawn.growthTicks, 2);
         }
-        spawn.x1 = -spawn.x1;
-        spawn.x2 = -spawn.x2;
-        result = blood_spray_create(&spawn.id, 2);
+        spawn.startX = -spawn.startX;
+        spawn.endX = -spawn.endX;
+        result = blood_spray_create(&spawn.actorKey, 2);
         if (result != 0) {
-            memcpy(result + 1, &spawn.copyValue, 2);
+            memcpy(result + 1, &spawn.growthTicks, 2);
         }
     }
 }
-s32 blood_spray_update_smoke(BloodSprayEffect *arg0) {
-    *(s16 *)(arg0 + 1) = 0;
+s32 blood_spray_update_smoke(BloodSprayEffect *spray) {
+    *(s16 *)(spray + 1) = 0;
     return 1;
 }
-typedef struct Game1E9A30Owner {
-    void *object;
-    u8 id;
-} Game1E9A30Owner;
+typedef struct SpraySmokeOwner {
+    void *actor;
+    u8 actorKey;
+} SpraySmokeOwner;
 
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 f32 random_fraction(void);
 
 /* What follows the SpriteEffect that blood_spray_emit_smoke makes. */
-typedef struct Game1E9A30Payload {
+typedef struct SpraySmokeState {
     f32 drag;
     u8 unk_04[4];
-    Game1E9A30Owner owner;
-} Game1E9A30Payload;
+    SpraySmokeOwner owner;
+} SpraySmokeState;
 
-void blood_spray_emit_smoke(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, BloodSprayEffect *arg5) {
+void blood_spray_emit_smoke(Vec3f *start, Vec3f *end, s32 startVelocity, s32 endVelocity, f32 age,
+                            BloodSprayEffect *spray) {
     SpriteEffectParams particle;
-    f32 scale;
+    f32 drag;
     SpriteEffect *spawned;
-    Game1E9A30Owner owner;
-    // RULE-EXCEPTION: once-used copy, obj holds arg5->actor in $v0 at 0x151BD460 (lw $v0,0x1C($s0)) and its home sizes the 0xB8 frame; reading arg5->actor directly scores 895 with frame 0xB0
-    Actor *obj = arg5->actor;
+    SpraySmokeOwner owner;
+    // RULE-EXCEPTION: once-used copy, obj holds spray->actor in $v0 at 0x151BD460 (lw $v0,0x1C($s0)) and its home sizes the 0xB8 frame; reading spray->actor directly scores 895 with frame 0xB0
+    Actor *obj = spray->actor;
 
     if ((obj->hiddenViews & 0xF) != 0xF) {
         particle.texture = 0x29;
@@ -516,12 +517,12 @@ void blood_spray_emit_smoke(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 ar
         particle.fadeTime = 0x14;
         particle.fadeRate = 0xC;
         particle.flags = ((random_u32() & 1) ? 0x40 : 0) | (((random_u32() & 1) ? 0x80 : 0) | 7) | 0x8000 | 0x4000 | 0x1000 | 0x800 | 0x400 | 0x200;
-        particle.unk_60 = 3;
-        particle.unk_61 = 3;
+        particle.primMode = 3;
+        particle.envMode = 3;
         particle.expiredCallback = -1;
         particle.drawCallback = -1;
         particle.callbackSet = 7;
-        particle.unk_22 = 0x22;
+        particle.resizeTime = 0x22;
         particle.red = 0xDD;
         particle.green = 0xD3;
         particle.blue = 0xCD;
@@ -529,107 +530,107 @@ void blood_spray_emit_smoke(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 ar
         particle.red2 = 0x57;
         particle.green2 = 0x55;
         particle.blue2 = 0x5A;
-        scale = 0.934719f;
-        particle.unk_24 = 1.034358f;
+        drag = 0.934719f;
+        particle.resizeRate = 1.034358f;
         particle.alpha = random_u32() % 156U + 0x64;
         particle.intensity = 0xFF;
         particle.timer = random_u32() % 18U + 0x19;
         particle.halfWidth = particle.halfHeight = random_fraction() * 53.0f + 49.0f;
-        particle.velocity.x = (arg1->x - arg0->x) * arg5->unk_74;
-        particle.velocity.y = (arg1->y - arg0->y) * arg5->unk_74;
-        particle.velocity.z = (arg1->z - arg0->z) * arg5->unk_74;
-        particle.position.x = arg0->x - arg5->actor->x_position;
-        particle.position.y = arg0->y - arg5->actor->y_position;
-        particle.position.z = arg0->z - arg5->actor->z_position;
-        particle.position.x += particle.velocity.x * arg4;
-        particle.position.y += particle.velocity.y * arg4;
-        particle.position.z += particle.velocity.z * arg4;
-        owner.object = arg5->actor;
-        owner.id = arg5->actor->unique_id;
+        particle.velocity.x = (end->x - start->x) * spray->power;
+        particle.velocity.y = (end->y - start->y) * spray->power;
+        particle.velocity.z = (end->z - start->z) * spray->power;
+        particle.position.x = start->x - spray->actor->x_position;
+        particle.position.y = start->y - spray->actor->y_position;
+        particle.position.z = start->z - spray->actor->z_position;
+        particle.position.x += particle.velocity.x * age;
+        particle.position.y += particle.velocity.y * age;
+        particle.position.z += particle.velocity.z * age;
+        owner.actor = spray->actor;
+        owner.actorKey = spray->actor->unique_id;
         particle.updateCallback = 0x13;
-        particle.offset.x = arg5->actor->x_position;
-        particle.offset.y = arg5->actor->y_position;
-        particle.offset.z = arg5->actor->z_position;
-        spawned = sprite_effect_create(&particle, 1, 0x10, arg5->unk_0C, arg5->link.group);
+        particle.offset.x = spray->actor->x_position;
+        particle.offset.y = spray->actor->y_position;
+        particle.offset.z = spray->actor->z_position;
+        spawned = sprite_effect_create(&particle, 1, 0x10, spray->eventKey, spray->link.group);
         if (spawned != NULL) {
-            memcpy(&((Game1E9A30Payload *)(spawned + 1))->drag, &scale, 4);
-            memcpy(&((Game1E9A30Payload *)(spawned + 1))->owner, &owner, 8);
+            memcpy(&((SpraySmokeState *)(spawned + 1))->drag, &drag, 4);
+            memcpy(&((SpraySmokeState *)(spawned + 1))->owner, &owner, 8);
         }
     }
 }
 
-f32 blood_spray_power_growing(BloodSprayEffect *arg0) {
+f32 blood_spray_power_growing(BloodSprayEffect *spray) {
     f32 result;
 
-    result = (((f32) *(s16 *)(arg0 + 1) * 2) * 0.001f) + 0.040000003f;
-    *(s16 *)(arg0 + 1) += gFrameTicks;
+    result = (((f32) *(s16 *)(spray + 1) * 2) * 0.001f) + 0.040000003f;
+    *(s16 *)(spray + 1) += gFrameTicks;
     return result;
 }
 /* Call context: sprite_effect_damp: unique active project prototype */
 s32 sprite_effect_damp(SpriteEffect *, s32);
 
-void func_151BD79C(SpriteEffect *arg0, s32 arg1) {
-    Actor *temp_v0;
+void blood_spray_smoke_follow_actor(SpriteEffect *sprite, s32 previousPosition) {
+    Actor *actor;
 
-    temp_v0 = ((Game1E9A30Payload *)(arg0 + 1))->owner.object;
-    if ((temp_v0->interaction_state != 0) && (temp_v0->id != 0xFF)) {
-        arg0->offset.x = temp_v0->x_position;
-        arg0->offset.y = temp_v0->y_position;
-        arg0->offset.z = temp_v0->z_position;
+    actor = ((SpraySmokeState *)(sprite + 1))->owner.actor;
+    if ((actor->interaction_state != 0) && (actor->id != 0xFF)) {
+        sprite->offset.x = actor->x_position;
+        sprite->offset.y = actor->y_position;
+        sprite->offset.z = actor->z_position;
     }
-    sprite_effect_damp(arg0, arg1);
+    sprite_effect_damp(sprite, previousPosition);
 }
 
-void func_151BD7F4(Actor *arg0) {
+void twin_jets_request_removal(Actor *actor) {
     struct {
-        void *sp18;
-        u8 sp1C;
-    } sp;
+        void *owner;
+        u8 actorKey;
+    } event;
 
-    sp.sp18 = arg0;
-    sp.sp1C = arg0->unique_id;
-    timed_effect_send_event(&sp, 0x3B);
+    event.owner = actor;
+    event.actorKey = actor->unique_id;
+    timed_effect_send_event(&event, 0x3B);
 }
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
-typedef struct Game1E9A30BurstGlowShape {
-    f32 field00;
-    f32 field04;
-    f32 field08;
-    f32 field0C;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    s32 field24;
-    s32 field28;
-    s32 field2C;
-    s32 field30;
-    s32 field34;
-    s32 field38;
-    s32 field3C;
-    s32 field40;
-    s32 field44;
-    f32 field48;
-    s16 field4C;
-    s16 field4E;
-    s16 field50;
-    s16 field52;
-    u8 field54;
-    u8 field55;
-    u8 field56;
-    u8 field57;
-    u8 field58;
-    s8 field59;
-    u8 pad5A[2];
-} Game1E9A30BurstGlowShape;
+typedef struct TwinJetGlowShape {
+    f32 nearWidth;
+    f32 nearHeight;
+    f32 farWidth;
+    f32 farHeight;
+    f32 nearOffset;
+    f32 farOffset;
+    f32 nearTint;
+    f32 farTint;
+    f32 falloff;
+    s32 x0;
+    s32 x1;
+    s32 x2;
+    s32 x3;
+    s32 y0;
+    s32 y1;
+    s32 y2;
+    s32 y3;
+    s32 node;
+    f32 size;
+    s16 value0;
+    s16 value1;
+    s16 value2;
+    s16 value3;
+    u8 alpha0;
+    u8 alpha1;
+    u8 alpha2;
+    u8 alpha3;
+    u8 callbackSet;
+    s8 visibleCallback;
+    u8 unk_5A[2];
+} TwinJetGlowShape;
 
-void twin_jets_create(Actor *owner, u8 arg1, s32 group) {
+void twin_jets_create(Actor *owner, u8 eventKey, s32 group) {
     TimedEffect *object;
-    Game127060BurstData burst;
-    Game127060BurstData *data;
+    TwinJetState burst;
+    TwinJetState *data;
 
     burst.owner = owner;
     burst.id = owner->unique_id;
@@ -637,32 +638,32 @@ void twin_jets_create(Actor *owner, u8 arg1, s32 group) {
     burst.sparks[1] = 0;
     burst.glows[0] = 0;
     burst.glows[1] = 0;
-    object = timer_callback_object_create(0x12C, -1, 0x40, -1, 0, 0x33, 0x18, arg1, group);
+    object = timer_callback_object_create(0x12C, -1, 0x40, -1, 0, 0x33, 0x18, eventKey, group);
     if (object != NULL) {
-        data = (Game127060BurstData *)(object + 1);
+        data = (TwinJetState *)(object + 1);
         memcpy(data, &burst, sizeof(burst));
         {
-            Game127060BurstSpark spark;
+            JetSparkState spark;
             BeamEffectParams sparkEffect;
 
-            spark.field58 = 0;
-            spark.field54 = (owner->xz_scale + owner->y_scale) * 0.5f;
+            spark.flags = 0;
+            spark.ownerScale = (owner->xz_scale + owner->y_scale) * 0.5f;
             spark.owner = owner;
             spark.id = owner->unique_id;
-            spark.field08 = 15.045272f;
-            spark.field10 = 5.8676558f;
-            spark.field18 = 12.111444f;
-            spark.field0C = 0.396174f;
-            spark.field24 = 0.0f;
-            spark.field28 = 0.0f;
-            spark.field38 = 0.0f;
+            spark.widthBase = 15.045272f;
+            spark.widthRange = 5.8676558f;
+            spark.targetWidth = 12.111444f;
+            spark.heightBase = 0.396174f;
+            spark.widthTimer = 0.0f;
+            spark.heightTimer = 0.0f;
+            spark.alphaTimer = 0.0f;
             sparkEffect.width = 0.0f;
             sparkEffect.height = 0.0f;
             spark.alpha = 0.0f;
-            spark.field48 = 1.0f;
-            spark.field40 = 1.0f;
-            spark.field4C = 1.0f;
-            spark.field44 = 1.0f;
+            spark.targetWidthScale = 1.0f;
+            spark.widthScale = 1.0f;
+            spark.targetLengthScale = 1.0f;
+            spark.lengthScale = 1.0f;
             spark.object = object;
             sparkEffect.texture = 0x5F;
             sparkEffect.callbackSet = 8;
@@ -674,12 +675,12 @@ void twin_jets_create(Actor *owner, u8 arg1, s32 group) {
             sparkEffect.green = 0xFF;
             sparkEffect.blue = 0xFF;
             sparkEffect.colorAlpha = 0xFF;
-            spark.field14 = 0.1042563f;
-            spark.field20 = 0.5197371f;
-            spark.field1C = 0.34404588f;
-            spark.field2C = 160.0f;
-            spark.field30 = 95.0f;
-            spark.field34 = 207.5f;
+            spark.shortHeightRange = 0.1042563f;
+            spark.longHeightRange = 0.5197371f;
+            spark.targetHeight = 0.34404588f;
+            spark.alphaBase = 160.0f;
+            spark.alphaRange = 95.0f;
+            spark.targetAlpha = 207.5f;
             sparkEffect.position = gVectorZero;
             sparkEffect.unk_28 = gVectorZero;
             sparkEffect.unk_34.x = 1.0f;
@@ -693,51 +694,51 @@ void twin_jets_create(Actor *owner, u8 arg1, s32 group) {
             sparkEffect.visibility = 0;
             for (spark.index = 0; spark.index < 2; spark.index++) {
                 data->sparks[spark.index] = beam_effect_create_with_colors(&sparkEffect, gBeamDefaultColors, 0, 0x25, 0, 0x1D,
-                    ((random_u32() & 1) ? 2 : 0) + 1, 0, 0, 0x5C, arg1, group);
+                    ((random_u32() & 1) ? 2 : 0) + 1, 0, 0, 0x5C, eventKey, group);
                 if (data->sparks[spark.index] != 0) {
                     memcpy(data->sparks[spark.index] + 1, &spark, sizeof(spark));
                 }
             }
         }
         {
-            Game1E9A30BurstGlowShape shape;
+            TwinJetGlowShape shape;
             BeamEffectParams glowEffect;
-            Game127060BurstGlow glow;
+            TwinJetGlowState glow;
 
-            glow.field00 = 0;
-            glow.field04 = 1.0f;
+            glow.textureTimer = 0;
+            glow.targetSize = 1.0f;
             glow.owner = owner;
             glow.object = object;
             glow.id = owner->unique_id;
-            shape.field00 = 50.3f;
-            shape.field04 = 50.3f;
-            shape.field08 = 30.9f;
-            shape.field0C = 30.9f;
-            shape.field10 = 0.1f;
-            shape.field14 = 0.1f;
-            shape.field1C = 0.7f;
-            shape.field20 = 0.000001f;
-            shape.field24 = -1;
-            shape.field34 = -1;
-            shape.field28 = -1;
-            shape.field38 = -1;
-            shape.field2C = -1;
-            shape.field3C = -1;
-            shape.field30 = -1;
-            shape.field40 = -1;
-            shape.field18 = 1.0f;
-            shape.field44 = 0;
-            shape.field48 = 1.0f;
-            shape.field4C = 0;
-            shape.field4E = 0;
-            shape.field50 = 0;
-            shape.field52 = 0;
-            shape.field54 = 0;
-            shape.field55 = 0;
-            shape.field56 = 0;
-            shape.field57 = 0;
-            shape.field58 = 0xF;
-            shape.field59 = -1;
+            shape.nearWidth = 50.3f;
+            shape.nearHeight = 50.3f;
+            shape.farWidth = 30.9f;
+            shape.farHeight = 30.9f;
+            shape.nearOffset = 0.1f;
+            shape.farOffset = 0.1f;
+            shape.farTint = 0.7f;
+            shape.falloff = 0.000001f;
+            shape.x0 = -1;
+            shape.y0 = -1;
+            shape.x1 = -1;
+            shape.y1 = -1;
+            shape.x2 = -1;
+            shape.y2 = -1;
+            shape.x3 = -1;
+            shape.y3 = -1;
+            shape.nearTint = 1.0f;
+            shape.node = 0;
+            shape.size = 1.0f;
+            shape.value0 = 0;
+            shape.value1 = 0;
+            shape.value2 = 0;
+            shape.value3 = 0;
+            shape.alpha0 = 0;
+            shape.alpha1 = 0;
+            shape.alpha2 = 0;
+            shape.alpha3 = 0;
+            shape.callbackSet = 0xF;
+            shape.visibleCallback = -1;
             glowEffect.texture = 0x60;
             glowEffect.callbackSet = 3;
             glowEffect.modes = 0x2203;
@@ -763,7 +764,8 @@ void twin_jets_create(Actor *owner, u8 arg1, s32 group) {
             glowEffect.visibility = 0;
             glowEffect.viewMask = 0xFF;
             for (glow.index = 0; glow.index < 2; glow.index++) {
-                data->glows[glow.index] = (void *)flare_beam_effect_create(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0, -1, arg1, group);
+                data->glows[glow.index] = (void *)flare_beam_effect_create(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0,
+                                           -1, eventKey, group);
                 if (data->glows[glow.index] != 0) {
                     memcpy(data->glows[glow.index] + 1, &glow, sizeof(glow));
                 }
@@ -774,12 +776,12 @@ void twin_jets_create(Actor *owner, u8 arg1, s32 group) {
 
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 
-void twin_jets_update(TimedEffect *arg0) {
-    Game127060BurstData *data = (Game127060BurstData *)(arg0 + 1);
+void twin_jets_update(TimedEffect *effect) {
+    TwinJetState *data = (TwinJetState *)(effect + 1);
     Actor *owner = data->owner;
 
     if ((owner->interaction_state == 0) || (owner->unique_id != data->id)) {
-        arg0->timer = -1;
+        effect->timer = -1;
         return;
     }
     if ((owner->jointMatrices != 0) && ((owner->hiddenViews & 0xF) != 0xF)) {
@@ -789,10 +791,10 @@ void twin_jets_update(TimedEffect *arg0) {
         Vec3f *inputs[4];
         Vec3f *outputs[4];
 
-        inputs[0] = (Vec3f *)&D_800AA778;
-        inputs[1] = (Vec3f *)&D_800AA784;
-        inputs[2] = (Vec3f *)&D_800AA790;
-        inputs[3] = (Vec3f *)&D_800AA79C;
+        inputs[0] = (Vec3f *)&gTwinJetStart0;
+        inputs[1] = (Vec3f *)&gTwinJetStart1;
+        inputs[2] = (Vec3f *)&gTwinJetEnd0;
+        inputs[3] = (Vec3f *)&gTwinJetEnd1;
         outputs[0] = &starts[0];
         outputs[1] = &starts[1];
         outputs[2] = &ends[0];
@@ -802,7 +804,7 @@ void twin_jets_update(TimedEffect *arg0) {
             if (data->sparks[i] != NULL) {
                 BeamEffect *sparkObject = data->sparks[i];
 
-                ((Game127060BurstSpark *)(sparkObject + 1))->field58 |= 1;
+                ((JetSparkState *)(sparkObject + 1))->flags |= 1;
                 sparkObject->position = starts[i];
                 sparkObject->unk_40 = ends[i];
             }
@@ -820,9 +822,9 @@ void twin_jets_update(TimedEffect *arg0) {
 
         for (i = 0; i < 2; i++) {
             if (data->sparks[i] != NULL) {
-                Game127060BurstSpark *spark = (Game127060BurstSpark *)(data->sparks[i] + 1);
+                JetSparkState *spark = (JetSparkState *)(data->sparks[i] + 1);
 
-                spark->field58 &= ~1;
+                spark->flags &= ~1;
             }
             if (data->glows[i] != NULL) {
                 data->glows[i]->beam.flags &= ~2;
@@ -837,23 +839,23 @@ void twin_jets_update(TimedEffect *arg0) {
 
             for (i = 0; i < 2; i++) {
                 if (data->sparks[i] != NULL) {
-                    Game127060BurstSpark *spark = (Game127060BurstSpark *)(data->sparks[i] + 1);
+                    JetSparkState *spark = (JetSparkState *)(data->sparks[i] + 1);
 
                     if (gPlayerControllers[(u8)player]->button & 0x8000) {
-                        spark->field48 = 6.0f;
-                        spark->field4C = 21.0f;
+                        spark->targetWidthScale = 6.0f;
+                        spark->targetLengthScale = 21.0f;
                     } else {
-                        spark->field48 = 3.0f;
-                        spark->field4C = 8.0f;
+                        spark->targetWidthScale = 3.0f;
+                        spark->targetLengthScale = 8.0f;
                     }
                 }
                 if (data->glows[i] != NULL) {
-                    Game127060BurstGlow *glow = (Game127060BurstGlow *)(data->glows[i] + 1);
+                    TwinJetGlowState *glow = (TwinJetGlowState *)(data->glows[i] + 1);
 
                     if (gPlayerControllers[(u8)player]->button & 0x8000) {
-                        glow->field04 = 1.5f;
+                        glow->targetSize = 1.5f;
                     } else {
-                        glow->field04 = 1.0f;
+                        glow->targetSize = 1.0f;
                     }
                 }
             }
@@ -862,20 +864,20 @@ void twin_jets_update(TimedEffect *arg0) {
 }
 void effect_follow_owner_event(s32, u8, s32, s32, s32);
 
-void twin_jets_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Game127060BurstData *temp_a2;
+void twin_jets_event(TimedEffect *effect, EffectEvent *event, u8 code) {
+    TwinJetState *state;
 
-    temp_a2 = (Game127060BurstData *)(arg0 + 1);
-    if (arg2 == 0x3B) {
-        if (arg1->subject.address == (s32)temp_a2->owner) {
+    state = (TwinJetState *)(effect + 1);
+    if (code == 0x3B) {
+        if (event->subject.address == (s32)state->owner) {
             goto hit;
         }
-        if (arg1->unk_04.key == temp_a2->id) {
+        if (event->unk_04.key == state->id) {
         hit:
-            effect_destroy(arg0);
+            effect_destroy(effect);
         }
     } else {
-        effect_follow_owner_event((s32) arg1, arg2, (s32) temp_a2, (s32) &temp_a2->id, (s32) arg0);
+        effect_follow_owner_event((s32) event, code, (s32) state, (s32) &state->id, (s32) effect);
     }
 }
 

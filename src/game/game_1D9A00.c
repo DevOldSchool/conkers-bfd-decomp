@@ -71,29 +71,29 @@ s32 surface_splash_emit_drop(s32 arg0, s16 arg1, f32 x, f32 y, f32 z,
     return 1;
 }
 
-typedef struct Game1D9A00Vertex {
+typedef struct BeamBillboardVertex {
     s16 x, y, z, flag;
     u8 other[8];
-} Game1D9A00Vertex;
+} BeamBillboardVertex;
 
-typedef struct Game1D9A00Quad {
-    u8 pad0[0x2C];
+typedef struct ScaledBeamBillboard {
+    u8 unk_0[0x2C];
     f32 scale;
     f32 height;
     f32 x, y, z;
-    u8 pad40[0xC];
+    u8 unk_40[0xC];
     f32 scaleMultiplier;
     f32 heightMultiplier;
-    u8 pad54[0x6C];
+    u8 unk_54[0x6C];
     u8 templateData[0x40];
     u8 *buffers[1];
-} Game1D9A00Quad;
+} ScaledBeamBillboard;
 
 void *memcpy(void *, const void *, u32);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 
-void *func_151AC810(Game1D9A00Quad *arg0, s16 arg1) {
-    Game1D9A00Vertex *vertices;
+void *beam_effect_build_scaled_billboard(ScaledBeamBillboard *beam, s16 viewIndex) {
+    BeamBillboardVertex *vertices;
     void *result;
     f32 scale;
     f32 height;
@@ -101,52 +101,52 @@ void *func_151AC810(Game1D9A00Quad *arg0, s16 arg1) {
     f32 offsetX;
     u8 fresh;
 
-    double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(beam->buffers, viewIndex, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
-            memcpy(arg0->buffers[arg1], arg0->templateData, 0x40);
-            memcpy(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
+            memcpy(beam->buffers[viewIndex], beam->templateData, 0x40);
+            memcpy(beam->buffers[viewIndex] + 0x40, beam->templateData, 0x40);
         }
     } else {
         return 0;
     }
-    scale = arg0->scale * arg0->scaleMultiplier;
-    height = arg0->height * arg0->heightMultiplier;
-    offsetZ = gViewYawSin[arg1] * scale;
-    offsetX = gViewYawCos[arg1] * scale;
+    scale = beam->scale * beam->scaleMultiplier;
+    height = beam->height * beam->heightMultiplier;
+    offsetZ = gViewYawSin[viewIndex] * scale;
+    offsetX = gViewYawCos[viewIndex] * scale;
     vertices[0].flag = 0;
     vertices[1].flag = 0;
     vertices[2].flag = 0;
     vertices[3].flag = 0;
-    vertices[0].x = vertices[3].x = (s32)(arg0->x + offsetX);
-    vertices[0].y = vertices[1].y = (s32)arg0->y;
-    vertices[0].z = vertices[3].z = (s32)(arg0->z - offsetZ);
-    vertices[1].x = vertices[2].x = (s32)(arg0->x - offsetX);
-    vertices[2].y = vertices[3].y = (s32)(arg0->y + height);
-    vertices[1].z = vertices[2].z = (s32)(arg0->z + offsetZ);
+    vertices[0].x = vertices[3].x = (s32)(beam->x + offsetX);
+    vertices[0].y = vertices[1].y = (s32)beam->y;
+    vertices[0].z = vertices[3].z = (s32)(beam->z - offsetZ);
+    vertices[1].x = vertices[2].x = (s32)(beam->x - offsetX);
+    vertices[2].y = vertices[3].y = (s32)(beam->y + height);
+    vertices[1].z = vertices[2].z = (s32)(beam->z + offsetZ);
     return result;
 }
 
-s32 func_151AC9EC(BeamEffect *arg0) {
-    f32 temp_fv0;
+s32 beam_effect_expand_uniformly(BeamEffect *beam) {
+    f32 sizeDelta;
 
-    temp_fv0 = arg0->unk_4C.x * gFrameTimeStep;
-    arg0->width = (arg0->width + temp_fv0);
-    arg0->height = (arg0->height + temp_fv0);
+    sizeDelta = beam->unk_4C.x * gFrameTimeStep;
+    beam->width = (beam->width + sizeDelta);
+    beam->height = (beam->height + sizeDelta);
     return 1;
 }
-s32 func_151ACA20(BeamEffect *arg0) {
+s32 beam_effect_limit_alpha_by_timer(BeamEffect *beam) {
     s16 timer;
-    s16 var_v0;
+    s16 alphaLimit;
 
-    var_v0 = 0xFF;
-    timer = arg0->timer;
+    alphaLimit = 0xFF;
+    timer = beam->timer;
     if (timer < 0x10) {
-        var_v0 = timer * 0x10;
+        alphaLimit = timer * 0x10;
     }
-    if (var_v0 < (s32)arg0->alpha) {
-        arg0->alpha = (u8) var_v0;
+    if (alphaLimit < (s32)beam->alpha) {
+        beam->alpha = (u8) alphaLimit;
     }
     return 1;
 }

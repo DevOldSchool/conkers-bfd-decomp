@@ -7,8 +7,8 @@
 
 extern f32 math_atan2(f32 arg0, f32 arg1);
 
-f32 func_150CF040(s32 arg0, s32 arg1) {
-    arg0 += 1;
-    arg1 -= 0x2C;
-    return math_atan2((f32) arg0, (f32) arg1) * 57.295776f;
+f32 event_offset_angle_degrees(s32 x, s32 z) {
+    x += 1;
+    z -= 0x2C;
+    return math_atan2((f32) x, (f32) z) * 57.295776f;
 }

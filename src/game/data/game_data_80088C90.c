@@ -31,8 +31,8 @@ typedef struct Game137ED0Clock Game137ED0Clock;
 typedef struct PlacedObjectMorph PlacedObjectMorph;
 typedef struct Game144C70MotionState Game144C70MotionState;
 typedef struct Game144C70VertexState Game144C70VertexState;
-typedef struct Game147C70State Game147C70State;
-typedef struct Game1483E0Flame Game1483E0Flame;
+typedef struct DeformedTextureObject DeformedTextureObject;
+typedef struct FlameMeshObject FlameMeshObject;
 typedef struct Game1483E0Mesh Game1483E0Mesh;
 typedef struct Game1483E0RotateMesh Game1483E0RotateMesh;
 typedef struct Game1483E0ScrollMesh Game1483E0ScrollMesh;
@@ -60,10 +60,10 @@ void placed_object_rotate_mesh_from_neighbors(Game1483E0RotateMesh *mesh);
 void placed_object_rock_xz(PlacedObject *arg0);
 void placed_object_update_health_pickup(PlacedObject *arg0);
 void placed_object_update_group_visibility(PlacedObject *arg0);
-void placed_object_update_flame_mesh(Game1483E0Flame *arg0);
+void placed_object_update_flame_mesh(FlameMeshObject *arg0);
 void placed_object_update_linked_scroll(Game1483E0ScrollMesh *arg0);
 void placed_object_animate_wavy_texture(Game1483E0WaveMesh *arg0);
-void func_151150B0(PlacedObject *arg0);
+void placed_object_update_marker(PlacedObject *arg0);
 void placed_object_rebound_x(PlacedObject *arg0);
 void placed_object_bind_rotating_texture_pairs(void *arg0);
 void placed_object_animate_scrolling_texture(PlacedObject *arg0);
@@ -75,7 +75,7 @@ void placed_object_counterrotate_cog(PlacedObject *arg0);
 void placed_object_rotate_cog(PlacedObject *arg0);
 void placed_object_scroll_with_cog_speed(PlacedObject *arg0);
 void placed_object_bob_y(PlacedObject *arg0);
-void placed_object_animate_deformed_texture(Game147C70State *arg0);
+void placed_object_animate_deformed_texture(DeformedTextureObject *arg0);
 void placed_object_update_x_spin_wave(PlacedObject *arg0);
 void placed_object_scroll_bound_texture(PlacedObject *arg0);
 void placed_object_update_vertical_door(PlacedObject *arg0);
@@ -96,7 +96,7 @@ void placed_object_follow_surface_height(PlacedObject *arg0);
 void placed_object_update_jitter_tilt(PlacedObject *arg0);
 void placed_object_start_texture_scroll(PlacedObject *arg0);
 void placed_object_update_y_door_mode_3(PlacedObject *arg0);
-void func_1511529C(PlacedObject *arg0);
+void placed_object_update_55_noop(PlacedObject *arg0);
 void placed_object_interpolate_packed_path(PlacedObject *arg0);
 void placed_object_spin_x(PlacedObject *arg0);
 void wave_surface_update_vertices(PlacedObject *water);
@@ -112,7 +112,7 @@ void placed_object_raise_and_hide(PlacedObject *arg0);
 void placed_object_slide_paired_z(PlacedObject *arg0);
 void placed_object_update_motion_with_sound(PlacedObject *arg0);
 void placed_object_move_between_points(PlacedObject *arg0);
-void func_15116924(PlacedObject *arg0);
+void placed_object_update_71_noop(PlacedObject *arg0);
 void placed_object_update_drop_and_return(PlacedObject *arg0);
 void placed_object_move_to_target(void *arg0);
 void placed_object_approach_spin_rates(f32 *arg0);
@@ -129,7 +129,7 @@ void placed_object_fade_by_camera_distance(PlacedObject *arg0);
 void placed_object_follow_actor_12(PlacedObject *arg0);
 
 /* The update and contact callbacks of each kind of placed object, and whether contact is tested for all actors. */
-PlacedObjectBehavior D_80088C90[89] = {
+PlacedObjectBehavior gPlacedObjectBehaviors[89] = {
     { NULL, NULL, 0 },
     { placed_object_update_lift, placed_object_contact_lift, 0 },
     { placed_object_update_lift, NULL, 0 },
@@ -152,7 +152,7 @@ PlacedObjectBehavior D_80088C90[89] = {
     { (void (*)(PlacedObject *))placed_object_update_flame_mesh, NULL, 0 },
     { (void (*)(PlacedObject *))placed_object_update_linked_scroll, NULL, 0 },
     { (void (*)(PlacedObject *))placed_object_animate_wavy_texture, NULL, 0 },
-    { func_151150B0, NULL, 0 },
+    { placed_object_update_marker, NULL, 0 },
     { placed_object_rebound_x, NULL, 0 },
     { (void (*)(PlacedObject *))placed_object_bind_rotating_texture_pairs, NULL, 0 },
     { placed_object_animate_scrolling_texture, NULL, 0 },
@@ -185,7 +185,7 @@ PlacedObjectBehavior D_80088C90[89] = {
     { placed_object_update_jitter_tilt, NULL, 0 },
     { placed_object_start_texture_scroll, NULL, 0 },
     { placed_object_update_y_door_mode_3, placed_object_contact_door, 0 },
-    { func_1511529C, NULL, 0 },
+    { placed_object_update_55_noop, NULL, 0 },
     { placed_object_interpolate_packed_path, NULL, 0 },
     { placed_object_spin_x, NULL, 0 },
     { wave_surface_update_vertices, NULL, 1 },
@@ -201,7 +201,7 @@ PlacedObjectBehavior D_80088C90[89] = {
     { placed_object_slide_paired_z, NULL, 0 },
     { placed_object_update_motion_with_sound, NULL, 0 },
     { placed_object_move_between_points, NULL, 0 },
-    { func_15116924, NULL, 0 },
+    { placed_object_update_71_noop, NULL, 0 },
     { placed_object_update_drop_and_return, placed_object_contact_lift, 0 },
     { placed_object_spin_z, NULL, 0 },
     { (void (*)(PlacedObject *))placed_object_move_to_target, NULL, 0 },

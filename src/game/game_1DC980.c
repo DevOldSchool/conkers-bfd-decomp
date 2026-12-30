@@ -20,7 +20,7 @@ typedef struct {
 /* Lines indexed by arg1 of actor_create_blood_from_row.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-static const JointLine D_800A9DF0[27] = {
+static const JointLine sBloodJointLines[27] = {
     { 8, { 0.0f, 11.0f, -25.0f }, { 0.0f, 11.0f, -60.0f } },
     { 8, { 37.0f, 0.0f, 0.0f }, { 70.0f, 0.0f, 0.0f } },
     { 8, { -37.0f, 0.0f, 0.0f }, { -70.0f, 0.0f, 0.0f } },
@@ -50,23 +50,23 @@ static const JointLine D_800A9DF0[27] = {
     { 37, { 0.0f, 47.0f, -46.0f }, { 0.0f, 47.0f, -73.0f } },
 };
 
-void actor_create_blood_from_row(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
-    f32 sp44[3];
-    f32 sp38[3];
-    s32 temp_a2;
+void actor_create_blood_from_row(Actor *actor, u8 row, u8 eventKey, s32 group) {
+    f32 start[3];
+    f32 end[3];
+    s32 jointMatrix;
     f32 (*jointMatrices)[4][4];
     const JointLine *line;
 
-    if (arg0 != 0) {
-        jointMatrices = arg0->jointMatrices;
-        if ((jointMatrices != NULL) && ((arg0->hiddenViews & 0xF) != 0xF)) {
-            line = &D_800A9DF0[arg1];
-            temp_a2 = (s32)jointMatrices[line->joint];
-            matrix_transform_offset((f32 *)line->start, sp44, temp_a2);
-            matrix_transform_offset((f32 *)line->end, sp38, temp_a2);
-            blood_create_along_direction(sp44, sp38,
+    if (actor != 0) {
+        jointMatrices = actor->jointMatrices;
+        if ((jointMatrices != NULL) && ((actor->hiddenViews & 0xF) != 0xF)) {
+            line = &sBloodJointLines[row];
+            jointMatrix = (s32)jointMatrices[line->joint];
+            matrix_transform_offset((f32 *)line->start, start, jointMatrix);
+            matrix_transform_offset((f32 *)line->end, end, jointMatrix);
+            blood_create_along_direction(start, end,
                           ((random_fraction() * 170.0f) + 71.0f) * 0.01f,
-                          arg2, group);
+                          eventKey, group);
         }
     }
 }

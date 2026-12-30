@@ -7,21 +7,21 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_internal_call_callback_clusters.md
  */
 
-void func_151B8370(void *arg0) {
-    s32 *temp_v0;
-    s32 temp_a1;
+void linked_trail_release_sprite(void *trail) {
+    s32 *payload;
+    s32 sprite;
 
-    temp_v0 = ((TrailEffect *)arg0)->data;
-    temp_a1 = *temp_v0;
-    if (temp_a1 != 0) {
-        effect_destroy((void *)temp_a1);
+    payload = ((TrailEffect *)trail)->data;
+    sprite = *payload;
+    if (sprite != 0) {
+        effect_destroy((void *)sprite);
     }
 }
-void func_151B83A0(void *arg0) {
-    func_151B8370(arg0);
-    trail_effect_free_later(arg0);
+void linked_trail_free_later(void *trail) {
+    linked_trail_release_sprite(trail);
+    trail_effect_free_later(trail);
 }
-void func_151B83CC(void *arg0) {
-    func_151B8370(arg0);
-    trail_effect_free(arg0);
+void linked_trail_free(void *trail) {
+    linked_trail_release_sprite(trail);
+    trail_effect_free(trail);
 }

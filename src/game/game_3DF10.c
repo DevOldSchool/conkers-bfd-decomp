@@ -15,7 +15,7 @@ void *spatial_tree_find_leaf(s32, s32);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void *mesh_effect_create(MeshEffectParams *, u8, s32, u8, s32);
 
-typedef struct { u8 unk_000[0x170]; f32 unk_170[6]; } Game3DF10Owner;
+typedef struct { u8 unk_000[0x170]; f32 swing[6]; } LabSwingModel;
 
 void level_w2_lab_init(void) {
     static const Vec3f positions[6] = {
@@ -56,12 +56,12 @@ void level_w2_lab_init(void) {
     particle.updateCallback = 16;
     particle.updateCallback2 = 0;
     particle.groundCallback = 0;
-    particle.unk_64 = 0;
+    particle.secondListCallback = 0;
     particle.wallCallback = 0;
     particle.expiredCallback = 0;
-    particle.unk_67 = 0;
+    particle.impactCallback = 0;
     particle.matrixCallback = 2;
-    particle.unk_6A = 2;
+    particle.lightMode = 2;
     particle.actor = 0;
     particle.actorKey = 0;
     particle.fadeTime = 1;
@@ -78,10 +78,10 @@ void level_w2_lab_init(void) {
     particle.gravity = 0.0f;
     motion.angleX = 0.0f;
     motion.angleZ = 0.0f;
-    particle.unk_00 = 1.0f;
-    particle.unk_04 = 1.0f;
-    particle.unk_0C = 1.0f;
-    particle.unk_08 = 1.0f;
+    particle.groundOffset = 1.0f;
+    particle.bounce = 1.0f;
+    particle.yScale = 1.0f;
+    particle.xzScale = 1.0f;
     particle.scale.x = 1.0f;
     particle.scale.y = 1.0f;
     particle.scale.z = 1.0f;
@@ -111,7 +111,7 @@ void level_w2_lab_init(void) {
         motion.speedZ = values[3];
         owner = model_effect_create(&particle, 3, 255, 0x18, 255, 1);
         if (owner != 0) {
-            memcpy(((Game3DF10Owner *) owner)->unk_170, values, 0x18);
+            memcpy(((LabSwingModel *) owner)->swing, values, 0x18);
         }
         if (enabled[i] != 0) {
             effect = mesh_effect_create(&model, 0, 0x2C, 255, 1);

@@ -135,7 +135,7 @@ original source.
 | `unk20F` | `pathNode` | node the actor walks to next or stands at, index in D_800D2350; 0xFF if none | path search in B3020 and func_15077508 game_A28B0.c:790-865 index D_800D2350 with it; reset to 0xFF in A9D90; game_B4080.c:1699. Check: game_A28B0.c:858-884 makes the next node pathNode before the actor has reached it and copies its position to path point 0 |
 | `unk_210` | `previousPathNode` | the node before pathNode, 0xFF if none | func_15077508 (A28B0) copies pathNode here before it moves on, and excludes it from the next search |
 | `unk211` | `goalPathNode` | last node of the walk, index in D_800D2350; 0xFF if none | target argument of func_15086098 / func_15086364 (B3020); A28B0 func_15077508; game_C4DC0.c:1330 block. Check: "node the actor walks to" fits pathNode just as well (game_A28B0.c:858-867) |
-| `unk_216` | `goalPathDistance` | path length from pathNode to goalPathNode; no meaning while goalPathNode is 0xFF | game_A28B0.c:865 stores D_800D2354, the total the search returns (game_B3020.c:391); game_C4DC0.c:1330 adds it to the straight distance. Check: game_A28B0.c:865 stores D_800D2354 also without a goal, when it is the distance from the actor to the nearest node (game_B3020.c:130) or an old value |
+| `unk_216` | `goalPathDistance` | path length from pathNode to goalPathNode; no meaning while goalPathNode is 0xFF | game_A28B0.c:865 stores gPathSearchDistance, the total the search returns (game_B3020.c:391); game_C4DC0.c:1330 adds it to the straight distance. Check: game_A28B0.c:865 stores gPathSearchDistance also without a goal, when it is the distance from the actor to the nearest node (game_B3020.c:130) or an old value |
 | `unk218` | `scriptCommand` | next command of the actor's script; NULL starts the script of scriptKey | interpreter func_1507BC14 (game_A28B0.c:2383) reads it and steps it by one; every other write is NULL or func_1507BB28(...); raw writes game_83300.c:381, game_981E0.c:1123, game_1C1150.c:436, game_803A0.c:130 |
 | `unk21E` | `pathPointIndex` | point the actor goes to: entry + 1 of D_800D2104[spawnIndex] | func_15056B08 game_83300.c:799-820; game_DE5A0.c:127,141; A28B0 path commands. Check: unk13F is renamed spawnIndex in p4 |
 | `unk21F` | `pathPointLimit` | one past the last point; 0 for the whole path | game_83300.c:799-817: divisor when the index wraps; A28B0 func_15075650 |
@@ -455,8 +455,8 @@ original source.
 | `unk_754` | `offsetZ` | shift of position and lookAt along z, world units | game_159940.c:199, 204, 207; camera_camera.c:247; game_68C70.c:241 |
 | `unk_79C` | `offsetVelocityX` | | camera_camera.c:245; game_14D110.c:562, 566 (`unk_5C`) |
 | `unk_7A0` | `offsetVelocityZ` | | camera_camera.c:247; game_14D110.c:563, 567 (`unk_60`) |
-| `unk19C` | `fovOffsetX` | degrees added to the field of view of GameRenderView.scale_x; below 0 zooms in | camera_camera.c:111 to func_1510B128 game_138520.c:29-30, 38, which halves the sum for sin and cos |
-| `unk1A0` | `fovOffsetY` | the same for GameRenderView.scale_y | camera_camera.c:111; game_138520.c:31-32, 43 |
+| `unk19C` | `fovOffsetX` | degrees added to the field of view of GameRenderView.baseFovX; below 0 zooms in | camera_camera.c:111 to func_1510B128 game_138520.c:29-30, 38, which halves the sum for sin and cos |
+| `unk1A0` | `fovOffsetY` | the same for GameRenderView.baseFovY | camera_camera.c:111; game_138520.c:31-32, 43 |
 | `unk1A4` | `targetFovOffsetX` | value fovOffsetX moves to | camera_camera.c:97-103; game_C3E20.c:258; camera_camera.c:1519, 1611 |
 | `unk1A8` | `targetFovOffsetY` | value fovOffsetY moves to | camera_camera.c:98-104; game_C3E20.c:259; game_B4080.c:2776 multiplies by the aspect |
 | `unk_8E4` | `recenterHeldTicks` | button 0x4: 1 at the press, counts to 15 (1/60 s) while held; keeps its value while the turn goes on after a short press, 0 when no turn runs | camera_camera.c:443-473. Check: camera_camera.c:443-473. Unit: camera_camera.c:448 adds D_800BEA08 |

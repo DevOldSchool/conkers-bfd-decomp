@@ -11,14 +11,14 @@ void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 void *actor_find_attachment(void *, s32, s32);
 s32 attachment_transform_points(void *, s32, s32, void **, void **, s32);
 
-s32 func_15102D90(void *arg0) {
+s32 muzzle_flash_update_endpoints(void *beam) {
     Actor *owner;
-    Game130240Link *link;
+    MuzzleFlashLink *link;
     void *sources[2];
     void *targets[2];
-    s16 index;
+    s16 part;
 
-    link = (Game130240Link *)((BeamEffect *)arg0 + 1);
+    link = (MuzzleFlashLink *)((BeamEffect *)beam + 1);
     owner = link->owner.actor;
     link->flags &= 0xFFFE;
     if ((owner->unique_id != link->owner.actorKey) || (owner->interaction_state == 0)) {
@@ -27,18 +27,18 @@ s32 func_15102D90(void *arg0) {
     if ((owner->jointMatrices == NULL) || ((owner->hiddenViews & 0xF) == 0xF)) {
         return 1;
     }
-    sources[0] = &((BeamEffect *)arg0)->position;
-    sources[1] = &((BeamEffect *)arg0)->unk_40;
+    sources[0] = &((BeamEffect *)beam)->position;
+    sources[1] = &((BeamEffect *)beam)->unk_40;
     targets[0] = &link->points[0];
     targets[1] = &link->points[1];
-    index = link->part;
-    if (index != -1) {
-        void *node = actor_find_attachment(owner, index, 0);
+    part = link->part;
+    if (part != -1) {
+        void *node = actor_find_attachment(owner, part, 0);
 
         if (node == 0) {
             return 0;
         }
-        if (attachment_transform_points(owner, (s32)node, link->unk_10,
+        if (attachment_transform_points(owner, (s32)node, link->joint,
                           sources, targets, 2) == 0) {
             return 0;
         }
@@ -51,27 +51,27 @@ s32 func_15102D90(void *arg0) {
     return 1;
 }
 
-typedef struct Game130240Vertex {
+typedef struct MuzzleFlashVertex {
     s16 x, y, z, flags;
     u8 attributes[8];
-} Game130240Vertex;
+} MuzzleFlashVertex;
 
-typedef struct Game130240Ribbon {
+typedef struct MuzzleFlashEndpoints {
     u8 unk_0[0x14];
     u8 flags;
     u8 unk_15[3];
     Vec3f start, end;
-} Game130240Ribbon;
+} MuzzleFlashEndpoints;
 
-typedef struct Game130240Trail {
+typedef struct MuzzleFlashBeam {
     u8 unk_0[0x2C];
     f32 halfWidth;
     f32 fraction;
     u8 unk_34[0xC0 - 0x34];
-    Game130240Vertex vertexTemplate[4];
-    Game130240Vertex *vertices[4];
-    Game130240Ribbon ribbon;
-} Game130240Trail;
+    MuzzleFlashVertex vertexTemplate[4];
+    MuzzleFlashVertex *vertices[4];
+    MuzzleFlashEndpoints ribbon;
+} MuzzleFlashBeam;
 
 void *memcpy(void *, const void *, u32);
 Vec3f *camera_get_position(s32);
@@ -80,7 +80,7 @@ void double_buffer_get(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void *func_15102EB8(Game130240Trail *trail, s16 arg1) {
+void *muzzle_flash_build_vertices(MuzzleFlashBeam *beam, s16 viewport) {
     Vec3f *camera;
     Vec3f endpoint;
     Vec3f delta;
@@ -88,31 +88,31 @@ void *func_15102EB8(Game130240Trail *trail, s16 arg1) {
     Vec3f point;
     f32 nx, ny, nz;
     f32 dx, dy, dz;
-    Game130240Vertex *vertices;
+    MuzzleFlashVertex *vertices;
     void *result;
     f32 parameter;
     f32 lengthSquared;
     u8 fresh;
-    Game130240Ribbon *ribbon;
+    MuzzleFlashEndpoints *ribbon;
 
-    camera = camera_get_position(arg1);
-    if (!(trail->ribbon.flags & 1)) {
+    camera = camera_get_position(viewport);
+    if (!(beam->ribbon.flags & 1)) {
         return NULL;
     }
-    double_buffer_get(trail->vertices, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(beam->vertices, viewport, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            memcpy(trail->vertices[arg1], trail->vertexTemplate, 0x40);
-            memcpy(trail->vertices[arg1] + 4, trail->vertexTemplate, 0x40);
+            memcpy(beam->vertices[viewport], beam->vertexTemplate, 0x40);
+            memcpy(beam->vertices[viewport] + 4, beam->vertexTemplate, 0x40);
         }
-        ribbon = &trail->ribbon;
+        ribbon = &beam->ribbon;
     } else {
         return NULL;
     }
-    endpoint.x = ribbon->start.x + (ribbon->end.x - ribbon->start.x) * trail->fraction;
-    endpoint.y = ribbon->start.y + (ribbon->end.y - ribbon->start.y) * trail->fraction;
-    endpoint.z = ribbon->start.z + (ribbon->end.z - ribbon->start.z) * trail->fraction;
+    endpoint.x = ribbon->start.x + (ribbon->end.x - ribbon->start.x) * beam->fraction;
+    endpoint.y = ribbon->start.y + (ribbon->end.y - ribbon->start.y) * beam->fraction;
+    endpoint.z = ribbon->start.z + (ribbon->end.z - ribbon->start.z) * beam->fraction;
     delta.x = endpoint.x - ribbon->start.x;
     delta.y = endpoint.y - ribbon->start.y;
     delta.z = endpoint.z - ribbon->start.z;
@@ -127,7 +127,7 @@ void *func_15102EB8(Game130240Trail *trail, s16 arg1) {
     if (lengthSquared == 0.0f) {
         nz = ny = nx = 0.0f;
     } else {
-        scale = trail->halfWidth / sqrtf(lengthSquared);
+        scale = beam->halfWidth / sqrtf(lengthSquared);
         nx *= scale;
         ny *= scale;
         nz *= scale;
@@ -159,22 +159,22 @@ void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
  * 0x80088BD0-0x80088BE0 indexed by random_u32() & 3.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 D_80088BD0[] = { 0x60, 0x61, 0x62, 0x63 };
+s32 gMuzzleFlashSpriteTextures[] = { 0x60, 0x61, 0x62, 0x63 };
 
 // arg5 is a u8: its home byte is read with lbu 0xB7($sp) at 0x1510340C; callers pass u8 values (rocket_create reloads lbu 0x31B at 0x151C108C).
-void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
-                   s32 arg4, u8 arg5, s32 group) {
+void muzzle_flash_sprite_create(s32 lifetime, s32 alpha, f32 halfSize, Vec3f *position,
+                   s32 viewMask, u8 eventKey, s32 group) {
     s32 index;
     SpriteEffectParams descriptor;
     s32 second;
     s32 first;
 
     index = random_u32() & 3;
-    descriptor.texture = D_80088BD0[index];
+    descriptor.texture = gMuzzleFlashSpriteTextures[index];
     descriptor.modes = 0x2203;
     descriptor.geometrySet = 0x200005;
     descriptor.geometryClear = 0x20000;
-    descriptor.timer = (s16)arg0 + 1;
+    descriptor.timer = (s16)lifetime + 1;
     descriptor.frame = 0;
     descriptor.frameSpeed = 0;
     descriptor.red = 0xFF;
@@ -184,14 +184,14 @@ void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
     descriptor.red2 = 0xFF;
     descriptor.green2 = 0xFF;
     descriptor.blue2 = 0xFF;
-    descriptor.alpha = ((u8 *)&arg1)[3];
+    descriptor.alpha = ((u8 *)&alpha)[3];
     descriptor.intensity = 0xFF;
-    descriptor.halfHeight = arg2;
-    descriptor.halfWidth = arg2;
-    descriptor.position = *arg3;
+    descriptor.halfHeight = halfSize;
+    descriptor.halfWidth = halfSize;
+    descriptor.position = *position;
     descriptor.fadeTime = 3;
     descriptor.fadeRate = 0x55;
-    descriptor.unk_22 = 1;
+    descriptor.resizeTime = 1;
     descriptor.offset.x = 0.0f;
     descriptor.offset.y = 0.0f;
     descriptor.offset.z = 0.0f;
@@ -199,7 +199,7 @@ void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
     descriptor.velocity.y = 0.0f;
     descriptor.velocity.z = 0.0f;
     descriptor.gravity = 0.0f;
-    descriptor.unk_24 = 1.0f;
+    descriptor.resizeRate = 1.0f;
     first = (random_u32() & 1) ? 0x40 : 0;
     if (random_u32() & 1) {
         second = 0x80;
@@ -207,12 +207,12 @@ void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
         second = 0;
     }
     descriptor.flags = second | 1 | first | 0x8000 | 0x4000 | 0x200 | 0x40000 | 0x800000;
-    descriptor.unk_60 = 6;
-    descriptor.unk_61 = 8;
+    descriptor.primMode = 6;
+    descriptor.envMode = 8;
     descriptor.updateCallback = -1;
     descriptor.expiredCallback = -1;
     descriptor.drawCallback = -1;
     descriptor.callbackSet = 0;
-    descriptor.viewMask = ((u8 *)&arg4)[3];
-    sprite_effect_create(&descriptor, 1, 0, arg5, group);
+    descriptor.viewMask = ((u8 *)&viewMask)[3];
+    sprite_effect_create(&descriptor, 1, 0, eventKey, group);
 }

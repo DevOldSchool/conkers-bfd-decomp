@@ -36,17 +36,17 @@ PointLight *point_light_create(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
 void light_swing_range(LightSwing *, LightEffect *);
 
-LightEffect *light_effect_create(LightSettings *arg0, s32 *arg1, s32 range, s32 arg3, s32 arg4,
-                  s32 arg5, s32 objectMask, s32 disabled, s32 arg8, s32 arg9, s32 group) {
+LightEffect *light_effect_create(LightSettings *settings, s32 *position, s32 range, s32 red, s32 green,
+                  s32 blue, s32 objectMask, s32 disabled, s32 payloadSize, s32 eventKey, s32 group) {
     LightEffect *result;
     PointLight *allocated;
 
     result = 0;
-    allocated = point_light_create(arg1[0], arg1[1], arg1[2], range, arg3, arg4,
-                              arg5, (u8)objectMask, (u8)disabled, 0);
+    allocated = point_light_create(position[0], position[1], position[2], range, red, green,
+                              blue, (u8)objectMask, (u8)disabled, 0);
     if (allocated != 0) {
-        result = light_effect_create_with_light(arg0, allocated,
-                               arg8, (u8)arg9, group);
+        result = light_effect_create_with_light(settings, allocated,
+                               payloadSize, (u8)eventKey, group);
         if (result != 0) {
             result->settings.flags |= 2;
         } else {
@@ -55,16 +55,17 @@ LightEffect *light_effect_create(LightSettings *arg0, s32 *arg1, s32 range, s32 
     }
     return result;
 }
-LightEffect *light_effect_create_with_light(LightSettings *arg0, PointLight *light, s32 arg2, u8 arg3, s32 group) {
+LightEffect *light_effect_create_with_light(LightSettings *settings, PointLight *light, s32 payloadSize,
+                                            u8 eventKey, s32 group) {
     LightEffect *temp_v0;
     LightEffect *sp24;
 
-    temp_v0 = effect_create(0x35, group, arg2 + sizeof(LightEffect), 1, arg3, 1);
+    temp_v0 = effect_create(0x35, group, payloadSize + sizeof(LightEffect), 1, eventKey, 1);
     if (temp_v0 == 0) {
         return 0;
     }
     sp24 = temp_v0;
-    memcpy(&temp_v0->settings, arg0, sizeof(LightSettings));
+    memcpy(&temp_v0->settings, settings, sizeof(LightSettings));
     sp24->light = light;
     return sp24;
 }
@@ -142,63 +143,66 @@ s32 light_effect_update_tuned_range(LightEffect *arg0) {
     return 1;
 }
 
-typedef struct GameLightSoundIds {
+typedef struct SparkSoundIds {
     s32 values[10];
-} GameLightSoundIds;
+} SparkSoundIds;
 
-/* Presets of the light effects, which the constructors pick from by a preset number, two fixed offsets, and ten sound ids of which spark_play_sound picks one at random. func_1519021C (game_1BC650) also reads the three 24-entry tables.
+/* Light presets, two fixed offsets and the ten IDs used by spark_play_sound.
+ * character_fire_create_light in game_1BC650 reads the three 24-entry tables.
  * They stand below light_effect_update_tuned_range because its two strings come first in the ROM.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const f32 D_800A66B4[3] = { 0.0f, -415.0f, 0.0f };
-const f32 D_800A66C0[9] = { 70.0f, 38.0f, 70.0f, 55.0f, 50.0f, 80.0f, 140.0f, 70.0f, 34.0f };
-const GameLightSoundIds D_800A66E4 = { { 1099, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108 } };
-const f32 D_800A670C[3][3] = { { 128.0f, 59.5f, 59.5f }, { 187.0f, 59.5f, 59.5f }, { 128.0f, 17.5f, 0.0f } };
-const f32 D_800A6730[3][3] = { { 128.0f, 128.0f, 128.0f }, { 68.0f, 59.5f, 59.5f }, { 127.0f, 17.5f, 0.0f } };
-const f32 D_800A6754[3] = { 0.0f, 0.1273f, 0.1273f };
-const f32 D_800A6760[24] = {
+const f32 gPlacedLightOffset[3] = { 0.0f, -415.0f, 0.0f };
+const f32 gSparkLightPeakRanges[9] = { 70.0f, 38.0f, 70.0f, 55.0f, 50.0f, 80.0f, 140.0f, 70.0f, 34.0f };
+const SparkSoundIds gSparkSoundIds = { { 1099, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108 } };
+const f32 gLightPulseBaseColors[3][3] = { { 128.0f, 59.5f, 59.5f }, { 187.0f, 59.5f, 59.5f }, { 128.0f, 17.5f,
+    0.0f } };
+const f32 gLightPulseAmplitudes[3][3] = { { 128.0f, 128.0f, 128.0f }, { 68.0f, 59.5f, 59.5f }, { 127.0f, 17.5f,
+    0.0f } };
+const f32 gLightPulseSpeeds[3] = { 0.0f, 0.1273f, 0.1273f };
+const f32 gLightFlickerLows[24] = {
     0.0f, 1.0f, 3.0f, 20.0f, 10.0f, 10.0f, 35.0f, 2.0f,
     0.0f, 1.0f, 5.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 30.0f, 30.0f, 10.0f, 3.0f, 0.0f, 0.0f, 0.0f,
 };
-const f32 D_800A67C0[24] = {
+const f32 gLightFlickerPivots[24] = {
     0.0f, 12.0f, 10.0f, 30.0f, 25.0f, 18.0f, 55.0f, 25.0f,
     14.0f, 8.0f, 30.0f, 70.0f, 10.0f, 15.0f, 80.0f, 18.0f,
     8.0f, 110.0f, 90.0f, 30.0f, 10.0f, 25.0f, 30.0f, 35.0f,
 };
-const f32 D_800A6820[24] = {
+const f32 gLightFlickerHighs[24] = {
     0.0f, 20.0f, 18.0f, 65.0f, 48.0f, 30.0f, 100.0f, 62.0f,
     60.0f, 19.0f, 60.0f, 255.0f, 50.0f, 40.0f, 255.0f, 44.0f,
     15.0f, 210.0f, 170.0f, 100.0f, 18.0f, 45.0f, 60.0f, 70.0f,
 };
-const f32 D_800A6880[5] = { 0.0f, 50.0f, 50.0f, 50.0f, 50.0f };
-const f32 D_800A6894[5] = { 0.0f, 15.0f, 15.0f, 15.0f, 15.0f };
-const f32 D_800A68A8[5] = { 0.0f, 0.0f, 15.5f, 31.0f, 46.5f };
-const f32 D_800A68BC[5] = { 10.0f, 12.0f, 12.0f, 12.0f, 12.0f };
-const f32 D_800A68D0[5] = { 10.0f, 25.0f, 25.0f, 25.0f, 25.0f };
-const f32 D_800A68E4[5] = { 10.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-const f32 D_800A68F8[3] = { 1.0f, 0.165333f, 0.165333f };
-const f32 D_800A6904[3] = { 1.0f, 102.0f, 102.0f };
-const f32 D_800A6910[3] = { 0.0f, 105.0f, 105.0f };
-const s32 D_800A691C[3] = { 5, 1, 1 };
-const s32 D_800A6928[3] = { 0, 4, 4 };
-const f32 D_800A6934[3] = { 1.0f, 6.0f, 6.0f };
-const f32 D_800A6940[3] = { 0.0f, 9.0f, 9.0f };
-const f32 D_800A694C[3] = { 255.0f, 155.0f, 255.0f };
-const f32 D_800A6958[3] = { 0.0f, 100.0f, 0.0f };
-const f32 D_800A6964[14] = {
+const f32 gLightCycleHighRanges[5] = { 0.0f, 50.0f, 50.0f, 50.0f, 50.0f };
+const f32 gLightCycleLowRanges[5] = { 0.0f, 15.0f, 15.0f, 15.0f, 15.0f };
+const f32 gLightCycleStartTimes[5] = { 0.0f, 0.0f, 15.5f, 31.0f, 46.5f };
+const f32 gLightCycleLowDurations[5] = { 10.0f, 12.0f, 12.0f, 12.0f, 12.0f };
+const f32 gLightCycleRampDurations[5] = { 10.0f, 25.0f, 25.0f, 25.0f, 25.0f };
+const f32 gLightCycleHighDurations[5] = { 10.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+const f32 gLightFlashDecay[3] = { 1.0f, 0.165333f, 0.165333f };
+const f32 gLightBurstDelays[3] = { 1.0f, 102.0f, 102.0f };
+const f32 gLightBurstDelayRanges[3] = { 0.0f, 105.0f, 105.0f };
+const s32 gLightBurstCounts[3] = { 5, 1, 1 };
+const s32 gLightBurstCountRanges[3] = { 0, 4, 4 };
+const f32 gLightFlashDelays[3] = { 1.0f, 6.0f, 6.0f };
+const f32 gLightFlashDelayRanges[3] = { 0.0f, 9.0f, 9.0f };
+const f32 gLightFlashBaseRanges[3] = { 255.0f, 155.0f, 255.0f };
+const f32 gLightFlashRangeSpans[3] = { 0.0f, 100.0f, 0.0f };
+const f32 gLightSwingCenters[14] = {
     127.0f, 25.0f, 40.0f, 80.0f, 85.0f, 90.0f, 60.0f, 87.0f,
     21.0f, 35.0f, 40.0f, 120.0f, 25.0f, 17.5f,
 };
-const f32 D_800A699C[14] = {
+const f32 gLightSwingAmplitudes[14] = {
     126.0f, 24.0f, 40.0f, 40.0f, 55.0f, 60.0f, 30.0f, 43.0f,
     20.0f, 35.0f, 30.0f, 50.0f, 15.0f, 12.5f,
 };
-const f32 D_800A69D4[14] = {
+const f32 gLightSwingSpeeds[14] = {
     0.1021f, 0.1021f, 0.1021f, 0.1021f, 0.1021f, 0.1021f, 0.2021f, 0.1021f,
     0.1021f, 0.39999998f, 0.1021f, 0.1021f, 0.1021f, 0.19999999f,
 };
-const Vec3f D_800A6A0C = { 0.0f, 35.0f, 73.0f };
+const Vec3f gSwingLightJointOffset = { 0.0f, 35.0f, 73.0f };
 
 s32 light_effect_swing(LightEffect *arg0) {
     light_swing_range((LightSwing *)(arg0 + 1), arg0);
@@ -228,8 +232,8 @@ s32 light_effect_follow_placed_object(LightEffect *arg0) {
     locals.matrix[12] = (f32)(*source)->x;
     locals.matrix[13] = (f32)(*source)->y;
     locals.matrix[14] = (f32)(*source)->z;
-    matrix_transform_point(locals.matrix, D_800A66B4[0], D_800A66B4[1],
-                  D_800A66B4[2], &locals.output[0], &locals.output[1],
+    matrix_transform_point(locals.matrix, gPlacedLightOffset[0], gPlacedLightOffset[1],
+                  gPlacedLightOffset[2], &locals.output[0], &locals.output[1],
                   &locals.output[2]);
     arg0->light->position[0] =
         (s16)(s32)locals.output[0];
@@ -635,39 +639,39 @@ LightEffect *light_effect_create_swing_28(PointLight *light, u8 arg1, s32 group)
     return result;
 }
 
-LightEffect *light_effect_create_sparks(PointLight *light, u8 arg1, u8 arg2, u8 callbackSet, u8 arg4,
+LightEffect *light_effect_create_sparks(PointLight *light, u8 sound, u8 preset, u8 callbackSet, u8 eventKey,
                     s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     struct {
-        f32 value0;
-        f32 value1;
-        f32 value2;
-        f32 value3;
-        s16 field10;
-        u8 selector;
+        f32 peak;
+        f32 range;
+        f32 speed;
+        f32 delay;
+        s16 count;
+        u8 sound;
         u8 pad;
     } payload;
     f32 value;
 
-    if ((s32)arg2 < 0) {
+    if ((s32)preset < 0) {
         return 0;
     }
-    if ((s32)arg2 >= 9) {
+    if ((s32)preset >= 9) {
         return 0;
     }
-    value = D_800A66C0[arg2];
-    payload.field10 = 0;
+    value = gSparkLightPeakRanges[preset];
+    payload.count = 0;
     descriptor.flags = 0;
-    payload.selector = arg1;
+    payload.sound = sound;
     descriptor.updateCallback = 4;
     descriptor.timer = 0x12C;
     descriptor.callbackSet = callbackSet;
-    payload.value1 = value;
-    payload.value2 = 0.0f;
-    payload.value3 = 0.0f;
-    payload.value0 = value;
-    result = light_effect_create_with_light(&descriptor, light, 0x14, arg4, group);
+    payload.range = value;
+    payload.speed = 0.0f;
+    payload.delay = 0.0f;
+    payload.peak = value;
+    result = light_effect_create_with_light(&descriptor, light, 0x14, eventKey, group);
     if (result != 0) {
         memcpy(result + 1, &payload, 0x14);
     }
@@ -725,10 +729,10 @@ s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void spark_play_sound(u16 arg0, s16 arg1, u8 arg2, s32 arg3,
                    Vec3f *arg4, s16 arg5, s16 arg6) {
-    GameLightSoundIds sp38;
+    SparkSoundIds ids;
 
-    sp38 = D_800A66E4;
-    sound_play(sp38.values[random_u32() % 10U], arg0, arg1, arg2,
+    ids = gSparkSoundIds;
+    sound_play(ids.values[random_u32() % 10U], arg0, arg1, arg2,
                    arg3, (s32)arg4->x,
                    (s32)arg4->y,
                    (s32)arg4->z, arg5, arg6);
@@ -895,38 +899,41 @@ f32 sinf(f32);
 f32 math_wrap_two_pi(f32);
 void light_set_ambient(s32, s32, s32, u8);
 
-typedef struct Light235 { f32 unk0, unk4, unk8, unkC, unk10, unk14, unk18, unk1C; } struct235;
+typedef struct LightColorPulse {
+    f32 red, green, blue, redAmplitude, greenAmplitude, blueAmplitude, angle, speed;
+} LightColorPulse;
 
-void ambient_light_update_pulse(TimedEffect *arg0) {
-    struct235 *v1 = (struct235 *)(arg0 + 1);
-    f32 s;
+void ambient_light_update_pulse(TimedEffect *effect) {
+    LightColorPulse *pulse = (LightColorPulse *)(effect + 1);
+    f32 sine;
 
-    s = sinf(v1->unk18);
-    light_set_ambient((u8)(v1->unk0 + (s * v1->unkC)), (u8)(v1->unk4 + (s * v1->unk10)),
-                  (u8)(v1->unk8 + (s * v1->unk14)), 0);
-    v1->unk18 += v1->unk1C * gFrameTimeStep;
-    v1->unk18 = math_wrap_two_pi(v1->unk18);
+    sine = sinf(pulse->angle);
+    light_set_ambient((u8)(pulse->red + (sine * pulse->redAmplitude)),
+                      (u8)(pulse->green + (sine * pulse->greenAmplitude)),
+                  (u8)(pulse->blue + (sine * pulse->blueAmplitude)), 0);
+    pulse->angle += pulse->speed * gFrameTimeStep;
+    pulse->angle = math_wrap_two_pi(pulse->angle);
 }
 
-LightEffect *light_effect_create_color_pulse(PointLight *light, u8 arg1, u8 callbackSet, u8 flags, s8 updateCallback,
-                    s16 timer, u8 arg6, s32 group) {
+LightEffect *light_effect_create_color_pulse(PointLight *light, u8 preset, u8 callbackSet, u8 flags, s8 updateCallback,
+                    s16 timer, u8 eventKey, s32 group) {
     typedef struct { f32 x; f32 y; f32 z; } Triple;
-    struct { Triple first; Triple second; f32 zero; f32 scale; } values;
+    struct { Triple baseColor; Triple amplitude; f32 angle; f32 speed; } values;
     LightSettings descriptor;
     LightEffect *result;
 
-    if (arg1 >= 3) {
+    if (preset >= 3) {
         return 0;
     }
-    values.first = ((const Triple *)D_800A670C)[arg1];
-    values.second = ((const Triple *)D_800A6730)[arg1];
-    values.zero = 0.0f;
-    values.scale = D_800A6754[arg1];
+    values.baseColor = ((const Triple *)gLightPulseBaseColors)[preset];
+    values.amplitude = ((const Triple *)gLightPulseAmplitudes)[preset];
+    values.angle = 0.0f;
+    values.speed = gLightPulseSpeeds[preset];
     descriptor.flags = flags;
     descriptor.updateCallback = updateCallback;
     descriptor.timer = timer;
     descriptor.callbackSet = callbackSet;
-    result = light_effect_create_with_light(&descriptor, light, 0x20, arg6, group);
+    result = light_effect_create_with_light(&descriptor, light, 0x20, eventKey, group);
     if (result != 0) {
         memcpy(result + 1, &values, 0x20);
     }
@@ -935,30 +942,30 @@ LightEffect *light_effect_create_color_pulse(PointLight *light, u8 arg1, u8 call
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);
 
-s32 light_effect_pulse_color(LightEffect *arg0) {
-    struct235 *v1 = (struct235 *)(arg0 + 1);
-    f32 s;
-    s = sinf(((struct235 *)(arg0 + 1))->unk18);
-    arg0->light->color[0] = v1->unk0 + (s * v1->unkC);
-    arg0->light->color[1] = v1->unk4 + (s * v1->unk10);
-    arg0->light->color[2] = v1->unk8 + (s * v1->unk14);
-    v1->unk18 += v1->unk1C * gFrameTimeStep;
-    v1->unk18 = math_wrap_two_pi(v1->unk18);
+s32 light_effect_pulse_color(LightEffect *effect) {
+    LightColorPulse *pulse = (LightColorPulse *)(effect + 1);
+    f32 sine;
+    sine = sinf(((LightColorPulse *)(effect + 1))->angle);
+    effect->light->color[0] = pulse->red + (sine * pulse->redAmplitude);
+    effect->light->color[1] = pulse->green + (sine * pulse->greenAmplitude);
+    effect->light->color[2] = pulse->blue + (sine * pulse->blueAmplitude);
+    pulse->angle += pulse->speed * gFrameTimeStep;
+    pulse->angle = math_wrap_two_pi(pulse->angle);
     return 1;
 }
 
-LightEffect *light_effect_create_flicker(PointLight *light, u8 arg1, u8 callbackSet, u8 flags, s16 timer,
-                    s8 updateCallback, u8 arg6, s32 group) {
+LightEffect *light_effect_create_flicker(PointLight *light, u8 preset, u8 callbackSet, u8 flags, s16 timer,
+                    s8 updateCallback, u8 eventKey, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     f32 values[8];
 
-    if (arg1 >= 0x18) {
+    if (preset >= 0x18) {
         return 0;
     }
-    values[0] = D_800A67C0[arg1];
-    values[1] = D_800A6760[arg1];
-    values[2] = D_800A6820[arg1];
+    values[0] = gLightFlickerPivots[preset];
+    values[1] = gLightFlickerLows[preset];
+    values[2] = gLightFlickerHighs[preset];
     values[3] = 1.0f;
     values[4] = 0.0f;
     values[5] = 10.0f;
@@ -968,7 +975,7 @@ LightEffect *light_effect_create_flicker(PointLight *light, u8 arg1, u8 callback
     descriptor.updateCallback = updateCallback;
     descriptor.timer = timer;
     descriptor.callbackSet = callbackSet;
-    result = light_effect_create_with_light(&descriptor, light, 0x20, arg6,
+    result = light_effect_create_with_light(&descriptor, light, 0x20, eventKey,
                            group);
     if (result != 0) {
         memcpy(result + 1, values, 0x20);
@@ -976,69 +983,71 @@ LightEffect *light_effect_create_flicker(PointLight *light, u8 arg1, u8 callback
     return result;
 }
 
-LightEffect *light_effect_create_flicker_at(LightSettings *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4,
-                   u8 objectMask, u8 disabled, s32 arg7, u8 arg8, u8 arg9,
+LightEffect *light_effect_create_flicker_at(LightSettings *settings, s32 *position, s32 red, s32 green, s32 blue,
+                   u8 objectMask, u8 disabled, s32 extraBytes, u8 preset, u8 eventKey,
                    s32 group) {
     LightEffect *result;
     f32 values[8];
 
-    if ((s32)arg8 >= 0x18) {
+    if ((s32)preset >= 0x18) {
         return 0;
     }
-    values[0] = D_800A67C0[arg8];
-    values[1] = D_800A6760[arg8];
-    values[2] = D_800A6820[arg8];
+    values[0] = gLightFlickerPivots[preset];
+    values[1] = gLightFlickerLows[preset];
+    values[2] = gLightFlickerHighs[preset];
     values[3] = 1.0f;
     values[4] = 0.0f;
     values[5] = 10.0f;
     values[6] = 0.2489f;
     values[7] = 127.0f;
-    result = light_effect_create(arg0, arg1, 0, arg2, arg3, arg4,
-                            (s32)objectMask, (s32)disabled, arg7 + 0x20,
-                            (s32)arg9, group);
+    result = light_effect_create(settings, position, 0, red, green, blue,
+                            (s32)objectMask, (s32)disabled, extraBytes + 0x20,
+                            (s32)eventKey, group);
     if (result != 0) {
         memcpy(result + 1, values, 0x20);
     }
     return result;
 }
 
-typedef struct Light6295CPayload {
+typedef struct LightCycle {
     f32 values[9];
     s8 phase;
     s8 phaseCallbacks[4];   // rows of gLightEffectCyclePhaseCallbacks called when phase 0 to 3 starts, -1 for none
-} Light6295CPayload;
+} LightCycle;
 
 /* zone_light_start_cycle adds the id of a placed object, which light_cycle_turn_on and light_cycle_turn_off look up. */
 typedef struct LightObjectSequence {
-    Light6295CPayload sequence;
+    LightCycle sequence;
     u8 pad2C[4];
     u8 objectId;
 } LightObjectSequence;
 
-LightEffect *light_effect_create_cycle(PointLight *light, u8 arg1, u8 callbackSet, u8 flags, s16 timer,
-                   s8 updateCallback, s8 arg6, s8 arg7, s8 arg8, s8 arg9,
-                   s32 arg10, u8 arg11, s32 group) {
+LightEffect *light_effect_create_cycle(PointLight *light, u8 preset, u8 callbackSet, u8 flags, s16 timer,
+                   s8 updateCallback, s8 lowCallback, s8 riseCallback, s8 highCallback, s8 fallCallback,
+                   s32 extraBytes, u8 eventKey, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
-    Light6295CPayload payload;
+    LightCycle payload;
 
-    if (arg1 >= 5) {
+    if (preset >= 5) {
         return 0;
     }
-    payload.phaseCallbacks[0] = arg6;
-    payload.phaseCallbacks[1] = arg7;
-    payload.phaseCallbacks[2] = arg8;
-    payload.phaseCallbacks[3] = arg9;
-    payload.values[0] = D_800A6880[arg1];
-    payload.values[1] = D_800A6894[arg1];
-    payload.values[2] = D_800A6880[arg1] - D_800A6894[arg1];
-    payload.values[3] = D_800A68A8[arg1];
-    payload.values[4] = D_800A68BC[arg1];
-    payload.values[5] = D_800A68BC[arg1] + D_800A68D0[arg1];
-    payload.values[6] = D_800A68BC[arg1] + D_800A68D0[arg1] + D_800A68E4[arg1];
-    payload.values[7] = D_800A68BC[arg1] + D_800A68D0[arg1] + D_800A68E4[arg1] + D_800A68D0[arg1];
-    // RULE-EXCEPTION: mixed spelling, the reference compares against the D_800A68BC load still in $f0 (c.lt.s at 0x151629FC) and reloads only values[3]; payload.values[4] scores 1194, a local grows the frame (1457)
-    if (payload.values[3] < D_800A68BC[arg1]) {
+    payload.phaseCallbacks[0] = lowCallback;
+    payload.phaseCallbacks[1] = riseCallback;
+    payload.phaseCallbacks[2] = highCallback;
+    payload.phaseCallbacks[3] = fallCallback;
+    payload.values[0] = gLightCycleHighRanges[preset];
+    payload.values[1] = gLightCycleLowRanges[preset];
+    payload.values[2] = gLightCycleHighRanges[preset] - gLightCycleLowRanges[preset];
+    payload.values[3] = gLightCycleStartTimes[preset];
+    payload.values[4] = gLightCycleLowDurations[preset];
+    payload.values[5] = gLightCycleLowDurations[preset] + gLightCycleRampDurations[preset];
+    payload.values[6] = gLightCycleLowDurations[preset] + gLightCycleRampDurations[preset] +
+                        gLightCycleHighDurations[preset];
+    payload.values[7] = gLightCycleLowDurations[preset] + gLightCycleRampDurations[preset] +
+                        gLightCycleHighDurations[preset] + gLightCycleRampDurations[preset];
+    // RULE-EXCEPTION: mixed spelling, the reference compares against the gLightCycleLowDurations load still in $f0 (c.lt.s at 0x151629FC) and reloads only values[3]; payload.values[4] scores 1194, a local grows the frame (1457)
+    if (payload.values[3] < gLightCycleLowDurations[preset]) {
         payload.phase = 0;
     } else if (payload.values[3] < payload.values[5]) {
         payload.phase = 1;
@@ -1053,34 +1062,34 @@ LightEffect *light_effect_create_cycle(PointLight *light, u8 arg1, u8 callbackSe
     descriptor.updateCallback = updateCallback;
     descriptor.timer = timer;
     descriptor.callbackSet = callbackSet;
-    payload.values[8] = 1.0f / D_800A68D0[arg1];
-    result = light_effect_create_with_light(&descriptor, light, arg10 + 0x30, arg11, group);
+    payload.values[8] = 1.0f / gLightCycleRampDurations[preset];
+    result = light_effect_create_with_light(&descriptor, light, extraBytes + 0x30, eventKey, group);
     if (result != 0) {
         memcpy(result + 1, &payload, 0x30);
     }
     return result;
 }
 
-s32 light_effect_update_cycle(LightEffect *arg0) {
+s32 light_effect_update_cycle(LightEffect *effect) {
     u8 previous;
     s32 index;
-    Light6295CPayload *state;
+    LightCycle *state;
 
-    previous = ((Light6295CPayload *)(arg0 + 1))->phase;
-    state = (Light6295CPayload *)(arg0 + 1);
+    previous = ((LightCycle *)(effect + 1))->phase;
+    state = (LightCycle *)(effect + 1);
     if (state->values[3] < state->values[4]) {
-        arg0->light->range = (u32)state->values[1];
+        effect->light->range = (u32)state->values[1];
         state->phase = 0;
     } else if (state->values[3] < state->values[5]) {
         f32 level = state->values[8] * (state->values[3] - state->values[4]);
-        arg0->light->range = (u32)(state->values[2] * level + state->values[1]);
+        effect->light->range = (u32)(state->values[2] * level + state->values[1]);
         state->phase = 1;
     } else if (state->values[3] < state->values[6]) {
-        arg0->light->range = (u32)state->values[0];
+        effect->light->range = (u32)state->values[0];
         state->phase = 2;
     } else {
         f32 level = 1.0f - state->values[8] * (state->values[3] - state->values[6]);
-        arg0->light->range = (u32)(state->values[2] * level + state->values[1]);
+        effect->light->range = (u32)(state->values[2] * level + state->values[1]);
         state->phase = 3;
     }
     if (previous != (u8)state->phase) {
@@ -1092,7 +1101,7 @@ s32 light_effect_update_cycle(LightEffect *arg0) {
         case 3: index = state->phaseCallbacks[3]; break;
         }
         if (index != -1) {
-            gLightEffectCyclePhaseCallbacks[index](arg0);
+            gLightEffectCyclePhaseCallbacks[index](effect);
         }
     }
     state->values[3] += gFrameTimeStep;
@@ -1126,50 +1135,50 @@ void light_cycle_turn_off(LightEffect *arg0) {
     beam_effect_send_event(sp1C, 0x25);
 }
 
-typedef struct Light62FACPayload {
+typedef struct LightFlashBurst {
     f32 range;
-    f32 field_4;
-    f32 field_8;
-    f32 field_C;
-    f32 field_10;
-    s32 field_14;
-    s32 field_18;
-    s32 field_1C;
-    f32 field_20;
-    f32 field_24;
-    f32 field_28;
-    f32 field_2C;
-    f32 field_30;
-} Light62FACPayload;
+    f32 decay;
+    f32 burstTimer;
+    f32 burstDelay;
+    f32 burstDelayRange;
+    s32 flashesLeft;
+    s32 minFlashes;
+    s32 flashCountRange;
+    f32 flashTimer;
+    f32 flashDelay;
+    f32 flashDelayRange;
+    f32 baseRange;
+    f32 rangeSpan;
+} LightFlashBurst;
 
-LightEffect *light_effect_create_flashes(PointLight *light, u8 arg1, u8 callbackSet, u8 flags,
-                    s16 timer, s8 updateCallback, u8 arg6, s32 group) {
+LightEffect *light_effect_create_flashes(PointLight *light, u8 preset, u8 callbackSet, u8 flags,
+                    s16 timer, s8 updateCallback, u8 eventKey, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
-    Light62FACPayload payload;
+    LightFlashBurst payload;
 
-    if (arg1 >= 3) {
+    if (preset >= 3) {
         return 0;
     }
     payload.range = 0.0f;
-    payload.field_4 = D_800A68F8[arg1];
-    payload.field_8 = 0.0f;
-    payload.field_C = D_800A6904[arg1];
-    payload.field_10 = D_800A6910[arg1];
-    payload.field_14 = 0;
-    payload.field_18 = D_800A691C[arg1];
-    payload.field_1C = D_800A6928[arg1];
-    payload.field_20 = 0.0f;
-    payload.field_24 = D_800A6934[arg1];
-    payload.field_28 = D_800A6940[arg1];
-    payload.field_2C = D_800A694C[arg1];
-    payload.field_30 = D_800A6958[arg1];
+    payload.decay = gLightFlashDecay[preset];
+    payload.burstTimer = 0.0f;
+    payload.burstDelay = gLightBurstDelays[preset];
+    payload.burstDelayRange = gLightBurstDelayRanges[preset];
+    payload.flashesLeft = 0;
+    payload.minFlashes = gLightBurstCounts[preset];
+    payload.flashCountRange = gLightBurstCountRanges[preset];
+    payload.flashTimer = 0.0f;
+    payload.flashDelay = gLightFlashDelays[preset];
+    payload.flashDelayRange = gLightFlashDelayRanges[preset];
+    payload.baseRange = gLightFlashBaseRanges[preset];
+    payload.rangeSpan = gLightFlashRangeSpans[preset];
     descriptor.flags = flags;
     descriptor.updateCallback = updateCallback;
     descriptor.timer = timer;
     descriptor.callbackSet = callbackSet;
     result = light_effect_create_with_light(&descriptor, light, 0x34,
-                           arg6, group);
+                           eventKey, group);
     if (result != 0) {
         memcpy(result + 1, &payload, 0x34);
     }
@@ -1180,13 +1189,13 @@ LightEffect *light_effect_create_flashes(PointLight *light, u8 arg1, u8 callback
 s32 music_get_cue(s32 *, s32 *);
 s32 guRandom(void);
 
-s32 light_effect_update_flashes(LightEffect *arg0) {
-    Light62FACPayload *state;
+s32 light_effect_update_flashes(LightEffect *effect) {
+    LightFlashBurst *state;
     PointLight *light;
     s32 sound[2];
 
-    light = arg0->light;
-    state = (Light62FACPayload *)(arg0 + 1);
+    light = effect->light;
+    state = (LightFlashBurst *)(effect + 1);
     if (light->disabled == 1) {
         return 1;
     }
@@ -1195,34 +1204,34 @@ s32 light_effect_update_flashes(LightEffect *arg0) {
         s32 ticks;
 
         for (ticks = gFrameTicks; ticks != 0; ticks--) {
-            state->range -= state->range * state->field_4;
+            state->range -= state->range * state->decay;
         }
     }
-    if (state->field_14 > 0) {
-        state->field_20 -= gFrameTimeStep;
-        if (state->field_20 < 0.0f) {
-            state->range = random_fraction() * state->field_30 + state->field_2C;
-            state->field_20 = random_fraction() * state->field_28 + state->field_24;
+    if (state->flashesLeft > 0) {
+        state->flashTimer -= gFrameTimeStep;
+        if (state->flashTimer < 0.0f) {
+            state->range = random_fraction() * state->rangeSpan + state->baseRange;
+            state->flashTimer = random_fraction() * state->flashDelayRange + state->flashDelay;
             {
                 // RULE-EXCEPTION: compiler-deleted, the dead initialiser makes volume take $a2 and pitch $a3 (0x1516335C/0x15163358); without it the two swap (score 30)
                 s32 volume = 0;
                 s32 pitch;
 
-                pitch = guRandom() % 1200 + state->field_14 * 800 - 2400;
-                volume = 60 - state->field_14 * 10;
+                pitch = guRandom() % 1200 + state->flashesLeft * 800 - 2400;
+                volume = 60 - state->flashesLeft * 10;
                 // RULE-EXCEPTION: write-only store, the reference stores volume and pitch to sp+0x20/0x24 (0x15163360/0x15163364) and never reads them; without the stores the frame is 0x20 (score 3690)
                 sound[0] = volume;
                 sound[1] = pitch;
                 music_get_cue(0, 0);
             }
-            state->field_14--;
+            state->flashesLeft--;
         }
     } else {
-        state->field_8 -= gFrameTimeStep;
-        if (state->field_8 < 0.0f) {
-            state->field_14 = random_u32() % (u32)(state->field_1C + 1) + state->field_18;
-            state->field_20 = 0.0f;
-            state->field_8 = random_fraction() * state->field_10 + state->field_C;
+        state->burstTimer -= gFrameTimeStep;
+        if (state->burstTimer < 0.0f) {
+            state->flashesLeft = random_u32() % (u32)(state->flashCountRange + 1) + state->minFlashes;
+            state->flashTimer = 0.0f;
+            state->burstTimer = random_fraction() * state->burstDelayRange + state->burstDelay;
         }
     }
     return 1;
@@ -1236,75 +1245,75 @@ typedef struct LightTarget {
     u8 eventCallback;       // row of gLightEffectPointersEventCallbacks with callbackSet 0x1F
 } LightTarget;
 
-LightEffect *light_effect_create_at_pointers(LightSettings *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s8 updateCallback,
-                  u8 eventCallback, u8 range, u8 arg7, u8 arg8, u8 arg9, u8 objectMask,
-                  u8 disabled, s32 arg12, u8 arg13, s32 group) {
+LightEffect *light_effect_create_at_pointers(LightSettings *settings, f32 *x, f32 *y, f32 *z, s8 updateCallback,
+                  u8 eventCallback, u8 range, u8 red, u8 green, u8 blue, u8 objectMask,
+                  u8 disabled, s32 dataSize, u8 eventKey, s32 group) {
     LightEffect *result;
     LightTarget payload;
     s32 position[3];
 
-    payload.x = arg1;
-    payload.y = arg2;
-    payload.z = arg3;
+    payload.x = x;
+    payload.y = y;
+    payload.z = z;
     payload.updateCallback = updateCallback;
     payload.eventCallback = eventCallback;
-    position[0] = (s32)*arg1;
-    position[1] = (s32)*arg2;
-    position[2] = (s32)*arg3;
-    result = light_effect_create(arg0, position, (s32)range, (s32)arg7,
-                            (s32)arg8, (s32)arg9, (s32)objectMask, (s32)disabled,
-                            arg12 + sizeof(payload), (s32)arg13, group);
+    position[0] = (s32)*x;
+    position[1] = (s32)*y;
+    position[2] = (s32)*z;
+    result = light_effect_create(settings, position, (s32)range, (s32)red,
+                            (s32)green, (s32)blue, (s32)objectMask, (s32)disabled,
+                            dataSize + sizeof(payload), (s32)eventKey, group);
     if (result != 0) {
         memcpy(result + 1, &payload, sizeof(payload));
     }
     return result;
 }
 
-s32 light_effect_follow_pointers(LightEffect *arg0) {
+s32 light_effect_follow_pointers(LightEffect *effect) {
     s32 result;
     s8 *handler;
 
     result = 1;
-    handler = &((LightTarget *)(arg0 + 1))->updateCallback;
-    arg0->light->position[0] = (s16)(s32)*((LightTarget *)(arg0 + 1))->x;
-    arg0->light->position[1] = (s16)(s32)*((LightTarget *)(arg0 + 1))->y;
-    arg0->light->position[2] = (s16)(s32)*((LightTarget *)(arg0 + 1))->z;
-    if (((LightTarget *)(arg0 + 1))->updateCallback != -1) {
-        return gLightEffectPointersUpdateCallbacks[*handler](arg0);
+    handler = &((LightTarget *)(effect + 1))->updateCallback;
+    effect->light->position[0] = (s16)(s32)*((LightTarget *)(effect + 1))->x;
+    effect->light->position[1] = (s16)(s32)*((LightTarget *)(effect + 1))->y;
+    effect->light->position[2] = (s16)(s32)*((LightTarget *)(effect + 1))->z;
+    if (((LightTarget *)(effect + 1))->updateCallback != -1) {
+        return gLightEffectPointersUpdateCallbacks[*handler](effect);
     }
     return result;
 }
 
-void light_effect_pointers_event(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void light_effect_pointers_event(LightEffect *effect, EffectEvent *event, u8 code) {
     u8 *handler;
 
-    handler = &((LightTarget *)(arg0 + 1))->eventCallback;
-    if (gLightEffectPointersEventCallbacks[((LightTarget *)(arg0 + 1))->eventCallback] != 0) {
-        gLightEffectPointersEventCallbacks[*handler](arg0, arg1, arg2);
+    handler = &((LightTarget *)(effect + 1))->eventCallback;
+    if (gLightEffectPointersEventCallbacks[((LightTarget *)(effect + 1))->eventCallback] != 0) {
+        gLightEffectPointersEventCallbacks[*handler](effect, event, code);
     }
 }
 
-LightEffect *light_effect_create_swing(PointLight *light, u8 arg1, u8 callbackSet, s16 timer, u8 flags,
-                    s32 arg5, u8 arg6, s32 group) {
+LightEffect *light_effect_create_swing(PointLight *light, u8 preset, u8 callbackSet, s16 timer, u8 flags,
+                    s32 arg5, u8 eventKey, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     f32 values[4];
 
-    if (arg1 < 0) {
+    if (preset < 0) {
         return 0;
     }
-    if (arg1 >= 0xE) {
+    if (preset >= 0xE) {
         return 0;
     }
-    values[0] = D_800A6964[arg1];
-    values[1] = D_800A699C[arg1];
+    values[0] = gLightSwingCenters[preset];
+    values[1] = gLightSwingAmplitudes[preset];
     values[2] = random_fraction() * 6.2831855f;
-    values[3] = D_800A69D4[arg1];
+    values[3] = gLightSwingSpeeds[preset];
     descriptor.flags = flags;
     descriptor.updateCallback = 1;
     descriptor.timer = timer;
     descriptor.callbackSet = callbackSet;
-    result = light_effect_create_with_light(&descriptor, light, 0x10, arg6, group);
+    result = light_effect_create_with_light(&descriptor, light, 0x10, eventKey, group);
     if (result != 0) {
         memcpy(result + 1, values, 0x10);
     }
@@ -1328,14 +1337,14 @@ s32 light_effect_update_half_swing(LightEffect *arg0) {
     }
     return 1;
 }
-void light_effect_create_without_update(PointLight *light, u8 callbackSet, u8 arg2, s32 group) {
-    LightSettings sp20;
+void light_effect_create_without_update(PointLight *light, u8 callbackSet, u8 eventKey, s32 group) {
+    LightSettings settings;
 
-    sp20.flags = 0;
-    sp20.updateCallback = -1;
-    sp20.timer = 0x12C;
-    sp20.callbackSet = callbackSet;
-    light_effect_create_with_light(&sp20, light, 0, arg2, group);
+    settings.flags = 0;
+    settings.updateCallback = -1;
+    settings.timer = 0x12C;
+    settings.callbackSet = callbackSet;
+    light_effect_create_with_light(&settings, light, 0, eventKey, group);
 }
 LightEffect *light_effect_create_with_settings(PointLight *light, u8 flags, s8 updateCallback, s16 timer, u8 callbackSet,
                     s32 arg5, u8 arg6, s32 group) {
@@ -1387,63 +1396,65 @@ void light_effect_inverse_switch_event(LightEffect *arg0, EffectEvent *arg1, u8 
     }
 }
 
-LightEffect *func_15163A60(u8 objectId, u8 arg1, s32 group) {
-    LightEffect *sp64;
-    LightSettings sp5C;
+LightEffect *light_effect_create_green_swing_for_object(u8 objectId, u8 eventKey, s32 group) {
+    LightEffect *result;
+    LightSettings settings;
     f32 values[4];
-    PlacedObject *sp48;
+    PlacedObject *object;
     s32 position[3];
 
-    sp48 = placed_object_find_by_id(objectId);
-    if (sp48 == 0) {
+    object = placed_object_find_by_id(objectId);
+    if (object == 0) {
         return 0;
     }
-    values[0] = D_800A6964[6];
-    values[1] = D_800A699C[6];
+    values[0] = gLightSwingCenters[6];
+    values[1] = gLightSwingAmplitudes[6];
     values[2] = random_fraction() * 6.2831855f;
-    values[3] = D_800A69D4[6];
-    position[0] = sp48->x;
-    position[1] = sp48->y;
-    position[2] = sp48->z;
-    sp5C.flags = 2;
-    sp5C.updateCallback = 0x11;
-    sp5C.timer = 0x12C;
-    sp5C.callbackSet = 5;
-    sp64 = light_effect_create(&sp5C, position, (s32)D_800A6964[6], 0, 0xFF, 0, 0xFF, 0, 0x14, arg1, group);
-    if (sp64 != 0) {
-        memcpy(sp64 + 1, values, 0x10);
-        memcpy((LightSwing *)(sp64 + 1) + 1, (void *)&sp48, 4);
+    values[3] = gLightSwingSpeeds[6];
+    position[0] = object->x;
+    position[1] = object->y;
+    position[2] = object->z;
+    settings.flags = 2;
+    settings.updateCallback = 0x11;
+    settings.timer = 0x12C;
+    settings.callbackSet = 5;
+    result = light_effect_create(&settings, position, (s32)gLightSwingCenters[6], 0, 0xFF, 0, 0xFF, 0, 0x14,
+                                 eventKey, group);
+    if (result != 0) {
+        memcpy(result + 1, values, 0x10);
+        memcpy((LightSwing *)(result + 1) + 1, (void *)&object, 4);
     }
-    return sp64;
+    return result;
 }
 s32 light_effect_swing(LightEffect *);
 
-s32 light_effect_swing_with_object(LightEffect *arg0) {
-    PlacedObject *data;
+s32 light_effect_swing_with_object(LightEffect *effect) {
+    PlacedObject *object;
 
-    if (light_effect_swing(arg0) == 0) {
+    if (light_effect_swing(effect) == 0) {
         return 0;
     }
-    data = *(PlacedObject **)((LightSwing *)(arg0 + 1) + 1);
-    if (data->disabled == 1) {
+    object = *(PlacedObject **)((LightSwing *)(effect + 1) + 1);
+    if (object->disabled == 1) {
         return 0;
     }
     return 1;
 }
 
-LightEffect *light_effect_create_swing_at_joint(Actor *actor, u8 arg1, s32 arg2) {
-    LightEffect *var_v1;
+LightEffect *light_effect_create_swing_at_joint(Actor *actor, u8 eventKey, s32 group) {
+    LightEffect *result;
     f32 values[4];
 
-    values[0] = D_800A6964[6];
-    values[1] = D_800A699C[6];
+    values[0] = gLightSwingCenters[6];
+    values[1] = gLightSwingAmplitudes[6];
     values[2] = random_fraction() * 6.2831855f;
-    values[3] = D_800A69D4[6];
-    var_v1 = light_effect_create_at_joint(actor, 1, &D_800A6A0C, 2, 0x12C, 0x64, 0, 0xFF, 0, 0xFF, 0, 0, 0x10, 1, arg1, arg2);
-    if (var_v1 != 0) {
-        memcpy((LightJoint *)(var_v1 + 1) + 1, values, 0x10);
+    values[3] = gLightSwingSpeeds[6];
+    result = light_effect_create_at_joint(actor, 1, &gSwingLightJointOffset, 2, 0x12C, 0x64, 0, 0xFF, 0, 0xFF, 0, 0,
+                                          0x10, 1, eventKey, group);
+    if (result != 0) {
+        memcpy((LightJoint *)(result + 1) + 1, values, 0x10);
     }
-    return var_v1;
+    return result;
 }
 s32 light_effect_swing_at_joint(LightEffect *arg0) {
     light_swing_range((LightSwing *)((LightJoint *)(arg0 + 1) + 1), arg0);
@@ -1452,21 +1463,21 @@ s32 light_effect_swing_at_joint(LightEffect *arg0) {
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);
 
-void light_swing_range(LightSwing *arg0, LightEffect *arg1) {
+void light_swing_range(LightSwing *swing, LightEffect *light) {
     LightSwing *state;
     LightEffect *owner;
     f32 factor;
 
-    state = arg0;
-    owner = arg1;
+    state = swing;
+    owner = light;
     factor = sinf(state->angle);
     owner->light->range =
         (s8)(u32)(state->middle + (state->amplitude * factor));
     state->angle += state->speed * gFrameTimeStep;
     state->angle = math_wrap_two_pi(state->angle);
 }
-void light_flicker_range(LightEffect *arg0, LightFlicker *arg1) {
-    LightFlicker *state = arg1;
+void light_flicker_range(LightEffect *effect, LightFlicker *flicker) {
+    LightFlicker *state = flicker;
     f32 current;
 
     state->timer -= gFrameTimeStep;
@@ -1481,7 +1492,7 @@ void light_flicker_range(LightEffect *arg0, LightFlicker *arg1) {
         }
     }
     state->range += (state->target - state->range) * state->weight;
-    arg0->light->range =
+    effect->light->range =
         (s8)(u32)state->range;
 }
 s32 light_move_to_actor(LightEffect *arg0, LightOwner *arg1) {
@@ -1681,19 +1692,21 @@ typedef struct LightPendulum {
 
 void light_set_pendulum_position(LightEffect *arg0, Vec3f *arg1, s32 arg2, f32 arg3, f32 arg4);
 
-s32 light_effect_update_pendulum(LightEffect *arg0) {
+s32 light_effect_update_pendulum(LightEffect *effect) {
     f32 angleScale;
-    PlacedObject *temp_v0;
+    PlacedObject *object;
 
-    temp_v0 = ((LightPendulum *)(arg0 + 1))->object;
-    angleScale = ((LightPendulum *)(arg0 + 1))->angleScale;
-    light_set_pendulum_position(arg0, &((LightPendulum *)(arg0 + 1))->position, ((LightPendulum *)(arg0 + 1))->length, temp_v0->angleX * angleScale, temp_v0->angleZ * angleScale);
+    object = ((LightPendulum *)(effect + 1))->object;
+    angleScale = ((LightPendulum *)(effect + 1))->angleScale;
+    light_set_pendulum_position(effect, &((LightPendulum *)(effect + 1))->position,
+                                ((LightPendulum *)(effect + 1))->length, object->angleX * angleScale,
+                                object->angleZ * angleScale);
     return 1;
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_rotate(void *, f32, f32, f32);
 
-void light_set_pendulum_position(LightEffect *arg0, Vec3f *arg1, s32 arg2, f32 arg3, f32 arg4) {
+void light_set_pendulum_position(LightEffect *effect, Vec3f *origin, s32 offsetBits, f32 angleX, f32 angleZ) {
     struct {
         s32 pad_28;
         f32 matrix[12];
@@ -1702,35 +1715,35 @@ void light_set_pendulum_position(LightEffect *arg0, Vec3f *arg1, s32 arg2, f32 a
         f32 output[3];
     } locals;
 
-    matrix_rotate(locals.matrix, arg3, 0.0f, arg4);
-    locals.input[0] = arg1->x;
-    locals.input[1] = arg1->y;
-    locals.input[2] = arg1->z;
-    matrix_transform_point(locals.matrix, 0.0f, *(f32 *)&arg2, 0.0f,
+    matrix_rotate(locals.matrix, angleX, 0.0f, angleZ);
+    locals.input[0] = origin->x;
+    locals.input[1] = origin->y;
+    locals.input[2] = origin->z;
+    matrix_transform_point(locals.matrix, 0.0f, *(f32 *)&offsetBits, 0.0f,
                   &locals.output[0], &locals.output[1], &locals.output[2]);
-    arg0->light->position[0] = (s16)(s32)locals.output[0];
-    arg0->light->position[1] = (s16)(s32)locals.output[1];
-    arg0->light->position[2] = (s16)(s32)locals.output[2];
+    effect->light->position[0] = (s16)(s32)locals.output[0];
+    effect->light->position[1] = (s16)(s32)locals.output[1];
+    effect->light->position[2] = (s16)(s32)locals.output[2];
 }
-void func_1511172C(s32);
+void sky_set_selection(s32);
 
-void func_151645C4(u8 arg0) {
-    D_800DCDD0 = arg0;
-    if (arg0 != 0) {
+void level_set_flare_lighting(u8 enabled) {
+    gLevelFlareEnabled = enabled;
+    if (enabled != 0) {
         switch (gLevel) {
         case LEVEL_W1_COG_LAND:
-            func_1511172C(4);
+            sky_set_selection(4);
             return;
         case LEVEL_THE_WINDMILL:
             point_light_set_group_disabled(0xA, 1);
-            func_1511172C(4);
+            sky_set_selection(4);
         case LEVEL_W5_BANK_ENTRANCE:
-            gAmbientLightColor[0] = D_800886F0[0];
-            gAmbientLightColor[1] = D_800886F0[1];
-            gAmbientLightColor[2] = D_800886F0[2];
-            gSceneHeader->color[0] = D_800886F4[0];
-            gSceneHeader->color[1] = D_800886F4[1];
-            gSceneHeader->color[2] = D_800886F4[2];
+            gAmbientLightColor[0] = gFlareOnAmbientColor[0];
+            gAmbientLightColor[1] = gFlareOnAmbientColor[1];
+            gAmbientLightColor[2] = gFlareOnAmbientColor[2];
+            gSceneHeader->color[0] = gFlareOnSceneColor[0];
+            gSceneHeader->color[1] = gFlareOnSceneColor[1];
+            gSceneHeader->color[2] = gFlareOnSceneColor[2];
             return;
         case LEVEL_W1_DOG_FISH:
         case LEVEL_W1_BARN_OUTSIDE:
@@ -1744,19 +1757,19 @@ void func_151645C4(u8 arg0) {
     case LEVEL_W1_DOG_FISH:
     case LEVEL_W1_BARN_OUTSIDE:
     case LEVEL_W5_BANK_ENTRANCE:
-        func_1511172C(6);
-        gAmbientLightColor[0] = D_800886F8[0];
-        gAmbientLightColor[1] = D_800886F8[1];
-        gAmbientLightColor[2] = D_800886F8[2];
+        sky_set_selection(6);
+        gAmbientLightColor[0] = gFlareOffAmbientColor[0];
+        gAmbientLightColor[1] = gFlareOffAmbientColor[1];
+        gAmbientLightColor[2] = gFlareOffAmbientColor[2];
         gSceneHeader->color[0] = 0xFF;
         gSceneHeader->color[1] = 0xFF;
         gSceneHeader->color[2] = 0xFF;
         return;
     case LEVEL_W1_COG_LAND:
-        func_1511172C(6);
+        sky_set_selection(6);
         return;
     case LEVEL_W1_TRAINING:
-        func_1511172C(1);
+        sky_set_selection(1);
         return;
     default:
         return;
@@ -1787,7 +1800,7 @@ s32 (*gLightEffectUpdateCallbacks[])(LightEffect *) = {
     light_effect_follow_pulse_track,
     light_effect_swing_with_object,
     light_effect_flicker_on_actor,
-    func_150EAE24,
+    light_effect_move_over_ground,
     light_effect_update_fade,
     light_effect_follow_object_point,
     light_effect_follow_model_tilt,
@@ -1813,8 +1826,8 @@ void (*gLightEffectEventCallbacks[])(LightEffect *, EffectEvent *, u8) = {
 };
 u8 (*gLightEffectJointCallbacks[])(LightEffect *) = {
     (u8 (*)(LightEffect *))light_effect_swing_at_joint,
-    (u8 (*)(LightEffect *))func_150B66DC,
-    (u8 (*)(LightEffect *))func_150D88AC,
+    (u8 (*)(LightEffect *))light_effect_joint_set_range_from_texture,
+    (u8 (*)(LightEffect *))light_effect_joint_test_expression,
     (u8 (*)(LightEffect *))light_effect_joint_test_neutral_expression,
 };
 void (*gLightEffectFreeLaterCallbacks[])(LightEffect *) = {
@@ -1825,7 +1838,7 @@ void (*gLightEffectFreeLaterCallbacks[])(LightEffect *) = {
     light_effect_free_later,
     light_effect_free_later,
     light_effect_free_later,
-    func_15101238,
+    actor_beam_light_free_later,
     light_effect_free_later,
     light_effect_free_later,
     light_effect_free_later,
@@ -1851,11 +1864,11 @@ void (*gLightEffectFreeLaterCallbacks[])(LightEffect *) = {
     light_effect_free_later,
     light_effect_free_later,
     light_effect_free_later,
-    func_150F0390,
+    lightning_beam_light_free_later,
     flamethrower_light_free_later,
     light_effect_free_later,
     light_effect_free_later,
-    func_15190464,
+    character_fire_light_free_later,
     light_effect_free_later,
     light_effect_free_later,
     light_effect_free_later,
@@ -1869,7 +1882,7 @@ void (*gLightEffectFreeCallbacks[])(LightEffect *) = {
     light_effect_free,
     light_effect_free,
     light_effect_free,
-    func_15101260,
+    actor_beam_light_free,
     light_effect_free,
     light_effect_free,
     light_effect_free,
@@ -1895,11 +1908,11 @@ void (*gLightEffectFreeCallbacks[])(LightEffect *) = {
     light_effect_free,
     light_effect_free,
     light_effect_free,
-    func_150F03BC,
+    lightning_beam_light_free,
     flamethrower_light_free,
     light_effect_free,
     light_effect_free,
-    func_15190490,
+    character_fire_light_free,
     light_effect_free,
     light_effect_free,
     light_effect_free,
@@ -1907,7 +1920,7 @@ void (*gLightEffectFreeCallbacks[])(LightEffect *) = {
 };
 void (*gLightEffectActorEventCallbacks[])(LightEffect *, EffectEvent *, u8) = {
     NULL,
-    func_150F1684,
+    actor_glow_light_event,
     NULL,
 };
 void (*gLightEffectCyclePhaseCallbacks[])(LightEffect *) = {
@@ -1915,7 +1928,7 @@ void (*gLightEffectCyclePhaseCallbacks[])(LightEffect *) = {
     light_cycle_turn_off,
 };
 s32 (*gLightEffectPointersUpdateCallbacks[])(LightEffect *) = {
-    func_151BD2BC,
+    lit_projectile_light_check_owner,
 };
 void (*gLightEffectPointersEventCallbacks[])(LightEffect *, EffectEvent *, u8) = {
     NULL,

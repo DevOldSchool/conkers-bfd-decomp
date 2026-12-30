@@ -111,40 +111,40 @@ void level_w5_throne_room_init(void) {
         memcpy((void *)(result + 0x170), &extra, 0x1CU);
     }
 }
-typedef struct Game3E890Motion {
+typedef struct UndersideBeamMotion {
     void *owner;
     u8 id;
-    f32 field08, field0C, field10, field14, field18, field1C, field20;
-    f32 field24, field28, field2C, field30, field34, field38, field3C;
-    f32 field40, field44, field48, field4C;
+    f32 widthBase, heightBase, widthRange, shortHeightRange, targetWidth, targetHeight, longHeightRange;
+    f32 widthTimer, heightTimer, alphaBase, alphaRange, targetAlpha, alphaTimer, alpha;
+    f32 widthScale, lengthScale, targetWidthScale, targetLengthScale;
     void *controller;
-    f32 size;
-    s8 active;
-} Game3E890Motion;
+    f32 ownerScale;
+    s8 flags;
+} UndersideBeamMotion;
 
-typedef struct Game3E890Object {
+typedef struct UndersideBeamController {
     u8 unk_00[0x28];
-    Game3E890Controller controller;
-} Game3E890Object;
+    UndersideBeamState controller;
+} UndersideBeamController;
 
 void *memcpy(void *, const void *, u32);
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
-void actor_create_underside_beam(Actor *owner, u8 arg1, s32 group) {
-    Game3E890Object *created;
-    Game3E890Controller controller;
-    Game3E890Controller *state;
+void actor_create_underside_beam(Actor *owner, u8 eventKey, s32 group) {
+    UndersideBeamController *created;
+    UndersideBeamState controller;
+    UndersideBeamState *state;
 
     controller.owner = owner;
     controller.id = owner->unique_id;
     controller.effect = NULL;
     controller.light = 0;
-    created = timer_callback_object_create(0x12C, -1, 0x54, -1, 0, 0x34, 0x10, arg1, group);
+    created = timer_callback_object_create(0x12C, -1, 0x54, -1, 0, 0x34, 0x10, eventKey, group);
     state = &created->controller;
     if (created != NULL) {
         memcpy(state, &controller, 0x10);
         {
-            Game3E890Motion motion;
+            UndersideBeamMotion motion;
             BeamEffectParams effect;
             struct {
                 LightSettings settings;
@@ -152,24 +152,24 @@ void actor_create_underside_beam(Actor *owner, u8 arg1, s32 group) {
             } light;
             s32 mode;
 
-            motion.active = 0;
-            motion.size = (owner->xz_scale + owner->y_scale) * 0.5f;
+            motion.flags = 0;
+            motion.ownerScale = (owner->xz_scale + owner->y_scale) * 0.5f;
             motion.owner = owner;
             motion.id = owner->unique_id;
-            motion.field08 = 15.045272f;
-            motion.field10 = 5.8676558f;
-            motion.field18 = 12.111444f;
-            motion.field0C = 0.396174f;
-            motion.field24 = 0.0f;
-            motion.field28 = 0.0f;
-            motion.field38 = 0.0f;
+            motion.widthBase = 15.045272f;
+            motion.widthRange = 5.8676558f;
+            motion.targetWidth = 12.111444f;
+            motion.heightBase = 0.396174f;
+            motion.widthTimer = 0.0f;
+            motion.heightTimer = 0.0f;
+            motion.alphaTimer = 0.0f;
             effect.width = 0.0f;
             effect.height = 0.0f;
-            motion.field3C = 0.0f;
-            motion.field48 = 1.0f;
-            motion.field40 = 1.0f;
-            motion.field4C = 1.0f;
-            motion.field44 = 1.0f;
+            motion.alpha = 0.0f;
+            motion.targetWidthScale = 1.0f;
+            motion.widthScale = 1.0f;
+            motion.targetLengthScale = 1.0f;
+            motion.lengthScale = 1.0f;
             motion.controller = created;
             effect.texture = 0x5F;
             effect.callbackSet = 9;
@@ -181,12 +181,12 @@ void actor_create_underside_beam(Actor *owner, u8 arg1, s32 group) {
             effect.green = 0xFF;
             effect.blue = 0xFF;
             effect.colorAlpha = 0xFF;
-            motion.field14 = 0.1042563f;
-            motion.field20 = 0.5197371f;
-            motion.field1C = 0.34404588f;
-            motion.field2C = 160.0f;
-            motion.field30 = 95.0f;
-            motion.field34 = 207.5f;
+            motion.shortHeightRange = 0.1042563f;
+            motion.longHeightRange = 0.5197371f;
+            motion.targetHeight = 0.34404588f;
+            motion.alphaBase = 160.0f;
+            motion.alphaRange = 95.0f;
+            motion.targetAlpha = 207.5f;
             effect.position = gVectorZero;
             effect.unk_28 = gVectorZero;
             effect.unk_34.x = 1.0f;
@@ -200,7 +200,7 @@ void actor_create_underside_beam(Actor *owner, u8 arg1, s32 group) {
             effect.visibility = 0;
             mode = (random_u32() & 1) ? 2 : 0;
             state->effect = beam_effect_create_with_colors(&effect, &gBeamDefaultColors, 0, 0x25, 0,
-                                    0x1D, mode + 1, 0, 0, 0x5C, arg1, group);
+                                    0x1D, mode + 1, 0, 0, 0x5C, eventKey, group);
             if (state->effect != NULL) {
                 memcpy(state->effect + 1, &motion, sizeof(motion));
             }
@@ -212,7 +212,7 @@ void actor_create_underside_beam(Actor *owner, u8 arg1, s32 group) {
             light.position[1] = 0;
             light.position[2] = 0;
             state->light = light_effect_create(&light.settings, light.position, 0x28, 0xFF, 0xFF,
-                                        0xFF, 0xFF, 1, 0, arg1, group);
+                                        0xFF, 0xFF, 1, 0, eventKey, group);
         }
     }
 }

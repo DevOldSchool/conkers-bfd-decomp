@@ -79,7 +79,7 @@ s32 shadow_measure_actor(s32 actorIndex, f32 *extentX, f32 *extentY, f32 *extent
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_look_at_view(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void guPerspectiveF(void *, void *, f32, f32, f32, f32, f32);
 f32 math_atan2(f32, f32);
 void matrix_to_fixed(void *, s32);
@@ -206,7 +206,7 @@ f32 shadow_prepare_projection(s32 actorIndex, s32 slot, f32 extentX, f32 extentY
     } else {
         gShadowFarZ = -gShadowReach * gShadowDistanceScale - gShadowLightDistance;
     }
-    func_15047390(gShadowViewMatrices[slot].values, gShadowLightPositions[slot][0],
+    matrix_look_at_view(gShadowViewMatrices[slot].values, gShadowLightPositions[slot][0],
                   gShadowLightPositions[slot][1], gShadowLightPositions[slot][2],
                   pos[0], pos[1], pos[2], 0.0f, 1.0f, 0.0f);
     maxY = 0.0f;
@@ -686,7 +686,7 @@ s32 shadow_collect_level_receivers(s32 centerX, s32 centerZ, s32 radius, s32 out
                     } else {
                         index += *data++;
                     }
-                    if (index < 0x1760 && D_800D3668[index] == 1) {
+                    if (index < 0x1760 && gVisibilityTriangleMarks[index] == 1) {
                         bits[index >> 5] |= 1 << (index & 0x1F);
                         if (maximum < index) {
                             maximum = index;
@@ -1010,14 +1010,14 @@ s32 shadow_collect_placed_object_receivers(s32 centerX, s32 centerZ, s32 searchR
         if (entry->z + radius < gShadowReceiverMinZ) {
             continue;
         }
-        D_800D37E0[count] = i;
+        gCollisionFirstObjectList[count] = i;
         count++;
     }
     if (count != 0) {
-        placed_object_build_vertices(count, D_800D37E0, 0);
+        placed_object_build_vertices(count, gCollisionFirstObjectList, 0);
         gShadowReceiverTriangles = (s32)gCollisionTriangles;
         gShadowReceiverObjectCount = count;
-        vertexCount += (func_150A5E44(D_800D37E0, output, viewMatrix, outputLimit) - output) / 20;
+        vertexCount += (func_150A5E44(gCollisionFirstObjectList, output, viewMatrix, outputLimit) - output) / 20;
     }
     return vertexCount;
 }

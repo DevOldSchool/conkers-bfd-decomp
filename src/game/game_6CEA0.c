@@ -20,7 +20,7 @@ const char gTaskListResettingText[] = "RESETTING ALL TASKS";
 const char gTaskListDot[] = ".";
 const char gTaskListResetPrompt[] = "RESET TO PLAY !";
 
-s16 D_80084480 = 0;
+s16 gViewDrawDisabled = 0;
 
 void task_list_read_stick(s16 controller, s16 *stickX, s16 *stickY) {
     /* The unit's .data half-word at 0x80084484 (evidence: docs/evidence/data-layout/game_unit_data.md). */
@@ -106,7 +106,7 @@ s32 task_list_update_and_draw(Gfx **gdl, u16 cancel, u16 select) {
     width = 0;
     height = 0;
     count = task_count_named();
-    gSPDisplayList((*gdl)++, D_800859A0);
+    gSPDisplayList((*gdl)++, gTextDrawSetupDL);
     visible = count < 19 ? count : 19;
     y = 1;
     if (gTaskListResetTicks == 0 && (buttons & 0x20) && (buttons & 0x10)) {

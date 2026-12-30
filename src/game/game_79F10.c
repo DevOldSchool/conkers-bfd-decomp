@@ -17,31 +17,31 @@
 
 void actor_keep_height_between(void *, f32, f32, f32, f32, f32, f32);
 
-void func_1504CA60(Actor *arg0) {
-    f32 horizontal;
-    f32 vertical;
+void actor_hover_above_ground(Actor *actor) {
+    f32 maxFallSpeed;
+    f32 targetY;
 
-    horizontal = 18.0f;
-    vertical = arg0->groundY + 20.0f;
-    arg0->fallStartY = arg0->y_position;
-    if (arg0->heightAboveGround > 30.0f) {
-        horizontal = 80.0f;
+    maxFallSpeed = 18.0f;
+    targetY = actor->groundY + 20.0f;
+    actor->fallStartY = actor->y_position;
+    if (actor->heightAboveGround > 30.0f) {
+        maxFallSpeed = 80.0f;
     }
-    if (arg0->counter3 != 0) {
-        horizontal = 80.0f;
-        vertical -= 30.0f;
-        if ((arg0->heightAboveGround < 5.0f) && (arg0->y_velocity < 0.0f)) {
-            arg0->counter3 = 0;
-            arg0->y_velocity = 45.0f;
+    if (actor->counter3 != 0) {
+        maxFallSpeed = 80.0f;
+        targetY -= 30.0f;
+        if ((actor->heightAboveGround < 5.0f) && (actor->y_velocity < 0.0f)) {
+            actor->counter3 = 0;
+            actor->y_velocity = 45.0f;
         }
-    } else if (arg0->heightAboveGround < 20.0f) {
+    } else if (actor->heightAboveGround < 20.0f) {
         if (!(random_u32() & 0x3F)) {
-            arg0->y_velocity = 25.0f;
+            actor->y_velocity = 25.0f;
         }
     }
-    actor_keep_height_between(arg0, vertical, 3.8f, vertical, -3.5f, 80.0f,
-                  -horizontal);
-    arg0->counter2 = 1;
+    actor_keep_height_between(actor, targetY, 3.8f, targetY, -3.5f, 80.0f,
+                  -maxFallSpeed);
+    actor->counter2 = 1;
 }
 typedef struct Game79F10ActorState {
     f32 unk_0;
@@ -109,10 +109,10 @@ typedef struct Game79F10ActorState {
     u8 unk_95;
     u8 unk_96;
     u8 unk_97;
-    u8 unk_98;
+    u8 climbRopeId;
     u8 pad99[0x3];
-    struct Game79F10Motion *unk_9C;
-    f32 unk_A0;
+    struct ClimbRopeLength *climbRope;
+    f32 ropeProgress;
     u8 padA4[0xB];
     u8 unk_AF;
     u8 padB0[0x58];
@@ -123,7 +123,7 @@ typedef struct Game79F10ActorState {
     u8 pad11B[0x5];
     u8 unk_120;
     u8 pad121[0xB];
-    u16 unk_12C;
+    u16 matchItemCharge;
     u8 pad12E[0x3E];
     f32 unk_16C;
     f32 unk_170;
@@ -143,13 +143,13 @@ typedef struct Game79F10ActorState {
     u8 unk_1B3;
 } Game79F10ActorState;
 
-typedef struct Game79F10Motion {
-    u8 pad0[0x2C];
-    f32 unk_2C;
-} Game79F10Motion;
+typedef struct ClimbRopeLength {
+    u8 unk_0[0x2C];
+    f32 length;
+} ClimbRopeLength;
 
 void player_update_context_action(Actor *, s32, s32, f32, s32);
-void func_15051558(Actor *, f32, f32, u16);
+void player_update_slide_and_tilt(Actor *, f32, f32, u16);
 f32 fabsf(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(fabsf, sqrtf)
@@ -157,12 +157,12 @@ s32 sound_pick_variant(s32, s32);
 void cutscene_move_actor(void *, s32, s32);
 void actor_start_pulsing_tint(Actor *, s32, s32, s32, s32, s32);
 void actor_end_pulsing_tint(Actor *);
-void func_1504BA38(void *);
-void func_1504BB88(Actor *);
-void func_1504C0E8(u8 *, s32, f32);
-void func_1504C9E4(Actor *, s8, u8);
-void func_1504CA60(Actor *);
-void func_1505250C(void *, s32);
+void player_set_ground_root_offset(void *);
+void actor_consume_task_requests(Actor *);
+void player_update_movement_animation(u8 *, s32, f32);
+void actor_approach_aim_pitch(Actor *, s8, u8);
+void actor_hover_above_ground(Actor *);
+void actor_approach_root_offset(void *, s32);
 void actor_update_stunned(u8 *, f32);
 void actor_move(void *);
 void actor_approach_speed(f32, void *, f32, f32, u8);
@@ -184,17 +184,17 @@ void * actor_find_by_id(u8);
 void race_entry_limit_heading(s32, Actor *);
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
 f32 math_sin(f32);
-void func_150D7790(u8 *, s32);
+void race_use_item(u8 *, s32);
 void collision_query_ground_with_fallback_mode(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32,
                                                u16, Actor *, f32, f32, s32);
-void func_151AE264(void *);
+void rope_rider_release(void *);
 s32 sound_actor_channel2_is_playing(void *);
 s32 sound_actor_is_playing(void *, s32);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
-f32 func_1504B0FC(void *, f32);
-void func_1504BC38(void *);
-void func_1504BE2C(Actor *, u16 *, f32 *, s8 *);
-void func_15052260(void *);
+f32 player_update_swimming(void *, f32);
+void player_update_timers(void *);
+void player_update_drunk_movement(Actor *, u16 *, f32 *, s8 *);
+void player_update_lift_motion(void *);
 void actor_keep_in_zone_set(Actor *, s32);
 void actor_run_script_movement(void *);
 u8 actor_turn_towards(void *, u8, u16);
@@ -203,11 +203,11 @@ void player_update_landing(void *, f32);
 s32 actor_test_attack(Actor *, s32);
 void player_choose_animation(Actor *, OSContPad *);
 void actor_play_sound(s32, void *);
-void func_15063168(void *);
+void actor_burn_touching_players(void *);
 s32 actor_event_resolve_sound(void *, s32 *, s32);
 void player_die(void *, s32);
-void func_1507FEA0(void *);
-void func_150D5A6C(void *, u8, s32);
+void player_update_idle_state(void *);
+void actor_explode_into_fragments(void *, u8, s32);
 void player_update_aim_view(Actor *, OSContPad *);
 s32 player_update_first_person(Actor *, OSContPad *);
 
@@ -249,15 +249,15 @@ void player_update(Actor *arg0) {
     speed = 0.0f;
     animation = 0;
     tilt = 0;
-    D_800CC28C = gControllerPressed[gDebugActorIndex];
+    gActorPadPressed = gControllerPressed[gDebugActorIndex];
     gActorButtonsHeld = gActorPad->button;
     D_800CC2B1 = 0;
-    D_800CC2B2 = 0;
-    D_800CC2B4 = 4.0f;
+    gActorAimYawTarget = 0;
+    gActorAimYawDivisor = 4.0f;
     prevHeading = arg0->moveAngle;
     inputBlocked = 0;
     savedInput = *gActorPad;
-    D_800CC2BC = 1;
+    gPlayerUpdateFlags = 1;
     arg0->extension->strafing = 0;
     if (arg0->extension->computerControlled != 0) {
         if (arg0->stunned == 0) {
@@ -273,13 +273,14 @@ void player_update(Actor *arg0) {
             player_update_first_person(arg0, gActorPad);
             player_update_aim_view(arg0, gActorPad);
         }
-        func_1504C854(arg0);
+        player_update_stored_buttons(arg0);
     } else {
         arg0->extension->heldButtons = gActorPad->button;
         gActorButtonsPressed = gControllerPressed[gDebugActorIndex];
         heldButtons = arg0->extension->heldButtons;
     }
-    if ((gViewLastIndex >= gDebugActorIndex) && (D_800DDE3C[gDebugActorIndex] != 0) && (gWipeLevels[gDebugActorIndex] > 0.75f) && (gMenuScreen != 2)) {
+    if ((gViewLastIndex >= gDebugActorIndex) && (gWipeOpenStages[gDebugActorIndex] != 0) &&
+         (gWipeLevels[gDebugActorIndex] > 0.75f) && (gMenuScreen != 2)) {
         gActorPad->stick_x = 0;
         gActorPad->stick_y = 0;
         gActorPad->button = 0;
@@ -290,7 +291,7 @@ void player_update(Actor *arg0) {
         if (prevHeading != arg0->moveAngle) {
         }
         inputBlocked = 1;
-        D_800CC2BC |= 2;
+        gPlayerUpdateFlags |= 2;
     }
     if ((arg0->stunned != 0) && (arg0->health != 0)) {
         if (((arg0->extension->breakStun & 1) && (gActorButtonsPressed & 0x8000)) ||
@@ -303,10 +304,10 @@ void player_update(Actor *arg0) {
     if (gMultiplayer != 0) {
         if (gFrameSteps < arg0->extension->unk_1B1) {
             arg0->extension->unk_1B1 -= gFrameSteps;
-            if (arg0->unk_A4 != 4) {
+            if (arg0->tintMode != 4) {
                 actor_start_pulsing_tint(arg0, 0xFF, 0xFF, 0xFF, 0xBF, 4);
             }
-        } else if (arg0->unk_A4 == 4) {
+        } else if (arg0->tintMode == 4) {
             arg0->extension->unk_1B1 = 0;
             actor_end_pulsing_tint(arg0);
         }
@@ -327,18 +328,18 @@ void player_update(Actor *arg0) {
         gActorPad->stick_y = 0;
         gActorPad->button = 0;
         gActorButtonsPressed = 0;
-        D_800CC2BC |= 4;
+        gPlayerUpdateFlags |= 4;
     }
-    func_1507FEA0(arg0);
-    func_1504BB88(arg0);
-    func_1504BA38(arg0);
-    if ((arg0->inputBlockTime != 0) || (arg0->unk2F8 & 0x10)) {
+    player_update_idle_state(arg0);
+    actor_consume_task_requests(arg0);
+    player_set_ground_root_offset(arg0);
+    if ((arg0->inputBlockTime != 0) || (arg0->lookAndAnimationFlags & 0x10)) {
         gActorPad->stick_x = 0;
         gActorPad->stick_y = 0;
         gActorPad->button = 0;
         gActorButtonsPressed = 0;
         inputBlocked = 1;
-        D_800CC2BC |= 8;
+        gPlayerUpdateFlags |= 8;
     }
     if (arg0->health == 0) {
         arg0->disable_run = 0x14;
@@ -359,7 +360,7 @@ void player_update(Actor *arg0) {
             s32 mode;
 
             mode = arg0->extension->currentAction;
-            D_800CC2BC |= 0x10;
+            gPlayerUpdateFlags |= 0x10;
             heading = math_heading(gActorPad->stick_x, gActorPad->stick_y, 0);
             speed = controller_stick_magnitude(gActorPad);
             if (arg0->extension->transport == 2) {
@@ -499,7 +500,7 @@ void player_update(Actor *arg0) {
                 if (arg0->disable_run == 0) {
                     f32 wave;
 
-                    wave = ((D_800CC250 * 0xC) & 0xFF) * 0.024543693f;
+                    wave = ((gActorUpdateSteps * 0xC) & 0xFF) * 0.024543693f;
                     if (speed < 5.0f) {
                         heading = arg0->moveAngle - gActorCameraYaw;
                     }
@@ -519,7 +520,7 @@ void player_update(Actor *arg0) {
         } else {
             heading = 0;
             speed = 0.0f;
-            D_800CC2BC |= 0x20;
+            gPlayerUpdateFlags |= 0x20;
             if ((arg0->extension->currentAction == 2) || (arg0->extension->currentAction == 0x12) || (arg0->extension->currentAction == 0x13) ||
                 (arg0->extension->currentAction == 0x10) || (arg0->extension->currentAction == 0xA) || (arg0->extension->currentAction == 0x34) ||
                 ((gActorPad->button & 0x10) && (arg0->extension->currentAction == 0x16)) || (arg0->extension->currentAction == 9) ||
@@ -551,12 +552,12 @@ void player_update(Actor *arg0) {
                     arg0->moveAngle = arg0->facingAngle;
                 }
             } else if ((arg0->extension->currentAction != 0x14) && (arg0->extension->currentAction != 0x3F)) {
-                D_800CC2BC |= 0x100;
+                gPlayerUpdateFlags |= 0x100;
                 gActorPad->button &= ~0x2000;
                 gActorButtonsPressed &= ~0x2000;
             }
             if (arg0->extension->currentAction != 9) {
-                D_800CC2BC |= 0x200;
+                gPlayerUpdateFlags |= 0x200;
                 gActorPad->button &= ~0x8000;
                 gActorButtonsPressed &= ~0x8000;
             }
@@ -586,7 +587,7 @@ void player_update(Actor *arg0) {
                     direction |= 4;
                 }
             }
-            angle = D_8009917C[direction];
+            angle = gStrafeAngles[direction];
             arg0->extension->strafeUpdates = 2;
             if (angle != 0xFFFF) {
                 if ((arg0->speedPercent == 0) || (arg0->speedPercent > 0x41)) {
@@ -626,10 +627,10 @@ void player_update(Actor *arg0) {
         gActorButtonsPressed = 0;
         inputBlocked = 1;
         arg0->extension->doorWalkTimer -= gFrameSteps;
-        D_800CC2BC |= 0x40;
+        gPlayerUpdateFlags |= 0x40;
     }
-    if (arg0->extension->unk6B != 0) {
-        func_15052260(arg0);
+    if (arg0->extension->liftMode != 0) {
+        player_update_lift_motion(arg0);
     }
     dip = arg0->waterY - arg0->previousWaterY;
     if (fabsf(dip) > 30.0f) {
@@ -651,9 +652,9 @@ void player_update(Actor *arg0) {
     }
     turnMode = 0xC;
     if ((arg0->extension->drunkenness > 0) || (arg0->extension->currentAction == 3)) {
-        func_1504BE2C(arg0, &heading, &speed, &tilt);
+        player_update_drunk_movement(arg0, &heading, &speed, &tilt);
     }
-    func_1504C9E4(arg0, tilt, arg0->extension->currentAction);
+    actor_approach_aim_pitch(arg0, tilt, arg0->extension->currentAction);
     if (arg0->stunned == 0) {
         if (arg0->extension->computerControlled != 0) {
             heading = arg0->targetAngle;
@@ -676,7 +677,7 @@ void player_update(Actor *arg0) {
         if (arg0->in_water != 0) {
             f32 swimSpeed;
 
-            swimSpeed = func_1504B0FC(arg0, dip);
+            swimSpeed = player_update_swimming(arg0, dip);
             heading = arg0->extension->wantedHeading;
             if (((Game79F10ActorState *)arg0->extension)->unk_22 >= 0) {
                 ((Game79F10ActorState *)arg0->extension)->unk_22 -= gFrameSteps;
@@ -713,7 +714,7 @@ void player_update(Actor *arg0) {
             // at 0x1504CC28 stores prevHeading in the other half of this word.
             heading += gActorCameraYaw;
         }
-        D_800CC27E = heading;
+        gPlayerMoveHeading = heading;
         arg0->stickSpeed = speed;
         if (arg0->speedPercent != 0) {
             speed *= (u32) arg0->speedPercent * 0.01f;
@@ -724,7 +725,7 @@ void player_update(Actor *arg0) {
         if ((arg0->disable_run != 0) || (arg0->counter3 > 120)) {
             speed = 0.0f;
         }
-        func_1504BC38(arg0);
+        player_update_timers(arg0);
         divisor = 4.0f;
         limit = 0.0f;
         if ((arg0->in_water != 0) && (arg0->extension->unk_21 == 0)) {
@@ -863,7 +864,7 @@ void player_update(Actor *arg0) {
                     } else {
                         speed = 0.0f;
                         step = 0;
-                        if (arg0->unkAE == 0) {
+                        if (arg0->coastUpdates == 0) {
                             arg0->xz_velocity -= 2.0f;
                         }
                     }
@@ -971,7 +972,7 @@ void player_update(Actor *arg0) {
         player_choose_animation(arg0, gActorPad);
     } else {
         if (arg0->in_water != 0) {
-            func_1504B0FC(arg0, dip);
+            player_update_swimming(arg0, dip);
         }
         if (arg0->stunned != 0xFF) {
             player_update_context_action(arg0, gActorPad->button, gActorButtonsPressed, arg0->heightAboveGround, 0);
@@ -992,7 +993,7 @@ void player_update(Actor *arg0) {
             if (arg0->unk10B & 0x40) {
                 f32 drop;
 
-                drop = arg0->y_position - D_800CC278;
+                drop = arg0->y_position - gHitPullOriginY;
                 if (drop < 400.0f) {
                     f32 bounce;
                     f32 dropX;
@@ -1007,8 +1008,8 @@ void player_update(Actor *arg0) {
                     arg0->y_velocity = bounce;
                     arg0->xz_velocity = 3.0f;
                     math_heading_offset(arg0->moveAngle, drop, 0.0f, &dropX, &dropZ, &dropY);
-                    arg0->extension->pullX = dropX + D_800CC270;
-                    arg0->extension->pullZ = dropZ + D_800CC274;
+                    arg0->extension->pullX = dropX + gHitPullOriginX;
+                    arg0->extension->pullZ = dropZ + gHitPullOriginZ;
                     arg0->extension->pullTicks = 2;
                 } else {
                     arg0->unk10B &= 0xFFBF;
@@ -1063,13 +1064,13 @@ void player_update(Actor *arg0) {
             }
         }
     }
-    if ((((Game79F10ActorState *)arg0->extension)->unk_98 != 0) && (arg0->stunned == 0)) {
+    if ((((Game79F10ActorState *)arg0->extension)->climbRopeId != 0) && (arg0->stunned == 0)) {
         s32 climbAnimation;
         f32 rate;
         f32 stickY;
         s16 stickX;
         f32 length;
-        struct Game79F10Motion *motion;
+        struct ClimbRopeLength *motion;
 
         stickX = gActorPad->stick_x;
         stickY = gActorPad->stick_y;
@@ -1099,14 +1100,14 @@ void player_update(Actor *arg0) {
                 rate = -stickY;
             }
         }
-        motion = ((Game79F10ActorState *)arg0->extension)->unk_9C;
-        length = motion->unk_2C;
+        motion = ((Game79F10ActorState *)arg0->extension)->climbRope;
+        length = motion->length;
         length = 0.08f / length;
-        ((Game79F10ActorState *)arg0->extension)->unk_A0 += stickY * length * gActorTimeStep;
-        if (((Game79F10ActorState *)arg0->extension)->unk_A0 > 1.0f) {
-            ((Game79F10ActorState *)arg0->extension)->unk_A0 = 1.0f;
-        } else if (((Game79F10ActorState *)arg0->extension)->unk_A0 < 0.0f) {
-            func_151AE264(arg0);
+        ((Game79F10ActorState *)arg0->extension)->ropeProgress += stickY * length * gActorTimeStep;
+        if (((Game79F10ActorState *)arg0->extension)->ropeProgress > 1.0f) {
+            ((Game79F10ActorState *)arg0->extension)->ropeProgress = 1.0f;
+        } else if (((Game79F10ActorState *)arg0->extension)->ropeProgress < 0.0f) {
+            rope_rider_release(arg0);
             arg0->gravity = 5.0f;
         }
         arg0->fallStartY = arg0->y_position;
@@ -1147,7 +1148,7 @@ void player_update(Actor *arg0) {
         arg0->fallStartY = arg0->y_position;
         arg0->extension->noCollisionTicks = 8;
     }
-    if (arg0->extension->unk6B == 0) {
+    if (arg0->extension->liftMode == 0) {
         actor_move(arg0);
         if (arg0->extension->pullTicks > 0) {
             arg0->extension->pullTicks -= gFrameSteps;
@@ -1157,11 +1158,13 @@ void player_update(Actor *arg0) {
         cutscene_move_actor(arg0, 0, -1);
         actor_apply_gravity(arg0);
         actor_collide_with_actors(arg0, gDebugActorIndex);
-        if ((D_800CC26C != 0) && (arg0->extension->drunkenness <= 0) && (arg0->carriedActor == 0)) {
+        if ((gPushActorIndex != 0) && (arg0->extension->drunkenness <= 0) && (arg0->carriedActor == 0)) {
             u16 angle;
 
-            angle = math_heading(gActors[D_800CC26C].x_position - arg0->x_position, arg0->z_position - gActors[D_800CC26C].z_position, 0);
-            if ((arg0->heightAboveGround == 0.0f) && (speed > 15.0f) && ((D_800CC27E - angle - 0x4000) & 0x8000)) {
+            angle = math_heading(gActors[gPushActorIndex].x_position - arg0->x_position,
+                                 arg0->z_position - gActors[gPushActorIndex].z_position, 0);
+            if ((arg0->heightAboveGround == 0.0f) && (speed > 15.0f) &&
+                 ((gPlayerMoveHeading - angle - 0x4000) & 0x8000)) {
                 f32 offsetX;
                 f32 offsetZ;
                 f32 offsetY;
@@ -1171,18 +1174,18 @@ void player_update(Actor *arg0) {
                 // RULE-EXCEPTION: second spelling of 0.1f, see the note at speed above.
                 blend = 0.1;
                 follow = 1;
-                if (gActors[D_800CC26C].id == 0x61) {
+                if (gActors[gPushActorIndex].id == 0x61) {
                     if (arg0->animationId.uh == 0x7A) {
                         u16 quarter;
 
-                        quarter = (arg0->moveAngle - gActors[D_800CC26C].facingAngle + 0x2000) & 0xC000;
+                        quarter = (arg0->moveAngle - gActors[gPushActorIndex].facingAngle + 0x2000) & 0xC000;
                         if (quarter & 0x4000) {
-                            gActors[D_800CC26C].scriptCommand = 0;
+                            gActors[gPushActorIndex].scriptCommand = 0;
                             // RULE-EXCEPTION: value-neutral cast, the store is made through a signed byte; with the plain u8 store the
                             // compiler picks other registers (first at object offset 0x638, a0 not a2) and the unit listing differs by 72 diff lines.
-                            *(s8 *)&gActors[D_800CC26C].scriptKey = 2;
-                            gActors[D_800CC26C].moveAngle = gActors[D_800CC26C].facingAngle + quarter;
-                            arg0->moveAngle = gActors[D_800CC26C].moveAngle;
+                            *(s8 *)&gActors[gPushActorIndex].scriptKey = 2;
+                            gActors[gPushActorIndex].moveAngle = gActors[gPushActorIndex].facingAngle + quarter;
+                            arg0->moveAngle = gActors[gPushActorIndex].moveAngle;
                             arg0->extension->turn = 1;
                             arg0->unk_54 *= 0.4f;
                         }
@@ -1198,21 +1201,21 @@ void player_update(Actor *arg0) {
                     // 0x1504F918-0x1504F924, the slots it reads the two offsets from below.
                     push = 0.3f;
                     gain = 0.5f;
-                    offsetX = fabsf(arg0->y_position - gActors[D_800CC26C].y_position);
+                    offsetX = fabsf(arg0->y_position - gActors[gPushActorIndex].y_position);
                     if (offsetX > 30.0f) {
                         offsetX = 30.0f;
                     }
-                    offsetX = (2.0f * gActors[D_800CC26C].collisionRadius) - offsetX;
+                    offsetX = (2.0f * gActors[gPushActorIndex].collisionRadius) - offsetX;
                     arg0->unk_54 *= 0.6f;
-                    arg0->xz_velocity = gActors[D_800CC26C].stickSpeed;
-                    if (gActors[D_800CC26C].stickSpeed < gActors[D_800CC26C].xz_velocity) {
-                        offsetZ = gActors[D_800CC26C].xz_velocity;
+                    arg0->xz_velocity = gActors[gPushActorIndex].stickSpeed;
+                    if (gActors[gPushActorIndex].stickSpeed < gActors[gPushActorIndex].xz_velocity) {
+                        offsetZ = gActors[gPushActorIndex].xz_velocity;
                     } else {
-                        offsetZ = gActors[D_800CC26C].stickSpeed;
+                        offsetZ = gActors[gPushActorIndex].stickSpeed;
                     }
                     arg0->extension->turn = (32.0f - offsetZ) * 0.125f;
-                    if (gActors[D_800CC26C].id == 0x34) {
-                        if (gActors[D_800CC26C].unk251 != 1) {
+                    if (gActors[gPushActorIndex].id == 0x34) {
+                        if (gActors[gPushActorIndex].scriptState != 1) {
                             follow = 0;
                         }
                         animation = 0x23;
@@ -1224,40 +1227,42 @@ void player_update(Actor *arg0) {
                     } else {
                         animation = 0x18;
                     }
-                    if ((animation != arg0->animationId.uh) && (gActors[D_800CC26C].id != 0x17)) {
+                    if ((animation != arg0->animationId.uh) && (gActors[gPushActorIndex].id != 0x17)) {
                         gActorEventParameter = -0xF7FED5;
                         actor_event_play_channel1_to_1800();
                     }
-                    if (gActors[D_800CC26C].unk224 != 0) {
-                        push = gActors[D_800CC26C].unk224 * 0.01f;
+                    if (gActors[gPushActorIndex].unk224 != 0) {
+                        push = gActors[gPushActorIndex].unk224 * 0.01f;
                     }
                     if (follow != 0) {
                         math_heading_offset(arg0->moveAngle, offsetX, 0.0f, &offsetX, &offsetZ, &offsetY);
-                        arg0->x_position += (gActors[D_800CC26C].x_position - offsetX + gActors[D_800CC26C].unk_BC - arg0->x_position) * blend;
-                        arg0->z_position += (gActors[D_800CC26C].z_position - offsetZ + gActors[D_800CC26C].unk148 - arg0->z_position) * blend;
-                        gActors[D_800CC26C].moveAngle = arg0->moveAngle;
+                        arg0->x_position += (gActors[gPushActorIndex].x_position - offsetX +
+                                            gActors[gPushActorIndex].unk_BC - arg0->x_position) * blend;
+                        arg0->z_position += (gActors[gPushActorIndex].z_position - offsetZ +
+                                            gActors[gPushActorIndex].unk148 - arg0->z_position) * blend;
+                        gActors[gPushActorIndex].moveAngle = arg0->moveAngle;
                     }
-                    gActors[D_800CC26C].unk87 = 1;
+                    gActors[gPushActorIndex].unk87 = 1;
                     offsetX = arg0->stickSpeed * push;
-                    if (gActors[D_800CC26C].id == 0x25) {
+                    if (gActors[gPushActorIndex].id == 0x25) {
                         offsetX = arg0->stickSpeed * 0.6f;
                         arg0->xz_velocity += 2.0f;
                         gain = 1.0f;
                         arg0->extension->turn += 3;
                     }
-                    if (gActors[D_800CC26C].id != 0x34) {
-                        if (gActors[D_800CC26C].xz_velocity < offsetX) {
-                            gActors[D_800CC26C].xz_velocity += gain * gFrameTimeStep;
+                    if (gActors[gPushActorIndex].id != 0x34) {
+                        if (gActors[gPushActorIndex].xz_velocity < offsetX) {
+                            gActors[gPushActorIndex].xz_velocity += gain * gFrameTimeStep;
                         }
                     } else {
-                        arg0->xz_velocity = gActors[D_800CC26C].xz_velocity;
+                        arg0->xz_velocity = gActors[gPushActorIndex].xz_velocity;
                     }
                 }
             }
         }
     }
     if ((gMultiplayer != 0) && (gActorTouchMask != 0) && (arg0->extension->onFire != 0)) {
-        func_15063168(arg0);
+        actor_burn_touching_players(arg0);
     }
     arg0->yaw = (arg0->facingAngle + 0x4000) * 0.005493164f;
     cutscene_move_actor(arg0, 0, -1);
@@ -1289,20 +1294,21 @@ void player_update(Actor *arg0) {
         } else {
             margin = 15.0f;
         }
-        if ((arg0->noShoveFlags & 4) && (arg0->extension->noCollisionTicks <= 0) && (arg0->extension->unk6B == 0) && (arg0->unk137 == 0) &&
+        if ((arg0->noShoveFlags & 4) && (arg0->extension->noCollisionTicks <= 0) &&
+             (arg0->extension->liftMode == 0) && (arg0->unk137 == 0) &&
             (arg0->parentIndexPlusOne == 0) && ((arg0->extension->computerControlled == 0) || (arg0->x_position != arg0->old_x_position) ||
                                     (arg0->y_position != arg0->old_y_position) || (arg0->z_position != arg0->old_z_position))) {
             if (arg0->noShoveFlags & 0x08000000) {
-                D_800CBDD3 = 1;
+                gCollisionExtraPushTest = 1;
             }
             if (arg0->extension->transport == 2) {
-                D_800CBDD4 = 1;
+                gCollisionSkipMoveLimit = 1;
             }
             actor_collide_with_triangles(arg0->old_x_position, arg0->old_y_position, arg0->old_z_position, arg0, 1, 1);
-            D_800CBDD4 = 0;
-            D_800CBDD3 = 0;
+            gCollisionSkipMoveLimit = 0;
+            gCollisionExtraPushTest = 0;
         } else {
-            D_800CBDF4 = D_800CBDF8 = -32768.0f;
+            gLedgeAheadY = gLedgeBehindY = -32768.0f;
         }
         if ((startX != arg0->x_position) || (startZ != arg0->z_position)) {
             u16 angle;
@@ -1336,7 +1342,7 @@ void player_update(Actor *arg0) {
                     if (arg0->extension->cameraJolt <= 0) {
                         if ((arg0->health == 1) || ((difference > 0x5E00) && (difference < 0xA200))) {
                             arg0->health = 0;
-                            func_150D5A6C(arg0, 0xFF, 1);
+                            actor_explode_into_fragments(arg0, 0xFF, 1);
                             player_die(arg0, 8);
                         } else if (arg0->health != 0) {
                             if (gMultiplayer == 0) {
@@ -1383,9 +1389,9 @@ void player_update(Actor *arg0) {
                 }
             }
         }
-        D_800CC27C = (arg0->groundMaterial >> 28) & 7;
-        if (D_800CC27C >= 7) {
-            D_800CC27C = 0;
+        gSlideClass = (arg0->groundMaterial >> 28) & 7;
+        if (gSlideClass >= 7) {
+            gSlideClass = 0;
         }
         arg0->groundY = ground;
         arg0->extension->transportSurface = 0;
@@ -1400,22 +1406,22 @@ void player_update(Actor *arg0) {
         } else if (arg0->extension->transport == 2) {
             if (ground == -10000.0f) {
                 arg0->health = 0;
-                func_150D5A6C(arg0, 0xFF, 1);
+                actor_explode_into_fragments(arg0, 0xFF, 1);
                 player_die(arg0, 8);
             }
             if (arg0->extension->unk_50 <= 0) {
-                func_1504CA60(arg0);
+                actor_hover_above_ground(arg0);
             }
             arg0->rootOffsetY = 0x1E;
             arg0->targetRootOffsetY = arg0->rootOffsetY;
-            if ((gFrameTicks < arg0->extension->unk_12C) && (arg0->health != 0)) {
-                arg0->extension->unk_12C -= gFrameTicks;
+            if ((gFrameTicks < arg0->extension->matchItemCharge) && (arg0->health != 0)) {
+                arg0->extension->matchItemCharge -= gFrameTicks;
                 arg0->xz_velocity = 254.0f;
             } else {
-                arg0->extension->unk_12C = 0;
+                arg0->extension->matchItemCharge = 0;
             }
             if ((arg0->extension->pressedButtons & 0x2000) && (arg0->health != 0)) {
-                func_150D7790((u8 *) arg0, arg0->extension->availableAction & 0x7F);
+                race_use_item((u8 *) arg0, arg0->extension->availableAction & 0x7F);
             }
         }
         if ((arg0->y_position < (ground + margin)) && (arg0->y_velocity < 0.0f) && ((margin > 20.0f) || (arg0->heightAboveGround == 0.0f))) {
@@ -1450,7 +1456,7 @@ void player_update(Actor *arg0) {
                     arg0->counter5 = 0xFF;
                     arg0->disable_run = 0xC;
                     rate = 1.0f;
-                    arg0->unk100 |= 0x20;
+                    arg0->movementAnimationFlags |= 0x20;
                     climbAnimation = 0x31A;
                 } else {
                     if ((arg0->y_position >= top) && (climb >= 0.0f)) {
@@ -1515,7 +1521,7 @@ void player_update(Actor *arg0) {
     } else {
         arg0->extension->overEdge = 0;
     }
-    func_15051558(arg0, startX, startZ, heading);
+    player_update_slide_and_tilt(arg0, startX, startZ, heading);
     if (!arg0->extension->transport) {
         if ((arg0->heightAboveGround > 5.0f) && (arg0->unk137 == 0) && (arg0->disable_run == 0) && (arg0->extension->currentAction == 0) &&
             (arg0->extension->environmentSuit == 0) && (arg0->stunned == 0) && (arg0->extension->bitten == 0) && (arg0->in_water == 0) &&
@@ -1526,21 +1532,21 @@ void player_update(Actor *arg0) {
             f32 ledgeY;
 
             ledge = 0;
-            if (D_800CBDF4 != -32768.0f) {
-                ledgeAngle = ((arg0->yaw + D_800CBD94) - 90.0f) / 1.40625f;
-                ledgeY = D_800CBDF4;
+            if (gLedgeAheadY != -32768.0f) {
+                ledgeAngle = ((arg0->yaw + gLedgeAheadAngle) - 90.0f) / 1.40625f;
+                ledgeY = gLedgeAheadY;
                 ledge = 1;
-            } else if ((D_800CBDF8 != -32768.0f) && (arg0->xz_velocity < 10.0f)) {
-                ledgeAngle = (arg0->yaw + D_800CBD98 + 90.0f) / 1.40625f;
-                ledgeY = D_800CBDF8;
+            } else if ((gLedgeBehindY != -32768.0f) && (arg0->xz_velocity < 10.0f)) {
+                ledgeAngle = (arg0->yaw + gLedgeBehindAngle + 90.0f) / 1.40625f;
+                ledgeY = gLedgeBehindY;
                 ledge = 2;
             }
             if (ledge != 0) {
                 arg0->moveAngle = (u32)ledgeAngle << 8;
                 arg0->facingAngle = arg0->moveAngle;
                 arg0->y_position = ledgeY - 25.0f;
-                arg0->x_position = D_800CBDFC;
-                arg0->z_position = D_800CBD90;
+                arg0->x_position = gLedgeHangX;
+                arg0->z_position = gLedgeHangZ;
                 ((Game79F10ActorState *)arg0->extension)->unk_53 = 1;
                 arg0->extension->jumpGraceUpdates = 0;
                 arg0->disable_run = 0xFF;
@@ -1570,7 +1576,7 @@ void player_update(Actor *arg0) {
             ((Game79F10ActorState *)arg0->extension)->unk_22 = 0;
             if (gLevelStartKind == 0) {
                 arg0->extension->unk_21 = 1;
-                arg0->unkB2 = 0;
+                arg0->airUsedTicks = 0;
             }
             if ((((Game79F10ActorState *)arg0->extension)->unk_20 & 1) && (gMultiplayer == 0)) {
                 actor_add_attachment_set((s32) arg0, 0x38, 0.0f, 0);
@@ -1605,7 +1611,7 @@ void player_update(Actor *arg0) {
             }
         }
     }
-    func_1505250C(arg0, 1);
+    actor_approach_root_offset(arg0, 1);
     if (arg0->rootOffsetY < -93) {
         arg0->health = 0;
         player_die(arg0, 3);
@@ -1643,12 +1649,13 @@ void player_update(Actor *arg0) {
             animation_end_play_38();
         }
     }
-    if ((arg0->unk100 & 1) && (arg0->extension->currentAction == 0) && (arg0->extension->actionStage != 1) && (arg0->extension->actionStage != 3) &&
+    if ((arg0->movementAnimationFlags & 1) && (arg0->extension->currentAction == 0) &&
+         (arg0->extension->actionStage != 1) && (arg0->extension->actionStage != 3) &&
         (arg0->in_water == 0) && (arg0->stunned == 0) && (D_800CC2B1 == 0) && ((arg0->disable_run == 0) || (arg0->animationId.uh == 0x279)) &&
         (arg0->extension->drunkenness <= 0) && (arg0->heightAboveGround == 0.0f) && (gActorPad->button & 0x2000)) {
         arg0->counter3 = 0;
         arg0->counter5 = 0;
-        arg0->unk100 &= 0xFE;
+        arg0->movementAnimationFlags &= 0xFE;
         arg0->moveAngle = arg0->facingAngle;
     }
     if (((arg0->fallStartY - arg0->y_position) > 600.0f) && (arg0->extension->deathStage == 0) && (arg0->extension->actionStage != 1) &&
@@ -1666,7 +1673,7 @@ void player_update(Actor *arg0) {
         arg0->counter5 = 0xC8;
     }
     arg0->extension->duckTilt = 0;
-    func_1504C0E8((u8 *) arg0, animation, speed);
+    player_update_movement_animation((u8 *) arg0, animation, speed);
     {
         f32 dx;
         f32 dz;
@@ -1683,7 +1690,7 @@ void player_update(Actor *arg0) {
 }
 
 void collision_get_slope_direction(void *, void *, f32 *, f32 *, f32 *, f32 *, f32 *);
-f32 func_1505210C(Actor *, f32, f32, f32 *, f32);
+f32 actor_slope_angles(Actor *, f32, f32, f32 *, f32);
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 f32 fabsf(f32);
 f32 sqrtf(f32);
@@ -1696,15 +1703,15 @@ f32 sqrtf(f32);
  * rise (0x800992E0), and the 1 compared with |x| and |z| stays in $f16 while
  * the 1.0f stored to x and z is built again. Equal spellings merge them; which
  * use had which spelling is not known. */
-void func_150511E8(Actor *arg0) {
+void actor_apply_ground_slope(Actor *actor) {
     f32 x;
     f32 z;
     f32 normalX;
     f32 normalZ;
     f32 length;
 
-    if (arg0->heightAboveGround <= 0.0f) {
-        f32 result;
+    if (actor->heightAboveGround <= 0.0f) {
+        f32 roll;
         f32 gain;
         f32 damping;
         f32 scale;
@@ -1715,27 +1722,28 @@ void func_150511E8(Actor *arg0) {
         damping = 0.3f;
         scale = 35.0f;
         rise = 0.7;
-        if (arg0->id == 0x28 || arg0->id == 0x77) {
+        if (actor->id == 0x28 || actor->id == 0x77) {
             gain = 0.9f;
             damping = 0.2f;
             scale = 7.0f;
             rise = 0.6f;
         }
-        collision_get_slope_direction(arg0->groundTriangle, arg0->groundVertices, &normalX, &normalZ, &length, &x, &z);
-        if (arg0->noShoveFlags & 0x100000) {
+        collision_get_slope_direction(actor->groundTriangle, actor->groundVertices, &normalX, &normalZ, &length, &x,
+                                      &z);
+        if (actor->noShoveFlags & 0x100000) {
             f32 pitch;
 
-            collision_get_slope_direction(arg0->groundTriangle, arg0->groundVertices, &normalX, &normalZ, &length,
+            collision_get_slope_direction(actor->groundTriangle, actor->groundVertices, &normalX, &normalZ, &length,
                                           &x, &z);
-            result = func_1505210C(arg0, x, z, &pitch, 50.0f);
+            roll = actor_slope_angles(actor, x, z, &pitch, 50.0f);
             pitch *= gain;
-            arg0->pitch += (pitch - arg0->pitch) * damping;
-            arg0->roll += (result * gain - arg0->roll) * damping;
+            actor->pitch += (pitch - actor->pitch) * damping;
+            actor->roll += (roll * gain - actor->roll) * damping;
         }
-        if (!(arg0->noShoveFlags & 0x80000)) {
+        if (!(actor->noShoveFlags & 0x80000)) {
             return;
         }
-        tilt = arg0->unk226;
+        tilt = actor->unk226;
         if (tilt != 0) {
             scale = tilt;
         }
@@ -1763,12 +1771,12 @@ void func_150511E8(Actor *arg0) {
                 }
                 clamped = 1;
             }
-            if (clamped && arg0->id == 0x77) {
-                if (arg0->xz_velocity > 15.0f) {
-                    arg0->xz_velocity *= 0.8f;
+            if (clamped && actor->id == 0x77) {
+                if (actor->xz_velocity > 15.0f) {
+                    actor->xz_velocity *= 0.8f;
                 }
-                if (arg0->disable_run < 8) {
-                    arg0->disable_run = 6;
+                if (actor->disable_run < 8) {
+                    actor->disable_run = 6;
                 }
             }
             length = sqrtf(x * x + z * z);
@@ -1781,15 +1789,17 @@ void func_150511E8(Actor *arg0) {
         length = 0.1f;
         z = 0.0f;
     }
-    math_approach_xz(-x, -z, length, &arg0->extraVelocityX, &arg0->extraVelocityZ);
+    math_approach_xz(-x, -z, length, &actor->extraVelocityX, &actor->extraVelocityZ);
 }
 u16 math_heading(f32, f32, s32);
-// RULE-EXCEPTION: prototype, the callee definition (game_83300) takes u16 arg1 (lhu a3,78(sp) reload at 0x1505E65C), but func_15051558 passes anim un-narrowed (li a1,0xD0/0x101 then jal); a u16 prototype here scores 1520 (u16 anim too: 769)
+// RULE-EXCEPTION: prototype, the callee definition (game_83300) takes u16 arg1 (lhu a3,78(sp) reload at 0x1505E65C).
+// player_update_slide_and_tilt passes anim un-narrowed (li a1,0xD0/0x101 then jal).
+// A u16 prototype here scores 1520 and u16 anim scores 769.
 void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
 void actor_event_play_channel1_to_1800(void);
 void race_entry_turn_to_middle(s32, Actor *);
 
-void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
+void player_update_slide_and_tilt(Actor *actor, f32 startX, f32 startZ, u16 heading) {
     f32 x;
     f32 z;
     f32 rate;
@@ -1799,9 +1809,9 @@ void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
     x = 0.0f;
     flag = 0;
     rate = 0.2f;
-    height = arg0->heightAboveGround;
+    height = actor->heightAboveGround;
     z = 0.0f;
-    if (arg0->in_water == 0) {
+    if (actor->in_water == 0) {
         s32 prev;
         f32 dx;
         f32 dy;
@@ -1818,16 +1828,16 @@ void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
         u16 dir;
         s32 cur;
 
-        prev = arg0->unk_162;
+        prev = actor->unk_162;
         nx = 0.0f;
         nz = 0.0f;
         len = 3.0f;
-        if (arg0->extension->transport == 2) {
-            collision_get_slope_direction(arg0->groundTriangle, arg0->groundVertices, &nx, &nz, &len, &x, &z);
+        if (actor->extension->transport == 2) {
+            collision_get_slope_direction(actor->groundTriangle, actor->groundVertices, &nx, &nz, &len, &x, &z);
             if (1.4f < x * x + z * z && x * x + z * z < 1000.0f) {
-                arg0->disable_jump = 6;
-                if (height < 80.0f && arg0->disable_run == 0) {
-                    race_entry_turn_to_middle(gDebugActorIndex, arg0);
+                actor->disable_jump = 6;
+                if (height < 80.0f && actor->disable_run == 0) {
+                    race_entry_turn_to_middle(gDebugActorIndex, actor);
                 }
             }
             if (height >= 0.0f) {
@@ -1837,22 +1847,22 @@ void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
                 z = 0.0f;
                 len = 3.0f;
             }
-        } else if ((height <= 0.0f || arg0->unk_110 != 0) && ((Game79F10ActorState *)arg0->extension)->unk_4F == 0) {
-            collision_get_slope_direction(NULL, arg0->groundVertices, &nx, &nz, &len, &x, &z);
+        } else if ((height <= 0.0f || actor->unk_110 != 0) && ((Game79F10ActorState *)actor->extension)->unk_4F == 0) {
+            collision_get_slope_direction(NULL, actor->groundVertices, &nx, &nz, &len, &x, &z);
         }
-        if (arg0->extension->transport == 0 && arg0->extension->computerControlled == 0 &&
-            ((D_800CC27C == 0 && (x * x + z * z > 1.0f || ((arg0->groundMaterial >> 12) & 0xF) == 4)) ||
-             (D_800CC27C != 0 && ((Game79F10ActorState *)arg0->extension)->unk_17 != 0)) &&
-            ((arg0->groundMaterial >> 12) & 0xF) != 3) {
-            D_800CC27C = 1;
+        if (actor->extension->transport == 0 && actor->extension->computerControlled == 0 &&
+            ((gSlideClass == 0 && (x * x + z * z > 1.0f || ((actor->groundMaterial >> 12) & 0xF) == 4)) ||
+             (gSlideClass != 0 && ((Game79F10ActorState *)actor->extension)->unk_17 != 0)) &&
+            ((actor->groundMaterial >> 12) & 0xF) != 3) {
+            gSlideClass = 1;
             flag = 1;
         }
-        if (arg0->platformIndexPlusOne != 0) {
-            kind = gActors[arg0->platformIndexPlusOne - 1].id;
+        if (actor->platformIndexPlusOne != 0) {
+            kind = gActors[actor->platformIndexPlusOne - 1].id;
         } else {
             kind = -1;
         }
-        if (D_800CC27C == 0) {
+        if (gSlideClass == 0) {
             nx = 0.0f;
             nz = 0.0f;
             len = 3.0f;
@@ -1865,217 +1875,222 @@ void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
                 flag = 0;
                 break;
         }
-        if (D_800CC27C != 0 && arg0->heightAboveGround < 5.0f && arg0->unk_110 != 0) {
-            arg0->unk_162 = 1;
-            if (arg0->disable_run != 0xFE) {
-                arg0->disable_run = gFrameSteps + 1;
+        if (gSlideClass != 0 && actor->heightAboveGround < 5.0f && actor->unk_110 != 0) {
+            actor->unk_162 = 1;
+            if (actor->disable_run != 0xFE) {
+                actor->disable_run = gFrameSteps + 1;
             }
         } else {
-            arg0->unk_162 = 0;
+            actor->unk_162 = 0;
         }
-        dx = arg1 - arg0->old_x_position;
-        dy = arg0->y_position - arg0->old_y_position;
-        dz = arg2 - arg0->old_z_position;
+        dx = startX - actor->old_x_position;
+        dy = actor->y_position - actor->old_y_position;
+        dz = startZ - actor->old_z_position;
         dist = 2.0f * sqrtf(dx * dx + dy * dy + dz * dz) * gFrameTimeStepInverse;
-        cur = arg0->unk_162;
+        cur = actor->unk_162;
         if (cur != prev) {
             if (cur != 0) {
-                arg0->extraVelocityX = dx * gFrameTimeStepInverse;
-                arg0->extraVelocityZ = dz * gFrameTimeStepInverse;
-                arg0->xz_velocity = 0.0f;
+                actor->extraVelocityX = dx * gFrameTimeStepInverse;
+                actor->extraVelocityZ = dz * gFrameTimeStepInverse;
+                actor->xz_velocity = 0.0f;
             } else {
-                arg0->xz_velocity = dist;
+                actor->xz_velocity = dist;
                 if (dist < 22.0f) {
-                    arg0->xz_velocity = 22.0f;
+                    actor->xz_velocity = 22.0f;
                 }
                 // RULE-EXCEPTION: redundant mask, the compiler deletes the AND but its temp keeps the reference temp ring from 0x1505195C (lbu $t9,0x110($s0), not $t8); without it 745; & 0xFFFF also scores 0
-                if ((arg0->unk_110 & 0xFF) == 3) {
-                    arg0->unk_110 = 0;
-                    if (arg0->disable_run != 0xFE) {
-                        arg0->disable_run = 0;
+                if ((actor->unk_110 & 0xFF) == 3) {
+                    actor->unk_110 = 0;
+                    if (actor->disable_run != 0xFE) {
+                        actor->disable_run = 0;
                     }
-                    arg0->xz_velocity = 17.9f;
+                    actor->xz_velocity = 17.9f;
                 }
-                arg0->moveAngle = math_heading(arg1 - arg0->old_x_position, arg0->old_z_position - arg2, 0);
-                arg0->extraVelocityX = 0.0f;
-                arg0->extraVelocityZ = 0.0f;
-                arg0->extraVelocity2X = 0.0f;
-                arg0->extraVelocity2Z = 0.0f;
+                actor->moveAngle = math_heading(startX - actor->old_x_position, actor->old_z_position - startZ, 0);
+                actor->extraVelocityX = 0.0f;
+                actor->extraVelocityZ = 0.0f;
+                actor->extraVelocity2X = 0.0f;
+                actor->extraVelocity2Z = 0.0f;
             }
         }
-        if (D_800CC27C != 0 && arg0->heightAboveGround < 5.0f) {
+        if (gSlideClass != 0 && actor->heightAboveGround < 5.0f) {
             speed = 1.0f;
-            arg0->disable_jump = gFrameSteps + 8;
-            arg0->slideHeading = math_heading(-nx, nz, 0);
-            angle = math_heading(arg0->x_position - arg0->old_x_position, arg0->old_z_position - arg0->z_position, 0);
-            D_800CC27C = 1;
-            if (arg0->unk_110 == 0) {
-                len = D_800990C0[D_800CC27C];
-                if ((u8)(((s32)(arg0->slideHeading - angle) >> 8) + 0x30) < 0x60) {
-                    if (arg0->stickSpeed > 8.0f) {
-                        dir = arg3;
+            actor->disable_jump = gFrameSteps + 8;
+            actor->slideHeading = math_heading(-nx, nz, 0);
+            angle = math_heading(actor->x_position - actor->old_x_position,
+                                 actor->old_z_position - actor->z_position, 0);
+            gSlideClass = 1;
+            if (actor->unk_110 == 0) {
+                len = gSlideStartSpeed[gSlideClass];
+                if ((u8)(((s32)(actor->slideHeading - angle) >> 8) + 0x30) < 0x60) {
+                    if (actor->stickSpeed > 8.0f) {
+                        dir = heading;
                     } else {
-                        dir = arg0->facingAngle;
+                        dir = actor->facingAngle;
                     }
                     if (flag != 0) {
-                        arg0->unk_110 = 3;
+                        actor->unk_110 = 3;
                         anim = 0x28E;
                         speed = 2.0f;
                     } else {
                         anim = 0xD0;
-                        if ((u8)(((s32)(arg0->slideHeading - dir) >> 8) + 0x58) < 0xB0) {
-                            arg0->unk_110 = 1;
+                        if ((u8)(((s32)(actor->slideHeading - dir) >> 8) + 0x58) < 0xB0) {
+                            actor->unk_110 = 1;
                             anim = 0x101;
                         } else {
-                            arg0->unk_110 = 2;
+                            actor->unk_110 = 2;
                         }
                     }
-                    if (arg0->stunned == 0 && arg0->carriedActor == 0 && arg0->disable_run != 0xFF && arg0->counter5 < 0xFA &&
-                        arg0->extension->actionStage != 1 && arg0->extension->actionStage != 3 &&
-                        arg0->extension->deathStage == 0 && arg0->extension->grenadeThrowStage == 0) {
-                        actor_play_animation(arg0, anim, speed, 6.0f, 0.0f, 0.0f, 0);
+                    if (actor->stunned == 0 && actor->carriedActor == 0 && actor->disable_run != 0xFF &&
+                         actor->counter5 < 0xFA &&
+                        actor->extension->actionStage != 1 && actor->extension->actionStage != 3 &&
+                        actor->extension->deathStage == 0 && actor->extension->grenadeThrowStage == 0) {
+                        actor_play_animation(actor, anim, speed, 6.0f, 0.0f, 0.0f, 0);
                     }
                 }
             } else {
-                len = D_800990E0[D_800CC27C];
+                len = gSlideContinueSpeed[gSlideClass];
             }
         }
-        math_approach_xz(-nx, -nz, len, &arg0->extraVelocityX, &arg0->extraVelocityZ);
-        arg0->extraVelocity2X += (0.0f - arg0->extraVelocity2X) * 0.15f;
-        arg0->extraVelocity2Z += (0.0f - arg0->extraVelocity2Z) * 0.15f;
-        if (arg0->unk_110 != 0) {
-            ((Game79F10ActorState *)arg0->extension)->unk_3E = math_heading(arg0->x_position - arg0->old_x_position, arg0->old_z_position - arg0->z_position, 0);
-            if (arg0->animationId.uh == 0x28E || arg0->animationId.uh == 0x101 || arg0->animationId.uh == 0xD0) {
-                if (arg0->extension->actionStage != 1 && arg0->extension->actionStage != 3) {
-                    arg0->counter5 = gFrameSteps + 1;
+        math_approach_xz(-nx, -nz, len, &actor->extraVelocityX, &actor->extraVelocityZ);
+        actor->extraVelocity2X += (0.0f - actor->extraVelocity2X) * 0.15f;
+        actor->extraVelocity2Z += (0.0f - actor->extraVelocity2Z) * 0.15f;
+        if (actor->unk_110 != 0) {
+            ((Game79F10ActorState *)actor->extension)->unk_3E =
+                math_heading(actor->x_position - actor->old_x_position, actor->old_z_position - actor->z_position, 0);
+            if (actor->animationId.uh == 0x28E || actor->animationId.uh == 0x101 || actor->animationId.uh == 0xD0) {
+                if (actor->extension->actionStage != 1 && actor->extension->actionStage != 3) {
+                    actor->counter5 = gFrameSteps + 1;
                 }
             }
-            if (D_800CC27C == 0) {
-                if (arg0->unk_110 == 2) {
-                    arg0->moveAngle = arg0->slideHeading;
-                    ((Game79F10ActorState *)arg0->extension)->unk_3E = arg0->slideHeading;
-                    if (arg0->xz_velocity < 2.0f && arg0->heightAboveGround == 0.0f) {
-                        if (arg0->stunned == 0) {
-                            actor_play_animation(arg0, 0xA5, 1.4f, 5.0f, 0.0f, 0.0f, 0);
-                            arg0->counter5 = 0x3C;
-                            arg0->disable_run = 0x3C;
-                            arg0->disable_jump = 0x1E;
-                            arg0->moveAngle ^= 0x8000;
-                            arg0->facingAngle = arg0->moveAngle;
-                            arg0->unk100 |= 0x20;
+            if (gSlideClass == 0) {
+                if (actor->unk_110 == 2) {
+                    actor->moveAngle = actor->slideHeading;
+                    ((Game79F10ActorState *)actor->extension)->unk_3E = actor->slideHeading;
+                    if (actor->xz_velocity < 2.0f && actor->heightAboveGround == 0.0f) {
+                        if (actor->stunned == 0) {
+                            actor_play_animation(actor, 0xA5, 1.4f, 5.0f, 0.0f, 0.0f, 0);
+                            actor->counter5 = 0x3C;
+                            actor->disable_run = 0x3C;
+                            actor->disable_jump = 0x1E;
+                            actor->moveAngle ^= 0x8000;
+                            actor->facingAngle = actor->moveAngle;
+                            actor->movementAnimationFlags |= 0x20;
                         }
-                        arg0->unk_110 = 0;
+                        actor->unk_110 = 0;
                     }
-                } else if (arg0->xz_velocity < 12.0f) {
-                    arg0->unk_110 = 0;
+                } else if (actor->xz_velocity < 12.0f) {
+                    actor->unk_110 = 0;
                 }
             }
         }
         if (height <= 0.0f) {
-            x = func_1505210C(arg0, x, z, &z, 50.0f);
-            if (arg0->extension->transport != 2) {
-                if (((Game79F10ActorState *)arg0->extension)->unk_4 == 0 && arg0->unk_110 == 0 && (arg0->extension->transport & 0xF) != 1) {
-                    x *= ((Game79F10ActorState *)arg0->extension)->unk_0 * 0.009f + 0.2f;
-                    z *= ((Game79F10ActorState *)arg0->extension)->unk_0 * 0.014f + 0.2f;
+            x = actor_slope_angles(actor, x, z, &z, 50.0f);
+            if (actor->extension->transport != 2) {
+                if (((Game79F10ActorState *)actor->extension)->unk_4 == 0 && actor->unk_110 == 0 &&
+                     (actor->extension->transport & 0xF) != 1) {
+                    x *= ((Game79F10ActorState *)actor->extension)->unk_0 * 0.009f + 0.2f;
+                    z *= ((Game79F10ActorState *)actor->extension)->unk_0 * 0.014f + 0.2f;
                 } else {
                     x *= 0.8f;
                     z *= 0.8f;
-                    if ((arg0->extension->transport & 0xF) == 1) {
+                    if ((actor->extension->transport & 0xF) == 1) {
                         x *= 0.5f;
                         z = 0.0f;
                     }
                 }
             }
         }
-        if (arg0->extension->transport == 2) {
+        if (actor->extension->transport == 2) {
             s16 w;
 
-            bonus = arg0->unk_54 * 6.0f;
-            if (arg0->y_velocity < -30.0f) {
+            bonus = actor->unk_54 * 6.0f;
+            if (actor->y_velocity < -30.0f) {
                 z -= -30.0f;
             } else {
-                z -= arg0->y_velocity;
+                z -= actor->y_velocity;
             }
             rate = 0.4f;
-            if (arg0->extension->cameraJolt > 0) {
-                // RULE-EXCEPTION: in-place update, the two statements consume the temps the reference shows (0x15051F0C lui $t8, 0x15051F30 andi $t2,$v0,0x4); w = (D_800CC250 & 4) - 2 shifts them (150)
-                w = D_800CC250 & 4;
+            if (actor->extension->cameraJolt > 0) {
+                // RULE-EXCEPTION: in-place update, the two statements consume the temps the reference shows (0x15051F0C lui $t8, 0x15051F30 andi $t2,$v0,0x4); w = (gActorUpdateSteps & 4) - 2 shifts them (150)
+                w = gActorUpdateSteps & 4;
                 w -= 2;
-                w = w * (arg0->extension->cameraJolt << 1);
+                w = w * (actor->extension->cameraJolt << 1);
                 bonus += w;
                 rate = 0.25f;
             }
-            if (fabsf(arg0->roll) > 70.0f && gMultiplayer == 0 && arg0->health != 0 && arg0->extension->gunBeforeReload == 0) {
+            if (fabsf(actor->roll) > 70.0f && gMultiplayer == 0 && actor->health != 0 &&
+                 actor->extension->gunBeforeReload == 0) {
                 gActorEventParameter = 0xFF020146;
                 actor_event_play_channel1_to_1800();
-                arg0->extension->gunBeforeReload = 1;
+                actor->extension->gunBeforeReload = 1;
             }
-            if (fabsf(arg0->roll) < 20.0f) {
-                arg0->extension->gunBeforeReload = 0;
+            if (fabsf(actor->roll) < 20.0f) {
+                actor->extension->gunBeforeReload = 0;
             }
             x += bonus;
         }
-        arg0->pitch += (z - arg0->pitch) * rate;
+        actor->pitch += (z - actor->pitch) * rate;
     } else {
         f32 drop;
 
-        drop = arg0->waterY - 30.0f - arg0->y_position;
-        drop += arg0->xz_velocity * 6.0f;
+        drop = actor->waterY - 30.0f - actor->y_position;
+        drop += actor->xz_velocity * 6.0f;
         if (drop > 250.0f) {
             drop = 2.5f;
         } else {
             drop *= 0.01f;
         }
-        if (fabsf(arg0->pitch) < 35.0f && drop > 0.0f) {
-            x += arg0->unk_54 * drop;
+        if (fabsf(actor->pitch) < 35.0f && drop > 0.0f) {
+            x += actor->unk_54 * drop;
         }
-        math_approach_xz(0.0f, 0.0f, 0.3f, &arg0->extraVelocityX, &arg0->extraVelocityZ);
+        math_approach_xz(0.0f, 0.0f, 0.3f, &actor->extraVelocityX, &actor->extraVelocityZ);
     }
-    arg0->roll += (x - arg0->roll) * rate;
+    actor->roll += (x - actor->roll) * rate;
 }
 /* Call context: math_atan2: unique active project prototype */
 f32 math_atan2(f32, f32);
 f32 math_cos(f32);                             /* extern */
 f32 math_sin(f32);                             /* extern */
 
-f32 func_1505210C(Actor *arg0, f32 arg1, f32 arg2, f32 *arg3, f32 arg4) {
-    f32 sp34;
-    f32 sp2C;
-    f32 temp_fa0;
-    f32 temp_fv0;
-    f32 temp_fv0_2;
-    f32 temp_fv1;
-    f32 rotated_x;
+f32 actor_slope_angles(Actor *actor, f32 slopeX, f32 slopeZ, f32 *pitch, f32 limit) {
+    f32 cosine;
+    f32 yawCopy;
+    f32 yawRadians;
+    f32 sine;
+    f32 minAngle;
+    f32 pitchDegrees;
+    f32 localX;
 
-    arg2 = -arg2;
-    temp_fa0 = arg0->yaw * 0.017453292f;
-    sp2C = temp_fa0;
-    sp34 = math_cos(temp_fa0);
-    temp_fv0 = math_sin(temp_fa0);
-    rotated_x = (arg1 * sp34) + (arg2 * temp_fv0);
-    arg2 = (-arg1 * temp_fv0) + (arg2 * sp34);
-    arg1 = math_atan2(rotated_x, 1.0f) * 57.295776f;
-    temp_fv1 = math_atan2(arg2, 1.0f) * 57.295776f;
-    arg2 = temp_fv1;
-    if (arg1 >= 180.0f) {
-        arg1 -= 360.0f;
+    slopeZ = -slopeZ;
+    yawRadians = actor->yaw * 0.017453292f;
+    yawCopy = yawRadians;
+    cosine = math_cos(yawRadians);
+    sine = math_sin(yawRadians);
+    localX = (slopeX * cosine) + (slopeZ * sine);
+    slopeZ = (-slopeX * sine) + (slopeZ * cosine);
+    slopeX = math_atan2(localX, 1.0f) * 57.295776f;
+    pitchDegrees = math_atan2(slopeZ, 1.0f) * 57.295776f;
+    slopeZ = pitchDegrees;
+    if (slopeX >= 180.0f) {
+        slopeX -= 360.0f;
     }
-    if (temp_fv1 >= 180.0f) {
-        arg2 = temp_fv1 - 360.0f;
+    if (pitchDegrees >= 180.0f) {
+        slopeZ = pitchDegrees - 360.0f;
     }
-    temp_fv0_2 = -arg4;
-    if (arg4 < arg1) {
-        arg1 = arg4;
+    minAngle = -limit;
+    if (limit < slopeX) {
+        slopeX = limit;
     }
-    if (arg1 < temp_fv0_2) {
-        arg1 = temp_fv0_2;
+    if (slopeX < minAngle) {
+        slopeX = minAngle;
     }
-    if (arg4 < arg2) {
-        arg2 = arg4;
+    if (limit < slopeZ) {
+        slopeZ = limit;
     }
-    if (arg2 < temp_fv0_2) {
-        arg2 = temp_fv0_2;
+    if (slopeZ < minAngle) {
+        slopeZ = minAngle;
     }
-    *arg3 = arg2;
-    return arg1;
+    *pitch = slopeZ;
+    return slopeX;
 }

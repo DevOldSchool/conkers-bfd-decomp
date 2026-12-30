@@ -18,22 +18,22 @@ s32 osGetCount(void);
 EventScript *task_start(s32, s32);
 void event_script_abandon(void);
 
-s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
+s32 task_command(s32 taskId, s32 command, s32 *operands) {
     EventScript *node3;
     EventScript *node5;
     EventScript *node4;
     EventScript *node11;
-    u8 *bits;
-    s32 value;
+    u8 *doneByte;
+    s32 osCount;
     s32 i;
 
-    switch (arg1) {
+    switch (command) {
     case 2: {
         EventScript *node2;
 
-        node2 = task_find_script((s16)arg0);
-        bits = &gTaskDoneBits[arg0 >> 3];
-        *bits &= 7 & (1 << (arg0 & 7));
+        node2 = task_find_script((s16)taskId);
+        doneByte = &gTaskDoneBits[taskId >> 3];
+        *doneByte &= 7 & (1 << (taskId & 7));
         gTasksChanged = 1;
         gSavePending = 1;
         if (node2 == NULL) {
@@ -43,68 +43,68 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         return 1;
     }
     case 1:
-        if (D_80087410[1] != 0) {
-            D_80087410[1] = 0;
+        if (gTaskCompletionGuard[1] != 0) {
+            gTaskCompletionGuard[1] = 0;
             return 0;
         }
-        bits = &gTaskDoneBits[arg0 >> 3];
-        *bits |= 1 << (arg0 & 7);
+        doneByte = &gTaskDoneBits[taskId >> 3];
+        *doneByte |= 1 << (taskId & 7);
         gTasksChanged = 1;
         gSavePending = 1;
     case 3:
-        node3 = task_find_script((s16)arg0);
+        node3 = task_find_script((s16)taskId);
         if (node3 == NULL) {
             return 0;
         }
         node3->key |= TASK_FLAG_PURGE;
-        if (arg0 == D_800D2E48) {
+        if (taskId == gCurrentEventScriptKey) {
             event_script_abandon();
             return 0;
         }
         return 1;
     case 5:
-        node5 = task_find_script((s16)arg0);
+        node5 = task_find_script((s16)taskId);
         if (node5 == NULL) {
             return 0;
         }
         bzero((u8 *)node5 + node5->bssOffset, node5->bssSize);
         return 0;
     case 4:
-        node4 = task_find_script((s16)arg0);
+        node4 = task_find_script((s16)taskId);
         if (node4 != NULL) {
             node4->key |= TASK_FLAG_INIT;
             return 1;
         }
         break;
     case 6:
-        task_start(arg0, 0);
+        task_start(taskId, 0);
         return 0;
     case 7:
         if (gEventArgumentCount == 4) {
-            level_request_change(2, arg2[2], arg2[3], 0, 0);
+            level_request_change(2, operands[2], operands[3], 0, 0);
         }
         break;
     case 8:
         if (gEventArgumentCount == 4) {
-            player_request_warp(gActors, arg2[2] & 0xFFF, arg2[3] & 0xFFF);
+            player_request_warp(gActors, operands[2] & 0xFFF, operands[3] & 0xFFF);
         }
         break;
     case 9:
-        D_800D2E69 = 1;
-        if (arg2[2] != 0) {
-            gKnownActions[arg2[3] >> 3] |= 1 << (arg2[3] & 7);
+        gSwimOverrideUpdatePending = 1;
+        if (operands[2] != 0) {
+            gKnownActions[operands[3] >> 3] |= 1 << (operands[3] & 7);
         } else {
-            gKnownActions[arg2[3] >> 3] &= 7 & (1 << (arg2[3] & 7));
+            gKnownActions[operands[3] >> 3] &= 7 & (1 << (operands[3] & 7));
         }
         gSavePending = 1;
         break;
     case 10:
-        game_end(arg2[2]);
+        game_end(operands[2]);
         return 0;
     case 11:
-        node11 = task_find_script((s16)arg0);
-        bits = &gTaskDoneBits[arg0 >> 3];
-        *bits |= 1 << (arg0 & 7);
+        node11 = task_find_script((s16)taskId);
+        doneByte = &gTaskDoneBits[taskId >> 3];
+        *doneByte |= 1 << (taskId & 7);
         gTasksChanged = 1;
         gSavePending = 1;
         if (node11 == NULL) {
@@ -115,13 +115,13 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         event_script_abandon();
         return 0;
     case 12:
-        if (arg2[2] < 0) {
-            value = osGetCount();
-            D_800D3000 = value;
-            D_800D3004 = value;
+        if (operands[2] < 0) {
+            osCount = osGetCount();
+            gTaskLastOsCount = osCount;
+            gTaskOsCountSnapshot = osCount;
         } else {
             osGetCount();
-            D_800D3000 = osGetCount();
+            gTaskLastOsCount = osGetCount();
             return 0;
         }
         break;
@@ -129,20 +129,20 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         gWipeOpenControl = 1;
         break;
     case 14:
-        gCheatFlags |= arg2[2];
+        gCheatFlags |= operands[2];
         break;
     case 15:
-        if (arg2[3] == 0) {
-            gRespawnMaskFirstTeam &= ~(1 << arg2[2]);
+        if (operands[3] == 0) {
+            gRespawnMaskFirstTeam &= ~(1 << operands[2]);
         } else {
-            gRespawnMaskOtherTeams &= ~(1 << arg2[2]);
+            gRespawnMaskOtherTeams &= ~(1 << operands[2]);
         }
         break;
     case 16:
-        if (arg2[3] == 0) {
-            gRespawnMaskFirstTeam |= 1 << arg2[2];
+        if (operands[3] == 0) {
+            gRespawnMaskFirstTeam |= 1 << operands[2];
         } else {
-            gRespawnMaskOtherTeams |= 1 << arg2[2];
+            gRespawnMaskOtherTeams |= 1 << operands[2];
         }
         break;
     case 17:
@@ -150,12 +150,12 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         return 0;
     case 18:
         for (i = 0; i <= gViewLastIndex; i++) {
-            fade_start(arg2[2], arg2[3], arg2[4], arg2[5], arg2[6], i);
+            fade_start(operands[2], operands[3], operands[4], operands[5], operands[6], i);
         }
         break;
     case 19:
-        gCheckpointLevel = arg2[2];
-        gCheckpointEntrance = arg2[3] & 0xFF;
+        gCheckpointLevel = operands[2];
+        gCheckpointEntrance = operands[3] & 0xFF;
         gNextLevel = gCheckpointLevel;
         break;
     case 20:
@@ -165,10 +165,10 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         menu_show_game_over();
         return 0;
     case 22:
-        hud_queue_layout_at_current_position((u8 *)"%d", arg2[2]);
+        hud_queue_layout_at_current_position((u8 *)"%d", operands[2]);
         return 0;
     case 23:
-        if (arg2[2] != 0) {
+        if (operands[2] != 0) {
             gSavingDisabled = 1;
         } else {
             gSavingDisabled = 0;
@@ -182,12 +182,12 @@ EventScript *task_find_script(s16);
 s32 player_get_team(s32);
 f32 random_fraction(void);
 
-s32 event_query_task(s32 arg0, s32 arg1, s32 *arg2) {
-    switch (arg1) {
+s32 event_query_task(s32 taskId, s32 query, s32 *operands) {
+    switch (query) {
     case 26:
-        return gTaskDoneBits[arg0 >> 3] & (1 << (arg0 & 7));
+        return gTaskDoneBits[taskId >> 3] & (1 << (taskId & 7));
     case 27:
-        return task_find_script(arg0)->scene;
+        return task_find_script(taskId)->scene;
     case 28:
         return gLevel;
     case 29: {
@@ -212,7 +212,7 @@ s32 event_query_task(s32 arg0, s32 arg1, s32 *arg2) {
         return mask;
     }
     case 30:
-        return player_get_team(arg2[2]);
+        return player_get_team(operands[2]);
     case 31:
         return gPreviousLevel;
     case 32:
@@ -225,18 +225,18 @@ s32 event_query_task(s32 arg0, s32 arg1, s32 *arg2) {
         s32 threshold;
 
         total = 0;
-        for (i = 0; i < arg2[2]; i++) {
-            total += arg2[i + 3];
+        for (i = 0; i < operands[2]; i++) {
+            total += operands[i + 3];
         }
         threshold = random_fraction() * total;
         total = 0;
-        for (i = 0; i < arg2[2]; i++) {
-            total += arg2[i + 3];
-            if (total >= threshold && arg2[i + 3] != 0) {
+        for (i = 0; i < operands[2]; i++) {
+            total += operands[i + 3];
+            if (total >= threshold && operands[i + 3] != 0) {
                 return i;
             }
         }
-        return arg2[2] - 1;
+        return operands[2] - 1;
     }
     case 35:
         return gPlayerCount;
@@ -247,15 +247,15 @@ s32 event_query_task(s32 arg0, s32 arg1, s32 *arg2) {
     case 38:
         return gPlayerCountWithBots;
     case 39:
-        return gPlayerPadPressed[arg2[2]];
+        return gPlayerPadPressed[operands[2]];
     case 40:
-        return gPlayerPadState[arg2[2]].button;
+        return gPlayerPadState[operands[2]].button;
     case 41:
         return gMenuScreen == 2;
     case 42:
-        return arg2[2] & gCheatFlags;
+        return operands[2] & gCheatFlags;
     case 43: {
-        EventScript *node = task_find_script(arg0);
+        EventScript *node = task_find_script(taskId);
 
         if (node != NULL) {
             return (node->key & TASK_FLAG_SUSPEND_BETWEEN_SECTIONS) == 0;
@@ -267,14 +267,14 @@ s32 event_query_task(s32 arg0, s32 arg1, s32 *arg2) {
         s32 value;
 
         if (gEventArgumentCount == 3) {
-            value = arg2[2];
+            value = operands[2];
         } else {
             value = 0;
         }
         return fade_is_opaque(value);
     }
     case 45:
-        return D_800D2E40;
+        return gChapterReplayMode;
     }
     return 0;
 }

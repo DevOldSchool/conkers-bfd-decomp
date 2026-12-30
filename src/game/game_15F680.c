@@ -9,26 +9,26 @@
  */
 
 typedef struct {
-    s32 field0;
-    s32 field4;
-} Func15133E3CData;
+    s32 first;
+    s32 second;
+} ModelEffectTypePair;
 
 /* The two effect kinds (0x19 and 0x48) that model_effect_send_event sends an event to.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Func15133E3CData gModelEffectTypes = { 25, 72 };
+const ModelEffectTypePair gModelEffectTypes = { 25, 72 };
 
-typedef struct Game15F680HitObject {
+typedef struct ModelGroundObject {
     u8 unk_00[0x4F];
-    u8 unk_4F;
-} Game15F680HitObject;
+    u8 flags;
+} ModelGroundObject;
 
-typedef struct Game15F680TransformState {
-    u8 pad0[0x10];
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
+typedef struct ModelEffectState {
+    u8 unk_0[0x10];
+    f32 groundOffset;
+    f32 bounce;
+    f32 xzScale;
+    f32 yScale;
     f32 rotationX;
     f32 rotationY;
     f32 rotationZ;
@@ -38,103 +38,103 @@ typedef struct Game15F680TransformState {
     f32 positionX;
     f32 positionY;
     f32 positionZ;
-    u8 pad44[0xC];
+    u8 unk_44[0xC];
     f32 rotationSpeedX;
     f32 rotationSpeedY;
     f32 rotationSpeedZ;
-    u8 pad5C[4];
-    s32 flags60;
-    s16 lifetime64;
-    u8 pad66[6];
+    u8 unk_5C[4];
+    s32 flags;
+    s16 timer;
+    u8 unk_66[6];
     s32 visibility;
-    u8 alpha70;
-    u8 update71;
-    u8 secondary72;
-    u8 collide73;
-    u8 pad74[2];
-    u8 cleanup76;
-    u8 special77;
+    u8 alpha;
+    u8 updateCallback;
+    u8 updateCallback2;
+    u8 groundCallback;
+    u8 unk_74[2];
+    u8 expiredCallback;
+    u8 impactCallback;
     u8 matrixCallback;
-    s8 drawMode79;
-    u8 field7A;
-    u8 pad7B;
+    s8 drawCallback;
+    u8 lightMode;
+    u8 unk_7B;
     u8 *actor;
     u8 actorKey;
-    u8 pad81;
-    s16 threshold82;
-    s16 rate84;
-    u8 pad86[6];
-    s32 **displayList8C;
-    u8 matrices90[2][0x40];
-    f32 hitHeight110;
-    u8 hitSurface114[0x14];
-    s32 ground;
-    u8 pad12C[4];
-    struct Game15F680HitObject *hitObject130;
+    u8 unk_81;
+    s16 fadeTime;
+    s16 fadeRate;
+    u8 unk_86[6];
+    s32 **resourceNode;
+    u8 matrices[2][0x40];
+    f32 groundHeight;
+    u8 groundPoints[0x14];
+    s32 groundMaterial;
+    u8 unk_12C[4];
+    struct ModelGroundObject *groundObject;
     f32 origin[3];
-    u8 pad140[4];
-    f32 field144;
-    u8 flags148;
-    u8 phase149;
-    s8 angle14A;
-    u8 pad14B;
-    u8 field14C[4];
-} Game15F680TransformState;
+    u8 unk_140[4];
+    f32 inverseImpactSpeed;
+    u8 collisionFlags;
+    u8 impactPhase;
+    s8 wallAngle;
+    u8 unk_14B;
+    u8 lightHeader[4];
+} ModelEffectState;
 
 void matrix_build_fixed(s32, f32, f32, f32, f32, f32, f32, f32, f32);
 
-typedef s32 (*Game15F680Update)(Game15F680TransformState *);
-typedef void (*Game15F680Cleanup)(Game15F680TransformState *);
+typedef s32 (*ModelEffectUpdateCallback)(ModelEffectState *);
+typedef void (*ModelEffectExpiredCallback)(ModelEffectState *);
 s32 vector_is_in_world(f32 *);
 
-void model_effect_update(Game15F680TransformState *arg0) {
+void model_effect_update(ModelEffectState *state) {
     s32 result;
     u8 dead;
     s16 remaining;
 
     dead = 0;
-    arg0->flags60 &= ~0x200000;
-    if ((arg0->flags60 & 0x10) && (arg0->flags148 & 0x18)) {
-        result = D_80089988[arg0->special77](arg0);
+    state->flags &= ~0x200000;
+    if ((state->flags & 0x10) && (state->collisionFlags & 0x18)) {
+        result = gModelEffectImpactCallbacks[state->impactCallback](state);
         if (result == 0) {
             dead = 1;
         }
-    } else if (arg0->update71 != 0) {
-        result = gModelEffectUpdateCallbacks[arg0->update71](arg0);
-        if (result == 0) {
-            dead = 1;
-        }
-    }
-    if (arg0->secondary72 != 0 && !dead) {
-        result = gModelEffectUpdateCallbacks2[arg0->secondary72](arg0);
+    } else if (state->updateCallback != 0) {
+        result = gModelEffectUpdateCallbacks[state->updateCallback](state);
         if (result == 0) {
             dead = 1;
         }
     }
-    if ((arg0->flags60 & 0x80) && !dead) {
-        arg0->lifetime64 -= gFrameTicks;
-        if (arg0->lifetime64 < 0) {
+    if (state->updateCallback2 != 0 && !dead) {
+        result = gModelEffectUpdateCallbacks2[state->updateCallback2](state);
+        if (result == 0) {
             dead = 1;
         }
     }
-    if ((arg0->flags60 & 0x2000) && !dead) {
-        remaining = arg0->lifetime64;
-        if (remaining < arg0->threshold82) {
+    if ((state->flags & 0x80) && !dead) {
+        state->timer -= gFrameTicks;
+        if (state->timer < 0) {
+            dead = 1;
+        }
+    }
+    if ((state->flags & 0x2000) && !dead) {
+        remaining = state->timer;
+        if (remaining < state->fadeTime) {
             // RULE-EXCEPTION: reuse, result holds the fade alpha after the handler calls (0x15132324 mflo $v0 shares the handler-result register); with no result variable (handler calls inline, separate alpha) 30, result plus a separate alpha 64
-            result = remaining * arg0->rate84;
-            if (result < arg0->alpha70) {
-                arg0->alpha70 = result;
+            result = remaining * state->fadeRate;
+            if (result < state->alpha) {
+                state->alpha = result;
             }
         }
     }
-    if (!dead && !(arg0->flags60 & 0x80000)) {
-        dead = !vector_is_in_world(&arg0->positionX);
+    if (!dead && !(state->flags & 0x80000)) {
+        dead = !vector_is_in_world(&state->positionX);
     }
     if (dead) {
-        if (arg0->cleanup76 != 0) {
-            gModelEffectExpiredCallbacks[arg0->cleanup76](arg0);
+        if (state->expiredCallback != 0) {
+            gModelEffectExpiredCallbacks[state->expiredCallback](state);
         }
-        effect_destroy(arg0);
+        effect_destroy(state);
     }
 }
 
@@ -160,27 +160,28 @@ void model_effect_call_free(ModelEffect *arg0) {
     gModelEffectFreeCallbacks[var_v0]();
 }
 typedef struct {
-    u8 pad0[0x66];
-    u16 index;
-    u8 pad68[0x24];
+    u8 unk_0[0x66];
+    u16 modelIndex;
+    u8 unk_68[0x24];
     ModelResourceNode *node;
-} Game15F680Owner;
+} ModelResourceOwner;
 
 void memory_set_tag(void *, s32);
 void model_effect_release_lights(ModelEffect *);
 
-void model_effect_release_resource(u8 *arg0) {
-    Game15F680Owner *owner;
+void model_effect_release_resource(u8 *effect) {
+    ModelResourceOwner *owner;
     ModelResourceNode *node;
 
-    owner = (Game15F680Owner *) arg0;
+    owner = (ModelResourceOwner *) effect;
     gModelEffectCount--;
-    gModelResourceUsers[owner->index]--;
-    if (gModelResourceUsers[owner->index] == 0) {
+    gModelResourceUsers[owner->modelIndex]--;
+    if (gModelResourceUsers[owner->modelIndex] == 0) {
         if (owner->node->keepLoaded != 0) {
-            gModelResourceUsers[owner->index] = 1;
+            gModelResourceUsers[owner->modelIndex] = 1;
         } else {
-            display_list_release_textures(*(struct Game13AAE0ValueList **) (D_800DC640 + (owner->index * 4)));
+            display_list_release_textures(
+                *(struct TextureIdList **) (gModelResourceTextureLists + (owner->modelIndex * 4)));
             node = owner->node;
             if (node->prev == 0) {
                 gModelResourcesHead = node->next;
@@ -228,39 +229,39 @@ void model_effect_release_lights(ModelEffect *arg0) {
         memory_set_tag((void *)(s32)arg0->lights.ambient, 4);
     }
 }
-typedef struct Game15F680Params {
-    f32 unk0;
-    u8 pad4[0x14];
-    s32 unk18;
-    s8 unk1C;
-    s8 unk1D;
-    u8 pad1E[2];
-    s32 unk20;
-} Game15F680Params;
+typedef struct ModelGroundHit {
+    f32 height;
+    u8 unk_4[0x14];
+    s32 material;
+    s8 flags;
+    s8 active;
+    u8 unk_1E[2];
+    s32 object;
+} ModelGroundHit;
 
 typedef struct {
-    u8 pad0[0x10];
+    u8 unk_0[0x10];
     u8 copy[0x50];
     s32 flags;
-    u8 pad64[0x28];
+    u8 unk_64[0x28];
     ModelResourceNode *node;
-    u8 pad90[0x80];
-    Game15F680Params params;
-    f32 unk134;
-    f32 unk138;
-    f32 unk13C;
+    u8 unk_90[0x80];
+    ModelGroundHit ground;
+    f32 originX;
+    f32 originY;
+    f32 originZ;
     f32 speed;
-    f32 unk144;
-    s8 unk148;
-    s8 unk149;
-    u8 pad14A[2];
-    s32 unk14C;
-    s8 unk150;
-    u8 pad151[3];
-    void *resources[4];
-    void *unk164;
-    s32 unk168;
-} Game15F680Instance;
+    f32 inverseImpactSpeed;
+    s8 collisionFlags;
+    s8 impactPhase;
+    u8 unk_14A[2];
+    s32 maxLights;
+    s8 lightCount;
+    u8 unk_151[3];
+    void *lights[4];
+    void *ambient;
+    s32 lightMask;
+} ModelEffectAllocation;
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -271,16 +272,18 @@ s32 model_resource_load_by_lookup_selector(s32, struct ModelResourceNode *, void
 void *light_alloc_array(s32);
 void effect_unlink(void *);
 
-void *model_effect_create_with_params(ModelEffectParams *src, s32 arg1, s32 arg2, Game15F680Params *arg3, s32 arg4, u8 arg5,
+void *model_effect_create_with_params(ModelEffectParams *src, s32 maxLights, s32 lightMask, ModelGroundHit *ground,
+                                      s32 payloadSize, u8 eventKey,
                     s32 group) {
-    Game15F680Instance *obj;
+    ModelEffectAllocation *obj;
     ModelResourceNode *node;
     s32 i;
 
     if (gModelEffectCount >= 0x12D) {
         return NULL;
     }
-    obj = effect_create((src->flags & 0x4000) ? 0x48 : 0x19, group, arg4 + 0x170, 1, arg5, (src->flags & 0x400000) ? 2 : 1);
+    obj = effect_create((src->flags & 0x4000) ? 0x48 : 0x19, group, payloadSize + 0x170, 1, eventKey,
+                        (src->flags & 0x400000) ? 2 : 1);
     if (obj == NULL) {
         return NULL;
     }
@@ -338,115 +341,120 @@ void *model_effect_create_with_params(ModelEffectParams *src, s32 arg1, s32 arg2
     gModelResourceUsers[src->modelIndex]++;
     obj->node = node;
     memcpy(obj->copy, src, 0x7C);
-    obj->unk149 = 0;
-    obj->unk134 = 0.0f;
-    obj->unk138 = 0.0f;
-    obj->unk13C = 0.0f;
+    obj->impactPhase = 0;
+    obj->originX = 0.0f;
+    obj->originY = 0.0f;
+    obj->originZ = 0.0f;
     obj->speed = sqrtf(src->velocity.x * src->velocity.x + src->velocity.y * src->velocity.y + src->velocity.z * src->velocity.z);
-    obj->unk148 = 0;
-    obj->unk144 = 1.0f;
-    if (arg3 != NULL) {
-        obj->params = *arg3;
+    obj->collisionFlags = 0;
+    obj->inverseImpactSpeed = 1.0f;
+    if (ground != NULL) {
+        obj->ground = *ground;
     } else {
-        obj->params.unk0 = -10000.0f;
-        obj->params.unk20 = 0;
-        obj->params.unk1D = 0;
-        obj->params.unk1C = 0;
-        obj->params.unk18 = 0;
+        obj->ground.height = -10000.0f;
+        obj->ground.object = 0;
+        obj->ground.active = 0;
+        obj->ground.flags = 0;
+        obj->ground.material = 0;
     }
     gModelEffectCount++;
-    obj->unk150 = 0;
-    obj->unk14C = arg1;
-    obj->unk168 = arg2;
+    obj->lightCount = 0;
+    obj->maxLights = maxLights;
+    obj->lightMask = lightMask;
     for (i = 0; i < 4; i++) {
-        obj->resources[i] = NULL;
+        obj->lights[i] = NULL;
     }
-    obj->unk164 = NULL;
-    if (arg1 != 0) {
+    obj->ambient = NULL;
+    if (maxLights != 0) {
         for (i = 0; i <= gViewLastIndex; i++) {
-            obj->resources[i] = light_alloc_array(arg1);
+            obj->lights[i] = light_alloc_array(maxLights);
         }
-        obj->unk164 = light_alloc_ambient();
+        obj->ambient = light_alloc_ambient();
     }
     obj->flags &= ~0x200000;
     return obj;
 }
-void *model_effect_create_with_params(ModelEffectParams *, s32, s32, Game15F680Params *, s32, u8, s32);
+void *model_effect_create_with_params(ModelEffectParams *, s32, s32, ModelGroundHit *, s32, u8, s32);
 
-void *model_effect_create(ModelEffectParams *src, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
-    return model_effect_create_with_params(src, arg1, arg2, 0, arg3, arg4, group);
+void *model_effect_create(ModelEffectParams *src, s32 maxLights, s32 lightMask, s32 payloadSize, u8 eventKey,
+                          s32 group) {
+    return model_effect_create_with_params(src, maxLights, lightMask, 0, payloadSize, eventKey, group);
 }
-typedef s32 (*Game15F680Callback)(void *, void *);
+typedef s32 (*ModelMatrixCallback)(void *, void *);
 
-void model_effect_update_matrix(Game15F680TransformState *arg0) {
-    s32 temp_a0;
-    s32 temp_v0;
-    s32 temp_v0_2;
+void model_effect_update_matrix(ModelEffectState *state) {
+    s32 visibility;
+    s32 flags;
+    s32 matrixResult;
 
-    arg0->flags60 &= ~0x200000;
-    if (!(arg0->flags60 & 0x20000) && (!(arg0->flags60 & 0x400) || ((temp_a0 = arg0->visibility) == 0) || view_mask_is_hidden((s16 *)temp_a0) == 0)) {
-        temp_v0 = *(u32 *)&arg0->flags60;
-        if (temp_v0 & 0x80000) {
-            arg0->flags60 = temp_v0 | 0x200000;
+    state->flags &= ~0x200000;
+    if (!(state->flags & 0x20000) && (!(state->flags & 0x400) || ((visibility = state->visibility) == 0) ||
+         view_mask_is_hidden((s16 *)visibility) == 0)) {
+        flags = *(u32 *)&state->flags;
+        if (flags & 0x80000) {
+            state->flags = flags | 0x200000;
             return;
         }
-        temp_v0_2 = gModelEffectMatrixCallbacks[arg0->matrixCallback]((u8 *)arg0 + (gFrameBufferIndex << 6) + 0x90, arg0);
-        if (temp_v0_2 == -1) {
-            effect_destroy(arg0);
+        matrixResult = gModelEffectMatrixCallbacks[state->matrixCallback](
+            (u8 *)state + (gFrameBufferIndex << 6) + 0x90, state);
+        if (matrixResult == -1) {
+            effect_destroy(state);
             return;
         }
-        if (temp_v0_2 == 0) {
-            arg0->flags60 &= 0xFFFBFFFF;
+        if (matrixResult == 0) {
+            state->flags &= 0xFFFBFFFF;
             return;
         }
-        arg0->flags60 |= 0x240000;
+        state->flags |= 0x240000;
     }
 }
 
 s32 *render_set_geometry_mode(s32 *, s32, s32);
 void *render_set_env_color(void *, s32, s32, s32, s32, u8 *);
 s32 effect_draw_lights(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
-typedef s32 *(*Game15F680Draw)(s32 *, Game15F680TransformState *, s32);
+typedef s32 *(*ModelEffectDrawCallback)(s32 *, ModelEffectState *, s32);
 
-typedef struct Game15F680Command {
+typedef struct ModelDrawCommand {
     u32 w0;
     u32 w1;
-} Game15F680Command;
+} ModelDrawCommand;
 
-s32 *model_effect_draw(s32 *gdl, Game15F680TransformState *arg1, s16 viewport) {
-    Game15F680TransformState *state = arg1;
+s32 *model_effect_draw(s32 *gdl, ModelEffectState *effect, s16 viewport) {
+    ModelEffectState *state = effect;
     u8 enabled;
 
-    if (!(state->flags60 & 0x200000)) {
+    if (!(state->flags & 0x200000)) {
         return gdl;
     }
-    if (state->flags60 & 0x20000) {
+    if (state->flags & 0x20000) {
         return gdl;
     }
-    if (!(state->flags60 & 0x40000)) {
+    if (!(state->flags & 0x40000)) {
         return gdl;
     }
     enabled = 1;
-    if (state->alpha70 < 0xFF) {
-        { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDB060020; command->w1 = (u32)&D_80083740; }
+    if (state->alpha < 0xFF) {
+        { ModelDrawCommand *command = (ModelDrawCommand *)gdl; gdl += 2; command->w0 = 0xDB060020; command->w1 = (u32)&gModelEffectFadedRenderLists; }
     } else {
-        { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDB060020; command->w1 = (u32)&D_800838C0; }
+        { ModelDrawCommand *command = (ModelDrawCommand *)gdl; gdl += 2; command->w0 = 0xDB060020; command->w1 = (u32)&gModelEffectFullAlphaRenderLists; }
     }
-    if (state->flags60 & 0x10000) {
-        if (state->drawMode79 != -1) {
-            gdl = gModelEffectDrawCallbacks[state->drawMode79](gdl, state, viewport);
+    if (state->flags & 0x10000) {
+        if (state->drawCallback != -1) {
+            gdl = gModelEffectDrawCallbacks[state->drawCallback](gdl, state, viewport);
         }
     }
-    gdl = render_set_env_color(gdl, 0, 0, 0, state->alpha70, &enabled);
+    gdl = render_set_env_color(gdl, 0, 0, 0, state->alpha, &enabled);
     gdl = render_set_geometry_mode(gdl,
-        ((state->flags60 & 0x800) ? 0x20000 : 0) | ((state->flags60 & 0x1000) ? 0x400000 : 0) | 1 | 4 | 0x200000,
-        ((state->flags60 & 0x800) ? 0 : 0x20000) | ((state->flags60 & 0x1000) ? 0 : 0x400000) | 0x600 | 0x10000 | 0x40000 | 0x80000);
-    if (state->flags60 & 0x800) {
-        gdl = (s32 *)effect_draw_lights((s32)gdl, state->field14C, state->field7A, state->actor, state->actorKey, viewport,
-                                    &state->positionX, (state->flags60 & 0x1000) ? 1 : 0, state->ground);
+        ((state->flags & 0x800) ? 0x20000 : 0) | ((state->flags & 0x1000) ? 0x400000 : 0) | 1 | 4 | 0x200000,
+        ((state->flags & 0x800) ? 0 : 0x20000) | ((state->flags & 0x1000) ? 0 : 0x400000) |
+            0x600 | 0x10000 | 0x40000 | 0x80000);
+    if (state->flags & 0x800) {
+        gdl = (s32 *)effect_draw_lights((s32)gdl, state->lightHeader, state->lightMode, state->actor,
+               state->actorKey, viewport,
+                                    &state->positionX, (state->flags & 0x1000) ? 1 : 0, state->groundMaterial);
     }
-    { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDA380003; command->w1 = (u32)state->matrices90[gFrameBufferIndex]; }
-    { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDE000000; command->w1 = **state->displayList8C; }
+    { ModelDrawCommand *command = (ModelDrawCommand *)gdl; gdl += 2; command->w0 = 0xDA380003; command->w1 = (u32)state->matrices[gFrameBufferIndex]; }
+    { ModelDrawCommand *command = (ModelDrawCommand *)gdl; gdl += 2; command->w0 = 0xDE000000; command->w1 = **state->resourceNode; }
     return gdl;
 }
 void *memcpy(void *, const void *, u32);
@@ -455,35 +463,35 @@ f32 math_atan2(f32, f32);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 
 typedef struct {
-    s16 v[9];
-} Game15F680Surface;
+    s16 vertices[9];
+} ModelGroundTriangle;
 
 typedef struct {
-    s32 type;
-    u8 pad04[0x10];
-    Vec3f pos;
-    u8 pad20[8];
-    f32 scale28;
-    u8 pad2C[0xB8];
-    s16 heightE4;
-    s16 heightE6;
-    u8 padE8[0x10];
-    s32 fieldF8;
-    u8 padFC[0x50];
-    f32 scale14C;
-    f32 scale150;
-    u8 pad154[0x2C];
-    f32 floor180;
-    u8 pad184[4];
-    s32 field188;
-    Game15F680Surface surface;
-    u8 pad19E[0x192];
-} Game15F680Probe;
+    s32 interactionState;
+    u8 unk_4[0x10];
+    Vec3f position;
+    u8 unk_20[8];
+    f32 heightAboveGround;
+    u8 unk_2C[0xB8];
+    s16 collisionRadius;
+    s16 collisionHalfHeight;
+    u8 unk_E8[0x10];
+    s32 noShoveFlags;
+    u8 unk_FC[0x50];
+    f32 xzScale;
+    f32 yScale;
+    u8 unk_154[0x2C];
+    f32 groundY;
+    u8 unk_184[4];
+    s32 groundTriangle;
+    ModelGroundTriangle groundVertices;
+    u8 unk_19E[0x192];
+} ModelCollisionProbe;
 
 s32 model_effect_move_and_collide(ModelEffect *arg0) {
     Vec3f prior;
     Vec3f test;
-    Game15F680Probe probe;
+    ModelCollisionProbe probe;
     f32 speed;
 
     if (arg0->flags & 7) {
@@ -506,15 +514,15 @@ s32 model_effect_move_and_collide(ModelEffect *arg0) {
         test.x = arg0->position.x;
         test.y = prior.y;
         test.z = arg0->position.z;
-        if (collision_find_ground(&test.x, 0, arg0->position.y - arg0->unk_10, &arg0->ground) != 0) {
+        if (collision_find_ground(&test.x, 0, arg0->position.y - arg0->groundOffset, &arg0->ground) != 0) {
             if (arg0->ground.active == 1 || (arg0->ground.active == 2 && (arg0->ground.flags & 1))) {
-                arg0->unk_148 |= 1;
+                arg0->collisionFlags |= 1;
                 if (arg0->flags & 0x10) {
                     speed = sqrtf(arg0->velocity.x * arg0->velocity.x + arg0->velocity.y * arg0->velocity.y + arg0->velocity.z * arg0->velocity.z);
                     if (speed > 1.0f) {
-                        arg0->unk_148 |= 8;
-                        arg0->unk_140 = speed;
-                        arg0->unk_144 = 1.0f / speed;
+                        arg0->collisionFlags |= 8;
+                        arg0->speed = speed;
+                        arg0->inverseImpactSpeed = 1.0f / speed;
                     }
                 }
                 if (arg0->groundCallback != 0 &&
@@ -527,41 +535,42 @@ s32 model_effect_move_and_collide(ModelEffect *arg0) {
                 }
             }
             if (arg0->ground.active == 3) {
-                arg0->unk_148 |= 2;
-                if (arg0->unk_74 != 0 &&
-                    D_80089970[arg0->unk_74](arg0, prior.x, prior.y, prior.z,
+                arg0->collisionFlags |= 2;
+                if (arg0->secondListCallback != 0 &&
+                    gModelEffectSecondListCallbacks[arg0->secondListCallback](arg0, prior.x, prior.y, prior.z,
                                                    arg0->ground.height) == 0) {
                     return 0;
                 }
             }
         }
         if (arg0->flags & 4) {
-            probe.type = 4;
-            probe.pos.x = arg0->position.x;
-            probe.pos.y = arg0->position.y;
-            probe.pos.z = arg0->position.z;
-            probe.field188 = 0;
-            probe.surface = *(Game15F680Surface *)arg0->ground.points;
-            probe.scale28 = 1.0f;
-            probe.scale14C = 1.0f;
-            probe.heightE4 = arg0->unk_10;
-            probe.scale150 = 1.0f;
-            probe.heightE6 = arg0->unk_10;
+            probe.interactionState = 4;
+            probe.position.x = arg0->position.x;
+            probe.position.y = arg0->position.y;
+            probe.position.z = arg0->position.z;
+            probe.groundTriangle = 0;
+            probe.groundVertices = *(ModelGroundTriangle *)arg0->ground.points;
+            probe.heightAboveGround = 1.0f;
+            probe.xzScale = 1.0f;
+            probe.collisionRadius = arg0->groundOffset;
+            probe.yScale = 1.0f;
+            probe.collisionHalfHeight = arg0->groundOffset;
             if (arg0->ground.flags & 2) {
-                probe.floor180 = arg0->ground.height;
+                probe.groundY = arg0->ground.height;
             } else {
-                probe.floor180 = -10000.0f;
+                probe.groundY = -10000.0f;
             }
-            probe.fieldF8 = 0;
+            probe.noShoveFlags = 0;
             if (actor_collide_with_triangles(prior.x, prior.y, prior.z, &probe, 0, 0) != 0) {
-                arg0->unk_148 |= 4;
+                arg0->collisionFlags |= 4;
                 if (arg0->flags & 0x10) {
                     speed = sqrtf(arg0->velocity.x * arg0->velocity.x + arg0->velocity.y * arg0->velocity.y + arg0->velocity.z * arg0->velocity.z);
                     if (speed > 1.0f) {
-                        arg0->unk_148 |= 0x10;
-                        arg0->unk_140 = speed;
-                        arg0->unk_144 = 1.0f / speed;
-                        arg0->unk_14A = math_atan2(probe.pos.x - arg0->position.x, probe.pos.z - arg0->position.z) * 40.743664f;
+                        arg0->collisionFlags |= 0x10;
+                        arg0->speed = speed;
+                        arg0->inverseImpactSpeed = 1.0f / speed;
+                        arg0->wallAngle = math_atan2(probe.position.x - arg0->position.x,
+                            probe.position.z - arg0->position.z) * 40.743664f;
                     }
                 }
                 if (arg0->wallCallback != 0 &&
@@ -578,56 +587,56 @@ s32 model_effect_move_and_collide(ModelEffect *arg0) {
 }
 void *memcpy(void *, const void *, u32);
 
-s32 func_151332DC(Game15F680TransformState *arg0) {
+s32 model_effect_update_impact(ModelEffectState *state) {
     s32 unused;
     f32 amplitude;
     f32 cosine;
     f32 sine;
 
-    arg0->scaleX = 1.0f;
-    arg0->scaleY = 1.0f;
-    arg0->scaleZ = 1.0f;
-    if (arg0->flags60 & 0x40) {
-        arg0->rotationX += arg0->rotationSpeedX * gFrameTimeStep;
-        arg0->rotationY += arg0->rotationSpeedY * gFrameTimeStep;
-        arg0->rotationZ += arg0->rotationSpeedZ * gFrameTimeStep;
+    state->scaleX = 1.0f;
+    state->scaleY = 1.0f;
+    state->scaleZ = 1.0f;
+    if (state->flags & 0x40) {
+        state->rotationX += state->rotationSpeedX * gFrameTimeStep;
+        state->rotationY += state->rotationSpeedY * gFrameTimeStep;
+        state->rotationZ += state->rotationSpeedZ * gFrameTimeStep;
     }
-    arg0->phase149 += (s32)(576.0f * arg0->field144) * gFrameTicks;
-    if (arg0->phase149 < 0x80) {
-        amplitude = effect_cos_byte((u8)(arg0->phase149 - 0x40));
-        amplitude = (1.0f - arg0->field14) * (1.0f - arg0->field144) * amplitude;
-        if (arg0->flags148 & 8) {
-            arg0->scaleX *= 1.0f + amplitude;
-            arg0->scaleY *= 1.0f - amplitude;
-            arg0->scaleZ *= 1.0f + amplitude;
-            arg0->positionY = arg0->origin[1] - amplitude * arg0->field10;
+    state->impactPhase += (s32)(576.0f * state->inverseImpactSpeed) * gFrameTicks;
+    if (state->impactPhase < 0x80) {
+        amplitude = effect_cos_byte((u8)(state->impactPhase - 0x40));
+        amplitude = (1.0f - state->bounce) * (1.0f - state->inverseImpactSpeed) * amplitude;
+        if (state->collisionFlags & 8) {
+            state->scaleX *= 1.0f + amplitude;
+            state->scaleY *= 1.0f - amplitude;
+            state->scaleZ *= 1.0f + amplitude;
+            state->positionY = state->origin[1] - amplitude * state->groundOffset;
         }
-        if (arg0->flags148 & 0x10) {
-            cosine = effect_cos_byte((u8)(arg0->angle14A - 0x40));
-            sine = effect_cos_byte((u8)arg0->angle14A);
-            arg0->scaleX *= 1.0f - amplitude;
-            arg0->scaleY *= 1.0f + amplitude;
-            arg0->scaleZ *= 1.0f - amplitude;
-            arg0->positionX = arg0->origin[0] - (amplitude * arg0->field10) * sine;
-            arg0->positionZ = arg0->origin[2] + (amplitude * arg0->field10) * cosine;
+        if (state->collisionFlags & 0x10) {
+            cosine = effect_cos_byte((u8)(state->wallAngle - 0x40));
+            sine = effect_cos_byte((u8)state->wallAngle);
+            state->scaleX *= 1.0f - amplitude;
+            state->scaleY *= 1.0f + amplitude;
+            state->scaleZ *= 1.0f - amplitude;
+            state->positionX = state->origin[0] - (amplitude * state->groundOffset) * sine;
+            state->positionZ = state->origin[2] + (amplitude * state->groundOffset) * cosine;
 return_active:
             return 1;
         }
     } else {
-        memcpy(&arg0->positionX, arg0->origin, 0xC);
-        arg0->phase149 = 0;
-        arg0->flags148 &= 0xFFE7;
+        memcpy(&state->positionX, state->origin, 0xC);
+        state->impactPhase = 0;
+        state->collisionFlags &= 0xFFE7;
     }
     return 1;
 }
 
-s32 model_effect_build_scaled_matrix(void *arg0, Game15F680TransformState *arg1) {
-    matrix_build_fixed_scaled(arg0, arg1->field18, arg1->field1C, arg1->rotationX,
-        arg1->rotationY, arg1->rotationZ, arg1->scaleX, arg1->scaleY,
-        arg1->scaleZ, arg1->positionX, arg1->positionY, arg1->positionZ);
+s32 model_effect_build_scaled_matrix(void *matrix, ModelEffectState *state) {
+    matrix_build_fixed_scaled(matrix, state->xzScale, state->yScale, state->rotationX,
+        state->rotationY, state->rotationZ, state->scaleX, state->scaleY,
+        state->scaleZ, state->positionX, state->positionY, state->positionZ);
     return 1;
 }
-void func_151B9660(void *);
+void swinging_beam_lamp_start_ramp(void *);
 typedef void (*Game15F680EventCallback)(void *, void *, u8);
 
 void model_effect_call_event(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
@@ -635,7 +644,7 @@ void model_effect_call_event(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 index;
 
     if (arg2 == 0x1B && arg0->modelIndex == 0x22) {
-        func_151B9660(arg0);
+        swinging_beam_lamp_start_ramp(arg0);
     }
     if (arg2 == 0x2D) {
         // RULE-EXCEPTION: copy, a pointer local here puts index at 24(sp) (sw $v0,24($sp)); with arg1 it is at 28(sp)
@@ -669,29 +678,26 @@ s32 display_list_load_textures(s32, s32, s32, s32, void *);
 void display_list_relocate(s8 *, s32);
 
 /*
- * Descriptive role: model_resource_load_by_lookup_selector.
- * Maps arg0 through D_800A3880 to bank09, loads and relocates the model
- * resource, writes its base through arg1, and prepares its first display
- * list. Returns zero for a null load, otherwise one; downstream allocation
- * success is not checked here. No local selector bounds check is performed.
+ * Look up the bank 9 asset by model index and load it into the resource node.
+ * A null load returns zero. The caller supplies the index without a bounds check.
  */
-s32 model_resource_load_by_lookup_selector(s32 arg0, ModelResourceNode *arg1, void *arg2) {
+s32 model_resource_load_by_lookup_selector(s32 modelIndex, ModelResourceNode *node, void *effect) {
     u32 sp2C;
     s32 sp28;
 
-    arg1->resource = asset_load_relocated(&sp2C, 0, &sp28, 2, 9, D_800A3880[arg0]);
-    if (arg1->resource == NULL) {
+    node->resource = asset_load_relocated(&sp2C, 0, &sp28, 2, 9, gModelResourceAssetIndices[modelIndex]);
+    if (node->resource == NULL) {
         return 0;
     }
-    display_list_load_textures(*(s32 *)arg1->resource, 0, 1, 0x3E, D_800DC640 + arg0 * 4);
-    display_list_relocate(*(s8 **)arg1->resource, (s32)arg1->resource);
+    display_list_load_textures(*(s32 *)node->resource, 0, 1, 0x3E, gModelResourceTextureLists + modelIndex * 4);
+    display_list_relocate(*(s8 **)node->resource, (s32)node->resource);
     return 1;
 }
 
-s32 model_effect_build_matrix(s32 arg0, Game15F680TransformState *arg1) {
-    matrix_build_fixed(arg0, arg1->field18, arg1->field1C, arg1->rotationX,
-                  arg1->rotationY, arg1->rotationZ, arg1->positionX,
-                  arg1->positionY, arg1->positionZ);
+s32 model_effect_build_matrix(s32 matrix, ModelEffectState *state) {
+    matrix_build_fixed(matrix, state->xzScale, state->yScale, state->rotationX,
+                  state->rotationY, state->rotationZ, state->positionX,
+                  state->positionY, state->positionZ);
     return 1;
 }
 
@@ -709,33 +715,33 @@ s32 model_effect_move(ModelEffect *arg0) {
 }
 s32 model_effect_move(ModelEffect *);
 s32 collision_find_ground(f32 *, u16, f32, void *);
-typedef s32 (*Game15F680MotionCallback)(void *, f32, f32, f32, f32, void *);
+typedef s32 (*ModelGroundCallback)(void *, f32, f32, f32, f32, void *);
 
-s8 model_effect_move_and_test_ground(Game15F680TransformState *state) {
+s8 model_effect_move_and_test_ground(ModelEffectState *state) {
     s8 result;
     Vec3f prior;
     Vec3f test;
     s32 blocked;
-    Game15F680HitObject *object;
+    ModelGroundObject *object;
 
     result = 1;
     prior = *(Vec3f *)&state->positionX;
     model_effect_move((ModelEffect *)state);
-    if ((state->flags60 & 1) && state->collide73 && (state->positionY < prior.y)) {
+    if ((state->flags & 1) && state->groundCallback && (state->positionY < prior.y)) {
         test.x = state->positionX;
-        test.y = state->field10 + prior.y;
+        test.y = state->groundOffset + prior.y;
         test.z = state->positionZ;
-        if (collision_find_ground(&test.x, 0, state->positionY - state->field10, &state->hitHeight110) != 0) {
+        if (collision_find_ground(&test.x, 0, state->positionY - state->groundOffset, &state->groundHeight) != 0) {
             blocked = 0;
-            if (state->hitObject130 != NULL) {
-                object = state->hitObject130;
-                if ((object->unk_4F & 0x60) == 0x40) {
+            if (state->groundObject != NULL) {
+                object = state->groundObject;
+                if ((object->flags & 0x60) == 0x40) {
                     blocked = 1;
                 }
             }
             if (blocked == 0) {
-                result = gModelEffectGroundCallbacks[state->collide73](state, prior.x, prior.y, prior.z,
-                                                      state->hitHeight110, state->hitSurface114);
+                result = gModelEffectGroundCallbacks[state->groundCallback](state, prior.x, prior.y, prior.z,
+                                                      state->groundHeight, state->groundPoints);
             }
         }
     }
@@ -744,8 +750,8 @@ s8 model_effect_move_and_test_ground(Game15F680TransformState *state) {
 s32 model_effect_bounce(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     f32 temp_fv0;
 
-    arg0->position.y = (arg0->unk_10 + arg4);
-    temp_fv0 = arg0->unk_14;
+    arg0->position.y = (arg0->groundOffset + arg4);
+    temp_fv0 = arg0->bounce;
     arg0->velocity.x = (arg0->velocity.x * temp_fv0);
     arg0->velocity.y = (arg0->velocity.y * -temp_fv0);
     arg0->velocity.z = (arg0->velocity.z * temp_fv0);
@@ -755,7 +761,7 @@ s32 model_effect_bounce(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg
     return 1;
 }
 s32 model_effect_stop_on_ground(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
-    arg0->position.y = arg0->unk_10 + arg4;
+    arg0->position.y = arg0->groundOffset + arg4;
     arg0->velocity.x = 0.0f;
     arg0->velocity.y = 0.0f;
     arg0->velocity.z = 0.0f;
@@ -766,15 +772,15 @@ s32 model_effect_stop_on_ground(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
 }
 void matrix_to_fixed(void *, s32);
 
-s32 model_effect_copy_joint_matrix(void *arg0, ModelEffect *arg1) {
+s32 model_effect_copy_joint_matrix(void *destMatrix, ModelEffect *effect) {
     f32 matrix[18];
     f32 (*jointMatrices)[4][4];
     Actor *actor;
 
-    actor = arg1->actor;
+    actor = effect->actor;
     if ((actor == 0) || (actor->interaction_state == 0) ||
         (actor->id == 0xFF) ||
-        (actor->unique_id != arg1->actorKey)) {
+        (actor->unique_id != effect->actorKey)) {
         return -1;
     }
     jointMatrices = actor->jointMatrices;
@@ -785,18 +791,18 @@ s32 model_effect_copy_joint_matrix(void *arg0, ModelEffect *arg1) {
         return 0;
     }
     if (gActorMatricesFixed != 0) {
-        memcpy(arg0,
-                      jointMatrices[*(u8 *)(arg1 + 1)],
+        memcpy(destMatrix,
+                      jointMatrices[*(u8 *)(effect + 1)],
                       0x40);
     } else {
         memcpy(matrix,
-                      jointMatrices[*(u8 *)(arg1 + 1)],
+                      jointMatrices[*(u8 *)(effect + 1)],
                       0x40);
         matrix[3] = 0.0f;
         matrix[7] = 0.0f;
         matrix[11] = 0.0f;
         matrix[15] = 1.0f;
-        matrix_to_fixed(matrix, (s32)arg0);
+        matrix_to_fixed(matrix, (s32)destMatrix);
     }
     return 1;
 }
@@ -807,8 +813,8 @@ s32 model_effect_bounce_until_slow(ModelEffect *arg0, f32 arg1, f32 arg2, f32 ar
     f32 temp_ft1;
     f32 temp_ft5;
 
-    temp_ft5 = arg0->unk_14;
-    arg0->position.y = (arg0->unk_10 + arg4);
+    temp_ft5 = arg0->bounce;
+    arg0->position.y = (arg0->groundOffset + arg4);
     arg0->velocity.x = (arg0->velocity.x * temp_ft5);
     arg0->velocity.y = (arg0->velocity.y * -temp_ft5);
     arg0->velocity.z = (arg0->velocity.z * temp_ft5);
@@ -839,11 +845,11 @@ s32 model_effect_bounce_with_sound(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32
     }
     return 1;
 }
-s32 func_15133D20(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
-    model_effect_bounce_until_slow(arg0, arg1, arg2, arg3, arg4, arg5);
+s32 fragment_bounce_with_sound(void *effect, f32 priorX, f32 priorY, f32 priorZ, f32 groundHeight, s32 points) {
+    model_effect_bounce_until_slow(effect, priorX, priorY, priorZ, groundHeight, points);
     if (random_u32() & 1) {
         sound_play((random_u32() % 10U) + 0x1B8, 0x5DC0U, 0, 0, 0,
-                      (s32)arg1, (s32)arg2, (s32)arg3, 0x1F4, 0x3E8);
+                      (s32)priorX, (s32)priorY, (s32)priorZ, 0x1F4, 0x3E8);
     }
     return 1;
 }
@@ -860,35 +866,39 @@ void model_effect_destroy_with_actor_event(ModelEffect *arg0, EffectEvent *arg1,
 }
 void effect_send_event(void *, s32, s32, u8);
 
-void model_effect_send_event(s32 arg0, u8 arg1) {
-    Func15133E3CData sp18;
+void model_effect_send_event(s32 event, u8 code) {
+    ModelEffectTypePair types;
 
-    sp18 = gModelEffectTypes;
-    effect_send_event(&sp18, 2, arg0, arg1);
+    types = gModelEffectTypes;
+    effect_send_event(&types, 2, event, code);
 }
-/* Call context: func_15133EEC: unique active project prototype */
-s32 func_15133EEC(s32, u16, u8, s32);
+/* Call context: model_effect_bind_texture: unique active project prototype */
+s32 model_effect_bind_texture(s32, u16, u8, s32);
 
-/* What func_15133EEC draws with: a row of gTextureSources, a segment and a frame. */
-typedef struct Game15F680TextureUse {
+/* What model_effect_bind_texture draws with: a row of gTextureSources, a segment and a minimum asset user count. */
+typedef struct ModelTextureBinding {
     u16 texture;
     u8 segment;
-    s32 frame;
-} Game15F680TextureUse;
+    s32 minUsers;
+} ModelTextureBinding;
 
-/* The payload of a model with two of them. */
-typedef struct Game15F680SecondTexture {
+/* The binding starts one word into this payload. */
+typedef struct ModelOffsetTexture {
     u8 unk_00[4];
-    Game15F680TextureUse use;
-} Game15F680SecondTexture;
+    ModelTextureBinding use;
+} ModelOffsetTexture;
 
-void func_15133E84(s32 arg0, ModelEffect *arg1, s32 arg2) {
-    func_15133EEC(arg0, ((Game15F680TextureUse *)(arg1 + 1))->texture, ((Game15F680TextureUse *)(arg1 + 1))->segment, ((Game15F680TextureUse *)(arg1 + 1))->frame);
+void model_effect_bind_payload_texture(s32 gdl, ModelEffect *effect, s32 viewport) {
+    model_effect_bind_texture(gdl, ((ModelTextureBinding *)(effect + 1))->texture,
+                              ((ModelTextureBinding *)(effect + 1))->segment,
+                              ((ModelTextureBinding *)(effect + 1))->minUsers);
 }
-/* Call context: func_15133EEC: unique active project prototype */
+/* Call context: model_effect_bind_texture: unique active project prototype */
 
-void func_15133EB8(s32 arg0, ModelEffect *arg1, s32 arg2) {
-    func_15133EEC(arg0, ((Game15F680SecondTexture *)(arg1 + 1))->use.texture, ((Game15F680SecondTexture *)(arg1 + 1))->use.segment, ((Game15F680SecondTexture *)(arg1 + 1))->use.frame);
+void model_effect_bind_offset_texture(s32 gdl, ModelEffect *effect, s32 viewport) {
+    model_effect_bind_texture(gdl, ((ModelOffsetTexture *)(effect + 1))->use.texture,
+                              ((ModelOffsetTexture *)(effect + 1))->use.segment,
+                              ((ModelOffsetTexture *)(effect + 1))->use.minUsers);
 }
 typedef struct Game15F680TextureLocals {
     s32 offset;
@@ -899,193 +909,193 @@ typedef struct Game15F680TextureLocals {
 
 s32 flat_asset_load(s32, s32 *, s32, s32);
 
-s32 func_15133EEC(s32 arg0, u16 arg1, u8 arg2, s32 arg3) {
+s32 model_effect_bind_texture(s32 gdl, u16 texture, u8 segment, s32 minUsers) {
     s32 source;
-    u8 mode;
-    u8 count;
-    s32 result;
-    s32 offset;
+    u8 format;
+    u8 size;
+    s32 data;
+    s32 unpackedSize;
 
-    source = *gTextureSources[arg1].image.table;
-    mode = gTextureSources[arg1].format;
-    count = gTextureSources[arg1].size;
-    result = flat_asset_load(source, &offset, arg3, 0);
-    { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += sizeof(Game15F680Command); command->w0 = _SHIFTL(0xDB, 24, 8) | _SHIFTL(6, 16, 8) | _SHIFTL(arg2 * 4, 0, 16); command->w1 = result; }
-    if (mode == 2) {
-        { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += sizeof(Game15F680Command); command->w0 = _SHIFTL(0xDB, 24, 8) | _SHIFTL(6, 16, 8) | _SHIFTL((arg2 + 1) * 4, 0, 16); command->w1 = result + offset - (count == 1 ? 0x200 : 0x20); }
+    source = *gTextureSources[texture].image.table;
+    format = gTextureSources[texture].format;
+    size = gTextureSources[texture].size;
+    data = flat_asset_load(source, &unpackedSize, minUsers, 0);
+    { ModelDrawCommand *command = (ModelDrawCommand *)gdl; gdl += sizeof(ModelDrawCommand); command->w0 = _SHIFTL(0xDB, 24, 8) | _SHIFTL(6, 16, 8) | _SHIFTL(segment * 4, 0, 16); command->w1 = data; }
+    if (format == 2) {
+        { ModelDrawCommand *command = (ModelDrawCommand *)gdl; gdl += sizeof(ModelDrawCommand); command->w0 = _SHIFTL(0xDB, 24, 8) | _SHIFTL(6, 16, 8) | _SHIFTL((segment + 1) * 4, 0, 16); command->w1 = data + unpackedSize - (size == 1 ? 0x200 : 0x20); }
     }
-    return arg0;
+    return gdl;
 }
-s32 func_15133EEC(s32, u16, u8, s32);               /* extern */
+s32 model_effect_bind_texture(s32, u16, u8, s32);               /* extern */
 
 /* The payload of a model that changes textures: the first `count` entries are in use. */
-typedef struct Game15F680TexturePayload {
+typedef struct ModelTextureList {
     u8 count;
     u8 unk_01[3];
-    Game15F680TextureUse uses[1];
-} Game15F680TexturePayload;
+    ModelTextureBinding uses[1];
+} ModelTextureList;
 
-s32 func_15133FD8(s32 arg0, ModelEffect *arg1, s32 arg2) {
-    s32 var_s0;
-    Game15F680TextureUse *use;
-    Game15F680TexturePayload *records;
-    u8 *count_ptr;
-    s32 next_result;
+s32 model_effect_bind_texture_list(s32 gdl, ModelEffect *effect, s32 viewport) {
+    s32 index;
+    ModelTextureBinding *use;
+    ModelTextureList *records;
+    u8 *countPtr;
+    s32 next;
 
-    records = (Game15F680TexturePayload *)(arg1 + 1);
-    count_ptr = &records->count;
-    var_s0 = 0;
+    records = (ModelTextureList *)(effect + 1);
+    countPtr = &records->count;
+    index = 0;
     if (records->count > 0) {
         do {
-            use = &records->uses[var_s0];
-            next_result = func_15133EEC(arg0, use->texture, use->segment, use->frame);
-            var_s0 = (u8)(var_s0 + 1);
-            arg0 = next_result;
-        } while (var_s0 < *count_ptr);
+            use = &records->uses[index];
+            next = model_effect_bind_texture(gdl, use->texture, use->segment, use->minUsers);
+            index = (u8)(index + 1);
+            gdl = next;
+        } while (index < *countPtr);
     }
-    return arg0;
+    return gdl;
 }
 
-typedef s32 (*Game15F680Sweep)(void *, void *, f32, f32, f32);
+typedef s32 (*ModelWallCallback)(void *, void *, f32, f32, f32);
 typedef void (*Game15F680Hook)(void);
 
-s32 func_150CBE88(ModelEffect *);
-s32 func_150CCCB4(ModelEffect *);
-s32 func_150CB008(ModelEffect *);
-void func_151B5E94(void *);
-void func_151B6254(ModelEffect *);
-s32 func_150CA07C(ModelEffect *);
+s32 model_effect_move_with_gravity_and_spin(ModelEffect *);
+s32 ground_impact_fragment_update(ModelEffect *);
+s32 stomp_fragment_update(ModelEffect *);
+void pulsing_model_2_update(void *);
+void pulsing_model_3_update(ModelEffect *);
+s32 impact_ring_fragment_update(ModelEffect *);
 s32 swinging_beam_lamp_swing(ModelEffect *);
 s32 rocket_update(ModelEffect *);
-s32 func_151D3D50(u8 *);
-s32 func_151B8B40(void *);
+s32 shot_impact_model_swing(u8 *);
+s32 model_effect_bob_and_spin(void *);
 s32 model_effect_update_expanding(u8 *);
-s32 func_150F23E0(ModelEffect *);
-s32 func_150E971C(void *);
+s32 lab_model_update_swing(ModelEffect *);
+s32 model_effect_move_and_test_mark_height(void *);
 s32 model_effect_update_pulse(u8 *);
-s32 func_150F78B4(void *);
-s32 func_150F81BC(void *);
-s32 func_1519ED24(void *);
-s32 func_150F48D0(void *);
-s32 func_151C7038(ModelEffect *);
-s32 func_150C5310(ModelEffect *);
-s32 func_150B963C(void *);
-s32 func_1518AD20(void *);
-s32 func_1518B1AC(void *);
-s32 func_1518B1D8(void *);
-s32 func_151A73EC(void *);
-s32 func_150C7670(void *);
-s32 func_150F4A38(void *);
-s32 func_150B89E0(void *, f32, f32, f32, f32, s32);
-s32 func_150BCFB8(ModelEffect *, s32, s32, s32, f32);
-s32 func_150E5810(void *, s32, s32, s32, f32, void *);
-s32 func_151A743C(void *, f32, s32, f32, f32);
-s32 func_150B36AC(void *, s32, s32, s32, f32);
+s32 slow_bullet_update(void *);
+s32 cutscene_slow_bullet_update(void *);
+s32 cutscene_track_model_update(void *);
+s32 drifting_model_update(void *);
+s32 model_effect_update_animation_e9(ModelEffect *);
+s32 dog_fish_life_model_update(ModelEffect *);
+s32 model_0d_debris_track_conker(void *);
+s32 falling_fragment_split_at_ground(void *);
+s32 fragment_test_ground_height(void *);
+s32 fragment_fade_by_height_and_time(void *);
+s32 explosion_debris_update_trail(void *);
+s32 spark_model_alpha_from_light(void *);
+s32 drifting_model_update_fade_and_sound(void *);
+s32 model_0d_debris_hit_ground(void *, f32, f32, f32, f32, s32);
+s32 model_effect_bounce_or_settle(ModelEffect *, s32, s32, s32, f32);
+s32 model_effect_bounce_on_ground(void *, s32, s32, s32, f32, void *);
+s32 explosion_debris_hit_ground(void *, f32, s32, f32, f32);
+s32 pipe_fragment_hit_ground(void *, s32, s32, s32, f32);
 s32 head_model_land(void *, s32, s32, s32, f32, s32);
 s32 head_part_land(void *, s32, s32, s32, f32, s32);
-s32 func_150C01DC(void *, s32, s32, s32, f32);
-s32 func_150C0648(ModelEffect *, f32, f32, f32, f32, s32);
-s32 func_150B8F44(void *, void *, f32, f32, f32);
-void func_151A7908(void *);
-void func_151B5FCC(ModelEffect *);
-s32 func_150B9D14(void *, void *);
-s32 func_150C773C(void *, s32);
-s32 func_151B9310(s32, void *);
+s32 rock_fragment_break_on_ground(void *, s32, s32, s32, f32);
+s32 impact_debris_split_or_bounce(ModelEffect *, f32, f32, f32, f32, s32);
+s32 model_0d_debris_hit_wall(void *, void *, f32, f32, f32);
+void explosion_debris_expire(void *);
+void pulsing_model_2_stop_sound(ModelEffect *);
+s32 model_effect_matrix_look_at_point(void *, void *);
+s32 model_effect_set_identity_matrix(void *, s32);
+s32 swinging_beam_lamp_build_matrix(s32, void *);
 void rocket_free_later(void *);
-void func_150B02F0(void *);
+void cutscene_model_with_trail_free_later(void *);
 void rocket_free(void *);
-void func_150B031C(void *);
+void cutscene_model_with_trail_free(void *);
 void rocket_receive_event(u8 *, u8 *, u8);
 void fragment_model_event(void *, s32, u8);
-void func_150F4CFC(void *, u8, u8);
-s32 func_150AE2A0(Game15F680TransformState *);
+void drifting_model_event(void *, u8, u8);
+s32 model_effect_sway_rotation_xz(ModelEffectState *);
 
 /*
  * This unit's complete .data section, the particle callback tables at
  * 0x800898B0-0x80089A1C plus end-of-object padding to 0x80089A20.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game15F680Update gModelEffectUpdateCallbacks[] = {
+ModelEffectUpdateCallback gModelEffectUpdateCallbacks[] = {
     NULL,
-    (Game15F680Update)model_effect_move_and_collide,
-    (Game15F680Update)func_150CBE88,
-    (Game15F680Update)func_150CCCB4,
-    (Game15F680Update)func_150CB008,
-    (Game15F680Update)func_151B5E94,
-    (Game15F680Update)func_151B6254,
-    (Game15F680Update)func_150CA07C,
-    (Game15F680Update)model_effect_move,
-    (Game15F680Update)swinging_beam_lamp_swing,
-    (Game15F680Update)rocket_update,
-    (Game15F680Update)func_150AE2A0,
-    (Game15F680Update)func_151D3D50,
-    (Game15F680Update)model_effect_move_and_test_ground,
-    (Game15F680Update)func_151B8B40,
-    (Game15F680Update)model_effect_update_expanding,
-    (Game15F680Update)func_150F23E0,
-    (Game15F680Update)func_150E971C,
-    (Game15F680Update)model_effect_update_pulse,
-    (Game15F680Update)func_150F78B4,
-    (Game15F680Update)func_150F81BC,
-    (Game15F680Update)func_1519ED24,
-    (Game15F680Update)func_150F48D0,
-    (Game15F680Update)func_151C7038,
-    (Game15F680Update)func_150C5310,
+    (ModelEffectUpdateCallback)model_effect_move_and_collide,
+    (ModelEffectUpdateCallback)model_effect_move_with_gravity_and_spin,
+    (ModelEffectUpdateCallback)ground_impact_fragment_update,
+    (ModelEffectUpdateCallback)stomp_fragment_update,
+    (ModelEffectUpdateCallback)pulsing_model_2_update,
+    (ModelEffectUpdateCallback)pulsing_model_3_update,
+    (ModelEffectUpdateCallback)impact_ring_fragment_update,
+    (ModelEffectUpdateCallback)model_effect_move,
+    (ModelEffectUpdateCallback)swinging_beam_lamp_swing,
+    (ModelEffectUpdateCallback)rocket_update,
+    (ModelEffectUpdateCallback)model_effect_sway_rotation_xz,
+    (ModelEffectUpdateCallback)shot_impact_model_swing,
+    (ModelEffectUpdateCallback)model_effect_move_and_test_ground,
+    (ModelEffectUpdateCallback)model_effect_bob_and_spin,
+    (ModelEffectUpdateCallback)model_effect_update_expanding,
+    (ModelEffectUpdateCallback)lab_model_update_swing,
+    (ModelEffectUpdateCallback)model_effect_move_and_test_mark_height,
+    (ModelEffectUpdateCallback)model_effect_update_pulse,
+    (ModelEffectUpdateCallback)slow_bullet_update,
+    (ModelEffectUpdateCallback)cutscene_slow_bullet_update,
+    (ModelEffectUpdateCallback)cutscene_track_model_update,
+    (ModelEffectUpdateCallback)drifting_model_update,
+    (ModelEffectUpdateCallback)model_effect_update_animation_e9,
+    (ModelEffectUpdateCallback)dog_fish_life_model_update,
 };
-Game15F680Update gModelEffectUpdateCallbacks2[] = {
+ModelEffectUpdateCallback gModelEffectUpdateCallbacks2[] = {
     NULL,
-    (Game15F680Update)func_150B963C,
-    (Game15F680Update)func_1518AD20,
-    (Game15F680Update)func_1518B1AC,
-    (Game15F680Update)func_1518B1D8,
-    (Game15F680Update)func_151A73EC,
-    (Game15F680Update)func_150C7670,
-    (Game15F680Update)func_150F4A38,
+    (ModelEffectUpdateCallback)model_0d_debris_track_conker,
+    (ModelEffectUpdateCallback)falling_fragment_split_at_ground,
+    (ModelEffectUpdateCallback)fragment_test_ground_height,
+    (ModelEffectUpdateCallback)fragment_fade_by_height_and_time,
+    (ModelEffectUpdateCallback)explosion_debris_update_trail,
+    (ModelEffectUpdateCallback)spark_model_alpha_from_light,
+    (ModelEffectUpdateCallback)drifting_model_update_fade_and_sound,
 };
 s32 (*gModelEffectGroundCallbacks[])(void *, f32, f32, f32, f32, void *) = {
     NULL,
-    (Game15F680MotionCallback)func_150B89E0,
-    (Game15F680MotionCallback)func_150BCFB8,
-    (Game15F680MotionCallback)func_150E5810,
-    (Game15F680MotionCallback)func_151A743C,
-    (Game15F680MotionCallback)func_150B36AC,
-    (Game15F680MotionCallback)model_effect_bounce,
-    (Game15F680MotionCallback)model_effect_stop_on_ground,
-    (Game15F680MotionCallback)head_model_land,
-    (Game15F680MotionCallback)head_part_land,
-    (Game15F680MotionCallback)model_effect_bounce_until_slow,
-    (Game15F680MotionCallback)func_15133D20,
-    (Game15F680MotionCallback)model_effect_bounce_with_sound,
-    (Game15F680MotionCallback)func_150C01DC,
-    (Game15F680MotionCallback)func_150C0648,
+    (ModelGroundCallback)model_0d_debris_hit_ground,
+    (ModelGroundCallback)model_effect_bounce_or_settle,
+    (ModelGroundCallback)model_effect_bounce_on_ground,
+    (ModelGroundCallback)explosion_debris_hit_ground,
+    (ModelGroundCallback)pipe_fragment_hit_ground,
+    (ModelGroundCallback)model_effect_bounce,
+    (ModelGroundCallback)model_effect_stop_on_ground,
+    (ModelGroundCallback)head_model_land,
+    (ModelGroundCallback)head_part_land,
+    (ModelGroundCallback)model_effect_bounce_until_slow,
+    (ModelGroundCallback)fragment_bounce_with_sound,
+    (ModelGroundCallback)model_effect_bounce_with_sound,
+    (ModelGroundCallback)rock_fragment_break_on_ground,
+    (ModelGroundCallback)impact_debris_split_or_bounce,
 };
-s32 (*D_80089970[])(void *, f32, f32, f32, f32) = {
+s32 (*gModelEffectSecondListCallbacks[])(void *, f32, f32, f32, f32) = {
     NULL,
 };
 s32 (*gModelEffectWallCallbacks[])(void *, void *, f32, f32, f32) = {
     NULL,
-    (Game15F680Sweep)func_150B8F44,
+    (ModelWallCallback)model_0d_debris_hit_wall,
 };
-Game15F680Cleanup gModelEffectExpiredCallbacks[] = {
+ModelEffectExpiredCallback gModelEffectExpiredCallbacks[] = {
     NULL,
-    (Game15F680Cleanup)func_151A7908,
-    (Game15F680Cleanup)func_151B5FCC,
+    (ModelEffectExpiredCallback)explosion_debris_expire,
+    (ModelEffectExpiredCallback)pulsing_model_2_stop_sound,
 };
-Game15F680Update D_80089988[] = {
-    (Game15F680Update)func_151332DC,
+ModelEffectUpdateCallback gModelEffectImpactCallbacks[] = {
+    (ModelEffectUpdateCallback)model_effect_update_impact,
 };
 s32 (*gModelEffectMatrixCallbacks[])(void *, void *) = {
-    (Game15F680Callback)model_effect_build_scaled_matrix,
-    (Game15F680Callback)func_150B9D14,
-    (Game15F680Callback)model_effect_build_matrix,
-    (Game15F680Callback)func_150C773C,
-    (Game15F680Callback)func_151B9310,
-    (Game15F680Callback)model_effect_copy_joint_matrix,
+    (ModelMatrixCallback)model_effect_build_scaled_matrix,
+    (ModelMatrixCallback)model_effect_matrix_look_at_point,
+    (ModelMatrixCallback)model_effect_build_matrix,
+    (ModelMatrixCallback)model_effect_set_identity_matrix,
+    (ModelMatrixCallback)swinging_beam_lamp_build_matrix,
+    (ModelMatrixCallback)model_effect_copy_joint_matrix,
 };
-Game15F680Draw gModelEffectDrawCallbacks[] = {
-    (Game15F680Draw)func_15133E84,
-    (Game15F680Draw)func_15133EB8,
-    (Game15F680Draw)func_15133FD8,
+ModelEffectDrawCallback gModelEffectDrawCallbacks[] = {
+    (ModelEffectDrawCallback)model_effect_bind_payload_texture,
+    (ModelEffectDrawCallback)model_effect_bind_offset_texture,
+    (ModelEffectDrawCallback)model_effect_bind_texture_list,
 };
 void (*gModelEffectFreeLaterCallbacks[])(void) = {
     (Game15F680Hook)model_effect_free_later,
@@ -1095,7 +1105,7 @@ void (*gModelEffectFreeLaterCallbacks[])(void) = {
     (Game15F680Hook)model_effect_free_later,
     (Game15F680Hook)model_effect_free_later,
     (Game15F680Hook)model_effect_free_later,
-    (Game15F680Hook)func_150B02F0,
+    (Game15F680Hook)cutscene_model_with_trail_free_later,
     (Game15F680Hook)model_effect_free_later,
 };
 void (*gModelEffectFreeCallbacks[])(void) = {
@@ -1106,7 +1116,7 @@ void (*gModelEffectFreeCallbacks[])(void) = {
     (Game15F680Hook)model_effect_free,
     (Game15F680Hook)model_effect_free,
     (Game15F680Hook)model_effect_free,
-    (Game15F680Hook)func_150B031C,
+    (Game15F680Hook)cutscene_model_with_trail_free,
     (Game15F680Hook)model_effect_free,
 };
 void (*gModelEffectEventCallbacks[])(void *, void *, u8) = {
@@ -1118,5 +1128,5 @@ void (*gModelEffectEventCallbacks[])(void *, void *, u8) = {
     (Game15F680EventCallback)model_effect_destroy_with_actor_event,
     (Game15F680EventCallback)fragment_model_event,
     NULL,
-    (Game15F680EventCallback)func_150F4CFC,
+    (Game15F680EventCallback)drifting_model_event,
 };

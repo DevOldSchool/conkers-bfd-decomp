@@ -12,147 +12,147 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_quad_actor_effect_groups.md
  */
 
-typedef struct Game1A7490Motion {
+typedef struct TumblingStripEffect {
     u8 kind;
-    u8 pad1[0xF];
+    u8 unk_1[0xF];
     u8 matrices[2][0x40];
-    s16 pos90;
-    s16 pos92;
-    s16 pos94;
-    s16 pos96;
-    s16 pos98;
-    s16 pos9A;
-    s8 inc9C;
-    s8 inc9D;
-    s8 inc9E;
-    u8 field9F;
-    s16 speedA0;
-    s16 speedA2;
-    s16 speedA4;
-    u16 timerA6;
-    f32 fieldA8;
-    u16 stateAC;
-    u16 divisorAE;
-    s16 posB0;
-    u8 phaseB2;
-    u8 fadeB3;
-} Game1A7490Motion;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 rotationX;
+    s16 rotationY;
+    s16 rotationZ;
+    s8 spinX;
+    s8 spinY;
+    s8 spinZ;
+    u8 textureFrame;
+    s16 speedX;
+    s16 speedY;
+    s16 speedZ;
+    u16 timer;
+    f32 scale;
+    u16 slowThreshold;
+    u16 dragRange;
+    s16 landingY;
+    u8 viewMasks;
+    u8 alpha;
+} TumblingStripEffect;
 
 
-void func_15179FE0(u8 arg0, s16 arg1, s16 arg2, s16 arg3, s8 arg4,
-                   u16 arg5, u16 arg6, u8 arg7, u8 arg8, u8 arg9, s32 arg10) {
-    Game1A7490Motion *effect;
+void tumbling_strip_create(u8 textureFrame, s16 x, s16 y, s16 z, s8 fallSpeed,
+                   u16 lifetime, u16 slowThreshold, u8 speedRange, u8 spinRange, u8 dragRange, s32 kind) {
+    TumblingStripEffect *effect;
     u8 range;
 
-    effect = effect_create(arg10, 0, 0xB8, 1, 0xFF, 1);
+    effect = effect_create(kind, 0, 0xB8, 1, 0xFF, 1);
     if (effect != 0) {
-        effect->pos90 = arg1;
-        effect->pos92 = arg2;
-        effect->pos94 = arg3;
-        effect->speedA2 = arg4;
-        range = arg7;
-        effect->speedA0 = (random_u32() % range) - (range >> 1);
-        effect->speedA4 = (random_u32() % range) - (range >> 1);
-        if (arg6 == 5) {
-            effect->pos90 += effect->speedA0 * 4;
-            effect->pos92 -= effect->speedA2 * 4;
-            effect->pos94 += effect->speedA4 * 4;
+        effect->x = x;
+        effect->y = y;
+        effect->z = z;
+        effect->speedY = fallSpeed;
+        range = speedRange;
+        effect->speedX = (random_u32() % range) - (range >> 1);
+        effect->speedZ = (random_u32() % range) - (range >> 1);
+        if (slowThreshold == 5) {
+            effect->x += effect->speedX * 4;
+            effect->y -= effect->speedY * 4;
+            effect->z += effect->speedZ * 4;
         }
-        effect->pos96 = 0;
-        effect->pos98 = 0;
-        effect->pos9A = 0;
-        range = arg8;
-        effect->inc9C = (random_u32() % range) - (range >> 1);
-        effect->inc9D = (random_u32() % range) - (range >> 1);
-        effect->inc9E = (random_u32() % range) - (range >> 1);
-        effect->fieldA8 = (s32)((random_u32() & 0x7F) + 0x8C) * 0.01f;
-        effect->timerA6 = arg5;
-        effect->field9F = arg0;
-        effect->stateAC = arg6;
-        effect->divisorAE = arg9;
-        effect->phaseB2 = 0;
-        effect->fadeB3 = 0xFF;
+        effect->rotationX = 0;
+        effect->rotationY = 0;
+        effect->rotationZ = 0;
+        range = spinRange;
+        effect->spinX = (random_u32() % range) - (range >> 1);
+        effect->spinY = (random_u32() % range) - (range >> 1);
+        effect->spinZ = (random_u32() % range) - (range >> 1);
+        effect->scale = (s32)((random_u32() & 0x7F) + 0x8C) * 0.01f;
+        effect->timer = lifetime;
+        effect->textureFrame = textureFrame;
+        effect->slowThreshold = slowThreshold;
+        effect->dragRange = dragRange;
+        effect->viewMasks = 0;
+        effect->alpha = 0xFF;
     }
 }
 
 
-void func_1517A1EC(Game1A7490Motion *arg0) {
+void tumbling_strip_update(TumblingStripEffect *effect) {
     s32 timer;
 
-    arg0->pos90 += arg0->speedA0;
-    arg0->pos92 -= arg0->speedA2;
-    arg0->pos94 += arg0->speedA4;
-    arg0->pos96 += arg0->inc9C;
-    arg0->pos98 += arg0->inc9D;
-    arg0->pos9A += arg0->inc9E;
-    if (arg0->stateAC == 5) {
-        arg0->speedA2++;
+    effect->x += effect->speedX;
+    effect->y -= effect->speedY;
+    effect->z += effect->speedZ;
+    effect->rotationX += effect->spinX;
+    effect->rotationY += effect->spinY;
+    effect->rotationZ += effect->spinZ;
+    if (effect->slowThreshold == 5) {
+        effect->speedY++;
     }
-    if (arg0->timerA6 < arg0->stateAC) {
+    if (effect->timer < effect->slowThreshold) {
         u32 random;
 
-        random = random_u32() % arg0->divisorAE;
-        arg0->speedA0 += -((arg0->speedA0 < 0) ? -1 : 1) * random;
-        random = random_u32() % arg0->divisorAE;
-        arg0->speedA4 += -((arg0->speedA4 < 0) ? -1 : 1) * random;
+        random = random_u32() % effect->dragRange;
+        effect->speedX += -((effect->speedX < 0) ? -1 : 1) * random;
+        random = random_u32() % effect->dragRange;
+        effect->speedZ += -((effect->speedZ < 0) ? -1 : 1) * random;
     }
-    timer = arg0->timerA6;
+    timer = effect->timer;
     timer -= gFrameTicks;
     if (timer < 0) {
-        s32 alpha = arg0->fadeB3;
+        s32 alpha = effect->alpha;
 
         alpha -= gFrameTicks << 2;
         timer = 0;
         if (alpha < 0) {
             alpha = 0;
         }
-        arg0->fadeB3 = alpha;
+        effect->alpha = alpha;
     }
-    arg0->timerA6 = timer;
-    if (arg0->fadeB3 != 0) {
-        u8 phase = arg0->phaseB2;
+    effect->timer = timer;
+    if (effect->alpha != 0) {
+        u8 viewMasks = effect->viewMasks;
 
-        if (!phase || ((phase >> 4) != (phase & 0xF))) {
+        if (!viewMasks || ((viewMasks >> 4) != (viewMasks & 0xF))) {
             return;
         }
     }
-    effect_destroy(arg0);
+    effect_destroy(effect);
 }
 s32 func_1517A394(s32 arg0) {
     return arg0;
 }
-s32 func_1510AEE0(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
-s32 func_1517A9A8(s32, s32);
+s32 view_point_outside_frustum(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
+s32 tumbling_strip_load_frame(s32, s32);
 void matrix_scale_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void *render_set_other_mode(void *, s32, s32, u8 *);
 
-void *func_1517A3A0(u32 *gdl, void *arg1, s16 view) {
-    Game1A7490Motion *effect;
+void *tumbling_strip_draw(u32 *gdl, void *data, s16 view) {
+    TumblingStripEffect *effect;
     s32 mode;
 
-    effect = arg1;
+    effect = data;
     if (effect->kind != 0xC && effect->kind != 0x59 &&
-        func_1510AEE0((f32 *)(gViewMatricesFloat + (view << 6)),
-                      effect->pos90, effect->pos92, effect->pos94,
+        view_point_outside_frustum((f32 *)(gViewMatricesFloat + (view << 6)),
+                      effect->x, effect->y, effect->z,
                       gNearPlane, gFarPlane, gViewScaleX, gViewScaleY, 0, 0) != 0) {
-        if (effect->kind == 8 && (effect->phaseB2 & (1 << view))) {
-            effect->phaseB2 |= 0x10 << view;
+        if (effect->kind == 8 && (effect->viewMasks & (1 << view))) {
+            effect->viewMasks |= 0x10 << view;
         }
         return gdl;
     }
     if (effect->kind != 9) {
-        effect->phaseB2 |= 1 << view;
+        effect->viewMasks |= 1 << view;
     }
-    gdl = (u32 *)func_1517A9A8((s32)gdl, effect->field9F);
+    gdl = (u32 *)tumbling_strip_load_frame((s32)gdl, effect->textureFrame);
     matrix_scale_rotate_translate_fixed((s32)(effect->matrices[gFrameBufferIndex]),
-                  effect->pos96, effect->pos98, effect->pos9A,
-                  effect->fieldA8, effect->fieldA8, effect->fieldA8,
-                  effect->pos90, effect->pos92, effect->pos94);
+                  effect->rotationX, effect->rotationY, effect->rotationZ,
+                  effect->scale, effect->scale, effect->scale,
+                  effect->x, effect->y, effect->z);
     { u32 *g = gdl; gdl += 2; g[0] = 0xDA380003; g[1] = (u32)(effect->matrices[gFrameBufferIndex]); }
-    if (D_800DD450 != effect->fadeB3) {
+    if (gTumblingStripLastAlpha != effect->alpha) {
         { u32 *g = gdl; gdl += 2; g[0] = 0xE7000000; g[1] = 0; }
-        { u32 *g = gdl; gdl += 2; g[0] = 0xFA000000; g[1] = ((0 & 0xFF) << 24) | ((0 & 0xFF) << 16) | ((0 & 0xFF) << 8) | ((effect->fadeB3 & 0xFF) << 0); }
-        D_800DD450 = effect->fadeB3;
+        { u32 *g = gdl; gdl += 2; g[0] = 0xFA000000; g[1] = ((0 & 0xFF) << 24) | ((0 & 0xFF) << 16) | ((0 & 0xFF) << 8) | ((effect->alpha & 0xFF) << 0); }
+        gTumblingStripLastAlpha = effect->alpha;
     }
     {
         u8 flag;
@@ -165,148 +165,148 @@ void *func_1517A3A0(u32 *gdl, void *arg1, s16 view) {
         }
         gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, mode, &flag);
     }
-    { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = (u32)D_8008CDF0; }
+    { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = (u32)gTumblingStripDL; }
     return gdl;
 }
 void collision_query_ground_default(s32, s32, s32, s32, s32, s32,
                    f32, f32, f32, f32, u16, s32);
 
-void func_1517A644(f32 arg0, u8 arg1, s16 arg2, s16 arg3, s16 arg4) {
+void tumbling_strip_create_at_ground(f32 speed, u8 textureFrame, s16 x, s16 y, s16 z) {
     s32 divisor;
-    Game1A7490Motion *effect;
+    TumblingStripEffect *effect;
     f32 height;
     s32 random;
     s32 half;
 
-    divisor = (s32)arg0;
+    divisor = (s32)speed;
     if (divisor != 0) {
         effect = effect_create(9, 0, 0xB8, 1, 0xFF, 1);
         if (effect != 0) {
             collision_query_ground_default(0, 0, (s32)&height, 0, 0, 0,
-                          (f32)arg2, (f32)arg3, (f32)arg4, (f32)arg3, 0, 0);
-            effect->pos92 = effect->posB0 = (s32)(height + 3.0f);
-            effect->pos90 = arg2;
-            effect->pos94 = arg4;
-            effect->pos96 = 0x5A;
-            effect->pos98 = random_u32() % 360U;
-            effect->pos9A = 0;
-            effect->speedA0 = 0;
-            effect->speedA4 = 0;
-            effect->field9F = arg1;
+                          (f32)x, (f32)y, (f32)z, (f32)y, 0, 0);
+            effect->y = effect->landingY = (s32)(height + 3.0f);
+            effect->x = x;
+            effect->z = z;
+            effect->rotationX = 0x5A;
+            effect->rotationY = random_u32() % 360U;
+            effect->rotationZ = 0;
+            effect->speedX = 0;
+            effect->speedZ = 0;
+            effect->textureFrame = textureFrame;
             random = (random_u32() % 80U) + 100;
-            effect->fieldA8 = (f32)random * 0.01f;
-            effect->speedA2 = (s32)(arg0 * 0.4f);
+            effect->scale = (f32)random * 0.01f;
+            effect->speedY = (s32)(speed * 0.4f);
             random = random_u32() % (u32)divisor;
-            half = (s32)(arg0 * 0.5f);
-            effect->inc9C = random - half;
-            effect->inc9D = (random_u32() % (u32)divisor) - half;
-            effect->inc9E = (random_u32() % (u32)divisor) - half;
-            effect->timerA6 = 0;
-            effect->fadeB3 = 0xFF;
+            half = (s32)(speed * 0.5f);
+            effect->spinX = random - half;
+            effect->spinY = (random_u32() % (u32)divisor) - half;
+            effect->spinZ = (random_u32() % (u32)divisor) - half;
+            effect->timer = 0;
+            effect->alpha = 0xFF;
         }
     }
 }
 
-void func_1517A84C(Game1A7490Motion *arg0) {
-    s16 temp_v0_2;
-    s32 height_delta;
-    s16 temp_v1;
-    s32 remaining_time;
+void tumbling_strip_update_landing(TumblingStripEffect *effect) {
+    s16 speedY;
+    s32 heightAboveGround;
+    s16 landingY;
+    s32 timeLeft;
 
-    remaining_time = arg0->timerA6;
-    if (remaining_time == 0) {
-        arg0->pos90 += arg0->speedA0;
-        temp_v0_2 = arg0->speedA2;
-        arg0->pos92 += temp_v0_2;
-        arg0->pos94 += arg0->speedA4;
-        if (temp_v0_2 > 0) {
-            arg0->speedA2 = temp_v0_2 - 1;
-            if (arg0->speedA2 <= 0) {
-                arg0->speedA2 = -3;
+    timeLeft = effect->timer;
+    if (timeLeft == 0) {
+        effect->x += effect->speedX;
+        speedY = effect->speedY;
+        effect->y += speedY;
+        effect->z += effect->speedZ;
+        if (speedY > 0) {
+            effect->speedY = speedY - 1;
+            if (effect->speedY <= 0) {
+                effect->speedY = -3;
             }
         }
-        temp_v1 = arg0->posB0;
-        height_delta = arg0->pos92 - temp_v1;
-        if (height_delta <= 0) {
-            arg0->pos96 = 0x5A;
-            arg0->pos9A = 0;
-            arg0->timerA6 = 0x3C;
-            arg0->pos92 = temp_v1;
+        landingY = effect->landingY;
+        heightAboveGround = effect->y - landingY;
+        if (heightAboveGround <= 0) {
+            effect->rotationX = 0x5A;
+            effect->rotationZ = 0;
+            effect->timer = 0x3C;
+            effect->y = landingY;
             return;
         }
-        arg0->pos96 += arg0->inc9C;
-        arg0->pos98 += arg0->inc9D;
-        arg0->pos9A += arg0->inc9E;
+        effect->rotationX += effect->spinX;
+        effect->rotationY += effect->spinY;
+        effect->rotationZ += effect->spinZ;
         return;
     }
-    remaining_time = (u32)remaining_time - (u32)gFrameTicks;
-    if (remaining_time > 0) {
-        arg0->timerA6 = remaining_time;
-        arg0->fadeB3 = (s32)((u32)remaining_time << 8) / 60;
+    timeLeft = (u32)timeLeft - (u32)gFrameTicks;
+    if (timeLeft > 0) {
+        effect->timer = timeLeft;
+        effect->alpha = (s32)((u32)timeLeft << 8) / 60;
         return;
     }
-    effect_destroy(arg0);
+    effect_destroy(effect);
 }
 
-s32 func_1517A958(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    D_800DD450 = -1;
-    if ((arg1 == 0xC) || (arg1 == 0x59)) {
-        arg0 = func_1517A394(arg0);
+s32 tumbling_strip_draw_setup(s32 gdl, s32 kind, s32 arg2, s32 arg3) {
+    gTumblingStripLastAlpha = -1;
+    if ((kind == 0xC) || (kind == 0x59)) {
+        gdl = func_1517A394(gdl);
     }
-    return arg0;
+    return gdl;
 }
 typedef struct {
-    u8 pad0[0x10];
+    u8 unk_0[0x10];
     void *output;
-} Game1A7490Owner;
+} TumblingStripTextureOwner;
 
 s32 texture_source_load();
 
-s32 func_1517A9A8(s32 arg0, s32 arg1) {
-    Game1A7490Owner owner;
+s32 tumbling_strip_load_frame(s32 gdl, s32 textureFrame) {
+    TumblingStripTextureOwner owner;
 
-    if (D_800DD1B0 != arg1) {
-        arg0 = texture_source_load(arg0, &D_80090614, arg1 << 8, &owner, 0, 0, 0, 2, 3);
-        D_800DD1B0 = arg1;
+    if (gRenderLastTexture != textureFrame) {
+        gdl = texture_source_load(gdl, &gTumblingStripTexture, textureFrame << 8, &owner, 0, 0, 0, 2, 3);
+        gRenderLastTexture = textureFrame;
     }
-    return arg0;
+    return gdl;
 }
-void func_1517A644(f32, u8, s16, s16, s16);
+void tumbling_strip_create_at_ground(f32, u8, s16, s16, s16);
 
-void func_1517AA20(f32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void tumbling_strip_scatter_at_ground(f32 speed, s32 x, s32 y, s32 z, s32 count) {
     f32 position;
     s32 offsetX;
     s32 offsetZ;
     s32 i;
     s32 divisor;
 
-    if (!(arg0 < 12.0f)) {
-        divisor = (s32)(arg0 * 8.0f);
-        arg0 *= 0.5f;
-        for (i = 0; i < arg4; i++) {
+    if (!(speed < 12.0f)) {
+        divisor = (s32)(speed * 8.0f);
+        speed *= 0.5f;
+        for (i = 0; i < count; i++) {
             offsetX = random_u32() & 0x3F;
             offsetZ = random_u32() & 0x3F;
             offsetX -= 0x20;
             offsetZ -= 0x20;
-            position = (f32)((u32)(random_u32() % (u32)divisor) >> 4) + arg0;
-            func_1517A644(position, random_u32() & 1, arg1 + offsetX, arg2,
-                          arg3 + offsetZ);
+            position = (f32)((u32)(random_u32() % (u32)divisor) >> 4) + speed;
+            tumbling_strip_create_at_ground(position, random_u32() & 1, x + offsetX, y,
+                          z + offsetZ);
         }
     }
 }
 void *view_load_matrices(s32 arg0, s32 arg1);
 
-void func_1517AB7C(s32 arg0, s32 arg1, s16 arg2) {
-    view_load_matrices(arg0, arg2);
+void tumbling_strip_restore_view(s32 gdl, s32 arg1, s16 view) {
+    view_load_matrices(gdl, view);
 }
 
 /*
  * This unit's complete .data section, 0x8008CD90-0x8008CEA8 plus end-of-object padding to 0x8008CEB0:
- * the six vertices and display list func_1517A3A0 draws, and the start display lists of its
+ * the six vertices and display list tumbling_strip_draw draws, and the start display lists of its
  * entries in game_1944C0's table.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Vtx D_8008CD90[] = {
+Vtx gTumblingStripVertices[] = {
     { { { 7, 4, 0 }, 0, { 9234, 8351 }, { 254, 254, 254, 255 } } },
     { { { -7, 4, 0 }, 0, { 8200, 8334 }, { 254, 254, 254, 255 } } },
     { { { 0, 1, 3 }, 0, { 8720, 8107 }, { 254, 254, 254, 255 } } },
@@ -315,8 +315,8 @@ Vtx D_8008CD90[] = {
     { { { 0, 21, 4 }, 0, { 8698, 9694 }, { 254, 254, 254, 255 } } },
 };
 
-Gfx D_8008CDF0[] = {
-    gsSPVertex(D_8008CD90, 6, 0),
+Gfx gTumblingStripDL[] = {
+    gsSPVertex(gTumblingStripVertices, 6, 0),
     gsSP1Triangle(0, 1, 2, 0),
     gsSP1Triangle(0, 3, 1, 0),
     gsSP1Triangle(4, 1, 3, 0),
@@ -324,23 +324,23 @@ Gfx D_8008CDF0[] = {
     gsSPEndDisplayList(),
 };
 
-extern Gfx D_8008CE60[];
+extern Gfx gTumblingStripMaterialDL[];
 
-Gfx D_8008CE20[] = {
+Gfx gTumblingStripDepthSetupDL[] = {
     gsDPPipeSync(),
     gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2),
-    gsSPDisplayList(D_8008CE60),
+    gsSPDisplayList(gTumblingStripMaterialDL),
     gsSPEndDisplayList(),
 };
 
-Gfx D_8008CE40[] = {
+Gfx gTumblingStripOverlaySetupDL[] = {
     gsDPPipeSync(),
     gsDPSetRenderMode(G_RM_XLU_SURF, G_RM_XLU_SURF2),
-    gsSPDisplayList(D_8008CE60),
+    gsSPDisplayList(gTumblingStripMaterialDL),
     gsSPEndDisplayList(),
 };
 
-Gfx D_8008CE60[] = {
+Gfx gTumblingStripMaterialDL[] = {
     gsDPSetCycleType(G_CYC_1CYCLE),
     gsDPSetCombineLERP(TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0,
                        TEXEL0, 0, SHADE, 0, TEXEL0, 0, PRIMITIVE, 0),

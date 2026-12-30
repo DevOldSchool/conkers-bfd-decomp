@@ -7,13 +7,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_continued.md
  */
 
-typedef struct Game126F60Command {
+typedef struct SkyPointCommand {
     u32 high;
     u32 low;
-} Game126F60Command;
+} SkyPointCommand;
 
-void func_15110360(s32, void *, f32, f32, f32);
-Game126F60Command *func_15110544(Game126F60Command *, s32, s32, s32, s32, s32, s32, u8);
+void sky_build_view_matrix(s32, void *, f32, f32, f32);
+SkyPointCommand *sky_fill_rect(SkyPointCommand *, s32, s32, s32, s32, s32, s32, u8);
 void func_150FB4C0(void *, f32 *);
 
 typedef struct {
@@ -21,19 +21,19 @@ typedef struct {
     f32 matrix[16];
 } Game126F60Matrix;
 
-void func_150F9AB0(Game126F60Command *arg0, s32 arg1, s32 arg2, s32 arg3,
-                   f32 arg4, f32 arg5, f32 arg6) {
+void sky_draw_points(SkyPointCommand *gdl, s32 arg1, s32 arg2, s32 arg3,
+                   f32 pitch, f32 yaw, f32 roll) {
     f32 matrix[16];
 
-    func_15110360(gViewCurrent, matrix, arg4, arg5, arg6);
-    arg0 = func_15110544(
-        arg0,
+    sky_build_view_matrix(gViewCurrent, matrix, pitch, yaw, roll);
+    gdl = sky_fill_rect(
+        gdl,
         (s32)gViews[gViewCurrent].left,
         (s32)gViews[gViewCurrent].top,
         (s32)(gViews[gViewCurrent].right - 1.0f),
         (s32)gViews[gViewCurrent].bottom, 0, 0, 0);
-    { Game126F60Command *command = arg0++; command->high = 0xE7000000; command->low = 0; }
-    { Game126F60Command *command = arg0++; command->high = 0xEF002C0F; command->low = 0x0F0A4004; }
-    { Game126F60Command *command = arg0++; command->high = 0xFC357E6A; command->low = -1; }
-    func_150FB4C0(arg0, matrix);
+    { SkyPointCommand *command = gdl++; command->high = 0xE7000000; command->low = 0; }
+    { SkyPointCommand *command = gdl++; command->high = 0xEF002C0F; command->low = 0x0F0A4004; }
+    { SkyPointCommand *command = gdl++; command->high = 0xFC357E6A; command->low = -1; }
+    func_150FB4C0(gdl, matrix);
 }

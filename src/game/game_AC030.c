@@ -7,23 +7,23 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_helper_groups.md
  */
 
-typedef struct GameAC030Frame {
+typedef struct PlayerIdleFrame {
     u16 id;
     u8 speed;
     u8 duration;
     u8 delay;
     u8 unk_5;
     u8 flags;
-    u8 pad7;
-} GameAC030Frame;
+    u8 unk_7;
+} PlayerIdleFrame;
 
 /*
  * This unit's .rodata tables, 0x8009B8B0-0x8009BBFC: 70 animation frames, the
- * frame sequences of D_80086BA0 (frame indices ending with 0), the byte strings
- * of D_80086C24 and their lengths.
+ * frame sequences of gPlayerIdleSequences (frame indices ending with 0), the byte strings
+ * of gPlayerIdleCandidateSets and their lengths.
  * Evidence: docs/evidence/data-layout/game_rodata_tables.md
  */
-const GameAC030Frame D_8009B8B0[70] = {
+const PlayerIdleFrame gPlayerIdleFrames[70] = {
     { 0xF, 100, 70, 0, 0, 0, 0 }, { 0xF, 100, 100, 0, 0, 0, 0 }, { 0xF, 100, 70, 0, 0, 0, 0 },
     { 0xF, 100, 70, 0, 2, 1, 0 }, { 0x4, 100, 100, 1, 0, 0, 0 }, { 0x4, 100, 70, 0, 0, 1, 0 },
     { 0x3, 100, 70, 0, 0, 1, 0 }, { 0x25, 100, 70, 0, 3, 0, 0 }, { 0x25, 100, 70, 0, 3, 1, 0 },
@@ -49,92 +49,93 @@ const GameAC030Frame D_8009B8B0[70] = {
     { 0x165, 100, 70, 0, 0, 0, 0 }, { 0x22A, 100, 70, 0, 0, 0, 0 }, { 0xBD, 100, 70, 0, 0, 0, 0 },
     { 0x229, 100, 70, 0, 0, 0, 0 },
 };
-const u8 D_8009BAE0[] = { 0 };
-const u8 D_8009BAE4[] = { 4, 5, 6, 4, 1, 0 };
-const u8 D_8009BAEC[] = { 12, 0 };
-const u8 D_8009BAF0[] = { 7, 0 };
-const u8 D_8009BAF4[] = { 7, 0 };
-const u8 D_8009BAF8[] = { 9, 10, 11, 0 };
-const u8 D_8009BAFC[] = { 17, 0 };
-const u8 D_8009BB00[] = { 18, 19, 19, 19, 19, 19, 20, 0 };
-const u8 D_8009BB08[] = { 18, 19, 19, 19, 21, 19, 19, 21, 19, 19, 22, 19, 19, 20, 0 };
-const u8 D_8009BB18[] = { 23, 24, 25, 0 };
-const u8 D_8009BB1C[] = { 26, 27, 28, 0 };
-const u8 D_8009BB20[] = { 29, 30, 31, 0 };
-const u8 D_8009BB24[] = { 32, 33, 35, 36, 34, 0 };
-const u8 D_8009BB2C[] = { 15, 0 };
-const u8 D_8009BB30[] = { 16, 0 };
-const u8 D_8009BB34[] = { 38, 0 };
-const u8 D_8009BB38[] = { 39, 0 };
-const u8 D_8009BB3C[] = { 40, 43, 41, 42, 47, 0 };
-const u8 D_8009BB44[] = { 44, 46, 45, 45, 45, 45, 46, 46, 45, 45, 45, 45, 45, 45, 46, 46, 46, 46, 47, 0 };
-const u8 D_8009BB58[] = { 48, 49, 50, 0 };
-const u8 D_8009BB5C[] = { 51, 52, 53, 0 };
-const u8 D_8009BB60[] = { 54, 0 };
-const u8 D_8009BB64[] = { 55, 0 };
-const u8 D_8009BB68[] = { 56, 0 };
-const u8 D_8009BB6C[] = { 57, 0 };
-const u8 D_8009BB70[] = { 58, 0 };
-const u8 D_8009BB74[] = { 59, 0 };
-const u8 D_8009BB78[] = { 66, 0 };
-const u8 D_8009BB7C[] = { 67, 0 };
-const u8 D_8009BB80[] = { 68, 0 };
-const u8 D_8009BB84[] = { 69, 0 };
-const u8 D_8009BB88[] = { 60, 61, 61, 62, 0 };
-const u8 D_8009BB90[] = { 63, 63, 63, 63, 64, 64, 64, 64, 63, 63, 63, 63, 65, 65, 65, 65, 0 };
-const u8 D_8009BBA4[] = { 13, 14, 15, 16, 17, 18, 20 };
-const u8 D_8009BBAC[] = { 6, 7, 8, 9, 10, 19, 21, 5, 4 };
-const u8 D_8009BBB8[] = { 0 };
-const u8 D_8009BBBC[] = { 22 };
-const u8 D_8009BBC0[] = { 26 };
-const u8 D_8009BBC4[] = { 1, 1, 1, 1, 1, 2 };
-const u8 D_8009BBCC[] = { 29, 29, 29, 29, 29, 30 };
-const u8 D_8009BBD4[] = { 31, 31, 31, 31, 31, 32 };
-const u8 D_8009BBDC[] = { 17, 18, 6, 8, 9, 10, 19, 21, 5, 4 };
-const u8 D_8009BBE8[] = { 28 };
-const u8 D_8009BBEC[] = { 27, 28 };
-const u8 D_8009BBF0[11] = { 7, 9, 1, 1, 1, 6, 10, 1, 2, 6, 6 };
+const u8 gPlayerIdleDefaultFrames[] = { 0 };
+const u8 gPlayerIdlePhaseTwo19Frames[] = { 4, 5, 6, 4, 1, 0 };
+const u8 gPlayerIdleSequence23Frames[] = { 12, 0 };
+const u8 gPlayerIdleSequence24Frames[] = { 7, 0 };
+const u8 gPlayerIdleSequence25Frames[] = { 7, 0 };
+const u8 gPlayerIdleHandheldFrames[] = { 9, 10, 11, 0 };
+const u8 gPlayerIdlePhaseTwo21Frames[] = { 17, 0 };
+const u8 gPlayerIdleSpiralPanelAFrames[] = { 18, 19, 19, 19, 19, 19, 20, 0 };
+const u8 gPlayerIdleSpiralPanelBFrames[] = { 18, 19, 19, 19, 21, 19, 19, 21, 19, 19, 22, 19, 19, 20, 0 };
+const u8 gPlayerIdleMagazineFrames[] = { 23, 24, 25, 0 };
+const u8 gPlayerIdleSnorkelFrames[] = { 26, 27, 28, 0 };
+const u8 gPlayerIdleDrinksCanFrames[] = { 29, 30, 31, 0 };
+const u8 gPlayerIdleJugglingFrames[] = { 32, 33, 35, 36, 34, 0 };
+const u8 gPlayerIdleDripWaitFrames[] = { 15, 0 };
+const u8 gPlayerIdleSequence12Frames[] = { 16, 0 };
+const u8 gPlayerIdlePhaseTwo9Frames[] = { 38, 0 };
+const u8 gPlayerIdlePhaseTwo10Frames[] = { 39, 0 };
+const u8 gPlayerIdlePhaseTwo6Frames[] = { 40, 43, 41, 42, 47, 0 };
+const u8 gPlayerIdlePhaseTwo7Frames[] = { 44, 46, 45, 45, 45, 45, 46, 46, 45, 45, 45, 45, 45, 45, 46, 46, 46, 46,
+    47, 0 };
+const u8 gPlayerIdlePhaseTwo8Frames[] = { 48, 49, 50, 0 };
+const u8 gPlayerIdleBlowtorchFrames[] = { 51, 52, 53, 0 };
+const u8 gPlayerIdlePhaseTwo5Frames[] = { 54, 0 };
+const u8 gPlayerIdlePocketWatchFrames[] = { 55, 0 };
+const u8 gPlayerIdleScriptedFrames[] = { 56, 0 };
+const u8 gPlayerIdleScripted26Frames[] = { 57, 0 };
+const u8 gPlayerIdleAction9AFrames[] = { 58, 0 };
+const u8 gPlayerIdleAction9BFrames[] = { 59, 0 };
+const u8 gPlayerIdleAction35AFrames[] = { 66, 0 };
+const u8 gPlayerIdleAction35BFrames[] = { 67, 0 };
+const u8 gPlayerIdleAction22AFrames[] = { 68, 0 };
+const u8 gPlayerIdleAction22BFrames[] = { 69, 0 };
+const u8 gPlayerIdleRockSolid27Frames[] = { 60, 61, 61, 62, 0 };
+const u8 gPlayerIdleRockSolidBeatFrames[] = { 63, 63, 63, 63, 64, 64, 64, 64, 63, 63, 63, 63, 65, 65, 65, 65, 0 };
+const u8 gPlayerIdlePhaseOneCandidates[] = { 13, 14, 15, 16, 17, 18, 20 };
+const u8 gPlayerIdlePhaseTwoCandidates[] = { 6, 7, 8, 9, 10, 19, 21, 5, 4 };
+const u8 gPlayerIdleDefaultCandidates[] = { 0 };
+const u8 gPlayerIdleLookTargetCandidates[] = { 22 };
+const u8 gPlayerIdleScriptedCandidates[] = { 26 };
+const u8 gPlayerIdleAction9Candidates[] = { 1, 1, 1, 1, 1, 2 };
+const u8 gPlayerIdleAction35Candidates[] = { 29, 29, 29, 29, 29, 30 };
+const u8 gPlayerIdleAction22Candidates[] = { 31, 31, 31, 31, 31, 32 };
+const u8 gPlayerIdleAttachment23Candidates[] = { 17, 18, 6, 8, 9, 10, 19, 21, 5, 4 };
+const u8 gPlayerIdleRockSolidCandidates[] = { 28 };
+const u8 gPlayerIdleRockSolidAlternatesCandidates[] = { 27, 28 };
+const u8 gPlayerIdleCandidateCounts[11] = { 7, 9, 1, 1, 1, 6, 10, 1, 2, 6, 6 };
 
-void func_1507EB80(u8 *arg0, s32 *arg1, u8 arg2) {
-    s32 temp_v0;
-    u8 *temp_v1;
+void player_idle_append_sequence(u8 *candidates, s32 *count, u8 sequence) {
+    s32 index;
+    u8 *slot;
 
-    temp_v0 = *arg1;
-    if ((temp_v0 + 1) < 0x28) {
-        temp_v1 = arg0 + temp_v0;
-        *temp_v1 = arg2;
-        *arg1 += 1;
+    index = *count;
+    if ((index + 1) < 0x28) {
+        slot = candidates + index;
+        *slot = sequence;
+        *count += 1;
     }
 }
 void bcopy(const void *, void *, s32);
 
-void func_1507EBB8(u8 *arg0, s32 *arg1, s32 arg2) {
+void player_idle_append_set(u8 *candidates, s32 *candidateCount, s32 setIndex) {
     struct { s32 count; const u8 *source; } copy;
 
-    copy.source = D_80086C24[arg2];
-    copy.count = D_8009BBF0[arg2];
-    if ((*arg1 + copy.count) < 0x28) {
-        bcopy(copy.source, arg0 + *arg1, (s32) copy.count);
-        *arg1 += copy.count;
+    copy.source = gPlayerIdleCandidateSets[setIndex];
+    copy.count = gPlayerIdleCandidateCounts[setIndex];
+    if ((*candidateCount + copy.count) < 0x28) {
+        bcopy(copy.source, candidates + *candidateCount, (s32) copy.count);
+        *candidateCount += copy.count;
     }
 }
-s32 func_1507EC38(u8 *candidates, s32 candidate_count, u8 *output,
-                   s32 *output_count, u8 *history) {
-    s32 result;
+s32 player_idle_filter_candidates(u8 *candidates, s32 candidateCount, u8 *output,
+                   s32 *outputCount, u8 *history) {
+    s32 recycled;
     s32 i;
     s32 j;
     s32 duplicate;
-    s32 scratch_count;
-    u8 scratch[5];
-    s32 take;
+    s32 recentCount;
+    u8 recent[5];
+    s32 remaining;
 
-    result = 0;
-    *output_count = 0;
+    recycled = 0;
+    *outputCount = 0;
     i = 0;
-    if (candidate_count > 0) {
+    if (candidateCount > 0) {
         do {
             duplicate = 0;
-            for (j = 0; j < *output_count; j++) {
+            for (j = 0; j < *outputCount; j++) {
                 if (output[j] == candidates[i]) {
                     duplicate = 1;
                     break;
@@ -148,242 +149,242 @@ s32 func_1507EC38(u8 *candidates, s32 candidate_count, u8 *output,
                     }
                 }
                 if (duplicate == 0) {
-                    output[*output_count] = candidates[i];
-                    *output_count += 1;
+                    output[*outputCount] = candidates[i];
+                    *outputCount += 1;
                 }
             }
             i++;
-        } while (i != candidate_count);
+        } while (i != candidateCount);
     }
-    scratch_count = 0;
-    if (*output_count == 0) {
+    recentCount = 0;
+    if (*outputCount == 0) {
         for (i = 0; i < 5; i++) {
             if (history[i] != 0) {
                 j = 0;
-                if (candidate_count > 0) {
+                if (candidateCount > 0) {
                     do {
                         if (history[i] == candidates[j]) {
-                            scratch[scratch_count] = history[i];
-                            scratch_count++;
+                            recent[recentCount] = history[i];
+                            recentCount++;
                             break;
                         }
                         j++;
-                    } while (j != candidate_count);
+                    } while (j != candidateCount);
                 }
             }
         }
-        if (scratch_count == 0) {
+        if (recentCount == 0) {
             output[0] = 0;
-            *output_count = 1;
+            *outputCount = 1;
         } else {
-            take = scratch_count >> 1;
-            if (take == 0) {
-                take = 1;
+            remaining = recentCount >> 1;
+            if (remaining == 0) {
+                remaining = 1;
             }
-            while (take != 0) {
-                scratch_count--;
-                output[*output_count] = scratch[scratch_count];
-                *output_count += 1;
-                take--;
+            while (remaining != 0) {
+                recentCount--;
+                output[*outputCount] = recent[recentCount];
+                *outputCount += 1;
+                remaining--;
             }
-            result = 1;
+            recycled = 1;
         }
     }
-    return result;
+    return recycled;
 }
-void func_1507EEB8(u8, u8 *);
+void player_idle_push_history(u8, u8 *);
 
-void func_1507EE58(u8 arg0, u8 *arg1) {
-    func_1507EEB8(arg0, arg1);
-    if (arg0 == 0x11) {
-        func_1507EEB8(0x12, arg1);
-    } else if (arg0 == 0x12) {
-        func_1507EEB8(0x11, arg1);
+void player_idle_remember_sequence(u8 sequence, u8 *history) {
+    player_idle_push_history(sequence, history);
+    if (sequence == 0x11) {
+        player_idle_push_history(0x12, history);
+    } else if (sequence == 0x12) {
+        player_idle_push_history(0x11, history);
     }
 }
-void func_1507EEB8(u8 arg0, u8 *arg1) {
+void player_idle_push_history(u8 sequence, u8 *history) {
     s32 index;
 
     for (index = 4; index != 0; index--) {
-        arg1[index] = arg1[index - 1];
+        history[index] = history[index - 1];
     }
-    arg1[0] = arg0;
+    history[0] = sequence;
 }
 
-typedef struct GameAC030AnimationState {
+typedef struct PlayerIdleState {
     u8 mode;
-    u8 pad1;
+    u8 playbackDelay;
     u16 timer;
     u8 sequence;
     u8 frame;
-    u8 unk_6;
+    u8 previousFlags;
     u8 history[5];
-    u8 field_C;
-    u8 field_D;
-    s16 delay;
-} GameAC030AnimationState;
+    u8 phase;
+    u8 phaseCount;
+    s16 bodyDripTicks;
+} PlayerIdleState;
 
-typedef struct GameAC030NestedState {
-    u8 pad0[0x58];
-    GameAC030AnimationState animation;
+typedef struct PlayerIdleExtension {
+    u8 unk_0[0x58];
+    PlayerIdleState animation;
     u8 unk_68[0x10];
-    u8 unk_78;
-} GameAC030NestedState;
+    u8 currentAction;
+} PlayerIdleExtension;
 
-void func_1507EEF4(void) {
-    GameAC030AnimationState *state;
-    s32 mode;
+void player_idle_update_phase(void) {
+    PlayerIdleState *state;
+    s32 phase;
 
-    state = &((GameAC030NestedState *)gActorCurrent->extension)->animation;
-    mode = state->field_C;
-    if (mode == 0) {
-        state->field_C = 1;
-        state->field_D = 0;
+    state = &((PlayerIdleExtension *)gActorCurrent->extension)->animation;
+    phase = state->phase;
+    if (phase == 0) {
+        state->phase = 1;
+        state->phaseCount = 0;
         return;
     }
-    if (mode == 1) {
+    if (phase == 1) {
         random_u32();
-        if (state->field_D >= 3) {
-            state->field_C = 2;
-            state->field_D = 0;
+        if (state->phaseCount >= 3) {
+            state->phase = 2;
+            state->phaseCount = 0;
             return;
         }
     } else {
-        if (state->field_D >= (s32)(random_u32() & 3) + 8) {
-            state->field_C = 1;
-            state->field_D = 0;
+        if (state->phaseCount >= (s32)(random_u32() & 3) + 8) {
+            state->phase = 1;
+            state->phaseCount = 0;
         }
     }
 }
-void func_1507EFA0(s32 arg0, u8 *arg1) {
+void player_idle_forget_oldest_match(s32 sequence, u8 *history) {
     s32 i;
 
     for (i = 4; i >= 0; i--) {
-        if (arg0 == arg1[i]) {
-            arg1[i] = 0;
+        if (sequence == history[i]) {
+            history[i] = 0;
             return;
         }
     }
 }
 void *actor_find_attachment(void *, s32, s32);
 u8 actor_state_effect_matches(void *, s16, s16, s16, s16, s16);
-s32 func_1507FFD8(void *);
-s32 func_1507F4C0(s32);
-void func_1507FF94(Actor *);
+s32 player_idle_has_look_target(void *);
+s32 player_idle_selection_threshold(s32);
+void player_idle_send_drip_end(Actor *);
 
-void func_1507EFD0(void) {
-    GameAC030AnimationState *state;
+void player_idle_choose_sequence(void) {
+    PlayerIdleState *state;
     u8 candidates[40];
     u8 output[40];
     s32 count;
-    s32 output_count;
+    s32 outputCount;
     s32 index;
     u8 *history;
-    s32 choice;
-    s32 found;
-    s32 id;
+    s32 setIndex;
+    s32 recycled;
+    s32 dripSequence;
 
-    state = &((GameAC030NestedState *)gActorCurrent->extension)->animation;
+    state = &((PlayerIdleExtension *)gActorCurrent->extension)->animation;
     count = 0;
-    if (gActorCurrent->unk_13A != 0) {
-        if (gActorCurrent->unk_139 < 0x21) {
-            func_1507EB80(candidates, &count, gActorCurrent->unk_139);
+    if (gActorCurrent->idleOverrideUpdates != 0) {
+        if (gActorCurrent->idleOverrideSequence < 0x21) {
+            player_idle_append_sequence(candidates, &count, gActorCurrent->idleOverrideSequence);
         }
-    } else if (D_800D18C0 & 2) {
-        func_1507EB80(candidates, &count, 3);
-        D_800D18C0 = 0;
-    } else if (((GameAC030NestedState *)gActorCurrent->extension)->animation.delay != 0 &&
+    } else if (gPlayerIdleRequests & 2) {
+        player_idle_append_sequence(candidates, &count, 3);
+        gPlayerIdleRequests = 0;
+    } else if (((PlayerIdleExtension *)gActorCurrent->extension)->animation.bodyDripTicks != 0 &&
                gActorCurrent->extension->currentAction == 0) {
         if (state->timer >= 0x79) {
-            ((GameAC030NestedState *)gActorCurrent->extension)->animation.delay = 0;
+            ((PlayerIdleExtension *)gActorCurrent->extension)->animation.bodyDripTicks = 0;
             state->timer = 0;
-            state->field_C = 0;
-            id = 0xC;
-            func_1507FF94(gActorCurrent);
+            state->phase = 0;
+            dripSequence = 0xC;
+            player_idle_send_drip_end(gActorCurrent);
         } else {
-            id = 0xB;
+            dripSequence = 0xB;
         }
-        func_1507EB80(candidates, &count, id);
+        player_idle_append_sequence(candidates, &count, dripSequence);
     } else if (gActorCurrent->health < 2) {
-        func_1507EB80(candidates, &count, 0);
+        player_idle_append_sequence(candidates, &count, 0);
     } else if (actor_state_effect_matches(&gActors[gDebugActorIndex], 0, 0, -1, -1, -1) != 0) {
-        func_1507EB80(candidates, &count, 0);
-    } else if (state->timer >= func_1507F4C0(state->field_C)) {
-        func_1507EEF4();
-        choice = -1;
-        if (gActorCurrent->unk2F8 & 0x200) {
-            choice = 2;
+        player_idle_append_sequence(candidates, &count, 0);
+    } else if (state->timer >= player_idle_selection_threshold(state->phase)) {
+        player_idle_update_phase();
+        setIndex = -1;
+        if (gActorCurrent->lookAndAnimationFlags & 0x200) {
+            setIndex = 2;
         } else if (gActorCurrent->extension->currentAction == 9) {
-            choice = 5;
+            setIndex = 5;
         } else if (gActorCurrent->extension->currentAction == 0x23) {
-            choice = 9;
+            setIndex = 9;
         } else if (gActorCurrent->extension->currentAction == 0x16) {
-            choice = 0xA;
+            setIndex = 0xA;
         } else if (actor_find_attachment(gActorCurrent, 0x17, 0) != 0) {
-            choice = 6;
+            setIndex = 6;
         } else if (gLevel == LEVEL_W1_ROCK_SOLID) {
-            if (D_800D18C0 & 4) {
-                choice = 8;
+            if (gPlayerIdleRequests & 4) {
+                setIndex = 8;
             } else {
-                choice = 7;
+                setIndex = 7;
             }
         } else if (gActorCurrent->id == 0x96 || gLevel == LEVEL_W1_BARN_ARENA ||
                    gLevel == LEVEL_W2_LIFTTUNNEL || gLevel == LEVEL_W2_FLAMETUNNEL || gLevel == LEVEL_W2_MACHINEGUNNEST ||
                    gLevel == LEVEL_W2_LAB || gLevel == LEVEL_W2_TANK_FACTORY || gLevel == LEVEL_W2_TANKTUNNEL ||
                    gLevel == LEVEL_W2_WARBOSS || gLevel == LEVEL_W2_CANYON || gLevel == LEVEL_W5_BANK ||
                    gLevel == LEVEL_W5_BANK_END) {
-            choice = 2;
-        } else if (D_800D18C0 != 0) {
-            if (D_800D18C0 & 1) {
-                choice = 4;
+            setIndex = 2;
+        } else if (gPlayerIdleRequests != 0) {
+            if (gPlayerIdleRequests & 1) {
+                setIndex = 4;
             }
-            D_800D18C0 = 0;
+            gPlayerIdleRequests = 0;
         }
-        if (choice != -1) {
+        if (setIndex != -1) {
             count = 0;
-            func_1507EBB8(candidates, &count, choice);
-        } else if (state->field_C == 1) {
-            func_1507EBB8(candidates, &count, 0);
+            player_idle_append_set(candidates, &count, setIndex);
+        } else if (state->phase == 1) {
+            player_idle_append_set(candidates, &count, 0);
         } else {
-            func_1507EBB8(candidates, &count, 1);
-            if (state->field_C == 2 && state->field_D >= 4 && func_1507FFD8(gActorCurrent) != 0) {
-                func_1507EBB8(candidates, &count, 3);
+            player_idle_append_set(candidates, &count, 1);
+            if (state->phase == 2 && state->phaseCount >= 4 && player_idle_has_look_target(gActorCurrent) != 0) {
+                player_idle_append_set(candidates, &count, 3);
             }
         }
     } else {
-        func_1507EB80(candidates, &count, 0);
+        player_idle_append_sequence(candidates, &count, 0);
     }
     history = state->history;
-    found = func_1507EC38(candidates, count, output, &output_count, history);
-    if (output_count >= 2) {
-        index = random_u32() % output_count;
+    recycled = player_idle_filter_candidates(candidates, count, output, &outputCount, history);
+    if (outputCount >= 2) {
+        index = random_u32() % outputCount;
     } else {
         index = 0;
     }
     state->sequence = output[index];
     state->frame = 0;
-    state->field_D++;
-    if (state->field_C != 0) {
+    state->phaseCount++;
+    if (state->phase != 0) {
         state->timer = 0;
     }
-    if (found) {
-        func_1507EFA0(state->sequence, history);
+    if (recycled) {
+        player_idle_forget_oldest_match(state->sequence, history);
     }
-    func_1507EE58(state->sequence, history);
+    player_idle_remember_sequence(state->sequence, history);
 }
 
-s32 func_1507F454(void) {
-    GameAC030AnimationState *animation;
+s32 player_idle_advance_sequence(void) {
+    PlayerIdleState *animation;
     u8 sequence;
     s32 next;
 
-    animation = &((GameAC030NestedState *)gActorCurrent->extension)->animation;
+    animation = &((PlayerIdleExtension *)gActorCurrent->extension)->animation;
     sequence = animation->sequence;
     if (sequence == 0) {
         return 1;
     }
     animation->frame++;
-    next = D_80086BA0[sequence][animation->frame];
+    next = gPlayerIdleSequences[sequence][animation->frame];
     if (next == 0) {
         animation->sequence = 0;
         animation->frame = 0;
@@ -391,12 +392,12 @@ s32 func_1507F454(void) {
     }
     return 0;
 }
-s32 func_1507F4C0(s32 arg0) {
+s32 player_idle_selection_threshold(s32 phase) {
     u32 random;
     s32 base;
     u32 range;
 
-    if (arg0 == 0) {
+    if (phase == 0) {
         base = 0xB4;
         range = 0x3C;
     } else {
@@ -404,7 +405,7 @@ s32 func_1507F4C0(s32 arg0) {
             return 0;
         }
         base = 0;
-        if (arg0 == 1) {
+        if (phase == 1) {
             base = 0x3C;
             range = 0x3C;
         } else {
@@ -416,67 +417,67 @@ s32 func_1507F4C0(s32 arg0) {
 }
 void actor_play_animation(Actor *, u16, f32, f32, f32, f32, s32);
 
-void func_1507F54C(Actor *arg0) {
-    s32 id;
-    s32 index;
+void player_play_carry_idle(Actor *actor) {
+    s32 animationId;
+    s32 carriedIndex;
 
-    index = arg0->carriedActor;
-    if (index >= 0x64) {
-        switch (D_800B85A4[index * 0x32C]) {
+    carriedIndex = actor->carriedActor;
+    if (carriedIndex >= 0x64) {
+        switch (gCarriedActorModelIds[carriedIndex * 0x32C]) {
         default:
-            id = 0xD8;
+            animationId = 0xD8;
             break;
         case 0x57:
-            id = 0x115;
+            animationId = 0x115;
             break;
         case 0x8C:
-            id = 0x1A5;
+            animationId = 0x1A5;
             break;
         case 0xA8:
         case 0xA9:
-            id = 0x1AF;
+            animationId = 0x1AF;
             break;
         case 0x89:
         case 0xBA:
-            id = 0x1FA;
+            animationId = 0x1FA;
             break;
         }
-        actor_play_animation(arg0, id, 1.0f, 4.0f,
+        actor_play_animation(actor, animationId, 1.0f, 4.0f,
                       0.0f, 0.0f, 0);
         return;
     }
-    actor_play_animation(arg0, 0xF, 1.0f, 3.0f, 0.0f, 0.0f, 0);
+    actor_play_animation(actor, 0xF, 1.0f, 3.0f, 0.0f, 0.0f, 0);
 }
-typedef struct GameAC030Playback {
-    u8 pad0[8];
+typedef struct PlayerIdlePlayback {
+    u8 unk_0[8];
     s16 unk_8;
-    u8 padA[0xD];
+    u8 unk_A[0xD];
     u8 unk_17;
-    u8 pad18[2];
+    u8 unk_18[2];
     u8 unk_1A;
-    u8 pad1B[0x17];
+    u8 unk_1B[0x17];
     u16 flags;
-    u8 pad34[0x1A];
+    u8 unk_34[0x1A];
     u8 unk_4E;
-    u8 pad4F[9];
-    GameAC030AnimationState animation;
-    u8 pad68[0x10];
-    u8 kind;
-    u8 pad79[0xA7];
+    u8 unk_4F[9];
+    PlayerIdleState animation;
+    u8 unk_68[0x10];
+    u8 currentAction;
+    u8 unk_79[0xA7];
     u8 unk_120;
-    u8 pad121[0x77];
+    u8 unk_121[0x77];
     u8 unk_198;
-    u8 pad199[0x19];
+    u8 unk_199[0x19];
     u8 unk_1B2;
-} GameAC030Playback;
+} PlayerIdlePlayback;
 
 
 void player_die(void *, s32);
 
 void player_play_idle(void) {
-    GameAC030Playback *playback;
-    const GameAC030Frame *frame;
-    GameAC030AnimationState *animation;
+    PlayerIdlePlayback *playback;
+    const PlayerIdleFrame *frame;
+    PlayerIdleState *animation;
     s32 id;
     f32 duration;
     f32 speed;
@@ -486,13 +487,13 @@ void player_play_idle(void) {
     if (gCutsceneState[0] == 1 || gActorCurrent->drawType == 4 || gDebugActorIndex >= gPlayerCountWithBots) {
         return;
     }
-    animation = &((GameAC030Playback *)gActorCurrent->extension)->animation;
+    animation = &((PlayerIdlePlayback *)gActorCurrent->extension)->animation;
     animation->mode = 1;
-    if ((gActorCurrent->unk2F8 & 0x20) || gActorCurrent->extension->deathStage) {
+    if ((gActorCurrent->lookAndAnimationFlags & 0x20) || gActorCurrent->extension->deathStage) {
         return;
     }
-    if (animation->pad1 > 0) {
-        animation->pad1--;
+    if (animation->playbackDelay > 0) {
+        animation->playbackDelay--;
         animation->timer = 0;
         return;
     }
@@ -509,11 +510,11 @@ void player_play_idle(void) {
     gActorCurrent->counter5 = 0;
     gActorCurrent->speedPercent = 0;
     gActorCurrent->moveAngle = gActorCurrent->facingAngle;
-    gActorCurrent->unk100 &= 0xFE;
-    gActorCurrent->unk2F8 &= 0xFFF8;
+    gActorCurrent->movementAnimationFlags &= 0xFE;
+    gActorCurrent->lookAndAnimationFlags &= 0xFFF8;
     // rom-evidence: lhu t4,0x2F8(a0) then sh t4,0x2F8(a0) after clearing flags
-    gActorCurrent->unk2F8 = gActorCurrent->unk2F8;
-    playback = (GameAC030Playback *)gActorCurrent->extension;
+    gActorCurrent->lookAndAnimationFlags = gActorCurrent->lookAndAnimationFlags;
+    playback = (PlayerIdlePlayback *)gActorCurrent->extension;
     if (playback->unk_17) {
         s32 choice = 0x4F;
 
@@ -524,7 +525,7 @@ void player_play_idle(void) {
         return;
     }
     id = -1;
-    switch (playback->kind) {
+    switch (playback->currentAction) {
     case 2:
     case 0x13: id = 0x3E; break;
     case 0x38: id = 0x1DF; break;
@@ -549,7 +550,7 @@ void player_play_idle(void) {
     case 0x41: id = 0xC5; break;
     case 0x24: id = 0x153; break;
     }
-    if (playback->unk_1B2 && playback->kind == 0x16) {
+    if (playback->unk_1B2 && playback->currentAction == 0x16) {
         id = 0x2C5;
     }
     if (playback->unk_4E == 2) {
@@ -576,10 +577,11 @@ void player_play_idle(void) {
         return;
     }
     if (gActorCurrent->carriedActor >= 100) {
-        func_1507F54C(gActorCurrent);
+        player_play_carry_idle(gActorCurrent);
         return;
     }
-    if (gMultiplayer && playback->kind != 35 && playback->kind != 22 && playback->kind != 9) {
+    if (gMultiplayer && playback->currentAction != 35 && playback->currentAction != 22 &&
+         playback->currentAction != 9) {
         actor_play_animation(gActorCurrent, 0xF, 1.0f, 3.0f, 0.0f, 0.0f, 0);
         return;
     }
@@ -587,16 +589,16 @@ void player_play_idle(void) {
         s32 choice;
         s32 cursor;
 
-        if (func_1507F454()) {
-            playback = (GameAC030Playback *)gActorCurrent->extension;
+        if (player_idle_advance_sequence()) {
+            playback = (PlayerIdlePlayback *)gActorCurrent->extension;
             if (playback->unk_198 && !animation->sequence) {
-                switch (playback->kind) {
+                switch (playback->currentAction) {
                 case 3: id = 0x2C; break;
                 case 22: id = 0xBD; break;
                 case 9: id = 0x7F; break;
                 case 35: id = 0x165; break;
                 default:
-                    func_1507F54C(gActorCurrent);
+                    player_play_carry_idle(gActorCurrent);
                     return;
                 }
                 if (id != -1) {
@@ -604,16 +606,16 @@ void player_play_idle(void) {
                     return;
                 }
             }
-            func_1507EFD0();
+            player_idle_choose_sequence();
         }
         choice = animation->sequence;
         cursor = animation->frame;
-        id = D_80086BA0[choice][cursor];
-        frame = &D_8009B8B0[id];
+        id = gPlayerIdleSequences[choice][cursor];
+        frame = &gPlayerIdleFrames[id];
         if (id == 0) {
             choice = -1;
-            playback = (GameAC030Playback *)gActorCurrent->extension;
-            switch (playback->kind) {
+            playback = (PlayerIdlePlayback *)gActorCurrent->extension;
+            switch (playback->currentAction) {
             case 9: choice = 0x3A; break;
             case 35: choice = 0x42; break;
             case 22: choice = 0x44; break;
@@ -626,97 +628,97 @@ void player_play_idle(void) {
                 break;
             }
             if (choice != -1) {
-                frame = &D_8009B8B0[choice];
+                frame = &gPlayerIdleFrames[choice];
             }
         }
         actor_play_animation(gActorCurrent, frame->id, frame->speed * 0.01f,
                        frame->duration * 0.1f, 0.0f, 0.0f, 0);
-        animation->pad1 = frame->delay;
+        animation->playbackDelay = frame->delay;
         animation->mode = 1;
     }
 }
 
 void music_post_cue(u32, s32);
-void func_1000E8C4(s32);
+void music_clear_channel_cue(s32);
 void music_change(s32, s32, s32);
 void music_stop(s32, s32);
 void sound_stop_actor_channel2(s32);
 
-void func_1507FC2C(void *arg0) {
-    const GameAC030Frame *frame;
-    u8 group;
+void player_idle_apply_frame_flags(void *actor) {
+    const PlayerIdleFrame *frame;
+    u8 sequence;
     s32 flags;
-    s32 old;
-    GameAC030AnimationState *animation;
+    s32 previousFlags;
+    PlayerIdleState *animation;
     s32 index;
-    f32 fade;
-    struct197 *light;
+    f32 beatLevel;
+    struct197 *playback;
     s32 changed;
 
-    animation = &((GameAC030NestedState *)((Actor *)arg0)->extension)->animation;
+    animation = &((PlayerIdleExtension *)((Actor *)actor)->extension)->animation;
     if (animation->sequence != 0) {
-        group = animation->sequence;
+        sequence = animation->sequence;
         index = animation->frame;
-        frame = &D_8009B8B0[D_80086BA0[group][index]];
+        frame = &gPlayerIdleFrames[gPlayerIdleSequences[sequence][index]];
         flags = frame->flags;
     } else {
         flags = 0;
     }
     if (flags & 0x10) {
-        fade = gMusicBeatLevels[gMusicBeatPlayer][0];
-        if (fade >= 0.0f) {
-            light = ((Actor *)arg0)->animation;
-            light->animationTime = light->duration * (32768.0f - fade) / 32768.0f;
+        beatLevel = gMusicBeatLevels[gMusicBeatPlayer][0];
+        if (beatLevel >= 0.0f) {
+            playback = ((Actor *)actor)->animation;
+            playback->animationTime = playback->duration * (32768.0f - beatLevel) / 32768.0f;
         }
     }
-    old = animation->unk_6;
-    if (flags != old) {
-        changed = flags ^ old;
+    previousFlags = animation->previousFlags;
+    if (flags != previousFlags) {
+        changed = flags ^ previousFlags;
         if ((changed & flags & 1) == 1) {
-            ((Actor *)arg0)->unk2F8 |= 1;
-        } else if ((changed & old & 1) == 1) {
-            ((Actor *)arg0)->unk2F8 &= 0xFFFE;
+            ((Actor *)actor)->lookAndAnimationFlags |= 1;
+        } else if ((changed & previousFlags & 1) == 1) {
+            ((Actor *)actor)->lookAndAnimationFlags &= 0xFFFE;
         }
         if ((changed & flags & 2) == 2) {
             music_post_cue(1, 0);
-        } else if ((changed & old & 2) == 2) {
-            func_1000E8C4(1);
+        } else if ((changed & previousFlags & 2) == 2) {
+            music_clear_channel_cue(1);
         }
         if ((changed & flags & 4) == 4) {
-            if (D_800D18C4 == 0) {
-                D_800D18C4 = 0x15;
-            } else if (D_800D18C4++ == 0x17) {
-                D_800D18C4 = 0x15;
+            if (gPlayerIdleMusicTrack == 0) {
+                gPlayerIdleMusicTrack = 0x15;
+            } else if (gPlayerIdleMusicTrack++ == 0x17) {
+                gPlayerIdleMusicTrack = 0x15;
             }
-            music_change(D_800D18C4, 0, 0);
-        } else if ((changed & old & 4) == 4) {
-            music_stop(D_800D18C4, 0);
+            music_change(gPlayerIdleMusicTrack, 0, 0);
+        } else if ((changed & previousFlags & 4) == 4) {
+            music_stop(gPlayerIdleMusicTrack, 0);
         }
-        if ((changed & flags & 8) != 8 && (changed & old & 8) == 8) {
-            sound_stop_actor_channel2((s32)arg0);
+        if ((changed & flags & 8) != 8 && (changed & previousFlags & 8) == 8) {
+            sound_stop_actor_channel2((s32)actor);
         }
-        animation->unk_6 = flags;
+        animation->previousFlags = flags;
     }
 }
 
 
-void func_1507FC2C(void *);
-void func_1507FF94(Actor *);
+void player_idle_apply_frame_flags(void *);
+void player_idle_send_drip_end(Actor *);
 
-void func_1507FEA0(Actor *arg0) {
-    GameAC030AnimationState *anim;
-    u8 cooldown;
+void player_update_idle_state(Actor *actor) {
+    PlayerIdleState *anim;
+    u8 overrideUpdates;
     u16 timer;
-    s16 delay;
+    s16 dripTicks;
     s32 limit;
 
-    if ((arg0->extension == NULL) || (arg0->playerIndex == 0xFF)) {
+    if ((actor->extension == NULL) || (actor->playerIndex == 0xFF)) {
         return;
     }
-    cooldown = arg0->unk_13A;
-    anim = &((GameAC030NestedState *)arg0->extension)->animation;
-    if (cooldown != 0) {
-        arg0->unk_13A = cooldown - 1;
+    overrideUpdates = actor->idleOverrideUpdates;
+    anim = &((PlayerIdleExtension *)actor->extension)->animation;
+    if (overrideUpdates != 0) {
+        actor->idleOverrideUpdates = overrideUpdates - 1;
     }
     if ((anim->mode == 1) && (gCutsceneState[0] != 1)) {
         limit = 0xFFFF - gFrameTicks;
@@ -728,57 +730,57 @@ void func_1507FEA0(Actor *arg0) {
         anim->timer = 0;
         anim->sequence = 0;
         anim->frame = 0;
-        anim->field_C = 0;
-        anim->field_D = 0;
+        anim->phase = 0;
+        anim->phaseCount = 0;
     }
-    delay = ((GameAC030NestedState *)arg0->extension)->animation.delay;
-    if (delay != 0) {
-        if (gFrameTicks < delay) {
-            ((GameAC030NestedState *)arg0->extension)->animation.delay = delay - gFrameTicks;
+    dripTicks = ((PlayerIdleExtension *)actor->extension)->animation.bodyDripTicks;
+    if (dripTicks != 0) {
+        if (gFrameTicks < dripTicks) {
+            ((PlayerIdleExtension *)actor->extension)->animation.bodyDripTicks = dripTicks - gFrameTicks;
         } else {
-            func_1507FF94(arg0);
-            ((GameAC030NestedState *)arg0->extension)->animation.delay = 0;
+            player_idle_send_drip_end(actor);
+            ((PlayerIdleExtension *)actor->extension)->animation.bodyDripTicks = 0;
         }
     }
-    func_1507FC2C(arg0);
+    player_idle_apply_frame_flags(actor);
 }
 void body_drip_send_event();
 
-void func_1507FF94(Actor *arg0) {
+void player_idle_send_drip_end(Actor *actor) {
     struct {
         void *object;
         u8 kind;
     } descriptor;
 
-    descriptor.object = arg0;
-    descriptor.kind = arg0->unique_id;
+    descriptor.object = actor;
+    descriptor.kind = actor->unique_id;
     body_drip_send_event((u8 *)(s32)&descriptor, 0xD);
     timed_effect_send_event((s32 *)(s32)&descriptor, 0xD);
 }
-typedef struct GameAC030Position {
-    u8 pad0[0x14];
+typedef struct IdleLookActor {
+    u8 unk_0[0x14];
     f32 position[3];
-} GameAC030Position;
+} IdleLookActor;
 
-typedef struct GameAC030Target {
+typedef struct IdleLookEffect {
     EffectLink link;
-    u8 padC[0x8C];
+    u8 unk_C[0x8C];
     f32 position[3];
-} GameAC030Target;
+} IdleLookEffect;
 
-typedef struct GameAC030TargetGroups {
+typedef struct IdleLookEffectTypes {
     s32 entries[3];
-} GameAC030TargetGroups;
+} IdleLookEffectTypes;
 
 Zone *zone_find_at_point(s32, s32, s32, s32, s32);
 s32 actor_look_accept_target(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
-extern GameAC030TargetGroups D_80086C50;
+extern IdleLookEffectTypes gPlayerIdleLookEffectTypes;
 
-s32 func_1507FFD8(void *arg0) {
+s32 player_idle_has_look_target(void *actor) {
     Zone *found;
     f32 z;
-    f32 limit;
-    GameAC030TargetGroups groups;
+    f32 distanceLimitSquared;
+    IdleLookEffectTypes types;
     f32 x;
     f32 y;
     f32 dx;
@@ -786,39 +788,39 @@ s32 func_1507FFD8(void *arg0) {
     f32 output[3];
     f32 squared;
     s32 i;
-    s32 id;
-    GameAC030Target *target;
+    s32 effectType;
+    IdleLookEffect *target;
 
-    found = zone_find_at_point(4, 5, (s32)((GameAC030Position *)arg0)->position[0],
-                          (s32)((GameAC030Position *)arg0)->position[1],
-                          (s32)((GameAC030Position *)arg0)->position[2]);
+    found = zone_find_at_point(4, 5, (s32)((IdleLookActor *)actor)->position[0],
+                          (s32)((IdleLookActor *)actor)->position[1],
+                          (s32)((IdleLookActor *)actor)->position[2]);
     if (found == NULL) {
-        found = zone_find_at_point(4, 11, (s32)((GameAC030Position *)arg0)->position[0],
-                              (s32)((GameAC030Position *)arg0)->position[1],
-                              (s32)((GameAC030Position *)arg0)->position[2]);
+        found = zone_find_at_point(4, 11, (s32)((IdleLookActor *)actor)->position[0],
+                              (s32)((IdleLookActor *)actor)->position[1],
+                              (s32)((IdleLookActor *)actor)->position[2]);
     }
     if (found != NULL) {
-        groups = D_80086C50;
-        limit = 1000000.0f;
+        types = gPlayerIdleLookEffectTypes;
+        distanceLimitSquared = 1000000.0f;
         for (i = 0; i < 3; i++) {
-            id = groups.entries[i];
-            target = (GameAC030Target *)gEffectLists[0][id];
+            effectType = types.entries[i];
+            target = (IdleLookEffect *)gEffectLists[0][effectType];
             if (target != 0) {
                 do {
                     x = target->position[0];
                     y = target->position[1];
                     z = target->position[2];
-                    dx = x - ((GameAC030Position *)arg0)->position[0];
-                    dy = y - ((GameAC030Position *)arg0)->position[1];
+                    dx = x - ((IdleLookActor *)actor)->position[0];
+                    dy = y - ((IdleLookActor *)actor)->position[1];
                     squared = dx * dx + dy * dy;
-                    squared += (z - ((GameAC030Position *)arg0)->position[2]) *
-                               (z - ((GameAC030Position *)arg0)->position[2]);
-                    if (squared < limit &&
-                        actor_look_accept_target((Actor *)arg0 - gActors, 0, 0, x, y, z, output, 90.0f, 0,
+                    squared += (z - ((IdleLookActor *)actor)->position[2]) *
+                               (z - ((IdleLookActor *)actor)->position[2]);
+                    if (squared < distanceLimitSquared &&
+                        actor_look_accept_target((Actor *)actor - gActors, 0, 0, x, y, z, output, 90.0f, 0,
                                                  0) != 0) {
                         return 1;
                     }
-                    target = (GameAC030Target *)target->link.next;
+                    target = (IdleLookEffect *)target->link.next;
                 } while (target != 0);
             }
         }
@@ -831,22 +833,26 @@ s32 func_1507FFD8(void *arg0) {
  * end-of-object padding to 0x80086C60, in address order.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-/* Frame sequences, indexed by animation sequence (func_1507F454) and target group. */
-const u8 *D_80086BA0[] = {
-    D_8009BAE0, D_8009BB70, D_8009BB74, D_8009BB68,
-    D_8009BB64, D_8009BB60, D_8009BB3C, D_8009BB44,
-    D_8009BB58, D_8009BB34, D_8009BB38, D_8009BB2C,
-    D_8009BB30, D_8009BB24, D_8009BB1C, D_8009BB20,
-    D_8009BB18, D_8009BB00, D_8009BB08, D_8009BAE4,
-    D_8009BAF8, D_8009BAFC, D_8009BB5C, D_8009BAEC,
-    D_8009BAF0, D_8009BAF4, D_8009BB6C, D_8009BB88,
-    D_8009BB90, D_8009BB78, D_8009BB7C, D_8009BB80,
-    D_8009BB84,
+/* Frame sequences, indexed by animation sequence (player_idle_advance_sequence) and target group. */
+const u8 *gPlayerIdleSequences[] = {
+    gPlayerIdleDefaultFrames, gPlayerIdleAction9AFrames, gPlayerIdleAction9BFrames, gPlayerIdleScriptedFrames,
+    gPlayerIdlePocketWatchFrames, gPlayerIdlePhaseTwo5Frames, gPlayerIdlePhaseTwo6Frames, gPlayerIdlePhaseTwo7Frames,
+    gPlayerIdlePhaseTwo8Frames, gPlayerIdlePhaseTwo9Frames, gPlayerIdlePhaseTwo10Frames, gPlayerIdleDripWaitFrames,
+    gPlayerIdleSequence12Frames, gPlayerIdleJugglingFrames, gPlayerIdleSnorkelFrames, gPlayerIdleDrinksCanFrames,
+    gPlayerIdleMagazineFrames, gPlayerIdleSpiralPanelAFrames, gPlayerIdleSpiralPanelBFrames,
+        gPlayerIdlePhaseTwo19Frames,
+    gPlayerIdleHandheldFrames, gPlayerIdlePhaseTwo21Frames, gPlayerIdleBlowtorchFrames, gPlayerIdleSequence23Frames,
+    gPlayerIdleSequence24Frames, gPlayerIdleSequence25Frames, gPlayerIdleScripted26Frames,
+        gPlayerIdleRockSolid27Frames,
+    gPlayerIdleRockSolidBeatFrames, gPlayerIdleAction35AFrames, gPlayerIdleAction35BFrames, gPlayerIdleAction22AFrames,
+    gPlayerIdleAction22BFrames,
 };
-/* Byte strings func_1507EBB8 copies; D_8009BBF0 holds their lengths. */
-const u8 *D_80086C24[] = {
-    D_8009BBA4, D_8009BBAC, D_8009BBB8, D_8009BBBC,
-    D_8009BBC0, D_8009BBC4, D_8009BBDC, D_8009BBE8,
-    D_8009BBEC, D_8009BBCC, D_8009BBD4,
+/* Byte strings player_idle_append_set copies; gPlayerIdleCandidateCounts holds their lengths. */
+const u8 *gPlayerIdleCandidateSets[] = {
+    gPlayerIdlePhaseOneCandidates, gPlayerIdlePhaseTwoCandidates, gPlayerIdleDefaultCandidates,
+        gPlayerIdleLookTargetCandidates,
+    gPlayerIdleScriptedCandidates, gPlayerIdleAction9Candidates, gPlayerIdleAttachment23Candidates,
+        gPlayerIdleRockSolidCandidates,
+    gPlayerIdleRockSolidAlternatesCandidates, gPlayerIdleAction35Candidates, gPlayerIdleAction22Candidates,
 };
-GameAC030TargetGroups D_80086C50 = { { 21, 22, 23 } };
+IdleLookEffectTypes gPlayerIdleLookEffectTypes = { { 21, 22, 23 } };

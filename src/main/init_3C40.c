@@ -11,8 +11,8 @@ s32 osSetIntMask(s32);
 
 s32 memory_alloc_block(s32, s32, s32, s32, s32);
 
-s32 memory_alloc(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    return memory_alloc_block(arg0, arg1, arg2, 0, arg3);
+s32 memory_alloc(s32 bytes, s32 tag, s32 alignmentIndex, s32 failureMode) {
+    return memory_alloc_block(bytes, tag, alignmentIndex, 0, failureMode);
 }
 
 /* Size of the largest free block. */
@@ -20,7 +20,7 @@ s32 gHeapLargestSize = 0x10000000;
 void func_850AD770(void);
 void memory_find_largest_block(void);
 
-s32 memory_alloc_block(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 memory_alloc_block(s32 bytes, s32 tag, s32 alignmentIndex, s32 fromEnd, s32 failureMode) {
     AllocatorBlock *allocated;
     AllocatorFreeBlock *block;
     u32 remainder;
@@ -36,25 +36,25 @@ s32 memory_alloc_block(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s16 masks[5] = { ~3, ~7, ~0xF, ~0x3F, ~0x1FFF };
     s32 interruptMask;
 
-    D_800380C0 = arg0;
-    D_800380C4 = arg1;
-    D_800380C8 = arg2;
-    D_800380CC = arg3;
-    D_800380D0 = arg4;
-    if (arg2 == 2) {
-        arg0 = (arg0 + 0xF) & ~0xF;
+    gHeapRequestBytes = bytes;
+    gHeapRequestTag = tag;
+    gHeapRequestAlignmentIndex = alignmentIndex;
+    gHeapRequestFromEnd = fromEnd;
+    gHeapRequestFailureMode = failureMode;
+    if (alignmentIndex == 2) {
+        bytes = (bytes + 0xF) & ~0xF;
     }
-    if (arg0 < 8) {
-        arg0 = 8;
+    if (bytes < 8) {
+        bytes = 8;
     }
-    arg0 = (arg0 + 3) & ~3;
-    offset = offsets[arg2];
-    mask = masks[arg2];
-    if (arg4 == 1 && gHeapLargestSize < 0x7800) {
+    bytes = (bytes + 3) & ~3;
+    offset = offsets[alignmentIndex];
+    mask = masks[alignmentIndex];
+    if (failureMode == 1 && gHeapLargestSize < 0x7800) {
         return 0;
     }
     interruptMask = osSetIntMask(1);
-    if (arg3 == 0) {
+    if (fromEnd == 0) {
         block = gHeapFreeHead;
     } else {
         block = gHeapFreeTail;
@@ -62,7 +62,7 @@ s32 memory_alloc_block(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     for (;;) {
         if (block == 0) {
             osSetIntMask(interruptMask);
-            if (arg4 == 0) {
+            if (failureMode == 0) {
                 gLastActivity = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_HEAP_OUT_OF_MEMORY;
                 func_850AD770();
             }
@@ -71,31 +71,31 @@ s32 memory_alloc_block(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         size = block->header.taggedSize;
         /* The aligned payload address; the block header sits just below it. */
         allocated = (AllocatorBlock *)(((s32)block + offset + sizeof(AllocatorBlock)) & mask);
-        if ((u32)((u8 *)block + size + sizeof(AllocatorBlock)) >= (u32)allocated + arg0) {
+        if ((u32)((u8 *)block + size + sizeof(AllocatorBlock)) >= (u32)allocated + bytes) {
             break;
         }
-        if (arg3 == 0) {
+        if (fromEnd == 0) {
             block = block->nextFree;
         } else {
             block = block->prevFree;
         }
     }
-    if (arg3 == 0) {
+    if (fromEnd == 0) {
         // RULE-EXCEPTION: in-place update, reference keeps allocated in $a3 from 0x80003E2C (addiu $a3,$v0,-12); repeating the alignment expression here instead scores 245; allocated = allocated - 1 also scores 0
         allocated--;
-        following = (AllocatorBlock *)((u32)allocated + arg0 + sizeof(AllocatorBlock));
+        following = (AllocatorBlock *)((u32)allocated + bytes + sizeof(AllocatorBlock));
         remainder = (u32)block + size -
-                    ((u32)allocated + arg0);
+                    ((u32)allocated + bytes);
     } else {
         allocated = (AllocatorBlock *)((((u32)block + size -
-                                        arg0 + sizeof(AllocatorBlock)) & mask) - sizeof(AllocatorBlock));
+                                        bytes + sizeof(AllocatorBlock)) & mask) - sizeof(AllocatorBlock));
         following = block->header.next;
         remainder = (u32)allocated - (u32)block;
     }
     previous = block->header.prev;
     nextFree = block->nextFree;
     prevFree = block->prevFree;
-    if (arg3 == 0) {
+    if (fromEnd == 0) {
         if (remainder >= sizeof(AllocatorFreeBlock)) {
             following->next = block->header.next;
             following->taggedSize = remainder - sizeof(AllocatorBlock);
@@ -137,14 +137,14 @@ s32 memory_alloc_block(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
         allocated->next = following;
         allocated->prev = previous;
-        allocated->taggedSize = ((u32)arg1 << 24) | (remainder + arg0);
+        allocated->taggedSize = ((u32)tag << 24) | (remainder + bytes);
         if (following != 0) {
             following->prev = allocated;
         }
     } else if (remainder >= sizeof(AllocatorFreeBlock)) {
         allocated->next = block->header.next;
         allocated->prev = &block->header;
-        allocated->taggedSize = ((u32)arg1 << 24) |
+        allocated->taggedSize = ((u32)tag << 24) |
                                ((u32)((u8 *)block + size + sizeof(AllocatorBlock)) - (u32)allocated - sizeof(AllocatorBlock));
         oldNext = allocated->next;
         if (oldNext != 0) {
@@ -156,7 +156,7 @@ s32 memory_alloc_block(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         allocated = (AllocatorBlock *)((((u32)block + offset + sizeof(AllocatorBlock)) & mask) - sizeof(AllocatorBlock));
         allocated->next = following;
         allocated->prev = previous;
-        allocated->taggedSize = ((u32)arg1 << 24) |
+        allocated->taggedSize = ((u32)tag << 24) |
                                ((u32)((u8 *)block + size + sizeof(AllocatorBlock)) - (u32)allocated - sizeof(AllocatorBlock));
         if (nextFree != 0) {
             nextFree->prevFree = prevFree;

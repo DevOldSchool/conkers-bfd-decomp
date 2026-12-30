@@ -13,21 +13,21 @@ typedef struct {
     s32 writePosition;
 } Mp3TextTransport;
 
-extern Mp3TextTransport D_800427A0;
+extern Mp3TextTransport gVoiceTextTransport;
 s32 func_85043BB8(Mp3TextTransport *, s32 *, s32);
 
 void voice_queue_text(s32 arg0, u8 *text, s32 length) {
-    func_85043BB8(&D_800427A0, (s32 *)text, length);
+    func_85043BB8(&gVoiceTextTransport, (s32 *)text, length);
 }
 void func_85016170(s32);
 void func_85043A00(Mp3TextTransport *, s32, s32);
 void func_851F3C1C(void (*)(s32, u8 *, s32));
-void D_10012560(s32, u8 *, s32);
+void voice_queue_text_runtime(s32, u8 *, s32);
 
 void voice_init(s32 arg0) {
     func_85016170(arg0);
-    func_85043A00(&D_800427A0, (s32)D_800427B0, 0x40);
-    func_851F3C1C(D_10012560);
+    func_85043A00(&gVoiceTextTransport, (s32)gVoiceTextBuffer, 0x40);
+    func_851F3C1C(voice_queue_text_runtime);
 }
 s32 func_851F2CDC(void);
 void func_851F2D6C(s32, s32);
@@ -73,7 +73,7 @@ void voice_play(s32 arg0, s32 volume, s32 pan) {
 s32 func_85043CA4(Mp3TextTransport *, u8 *, s32);
 
 s32 voice_read_text(u8 *text, s32 capacity) {
-    return func_85043CA4(&D_800427A0, text, capacity);
+    return func_85043CA4(&gVoiceTextTransport, text, capacity);
 }
 typedef struct {
     u8 pad0[0x14];

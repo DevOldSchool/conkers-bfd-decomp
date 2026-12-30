@@ -58,6 +58,54 @@ class ReferenceNamesTests(unittest.TestCase):
         self.assertEqual(targets.reference_definitions(named.splitlines()[0], rom, origin=0x80089244 - 0x200854),
                          {'D_800DBED4': 0x800DBED4})
 
+    def test_plain_game_ram_words_use_only_exact_reviewed_data_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'config/symbols/game-us.txt'
+            path.parent.mkdir(parents=True)
+            path.write_text('gViewList = 0x800DBED4;\n'
+                            'gBuffer = 0x800DBEE0; // size:0x10\n')
+            names = targets.reviewed_pointer_names(Path(tmp), 'game', 0x80082B20, targets.GAME_RAM_END)
+        text = ('    /* 0 80089244 800DBED4 */ .word 0x800DBED4\n'
+                '    /* 4 80089248 800DBEE4 */ .word 0x800DBEE4\n'
+                '    /* 8 8008924C 800DBED4 */ .word 0x800DBED4\n'
+                '    /* C 80089250 800DBED4 */ .word 0x800DBED8\n'
+                '    /* 10 80089254 800DBEE0 */ .word gExisting\n')
+        named = targets.named_game_ram_words(text, 0x80082B20, targets.GAME_RAM_END,
+                                             frozenset({8}), names=names)
+        self.assertEqual(named, text.replace('0x800DBED4\n', 'gViewList\n', 1)
+                         .replace('0x800DBEE4\n', 'D_800DBEE4\n'))
+        row = named.splitlines()[0]
+        self.assertEqual(targets.reference_definitions(row, bytes.fromhex('800DBED4'), origin=0x80089244),
+                         {'gViewList': 0x800DBED4})
+        with self.assertRaisesRegex(ValueError, 'differs from original ROM'):
+            targets.reference_definitions(row, bytes.fromhex('800DBED8'), origin=0x80089244)
+
+    def test_conflicting_names_for_one_game_ram_address_are_not_guessed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'config/symbols/game-us.txt'
+            path.parent.mkdir(parents=True)
+            path.write_text('gViewList = 0x800DBED4;\ngOther = 0x800DBED4;\n')
+            with self.assertRaisesRegex(ValueError, '0x800DBED4'):
+                targets.reviewed_pointer_names(Path(tmp), 'game', 0x80082B20, targets.GAME_RAM_END)
+
+    def test_main_callbacks_use_runtime_function_names_only_at_exact_destinations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'config/symbols/us.txt'
+            path.parent.mkdir(parents=True)
+            path.write_text('update = 0x8000B638; // type:func\n'
+                            'update_runtime = 0x1000B638; // type:func\n'
+                            'gData = 0x1000B830;\n')
+            names = targets.reviewed_pointer_names(Path(tmp), 'main', 0x10001000, 0x100292A0, functions=True)
+        self.assertEqual(names, {0x1000B638: 'update_runtime'})
+        row = '    /* 0 8002B08C 1000B638 */ .word D_1000B638\n'
+        text = (row + '    /* 4 8002B090 1000B830 */ .word D_1000B830\n'
+                '    /* 8 8002B094 1000B638 */ .word func_1000B638\n'
+                '    /* C 8002B098 1000B638 */ .word 0x1000B638\n')
+        self.assertEqual(targets.named_main_callbacks(text, names), text.replace('D_1000B638', 'update_runtime'))
+        self.assertEqual(targets.named_main_callbacks(text, {}), text)
+        with self.assertRaisesRegex(ValueError, 'callback'):
+            targets.named_main_callbacks(row.replace('1000B638 */', '1000B830 */'), names)
+
     def test_plain_words_inside_game_code_are_named_as_functions(self):
         text = ('    /* 20417C 8008CB6C 151787A4 */ .word 0x151787A4\n'
                 '    /* 204180 8008CB70 150AE2A0 */ .word 0x150AE2A0\n'

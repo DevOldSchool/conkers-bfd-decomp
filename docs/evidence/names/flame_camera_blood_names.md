@@ -378,7 +378,7 @@ tick table that the maker names.
 | `func_151CD4C0` | `liquid_column_create` | makes the trail that falls from the top of the zone |
 | `func_151CE47C` | `liquid_column_stop` | lets the falling trail run out |
 | `func_15011D60` | `zone_create_damage_stages` | zone callback that finds the eight placed objects of its row and makes their timed effect |
-| `func_150F887C` | `damage_stages_event` | event 0x42 clears the active mark of the last of the eight objects and sets it on the others, event 0x3F goes on to the next stage |
+| `func_150F887C` | `damage_stages_event` | event 0x42 disables the first seven objects and enables the last, event 0x3F requests a stage update |
 | `func_150F892C` | `damage_stages_advance` | while actors with id 0x98 play animation 0x1EB, goes on to the next of the eight objects after a delay, with a sound, a shake, debris and sparks |
 | `func_150F9794` | `damage_stages_free_later` | free-later callback |
 | `func_150F97C0` | `damage_stages_free` | free callback |
@@ -665,10 +665,10 @@ scripts call them by number.
 | `func_15070084` | `actor_callback_ground_splatter` | calls actor_create_ground_splatter for the current actor |
 | `func_151B03B8` | `actor_create_wide_splatter` | like actor_create_ground_splatter, with 12 to 17 splats further out |
 | `func_150700B4` | `actor_callback_wide_splatter` | calls actor_create_wide_splatter for the current actor |
-| `func_15193660` | `actor_create_joint_10_pieces` | throws 8 to 14 animated model pieces from joint 10 |
+| `func_15193660` | `actor_create_joint_10_pieces` | throws 8 to 15 animated model pieces from joint 10 |
 | `func_150700E4` | `actor_callback_joint_10_pieces` | calls actor_create_joint_10_pieces for the current actor |
-| `func_151937F4` | `actor_create_joint_4_blood_spray` | starts a blood spray at joint 4 for 750 ticks |
-| `func_15070114` | `actor_callback_joint_4_blood_spray` | calls actor_create_joint_4_blood_spray for the current actor |
+| `func_151937F4` | `actor_create_joint_0_blood_spray` | starts a [joint zero spray](actor_motion_piece_names.md) with a 750-tick timer |
+| `func_15070114` | `actor_callback_joint_0_blood_spray` | calls actor_create_joint_0_blood_spray for the current actor |
 | `func_151C9740` | `actor_create_explosion` | makes an explosion at the actor, or a water splash when it is in water |
 | `func_150701F4` | `actor_callback_explosion` | calls actor_create_explosion for the current actor |
 | `func_15070224` | `actor_callback_flicker_light` | makes a white light of 4 to 6 at the current actor for 4 to 8 ticks |
@@ -1063,6 +1063,10 @@ The other 156:
 No case watched the values of the globals. Their names come from the functions that
 read and write them.
 
+[Camera water effects](camera_water_effects_names.md) now identifies
+`func_1515B21C` from both callback tables and distinguishes the two dry hook
+call sites.
+
 ## Left as they are
 
 The code tells what these do only in part, so they keep their address names:
@@ -1077,11 +1081,11 @@ The code tells what these do only in part, so they keep their address names:
   `func_1514DE38`, `func_1514DE44`, `func_1514DE88` and `func_1514E824`;
 - `func_15072A14`, which clears `unk66` of the actor's extension: what reads that value
   is not known;
-- `func_150627D4`, `func_1515B21C`, `func_150335C8`, `func_1502460C`, `func_15048864`,
+- `func_150627D4`, `func_150335C8`, `func_1502460C`, `func_15048864`,
   `func_1515C0F8`, `func_15141970`, `func_15194408` and `func_15194FF4`;
 - the pickers of liquid textures and mist in `game_2062D0.c`, `func_151D8E6C` to
   `func_151D8FE0`, `func_151D97A8` to `func_151D9B34` and `func_151DB004` to
   `func_151DB4CC`: they differ only in the texture they return;
 - the empty functions `func_15128680`, `func_1512C200`, `func_1512C47C`,
-  `func_1512D368`, `func_1512D380`, `func_1515BA10`, `func_1515BA48`, `func_15121C64`,
+  `func_1512D368`, `func_1512D380`, `func_15121C64`,
   `func_150F9788`, `func_1519EF70`, `func_151AB920` and `func_151949E0`.

@@ -98,7 +98,7 @@ only.
 | `game_AE1D0` | `0x80086C60`-`0x80086C90` | 48 | 12 collision-sphere list pointers |
 | `game_AEB40` | `0x80086C90`-`0x80087240` | 1452 | five hit filters, two unreferenced zero words, six model-list pointers and 175 command-list records |
 | `game_B21B0` | `0x80087240`-`0x80087260` | 28 | seven model-group pointers |
-| `game_B3020` (partial) | `0x80087290`-`0x800872A0` | 13 (16) | two `s16` image sizes and two `u8` point indices |
+| `game_B3020` (partial) | `0x80087290`-`0x800872A0` | 13 (16) | two `s16` header fields and two `u8` point indices |
 | `game_B4080` (partial) | `0x800872A0`-`0x80087390` | 228 | record pointer, eight five-entry tables indexed by `D_800E0BD0`, a 5x3 range table, `func_1508DC24`'s counter, two byte tables and a count |
 | `game_BC510` (partial) | `0x80087390`-`0x800873D0` | 60 | one display list, the four-byte initializer of the local `bars` array in `func_150918EC` (`0x800873B0`) and four byte tables |
 | `game_C2350` (partial) | `0x800873D0`-`0x80087410` | 64 | two display lists |
@@ -166,7 +166,7 @@ only.
 | `effects/blood` | `0x80089A20`-`0x80089BC0` | 412 | 20 id-list pointers, twelve callback tables, four kind groups |
 | `game_168A90` | `0x80089BC0`-`0x80089C70` | 164 | two unreferenced display lists, four callback tables |
 | `game_169510` | `0x80089C70`-`0x80089F90` | 800 | effect callback tables, two unreferenced display lists, hook and event tables |
-| `game_16DC80` | `0x80089F90`-`0x8008A080` | 236 | spawn, release and event tables, one id pair |
+| `game_16DC80` | `0x80089F90`-`0x8008A080` | 236 | visibility, release and event tables, one id pair |
 | `game_16EE20` | `0x8008A080`-`0x8008A1D0` | 332 | one zero word, the twelve effect selector callbacks of the actor models, 20 effect handler records, twelve unreferenced zero bytes, nine rows of four RGB shades |
 | `game_174BF0` | `0x8008A1D0`-`0x8008A3E0` | 520 | two unreferenced display lists, seven callback tables |
 | `game_175250` | `0x8008A3E0`-`0x8008A470` | 132 | five callback tables |
@@ -650,7 +650,7 @@ casts the loaded entry, which keeps `func_1505E0C4` byte-identical.
 fixed). `func_1507BC14` dispatches opcodes below `0xF7` through
 `0x80086730`; the 214 entries end at `0x80086A88`, where the default script
 table `func_1507BB28` searches begins: two `{script, key}` records naming the
-unit's own `.rodata` script `D_8009A120` and a `NULL` terminator, ending at
+unit's own `.rodata` script `gActorDefaultScript` and a `NULL` terminator, ending at
 `0x80086AA0`. The 56-pointer table from `0x80086AA0`, which `game_83300` reads,
 points at byte scripts at `0x8009A42C`-`0x8009A69C` in `.rodata` between this
 unit's and `game_A9820`'s, so whether it belongs to this unit, `game_A9260` or
@@ -825,10 +825,10 @@ extent ends `game_112F90`. The zero word at `0x80088A00` is not referenced.
 Both ends are fixed: `game_1136E0`'s only referenced address is `0x80088A10`
 and this unit's first is `0x80088A20`; its last is `0x80088A80` (eight bytes)
 and `game_118670` reads `0x80088A90`. Only this unit's code refers to an
-address in the extent. `func_150E68B0` calls through `D_80088A20`,
-`D_80088A2C` and `D_80088A34` with the start, end and motion numbers of an
-emission source, `func_150E6E34` reads `D_80088A3C` and `D_80088A40`, and
-`func_150E6F18` reads `D_80088A44[random % 6]`; the eight pointers name the
+address in the extent. `func_150E68B0` calls through `gTracerStartCallbacks`,
+`gTracerTargetCallbacks` and `gTracerAimCallbacks` with the start, end and motion numbers of an
+emission source, `func_150E6E34` reads `gTracerFirstLine` and `gTracerSecondLine`, and
+`func_150E6F18` reads `gTracerPathSegments[random % 6]`; the eight pointers name the
 unit's line segments at `0x800A11D0`-`0x800A1290`. The 44 bytes from
 `0x80088A5C` are read as initializers of local arrays: each function copies
 the bytes to its stack and reads only the copy, which is how IDO compiles a
@@ -958,7 +958,7 @@ the next unit's first reference, and the entry kinds confirm it:
 - `game_168A90`'s last table ends at `0x80089C63`; `game_169510` reads
   `0x80089C70`.
 - `game_169510`'s event table at `0x80089F64` holds eleven handlers to
-  `0x80089F8F`; `game_16DC80`'s spawn table at `0x80089F90` holds functions
+  `0x80089F8F`; `game_16DC80`'s visibility table at `0x80089F90` holds functions
   taking an object and an `s16`.
 - `game_16DC80`'s 18-entry event table and its id pair end at `0x8008A07B`, and
   `game_16EE20` reads `0x8008A084`, so `game_16DC80` ends at `0x8008A080`.
@@ -1109,9 +1109,10 @@ unit's functions and the data pointers point into its `.rodata` after
 
 `game_40490` starts at `0x80082E30`, where `game_3B920`'s table ends, and
 `game_42DD0`'s placed extent fixes the end. Only this unit references the extent.
-`func_15013000` indexes the 26-word table at `0x80082E30` by the type byte;
-`func_150130B4`, still assembly, copies the six bytes at `0x80082E98` into its
-frame (`lw`/`lhu`), so they are a file-scope definition until it is matched.
+`zones_run_init` indexes the 26-word table at `0x80082E30` by the type byte.
+IDO places the six-byte initializer of `zone_create_flare_beam`'s local
+`objectIds` array at `0x80082E98`. The function copies it to the frame with
+`lw` and `lhu`, then selects one ID for modes 13 through 18.
 `func_1501370C`, `func_1501396C` and `func_15013FC4` index the tables at
 `0x80082EA0` (11 words), `0x80082ECC` (23 words) and `0x80082F40` (12 words) by a
 sub-type byte; each ends where the next referenced table starts, and the entry
@@ -1259,7 +1260,7 @@ list), followed by the start display lists of class records 8, 9, 12 and 89
 one's first referenced object starts: `game_1A89B0`'s display list
 `D_8008CFA0` ends at `0x8008CFE8`, and `0x8008CFF0` is the `f32[3]` that only
 `game_1AB530`'s pointer table `D_8008CFFC` points at; `game_1AC2F0`'s display
-list `D_8008D018` ends at `0x8008D050`; `game_1AFC80`'s four 24-byte presets
+list `gWipeSetupDL` ends at `0x8008D050`; `game_1AFC80`'s four 24-byte presets
 end at `0x8008D0B0`; `game_1B0740`'s seven pointers (`func_15183D28` loops
 `i < 7`) end at `0x8008D3DC`, and `game_1B1600`'s first reference is
 `0x8008D3E0`. The earlier readers keep their extern (maintainer ruling of
@@ -1379,8 +1380,9 @@ bytes there whole. `game_1EF500` starts at `0x8008FBD0`, the next boundary,
 and ends at `0x8008FC10`: its sound table at `0x8008FBE8` has eight entries
 (`func_151C2734` indexes it with `random & 7`), which end at `0x8008FC08`.
 `effects/effects_sight` starts there and ends where `game_1FC830`'s placed
-extent starts, `0x8008FC30`; the two zero words at `0x8008FC20` are not
-referenced by native code and the definition only reproduces them. The units
+extent starts, `0x8008FC30`. The two zero words at `0x8008FC20` follow
+the four declared sight event callbacks. The [panel event lookup](../names/sight_overlay_names.md)
+at `0x151CAB54` reads them with selectors 4 and 5. The units
 linking between `game_1E73B0` and `game_1EC390`, and between `game_1EF500` and
 `effects/effects_sight`, reference no `.data`.
 

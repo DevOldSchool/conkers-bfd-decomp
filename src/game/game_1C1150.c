@@ -108,15 +108,15 @@ void effect_impact_fire_imp(void *arg0, Game1C1150Event *owner, s32 arg2) {
     }
 }
 void collision_get_actor_ground(void *, void *);
-void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
-void *func_151AE7B0(void *, f32, s16, u8, s32);
+void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, s32, u8, s32);
+void *actor_create_impact_drip(void *, f32, s16, u8, s32);
 
-void func_15194408(s32 arg0, Actor *arg1) {
-    Game153CCCConfig config;
-    Game17CAF0AngleRanges angles;
+void actor_impact_create_drip_and_trails(s32 attacker, Actor *target) {
+    LiquidTrailEmission config;
+    LiquidTrailAngles angles;
     u8 scratch[0x24];
 
-    switch (arg1->id) {
+    switch (target->id) {
     case 0:
         goto spawn;
     case 1:
@@ -131,42 +131,42 @@ void func_15194408(s32 arg0, Actor *arg1) {
     return;
 
 spawn:
-    func_151AE7B0(arg1, 0.6f, 0x5A, 0xFF, 1);
-    collision_get_actor_ground(scratch, arg1);
-    config.position.x = arg1->x_position;
-    config.position.y = arg1->y_position + 50.0f;
-    config.position.z = arg1->z_position;
-    config.magnitudeBase = 6.0f;
+    actor_create_impact_drip(target, 0.6f, 0x5A, 0xFF, 1);
+    collision_get_actor_ground(scratch, target);
+    config.position.x = target->x_position;
+    config.position.y = target->y_position + 50.0f;
+    config.position.z = target->z_position;
+    config.widthBase = 6.0f;
     config.countBase = 0xC;
     config.countRange = 5;
     angles.yawRange = 0xFF;
     angles.pitchBase = -0x3F;
     angles.yawBase = 0;
     angles.pitchRange = 0x23;
-    config.variantBase = 3;
-    config.variantRange = 2;
+    config.capacityBase = 3;
+    config.capacityRange = 2;
     config.lifeBase = 0x1E;
     config.lifeRange = 0x1E;
-    config.modeBase = 0x64;
-    config.modeRange = 0x64;
-    config.unk_3C = 0x10;
-    config.unk_3E = 0xF;
-    config.unk_40 = 0;
+    config.alphaBase = 0x64;
+    config.alphaRange = 0x64;
+    config.fadeOutStart = 0x10;
+    config.fadeOutRate = 0xF;
+    config.groundMaterial = 0;
     config.kind = 0;
-    config.magnitudeRange = 3.0f;
-    config.scaleBase = 0.21f;
-    config.scaleRange = 0.406f;
-    config.directionBase = 13.0f;
-    config.directionRange = 8.0f;
+    config.widthRange = 3.0f;
+    config.gravityBase = 0.21f;
+    config.gravityRange = 0.406f;
+    config.speedBase = 13.0f;
+    config.speedRange = 8.0f;
     config.chance = 0.3f;
     liquid_trail_emit(&angles, &config,
                    (s32)scratch, 0xFF, 1);
 }
-extern void func_150C7020(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+extern void actor_create_paired_mist_sprays(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
 
 void actor_impact_attacker_blood_sprays(s32 arg0, s32 arg1, s32 arg2) {
-    func_150C7020(arg0, 0x1F4, 0xFF, 1);
-    func_15194408(arg0, (Actor *)arg1);
+    actor_create_paired_mist_sprays(arg0, 0x1F4, 0xFF, 1);
+    actor_impact_create_drip_and_trails(arg0, (Actor *)arg1);
 }
 
 s32 actor_get_fragment_effect_profile_index(void *);
@@ -174,8 +174,8 @@ s32 actor_get_fragment_effect_profile_index(void *);
 void actor_impact_blood_ahead(void *arg0, u8 *arg1, s32 arg2) {
     Vec3f position;
     s16 angle;
-    Game153CCCConfig config;
-    Game17CAF0AngleRanges angles;
+    LiquidTrailEmission config;
+    LiquidTrailAngles angles;
 
     angle = (((Actor *)arg0)->facingAngle >> 8) - 0x40;
     position.x = ((Actor *)arg1)->x_position;
@@ -192,27 +192,27 @@ void actor_impact_blood_ahead(void *arg0, u8 *arg1, s32 arg2) {
             kind = D_800A3FD8[slot].variant;
             if (kind != 2) {
                 config.position = position;
-                config.magnitudeBase = 6.7f;
+                config.widthBase = 6.7f;
                 config.countBase = 0xF;
                 config.countRange = 0xC;
-                config.magnitudeRange = 2.33f;
-                config.scaleBase = 0.68f;
-                config.scaleRange = 0.0f;
-                config.directionBase = 4.4f;
+                config.widthRange = 2.33f;
+                config.gravityBase = 0.68f;
+                config.gravityRange = 0.0f;
+                config.speedBase = 4.4f;
                 angles.yawBase = angle - 0x40;
                 angles.yawRange = 0x80;
                 angles.pitchBase = -0xA0;
                 angles.pitchRange = 0x20;
-                config.variantBase = 3;
-                config.variantRange = 1;
+                config.capacityBase = 3;
+                config.capacityRange = 1;
                 config.lifeBase = 0x1F;
                 config.lifeRange = 0x13;
-                config.modeBase = 0x9B;
-                config.modeRange = 0x64;
-                config.unk_3C = 0x10;
-                config.unk_3E = 0xF;
-                config.unk_40 = 0;
-                config.directionRange = 5.3f;
+                config.alphaBase = 0x9B;
+                config.alphaRange = 0x64;
+                config.fadeOutStart = 0x10;
+                config.fadeOutRate = 0xF;
+                config.groundMaterial = 0;
+                config.speedRange = 5.3f;
                 config.chance = 0.5f;
                 if (kind == 1) {
                     config.kind = 1;
@@ -220,14 +220,14 @@ void actor_impact_blood_ahead(void *arg0, u8 *arg1, s32 arg2) {
                     config.kind = 0;
                 }
                 liquid_trail_emit(&angles, &config, (s32)scratch, 0xFF, 1);
-                func_151B4CD0(arg1, 0xFF, 1);
+                actor_create_profile_drip(arg1, 0xFF, 1);
             }
         }
     }
 }
 void bite_blood_burst_create(void *, void *);
 void *bite_blood_create(void *, u8 *, s16, u8, s32); /* extern */
-void *func_151AF270();
+void *actor_create_bite_drip();
 
 void actor_impact_start_bite_blood(u8 *arg0, Game1C1150Event *arg1, s8 *arg2) {
     bite_blood_burst_create(arg0, arg1);
@@ -238,11 +238,11 @@ void actor_impact_start_bite_blood(u8 *arg0, Game1C1150Event *arg1, s8 *arg2) {
         case 2:
         case 3:
         case 4:
-            func_151AF270(arg1, 0xFF, 1);
+            actor_create_bite_drip(arg1, 0xFF, 1);
             break;
     }
 }
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
 void actor_impact_blood_burst(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
     Vec3f position;
@@ -262,10 +262,10 @@ void actor_impact_blood_burst(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
     position.y = ((Actor *)arg1)->y_position + 95.0f;
     position.z = ((Actor *)arg1)->z_position;
     {
-        Game153CCCConfig config;
-        Game17CAF0AngleRanges angles;
+        LiquidTrailEmission config;
+        LiquidTrailAngles angles;
         u8 scratch[0x24];
-        Game205C90EffectParams event;
+        RumbleEffectParams event;
 
         collision_get_actor_ground(scratch, arg1);
         config.position = position;
@@ -275,22 +275,22 @@ void actor_impact_blood_burst(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
         angles.pitchBase = -0x3F;
         angles.yawBase = 0;
         angles.pitchRange = 0x39;
-        config.variantBase = 3;
-        config.variantRange = 2;
+        config.capacityBase = 3;
+        config.capacityRange = 2;
         config.lifeBase = 0x46;
         config.lifeRange = 0x16;
-        config.modeBase = 0x9B;
-        config.modeRange = 0x64;
-        config.unk_3C = 0x10;
-        config.unk_3E = 0xF;
-        config.unk_40 = 0;
+        config.alphaBase = 0x9B;
+        config.alphaRange = 0x64;
+        config.fadeOutStart = 0x10;
+        config.fadeOutRate = 0xF;
+        config.groundMaterial = 0;
         config.kind = 0;
-        config.magnitudeRange = 5.0f;
-        config.directionBase = 5.0f;
-        config.magnitudeBase = 10.0f;
-        config.scaleBase = 0.675f;
-        config.scaleRange = 0.231f;
-        config.directionRange = 25.1f;
+        config.widthRange = 5.0f;
+        config.speedBase = 5.0f;
+        config.widthBase = 10.0f;
+        config.gravityBase = 0.675f;
+        config.gravityRange = 0.231f;
+        config.speedRange = 25.1f;
         config.chance = 0.5f;
         liquid_trail_emit(&angles, &config, (s32)scratch, 0xFF, 1);
         event.flags = 1;
@@ -301,7 +301,7 @@ void actor_impact_blood_burst(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
         rumble_effect_create(&event, 0, 0xFF, 0);
     }
 }
-void func_151949E0(s32 arg0, s32 arg1, s32 arg2) {
+void actor_impact_noop_16(s32 attacker, s32 target, s32 action) {
 }
 typedef struct Game1C1150TimerState {
     u8 pad0[0x1A0];
@@ -315,12 +315,12 @@ typedef struct Game1C1150ActorState {
     Game1C1150TimerState *timer_state;
 } Game1C1150ActorState;
 
-void func_15104170(s32, s32, s32);
+void impact_camera_effect_create(s32, s32, s32);
 
 void impact_create_cheat_effects(s32 arg0, Game1C1150ActorState *arg1, s32 arg2) {
     if ((gPlayerCount == 1) && (arg1->field_127 == 0) &&
         (gCheatFlags & 8) && (arg1->timer_state->timer == 0)) {
-        func_15104170(arg0, (s32)arg1, arg2);
+        impact_camera_effect_create(arg0, (s32)arg1, arg2);
         arg1->timer_state->timer = 0x4B0;
     }
 }
@@ -335,23 +335,23 @@ void actor_impact_lose_head(s32 arg0, s32 arg1, s32 arg2) {
 /* Call context: actor_add_attachment_set: unique active project prototype */
 s32 actor_add_attachment_set(void *, s32, s32, s32);
 
-void func_15194AB4(Actor *arg0) {
-    s32 var_a1;
-    u8 temp_v0;
+void actor_hide_upper_body(Actor *actor) {
+    s32 attachmentSet;
+    u8 modelId;
 
-    temp_v0 = arg0->id;
-    arg0->hiddenJoints = (arg0->hiddenJoints | 0xFFFE);
-    var_a1 = -1;
-    switch (temp_v0) {                              /* irregular */
+    modelId = actor->id;
+    actor->hiddenJoints = (actor->hiddenJoints | 0xFFFE);
+    attachmentSet = -1;
+    switch (modelId) {                              /* irregular */
     case 0x75:
-        var_a1 = 0x73;
+        attachmentSet = 0x73;
         break;
     case 0x80:
-        var_a1 = 0x72;
+        attachmentSet = 0x72;
         break;
     }
-    if (var_a1 != -1) {
-        actor_add_attachment_set(arg0, var_a1, 0x3F800000, 0);
+    if (attachmentSet != -1) {
+        actor_add_attachment_set(actor, attachmentSet, 0x3F800000, 0);
     }
 }
 void actor_create_neck_spray(void *, s32, u8);
@@ -361,15 +361,15 @@ void actor_burst_into_parts();
  * The shared effect-profile index is used by the guarded actor_create_neck_spray call.
  * The following calls also run when the selector returns unsupported (99).
  */
-void actor_burst_upper_body(void *arg0) {
+void actor_burst_upper_body(void *actor) {
     s32 effectProfileIndex;
 
-    effectProfileIndex = actor_get_fragment_effect_profile_index(arg0);
+    effectProfileIndex = actor_get_fragment_effect_profile_index(actor);
     if (effectProfileIndex != 0x63) {
-        actor_create_neck_spray(arg0, effectProfileIndex, 0);
+        actor_create_neck_spray(actor, effectProfileIndex, 0);
     }
-    actor_burst_into_parts(arg0, 1, 1, 1, 1, 1, 0xFF, 1);
-    func_15194AB4(arg0);
+    actor_burst_into_parts(actor, 1, 1, 1, 1, 1, 0xFF, 1);
+    actor_hide_upper_body(actor);
 }
 void actor_burst_upper_body(void *);
 
@@ -383,7 +383,7 @@ void actor_impact_burst_upper_body(s32 arg0, Actor *arg1, s32 arg2) {
 }
 void actor_hide_body(u8 *);
 void player_die(void *, s32);
-void func_15063B64(void *);
+void player_explode_held_grenade(void *);
 
 void actor_impact_gib(s32 arg0, void *arg1, s8 *arg2) {
     switch (((Actor *)arg1)->id) {
@@ -433,48 +433,50 @@ void actor_impact_gib(s32 arg0, void *arg1, s8 *arg2) {
         actor_hide_body(arg1);
         player_die(arg1, 6);
         if (((Actor *)arg1)->extension != NULL && ((Actor *)arg1)->extension->grenadeThrowStage != 0) {
-            func_15063B64(arg1);
+            player_explode_held_grenade(arg1);
         }
         break;
     }
 }
-/* Call context: func_15194FF4: raw o32 argument homes in asm/nonmatchings/game_1C1150/func_15194FF4.s; pointer uses in entry block; caller discards result */
-void func_15194FF4(Actor *, s32, u8); /* CONKER_ABI_DISCARDED_RETURN */
+/* The o32 argument homes at 0x15194FF4 and pointer uses in the entry block
+ * establish the arguments. The caller discards the result. */
+void actor_start_impact_fire(Actor *, s32, u8); /* CONKER_ABI_DISCARDED_RETURN */
 
-void actor_impact_fire(s32 arg0, s32 owner, s32 arg2) {
-    func_15194FF4((Actor *)arg0, owner, 0);
+void actor_impact_fire(s32 attacker, s32 owner, s32 arg2) {
+    actor_start_impact_fire((Actor *)attacker, owner, 0);
 }
-/* Call context: func_15194FF4: raw o32 argument homes in asm/nonmatchings/game_1C1150/func_15194FF4.s; pointer uses in entry block; caller discards result */
+/* The o32 argument homes at 0x15194FF4 and pointer uses in the entry block
+ * establish the arguments. The caller discards the result. */
 
-void actor_impact_fire_with_damage(s32 arg0, s32 owner, s32 arg2) {
-    func_15194FF4((Actor *)arg0, owner, 1);
+void actor_impact_fire_with_damage(s32 attacker, s32 owner, s32 arg2) {
+    actor_start_impact_fire((Actor *)attacker, owner, 1);
 }
-void func_1514B364(f32 *, void *, u8, s32);
+void lava_impact_create_effects(f32 *, void *, u8, s32);
 
-void effect_impact_lava(s32 arg0, Actor *owner, s32 arg2) {
-    u8 sp2C[0x24];
+void effect_impact_lava(s32 attacker, Actor *owner, s32 action) {
+    u8 ground[0x24];
 
     if (gMultiplayer != 0) {
-        actor_impact_fire_with_damage(arg0, (s32)owner, arg2);
+        actor_impact_fire_with_damage(attacker, (s32)owner, action);
     } else {
         joint_emitter_create_preset((Game1C1150Event *)owner, 0xB, 0, 1, 0xFF, 1, "effects_impact_lava");
     }
-    collision_get_actor_ground(sp2C, (void *)owner);
-    func_1514B364(&owner->x_position, sp2C, 0xFF, 1);
+    collision_get_actor_ground(ground, (void *)owner);
+    lava_impact_create_effects(&owner->x_position, ground, 0xFF, 1);
 }
-typedef struct Game1C1150Data {
-    u8 pad_0[4];
-    u8 field_4;
-} Game1C1150Data;
+typedef struct ThrowImpactTarget {
+    u8 unk_0[4];
+    u8 modelIndex;
+} ThrowImpactTarget;
 
-void func_150B06B0(void *, s32, u8, s32);
+void actor_emit_thrown_pieces(void *, s32, u8, s32);
 
-void actor_impact_throw_pieces(s32 arg0, Game1C1150Data *arg1, s32 arg2) {
-    u8 temp_v0;
+void actor_impact_throw_pieces(s32 attacker, ThrowImpactTarget *target, s32 action) {
+    u8 modelIndex;
 
-    temp_v0 = arg1->field_4;
-    if ((temp_v0 == 0x3E) || (temp_v0 == 0xA6)) {
-        func_150B06B0(arg1, arg0, 0xFF, 1);
+    modelIndex = target->modelIndex;
+    if ((modelIndex == 0x3E) || (modelIndex == 0xA6)) {
+        actor_emit_thrown_pieces(target, attacker, 0xFF, 1);
     }
 }
 void view_color_flash_create(u8, u8, u8, u8, s16, u8, u8, s32);
@@ -517,17 +519,17 @@ void actor_impact_explode(s32 arg0, Game1C1150Position *arg1, s32 arg2) {
     player_die((u8 *)arg1, 6);
 }
 void *memcpy(void *, const void *, u32);
-s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
-void func_15190518(void *);
+s32 character_fire_create(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
+void actor_stop_particle_lists(void *);
 
-void func_15194FF4(Actor *arg0, s32 owner, u8 arg2) {
+void actor_start_impact_fire(Actor *attacker, s32 owner, u8 dealDamage) {
     s32 result;
     CharacterFireDamage info;
-    s32 enabled;
-    s32 second;
-    s32 first;
+    s32 eventCallback;
+    s32 expiredCallback;
+    s32 updateCallback;
 
-    func_15190518((void *)owner);
+    actor_stop_particle_lists((void *)owner);
     switch (((Game1C1150Event *)owner)->type) {
     case 0x0:
     case 0x1:
@@ -565,18 +567,18 @@ void func_15194FF4(Actor *arg0, s32 owner, u8 arg2) {
         if (gMultiplayer != 0) {
             info.period = 125;
             info.elapsed = 5;
-            if (arg0->id == 0xFF &&
-                arg0->owner != 0) {
-                info.source = &gActors[arg0->owner - 1];
+            if (attacker->id == 0xFF &&
+                attacker->owner != 0) {
+                info.source = &gActors[attacker->owner - 1];
             } else {
-                info.source = arg0;
+                info.source = attacker;
             }
-            if (arg2) first = 0; else first = -1;
-            if (arg2) second = 0; else second = -1;
-            if (arg2) enabled = 1; else enabled = 0;
-            result = func_1518F51C((void *)owner, 0, 250, (s8)first, (s8)second,
-                                  8, (u8)enabled, (arg2 ? 12 : 0), 255, 1);
-            if (result != 0 && arg2) {
+            if (dealDamage) updateCallback = 0; else updateCallback = -1;
+            if (dealDamage) expiredCallback = 0; else expiredCallback = -1;
+            if (dealDamage) eventCallback = 1; else eventCallback = 0;
+            result = character_fire_create((void *)owner, 0, 250, (s8)updateCallback, (s8)expiredCallback,
+                                  8, (u8)eventCallback, (dealDamage ? 12 : 0), 255, 1);
+            if (result != 0 && dealDamage) {
                 ActorExtension *state;
 
                 memcpy((CharacterFireEffect *)result + 1, &info, sizeof(info));
@@ -586,13 +588,13 @@ void func_15194FF4(Actor *arg0, s32 owner, u8 arg2) {
                 }
             }
         } else {
-            func_1518F51C((void *)owner, 0, 300, -1, -1, 8, 0, 0, 255, 1);
+            character_fire_create((void *)owner, 0, 300, -1, -1, 8, 0, 0, 255, 1);
         }
         break;
     }
 }
 
-typedef struct Game1C1150Actor {
+typedef struct SplitBodyActor {
     s32 state;
     u8 id;
     u8 unk_5[0xF];
@@ -607,8 +609,8 @@ typedef struct Game1C1150Actor {
     u8 unk_44[8];
     f32 animationSpeed;
     u8 unk_50[0x18];
-    u8 textureIndex[6];
-    u8 blinkTimer[8];
+    u8 textureAndBlink[6];
+    u8 unk_6E[8];
     u16 moveAngle;
     u8 unk_78[2];
     u16 facingAngle;
@@ -618,67 +620,67 @@ typedef struct Game1C1150Actor {
     s32 hiddenJoints;
     u8 unk_A0[0x18];
     f32 pitch;
-    f32 unk_BC;
+    f32 pitchStep;
     u8 unk_C0[0x38];
-    s32 unk_F8;
+    s32 noShoveFlags;
     u8 unk_FC[8];
     u8 stunned;
-    u8 actionPhase[0x20];
+    u8 unk_105[0x20];
     u8 immune;
-    u8 homingTarget[0x22];
-    f32 unk_148;
+    u8 unk_126[0x22];
+    f32 rollStep;
     f32 xzScale;
     f32 yScale;
     u8 unk_154[0x76];
     u8 health;
-} Game1C1150Actor;
+} SplitBodyActor;
 
 u8 *actor_find_free(void);
 s32 actor_allocate_animation(u8 *, s32, s32, f32);
-void func_150D10E4(u8 *, u8);
+void blood_spray_create_for_split_half(u8 *, u8);
 
-void func_151951E0(Game1C1150Actor *arg0) {
-    Game1C1150Actor *child;
+void player_split_in_two(SplitBodyActor *player) {
+    SplitBodyActor *upperHalf;
 
-    arg0->health = 0;
-    player_die(arg0, 5);
-    func_15194AB4((Actor *)arg0);
-    arg0->state = 0x28;
-    arg0->xzVelocity = -3.0f;
-    arg0->unk_BC = -10.0f - (f32)(random_u32() % 5U);
-    arg0->unk_148 = (f32)(random_u32() % 10U) - 5.0f;
-    arg0->yVelocity = 0.0f;
-    arg0->gravity = 0.0f;
-    child = (Game1C1150Actor *)actor_find_free();
-    child->state = 0x28;
-    child->id = arg0->id;
-    child->immune = 0xFF;
-    child->stunned = 0xFF;
-    child->x = arg0->x;
-    child->y = arg0->y;
-    child->z = arg0->z;
-    child->yaw = arg0->yaw;
-    child->moveAngle = arg0->moveAngle;
-    child->facingAngle = arg0->facingAngle;
-    child->pitch = arg0->pitch;
-    child->xzScale = arg0->xzScale;
-    child->yScale = arg0->yScale;
-    child->xzVelocity = 10.0f;
-    child->unk_BC = (f32)(random_u32() % 5U) + 10.0f;
-    child->unk_148 = (f32)(random_u32() % 10U) - 5.0f;
-    child->textureIndex[0] = arg0->textureIndex[0];
-    child->textureIndex[1] = arg0->textureIndex[1];
-    child->textureIndex[2] = arg0->textureIndex[2];
-    child->textureIndex[3] = arg0->textureIndex[3];
-    child->textureIndex[4] = arg0->textureIndex[4];
-    child->textureIndex[5] = arg0->textureIndex[5];
-    child->moveAngle += (f32)(random_u32() % 10922U) - 5461.3335f;
-    child->yaw = (arg0->moveAngle + 0x4000) * 0.005493164f;
-    child->unk_F8 = arg0->unk_F8;
-    child->hiddenJoints |= 0x0FFF0000;
-    actor_allocate_animation((u8 *)child, arg0->animationId, 0, arg0->animationSpeed);
-    func_150D10E4((u8 *)arg0, 0);
-    func_150D10E4((u8 *)child, 1);
+    player->health = 0;
+    player_die(player, 5);
+    actor_hide_upper_body((Actor *)player);
+    player->state = 0x28;
+    player->xzVelocity = -3.0f;
+    player->pitchStep = -10.0f - (f32)(random_u32() % 5U);
+    player->rollStep = (f32)(random_u32() % 10U) - 5.0f;
+    player->yVelocity = 0.0f;
+    player->gravity = 0.0f;
+    upperHalf = (SplitBodyActor *)actor_find_free();
+    upperHalf->state = 0x28;
+    upperHalf->id = player->id;
+    upperHalf->immune = 0xFF;
+    upperHalf->stunned = 0xFF;
+    upperHalf->x = player->x;
+    upperHalf->y = player->y;
+    upperHalf->z = player->z;
+    upperHalf->yaw = player->yaw;
+    upperHalf->moveAngle = player->moveAngle;
+    upperHalf->facingAngle = player->facingAngle;
+    upperHalf->pitch = player->pitch;
+    upperHalf->xzScale = player->xzScale;
+    upperHalf->yScale = player->yScale;
+    upperHalf->xzVelocity = 10.0f;
+    upperHalf->pitchStep = (f32)(random_u32() % 5U) + 10.0f;
+    upperHalf->rollStep = (f32)(random_u32() % 10U) - 5.0f;
+    upperHalf->textureAndBlink[0] = player->textureAndBlink[0];
+    upperHalf->textureAndBlink[1] = player->textureAndBlink[1];
+    upperHalf->textureAndBlink[2] = player->textureAndBlink[2];
+    upperHalf->textureAndBlink[3] = player->textureAndBlink[3];
+    upperHalf->textureAndBlink[4] = player->textureAndBlink[4];
+    upperHalf->textureAndBlink[5] = player->textureAndBlink[5];
+    upperHalf->moveAngle += (f32)(random_u32() % 10922U) - 5461.3335f;
+    upperHalf->yaw = (player->moveAngle + 0x4000) * 0.005493164f;
+    upperHalf->noShoveFlags = player->noShoveFlags;
+    upperHalf->hiddenJoints |= 0x0FFF0000;
+    actor_allocate_animation((u8 *)upperHalf, player->animationId, 0, player->animationSpeed);
+    blood_spray_create_for_split_half((u8 *)player, 0);
+    blood_spray_create_for_split_half((u8 *)upperHalf, 1);
 }
 void actor_create_hit_effects(void *, void *, void *, s32, u8, s32);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
@@ -720,21 +722,21 @@ void actor_impact_bite_blood(u8 *arg0, s32 arg1, s32 arg2) {
     bite_blood_burst_create(arg0, (void *) arg1);
     bite_blood_create(arg0, (u8 *)arg1, 0x3E8, 0xFF, 0);
 }
-void func_15195698(Actor *arg0, Actor *arg1, s32 arg2) {
-    if ((arg1->health == 0) && (arg1->playerIndex != 0xFF)) {
-        actor_burst_into_parts(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
-        actor_hide_body((u8 *)arg1);
-        player_die(arg1, 6);
+void actor_impact_burst_dead_player(Actor *attacker, Actor *target, s32 action) {
+    if ((target->health == 0) && (target->playerIndex != 0xFF)) {
+        actor_burst_into_parts(target, 1, 1, 1, 1, 0, 0xFF, 1);
+        actor_hide_body((u8 *)target);
+        player_die(target, 6);
     }
-    if (arg0->id == 0x47) {
-        arg0->health = 0;
+    if (attacker->id == 0x47) {
+        attacker->health = 0;
     }
 }
 
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
-void func_15195738(s32 arg0, s32 arg1, s32 arg2) {
-    Game205C90EffectParams packet;
+void actor_impact_rumble_view_0(s32 attacker, s32 target, s32 action) {
+    RumbleEffectParams packet;
 
     packet.flags = 1;
     packet.timer = (random_u32() % 11U) + 0x14;

@@ -71,7 +71,7 @@ void placed_objects_load(s32 level, s32 arg1) {
     entries = NULL;
     extraEntries = NULL;
     flagged = 0;
-    D_800BE2A0 = D_800BE2A2 = D_800BE2A4 = 0;
+    gPlacedObjectUndersizeCount = gPlacedObjectAutoSizeCount = gPlacedObjectSizeFitCount = 0;
     size = asset_load_path((s32 *)&entries, 2, 0xB, level);
     gPlacedObjectLevelCount = size / sizeof(ObjectPlacementRecord);
     gPlacedObjectCount = gPlacedObjectLevelCount;
@@ -117,9 +117,9 @@ void placed_objects_load(s32 level, s32 arg1) {
                 flagged = 1;
             }
             callbackId = list[index].callback.id;
-            object->update = D_80088C90[callbackId].update;
-            object->contact = D_80088C90[list[index].callback.id].contact;
-            object->contactForAllActors = D_80088C90[list[index].callback.id].contactForAllActors;
+            object->update = gPlacedObjectBehaviors[callbackId].update;
+            object->contact = gPlacedObjectBehaviors[list[index].callback.id].contact;
+            object->contactForAllActors = gPlacedObjectBehaviors[list[index].callback.id].contactForAllActors;
             if (list[index].callback.id == 0x16) {
                 special = 1;
             }
@@ -170,17 +170,17 @@ void placed_objects_load(s32 level, s32 arg1) {
                 object->materials = model->materials;
             }
             if (index >= gPlacedObjectLevelCount) {
-                object->hasShadow = D_800A26C0[type].hasShadow;
-                object->shadowSize = D_800A26C0[type].shadowSize;
-                object->width = D_800A26C0[type].width;
-                object->depth = D_800A26C0[type].depth;
-                object->flags = D_800A26C0[type].flags;
-                object->flags70 = D_800A26C0[type].flags70 & ~8;
-                object->effectFlags = D_800A26C0[type].effectFlags;
+                object->hasShadow = gPlacedObjectTypeDefaults[type].hasShadow;
+                object->shadowSize = gPlacedObjectTypeDefaults[type].shadowSize;
+                object->width = gPlacedObjectTypeDefaults[type].width;
+                object->depth = gPlacedObjectTypeDefaults[type].depth;
+                object->flags = gPlacedObjectTypeDefaults[type].flags;
+                object->flags70 = gPlacedObjectTypeDefaults[type].flags70 & ~8;
+                object->effectFlags = gPlacedObjectTypeDefaults[type].effectFlags;
                 if (flagged) {
                     object->flags70 |= 4;
                 }
-                object->range = D_800A26C0[type].range;
+                object->range = gPlacedObjectTypeDefaults[type].range;
                 object->objectId = list[index].unk_33;
             } else {
                 object->width = list[index].width;
@@ -327,7 +327,7 @@ void matrix_identity(void *);
 void placed_object_build_transform(void *, void *);
 void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void collision_select_layer(s32);
-void func_151150B0(PlacedObject *);
+void placed_object_update_marker(PlacedObject *);
 void texture_scroll_update_vertices(PlacedObject *);
 void placed_object_start_texture_scroll(PlacedObject *);
 
@@ -359,7 +359,7 @@ void placed_objects_init(s32 level) {
             bcopy(*gPlacedObjectMatrixBufferRefs[gFrameBufferIndex] + (index << 6),
                          *gPlacedObjectMatrixBufferRefs[other] + (index << 6), 0x40);
         }
-        if (object->update == func_151150B0) {
+        if (object->update == placed_object_update_marker) {
             object->update = NULL;
         }
         if ((object->flags70 & 1) == 1) {
@@ -377,8 +377,8 @@ void placed_objects_init(s32 level) {
         }
         collision_select_layer(2);
         if ((object->viewMask & 0x80) == 0x80 && (object->flags & 0x60) != 0x20) {
-            D_800D37E0[0] = index;
-            placed_object_build_vertices(1, D_800D37E0, 1);
+            gCollisionFirstObjectList[0] = index;
+            placed_object_build_vertices(1, gCollisionFirstObjectList, 1);
         }
     }
     for (index = 0; index < gPlacedObjectCount; index++) {
@@ -441,16 +441,16 @@ void placed_object_reset_vertex_cache_slots(void) {
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void placed_object_fit_radius(PlacedObject *arg0, s32 arg1) {
+void placed_object_fit_radius(PlacedObject *object, s32 arg1) {
     s32 i;
     s32 maxSquared;
     s32 squared;
 
     maxSquared = 0;
-    for (i = 0; i < arg0->vertexCount; i++) {
-        squared = (arg0->sourceVertices[i].v.ob[0] * arg0->scaleX) * (arg0->sourceVertices[i].v.ob[0] * arg0->scaleX) +
-                   (arg0->sourceVertices[i].v.ob[1] * arg0->scaleY) * (arg0->sourceVertices[i].v.ob[1] * arg0->scaleY) +
-                   (arg0->sourceVertices[i].v.ob[2] * arg0->scaleZ) * (arg0->sourceVertices[i].v.ob[2] * arg0->scaleZ);
+    for (i = 0; i < object->vertexCount; i++) {
+        squared = (object->sourceVertices[i].v.ob[0] * object->scaleX) * (object->sourceVertices[i].v.ob[0] * object->scaleX) +
+                   (object->sourceVertices[i].v.ob[1] * object->scaleY) * (object->sourceVertices[i].v.ob[1] * object->scaleY) +
+                   (object->sourceVertices[i].v.ob[2] * object->scaleZ) * (object->sourceVertices[i].v.ob[2] * object->scaleZ);
         if (maxSquared < squared) {
             maxSquared = squared;
         }
@@ -458,14 +458,14 @@ void placed_object_fit_radius(PlacedObject *arg0, s32 arg1) {
     if (maxSquared != 0) {
         s32 radius = sqrtf(maxSquared);
 
-        if (arg0->width == 0) {
-            arg0->width = radius;
-            arg0->depth = radius;
-            D_800BE2A2++;
-        } else if (arg0->width < radius || arg0->depth < radius) {
-            D_800BE2A0++;
+        if (object->width == 0) {
+            object->width = radius;
+            object->depth = radius;
+            gPlacedObjectAutoSizeCount++;
+        } else if (object->width < radius || object->depth < radius) {
+            gPlacedObjectUndersizeCount++;
         } else {
-            D_800BE2A4++;
+            gPlacedObjectSizeFitCount++;
         }
     }
 }

@@ -28,7 +28,7 @@ void level_texture_orbit_reset(void) {
 
 s32 memory_alloc(s32, s32, s32, s32);
 s32 flat_asset_load(s32, s32 *, s32, s32);
-void func_15111858(void);
+void sky_generate_points(void);
 s32 asset_load_path(void **, s32, ...);
 
 void sky_init_level(s32 level) {
@@ -44,9 +44,9 @@ void sky_init_level(s32 level) {
     u32 *table;
     s32 count;
 
-    D_800DBEA8[0] = gSceneHeader->color[0];
-    D_800DBEA8[1] = gSceneHeader->color[1];
-    D_800DBEA8[2] = gSceneHeader->color[2];
+    gSkyFillColor[0] = gSceneHeader->color[0];
+    gSkyFillColor[1] = gSceneHeader->color[1];
+    gSkyFillColor[2] = gSceneHeader->color[2];
     if (gMultiplayer != 0 && gSceneHeader->mode == 4) {
         gSceneHeader->mode = 2;
     }
@@ -64,14 +64,14 @@ void sky_init_level(s32 level) {
         asset_load_path(&D_800DBE80, 2, 0xD, gSceneHeader->selection);
         if (gMemoryExpanded != 0) {
             for (i = 0; i < 0x168; i++) {
-                flat_asset_load(*D_800891BC[gSceneHeader->selection] + i, NULL, 0x3F, 0);
+                flat_asset_load(*gSkyFaceBases[gSceneHeader->selection] + i, NULL, 0x3F, 0);
             }
         }
-        D_800DBEB0 = (u8 *) memory_alloc((gViewLastIndex + 1) * 0x80, 1, 2, 0);
+        gSkyMatrices = (u8 *) memory_alloc((gViewLastIndex + 1) * 0x80, 1, 2, 0);
         if (gLevel == LEVEL_W3_HAUNTED_HOUSE) {
-            D_800DBEAB = 1;
+            gSkyLoadBeyondLimit = 1;
         } else {
-            D_800DBEAB = 0;
+            gSkyLoadBeyondLimit = 0;
         }
     } else if (mode == 2) {
         D_800DBE80 = (void *) memory_alloc(0x1000, 1, 1, 0);
@@ -247,7 +247,7 @@ void sky_init_level(s32 level) {
             table[i * 4 + 1] = color;
             table[i * 4] = color;
         }
-        D_800DBEB0 = (u8 *) memory_alloc((gViewLastIndex + 1) * 0x80, 1, 1, 0);
+        gSkyMatrices = (u8 *) memory_alloc((gViewLastIndex + 1) * 0x80, 1, 1, 0);
         for (i = 0; i <= gViewLastIndex; i++) {
             gSkyVertices[i][0] = (Vtx *) memory_alloc(8 * sizeof(Vtx), 1, 1, 0);
             gSkyVertices[i][1] = gSkyVertices[i][0] + 4;
@@ -275,18 +275,18 @@ void sky_init_level(s32 level) {
             }
         }
     } else if (mode == 1) {
-        func_15111858();
+        sky_generate_points();
     }
     if (gTaskDoneBits[TASK_HARBOUR_RETURN >> 3] & (1 << (TASK_HARBOUR_RETURN & 7))) {
-        D_800DBEAC = 1;
+        gSkyUseHarbourReturnTiles = 1;
     } else {
-        D_800DBEAC = 0;
+        gSkyUseHarbourReturnTiles = 0;
     }
 }
 
-void collision_add_display_list(s8 *arg0) {
+void collision_add_display_list(s8 *commands) {
     s32 i;
-    s32 n;
+    s32 triangleIndex;
     s32 t;
     s32 j;
     s32 k;
@@ -294,20 +294,20 @@ void collision_add_display_list(s8 *arg0) {
     s32 v;
     s8 *cmd;
     u32 addr;
-    s16 *verts[32];
+    s16 *vertices[32];
     s32 op;
     s16 tri[4][3];
-    s16 num;
+    s16 vertexCount;
     s16 min[3];
-    s16 first;
+    s16 firstVertex;
     s16 max[3];
 
-    if (arg0 == NULL) {
+    if (commands == NULL) {
         return;
     }
-    n = gCollisionCount;
-    for (i = 0; arg0[i << 3] != -0x21; i++) {
-        cmd = arg0 + (i << 3);
+    triangleIndex = gCollisionCount;
+    for (i = 0; commands[i << 3] != -0x21; i++) {
+        cmd = commands + (i << 3);
         count = 0;
         op = *cmd;
         if ((op >> 4) == 1) {
@@ -335,13 +335,13 @@ void collision_add_display_list(s8 *arg0) {
         } else if (op == 1) {
             addr = ((u32 *)cmd)[1];
             if ((addr >> 24) & 0xF) {
-                addr = D_800D2C28[(addr >> 24) & 0xF] + addr - (D_800D2C68 << 24);
+                addr = gCollisionSegmentBases[(addr >> 24) & 0xF] + addr - (gCollisionVertexSegment << 24);
             }
-            num = (((s32 *)cmd)[0] >> 12) & 0xFF;
-            first = (((s32 *)cmd)[0] >> 1) & 0x7F;
-            first -= num;
-            for (v = first; v < num; v++) {
-                verts[v] = (s16 *)addr;
+            vertexCount = (((s32 *)cmd)[0] >> 12) & 0xFF;
+            firstVertex = (((s32 *)cmd)[0] >> 1) & 0x7F;
+            firstVertex -= vertexCount;
+            for (v = firstVertex; v < vertexCount; v++) {
+                vertices[v] = (s16 *)addr;
                 addr += 16;
             }
         } else if (op == 5) {
@@ -351,20 +351,20 @@ void collision_add_display_list(s8 *arg0) {
             count = 1;
         }
         for (t = 0; t < count; t++) {
-            if ((u32)verts[0] > 0x100000) {
+            if ((u32)vertices[0] > 0x100000) {
                 for (j = 0; j < 3; j++) {
-                    if (D_800DBE63 == 0) {
-                        min[j] = max[j] = verts[tri[t][0]][j];
+                    if (gCollisionUseFullBounds == 0) {
+                        min[j] = max[j] = vertices[tri[t][0]][j];
                         for (k = 1; k < 3; k++) {
-                            if (verts[tri[t][k]][j] < min[j]) {
-                                min[j] = verts[tri[t][k]][j];
-                            } else if (max[j] < verts[tri[t][k]][j]) {
-                                max[j] = verts[tri[t][k]][j];
+                            if (vertices[tri[t][k]][j] < min[j]) {
+                                min[j] = vertices[tri[t][k]][j];
+                            } else if (max[j] < vertices[tri[t][k]][j]) {
+                                max[j] = vertices[tri[t][k]][j];
                             }
-                            if (verts[tri[t][k]][j] < min[j]) {
-                                min[j] = verts[tri[t][k]][j];
-                            } else if (max[j] < verts[tri[t][k]][j]) {
-                                max[j] = verts[tri[t][k]][j];
+                            if (vertices[tri[t][k]][j] < min[j]) {
+                                min[j] = vertices[tri[t][k]][j];
+                            } else if (max[j] < vertices[tri[t][k]][j]) {
+                                max[j] = vertices[tri[t][k]][j];
                             }
                         }
                     } else {
@@ -374,38 +374,38 @@ void collision_add_display_list(s8 *arg0) {
                 }
             }
             for (j = 0; j < 3; j++) {
-                gCollisionTriangles[n][j] = verts[tri[t][j]];
+                gCollisionTriangles[triangleIndex][j] = vertices[tri[t][j]];
             }
-            gCollisionTriangleBounds[n][0] = min[0];
-            gCollisionTriangleBounds[n][2] = max[0];
-            gCollisionTriangleBounds[n][1] = min[2];
-            gCollisionTriangleBounds[n][3] = max[2];
-            gCollisionTriangleHeights[n][0] = min[1];
-            gCollisionTriangleHeights[n][1] = max[1];
-            n++;
+            gCollisionTriangleBounds[triangleIndex][0] = min[0];
+            gCollisionTriangleBounds[triangleIndex][2] = max[0];
+            gCollisionTriangleBounds[triangleIndex][1] = min[2];
+            gCollisionTriangleBounds[triangleIndex][3] = max[2];
+            gCollisionTriangleHeights[triangleIndex][0] = min[1];
+            gCollisionTriangleHeights[triangleIndex][1] = max[1];
+            triangleIndex++;
         }
     }
-    gCollisionCount = n;
+    gCollisionCount = triangleIndex;
 }
 s32 memory_alloc(s32, s32, s32, s32);
 
 void collision_alloc_triangles(void) {
-    s32 temp_v0;
-    s32 sp18;
+    s32 allocation;
+    s32 storageSize;
     s32 base;
 
-    D_800B0DE4 = 0;
-    D_800DBE63 = 0;
+    gCollisionTotalTriangles = 0;
+    gCollisionUseFullBounds = 0;
     gCollisionLayerCounts[0] = 0;
-    D_800DBE1C[0] = 0;
-    D_800DBE20 = 0;
-    sp18 = gLevelTriangleDataSizes[gLevel];
-    D_800DBE24 = 0;
-    temp_v0 = memory_alloc(sp18, 1, 0, 0);
-    gCollisionTriangleEnd = temp_v0;
+    gCollisionLayerCountsFromOne[0] = 0;
+    gCollisionLayerCount2 = 0;
+    storageSize = gLevelTriangleDataSizes[gLevel];
+    gCollisionLayerCount3 = 0;
+    allocation = memory_alloc(storageSize, 1, 0, 0);
+    gCollisionTriangleEnd = allocation;
     base = gCollisionTriangleEnd;
-    D_800B0DC8 = sp18 + base;
-    gCollisionTriangleData = temp_v0;
+    gCollisionTriangleLimit = storageSize + base;
+    gCollisionTriangleData = allocation;
 }
 void __osPiGetAccess(void);
 void __osPiRelAccess(void);
@@ -431,14 +431,14 @@ void collision_tree_alloc(void) {
     gCollisionTreeEnd = (s8 *)gCollisionTreeData;
     gCollisionTreeNodeCount = 0;
     gCollisionTreeLeafCount = 0;
-    D_800DBE30[0] = 0;
-    D_800DBE32 = 0;
-    D_800DBE34 = 0;
-    D_800DBE36 = 0;
+    gVisibilityRowIndices[0] = 0;
+    gVisibilityRowIndex1 = 0;
+    gVisibilityRowIndex2 = 0;
+    gVisibilityRowIndex3 = 0;
 }
 
 /* End marker for actor_create_death_drips's checksum over collision_tree_alloc. */
-void func_15001B08(void) {
+void collision_tree_alloc_end(void) {
 }
 
 s16 *collision_tree_add_node(void) {
@@ -594,12 +594,12 @@ void *collision_tree_split(s32 x, s32 y, s32 w, s32 h, s32 arg4, s16 *list) {
     return node;
 }
 
-typedef struct Game76710CallArgs {
+typedef struct BoxTriangleVertices {
     s32 words[9];
-} Game76710CallArgs;
+} BoxTriangleVertices;
 
-s32 func_15049260(Game76710CallArgs);
-void func_150492CC(f32, f32, f32);
+s32 collision_box_rejects_triangle(BoxTriangleVertices);
+void collision_set_box_size(f32, f32, f32);
 
 void collision_tree_write_triangles(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 *arg4) {
     s32 i;
@@ -613,7 +613,7 @@ void collision_tree_write_triangles(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 
 
     previous = -1;
     count = (u16)arg4[0];
-    func_150492CC((f32)(arg1 - arg0), 32000.0f, (f32)(arg3 - arg2));
+    collision_set_box_size((f32)(arg1 - arg0), 32000.0f, (f32)(arg3 - arg2));
     for (i = 1; i <= count; i++) {
         index = (u16)arg4[i];
         src = gCollisionTriangles[index];
@@ -628,7 +628,7 @@ void collision_tree_write_triangles(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 
                 tri[j].z = 0.0f;
             }
         }
-        if (func_15049260(*(Game76710CallArgs *)tri) == 0) {
+        if (collision_box_rejects_triangle(*(BoxTriangleVertices *)tri) == 0) {
             delta = index - previous;
             if (previous == -1) {
                 collision_tree_write_short(index | 0x8000);
@@ -662,7 +662,7 @@ s32 collision_tree_select_triangles(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 
 
     lowMask = (1 << (gViewLastIndex + 1)) - 1;
     highMask = -(1 << (gViewLastIndex + 1));
-    func_150492CC((f32)(arg1 - arg0), 32000.0f, (f32)(arg3 - arg2));
+    collision_set_box_size((f32)(arg1 - arg0), 32000.0f, (f32)(arg3 - arg2));
     count = 0;
     total = (u16)arg6[0] + 1;
     output = (s16 *)memory_alloc(total * 2, 1, 0, 0);
@@ -684,7 +684,7 @@ s32 collision_tree_select_triangles(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 
                 tri[j].z = 0.0f;
             }
         }
-        rejected = func_15049260(*(Game76710CallArgs *)tri);
+        rejected = collision_box_rejects_triangle(*(BoxTriangleVertices *)tri);
         if (rejected == 0) {
             count++;
             output[count] = index;
@@ -759,59 +759,59 @@ void visibility_load_level(void) {
     stream = asset_load(0, 2, 5, gLevel * 2);
     codebook = asset_load(0, 2, 5, (gLevel * 2) + 1);
     if (stream == 0) {
-        D_800BE5D0 = 0;
+        gVisibilityStream = 0;
         return;
     }
     func_150183D0(gVisibilityRowBytes, rowCount, stream, codebook);
     memory_free(codebook);
 }
 
-void collision_layer_begin(s32 arg0) {
+void collision_layer_begin(s32 layer) {
     gCollisionCount = 0;
-    collision_select_layer(arg0);
+    collision_select_layer(layer);
 }
-void collision_layer_end(s32 arg0) {
-    gCollisionLayerCounts[arg0] = gCollisionCount;
+void collision_layer_end(s32 layer) {
+    gCollisionLayerCounts[layer] = gCollisionCount;
     gCollisionTriangleCount = gCollisionCount;
-    D_800B0DE4 += gCollisionCount;
+    gCollisionTotalTriangles += gCollisionCount;
 }
-void collision_count_display_list(s32 arg0) {
-    gCollisionCount += display_list_count_triangles(arg0);
+void collision_count_display_list(s32 commands) {
+    gCollisionCount += display_list_count_triangles(commands);
 }
 
 void collision_layer_alloc(void) {
     gCollisionTriangleEnd = (gCollisionTriangleEnd + 3) & ~3;
     gCollisionLayerTriangles[gCollisionLayer] = (s16 *(*)[3])gCollisionTriangleEnd;
     gCollisionTriangleEnd += gCollisionCount * 12;
-    D_800DBDE8[gCollisionLayer] = gCollisionTriangleEnd;
+    gCollisionLayerBounds[gCollisionLayer] = gCollisionTriangleEnd;
     gCollisionTriangleEnd += gCollisionCount * 8;
-    D_800DBDF8[gCollisionLayer] = gCollisionTriangleEnd;
+    gCollisionLayerHeights[gCollisionLayer] = gCollisionTriangleEnd;
     gCollisionTriangleEnd += gCollisionCount * 4;
     collision_select_layer(gCollisionLayer);
     gCollisionCount = 0;
 }
-s32 display_list_count_triangles(Gfx *arg0) {
-    s32 var_v0;
-    s32 ret;
+s32 display_list_count_triangles(Gfx *commands) {
+    s32 commandIndex;
+    s32 triangleCount;
     s32 i;
 
-    if (arg0 == 0) {
+    if (commands == 0) {
         return 0;
     }
 
-    var_v0 = 0;
-    ret = 0;
-    for (i = *(s8 *)arg0; i != -0x21; i = *(s8 *)&arg0[var_v0]) {
+    commandIndex = 0;
+    triangleCount = 0;
+    for (i = *(s8 *)commands; i != -0x21; i = *(s8 *)&commands[commandIndex]) {
         if ((i >> 4) == 1) {
-            ret += 4;
+            triangleCount += 4;
         } else if (i == 6) {
-            ret += 2;
+            triangleCount += 2;
         } else if (i == 5) {
-            ret += 1;
+            triangleCount += 1;
         }
-        var_v0 += 1;
+        commandIndex += 1;
     }
-    return ret;
+    return triangleCount;
 }
 
 s32 collision_get_max_triangles(void) {
@@ -822,66 +822,66 @@ s32 collision_get_max_triangles(void) {
     maximum = gCollisionLayerCounts[0];
     i = 0;
     do {
-        value = D_800DBE1C[i];
+        value = gCollisionLayerCountsFromOne[i];
         if (maximum < value) {
             maximum = value;
         }
         i++;
-    } while ((void *)&gVisibilityRowBytes != (void *)&D_800DBE1C[i]);
+    } while ((void *)&gVisibilityRowBytes != (void *)&gCollisionLayerCountsFromOne[i]);
     return maximum;
 }
 
-s32 model_build_vertex_batches(s32 arg0) {
+s32 model_build_vertex_batches(s32 model) {
     s32 j;
     s32 k;
-    s32 n;
+    s32 listCount;
     s32 m;
     s32 i;
-    s32 op;
+    s32 opcode;
     ConkerGfx *cmd;
     s32 count;
-    s32 nBatch;
-    s32 nTri;
+    s32 batchCount;
+    s32 triangleCount;
     s32 addr;
     u32 offset;
     ConkerGfx *list;
     Vtx *base;
-    s32 verts[32];
+    s32 vertexOffsets[32];
     u32 matrix;
 
     matrix = 0;
-    if (gModelVertexBatches[arg0] != 0) {
+    if (gModelVertexBatches[model] != 0) {
         return 0;
     }
-    n = 1;
+    listCount = 1;
     count = 0;
-    for (i = 0; i < n; i++) {
-        cmd = (ConkerGfx *)gModelDisplayLists[arg0][i];
+    for (i = 0; i < listCount; i++) {
+        cmd = (ConkerGfx *)gModelDisplayLists[model][i];
         for (j = 0; *(s8 *)&cmd[j] != -0x21; j++) {
             if (*(s8 *)&cmd[j] == 1) {
                 count++;
             }
         }
     }
-    gModelVertexBatches[arg0] = (ModelVertexBatch *) memory_alloc(count * sizeof(ModelVertexBatch), 1, 0, 2);
-    if (gModelVertexBatches[arg0] == 0) {
+    gModelVertexBatches[model] = (ModelVertexBatch *) memory_alloc(count * sizeof(ModelVertexBatch), 1, 0, 2);
+    if (gModelVertexBatches[model] == 0) {
         return 1;
     }
-    D_800C6070[arg0] = (s32 (*)[3]) memory_alloc(D_800C5918[arg0] * sizeof(s32 [3]), 1, 0, 2);
-    if (D_800C6070[arg0] == 0) {
-        memory_free((s32) gModelVertexBatches[arg0]);
-        gModelVertexBatches[arg0] = 0;
+    gModelTriangleOffsets[model] = (s32 (*)[3]) memory_alloc(gModelTriangleCounts[model] * sizeof(s32 [3]), 1, 0, 2);
+    if (gModelTriangleOffsets[model] == 0) {
+        memory_free((s32) gModelVertexBatches[model]);
+        gModelVertexBatches[model] = 0;
         return 1;
     }
-    nBatch = 0;
-    nTri = 0;
-    base = gModelVertices[arg0];
-    for (i = 0; i < n; i++) {
-        list = (ConkerGfx *)gModelDisplayLists[arg0][i];
+    batchCount = 0;
+    triangleCount = 0;
+    base = gModelVertices[model];
+    for (i = 0; i < listCount; i++) {
+        list = (ConkerGfx *)gModelDisplayLists[model][i];
         for (j = 0; *(s8 *)&list[j] != -0x21; j++) {
             cmd = &list[j];
-            op = *(u8 *)cmd;
-            if (op == 1) {
+            opcode = *(u8 *)cmd;
+            if (opcode == 1) {
                 s32 start;
 
                 count = (cmd->w0 >> 12) & 0xFF;
@@ -891,36 +891,36 @@ s32 model_build_vertex_batches(s32 arg0) {
                 addr -= 0x38;
                 offset = (u32) ((cmd->w1 - 0x38) & 0xFFFFFF) >> 4;
                 for (k = 0; k < count; k++) {
-                    verts[k + start] = addr + (k << 4);
+                    vertexOffsets[k + start] = addr + (k << 4);
                 }
-                if (nBatch != 0 &&
-                    base + offset == gModelVertexBatches[arg0][nBatch - 1].vertices + gModelVertexBatches[arg0][nBatch - 1].count &&
-                    matrix == gModelVertexBatches[arg0][nBatch - 1].matrix) {
-                    gModelVertexBatches[arg0][nBatch - 1].count += count;
+                if (batchCount != 0 &&
+                    base + offset == gModelVertexBatches[model][batchCount - 1].vertices + gModelVertexBatches[model][batchCount - 1].count &&
+                    matrix == gModelVertexBatches[model][batchCount - 1].matrix) {
+                    gModelVertexBatches[model][batchCount - 1].count += count;
                 } else {
-                    gModelVertexBatches[arg0][nBatch].vertices = base + offset;
-                    gModelVertexBatches[arg0][nBatch].matrix = matrix;
-                    gModelVertexBatches[arg0][nBatch].count = count;
-                    nBatch++;
+                    gModelVertexBatches[model][batchCount].vertices = base + offset;
+                    gModelVertexBatches[model][batchCount].matrix = matrix;
+                    gModelVertexBatches[model][batchCount].count = count;
+                    batchCount++;
                 }
-            } else if (op == 0xDA) {
+            } else if (opcode == 0xDA) {
                 matrix = cmd->w1 & 0xFFFFFFU;
                 matrix >>= 6;
-            } else if (op == 5) {
+            } else if (opcode == 5) {
                 for (k = 0; k < 3; k++) {
                     addr = ((u8 *)cmd)[k + 1];
-                    D_800C6070[arg0][nTri][k] = verts[addr >> 1];
+                    gModelTriangleOffsets[model][triangleCount][k] = vertexOffsets[addr >> 1];
                 }
-                nTri++;
-            } else if (op == 6) {
+                triangleCount++;
+            } else if (opcode == 6) {
                 for (m = 0; m < 8; m += 4) {
                     for (k = 0; k < 3; k++) {
                         addr = ((u8 *)cmd)[m + k + 1];
-                        D_800C6070[arg0][nTri][k] = verts[addr >> 1];
+                        gModelTriangleOffsets[model][triangleCount][k] = vertexOffsets[addr >> 1];
                     }
-                    nTri++;
+                    triangleCount++;
                 }
-            } else if ((op >> 4) == 1) {
+            } else if ((opcode >> 4) == 1) {
                 s32 q;
                 s32 idx[3];
 
@@ -943,24 +943,24 @@ s32 model_build_vertex_batches(s32 arg0) {
                         idx[2] = ((cmd->w1 >> 30) & 3) | ((cmd->w0 >> 13) & 0x1C);
                     }
                     for (k = 0; k < 3; k++) {
-                        D_800C6070[arg0][nTri][k] = verts[idx[k]];
+                        gModelTriangleOffsets[model][triangleCount][k] = vertexOffsets[idx[k]];
                     }
-                    nTri++;
+                    triangleCount++;
                 }
             }
         }
     }
-    D_800C5EF8[arg0] = nBatch;
+    gModelVertexBatchCounts[model] = batchCount;
     for (j = 1;;) {
-        if (j >= D_800C5EF8[arg0]) {
+        if (j >= gModelVertexBatchCounts[model]) {
             break;
         }
-        if (gModelVertexBatches[arg0][j].vertices < gModelVertexBatches[arg0][j - 1].vertices) {
+        if (gModelVertexBatches[model][j].vertices < gModelVertexBatches[model][j - 1].vertices) {
             ModelVertexBatch tmp;
 
-            tmp = gModelVertexBatches[arg0][j];
-            gModelVertexBatches[arg0][j] = gModelVertexBatches[arg0][j - 1];
-            gModelVertexBatches[arg0][j - 1] = tmp;
+            tmp = gModelVertexBatches[model][j];
+            gModelVertexBatches[model][j] = gModelVertexBatches[model][j - 1];
+            gModelVertexBatches[model][j - 1] = tmp;
             if (j >= 2) {
                 j--;
             }
@@ -1031,5 +1031,5 @@ void level_load_header(s32 level) {
     }
 }
 
-void func_1500310C(void) {
+void level_load_header_end(void) {
 }

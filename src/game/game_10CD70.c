@@ -8,19 +8,19 @@
  */
 
 
-s32 func_150DF8C0(s32 arg0) {
-    Game10CD70Indices indices = D_80088984;
+s32 harbour_texture_zone_disabled(s32 index) {
+    ThreeByteIndices indices = gHarbourTextureZones;
 
-    if (gZones[indices.values[arg0]].disabled != 0) {
+    if (gZones[indices.values[index]].disabled != 0) {
         return 1;
     }
     return 0;
 }
 
-typedef struct Game10CD70Actor {
-    u8 pad0[0x14];
+typedef struct HarbourZoneActor {
+    u8 unk_0[0x14];
     f32 x, y, z;
-} Game10CD70Actor;
+} HarbourZoneActor;
 
 void *actor_find_by_id(u8);
 void zone_set_disabled(u32, s32);
@@ -28,20 +28,20 @@ void zone_set_position(s32, s16, s16, s16);
 void level_texture_advance_frame(s32, s32);
 
 void level_w2_harbour_update(s32 arg0) {
-    Game10CD70Actor *actor;
+    HarbourZoneActor *actor;
     s32 actorId;
     s32 slot;
     s32 iteration;
     f32 x;
     f32 y;
     f32 z;
-    s32 active;
+    s32 animate;
     s32 index;
     Gfx *commands;
     s32 opcode;
     s32 horizontal;
     s32 vertical;
-    u8 *scroll;
+    u8 *scrollTicks;
 
     if (arg0 == 0) {
         level_texture_advance_frame(5, 4);
@@ -62,18 +62,18 @@ void level_w2_harbour_update(s32 arg0) {
             slot = 4;
         }
         commands = gLevelDisplayLists[0];
-        for (iteration = 0, scroll = D_800D9950; iteration != 3; iteration++, scroll++) {
-            active = func_150DF8C0(iteration);
+        for (iteration = 0, scrollTicks = gHarbourScrollTicks; iteration != 3; iteration++, scrollTicks++) {
+            animate = harbour_texture_zone_disabled(iteration);
             index = -1;
-            if (active != 0) {
-                if (*scroll < 0x60) {
-                    *scroll += gFrameTicks;
-                    if (*scroll > 0x60) {
-                        *scroll = 0x60;
+            if (animate != 0) {
+                if (*scrollTicks < 0x60) {
+                    *scrollTicks += gFrameTicks;
+                    if (*scrollTicks > 0x60) {
+                        *scrollTicks = 0x60;
                     }
                 }
             } else {
-                *scroll = 0;
+                *scrollTicks = 0;
             }
             do {
                 index++;
@@ -93,10 +93,10 @@ void level_w2_harbour_update(s32 arg0) {
                 }
                 // RULE-EXCEPTION: redundant test, the reference repeats it at 0x150DFB24 (beq $s0,$s5) after 0x150DFAF0 branches past it to the latch; sequential ifs score 5
                 if (index != -1) {
-                    if (active != 0) {
+                    if (animate != 0) {
                         horizontal = commands[index].words.w0 & 0xFFF;
                         vertical = (commands[index].words.w0 >> 12) & 0xFFF;
-                        horizontal += (*scroll / 16) * gFrameTicks;
+                        horizontal += (*scrollTicks / 16) * gFrameTicks;
                     } else {
                         horizontal = 2;
                         vertical = 2;

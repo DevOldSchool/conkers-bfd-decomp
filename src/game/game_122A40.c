@@ -8,36 +8,36 @@
  */
 
 
-void func_150F5590(void *arg0) {
-    s32 temp_v0;
+void tiled_image_scale_and_fade(void *effect) {
+    s32 scale;
 
-    temp_v0 = 0x1000 - (((Game196DB0RenderEffect *)arg0)->timer * 4);
-    ((Game196DB0RenderEffect *)arg0)->width = (s16) temp_v0;
-    ((Game196DB0RenderEffect *)arg0)->height = (s16) ((Game196DB0RenderEffect *)arg0)->width;
-    func_150F55C8(arg0);
+    scale = 0x1000 - (((TiledImageEffect *)effect)->timer * 4);
+    ((TiledImageEffect *)effect)->scaleX = (s16) scale;
+    ((TiledImageEffect *)effect)->scaleY = (s16) ((TiledImageEffect *)effect)->scaleX;
+    tiled_image_fade(effect);
 }
-void func_150F55C8(void *arg0) {
-    s32 lo1C;
-    s32 hi18;
-    s32 lo18;
-    s32 hi1C;
-    s32 diff;
+void tiled_image_fade(void *effect) {
+    s32 total;
+    s32 fadeIn;
+    s32 hold;
+    s32 fadeOut;
+    s32 afterFadeIn;
 
-    lo1C = ((Game196DB0RenderEffect *)arg0)->own.words[1] & 0xFFFF;
-    hi18 = ((Game196DB0RenderEffect *)arg0)->own.words[0] >> 16;
-    lo18 = ((Game196DB0RenderEffect *)arg0)->own.words[0] & 0xFFFF;
-    hi1C = ((Game196DB0RenderEffect *)arg0)->own.words[1] >> 16;
-    diff = lo1C - hi18;
-    if (diff < ((Game196DB0RenderEffect *)arg0)->timer) {
-        ((Game196DB0RenderEffect *)arg0)->alpha = ((lo1C - ((Game196DB0RenderEffect *)arg0)->timer) * 0xFF) / hi18;
+    total = ((TiledImageEffect *)effect)->own.words[1] & 0xFFFF;
+    fadeIn = ((TiledImageEffect *)effect)->own.words[0] >> 16;
+    hold = ((TiledImageEffect *)effect)->own.words[0] & 0xFFFF;
+    fadeOut = ((TiledImageEffect *)effect)->own.words[1] >> 16;
+    afterFadeIn = total - fadeIn;
+    if (afterFadeIn < ((TiledImageEffect *)effect)->timer) {
+        ((TiledImageEffect *)effect)->alpha = ((total - ((TiledImageEffect *)effect)->timer) * 0xFF) / fadeIn;
         return;
     }
-    if (diff - lo18 < ((Game196DB0RenderEffect *)arg0)->timer) {
-        ((Game196DB0RenderEffect *)arg0)->alpha = 0xFF;
+    if (afterFadeIn - hold < ((TiledImageEffect *)effect)->timer) {
+        ((TiledImageEffect *)effect)->alpha = 0xFF;
         return;
     }
-    ((Game196DB0RenderEffect *)arg0)->alpha = (((Game196DB0RenderEffect *)arg0)->timer * 0xFF) / hi1C;
+    ((TiledImageEffect *)effect)->alpha = (((TiledImageEffect *)effect)->timer * 0xFF) / fadeOut;
 }
 void level_w5_throne_room_update(s32 arg0) {
-    func_15179008(0);
+    rain_update(0);
 }

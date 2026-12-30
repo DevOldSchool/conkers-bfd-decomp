@@ -8,15 +8,15 @@
  */
 
 
-f32 func_150F34A0(s32 arg0, f32 arg1) {
-    f32 var_fv1;
+f32 actor_flight_animation_speed(s32 actor, f32 pitch) {
+    f32 speed;
 
-    if (arg1 < -5.0f) {
-        var_fv1 = (arg1 * -0.01f) + 0.7f;
+    if (pitch < -5.0f) {
+        speed = (pitch * -0.01f) + 0.7f;
     } else {
-        var_fv1 = 0.75f;
+        speed = 0.75f;
     }
-    return var_fv1;
+    return speed;
 }
 
 void actor_update_stunned(u8 *, f32);
@@ -29,7 +29,7 @@ f32 controller_stick_magnitude(void *);
 u16 math_heading(f32, f32, s32);
 void actor_event_play_channel2_to_1800(void);
 void actor_event_play_channel1_to_1800(void);
-f32 func_150F34A0(s32, f32);
+f32 actor_flight_animation_speed(s32, f32);
 
 void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
 /* Raw callee consumes global gActorEventParameter, not incoming arguments. */
@@ -37,7 +37,7 @@ void actor_event_spawn_projectile(void);
 f32 fabsf(f32);
 #pragma intrinsic (fabsf)
 
-void func_150F34F4(Actor *owner) {
+void actor_update_flying_carrier(Actor *owner) {
     u16 angle;
     f32 magnitude;
     Actor *rider;
@@ -58,10 +58,11 @@ void func_150F34F4(Actor *owner) {
     floor = 0.0f;
     owner->unkAB = 1;
     owner->counter2 = 1;
-    owner->unk222 = 0;
+    owner->scriptTarget = 0;
     gActorButtonsPressed = gControllerPressed[0];
     gActorPad = gPlayerControllers[0];
-    if ((gViewLastIndex >= gDebugActorIndex) && (D_800DDE3C[gDebugActorIndex] != 0) && (gWipeLevels[gDebugActorIndex] > 0.75f) && (gMenuScreen != 2)) {
+    if ((gViewLastIndex >= gDebugActorIndex) && (gWipeOpenStages[gDebugActorIndex] != 0) &&
+         (gWipeLevels[gDebugActorIndex] > 0.75f) && (gMenuScreen != 2)) {
         gActorPad->stick_x = 0;
         gActorPad->stick_y = 0;
         gActorPad->button = 0;
@@ -108,13 +109,13 @@ void func_150F34F4(Actor *owner) {
             owner->scriptKey = 8;
             owner->unk102 = 1;
         }
-        func_15052590(owner);
-        if (D_800CC26D != 0) {
+        actor_update_scripted_movement(owner);
+        if (gCarryCandidateCode != 0) {
             if (owner->heightAboveGround > 30.0f) {
                 gActorEventParameter = 0xFF010074;
                 actor_event_play_channel1_to_1800();
-                actor_attach_to_carrier(&gActors[D_800CC26D - 100], gDebugActorIndex);
-                owner->carriedActor = D_800CC26D;
+                actor_attach_to_carrier(&gActors[gCarryCandidateCode - 100], gDebugActorIndex);
+                owner->carriedActor = gCarryCandidateCode;
                 owner->unk102 = 1;
             }
             owner->y_velocity = 23.0f;
@@ -143,7 +144,7 @@ void func_150F34F4(Actor *owner) {
                 if ((gActors[i].interaction_state != 0) && (gActors[i].health != 0) && (gActors[i].heightAboveGround == 0.0f) && (gActors[i].scriptKey != 0x21) && ((gActors[i].id == 0x9C) || (gActors[i].id == 0x9D))) {
                     dist = actor_distance_xz(gActorCurrent, &gActors[i]);
                     if (dist < best) {
-                        owner->unk222 = i;
+                        owner->scriptTarget = i;
                         best = dist;
                     }
                 }
@@ -242,19 +243,19 @@ void func_150F34F4(Actor *owner) {
         }
         // RULE-EXCEPTION: reuse, speed saves y_velocity in its home (0x150F3EB4 swc1 $fv1,0x68($sp)); a separate local scores 106
         speed = owner->y_velocity;
-        D_800CBDD3 = 1;
+        gCollisionExtraPushTest = 1;
         actor_update_physics(owner);
-        D_800CBDD3 = 0;
+        gCollisionExtraPushTest = 0;
         if ((owner->carriedActor != 0) && (owner->heightAboveGround < 50.0f)) {
             floor = 50.0f;
         }
         if (!(gActorPad->button & 0x10)) {
-            if ((D_800CC26D != 0) && (owner->carriedActor == 0)) {
-                if (gActors[D_800CC26D - 100].heightAboveGround == 0.0f) {
-                    owner->y_position = gActors[D_800CC26D - 100].y_position + 70.0f;
+            if ((gCarryCandidateCode != 0) && (owner->carriedActor == 0)) {
+                if (gActors[gCarryCandidateCode - 100].heightAboveGround == 0.0f) {
+                    owner->y_position = gActors[gCarryCandidateCode - 100].y_position + 70.0f;
                     owner->y_velocity = 20.0f;
-                    actor_attach_to_carrier(&gActors[D_800CC26D - 100], gDebugActorIndex);
-                    owner->carriedActor = D_800CC26D;
+                    actor_attach_to_carrier(&gActors[gCarryCandidateCode - 100], gDebugActorIndex);
+                    owner->carriedActor = gCarryCandidateCode;
                     gActorEventParameter = 0xFF010074;
                     actor_event_play_channel1_to_1800();
                 }
@@ -281,7 +282,7 @@ void func_150F34F4(Actor *owner) {
                 count = 0;
                 if (gLevel == LEVEL_W3_HAUNTED_HOUSE) {
                     for (index = 0; index < 24; index++) {
-                        if ((D_800CC5FC[index].interaction_state != 0) && (D_800CC5FC[index].id == 0x25)) {
+                        if ((gActorsAfterFirst[index].interaction_state != 0) && (gActorsAfterFirst[index].id == 0x25)) {
                             count++;
                         }
                     }
@@ -334,7 +335,7 @@ void func_150F34F4(Actor *owner) {
                 animSpeed = 0.5f;
             }
         } else {
-            animSpeed = func_150F34A0((s32) owner, pitch);
+            animSpeed = actor_flight_animation_speed((s32) owner, pitch);
         }
         anim = 0xF;
         if ((owner->pitch > 40.0f) && (pitch > 20.0f)) {

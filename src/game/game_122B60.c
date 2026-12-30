@@ -11,11 +11,11 @@
 /* Joint-space points of effects attached to an actor: the start and end of the particle stream of actor_joint_5_smoke_update, the two points underside_beam_update passes for its linked effects, and the light and spark origin of game_123960.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_800A1B00 = { 0.0f, 0.0f, 14.0f };
-const Vec3f D_800A1B0C = { 0.0f, 0.0f, 78.0f };
-const Vec3f D_800A1B18 = { 0.0f, -55.0f, 0.0f };
-const Vec3f D_800A1B24 = { 0.0f, -115.0f, 0.0f };
-const f32 D_800A1B30[3] = { 0.0f, 465.0f, -102.0f };
+const Vec3f gJoint5SmokeStart = { 0.0f, 0.0f, 14.0f };
+const Vec3f gJoint5SmokeEnd = { 0.0f, 0.0f, 78.0f };
+const Vec3f gUndersideBeamStart = { 0.0f, -55.0f, 0.0f };
+const Vec3f gUndersideBeamEnd = { 0.0f, -115.0f, 0.0f };
+const f32 gJointArcOrigin[3] = { 0.0f, 465.0f, -102.0f };
 
 void underside_beam_destroy_children(TimedEffect *);
 void *memcpy(void *, const void *, u32);
@@ -201,8 +201,8 @@ void actor_joint_5_smoke_update(TimedEffect *arg0) {
             packet.red2 = 0xB4;
             packet.green2 = 0xB4;
             packet.blue2 = 0xB4;
-            sources[0] = (u8 *)&D_800A1B00;
-            sources[1] = (u8 *)&D_800A1B0C;
+            sources[0] = (u8 *)&gJoint5SmokeStart;
+            sources[1] = (u8 *)&gJoint5SmokeEnd;
             targets[0] = &start;
             targets[1] = &end;
             matrix_transform_offsets((s32 *)sources, (s32 *)targets, (s32)&actor->jointMatrices[0x5], 2);
@@ -219,8 +219,8 @@ void actor_joint_5_smoke_update(TimedEffect *arg0) {
             dz = end.z - start.z;
             packet.offset = gVectorZero;
             packet.flags = 0x84CE07;
-            packet.unk_60 = 8;
-            packet.unk_61 = 6;
+            packet.primMode = 8;
+            packet.envMode = 6;
             packet.updateCallback = 0x10;
             packet.expiredCallback = -1;
             packet.drawCallback = -1;
@@ -230,10 +230,10 @@ void actor_joint_5_smoke_update(TimedEffect *arg0) {
             packet.minSize = 1000;
             packet.maxSize = 1000.0f;
             tail = 0.973034f;
-            packet.unk_24 = 1.022472f;
+            packet.resizeRate = 1.022472f;
             do {
                 n = (s16)(random_u32() % 21U + 20);
-                packet.unk_22 = n;
+                packet.resizeTime = n;
                 packet.fadeTime = n;
                 packet.fadeRate = 255 / n;
                 packet.timer = n;
@@ -269,55 +269,55 @@ void actor_joint_5_smoke_update(TimedEffect *arg0) {
         }
     }
 }
-extern void func_15149514(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern void effect_forward_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void actor_joint_5_smoke_event(s32 arg0, s32 arg1, u8 arg2) {
-    func_15149514(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+    effect_forward_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 
-void underside_beam_update(TimedEffect *arg0) {
+void underside_beam_update(TimedEffect *effect) {
     Actor *actor;
-    Game3E890Controller *entry;
-    Vec3f vector0;
-    Vec3f vector1;
+    UndersideBeamState *entry;
+    Vec3f start;
+    Vec3f end;
     u8 *source[2];
     Vec3f *target[2];
     LightEffect *light;
     PointLight *hiddenLight;
-    Game127060BurstSpark *hidden;
-    Game127060BurstSpark *spark;
+    JetSparkState *hidden;
+    JetSparkState *spark;
 
-    entry = (Game3E890Controller *)(arg0 + 1);
+    entry = (UndersideBeamState *)(effect + 1);
     actor = entry->owner;
     if (actor->interaction_state == 0 || actor->unique_id != entry->id) {
-        arg0->timer = -1;
+        effect->timer = -1;
         return;
     }
     if (actor->jointMatrices != 0 && !(actor->hiddenParts & 2)) {
-        source[0] = (u8 *)&D_800A1B18;
-        source[1] = (u8 *)&D_800A1B24;
-        target[0] = &vector0;
-        target[1] = &vector1;
+        source[0] = (u8 *)&gUndersideBeamStart;
+        source[1] = (u8 *)&gUndersideBeamEnd;
+        target[0] = &start;
+        target[1] = &end;
         matrix_transform_offsets((s32 *)source, (s32 *)target, (s32)actor->jointMatrices, 2);
         if (entry->effect != 0) {
             BeamEffect *beam = entry->effect;
-            ((Game127060BurstSpark *)(beam + 1))->field58 |= 1;
-            beam->position = vector0;
-            beam->unk_40 = vector1;
+            ((JetSparkState *)(beam + 1))->flags |= 1;
+            beam->position = start;
+            beam->unk_40 = end;
         }
         light = entry->light;
         if (light != 0) {
             PointLight *point = light->light;
             point->disabled = 0;
-            point->position[0] = (s32)vector0.x;
-            point->position[1] = (s32)vector0.y;
-            point->position[2] = (s32)vector0.z;
+            point->position[0] = (s32)start.x;
+            point->position[1] = (s32)start.y;
+            point->position[2] = (s32)start.z;
         }
     } else {
         if (entry->effect != 0) {
-            hidden = (Game127060BurstSpark *)(entry->effect + 1);
-            hidden->field58 &= ~1;
+            hidden = (JetSparkState *)(entry->effect + 1);
+            hidden->flags &= ~1;
         }
         light = entry->light;
         if (light != 0) {
@@ -326,9 +326,9 @@ void underside_beam_update(TimedEffect *arg0) {
         }
     }
     if (entry->effect != 0) {
-        spark = (Game127060BurstSpark *)(entry->effect + 1);
-        spark->field48 = 4.0f;
-        spark->field4C = 8.0f;
+        spark = (JetSparkState *)(entry->effect + 1);
+        spark->targetWidthScale = 4.0f;
+        spark->targetLengthScale = 8.0f;
     }
 }
 /* The payload of the effect that underside_beam_destroy_children releases: two linked effects that end with it. */

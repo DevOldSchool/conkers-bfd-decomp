@@ -7,84 +7,84 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-typedef struct Game1045D0Effect {
-    s16 control0;
-    s16 control1;
-    s16 control2;
-    s16 control3;
-    s32 control4;
-    s32 control5;
+typedef struct ImpactSpreadPreset {
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
+    s32 streamCountBase;
+    s32 streamCountRange;
     Vec3f position;
     f32 values[6];
-    s32 control6;
-    s32 control7;
+    s32 countBase;
+    s32 countRange;
     f32 values2[4];
     s16 ends[6];
-    s8 final;
-} Game1045D0Effect;
+    s8 callbackIndex;
+} ImpactSpreadPreset;
 
 void particle_spread_create(s16 *, u8, s32);
 
-void func_150D7120(Vec3f *arg0, u8 arg1, s32 group) {
-    Game1045D0Effect effect;
+void explosion_create_with_particle_spread(Vec3f *position, u8 eventKey, s32 group) {
+    ImpactSpreadPreset preset;
 
-    explosion_fireball_create((f32 *)arg0, arg1, group);
-    explosion_large_shake((f32 *)arg0, arg1, group);
-    explosion_large_rumble((f32 *)arg0, arg1, group);
-    effect.control0 = 0;
-    effect.control1 = 0xFF;
-    effect.control2 = -0x40;
-    effect.control3 = 0x47;
-    effect.control4 = 6;
-    effect.control5 = 4;
-    effect.position = *arg0;
-    effect.values[0] = 23.0f;
-    effect.values[1] = 30.0f;
-    effect.values[2] = 45.0f;
-    effect.values[3] = 53.0f;
-    effect.control6 = 7;
-    effect.control7 = 3;
-    effect.ends[0] = 0x19;
-    effect.ends[1] = 0xF;
-    effect.ends[2] = 0x64;
-    effect.ends[3] = 0x64;
-    effect.ends[4] = 0xC;
-    effect.ends[5] = 0x14;
-    effect.final = 0;
-    effect.values[4] = 203.0f;
-    effect.values[5] = 414.0f;
-    effect.values2[0] = 15.0f;
-    effect.values2[1] = 0.87200004f;
-    effect.values2[2] = -0.39800003f;
-    effect.values2[3] = 0.36400002f;
-    particle_spread_create((s16 *)&effect, arg1, group);
+    explosion_fireball_create((f32 *)position, eventKey, group);
+    explosion_large_shake((f32 *)position, eventKey, group);
+    explosion_large_rumble((f32 *)position, eventKey, group);
+    preset.yawBase = 0;
+    preset.yawRange = 0xFF;
+    preset.pitchBase = -0x40;
+    preset.pitchRange = 0x47;
+    preset.streamCountBase = 6;
+    preset.streamCountRange = 4;
+    preset.position = *position;
+    preset.values[0] = 23.0f;
+    preset.values[1] = 30.0f;
+    preset.values[2] = 45.0f;
+    preset.values[3] = 53.0f;
+    preset.countBase = 7;
+    preset.countRange = 3;
+    preset.ends[0] = 0x19;
+    preset.ends[1] = 0xF;
+    preset.ends[2] = 0x64;
+    preset.ends[3] = 0x64;
+    preset.ends[4] = 0xC;
+    preset.ends[5] = 0x14;
+    preset.callbackIndex = 0;
+    preset.values[4] = 203.0f;
+    preset.values[5] = 414.0f;
+    preset.values2[0] = 15.0f;
+    preset.values2[1] = 0.87200004f;
+    preset.values2[2] = -0.39800003f;
+    preset.values2[3] = 0.36400002f;
+    particle_spread_create((s16 *)&preset, eventKey, group);
 }
 void explosion_init_particles(ParticleSpreadConfig *, f32 *);
 void particle_streams_emit_from_triangle(ParticleSurfaceEmitter *, u8, s32);
-void func_1514FB98(ParticleEmitter *, u8, s32);
+void particle_streams_emit_about_axis(ParticleEmitter *, u8, s32);
 
-void func_150D728C(ParticleTriangle *arg0, Vec3f *arg1,
-                   f32 *arg2, u8 arg3, s32 group) {
-    ParticleSurfaceEmitter upper;
-    ParticleEmitter lower;
+void explosion_create_with_particle_streams(ParticleTriangle *triangle, Vec3f *position,
+                   f32 *direction, u8 eventKey, s32 group) {
+    ParticleSurfaceEmitter surfaceEmitter;
+    ParticleEmitter axisEmitter;
 
-    explosion_fireball_create((f32 *)arg1, arg3, group);
-    explosion_large_shake((f32 *)arg1, arg3, group);
-    explosion_large_rumble((f32 *)arg1, arg3, group);
-    if (arg0 != 0) {
-        upper.axis.x = -arg2[0];
-        upper.axis.y = -arg2[1];
-        upper.axis.z = -arg2[2];
-        upper.triangle = *arg0;
-        upper.config.position = *arg1;
-        explosion_init_particles(&upper.config, &upper.spread);
-        particle_streams_emit_from_triangle(&upper, arg3, group);
+    explosion_fireball_create((f32 *)position, eventKey, group);
+    explosion_large_shake((f32 *)position, eventKey, group);
+    explosion_large_rumble((f32 *)position, eventKey, group);
+    if (triangle != 0) {
+        surfaceEmitter.axis.x = -direction[0];
+        surfaceEmitter.axis.y = -direction[1];
+        surfaceEmitter.axis.z = -direction[2];
+        surfaceEmitter.triangle = *triangle;
+        surfaceEmitter.config.position = *position;
+        explosion_init_particles(&surfaceEmitter.config, &surfaceEmitter.spread);
+        particle_streams_emit_from_triangle(&surfaceEmitter, eventKey, group);
         return;
     }
-    lower.axis.x = -arg2[0];
-    lower.axis.y = -arg2[1];
-    lower.axis.z = -arg2[2];
-    explosion_init_particles(&lower.config, &lower.spread);
-    lower.config.position = *arg1;
-    func_1514FB98(&lower, arg3, group);
+    axisEmitter.axis.x = -direction[0];
+    axisEmitter.axis.y = -direction[1];
+    axisEmitter.axis.z = -direction[2];
+    explosion_init_particles(&axisEmitter.config, &axisEmitter.spread);
+    axisEmitter.config.position = *position;
+    particle_streams_emit_about_axis(&axisEmitter, eventKey, group);
 }

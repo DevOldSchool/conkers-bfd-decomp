@@ -15,10 +15,10 @@
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Two actors that func_150B963C of game_E6A10 keeps up to date, and a position between them. */
+/* Two actors that model_0d_debris_track_conker of game_E6A10 keeps up to date, and a position between them. */
 Actor *gConkerActor = NULL;
-Vec3f D_80088724 = { 0.0f, 0.0f, 0.0f };
-Actor *D_80088730 = NULL;
-/* Sounds that func_150B89E0 and func_150B8F44 of game_E5E90 play: one of two at random, then a third. */
-s32 D_80088734[2] = { 156, 157 };
-s32 D_8008873C = 161;
+Vec3f gDebrisLookTarget = { 0.0f, 0.0f, 0.0f };
+Actor *gDebrisContactActor = NULL;
+/* The two break sounds are alternatives. The third is used on contacts that keep the debris alive. */
+s32 gDebrisBreakSounds[2] = { 156, 157 };
+s32 gDebrisBounceSound = 161;

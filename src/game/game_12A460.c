@@ -8,28 +8,28 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-void func_150FCFB0(s32 arg0) {
-    func_15103828();
+void level_update_actor_sound_cooldowns(s32 arg0) {
+    event_sound_tick_actor_cooldowns();
 }
 typedef struct {
     /* 0x00 */ Actor *actor;
-    /* 0x04 */ u8 unk4;
+    /* 0x04 */ u8 actorKey;
     /* 0x08 */ f32 width;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ LightEffect *unk24;
-    /* 0x28 */ BeamEffect *unk28;
-    /* 0x2C */ f32 unk2C;
+    /* 0x0C */ f32 remaining;
+    /* 0x10 */ f32 alphaPhase;
+    /* 0x14 */ f32 opaqueS;
+    /* 0x18 */ f32 transparentS;
+    /* 0x1C */ f32 opaquePhase;
+    /* 0x20 */ f32 transparentPhase;
+    /* 0x24 */ LightEffect *light;
+    /* 0x28 */ BeamEffect *glow;
+    /* 0x2C */ f32 pendingSparks;
     /* 0x30 */ Game71820Hit hit;
-    /* 0x54 */ s16 unk54;
-    /* 0x56 */ u8 unk56[2];
-    /* 0x58 */ u8 unk58;
-    /* 0x59 */ u8 unk59;
-} Sub150FD514;
+    /* 0x54 */ s16 soundHandle;
+    /* 0x56 */ u8 unk_56[2];
+    /* 0x58 */ u8 impactStarted;
+    /* 0x59 */ u8 grounded;
+} ActorStrikeBeamState;
 
 void collision_get_actor_ground(Game71820Hit *, void *);
 s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
@@ -39,15 +39,15 @@ void *memcpy(void *, const void *, u32);
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *beam_effect_create_on_ground_with_lights(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 
-void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
+void actor_strike_beam_create(Actor *actor, u8 eventKey, s32 group) {
     Game71820Hit hit;
     Vec3f pos;
     u8 grounded;
-    s8 flag;
+    s8 groundFlag;
     Vec3f top;
-    BeamEffectParams packet;
-    Sub150FD514 effect;
-    BeamEffect *object;
+    BeamEffectParams params;
+    ActorStrikeBeamState state;
+    BeamEffect *beam;
 
     if (actor->opacity >= 0xFF) {
         pos.x = actor->x_position;
@@ -64,59 +64,60 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
             grounded = 0;
         }
         actor_take_hit(actor, 0x39, actor->facingAngle, -1);
-        effect.actor = actor;
-        effect.unk4 = actor->unique_id;
-        effect.width = 60.0f;
-        effect.unkC = 50.0f;
-        effect.unk10 = random_fraction() * 6.2831855f;
-        effect.unk58 = 0;
-        effect.unk14 = -2048.0f;
-        effect.unk18 = -2048.0f;
-        effect.unk1C = random_fraction() * 6.2831855f;
-        effect.unk20 = random_fraction() * 6.2831855f;
-        effect.unk24 = NULL;
-        effect.unk28 = NULL;
-        effect.unk2C = 0.0f;
-        effect.hit = hit;
-        effect.unk54 = sound_start_dynamic(0x69E, pos.x, pos.y, pos.z, 0x7D00, 0xBB8, 0x1F4, 0, 0, 0, 0, 0);
+        state.actor = actor;
+        state.actorKey = actor->unique_id;
+        state.width = 60.0f;
+        state.remaining = 50.0f;
+        state.alphaPhase = random_fraction() * 6.2831855f;
+        state.impactStarted = 0;
+        state.opaqueS = -2048.0f;
+        state.transparentS = -2048.0f;
+        state.opaquePhase = random_fraction() * 6.2831855f;
+        state.transparentPhase = random_fraction() * 6.2831855f;
+        state.light = NULL;
+        state.glow = NULL;
+        state.pendingSparks = 0.0f;
+        state.hit = hit;
+        state.soundHandle = sound_start_dynamic(0x69E, pos.x, pos.y, pos.z, 0x7D00, 0xBB8, 0x1F4, 0, 0, 0, 0, 0);
         if (grounded) {
-            flag = 1;
+            groundFlag = 1;
         } else {
-            flag = 0;
+            groundFlag = 0;
         }
-        effect.unk59 = flag;
-        packet.texture = 0x59;
-        packet.callbackSet = 0xB;
-        packet.modes = 0x5B1A;
-        packet.timer = 0x12C;
-        packet.frame = 0;
-        packet.frameSpeed = 0;
-        packet.red = 0xFF;
-        packet.green = 0;
-        packet.blue = 0;
-        packet.colorAlpha = 0xFF;
-        packet.alpha = 0xFF;
-        packet.width = 0.0f;
-        packet.height = 1500.0f;
-        packet.position = pos;
-        packet.unk_28 = gVectorZero;
-        packet.unk_34.y = 0.0f;
-        packet.flags = 0x24EC0008;
-        packet.intensity = 0xFF;
-        packet.unk_46 = 0;
-        packet.unk_47 = 6;
-        packet.visibility = 0;
-        packet.viewMask = 0xFF;
-        packet.unk_50 = 0;
-        packet.fadeTime = 1;
-        packet.fadeRate = 0xFF;
-        packet.unk_34.x = 1.0f;
-        packet.unk_34.z = 1.0f;
-        object = beam_effect_create_with_colors(&packet, (s32)&D_800A1EEC, 0, 0x2B, 0, 0x24, 0, 0, 0, 0x5C, arg1, group);
-        if (object != NULL) {
-            Sub150FD514 *data = (Sub150FD514 *)(object + 1);
+        state.grounded = groundFlag;
+        params.texture = 0x59;
+        params.callbackSet = 0xB;
+        params.modes = 0x5B1A;
+        params.timer = 0x12C;
+        params.frame = 0;
+        params.frameSpeed = 0;
+        params.red = 0xFF;
+        params.green = 0;
+        params.blue = 0;
+        params.colorAlpha = 0xFF;
+        params.alpha = 0xFF;
+        params.width = 0.0f;
+        params.height = 1500.0f;
+        params.position = pos;
+        params.unk_28 = gVectorZero;
+        params.unk_34.y = 0.0f;
+        params.flags = 0x24EC0008;
+        params.intensity = 0xFF;
+        params.unk_46 = 0;
+        params.unk_47 = 6;
+        params.visibility = 0;
+        params.viewMask = 0xFF;
+        params.groundMaterial = 0;
+        params.fadeTime = 1;
+        params.fadeRate = 0xFF;
+        params.unk_34.x = 1.0f;
+        params.unk_34.z = 1.0f;
+        beam = beam_effect_create_with_colors(&params, (s32)&gActorStrikeBeamColors, 0, 0x2B, 0, 0x24, 0, 0, 0,
+            0x5C, eventKey, group);
+        if (beam != NULL) {
+            ActorStrikeBeamState *data = (ActorStrikeBeamState *)(beam + 1);
 
-            memcpy(data, &effect, sizeof(effect));
+            memcpy(data, &state, sizeof(state));
             {
                 LightSettings light;
                 s32 coords[3];
@@ -128,7 +129,8 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
                 coords[0] = pos.x;
                 coords[1] = pos.y;
                 coords[2] = pos.z;
-                data->unk24 = light_effect_create_flicker_at(&light, coords, 0xFF, 0, 0, 0xFF, 0, 0, 0x17, arg1, group);
+                data->light = light_effect_create_flicker_at(&light, coords, 0xFF, 0, 0, 0xFF, 0, 0, 0x17, eventKey,
+                    group);
             }
             if (grounded) {
                 BeamEffectParams glow;
@@ -159,10 +161,11 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
                 glow.unk_47 = 6;
                 glow.visibility = 0;
                 glow.viewMask = 0xFF;
-                glow.unk_50 = 0;
+                glow.groundMaterial = 0;
                 glow.fadeTime = 1;
                 glow.fadeRate = 0xFF;
-                data->unk28 = beam_effect_create_on_ground_with_lights(&glow, (s32)&gBeamDefaultColors, 0, 0, 0, 0, 0, 50.0f, 50.0f, 0, (s32)hit.points, 0, 0, 0, 0, arg1, group);
+                data->glow = beam_effect_create_on_ground_with_lights(&glow, (s32)&gBeamDefaultColors, 0, 0, 0, 0,
+                    0, 50.0f, 50.0f, 0, (s32)hit.points, 0, 0, 0, 0, eventKey, group);
             }
         }
     }
@@ -177,100 +180,104 @@ void actor_spark_burst_create(void *, s16, s16, u8, s32);
 f32 math_wrap_two_pi(f32);
 void explosion_shake_views(void *, f32, f32, f32, u8, u8, s32);
 
-s32 func_150FD514(BeamEffect *arg0) {
-    Actor *obj;
-    Sub150FD514 *sub;
+s32 actor_strike_beam_update(BeamEffect *beam) {
+    Actor *actor;
+    ActorStrikeBeamState *state;
     f32 z;
     f32 x;
-    f32 pos[3];
+    f32 groundPosition[3];
 
-    obj = *(Actor **)(arg0 + 1);
-    if (obj != NULL) {
-        sub = (Sub150FD514 *)(arg0 + 1);
-        if (obj->interaction_state == 0 || obj->unique_id != sub->unk4) {
-            sub->actor = NULL;
-            obj = NULL;
+    actor = *(Actor **)(beam + 1);
+    if (actor != NULL) {
+        state = (ActorStrikeBeamState *)(beam + 1);
+        if (actor->interaction_state == 0 || actor->unique_id != state->actorKey) {
+            state->actor = NULL;
+            actor = NULL;
         }
-        x = obj->x_position;
-        z = obj->z_position;
+        x = actor->x_position;
+        z = actor->z_position;
     } else {
-        sub = (Sub150FD514 *)(arg0 + 1);
-        x = arg0->position.x;
-        z = arg0->position.z;
+        state = (ActorStrikeBeamState *)(beam + 1);
+        x = beam->position.x;
+        z = beam->position.z;
     }
-    if (obj != NULL) {
-        actor_request_tint(obj, 0xFF, 0, 0, 0xFF, 0, 4);
-        sub->unk2C += (0.091000006f + random_fraction() * 0.07f) * gFrameTimeStep;
-        while (sub->unk2C > 1.0f) {
-            actor_spark_burst_create(obj, random_u32() & 0xFF, random_u32() % 101 - 0x3F, arg0->unk_0C, arg0->link.group);
-            sub->unk2C -= 1.0f;
+    if (actor != NULL) {
+        actor_request_tint(actor, 0xFF, 0, 0, 0xFF, 0, 4);
+        state->pendingSparks += (0.091000006f + random_fraction() * 0.07f) * gFrameTimeStep;
+        while (state->pendingSparks > 1.0f) {
+            actor_spark_burst_create(actor, random_u32() & 0xFF, random_u32() % 101 - 0x3F, beam->unk_0C,
+                                     beam->link.group);
+            state->pendingSparks -= 1.0f;
         }
     }
-    if (sub->unkC > 20.0f) {
-        arg0->width = (50.0f - sub->unkC) * 0.033333335f * sub->width;
-    } else if (sub->unkC > 10.0f) {
-        arg0->width = sub->width;
+    if (state->remaining > 20.0f) {
+        beam->width = (50.0f - state->remaining) * 0.033333335f * state->width;
+    } else if (state->remaining > 10.0f) {
+        beam->width = state->width;
     } else {
-        arg0->width = sub->unkC * 0.1f * sub->width;
-        if (sub->unk58 == 0) {
-            if (obj != NULL) {
-                actor_take_hit(obj, 0x16, obj->facingAngle, -1);
-                sound_play(0x69D, 0x7D00, 0, 0, 0, arg0->position.x, arg0->position.y, arg0->position.z, 500, 3000);
+        beam->width = state->remaining * 0.1f * state->width;
+        if (state->impactStarted == 0) {
+            if (actor != NULL) {
+                actor_take_hit(actor, 0x16, actor->facingAngle, -1);
+                sound_play(0x69D, 0x7D00, 0, 0, 0, beam->position.x, beam->position.y, beam->position.z, 500, 3000);
             }
-            sub->unk58 = 1;
-            explosion_rumble_create(&arg0->position, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, arg0->unk_0C, arg0->link.group);
-            explosion_shake_views(&arg0->position, 506.0f, 1013.0f, 0.0009871669f, 5, arg0->unk_0C, arg0->link.group);
-            if (sub->unk59 & 1) {
-                pos[0] = arg0->position.x;
-                pos[1] = sub->hit.height;
-                pos[2] = arg0->position.z;
-                scorch_mark_create(random_fraction() * 78.0f + 125.0f, (random_u32() % 76 + 0xB4) & 0xFF, sub->hit.points, pos, random_u32() % 207 + 0x12E, 0, 1, 0, 0, 0, arg0->unk_0C, 0);
-                smoke_column_create(pos, random_u32() % 80 + 0xF3, arg0->unk_0C, arg0->link.group);
+            state->impactStarted = 1;
+            explosion_rumble_create(&beam->position, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, beam->unk_0C,
+                                    beam->link.group);
+            explosion_shake_views(&beam->position, 506.0f, 1013.0f, 0.0009871669f, 5, beam->unk_0C, beam->link.group);
+            if (state->grounded & 1) {
+                groundPosition[0] = beam->position.x;
+                groundPosition[1] = state->hit.height;
+                groundPosition[2] = beam->position.z;
+                scorch_mark_create(random_fraction() * 78.0f + 125.0f, (random_u32() % 76 + 0xB4) & 0xFF,
+                                   state->hit.points, groundPosition, random_u32() % 207 + 0x12E, 0, 1, 0, 0, 0,
+                                   beam->unk_0C, 0);
+                smoke_column_create(groundPosition, random_u32() % 80 + 0xF3, beam->unk_0C, beam->link.group);
             }
         }
     }
-    arg0->alpha = sinf(sub->unk10) * 57.0f + 198.0f;
-    sub->unk10 += 0.28500003f * gFrameTimeStep;
-    sub->unk10 = math_wrap_two_pi(sub->unk10);
-    sub->unk1C += 0.10700001f * gFrameTimeStep;
-    sub->unk20 += -0.086f * gFrameTimeStep;
-    sub->unk1C = math_wrap_two_pi(sub->unk1C);
-    sub->unk20 = math_wrap_two_pi(sub->unk20);
-    sub->unk14 = math_sin(sub->unk1C) * 1666.0f + -4633.0f;
-    sub->unk18 = math_sin(sub->unk20) * 1192.0f + 1242.0f;
-    if (sub->unk28 != NULL) {
-        sub->unk28->width = sub->unk28->height = arg0->width * 0.02f;
-        sub->unk28->alpha = arg0->alpha;
-        sub->unk28->position.x = x;
-        sub->unk28->position.z = z;
+    beam->alpha = sinf(state->alphaPhase) * 57.0f + 198.0f;
+    state->alphaPhase += 0.28500003f * gFrameTimeStep;
+    state->alphaPhase = math_wrap_two_pi(state->alphaPhase);
+    state->opaquePhase += 0.10700001f * gFrameTimeStep;
+    state->transparentPhase += -0.086f * gFrameTimeStep;
+    state->opaquePhase = math_wrap_two_pi(state->opaquePhase);
+    state->transparentPhase = math_wrap_two_pi(state->transparentPhase);
+    state->opaqueS = math_sin(state->opaquePhase) * 1666.0f + -4633.0f;
+    state->transparentS = math_sin(state->transparentPhase) * 1192.0f + 1242.0f;
+    if (state->glow != NULL) {
+        state->glow->width = state->glow->height = beam->width * 0.02f;
+        state->glow->alpha = beam->alpha;
+        state->glow->position.x = x;
+        state->glow->position.z = z;
     }
-    arg0->position.x = x;
-    arg0->position.z = z;
-    sub->unkC -= gFrameTimeStep;
-    if (sub->unkC < 0.0f) {
+    beam->position.x = x;
+    beam->position.z = z;
+    state->remaining -= gFrameTimeStep;
+    if (state->remaining < 0.0f) {
         return 0;
     }
     return 1;
 }
-void func_150FDB0C(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    EffectOwner *temp_v0;
+void actor_strike_beam_owner_event(BeamEffect *beam, EffectEvent *event, u8 code) {
+    EffectOwner *owner;
 
-    temp_v0 = (EffectOwner *)(arg0 + 1);
-    if (arg2 == 0x2D) {
-        if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
-            temp_v0->actorKey = arg1->unk_09;
-        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
-            EffectOwner *dst = temp_v0;
+    owner = (EffectOwner *)(beam + 1);
+    if (code == 0x2D) {
+        if ((s32)owner->actor == event->subject.address) {
+            owner->actor = (struct Actor *)event->unk_04.address;
+            owner->actorKey = event->unk_09;
+        } else if ((s32)owner->actor == event->unk_04.address) {
+            EffectOwner *dst = owner;
 
-            dst->actor = (struct Actor *)arg1->subject.address;
-            dst->actorKey = arg1->unk_08;
+            dst->actor = (struct Actor *)event->subject.address;
+            dst->actorKey = event->unk_08;
         }
-    } else if (arg2 == 0) {
-        s32 temp_v1 = arg1->subject.address;
+    } else if (code == 0) {
+        s32 subject = event->subject.address;
 
-        if ((temp_v1 == (s32)temp_v0->actor) || (arg1->unk_04.key == temp_v0->actorKey)) {
-            temp_v0->actor = 0;
+        if ((subject == (s32)owner->actor) || (event->unk_04.key == owner->actorKey)) {
+            owner->actor = 0;
         }
     }
 }

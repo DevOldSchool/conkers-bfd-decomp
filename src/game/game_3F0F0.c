@@ -10,5 +10,5 @@
 void bzero(void *arg0, s32 arg1);
 
 void level_wmp_heist_init(void) {
-    bzero(D_800BE500, 5);
+    bzero(gHeistLightStates, 5);
 }

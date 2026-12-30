@@ -22,7 +22,7 @@ s32 func_80022DC0(void);
 void func_80022DE0(s32);
 void osStartThread(OSThread *);
 void func_800037F0(OSThread *, s32, void (*)(void *), void *, void *, s32);
-void D_10003658(void *);
+void viMgrMain_runtime(void *);
 OSDevMgr __osViDevMgr = { 0 };
 static u64 viThreadStack[512];
 static OSMesgQueue viEventQueue;
@@ -62,7 +62,7 @@ void osCreateViManager(s32 pri) {
     __osViDevMgr.acsQueue = 0;
     __osViDevMgr.dma = 0;
     __osViDevMgr.edma = 0;
-    func_800037F0(&viThread, 0, D_10003658, &__osViDevMgr,
+    func_800037F0(&viThread, 0, viMgrMain_runtime, &__osViDevMgr,
                   (u8 *)viThreadStack + sizeof(viThreadStack), pri);
     __osViInit();
     osStartThread(&viThread);

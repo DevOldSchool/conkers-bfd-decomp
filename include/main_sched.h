@@ -22,26 +22,26 @@ typedef struct SchedulerClient {
 } SchedulerClient;
 
 extern u8 D_8002AAE0;
-extern u8 D_8002AAE4;
+extern u8 gControllersInitialized;
 extern u8 gShuttingDown;
 /* 0x230 bytes each in the ROM, as the note in globals.h says: do not use sizeof or fp2 to fp30. */
-extern OSThread D_80031AE0;
+extern OSThread gMainThread;
 extern OSThread piThread;
 extern OSMesgQueue gGraphicsTaskQueue;
-extern OSMesgQueue D_8003B200;
+extern OSMesgQueue gAudioTaskQueue;
 extern OSMesgQueue gSchedulerQueue;
-extern OSMesgQueue *D_8003B230;
+extern OSMesgQueue *gSchedulerGameQueue;
 extern SchedulerClient *gSchedulerClients;
 extern u8 gRetraceCount;
-extern u8 D_8003B239;
-extern u8 D_8003B23A;
-extern u8 D_8003B240[];
-extern u8 D_80084064;
+extern u8 gSchedulerRetraceTarget;
+extern u8 gSchedulerRetraceCountdown;
+extern u8 gSchedulerRetraceMessage[];
+extern u8 gControllerReadReady;
 extern OSPfs gRumblePaks[4];
 extern OSMesgQueue gSerialQueue;
 extern u8 gRumbleConnected[4];
 extern u8 gRumbleMotorOn[4];
-extern void *D_800BE990;
+extern void *gControllerReadMessage;
 extern u32 __osShutdown;
 
 #endif

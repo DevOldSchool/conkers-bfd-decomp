@@ -10,7 +10,7 @@
 void collision_get_actor_ground(Game71820Hit *, void *);
 s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 f32 random_fraction(void);
-void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
+void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
 // The fourth argument is the address of hit.points. The definition in game_2062D0.c takes s32 and casts it back
 // to a pointer. Casting both uses of hit.points to s32 here saves the address in $s0 at candidate offset 0x248 and shifts
 // the other saved registers (score 2099). Keep the pointer declaration for this call.
@@ -19,8 +19,8 @@ void *ground_stain_create_growing(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8
 
 void actor_create_ground_splatter(Actor *arg0, u8 arg1, s32 group) {
     Game71820Hit hit;
-    Game153CCCConfig params;
-    Game17CAF0AngleRanges angles;
+    LiquidTrailEmission params;
+    LiquidTrailAngles angles;
     s32 count;
     Vec3f top;
     Vec3f pos;
@@ -68,28 +68,28 @@ void actor_create_ground_splatter(Actor *arg0, u8 arg1, s32 group) {
     params.position.x = arg0->x_position;
     params.position.y = arg0->y_position;
     params.position.z = arg0->z_position;
-    params.magnitudeBase = 5.08f;
+    params.widthBase = 5.08f;
     params.countBase = 10;
     angles.yawRange = 255;
     angles.pitchBase = -63;
     params.countRange = 0;
     angles.yawBase = 0;
     angles.pitchRange = 45;
-    params.variantBase = 3;
-    params.variantRange = 2;
+    params.capacityBase = 3;
+    params.capacityRange = 2;
     params.lifeBase = 40;
     params.lifeRange = 20;
-    params.modeBase = 155;
-    params.modeRange = 100;
-    params.unk_3C = 16;
-    params.unk_3E = 15;
-    params.unk_40 = 0;
+    params.alphaBase = 155;
+    params.alphaRange = 100;
+    params.fadeOutStart = 16;
+    params.fadeOutRate = 15;
+    params.groundMaterial = 0;
     params.kind = 0;
-    params.magnitudeRange = 3.02f;
-    params.scaleBase = 0.80700004f;
-    params.scaleRange = 0.70100003f;
-    params.directionBase = 18.0f;
-    params.directionRange = 11.8f;
+    params.widthRange = 3.02f;
+    params.gravityBase = 0.80700004f;
+    params.gravityRange = 0.70100003f;
+    params.speedBase = 18.0f;
+    params.speedRange = 11.8f;
     params.chance = 0.5f;
     liquid_trail_emit(&angles, &params, &hit, 255, 1);
     count = random_u32() % 6U + 7;

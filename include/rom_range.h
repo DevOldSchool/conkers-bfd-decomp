@@ -11,6 +11,6 @@ typedef struct RomRange {
 
 /* The ROM range GAME loads a bank from, by bank number. Defined in
  * src/main/init_1050.c; GAME placed_object_interpolate_morph_frames reads it. */
-extern RomRange D_8002AAD0[2];
+extern RomRange gGameArchiveRanges[2];
 
 #endif

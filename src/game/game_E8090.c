@@ -14,12 +14,12 @@ void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32
 f32 random_fraction(void);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
-s32 func_1518ABD0(void *, void *, u8);
+s32 effect_queue_push(void *, void *, u8);
 /* This unit's complete .data section, one pointer at 0x80088750 plus alignment
  * to 0x80088760. game_3F820 stores it.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void *D_80088750 = NULL;
+void *gHeavyFootstepQueue = NULL;
 
 void actor_create_heavy_footstep(Actor *arg0, u8 arg1, u8 arg2) {
     f32 position[3];
@@ -53,7 +53,7 @@ void actor_create_heavy_footstep(Actor *arg0, u8 arg1, u8 arg2) {
     matrix_get_position((void *)(s32)arg0->jointMatrices, type, position);
     position[1] = arg0->groundY;
     camera_shake_unless_in_zone(5, 0x4022);
-    func_15165F80(-1, (s32)position[0], (s32)(position[1] + 6.0f),
+    expanding_quad_create(-1, (s32)position[0], (s32)(position[1] + 6.0f),
                  (s32)position[2], 0x19, 0x12, 0, arg2, 1);
     arc_run_point_callback(position[0], position[1], position[2], random_fraction() * 50.0f + 40.0f,
                  (s16)(angle + 0x3C), (s16)(angle - 0x3C), (random_u32() % 11U) + 0x1E, 5, 0, 0.0f, 0, arg2);
@@ -85,7 +85,7 @@ void actor_create_heavy_footstep(Actor *arg0, u8 arg1, u8 arg2) {
                                 random_u32() & 0xFF, (random_u32() & 1) * 2 + (random_u32() & 1),
                                 4, arg2, 0);
         if (created != NULL) {
-            if (func_1518ABD0(D_80088750, created, 1) == 0) {
+            if (effect_queue_push(gHeavyFootstepQueue, created, 1) == 0) {
                 effect_destroy(created);
             }
         }
@@ -93,7 +93,7 @@ void actor_create_heavy_footstep(Actor *arg0, u8 arg1, u8 arg2) {
     arc_run_point_callback(position[0], position[1], position[2], random_fraction() * 40.0f + 60.0f,
                  (s16)(angle + 0x3C), (s16)(angle - 0x3C), (random_u32() % 7U) + 6, 6, 0, 0.0f, 0, arg2);
 }
-typedef struct GameBAFECPacket {
+typedef struct HeavyFootstepDustParams {
     u32 geometrySet;
     u32 geometryClear;
     s16 modes;
@@ -110,34 +110,35 @@ typedef struct GameBAFECPacket {
     f32 unk_24;
     f32 scale[2];
     f32 position[3];
-    u8 pad3C[0xC];
+    u8 unk_3C[0xC];
     f32 velocity[3];
     f32 gravity;
     u32 flags;
-    u8 pad5C[4];
+    u8 unk_5C[4];
     s8 dimensions[4];
-} GameBAFECPacket;
+} HeavyFootstepDustParams;
 typedef union GameBAFECAngle { s16 value; u8 byte[2]; } GameBAFECAngle;
 void *memcpy(void *, const void *, u32);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 f32 random_fraction(void);
 
-s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6, s32 arg7,
-                  s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
+s32 arc_point_heavy_footstep_dust(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ, s32 arg5,
+                                  s32 arg6, s32 arg7,
+                  s32 yaw, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 eventKey) {
     f32 scale;
     f32 horizontal;
     SpriteEffect *created;
-    GameBAFECPacket packet;
+    HeavyFootstepDustParams packet;
     f32 speed;
-    f32 extra;
+    f32 damping;
     s16 angle;
     f32 cosine;
     f32 sine;
     f32 angle_cosine;
     f32 angle_sine;
 
-    cosine = effect_cos_byte(arg8 - 0x40);
-    sine = effect_cos_byte(arg8);
+    cosine = effect_cos_byte(yaw - 0x40);
+    sine = effect_cos_byte(yaw);
     packet.texture = 0x29;
     packet.modes = 0xE03;
     packet.geometrySet = 0x200005;
@@ -159,9 +160,9 @@ s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
     scale = random_fraction() * 165.0f + 800.0f;
     packet.scale[0] = scale;
     packet.scale[1] = scale;
-    packet.position[0] = arg2;
-    packet.position[1] = arg3;
-    packet.position[2] = arg4;
+    packet.position[0] = positionX;
+    packet.position[1] = positionY;
+    packet.position[2] = positionZ;
     angle = (random_u32() % 11U) - 0xC;
     angle_cosine = effect_cos_byte(angle - 0x40);
     angle_sine = effect_cos_byte(angle);
@@ -184,10 +185,10 @@ s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
     packet.fadeRate = 0xB;
     packet.unk_22 = 1;
     packet.unk_24 = 1.02f;
-    extra = 0.95f;
-    created = sprite_effect_create((SpriteEffectParams *)&packet, 0, 4, arg14, 1);
+    damping = 0.95f;
+    created = sprite_effect_create((SpriteEffectParams *)&packet, 0, 4, eventKey, 1);
     if (created != NULL) {
-        memcpy(created + 1, &extra, 4);
+        memcpy(created + 1, &damping, 4);
     }
     return 1;
 }

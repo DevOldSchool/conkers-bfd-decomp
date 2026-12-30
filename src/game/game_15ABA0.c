@@ -7,17 +7,17 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
-void camera_shake_stop(Camera *arg0) {
-    CameraShake *temp_v0;
+void camera_shake_stop(Camera *view) {
+    CameraShake *envelope;
 
-    temp_v0 = &gCameraShakes[arg0->viewIndex];
-    temp_v0->state = 5;
-    temp_v0->offset.x = 0.0f;
-    temp_v0->offset.y = 0.0f;
-    temp_v0->offset.z = 0.0f;
-    temp_v0->roll = 0.0f;
-    temp_v0->amplitude = 0.0f;
-    temp_v0->elapsed = -1.0f;
+    envelope = &gCameraShakes[view->viewIndex];
+    envelope->state = 5;
+    envelope->offset.x = 0.0f;
+    envelope->offset.y = 0.0f;
+    envelope->offset.z = 0.0f;
+    envelope->roll = 0.0f;
+    envelope->amplitude = 0.0f;
+    envelope->elapsed = -1.0f;
 }
 
 void camera_shake(Camera *view, s32 preset_index, s32 mode) {
@@ -34,7 +34,7 @@ void camera_shake(Camera *view, s32 preset_index, s32 mode) {
 
     envelope = &gCameraShakes[view->viewIndex];
     if (view->actorExtension->deathStage == 0) {
-        preset = (u8 *)D_800895D0 + preset_index * 10;
+        preset = (u8 *)gCameraShakePresets + preset_index * 10;
         envelope->frequency0 = (f32)(u32)preset[0];
         envelope->frequency1 = (f32)(u32)preset[1];
         envelope->frequency2 = (f32)(u32)preset[2];

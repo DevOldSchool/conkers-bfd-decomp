@@ -7,37 +7,37 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
  */
 
-typedef struct Game1BD8B0Inner {
-    u8 pad0[0x84];
-    s32 field_84;
-} Game1BD8B0Inner;
+typedef struct CharacterFireParent {
+    u8 unk_0[0x84];
+    s32 light;
+} CharacterFireParent;
 
-typedef struct Game1BD8B0Object {
+typedef struct CharacterFireLight {
     LightEffect light;
-    u8 pad18[0x28];
-    Game1BD8B0Inner *inner;
-} Game1BD8B0Object;
+    u8 unk_18[0x28];
+    CharacterFireParent *parent;
+} CharacterFireLight;
 
-void light_effect_destroy_with_actor_event(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 stateWord;
-    s32 dataWord;
+void light_effect_destroy_with_actor_event(LightEffect *light, EffectEvent *event, u8 code) {
+    s32 actorAddress;
+    s32 eventAddress;
     u8 actorKey;
-    u8 key;
+    u8 eventKey;
 
-    if (!arg2 && ((stateWord = (s32)((EffectOwner *)(arg0 + 1))->actor, dataWord = arg1->subject.address,
-        actorKey = ((EffectOwner *)(arg0 + 1))->actorKey, key = arg1->unk_04.key,
-        (stateWord == dataWord)) || (actorKey == key))) {
-        effect_destroy(arg0);
+    if (!code && ((actorAddress = (s32)((EffectOwner *)(light + 1))->actor, eventAddress = event->subject.address,
+        actorKey = ((EffectOwner *)(light + 1))->actorKey, eventKey = event->unk_04.key,
+        (actorAddress == eventAddress)) || (actorKey == eventKey))) {
+        effect_destroy(light);
     }
 }
-Game1BD8B0Inner *func_15190454(Game1BD8B0Object *arg0) {
-    Game1BD8B0Inner *inner = arg0->inner;
+CharacterFireParent *character_fire_unlink_light(CharacterFireLight *light) {
+    CharacterFireParent *parent = light->parent;
 
-    inner->field_84 = 0;
-    return inner;
+    parent->light = 0;
+    return parent;
 }
 
-void func_15190464(LightEffect *arg0) {
-    func_15190454((Game1BD8B0Object *)arg0);
-    light_effect_free_later(arg0);
+void character_fire_light_free_later(LightEffect *light) {
+    character_fire_unlink_light((CharacterFireLight *)light);
+    light_effect_free_later(light);
 }

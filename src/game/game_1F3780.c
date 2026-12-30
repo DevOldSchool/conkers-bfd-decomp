@@ -12,24 +12,24 @@
  * reads D_800AAB80.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const s32 D_800AAB00[2] = { 576, 256 };
-const Vec3f D_800AAB08[2] = {
+const s32 gTwinGunJointOffsets[2] = { 576, 256 };
+const Vec3f gTwinGunMuzzleOffsets[2] = {
     { 3.0f, -117.0f, 27.0f },
     { -4.0f, -117.0f, 27.0f },
 };
-const Vec3f D_800AAB20[2] = {
+const Vec3f gTwinGunAimOffsets[2] = {
     { 3.0f, -200.0f, 27.0f },
     { -4.0f, -200.0f, 27.0f },
 };
-const Vec3f D_800AAB38[2] = {
+const Vec3f gTwinGunCasingOffsets[2] = {
     { -6.0f, -38.0f, 32.0f },
     { 6.0f, -38.0f, 32.0f },
 };
-const Vec3f D_800AAB50[2] = {
+const Vec3f gTwinGunEjectionOffsets[2] = {
     { -31.0f, -38.0f, 56.0f },
     { 31.0f, -38.0f, 57.0f },
 };
-const Vec3f D_800AAB68[2] = {
+const Vec3f gTwinGunShotStartOffsets[2] = {
     { 3.0f, 11.0f, 27.0f },
     { -4.0f, 11.0f, 27.0f },
 };
@@ -47,86 +47,87 @@ const Vec3f D_800AAB80[10] = {
 };
 
 f32 random_fraction(void);
-s32 func_15142A5C(void *);
+s32 actor_animation_is_blending(void *);
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 attachment_transform_points(void *, void *, s32, f32 **, f32 **, s32);
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void twin_gun_muzzle_flash_create(s32, u8, s32, s16, u8, s32);
 void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void actor_use_round(void *);
-void func_151D5174(void *, void *, void *, void *, void *, void *, void *, void **, void **, void *);
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void gun_project_view_aim(void *, void *, void *, void *, void *, void *, void *, void **, void **, void *);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *,
                     u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void *twin_gun_fire(Actor *owner, u8 arg1, u8 arg2, void *arg3, s16 part, u8 arg5, s32 group) {
-    Vec3f position;
+void *twin_gun_fire(Actor *owner, u8 hand, u8 aimFromGun, void *attachment, s16 part, u8 eventKey, s32 group) {
+    Vec3f muzzle;
     Vec3f direction;
     Vec3f start;
-    Vec3f second;
-    Vec3f third;
-    Vec3f side;
-    Vec3f first;
-    Vec3f delta;
-    s32 transform;
-    s32 matrix;
-    void *outA;
-    void *outB;
-    Vec3f up;
+    Vec3f projectedOrigin;
+    Vec3f projectedDirection;
+    Vec3f pitchAxis;
+    Vec3f casingPosition;
+    Vec3f ejection;
+    s32 jointMatrix;
+    s32 jointMatrices;
+    void *aimOrigin;
+    void *aimDirection;
+    Vec3f tiltedAxis;
 
     if (owner == NULL) {
         return NULL;
     }
-    if (arg1 >= 2) {
+    if (hand >= 2) {
         return NULL;
     }
-    if (func_15142A5C(owner) != 0) {
+    if (actor_animation_is_blending(owner) != 0) {
         return NULL;
     }
     actor_use_round(owner);
-    if (!arg2) {
-        actor_get_aim_vectors(owner, &direction, &side, &up, 0.81100005f);
+    if (!aimFromGun) {
+        actor_get_aim_vectors(owner, &direction, &pitchAxis, &tiltedAxis, 0.81100005f);
     }
-    matrix = (s32)owner->jointMatrices;
-    if (matrix != 0) {
+    jointMatrices = (s32)owner->jointMatrices;
+    if (jointMatrices != 0) {
         Vec3f *inputs[5];
         Vec3f *outputs[5];
 
-        transform = D_800AAB00[arg1] + matrix;
-        outputs[0] = &position;
-        outputs[1] = &first;
-        outputs[2] = &delta;
+        jointMatrix = gTwinGunJointOffsets[hand] + jointMatrices;
+        outputs[0] = &muzzle;
+        outputs[1] = &casingPosition;
+        outputs[2] = &ejection;
         outputs[3] = &start;
         outputs[4] = &direction;
-        inputs[0] = (Vec3f *)&D_800AAB08[arg1];
-        inputs[1] = (Vec3f *)&D_800AAB38[arg1];
-        inputs[2] = (Vec3f *)&D_800AAB50[arg1];
-        inputs[3] = (Vec3f *)&D_800AAB68[arg1];
-        inputs[4] = (Vec3f *)D_800AAB20 + arg1;
-        if (arg3 != NULL) {
-            if (attachment_transform_points(owner, arg3, 0, (f32 **)inputs, (f32 **)outputs, arg2 ? 5 : 4) == 0) {
+        inputs[0] = (Vec3f *)&gTwinGunMuzzleOffsets[hand];
+        inputs[1] = (Vec3f *)&gTwinGunCasingOffsets[hand];
+        inputs[2] = (Vec3f *)&gTwinGunEjectionOffsets[hand];
+        inputs[3] = (Vec3f *)&gTwinGunShotStartOffsets[hand];
+        inputs[4] = (Vec3f *)gTwinGunAimOffsets + hand;
+        if (attachment != NULL) {
+            if (attachment_transform_points(owner, attachment, 0, (f32 **)inputs, (f32 **)outputs,
+                 aimFromGun ? 5 : 4) == 0) {
                 return NULL;
             }
         } else {
-            matrix_transform_offsets((f32 **)inputs, (f32 **)outputs, transform, arg2 ? 5 : 4);
+            matrix_transform_offsets((f32 **)inputs, (f32 **)outputs, jointMatrix, aimFromGun ? 5 : 4);
         }
-        delta.x -= first.x;
-        delta.y -= first.y;
-        delta.z -= first.z;
-        if (arg2) {
-            direction.x -= position.x;
-            direction.y -= position.y;
-            direction.z -= position.z;
+        ejection.x -= casingPosition.x;
+        ejection.y -= casingPosition.y;
+        ejection.z -= casingPosition.z;
+        if (aimFromGun) {
+            direction.x -= muzzle.x;
+            direction.y -= muzzle.y;
+            direction.z -= muzzle.z;
         }
     } else {
         f32 scale;
         f32 sinv;
         f32 cosv;
 
-        if (arg2) {
+        if (aimFromGun) {
             return NULL;
         }
         if ((fabsf(direction.x) > 0.0001f) || (fabsf(direction.z) > 0.0001f)) {
@@ -138,19 +139,20 @@ void *twin_gun_fire(Actor *owner, u8 arg1, u8 arg2, void *arg3, s16 part, u8 arg
             cosv = 1.0f;
             sinv = 0.0f;
         }
-        if (arg1) {
+        if (hand) {
             scale = 34.0f;
         } else {
             scale = -34.0f;
         }
-        position.x = owner->x_position + (scale * sinv);
-        position.y = owner->y_position + 49.0f;
-        position.z = owner->z_position + (scale * cosv);
-        start = position;
+        muzzle.x = owner->x_position + (scale * sinv);
+        muzzle.y = owner->y_position + 49.0f;
+        muzzle.z = owner->z_position + (scale * cosv);
+        start = muzzle;
     }
-    func_151D5174(owner, &position, &direction, &side, &up, &second, &third, &outA, &outB, &start);
+    gun_project_view_aim(owner, &muzzle, &direction, &pitchAxis, &tiltedAxis, &projectedOrigin, &projectedDirection,
+                         &aimOrigin, &aimDirection, &start);
     if (owner->camera != NULL) {
-        Game205C90EffectParams packet;
+        RumbleEffectParams packet;
 
         packet.flags = 1;
         packet.timer = (random_u32() % 11U) + 11;
@@ -163,162 +165,162 @@ void *twin_gun_fire(Actor *owner, u8 arg1, u8 arg2, void *arg3, s16 part, u8 arg
         s32 mask;
         u32 i;
 
-        if (arg2 || ((gViewLastIndex < 2) && (random_u32() & 1))) {
-            muzzle_flash_light_create(&position, arg5, group);
+        if (aimFromGun || ((gViewLastIndex < 2) && (random_u32() & 1))) {
+            muzzle_flash_light_create(&muzzle, eventKey, group);
         }
-        if ((arg2 || (gViewLastIndex < 2)) && (random_u32() & 1)) {
-            shell_casing_create(&first, &delta, transform, owner, 1.0f, arg5, group);
+        if ((aimFromGun || (gViewLastIndex < 2)) && (random_u32() & 1)) {
+            shell_casing_create(&casingPosition, &ejection, jointMatrix, owner, 1.0f, eventKey, group);
         }
         mask = 1;
         for (i = gEffectViewShift; i > 0; i--) {
             mask |= 1 << i;
         }
-        if (arg2 || ((random_u32() & mask) == 0)) {
-            twin_gun_muzzle_flash_create((s32)owner, arg1, (s32)&position, part, arg5, group);
+        if (aimFromGun || ((random_u32() & mask) == 0)) {
+            twin_gun_muzzle_flash_create((s32)owner, hand, (s32)&muzzle, part, eventKey, group);
         }
     }
-    return bullet_create(&start, &direction, (s32)outA, outB, 1, 0, 300.0f, 0.0033333334f,
+    return bullet_create(&start, &direction, (s32)aimOrigin, aimDirection, 1, 0, 300.0f, 0.0033333334f,
                          (random_fraction() * 10.0f) + 25.0f, (random_fraction() * 150.0f) + 400.0f, 50.0f,
-                         (random_u32() % 156U) + 100, (u8 *)owner, arg2 ? 0 : 1, arg2 ? 0 : 1,
-                         arg2 ? 0 : 1, 8, arg2 ? 0 : 1, 1, 0, 0x1A, 0.0f, 0xFF, -1, 0,
-                         arg5, group);
+                         (random_u32() % 156U) + 100, (u8 *)owner, aimFromGun ? 0 : 1, aimFromGun ? 0 : 1,
+                         aimFromGun ? 0 : 1, 8, aimFromGun ? 0 : 1, 1, 0, 0x1A, 0.0f, 0xFF, -1, 0,
+                         eventKey, group);
 }
-void func_151C69CC();
+void twin_gun_get_muzzle_position();
 
-void gun_smoke_get_left_hand_position(Actor *arg0, s32 arg1, s32 arg2) {
-    func_151C69CC(arg0, arg2, 0, arg2);
+void gun_smoke_get_left_hand_position(Actor *actor, s32 arg1, s32 outPosition) {
+    twin_gun_get_muzzle_position(actor, outPosition, 0, outPosition);
 }
-void gun_smoke_get_right_hand_position(Actor *arg0, s32 arg1, s32 arg2) {
-    func_151C69CC(arg0, arg2, 1, arg2);
+void gun_smoke_get_right_hand_position(Actor *actor, s32 arg1, s32 outPosition) {
+    twin_gun_get_muzzle_position(actor, outPosition, 1, outPosition);
 }
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
-void func_151C69CC(arg0, arg1, arg2)
-Actor *arg0;
-s32 arg1;
-u8 arg2;
+void twin_gun_get_muzzle_position(actor, outPosition, hand)
+Actor *actor;
+s32 outPosition;
+u8 hand;
 {
     s32 matrixAddress;
 
-    matrixAddress = (s32)arg0->jointMatrices + D_800AAB00[arg2];
-    matrix_transform_offset((f32 *)((u8 *)D_800AAB08 + (arg2 * 0xC)), (f32 *)arg1,
+    matrixAddress = (s32)actor->jointMatrices + gTwinGunJointOffsets[hand];
+    matrix_transform_offset((f32 *)((u8 *)gTwinGunMuzzleOffsets + (hand * 0xC)), (f32 *)outPosition,
                    matrixAddress);
 }
 
-typedef struct Game1F3780EffectPacket {
-    u8 pad0[8];
-    Vec3f position;
-    u8 pad14[0x18];
-    Vec3f end;
-    u8 pad38[0x21];
-    u8 count;
-    u8 pad5A[0xA];
-} Game1F3780EffectPacket;
+typedef struct TwinGunShotPath {
+    u8 unk_0[8];
+    Vec3f hit;
+    u8 unk_14[0x18];
+    Vec3f start;
+    u8 unk_38[0x21];
+    u8 type;
+    u8 unk_5A[0xA];
+} TwinGunShotPath;
 
 void slow_bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, s32, f32, f32, f32, u8 *, u8, u8, u8, u8, s32, s8, s32, u8, u8, s32);
 s32 attached_effect_find(void *, s16, void **);
 
-typedef struct Game1F3780EffectState {
+typedef struct TwinGunPathState {
     u8 unk_00[0x10];
-    Game1F3780EffectPacket packet;
-    u8 unk_74;
-} Game1F3780EffectState;
+    TwinGunShotPath path;
+    u8 active;
+} TwinGunPathState;
 
-typedef struct Game1F3780EffectObject {
+typedef struct TwinGunPathObject {
     u8 unk_00[0x28];
-    Game1F3780EffectState state;
-} Game1F3780EffectObject;
+    TwinGunPathState state;
+} TwinGunPathObject;
 
-typedef struct Game1F3780EffectEntry {
+typedef struct TwinGunPathEntry {
     u8 unk_00[0x10];
-    Game1F3780EffectObject *object;
-} Game1F3780EffectEntry;
+    TwinGunPathObject *object;
+} TwinGunPathEntry;
 
 
-void twin_gun_fire_slow_bullet(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
-    Vec3f first;
-    Vec3f second;
-    Vec3f third;
-    s32 transform;
+void twin_gun_fire_slow_bullet(Actor *owner, u8 hand, u8 eventKey, s32 group) {
+    Vec3f muzzle;
+    Vec3f casingPosition;
+    Vec3f ejection;
+    s32 jointMatrix;
 
-    if (arg0 == NULL) {
+    if (owner == NULL) {
         goto end;
     }
-    if (arg1 >= 2) {
+    if (hand >= 2) {
         goto end;
     }
-    if (func_15142A5C(arg0) != 0) {
+    if (actor_animation_is_blending(owner) != 0) {
         goto end;
     }
-    actor_use_round(arg0);
+    actor_use_round(owner);
     {
         Vec3f *inputs[3];
         Vec3f *outputs[3];
-        s32 matrix;
+        s32 jointMatrices;
 
-        matrix = (s32)arg0->jointMatrices;
-        if (matrix == 0) {
+        jointMatrices = (s32)owner->jointMatrices;
+        if (jointMatrices == 0) {
             goto end;
         }
-        transform = D_800AAB00[arg1] + matrix;
-        inputs[0] = (Vec3f *)&D_800AAB08[arg1];
-        inputs[1] = (Vec3f *)&D_800AAB38[arg1];
-        inputs[2] = (Vec3f *)&D_800AAB50[arg1];
-        outputs[0] = &first;
-        outputs[1] = &second;
-        outputs[2] = &third;
-        matrix_transform_offsets((f32 **)inputs, (f32 **)outputs, transform, 3);
-        third.x -= second.x;
-        third.y -= second.y;
-        third.z -= second.z;
+        jointMatrix = gTwinGunJointOffsets[hand] + jointMatrices;
+        inputs[0] = (Vec3f *)&gTwinGunMuzzleOffsets[hand];
+        inputs[1] = (Vec3f *)&gTwinGunCasingOffsets[hand];
+        inputs[2] = (Vec3f *)&gTwinGunEjectionOffsets[hand];
+        outputs[0] = &muzzle;
+        outputs[1] = &casingPosition;
+        outputs[2] = &ejection;
+        matrix_transform_offsets((f32 **)inputs, (f32 **)outputs, jointMatrix, 3);
+        ejection.x -= casingPosition.x;
+        ejection.y -= casingPosition.y;
+        ejection.z -= casingPosition.z;
     }
-    muzzle_flash_light_create(&first, arg2, group);
-    shell_casing_create(&second, &third, transform, arg0, 1.0f, arg2, group);
-    twin_gun_muzzle_flash_create((s32)arg0, arg1, (s32)&first, -1, arg2, group);
+    muzzle_flash_light_create(&muzzle, eventKey, group);
+    shell_casing_create(&casingPosition, &ejection, jointMatrix, owner, 1.0f, eventKey, group);
+    twin_gun_muzzle_flash_create((s32)owner, hand, (s32)&muzzle, -1, eventKey, group);
     {
-        Vec3f position;
-        Game1F3780EffectEntry *entry;
-        Game1F3780EffectState *state;
-        Game1F3780EffectPacket *original;
+        Vec3f pathStart;
+        TwinGunPathEntry *entry;
+        TwinGunPathState *state;
+        TwinGunShotPath *savedPath;
 
-        if (attached_effect_find(arg0->attachedEffects, 0x1B, (void **)&entry) == 0) {
+        if (attached_effect_find(owner->attachedEffects, 0x1B, (void **)&entry) == 0) {
             goto end;
         }
-        if (!(entry->object->state.unk_74 & 1)) {
+        if (!(entry->object->state.active & 1)) {
             goto end;
         }
         state = &entry->object->state;
-        original = &state->packet;
-        if (original->count == 0) {
+        savedPath = &state->path;
+        if (savedPath->type == 0) {
             goto end;
         }
-        if (original->count >= 2) {
-            f32 deltaX = original->position.x - first.x;
-            f32 deltaY = original->position.y - first.y;
-            f32 deltaZ = original->position.z - first.z;
+        if (savedPath->type >= 2) {
+            f32 deltaX = savedPath->hit.x - muzzle.x;
+            f32 deltaY = savedPath->hit.y - muzzle.y;
+            f32 deltaZ = savedPath->hit.z - muzzle.z;
 
-            position.x = deltaX * 1.1f + first.x;
-            position.y = deltaY * 1.1f + first.y;
-            position.z = deltaZ * 1.1f + first.z;
+            pathStart.x = deltaX * 1.1f + muzzle.x;
+            pathStart.y = deltaY * 1.1f + muzzle.y;
+            pathStart.z = deltaZ * 1.1f + muzzle.z;
         } else {
-            position = original->position;
+            pathStart = savedPath->hit;
         }
         {
-            Game1F3780EffectPacket packet;
+            TwinGunShotPath pathCopy;
 
-            packet = *original;
-            packet.end = position;
-            slow_bullet_create(&first, NULL, 0, 0, 0, (s32)&packet,
-                           54.000004f, 0.018518517f, 500.0f, (u8 *)arg0,
-                           0, (original->count >= 2) ? 0 : 1, 1, 0, 0x1A, -1, 0, 1, arg2, group);
+            pathCopy = *savedPath;
+            pathCopy.start = pathStart;
+            slow_bullet_create(&muzzle, NULL, 0, 0, 0, (s32)&pathCopy,
+                           54.000004f, 0.018518517f, 500.0f, (u8 *)owner,
+                           0, (savedPath->type >= 2) ? 0 : 1, 1, 0, 0x1A, -1, 0, 1, eventKey, group);
         }
     }
 end:
     return;
 }
 
-void twin_gun_muzzle_flash_create(s32 actor, u8 arg1, s32 arg2, s16 part, u8 arg4,
+void twin_gun_muzzle_flash_create(s32 actor, u8 hand, s32 muzzle, s16 part, u8 eventKey,
                    s32 group) {
     f32 values[2];
     f32 angle;
@@ -331,9 +333,10 @@ void twin_gun_muzzle_flash_create(s32 actor, u8 arg1, s32 arg2, s16 part, u8 arg
     /* Range form shared with the other muzzle_flash_create callers; here lo == hi == 0xFF. */
     random1 = random_u32();
     angle = random_fraction();
-    muzzle_flash_create(actor, (u32)D_800AAB00[arg1] >> 6,
-                  (s32)((u8 *)D_800AAB08 + arg1 * 0xC), (s32)((u8 *)D_800AAB20 + arg1 * 0xC), values,
+    muzzle_flash_create(actor, (u32)gTwinGunJointOffsets[hand] >> 6,
+                  (s32)((u8 *)gTwinGunMuzzleOffsets + hand * 0xC), (s32)((u8 *)gTwinGunAimOffsets + hand * 0xC),
+                   values,
                   (random0 % 4U) + 6,
                   (random1 % 1U) + 0xFF, (angle * 270.0f) + 359.0f,
-                  arg2, 0xFF, 0, part, arg4, group);
+                  muzzle, 0xFF, 0, part, eventKey, group);
 }

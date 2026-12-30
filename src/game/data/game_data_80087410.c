@@ -14,10 +14,10 @@
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* task_command tests and clears D_80087410[1]; the other three bytes are not read. */
-u8 D_80087410[4] = { 0, 0, 0, 0 };
+/* task_command tests and clears gTaskCompletionGuard[1]; the other three bytes are not read. */
+u8 gTaskCompletionGuard[4] = { 0, 0, 0, 0 };
 /* Not read: no code or data word refers to the string. It is defined because the linked section is padded to
  * 0x80087420 and the link check refuses non-zero ROM bytes under padding; whether unread bytes may be defined
  * is an open question for the maintainer. A following definition of the same object would stand at
  * 0x80087428; the eight bytes there are zero and are left to the padding. */
-char D_80087414[20] = "<NO TASK NAME SET!>";
+char gTaskNameUnsetText[20] = "<NO TASK NAME SET!>";

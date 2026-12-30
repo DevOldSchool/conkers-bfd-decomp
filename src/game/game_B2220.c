@@ -7,28 +7,29 @@
  * Boundary evidence: docs/evidence/boundaries/game/game_object_seams.md
  */
 
-typedef struct GameB21B0Inner {
-    u8 pad0[0x23];
-    u8 unk_23;
-    u8 pad24[0x54];
+typedef struct RespawnActorExtension {
+    u8 unk_0[0x23];
+    u8 doorWalkTimer;
+    u8 unk_24[0x54];
     u8 unk_78;
-    u8 pad79[0x9B];
-    s16 unk_114;
-    s16 unk_116;
-    s16 unk_118;
-    u8 pad11A;
-    u8 field_11B;
-    u8 pad11C[0x7F];
+    u8 unk_79[0x9B];
+    s16 height;
+    s16 width;
+    s16 depth;
+    u8 unk_11A;
+    u8 respawnIndex;
+    u8 unk_11C[0x7F];
     u8 unk_19B;
-    u8 pad19C[0x14];
-    s8 unk_1B0;
-} GameB21B0Inner;
+    u8 unk_19C[0x14];
+    s8 lastTeamRespawnIndex;
+} RespawnActorExtension;
 
 f32 random_fraction(void);
 f32 cosf(f32);
 f32 sinf(f32);
 
-s32 respawn_choose_point(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, u8 *arg6, s32 *arg7, s32 *arg8, s32 arg9, s32 *arg10) {
+s32 respawn_choose_point(s32 actorIndex, s32 pointIndex, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, u8 *arg6,
+                         s32 *arg7, s32 *arg8, s32 arg9, s32 *arg10) {
     s32 update;
     s32 mask;
     f32 dx;
@@ -37,7 +38,7 @@ s32 respawn_choose_point(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 
     s32 j;
     f32 minDist;
     f32 bestDist;
-    GameB21B0Inner *inner;
+    RespawnActorExtension *inner;
     s32 spawn;
 
     update = 1;
@@ -45,32 +46,32 @@ s32 respawn_choose_point(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 
         update = 0;
         gRespawnAfterDeath = 0;
     }
-    if (gMultiplayer != 0 && gMenuState->rules == 0 && D_800E0BE3 != 0) {
+    if (gMultiplayer != 0 && gMenuState->rules == 0 && gMatchTimeLimitMinutes != 0) {
         update = 0;
     }
-    if (arg0 != 0xFF) {
-        if (arg1 == -1) {
-            arg1 = ((GameB21B0Inner *)gActors[arg0].extension)->field_11B;
+    if (actorIndex != 0xFF) {
+        if (pointIndex == -1) {
+            pointIndex = ((RespawnActorExtension *)gActors[actorIndex].extension)->respawnIndex;
         }
         if (update != 0) {
-            ((GameB21B0Inner *)gActors[arg0].extension)->field_11B = 0;
+            ((RespawnActorExtension *)gActors[actorIndex].extension)->respawnIndex = 0;
         }
     }
-    arg1 &= 0xFFF;
-    if (arg1 >= gRespawnPointCount || arg1 < 0) {
-        arg1 = 0;
+    pointIndex &= 0xFFF;
+    if (pointIndex >= gRespawnPointCount || pointIndex < 0) {
+        pointIndex = 0;
     }
     if (gRespawnPoints != NULL) {
         if (gMultiplayer != 0 && gRespawnAfterDeath != 0) {
             s32 count;
-            s32 cur;
+            s32 lastTeamRespawnIndex;
             s32 player;
             f32 dz;
             f32 r;
             u8 candidates[24];
 
-            team = gActors[arg0].team;
-            inner = (GameB21B0Inner *)gActors[arg0].extension;
+            team = gActors[actorIndex].team;
+            inner = (RespawnActorExtension *)gActors[actorIndex].extension;
             count = 0;
             best = 0;
             if (team == 0) {
@@ -84,9 +85,9 @@ s32 respawn_choose_point(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 
                 }
             }
             bestDist = 0.0f;
-            cur = inner->unk_1B0;
+            lastTeamRespawnIndex = inner->lastTeamRespawnIndex;
             for (j = 0; j < count; j++) {
-                if (cur != candidates[j]) {
+                if (lastTeamRespawnIndex != candidates[j]) {
                     minDist = 100000000.0f;
                     for (player = 0; player < gPlayerCountWithBots; player++) {
                         if (team != gActors[player].team) {
@@ -106,18 +107,18 @@ s32 respawn_choose_point(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 
                     }
                 }
             }
-            inner = (GameB21B0Inner *)gActors[arg0].extension;
-            if (gMenuState->rules != 0 || D_800E0BE3 == 0) {
-                arg1 = candidates[best];
+            inner = (RespawnActorExtension *)gActors[actorIndex].extension;
+            if (gMenuState->rules != 0 || gMatchTimeLimitMinutes == 0) {
+                pointIndex = candidates[best];
             }
-            inner->unk_1B0 = arg1;
+            inner->lastTeamRespawnIndex = pointIndex;
             arg2 = 0;
         }
-        spawn = arg1;
-        if (arg2 != 0 && gRespawnPoints[arg1].alternateSpawn != 0) {
-            spawn = gRespawnPoints[arg1].alternateSpawn;
+        spawn = pointIndex;
+        if (arg2 != 0 && gRespawnPoints[pointIndex].alternateSpawn != 0) {
+            spawn = gRespawnPoints[pointIndex].alternateSpawn;
             if (spawn == -1 || spawn >= gRespawnPointCount) {
-                spawn = arg1;
+                spawn = pointIndex;
             }
             if (arg10 != NULL) {
                 if (gRespawnPoints[spawn].unk_15 >= 0) {
@@ -128,7 +129,7 @@ s32 respawn_choose_point(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 
                     *arg10 = 1;
                 }
             }
-        } else if (arg2 != 0 && gRespawnPoints[arg1].alternateSpawn == 0) {
+        } else if (arg2 != 0 && gRespawnPoints[pointIndex].alternateSpawn == 0) {
             gWipeOpenControl = 2;
         }
         arg4[0] = gRespawnPoints[spawn].cameraX;
@@ -155,18 +156,18 @@ s32 respawn_choose_point(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 
             offset = cosf(angle) * dist;
             arg3[2] += offset;
         }
-        if (arg0 != 0xFF && update != 0) {
-            ((GameB21B0Inner *)gActors[arg0].extension)->field_11B = arg1;
+        if (actorIndex != 0xFF && update != 0) {
+            ((RespawnActorExtension *)gActors[actorIndex].extension)->respawnIndex = pointIndex;
         }
         return 0;
     }
     return 1;
 }
-void func_15085410(Actor *arg0, s32 arg1) {
-    ((GameB21B0Inner *)arg0->extension)->field_11B = arg1;
+void actor_set_respawn_index(Actor *actor, s32 index) {
+    ((RespawnActorExtension *)actor->extension)->respawnIndex = index;
 }
-u8 func_15085420(Actor *arg0) {
-    return ((GameB21B0Inner *)arg0->extension)->field_11B;
+u8 actor_get_respawn_index(Actor *actor) {
+    return ((RespawnActorExtension *)actor->extension)->respawnIndex;
 }
 f32 actor_run_animation_events(void *, f32, u8);
 void actor_get_size(void *, s16 *, s16 *, s16 *);
@@ -174,12 +175,12 @@ void actor_collide_with_actors(u8 *, s32);
 void camera_place_at(void *, void *, Vec3f *);
 void effect_send_event_to_all(s32, u8);
 
-void player_place_at_respawn(Actor *actor, s32 arg1, s32 arg2) {
+void player_place_at_respawn(Actor *actor, s32 pointIndex, s32 arg2) {
     s16 position[3];
     Vec3f spawn;
     u8 pitch;
     u8 facing;
-    s32 group;
+    s32 doorWalkTicks;
     s32 kind;
     void *previous;
     s32 previousIndex;
@@ -188,7 +189,8 @@ void player_place_at_respawn(Actor *actor, s32 arg1, s32 arg2) {
         u8 kind;
     } descriptor;
 
-    respawn_choose_point(actor->playerIndex, arg1, gRespawnAfterDeath, position, &spawn.x, &pitch, &facing, &kind, &group, arg2, NULL);
+    respawn_choose_point(actor->playerIndex, pointIndex, gRespawnAfterDeath, position, &spawn.x, &pitch, &facing,
+                         &kind, &doorWalkTicks, arg2, NULL);
     previous = gActorCurrent;
     previousIndex = gDebugActorIndex;
     gActorCurrent = actor;
@@ -213,17 +215,19 @@ void player_place_at_respawn(Actor *actor, s32 arg1, s32 arg2) {
     actor->heightAboveGround = 0.0f;
     actor->groundY = actor->y_position;
     if (actor->extension != NULL) {
-        actor_get_size(actor, &((GameB21B0Inner *)actor->extension)->unk_114, &((GameB21B0Inner *)actor->extension)->unk_116, &((GameB21B0Inner *)actor->extension)->unk_118);
+        actor_get_size(actor, &((RespawnActorExtension *)actor->extension)->height,
+                       &((RespawnActorExtension *)actor->extension)->width,
+                       &((RespawnActorExtension *)actor->extension)->depth);
     }
     actor->fallStartY = actor->y_position;
-    actor->unk2F8 &= ~0x10;
+    actor->lookAndAnimationFlags &= ~0x10;
     actor->moveFlags |= 0x200;
     actor->extraVelocityX = 0.0f;
     actor->extraVelocityZ = 0.0f;
     actor->extraVelocity2X = 0.0f;
     actor->extraVelocity2Z = 0.0f;
     if (actor->playerIndex != 0xFF) {
-        ((GameB21B0Inner *)actor->extension)->unk_23 = group;
+        ((RespawnActorExtension *)actor->extension)->doorWalkTimer = doorWalkTicks;
         if (gMultiplayer != 0 && gRespawnAfterDeath != 0) {
             actor_collide_with_actors((u8 *)actor, actor - gActors);
         }
@@ -244,85 +248,86 @@ void player_place_at_respawn(Actor *actor, s32 arg1, s32 arg2) {
 /* Takes s16 player and selector and a full-word value: the prologue narrows a0/a1
  * (sll/sra at 0x15085714..0x15085724) but never a2, which cases 0/1/9 store as a word
  * (0x15085768, 0x15085784, 0x15085920) and cases 10/11 add or subtract as a word. */
-void player_set_stat(s16 arg0, s16 arg1, s32 arg2) {
-    PlayerRecord *record = &gPlayerState.records[arg0];
+void player_set_stat(s16 playerIndex, s16 operation, s32 value) {
+    PlayerRecord *record = &gPlayerState.records[playerIndex];
 
-    if (arg0 >= 0xFF) {
+    if (playerIndex >= 0xFF) {
         return;
     }
-    switch (arg1) {
+    switch (operation) {
     case 0:
-        record->appearance = arg2;
+        record->appearance = value;
         break;
     case 1:
-        record->unk_04 = arg2;
+        record->unk_04 = value;
         break;
     case 2:
         if (gMatchFlags & 1) {
-            arg2 = 6;
+            value = 6;
         }
-        record->lives = arg2;
+        record->lives = value;
         break;
     case 3:
-        record->lives += arg2;
+        record->lives += value;
         record->lives = (record->lives > 100) ? 100 : record->lives;
         break;
     case 4:
         if (!(gMatchFlags & 1)) {
-            record->lives -= arg2;
+            record->lives -= value;
         }
         break;
     case 5:
-        record->health = arg2;
+        record->health = value;
         break;
     case 6:
-        record->health += arg2;
+        record->health += value;
         record->health = (record->health > 99) ? 99 : record->health;
         break;
     case 7:
-        record->health -= arg2;
+        record->health -= value;
         record->health = (record->health < 0) ? 0 : record->health;
         break;
     case 8:
-        record->unk_0A = arg2;
+        record->unk_0A = value;
         break;
     case 9:
-        record->score = arg2;
+        record->score = value;
         break;
     case 10:
         if (gMultiplayer == 0 || gMatchOver == 0) {
-            // RULE-EXCEPTION: block, its end keeps sw $t9,0xC($v0) out of the jr delay slot the reference leaves as nop (0x15085960, 0x15085968); record->score += arg2 without the block scores 320 (60 is the relocation-only baseline)
+            // RULE-EXCEPTION: block, keeps sw $t9,0xC($v0) out of the jr delay slot, a nop in the reference
+            // (0x15085960, 0x15085968). Direct record->score += value scores 320. Relocation alone scores 60.
             s32 *score = &record->score;
 
-            *score += arg2;
+            *score += value;
         }
         break;
     case 11:
-        record->score -= arg2;
+        record->score -= value;
         record->score = (record->score < 0) ? 0 : record->score;
         break;
     }
 }
 
-s32 player_get_stat(s16 arg0, s16 arg1) {
-    if (arg0 >= 0xFF) {
+s32 player_get_stat(s16 playerIndex, s16 stat) {
+    if (playerIndex >= 0xFF) {
         return 0;
     }
-    switch (arg1) {
+    switch (stat) {
     case 0:
-        return gPlayerMask & (1 << arg0);
+        return gPlayerMask & (1 << playerIndex);
     case 1:
-        return D_800D213C[arg0].appearance;
+        return gPlayerRecords[playerIndex].appearance;
     case 2:
-        return D_800D213C[arg0].unk_04;
+        return gPlayerRecords[playerIndex].unk_04;
     case 3:
-        return D_800D213C[arg0].lives;
+        return gPlayerRecords[playerIndex].lives;
     case 4:
-        return D_800D213C[arg0].health;
+        return gPlayerRecords[playerIndex].health;
     case 5:
-        return D_800D213C[arg0].unk_0A;
+        return gPlayerRecords[playerIndex].unk_0A;
     case 6:
-        return D_800D213C[arg0].score;
+        return gPlayerRecords[playerIndex].score;
     }
 }
 

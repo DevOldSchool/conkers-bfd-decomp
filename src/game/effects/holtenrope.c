@@ -19,59 +19,59 @@ typedef s32 (*HoltenRopeUpdateCallback)(HoltenRopeEffect *);
 void bzero(void *, s32);
 void *memcpy(void *, const void *, u32);
 
-HoltenRopeEffect *holten_rope_create(void *arg0, f32 arg1, s32 arg2, u8 arg3, s32 group) {
+HoltenRopeEffect *holten_rope_create(void *request, f32 scale, s32 extraSize, u8 arg3, s32 group) {
     HoltenRopeEffect *result;
     f32 radius;
 
-    result = effect_create(0x33, group, arg2 + 0x150, 1, arg3, 1);
+    result = effect_create(0x33, group, extraSize + 0x150, 1, arg3, 1);
     if (result == 0) {
         return 0;
     }
-    memcpy(&result->flags, arg0, 0x38);
+    memcpy(&result->flags, request, 0x38);
     radius = result->radius;
     result->flags |= 0xE;
     result->doubledRadiusSquared = 2.0f * ((radius * radius) / 9.869605f);
-    result->scaledRadius = (s32)(radius * arg1 * 4096.0f);
-    bzero(result->resetState, 0x10);
+    result->scaledRadius = (s32)(radius * scale * 4096.0f);
+    bzero(result->vertexBuffers, 0x10);
     return result;
 }
 
-void holten_rope_update(HoltenRopeEffect *arg0) {
+void holten_rope_update(HoltenRopeEffect *rope) {
     s32 callback;
     u8 finished = 0;
 
-    if (arg0->flags & 1) {
-        arg0->timer -= gFrameTicks;
-        if (arg0->timer < 0) {
+    if (rope->flags & 1) {
+        rope->timer -= gFrameTicks;
+        if (rope->timer < 0) {
             finished = 1;
         }
     }
     if (finished == 0) {
-        callback = arg0->primaryCallback;
+        callback = rope->primaryCallback;
         if (callback != -1) {
-            if (gHoltenRopeEndCallbacks[callback](arg0, arg0->primaryState, 1) == 0) {
+            if (gHoltenRopeEndCallbacks[callback](rope, rope->primaryState, 1) == 0) {
                 finished = 1;
             }
         }
-        callback = arg0->secondaryCallback;
+        callback = rope->secondaryCallback;
         if (callback != -1) {
-            if (gHoltenRopeEndCallbacks[callback](arg0, arg0->secondaryState, 0) == 0) {
+            if (gHoltenRopeEndCallbacks[callback](rope, rope->secondaryState, 0) == 0) {
                 finished = 1;
             }
         }
-        if ((arg0->flags & 4) || (arg0->flags & 8)) {
-            arg0->flags |= 2;
+        if ((rope->flags & 4) || (rope->flags & 8)) {
+            rope->flags |= 2;
         } else {
-            callback = arg0->updateCallback;
+            callback = rope->updateCallback;
             if (callback != -1) {
-                if (gHoltenRopeUpdateCallbacks[callback](arg0) == 0) {
+                if (gHoltenRopeUpdateCallbacks[callback](rope) == 0) {
                     finished = 1;
                 }
             }
         }
     }
     if (finished != 0) {
-        effect_destroy(arg0);
+        effect_destroy(rope);
     }
 }
 typedef s32 (*HoltenRopeRenderCallback)(HoltenRopeEffect *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *,
@@ -87,7 +87,7 @@ Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *holten_rope_draw(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
+Gfx *holten_rope_draw(Gfx *gdl, HoltenRopeEffect *rope, s16 view) {
     s32 flags;
     Vtx_t *vtx;
     Vec3f cur;
@@ -102,7 +102,7 @@ Gfx *holten_rope_draw(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
     s32 i;
     u8 flag;
 
-    flags = arg1->flags;
+    flags = rope->flags;
     if (flags & 4) {
         return gdl;
     }
@@ -112,37 +112,38 @@ Gfx *holten_rope_draw(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
     if (flags & 2) {
         return gdl;
     }
-    double_buffer_get(arg1->resetState, arg2, 25 * sizeof(Vtx_t), (void **)&vtx, NULL);
+    double_buffer_get(rope->vertexBuffers, view, 25 * sizeof(Vtx_t), (void **)&vtx, NULL);
     if (vtx != NULL) {
-        point = arg1->points;
-        camera = &gCameras[arg2].position;
+        point = rope->points;
+        camera = &gCameras[view].position;
         flag = 1;
         {
-            u32 mode1;
-            u32 mode2;
-            u32 envR;
-            u32 envG;
-            u32 envB;
-            u32 envA;
-            u32 primR;
-            u32 primG;
-            u32 primB;
-            u32 primA;
+            u32 geometrySet;
+            u32 geometryClear;
+            u32 primitiveR;
+            u32 primitiveG;
+            u32 primitiveB;
+            u32 primitiveA;
+            u32 environmentR;
+            u32 environmentG;
+            u32 environmentB;
+            u32 environmentA;
             u32 renderFlags;
-            u8 blend;
+            u8 renderMode;
             u8 combine;
 
-            if (gHoltenRopeRenderCallbacks[arg1->renderCallback](arg1, &mode1, &mode2, &envR, &envG, &envB, &envA, &primR, &primG, &primB,
-                                                 &primA, &renderFlags, &blend, &combine) == 0) {
+            if (gHoltenRopeRenderCallbacks[rope->renderCallback](rope, &geometrySet, &geometryClear, &primitiveR,
+                 &primitiveG, &primitiveB, &primitiveA, &environmentR, &environmentG, &environmentB,
+                                                 &environmentA, &renderFlags, &renderMode, &combine) == 0) {
                 return gdl;
             }
-            gdl = render_set_geometry_mode(gdl, mode1, mode2);
-            gdl = render_set_env_color(gdl, primR, primG, primB, primA, &flag);
-            gdl = render_set_prim_color(gdl, 0, 0, envR, envG, envB, envA, &flag);
+            gdl = render_set_geometry_mode(gdl, geometrySet, geometryClear);
+            gdl = render_set_env_color(gdl, environmentR, environmentG, environmentB, environmentA, &flag);
+            gdl = render_set_prim_color(gdl, 0, 0, primitiveR, primitiveG, primitiveB, primitiveA, &flag);
             gdl = render_set_combine_mode(gdl, combine, &flag);
             gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
             gdl = render_set_other_mode(gdl, renderFlags | 0x80000 | gTextureLutMode | 0x2000 | 0xC00 | 0x80 | 0x20,
-                                 gRenderModes[blend][0] | gRenderModes[blend][1], &flag);
+                                 gRenderModes[renderMode][0] | gRenderModes[renderMode][1], &flag);
         }
         cur = *(Vec3f *)&point[0];
         next = *(Vec3f *)&point[1];
@@ -161,7 +162,7 @@ Gfx *holten_rope_draw(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
             normal.y = 0.0f;
             normal.z = 0.0f;
         } else {
-            f32 scale = arg1->width / sqrtf(lengthSquared);
+            f32 scale = rope->width / sqrtf(lengthSquared);
 
             normal.x *= scale;
             normal.y *= scale;
@@ -187,7 +188,7 @@ Gfx *holten_rope_draw(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
         vtx->cn[2] = 0x64;
         vtx->cn[3] = 0xFF;
         vtx++;
-        texture = arg1->scaledRadius;
+        texture = rope->scaledRadius;
         for (i = 1; i < 10; i++) {
             cur = *(Vec3f *)&point[i - 1];
             next = *(Vec3f *)&point[i];
@@ -206,7 +207,7 @@ Gfx *holten_rope_draw(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
                 normal.y = 0.0f;
                 normal.z = 0.0f;
             } else {
-                f32 scale = arg1->width / sqrtf(lengthSquared);
+                f32 scale = rope->width / sqrtf(lengthSquared);
 
                 normal.x *= scale;
                 normal.y *= scale;
@@ -232,7 +233,7 @@ Gfx *holten_rope_draw(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
             vtx->cn[2] = 0x64;
             vtx->cn[3] = 0xFF;
             vtx++;
-            texture += arg1->scaledRadius;
+            texture += rope->scaledRadius;
             gSPVertex(gdl++, vtx - 4, 4, 0);
             gSP1Triangle(gdl++, 0, 1, 2, 0);
             gSP1Triangle(gdl++, 1, 3, 2, 0);
@@ -241,12 +242,12 @@ Gfx *holten_rope_draw(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
     return gdl;
 }
 
-void holten_rope_call_event(HoltenRopeEffect *arg0, s32 arg1, u8 arg2) {
-    void (*temp_v0)(void *, s32, u8);
+void holten_rope_call_event(HoltenRopeEffect *rope, s32 event, u8 code) {
+    void (*callback)(void *, s32, u8);
 
-    temp_v0 = gHoltenRopeEventCallbacks[arg0->field_44];
-    if (temp_v0 != 0) {
-        temp_v0(arg0, arg1, arg2);
+    callback = gHoltenRopeEventCallbacks[rope->lifecycleCallback];
+    if (callback != 0) {
+        callback(rope, event, code);
     }
 }
 
@@ -286,7 +287,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_151B3CF0(HoltenRopeEffect *arg0) {
+s32 holten_rope_build_semicircle(HoltenRopeEffect *rope) {
     Vec3f delta;
     Vec3f mid;
     Vec3f a;
@@ -301,19 +302,19 @@ s32 func_151B3CF0(HoltenRopeEffect *arg0) {
     f32 r;
     s32 i;
 
-    delta.x = ((Vec3f *)arg0->secondaryState)->x - ((Vec3f *)arg0->primaryState)->x;
-    delta.y = ((Vec3f *)arg0->secondaryState)->y - ((Vec3f *)arg0->primaryState)->y;
-    delta.z = ((Vec3f *)arg0->secondaryState)->z - ((Vec3f *)arg0->primaryState)->z;
+    delta.x = ((Vec3f *)rope->secondaryState)->x - ((Vec3f *)rope->primaryState)->x;
+    delta.y = ((Vec3f *)rope->secondaryState)->y - ((Vec3f *)rope->primaryState)->y;
+    delta.z = ((Vec3f *)rope->secondaryState)->z - ((Vec3f *)rope->primaryState)->z;
     if ((0.0001f < fabsf(delta.x)) || (0.0001f < fabsf(delta.z))) {
-        mid.x = ((Vec3f *)arg0->primaryState)->x + (delta.x * 0.5f);
-        mid.y = ((Vec3f *)arg0->primaryState)->y + (delta.y * 0.5f);
-        mid.z = ((Vec3f *)arg0->primaryState)->z + (delta.z * 0.5f);
-        a.x = ((Vec3f *)arg0->primaryState)->x - mid.x;
-        a.y = ((Vec3f *)arg0->primaryState)->y - mid.y;
-        a.z = ((Vec3f *)arg0->primaryState)->z - mid.z;
-        b.x = ((Vec3f *)arg0->secondaryState)->x - mid.x;
-        b.y = ((Vec3f *)arg0->secondaryState)->y - mid.y;
-        b.z = ((Vec3f *)arg0->secondaryState)->z - mid.z;
+        mid.x = ((Vec3f *)rope->primaryState)->x + (delta.x * 0.5f);
+        mid.y = ((Vec3f *)rope->primaryState)->y + (delta.y * 0.5f);
+        mid.z = ((Vec3f *)rope->primaryState)->z + (delta.z * 0.5f);
+        a.x = ((Vec3f *)rope->primaryState)->x - mid.x;
+        a.y = ((Vec3f *)rope->primaryState)->y - mid.y;
+        a.z = ((Vec3f *)rope->primaryState)->z - mid.z;
+        b.x = ((Vec3f *)rope->secondaryState)->x - mid.x;
+        b.y = ((Vec3f *)rope->secondaryState)->y - mid.y;
+        b.z = ((Vec3f *)rope->secondaryState)->z - mid.z;
         inv = 1.0f / sqrtf((delta.x * delta.x) + (delta.z * delta.z));
         nx = delta.z * inv;
         nz = delta.x * inv;
@@ -323,7 +324,7 @@ s32 func_151B3CF0(HoltenRopeEffect *arg0) {
         r = sqrtf((px * px) + (py * py)) * 0.5f;
         angle = heading - 3.1415927f;
         for (i = 0; i < 10; i++, angle += 0.34906587f) {
-            HoltenRopePoint *point = &arg0->points[i];
+            HoltenRopePoint *point = &rope->points[i];
             f32 s = sinf(angle);
             f32 c = cosf(angle);
 
@@ -335,43 +336,43 @@ s32 func_151B3CF0(HoltenRopeEffect *arg0) {
     return 1;
 }
 
-s32 func_151B3F28(HoltenRopeEffect *arg0, Vec3f *arg1, u8 arg2) {
+s32 holten_rope_resolve_actor_or_fixed_end(HoltenRopeEffect *rope, Vec3f *position, u8 primary) {
     s32 result;
 
     result = 1;
-    if (arg2 != 0) {
+    if (primary != 0) {
         u8 *base;
 
-        base = (u8 *)&arg0->link;
+        base = (u8 *)&rope->link;
         if (*(s32 *)*(u8 **)base != 0 && base[4] == (*(u8 **)base)[0x3B]) {
-            arg1->x = *(f32 *)(*(u8 **)base + 0x14);
-            arg1->y = *(f32 *)(*(u8 **)base + 0x18);
-            arg1->z = *(f32 *)(*(u8 **)base + 0x1C);
-            arg0->flags &= ~4;
+            position->x = *(f32 *)(*(u8 **)base + 0x14);
+            position->y = *(f32 *)(*(u8 **)base + 0x18);
+            position->z = *(f32 *)(*(u8 **)base + 0x1C);
+            rope->flags &= ~4;
         } else {
             result = 0;
-            arg0->flags |= 0xC;
+            rope->flags |= 0xC;
         }
     } else {
-        arg1->x = 0.0f;
-        arg1->y = 3000.0f;
-        arg1->z = 0.0f;
-        arg0->flags &= ~8;
+        position->x = 0.0f;
+        position->y = 3000.0f;
+        position->z = 0.0f;
+        rope->flags &= ~8;
     }
     return result;
 }
 /* Call context: sinf: unique active project prototype */
 s32 holten_rope_build_straight_points(u8 *);
 
-s32 func_151B3FDC(HoltenRopeEffect *arg0) {
+s32 holten_rope_build_sagging_arc(HoltenRopeEffect *rope) {
     Vec3f delta;
     Vec3f mid;
     Vec3f a;
     Vec3f b;
 
-    delta.x = ((Vec3f *)arg0->secondaryState)->x - ((Vec3f *)arg0->primaryState)->x;
-    delta.y = ((Vec3f *)arg0->secondaryState)->y - ((Vec3f *)arg0->primaryState)->y;
-    delta.z = ((Vec3f *)arg0->secondaryState)->z - ((Vec3f *)arg0->primaryState)->z;
+    delta.x = ((Vec3f *)rope->secondaryState)->x - ((Vec3f *)rope->primaryState)->x;
+    delta.y = ((Vec3f *)rope->secondaryState)->y - ((Vec3f *)rope->primaryState)->y;
+    delta.z = ((Vec3f *)rope->secondaryState)->z - ((Vec3f *)rope->primaryState)->z;
     if ((0.0001f < fabsf(delta.x)) || (0.0001f < fabsf(delta.z))) {
         f32 dist;
         f32 inv;
@@ -395,15 +396,15 @@ s32 func_151B3FDC(HoltenRopeEffect *arg0) {
         s32 i;
         f32 h;
 
-        mid.x = ((Vec3f *)arg0->primaryState)->x + (delta.x * 0.5f);
-        mid.y = ((Vec3f *)arg0->primaryState)->y + (delta.y * 0.5f);
-        mid.z = ((Vec3f *)arg0->primaryState)->z + (delta.z * 0.5f);
-        a.x = ((Vec3f *)arg0->primaryState)->x - mid.x;
-        a.y = ((Vec3f *)arg0->primaryState)->y - mid.y;
-        a.z = ((Vec3f *)arg0->primaryState)->z - mid.z;
-        b.x = ((Vec3f *)arg0->secondaryState)->x - mid.x;
-        b.y = ((Vec3f *)arg0->secondaryState)->y - mid.y;
-        b.z = ((Vec3f *)arg0->secondaryState)->z - mid.z;
+        mid.x = ((Vec3f *)rope->primaryState)->x + (delta.x * 0.5f);
+        mid.y = ((Vec3f *)rope->primaryState)->y + (delta.y * 0.5f);
+        mid.z = ((Vec3f *)rope->primaryState)->z + (delta.z * 0.5f);
+        a.x = ((Vec3f *)rope->primaryState)->x - mid.x;
+        a.y = ((Vec3f *)rope->primaryState)->y - mid.y;
+        a.z = ((Vec3f *)rope->primaryState)->z - mid.z;
+        b.x = ((Vec3f *)rope->secondaryState)->x - mid.x;
+        b.y = ((Vec3f *)rope->secondaryState)->y - mid.y;
+        b.z = ((Vec3f *)rope->secondaryState)->z - mid.z;
         dist = sqrtf((delta.x * delta.x) + (delta.z * delta.z));
         inv = 1.0f / dist;
         nx = delta.z * inv;
@@ -419,13 +420,13 @@ s32 func_151B3FDC(HoltenRopeEffect *arg0) {
         ux = px * invLen;
         uy = py * invLen;
         q = lenSq * 0.25f;
-        if (arg0->doubledRadiusSquared < q) {
-            return holten_rope_build_straight_points((u8 *)arg0);
+        if (rope->doubledRadiusSquared < q) {
+            return holten_rope_build_straight_points((u8 *)rope);
         }
-        h = sqrtf(arg0->doubledRadiusSquared - q);
+        h = sqrtf(rope->doubledRadiusSquared - q);
         angle = 0.0f;
         for (i = 0; i < 10; i++, angle += 0.34906587f) {
-            HoltenRopePoint *point = &arg0->points[i];
+            HoltenRopePoint *point = &rope->points[i];
             f32 sinA = sinf(angle);
             f32 cosA = cosf(angle);
             f32 c = r * cosA;
@@ -448,16 +449,16 @@ s32 func_151B3FDC(HoltenRopeEffect *arg0) {
     return 1;
 }
 
-s32 func_151B42A4(HoltenRopeEffect *arg0) {
+s32 holten_rope_update_spring_arc(HoltenRopeEffect *rope) {
     u8 result;
 
     result = 1;
     {
         Vec3f delta;
 
-        delta.x = ((Vec3f *)arg0->secondaryState)->x - ((Vec3f *)arg0->primaryState)->x;
-        delta.y = ((Vec3f *)arg0->secondaryState)->y - ((Vec3f *)arg0->primaryState)->y;
-        delta.z = ((Vec3f *)arg0->secondaryState)->z - ((Vec3f *)arg0->primaryState)->z;
+        delta.x = ((Vec3f *)rope->secondaryState)->x - ((Vec3f *)rope->primaryState)->x;
+        delta.y = ((Vec3f *)rope->secondaryState)->y - ((Vec3f *)rope->primaryState)->y;
+        delta.z = ((Vec3f *)rope->secondaryState)->z - ((Vec3f *)rope->primaryState)->z;
         if ((0.0001f < fabsf(delta.x)) || (0.0001f < fabsf(delta.z))) {
             Vec3f mid;
             Vec3f a;
@@ -484,15 +485,15 @@ s32 func_151B42A4(HoltenRopeEffect *arg0) {
             halfX = delta.x * 0.5f;
             halfY = delta.y * 0.5f;
             halfZ = delta.z * 0.5f;
-            mid.x = ((Vec3f *)arg0->primaryState)->x + halfX;
-            mid.y = ((Vec3f *)arg0->primaryState)->y + halfY;
-            mid.z = ((Vec3f *)arg0->primaryState)->z + halfZ;
-            a.x = ((Vec3f *)arg0->primaryState)->x - mid.x;
-            a.y = ((Vec3f *)arg0->primaryState)->y - mid.y;
-            a.z = ((Vec3f *)arg0->primaryState)->z - mid.z;
-            b.x = ((Vec3f *)arg0->secondaryState)->x - mid.x;
-            b.y = ((Vec3f *)arg0->secondaryState)->y - mid.y;
-            b.z = ((Vec3f *)arg0->secondaryState)->z - mid.z;
+            mid.x = ((Vec3f *)rope->primaryState)->x + halfX;
+            mid.y = ((Vec3f *)rope->primaryState)->y + halfY;
+            mid.z = ((Vec3f *)rope->primaryState)->z + halfZ;
+            a.x = ((Vec3f *)rope->primaryState)->x - mid.x;
+            a.y = ((Vec3f *)rope->primaryState)->y - mid.y;
+            a.z = ((Vec3f *)rope->primaryState)->z - mid.z;
+            b.x = ((Vec3f *)rope->secondaryState)->x - mid.x;
+            b.y = ((Vec3f *)rope->secondaryState)->y - mid.y;
+            b.z = ((Vec3f *)rope->secondaryState)->z - mid.z;
             distance = sqrtf((delta.x * delta.x) + (delta.z * delta.z));
             inv = 1.0f / distance;
             nx = delta.z * inv;
@@ -508,8 +509,8 @@ s32 func_151B42A4(HoltenRopeEffect *arg0) {
             ux = px * invLength;
             uy = py * invLength;
             halfSquared = lengthSquared * 0.25f;
-            if (arg0->doubledRadiusSquared < halfSquared) {
-                result = holten_rope_build_straight_points((u8 *)arg0);
+            if (rope->doubledRadiusSquared < halfSquared) {
+                result = holten_rope_build_straight_points((u8 *)rope);
             } else {
                 f32 angle;
                 f32 h;
@@ -528,9 +529,9 @@ s32 func_151B42A4(HoltenRopeEffect *arg0) {
                 f32 offsetX;
                 f32 offsetZ;
 
-                h = sqrtf(arg0->doubledRadiusSquared - halfSquared);
+                h = sqrtf(rope->doubledRadiusSquared - halfSquared);
                 for (i = 0, angle = 0.0f, dampAngle = 0.0f; i < 10; i++) {
-                    point = &arg0->points[i];
+                    point = &rope->points[i];
                     prev = *(Vec3f *)point;
                     s = sinf(angle);
                     c = cosf(angle);
@@ -544,7 +545,7 @@ s32 func_151B42A4(HoltenRopeEffect *arg0) {
                     pos.x = offsetX + mid.x;
                     pos.y = lift + mid.y;
                     pos.z = offsetZ + mid.z;
-                    if (arg0->flags & 2) {
+                    if (rope->flags & 2) {
                         *(Vec3f *)point = pos;
                         point->velocity.x = 0.0f;
                         point->velocity.y = 0.0f;
@@ -565,19 +566,19 @@ s32 func_151B42A4(HoltenRopeEffect *arg0) {
 
                         diffX = prev.x - pos.x;
                         dx = diffX * damp;
-                        dx *= arg0->stiffness;
+                        dx *= rope->stiffness;
                         diffY = prev.y - pos.y;
                         dy = diffY * damp;
-                        dy *= arg0->stiffness;
+                        dy *= rope->stiffness;
                         diffZ = prev.z - pos.z;
                         dz = diffZ * damp;
-                        dz *= arg0->stiffness;
+                        dz *= rope->stiffness;
                         point->x = pos.x + dx;
                         point->y = pos.y + dy;
                         point->z = pos.z + dz;
-                        ax = arg0->gain * dx;
-                        ay = arg0->gain * dy;
-                        az = arg0->gain * dz;
+                        ax = rope->gain * dx;
+                        ay = rope->gain * dy;
+                        az = rope->gain * dz;
                         point->x += (point->velocity.x * gFrameTimeStep) + (0.5f * ax * gFrameTimeStep * gFrameTimeStep);
                         point->y += (point->velocity.y * gFrameTimeStep) + (0.5f * ay * gFrameTimeStep * gFrameTimeStep);
                         point->z += (point->velocity.z * gFrameTimeStep) + (0.5f * az * gFrameTimeStep * gFrameTimeStep);
@@ -591,155 +592,157 @@ s32 func_151B42A4(HoltenRopeEffect *arg0) {
             }
         }
     }
-    arg0->flags &= ~2;
+    rope->flags &= ~2;
     return result;
 }
 typedef struct HoltenRopePair {
     Actor *primary;
-    u8 primaryIndex;
-    u8 primaryOffset;
+    u8 primaryKey;
+    u8 primaryJoint;
     u8 pad6[2];
-    f32 primaryVector[3];
+    f32 primaryOffset[3];
     Actor *secondary;
-    u8 secondaryIndex;
-    u8 secondaryOffset;
+    u8 secondaryKey;
+    u8 secondaryJoint;
     u8 pad1A[2];
-    f32 secondaryVector[3];
+    f32 secondaryOffset[3];
 } HoltenRopePair;
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-s32 func_151B47D8(HoltenRopeEffect *arg0, HoltenRopePair *arg1, f32 *arg2, u8 arg3) {
+s32 holten_rope_resolve_joint_end(HoltenRopeEffect *rope, HoltenRopePair *pair, f32 *position, u8 first) {
     f32 *input;
     Actor *primary;
     Actor *secondary;
 
-    primary = arg1->primary;
-    secondary = arg1->secondary;
+    primary = pair->primary;
+    secondary = pair->secondary;
     if (primary->jointMatrices == NULL || secondary->jointMatrices == NULL) {
-        arg0->flags |= 0xC;
+        rope->flags |= 0xC;
         return 1;
     }
-    if (primary->interaction_state == 0 || primary->unique_id != arg1->primaryIndex ||
-        secondary->interaction_state == 0 || secondary->unique_id != arg1->secondaryIndex) {
+    if (primary->interaction_state == 0 || primary->unique_id != pair->primaryKey ||
+        secondary->interaction_state == 0 || secondary->unique_id != pair->secondaryKey) {
         return 0;
     }
-    arg0->flags &= ~(arg3 ? 4 : 8);
-    if (arg3 != 0) {
-        input = arg1->primaryVector;
+    rope->flags &= ~(first ? 4 : 8);
+    if (first != 0) {
+        input = pair->primaryOffset;
     } else {
-        input = arg1->secondaryVector;
+        input = pair->secondaryOffset;
     }
-    matrix_transform_offset(input, arg2,
-                  arg3 ? (s32)&primary->jointMatrices[arg1->primaryOffset]
-                       : (s32)&secondary->jointMatrices[arg1->secondaryOffset]);
+    matrix_transform_offset(input, position,
+                  first ? (s32)&primary->jointMatrices[pair->primaryJoint]
+                       : (s32)&secondary->jointMatrices[pair->secondaryJoint]);
     return 1;
 }
 
-s32 func_151B48DC(HoltenRopeEffect *arg0) {
+s32 holten_rope_build_x_steps(HoltenRopeEffect *rope) {
     f32 start;
     f32 end;
     f32 step;
     f32 x;
     s32 i;
 
-    start = *(f32 *)arg0->primaryState;
-    end = *(f32 *)arg0->secondaryState;
+    start = *(f32 *)rope->primaryState;
+    end = *(f32 *)rope->secondaryState;
     step = -(start - end) * 0.1f;
     x = start;
     for (i = 0; i < 10; i++, x += step) {
-        HoltenRopePoint *point = &arg0->points[i];
+        HoltenRopePoint *point = &rope->points[i];
 
         point->x = x;
         point->y = 0.0f;
         point->z = 0.0f;
     }
-    arg0->flags &= ~2;
+    rope->flags &= ~2;
     return 1;
 }
-s32 func_151B498C(s32 arg0, u32 *arg1, u32 *arg2, u32 *arg3, u32 *arg4, u32 *arg5, u32 *arg6, u32 *arg7, u32 *arg8, u32 *arg9, u32 *arg10, u32 *arg11, s8 *arg12, s8 *arg13) {
-    *arg1 = 0x220005;
-    *arg2 = 0x40600;
-    *arg3 = 0xFF;
-    *arg4 = 0xFF;
-    *arg5 = 0xFF;
-    *arg6 = 0xFF;
-    *arg7 = 0xFF;
-    *arg8 = 0xFF;
-    *arg9 = 0xFF;
-    *arg10 = 0xFF;
-    *arg11 = 0;
-    *arg12 = 5;
-    *arg13 = 0x2B;
+s32 holten_rope_set_white_material(s32 arg0, u32 *geometrySet, u32 *geometryClear, u32 *primR, u32 *primG,
+                                   u32 *primB, u32 *primA, u32 *envR, u32 *envG, u32 *envB, u32 *envA,
+                                   u32 *renderFlags, s8 *renderMode, s8 *combine) {
+    *geometrySet = 0x220005;
+    *geometryClear = 0x40600;
+    *primR = 0xFF;
+    *primG = 0xFF;
+    *primB = 0xFF;
+    *primA = 0xFF;
+    *envR = 0xFF;
+    *envG = 0xFF;
+    *envB = 0xFF;
+    *envA = 0xFF;
+    *renderFlags = 0;
+    *renderMode = 5;
+    *combine = 0x2B;
     return 1;
 }
 void actor_get_tint(Actor *, s32 *, s32 *, s32 *, s32 *);
 
-u8 func_151B4A14(void *arg0, u32 *arg1, u32 *arg2, u32 *arg3,
-                 u32 *arg4, u32 *arg5, u32 *arg6, u32 *arg7,
-                 u32 *arg8, u32 *arg9, u32 *arg10, u32 *arg11,
-                 s8 *arg12, s8 *arg13) {
+u8 holten_rope_set_actor_material(void *rope, u32 *geometrySet, u32 *geometryClear, u32 *primR,
+                 u32 *primG, u32 *primB, u32 *primA, u32 *envR,
+                 u32 *envG, u32 *envB, u32 *envA, u32 *renderFlags,
+                 s8 *renderMode, s8 *combine) {
     u8 result;
-    HoltenRopeEffect *effect = (HoltenRopeEffect *)arg0;
+    HoltenRopeEffect *effect = (HoltenRopeEffect *)rope;
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x5C that no instruction touches; without link the named homes sit one word higher (target at 0x5C not 0x58, score 44)
     HoltenRopeLink *link = &effect->link;
     Actor *target = link->target;
-    s32 value0;
-    s32 value1;
-    s32 value2;
-    s32 value3;
+    s32 red;
+    s32 green;
+    s32 blue;
+    s32 tintAlpha;
 
     result = 1;
-    actor_get_tint(target, &value0, &value1, &value2, &value3);
-    if (target->unk_A4 & 1) {
-        *arg1 = 0x200005;
-        *arg2 = 0x60600;
-        *arg3 = value0;
-        *arg4 = value1;
-        *arg5 = value2;
-        *arg6 = 0xFF;
-        *arg7 = *arg8 = *arg9 = value3;
-        *arg10 = 0xFF;
-        *arg11 = 0x100000;
-        *arg12 = 5;
-        *arg13 = 0x2F;
+    actor_get_tint(target, &red, &green, &blue, &tintAlpha);
+    if (target->tintMode & 1) {
+        *geometrySet = 0x200005;
+        *geometryClear = 0x60600;
+        *primR = red;
+        *primG = green;
+        *primB = blue;
+        *primA = 0xFF;
+        *envR = *envG = *envB = tintAlpha;
+        *envA = 0xFF;
+        *renderFlags = 0x100000;
+        *renderMode = 5;
+        *combine = 0x2F;
     } else {
-        result = func_151B498C((s32)effect, arg1, arg2, arg3, arg4,
-                              arg5, arg6, arg7, arg8, arg9, arg10,
-                              arg11, arg12, arg13);
+        result = holten_rope_set_white_material((s32)effect, geometrySet, geometryClear, primR, primG,
+                              primB, primA, envR, envG, envB, envA,
+                              renderFlags, renderMode, combine);
     }
     return result;
 }
 
-s32 func_151B4B78(HoltenRopeEffect *arg0) {
+s32 holten_rope_build_fixed_x_span(HoltenRopeEffect *rope) {
     f32 x;
     s32 i;
 
     x = -1000.0f;
     for (i = 0; i < 10; i++, x += 222.22223f) {
-        HoltenRopePoint *point = &arg0->points[i];
+        HoltenRopePoint *point = &rope->points[i];
 
         point->x = x;
         point->y = 0.0f;
         point->z = 0.0f;
     }
-    arg0->flags &= ~2;
+    rope->flags &= ~2;
     return 1;
 }
 typedef struct {
     u8 pad_0[0x44];
-    u8 field_44;
+    u8 lifecycleCallback;
 } HoltenRopeState;
 
 void effect_release_slots(void *, void *);
 
-void holten_rope_release(u8 *arg0) {
-    void (*temp_v0)(void *);
+void holten_rope_release(u8 *rope) {
+    void (*callback)(void *);
 
-    effect_release_slots(arg0 + 0x140, arg0);
-    temp_v0 = gHoltenRopeFreeCallbacks[((HoltenRopeState *)arg0)->field_44];
-    if (temp_v0 != 0) {
-        temp_v0(arg0);
+    effect_release_slots(rope + 0x140, rope);
+    callback = gHoltenRopeFreeCallbacks[((HoltenRopeState *)rope)->lifecycleCallback];
+    if (callback != 0) {
+        callback(rope);
     }
 }
 void holten_rope_release(u8 *arg0);
@@ -762,23 +765,23 @@ void holten_rope_free(void *arg0) {
  */
 
 HoltenRopeStateCallback gHoltenRopeEndCallbacks[] = {
-    (HoltenRopeStateCallback)func_151B3F28,
-    (HoltenRopeStateCallback)func_151B2FA0,
+    (HoltenRopeStateCallback)holten_rope_resolve_actor_or_fixed_end,
+    (HoltenRopeStateCallback)reins_resolve_rope_end,
 };
 HoltenRopeUpdateCallback gHoltenRopeUpdateCallbacks[] = {
     (HoltenRopeUpdateCallback)holten_rope_build_straight_points,
-    func_151B3CF0,
-    func_151B3FDC,
-    func_151B42A4,
-    func_151B48DC,
-    func_151B4B78,
+    holten_rope_build_semicircle,
+    holten_rope_build_sagging_arc,
+    holten_rope_update_spring_arc,
+    holten_rope_build_x_steps,
+    holten_rope_build_fixed_x_span,
 };
 HoltenRopeRenderCallback gHoltenRopeRenderCallbacks[] = {
-    (HoltenRopeRenderCallback)func_151B498C,
-    (HoltenRopeRenderCallback)func_151B4A14,
+    (HoltenRopeRenderCallback)holten_rope_set_white_material,
+    (HoltenRopeRenderCallback)holten_rope_set_actor_material,
 };
 
-Gfx D_8008FB18[] = {
+Gfx gHoltenRopeSetupDL[] = {
     gsDPPipeSync(),
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
@@ -786,7 +789,7 @@ Gfx D_8008FB18[] = {
     gsSPEndDisplayList(),
 };
 
-Gfx D_8008FB40[] = {
+Gfx gHoltenRopeEndDL[] = {
     gsDPPipeSync(),
     gsSPTexture(0, 0, 0, 0, 0),
     gsDPPipeSync(),
@@ -795,4 +798,4 @@ Gfx D_8008FB40[] = {
 };
 
 void (*gHoltenRopeEventCallbacks[])(void *, s32, u8) = { NULL, NULL };
-void (*gHoltenRopeFreeCallbacks[])(void *) = { (void (*)(void *))func_151B2950 };
+void (*gHoltenRopeFreeCallbacks[])(void *) = { (void (*)(void *))reins_clear_rope_slot };

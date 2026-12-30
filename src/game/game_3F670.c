@@ -11,22 +11,22 @@ void *memcpy(void *, const void *, u32);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 /* Read only here: the point whose x and z are looked up below; its y is not read. */
-const f32 D_80096550[3] = { -21.0f, 1631.0f, -1535.0f };
+const f32 gSparkModelLeafPoint[3] = { -21.0f, 1631.0f, -1535.0f };
 
 /* The raw caller forwards ignored integer arguments to this legacy entry. */
 void collision_select_layer();
 void *spatial_tree_find_leaf(s32, s32);
 
-void func_150121C0(LightEffect *arg0) {
-    ModelEffect *temp_v0;
+void spark_light_create_model(LightEffect *sparks) {
+    ModelEffect *model;
     ModelEffectParams packet;
-    LightEffect *sp34;
-    s32 var_s0;
+    LightEffect *owner;
+    s32 matrix;
 
-    packet.unk_00 = 1.0f;
-    packet.unk_04 = 1.0f;
-    packet.unk_08 = 1.0f;
-    packet.unk_0C = 1.0f;
+    packet.groundOffset = 1.0f;
+    packet.bounce = 1.0f;
+    packet.xzScale = 1.0f;
+    packet.yScale = 1.0f;
     packet.rotation.x = 0.0f;
     packet.rotation.y = 0.0f;
     packet.rotation.z = 0.0f;
@@ -46,29 +46,29 @@ void func_150121C0(LightEffect *arg0) {
     packet.flags = 0xC0500;
     packet.timer = 0x12C;
     packet.modelIndex = 0x21;
-    sp34 = arg0;
+    owner = sparks;
     packet.callbackSet = 0;
-    collision_select_layer(0, arg0);
-    packet.visibility = (s16 *)spatial_tree_find_leaf((s32) D_80096550[0], (s32) D_80096550[2]);
+    collision_select_layer(0, sparks);
+    packet.visibility = (s16 *)spatial_tree_find_leaf((s32) gSparkModelLeafPoint[0], (s32) gSparkModelLeafPoint[2]);
     packet.alpha = 0xFF;
     packet.updateCallback = 0;
     packet.updateCallback2 = 6;
     packet.groundCallback = 0;
-    packet.unk_64 = 0;
+    packet.secondListCallback = 0;
     packet.wallCallback = 0;
     packet.expiredCallback = 0;
-    packet.unk_67 = 0;
+    packet.impactCallback = 0;
     packet.matrixCallback = 3;
-    packet.unk_6A = 0;
+    packet.lightMode = 0;
     packet.actor = 0;
     packet.actorKey = 0;
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
-    temp_v0 = model_effect_create(&packet, 0, 0, 4, 0xFFU, 1);
-    if (temp_v0 != 0) {
-        memcpy((u8 *)(temp_v0 + 1), &sp34, 4U);
-        for (var_s0 = 0; var_s0 < 2; var_s0++, var_s0 = (u8)var_s0) {
-            memcpy(temp_v0->matrices[var_s0], &gMatrixIdentity, sizeof(Mtx));
+    model = model_effect_create(&packet, 0, 0, 4, 0xFFU, 1);
+    if (model != 0) {
+        memcpy((u8 *)(model + 1), &owner, 4U);
+        for (matrix = 0; matrix < 2; matrix++, matrix = (u8)matrix) {
+            memcpy(model->matrices[matrix], &gMatrixIdentity, sizeof(Mtx));
         }
     }
 }

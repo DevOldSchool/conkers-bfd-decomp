@@ -222,7 +222,7 @@ void actor_state_splash_leave_deep(ActorStateEffect *effect) {
         }
     }
 }
-void func_151AA170(s32 arg0) {
+void actor_state_effect_noop_8(s32 effect) {
 
 }
 void trail_effect_send_event(void *, u8);
@@ -456,11 +456,11 @@ void blood_spray_emit_cloud(Vec3f *arg0, Vec3f *arg1,
     particle.frameSpeed = 0;
     particle.frame = 0;
     particle.intensity = 0xFF;
-    particle.unk_22 = 0;
-    particle.unk_24 = 0.0f;
+    particle.resizeTime = 0;
+    particle.resizeRate = 0.0f;
     particle.flags = 0x1207;
-    particle.unk_60 = 5;
-    particle.unk_61 = 5;
+    particle.primMode = 5;
+    particle.envMode = 5;
     particle.updateCallback = 4;
     particle.expiredCallback = -1;
     particle.offset.x = 0.0f;
@@ -565,7 +565,7 @@ typedef struct Game1D6E80ImpactHit {
     u8 geometry[0x20];
 } Game1D6E80ImpactHit;
 
-void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
+void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
 u8 liquid_get_level_kind(void);
 s32 collision_search_ground(void *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
@@ -593,33 +593,33 @@ void actor_create_foot_ripple(Actor *actor, s32 footIndex) {
             position.z = joint.z;
             liquid_ripple_create(color, 40.0f, 150, (s32)hit.geometry, &position.x, 255, 1);
             {
-                Game153CCCConfig config;
-                Game17CAF0AngleRanges angles;
+                LiquidTrailEmission config;
+                LiquidTrailAngles angles;
 
                 config.position = position;
-                config.magnitudeBase = 2.5f;
-                config.magnitudeRange = 1.55f;
-                config.scaleBase = 0.791f;
-                config.scaleRange = 0.20300001f;
-                config.directionBase = 8.04f;
-                config.directionRange = 3.4499998f;
+                config.widthBase = 2.5f;
+                config.widthRange = 1.55f;
+                config.gravityBase = 0.791f;
+                config.gravityRange = 0.20300001f;
+                config.speedBase = 8.04f;
+                config.speedRange = 3.4499998f;
                 config.countBase = 3;
                 config.countRange = 3;
                 angles.yawRange = 255;
                 angles.pitchBase = -64;
                 angles.pitchRange = 26;
                 angles.yawBase = 0;
-                config.variantBase = 3;
-                config.variantRange = 1;
+                config.capacityBase = 3;
+                config.capacityRange = 1;
                 config.lifeBase = 30;
                 config.lifeRange = 20;
-                config.modeBase = 155;
-                config.modeRange = 100;
+                config.alphaBase = 155;
+                config.alphaRange = 100;
                 config.kind = color;
                 config.chance = 0.0f;
-                config.unk_3C = 16;
-                config.unk_3E = 15;
-                config.unk_40 = 0;
+                config.fadeOutStart = 16;
+                config.fadeOutRate = 15;
+                config.groundMaterial = 0;
                 liquid_trail_emit(&angles, &config, &hit, 255, 1);
             }
         }
@@ -888,11 +888,11 @@ void blood_drip_emit_submerged_bubbles(f32 x, f32 y, f32 z, f32 arg3,
     burst.frameSpeed = 0;
     burst.frame = 0;
     burst.intensity = 0xFF;
-    burst.unk_22 = 0;
-    burst.unk_24 = 0.0f;
+    burst.resizeTime = 0;
+    burst.resizeRate = 0.0f;
     burst.flags = 0x3207;
-    burst.unk_60 = 5;
-    burst.unk_61 = 5;
+    burst.primMode = 5;
+    burst.envMode = 5;
     burst.updateCallback = 4;
     burst.expiredCallback = -1;
     burst.position.x = x;
@@ -1019,10 +1019,10 @@ void actor_state_create_body_drip(ActorStateEffect *effect) {
             event.valueA = 0;
         }
         if (object->playerIndex != 0xFF) {
-            object->extension->unk66 = 0x1F4;
+            object->extension->bodyDripTicks = 0x1F4;
         }
         body_drip_create(&event, 0, effect->unk_0C, effect->link.group);
     }
 }
-void func_151AB920(s32 arg0, s32 arg1) {
+void actor_callback_41_42_noop(s32 actor, s32 selector) {
 }

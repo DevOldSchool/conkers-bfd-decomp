@@ -183,10 +183,10 @@ Many types keep tables of their own, indexed by the callback set of the effect.
 | `func_1513175C` | `sprite_effect_free` | common entry of the sprite free table |
 | `func_1513177C` | `sprite_effect_call_free_later` | destroy callback of the sprite types; table by callbackSet |
 | `func_151317C8` | `sprite_effect_call_free` | release callback of the sprite types; table by callbackSet |
-| `func_151318E8` | `vector_damp_vertical` | multiplies y by a factor once per tick, with a floor |
+| `func_151318E8` | `vector_damp_vertical` | multiplies y by a factor once per tick |
 | `func_15131918` | `vector_damp_horizontal` | multiplies x and z by a factor once per tick |
 | `func_151319A4` | `sprite_effect_test_landing` | update entry: calls the landing test |
-| `func_15131AFC` | `sprite_effect_damp_vertical_and_test_landing` | update entry: the vertical damping, then the landing test |
+| `func_15131AFC` | `sprite_effect_damp_and_test_landing` | update entry: [damps all three axes](stuffing_landing_names.md), then tests for landing |
 | `func_15131B3C` | `sprite_effect_damp_horizontal_and_test_landing` | update entry: the horizontal damping, then the landing test |
 | `func_15131B7C` | `sprite_effect_bounce` | landing entry: turns the vertical velocity and lowers it |
 | `func_15131C2C` | `sprite_effect_call_event` | event callback of the sprite types; table by callbackSet |
@@ -719,7 +719,7 @@ alone: `actor_find_with_joints`, `actor_ray_hits_ellipsoid`,
 `matrix_build_look_along`, `model_effect_bounce`, `moving_effect_emit`,
 `quad_effect_create_flat_with_lights`, `quad_effect_fade_out`,
 `quad_effect_send_event`, `scatter_effect_random_circle_point`,
-`sprite_effect_damp_vertical_and_test_landing`, `sprite_effect_send_event`,
+`sprite_effect_damp_and_test_landing`, `sprite_effect_send_event`,
 `sprite_effect_test_landing`, `tether_line_follow_actor`,
 `texture_animate_frame`, `trail_motion_fade`, `trail_motion_stop_on_hit`,
 `wrap_to_range`.

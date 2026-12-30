@@ -77,10 +77,10 @@ void ground_bits_ring_update(Game1CDEC0Emitter *arg0) {
         } while (packet->field_10 > 1.0f);
     }
 }
-s32 arc_point_throw_ground_bit(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                  s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                  s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
-    Game1944C0MovingEffectParams particle;
+s32 arc_point_throw_ground_bit(s32 unused0, s32 unused1, f32 x, f32 y, f32 z,
+                  s32 unused5, s32 unused6, s32 unused7, s32 heading, s32 unused9,
+                  s32 unused10, s32 textureIndex, s32 unused12, s32 unused13, u8 eventKey) {
+    MovingEffectParams particle;
     s16 angle;
     f32 sinAngle;
     f32 cosAngle;
@@ -92,8 +92,8 @@ s32 arc_point_throw_ground_bit(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     angle = (random_u32() % 15U) - 0x3F;
     sinAngle = effect_cos_byte((u8)angle);
     cosAngle = effect_cos_byte((u8)(angle - 0x40));
-    sinHeading = effect_cos_byte(arg8);
-    cosHeading = effect_cos_byte((u8)(arg8 - 0x40));
+    sinHeading = effect_cos_byte(heading);
+    cosHeading = effect_cos_byte((u8)(heading - 0x40));
     speed = (random_fraction() * 503.0f) + 801.0f;
     horizontalSpeed = speed * sinAngle;
     particle.vx = (s32)(horizontalSpeed * cosHeading);
@@ -102,11 +102,11 @@ s32 arc_point_throw_ground_bit(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     particle.gravity = (random_u32() % 41U) - 0x82;
     particle.fade = (random_u32() % 3U) + 6;
     particle.scaleX = particle.scaleY = (random_u32() % 451U) + 0xFA;
-    particle.x = (s32)arg2;
-    particle.y = (s32)arg3;
-    particle.z = (s32)arg4;
-    particle.fz = particle.fx = particle.fy = (s32)(arg2 * 256.0f);
-    particle.green = particle.red = particle.blue = D_8008F8D0[arg11];
+    particle.x = (s32)x;
+    particle.y = (s32)y;
+    particle.z = (s32)z;
+    particle.fz = particle.fx = particle.fy = (s32)(x * 256.0f);
+    particle.green = particle.red = particle.blue = gGroundBitIntensity[textureIndex];
     particle.env0 = 0;
     particle.env1 = 0;
     particle.env2 = 0;
@@ -115,16 +115,16 @@ s32 arc_point_throw_ground_bit(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     particle.flags = 0;
     particle.frame = 0;
     particle.step = 0;
-    switch (arg11) {
+    switch (textureIndex) {
         case 0:
-            particle.source = &D_800918A0;
+            particle.source = &gShotImpactSharedTexture;
             break;
         case 1:
-            particle.source = &D_8009187C;
+            particle.source = &gShotImpactKind17Texture;
             break;
     }
     particle.lifetime = 0xC8;
-    moving_effect_create(&particle, 0, 0, -1, arg14, 1);
+    moving_effect_create(&particle, 0, 0, -1, eventKey, 1);
     return 1;
 }
 
@@ -132,4 +132,4 @@ s32 arc_point_throw_ground_bit(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
  * This unit's complete .data section, 0x8008F8D0-0x8008F8D2 plus end-of-object padding to 0x8008F8E0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u8 D_8008F8D0[] = { 0x80, 0x80 };
+u8 gGroundBitIntensity[] = { 0x80, 0x80 };

@@ -19,18 +19,18 @@ typedef struct Game20F9A0SpawnConfig {
     u8 pad7;
 } Game20F9A0SpawnConfig;
 
-typedef struct Game20BDA0Entry {
-    s16 unk0;
-    s16 unk2;
-    s8 unk4;
+typedef struct MatchRule {
+    s16 label;
+    s16 level;
+    s8 settingsIndex;
     s8 team;
-    s8 unk6;
-    s8 unk7;
-    s8 unk8;
+    s8 introIndex;
+    s8 resultIndex;
+    s8 appearance;
     s8 unk9;
-} Game20BDA0Entry;
+} MatchRule;
 
-typedef struct Game20BDA0Teams {
+typedef struct MatchTeamMode {
     s8 teams;
     s8 minPlayers;
     s8 maxPlayers;
@@ -40,18 +40,18 @@ typedef struct Game20BDA0Teams {
     s8 teamSizeLarge;
     s8 otherTeamSize;
     s8 colors[4];
-} Game20BDA0Teams;
+} MatchTeamMode;
 
 typedef struct {
-    s16 value;
+    s16 level;
     s8 alternate;
     s8 selected;
-} Game20F9A0Selection;
+} MatchCutscene;
 
-typedef struct Game20F9A0Sound {
+typedef struct MenuStopMusic {
     u16 start;
     u16 stop;
-} Game20F9A0Sound;
+} MenuStopMusic;
 
 typedef struct Game20F9A0SpawnPosition {
     s16 x;
@@ -72,7 +72,7 @@ typedef struct Game20F9A0SpawnPosition {
  * (menu_update_bots, match_start, match_start_intro, menu_update_results).
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u8 D_800AB570[10] = { 0, 5, 3, 1, 4, 6, 2, 7, 8, 9 };
+const u8 gMatchMenuPages[10] = { 0, 5, 3, 1, 4, 6, 2, 7, 8, 9 };
 const Game20F9A0SpawnConfig gMenuCharacterTable[22] = {
     { 0.07f, 0, 128, 4, 0 },
     { 0.08f, 0, 176, 37, 0 },
@@ -110,7 +110,7 @@ const s8 gOptionRecords[61] = {
     -57, 127, -65, 122, -62, 43, 44, -1, -17, -1, -16, -63,
     127,
 };
-const Game20BDA0Entry gMatchRules[13] = {
+const MatchRule gMatchRules[13] = {
     { 22, 26, 0, 0, 0, 0, 1, 0 },
     { 22, 36, 1, -8, 1, 1, 8, 0 },
     { 22, 63, 3, 4, 5, 5, 9, 0 },
@@ -125,7 +125,7 @@ const Game20BDA0Entry gMatchRules[13] = {
     { 35, 51, 8, -6, -1, -2, 11, 0 },
     { 37, 51, 9, -6, -1, -2, 11, 0 },
 };
-const Game20BDA0Teams gTeamModes[5] = {
+const MatchTeamMode gTeamModes[5] = {
     { 4, 0, 8, 2, 0, 4, 1, 0, { 0, 1, 2, 3 } },
     { 2, 4, 8, 2, 4, 4, 2, 0, { 0, 1, -1, -1 } },
     { 2, 0, 12, 8, 0, 12, 8, 2, { 9, 5, -1, -1 } },
@@ -138,8 +138,10 @@ const s32 gMatchOptionMasks[10] = {
 };
 const s16 gMatchHudFlagTable[10] = { 0x15, 0xC14, 0x1C, 0x4014, 0xC14, 0x54, 0x114, (s16)0xA014, 0x94, 0x94 };
 const s16 gMatchFlagTable[10] = { 0x100, 0, 0xB, 0x300, 0, 0x21, 0, 0, 0x100, 0x140 };
-const Game20F9A0Selection D_800AB7A4[6] = { { 26, 1, 1 }, { 36, 1, 1 }, { 45, 1, 3 }, { 43, 1, 2 }, { 48, 3, 4 }, { 63, 1, 3 } };
-const Game20F9A0Selection D_800AB7BC[6] = { { 26, 2, 3 }, { 36, 2, 2 }, { 48, 1, 5 }, { 45, 2, 4 }, { 43, 4, 3 }, { 63, 2, 4 } };
+const MatchCutscene gMatchIntroScenes[6] = { { 26, 1, 1 }, { 36, 1, 1 }, { 45, 1, 3 }, { 43, 1, 2 }, { 48, 3, 4 },
+    { 63, 1, 3 } };
+const MatchCutscene gMatchResultScenes[6] = { { 26, 2, 3 }, { 36, 2, 2 }, { 48, 1, 5 }, { 45, 2, 4 }, { 43, 4, 3 },
+    { 63, 2, 4 } };
 
 void osInvalDCache(void *, s32);
 void osWritebackDCache(void *, s32);
@@ -157,11 +159,11 @@ void match_start(void);
 s8 gPauseCloseFrames = 0;
 
 void menu_update_in_play(void) {
-    static s8 D_8008FEF4 = 0;
+    static s8 sPausePrevStickX = 0;
     s8 stickX;
     s8 stickY;
     u8 blocked;
-    u8 single;
+    u8 singleChoice;
     s32 i;
     s32 offset;
     s32 count;
@@ -177,9 +179,9 @@ void menu_update_in_play(void) {
     gMenuFade = 0;
     sound = 0;
     blocked = 0;
-    single = D_8008FDB8;
+    singleChoice = gPauseSingleChoice;
     if (gLevel == LEVEL_WFRONTEND_HELL) {
-        single = 1;
+        singleChoice = 1;
     }
     if ((gCutsceneState[0] != 1) || (gLevel != LEVEL_W5_THRONE_ROOM) || (gCutsceneIndex[0] != 1)) {
         if (fade_covers_all_views() != 0) {
@@ -199,19 +201,19 @@ void menu_update_in_play(void) {
                 gPauseStarted = 1;
                 gPausePlayer = i;
                 gMenuChoice = 0;
-                D_8008FEF4 = gPlayerPadState[i].stick_y;
+                sPausePrevStickX = gPlayerPadState[i].stick_y;
                 gPauseCooldown = 10;
             }
         }
     }
-    if ((gPaused == 0) && (D_800D2E48 != 0xC7)) {
+    if ((gPaused == 0) && (gCurrentEventScriptKey != 0xC7)) {
         gPlayTicks += gFrameTicks;
         if (gPlayTicks >= 60) {
             gPlayTicks -= 60;
             gPlaySeconds++;
         }
     }
-    if ((gMultiplayer != 0) && (gPauseRequested == 0) && (D_800E0BE3 >= 3)) {
+    if ((gMultiplayer != 0) && (gPauseRequested == 0) && (gMatchTimeLimitMinutes >= 3)) {
         x = 0xC6;
         // One source line: the ROM schedules 0x151DDE84 before the branch at 0x151DDE90; split over lines it scores 120.
         if (gViewLastIndex > 0) { x = 0x64; }
@@ -249,7 +251,7 @@ void menu_update_in_play(void) {
         stickX = pad->stick_x;
         stickY = pad->stick_y;
         if (gMenuChoice < count) {
-            if (((D_8008FEF4 < 0x1F) && (stickX >= 0x1F)) || ((D_8008FEF4 >= -0x1E) && (stickX < -0x1E))) {
+            if (((sPausePrevStickX < 0x1F) && (stickX >= 0x1F)) || ((sPausePrevStickX >= -0x1E) && (stickX < -0x1E))) {
                 if (gMenuChoice == 2) {
                     gMenuChoice = 0;
                 } else {
@@ -258,7 +260,8 @@ void menu_update_in_play(void) {
                 sound = 0x62D;
             }
             if ((gMenuChoice != 0) && (count == 3) &&
-                (((D_800E0A85 >= -0x1E) && (stickY < -0x1E)) || ((D_800E0A85 < 0x1F) && (stickY >= 0x1F)))) {
+                (((gPausePrevStickY >= -0x1E) && (stickY < -0x1E)) ||
+                 ((gPausePrevStickY < 0x1F) && (stickY >= 0x1F)))) {
                 sound = 0x62D;
                 if (gMenuChoice == 2) {
                     gMenuChoice = 1;
@@ -266,18 +269,19 @@ void menu_update_in_play(void) {
                     gMenuChoice = 2;
                 }
             }
-        } else if (((D_8008FEF4 >= -0x1E) && (stickX < -0x1E)) || ((D_8008FEF4 < 0x1F) && (stickX >= 0x1F))) {
+        } else if (((sPausePrevStickX >= -0x1E) && (stickX < -0x1E)) ||
+                   ((sPausePrevStickX < 0x1F) && (stickX >= 0x1F))) {
             gPauseConfirmYes = 1 - gPauseConfirmYes;
             sound = 0x62D;
         }
-        D_8008FEF4 = stickX;
-        D_800E0A85 = stickY;
+        sPausePrevStickX = stickX;
+        gPausePrevStickY = stickY;
         hud_set_primary_rgba(0xFF, 0xFF, 0xFF, gHudFade);
         y = offset + 0x73;
         // RULE-EXCEPTION: mask without effect on a u8 (ruling of 2026-12-25): the ROM has
         // no andi; the lbu at 0x151DE188 takes $t9 instead of $t7, so one more temporary was used before it.
         // The mask value is a guess (0x1FF and 0xFFFF also score 0); without it 760.
-        if (single & 0xFF) {
+        if (singleChoice & 0xFF) {
             gMenuChoice = 0;
             hud_queue_layout_at(0x94, y, 1, (u8 *)"#\0", 0xD);
         } else {
@@ -294,7 +298,7 @@ void menu_update_in_play(void) {
         }
         hud_set_layout_position(0x53, y);
         if (gMenuChoice < count) {
-            if (!single) {
+            if (!singleChoice) {
                 // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): i holds the
                 // pad index, then the menu row; the ROM keeps the row in $v0 with the loop counter's home 0x90(sp)
                 // (sw 0x151DE324, lw 0x151DE348). A separate local takes $s0 and scores 535.
@@ -350,15 +354,15 @@ void menu_update_in_play(void) {
                     }
                     addr = func_151DDB94(-0xF81);
                     osWritebackDCache(p, 0x10);
-                    osPiStartDma(&D_800388E0, 0, 0, addr, p, 0x10, &D_80038908[0]);
-                    func_10023440(&D_80038908[0], NULL, 1);
+                    osPiStartDma(&gMenuRomRequest, 0, 0, addr, p, 0x10, &gRomBlockingQueues[0]);
+                    func_10023440(&gRomBlockingQueues[0], NULL, 1);
                     osInvalDCache(p, 0x10);
                     p[0] -= 0x3E0EF0F0;
                     p[1] -= 0x3E0EF0F0;
                     if ((p[0] != 0x3050A14A) || (p[1] != 0xBCFCF506)) {
-                        osPiStartDma(&D_800388E0, 0, 0, random_u32() & 0xFFFF,
-                                      (void *)((random_u32() & 0xFFFFE) + 0x80300000), 0x100, &D_80038908[0]);
-                        func_10023440(&D_80038908[0], NULL, 1);
+                        osPiStartDma(&gMenuRomRequest, 0, 0, random_u32() & 0xFFFF,
+                                      (void *)((random_u32() & 0xFFFFE) + 0x80300000), 0x100, &gRomBlockingQueues[0]);
+                        func_10023440(&gRomBlockingQueues[0], NULL, 1);
                     }
                     gMenuChoice -= 2;
                 }
@@ -401,7 +405,7 @@ void menu_update_boot_logos(void) {
     if (var_v0 >= 0x349) {
         gMenuIgnoreFrames = 2;
         gMenuScreen = 1;
-        D_800D2E40 = 0;
+        gChapterReplayMode = 0;
         level_request_change(6, LEVEL_WFRONTEND_TABLE, 0, 0, 1);
         gMenuFade = 0xFF;
     }
@@ -421,7 +425,7 @@ void options_request_load(void);
 void menu_update_title_intro(void) {
     gMenuFadeSpeed = 4;
     gMenuFade = 0;
-    if (D_8008FE30 == 0) {
+    if (gOptionsLoaded == 0) {
         options_request_load();
     }
 }
@@ -429,7 +433,7 @@ void menu_update_title_intro(void) {
 void level_request_change(s32, s32, s32, s32, s32);
 
 void menu_open_title(void) {
-    D_800D2E40 = 0;
+    gChapterReplayMode = 0;
     level_request_change(6, LEVEL_FRONTEND, 0, 0, 1);
     gMenuScreen = 3;
     gMenuStep = 1;
@@ -460,14 +464,14 @@ void menu_update_bots(void);
 void menu_update_teams(void);
 void menu_update_results_page(void);
 void menu_update_fade_in(void);
-void func_151E7DC0(void);
+void menu_set_title_lamps(void);
 void menu_characters_reset(void);
 void ui_text_entry_key_models_load(void);
 
 s8 gCheatEntryOpen = 0;
 
 void menu_update_title(void) {
-    static s16 D_8008FEFC = 0xF0;
+    static s16 sTitlePromptTicks = 0xF0;
     s32 i;
     s32 j;
 
@@ -477,7 +481,7 @@ void menu_update_title(void) {
         if (state == 0) {
             ui_text_entry_key_models_load();
             save_reset_state();
-            func_151E7DC0();
+            menu_set_title_lamps();
             menu_characters_reset();
         }
         if (gTitleLoadStep < 4) {
@@ -487,11 +491,11 @@ void menu_update_title(void) {
         }
         gTitleLoadStep++;
         // RULE-EXCEPTION: goto (ruling of 2026-12-25): the ROM jumps from here past the
-        // D_8008FE30 test (b at 0x151DE974) and leaves the delay slot of the branch at 0x151DE904 empty.
+        // gOptionsLoaded test (b at 0x151DE974) and leaves the delay slot of the branch at 0x151DE904 empty.
         // Without it (else if) that slot is filled and the score is 1575.
         goto loaded;
     }
-    if (D_8008FE30 == 0) {
+    if (gOptionsLoaded == 0) {
         options_request_load();
     }
 loaded:
@@ -553,8 +557,8 @@ loaded:
         }
         if (gMenuState->stickX[i] >= -0x31 && gMenuState->stickX[i] < 0x32) {
             gMenuState->holdX[i] = 0;
-            D_8008FDDC &= ~mask;
-        } else if (!(D_8008FDDC & mask)) {
+            gMenuStickXBlockMask &= ~mask;
+        } else if (!(gMenuStickXBlockMask & mask)) {
             gMenuState->holdX[i] += gFrameTicks;
             if (gMenuState->holdX[i] >= 0x33) {
                 gMenuState->holdX[i] = 0x28;
@@ -575,29 +579,29 @@ loaded:
     if (gCutsceneState[0] == 1) {
         D_8008FE24 = 0;
         if (gMenuTicks < 0x546 && gPlayerPadPressed[0] != 0) {
-            D_8008FD84 = 1;
+            gCutsceneFrontendSkipRequest = 1;
         }
     } else {
-        if (D_8008FEFC > 0) {
-            D_8008FEFC -= gFrameTicks;
-            if (D_8008FEFC >= 0x3D) {
+        if (sTitlePromptTicks > 0) {
+            sTitlePromptTicks -= gFrameTicks;
+            if (sTitlePromptTicks >= 0x3D) {
                 s32 alpha;
 
-                if (D_8008FEFC >= 0xB5) {
-                    alpha = 0xFF - ((D_8008FEFC - 0xB4) << 3);
+                if (sTitlePromptTicks >= 0xB5) {
+                    alpha = 0xFF - ((sTitlePromptTicks - 0xB4) << 3);
                     if (alpha < 0) {
                         alpha = 0;
                     }
                 } else {
-                    alpha = (D_8008FEFC - 0x3C) << 3;
+                    alpha = (sTitlePromptTicks - 0x3C) << 3;
                     if (alpha >= 0x100) {
                         alpha = 0xFF;
                     }
-                    if (alpha == 0xFF && D_8008FEFC >= 0x79) {
-                        D_8008FEFC = 0x8C;
+                    if (alpha == 0xFF && sTitlePromptTicks >= 0x79) {
+                        sTitlePromptTicks = 0x8C;
                     }
                     if (gMenuState->buttons & 0x10) {
-                        D_8008FEFC = 0x78;
+                        sTitlePromptTicks = 0x78;
                     }
                 }
                 hud_set_primary_rgba(0xFF, 0x32, 0x32, alpha - (alpha >> 2));
@@ -728,7 +732,7 @@ void menu_update_options(void) {
                 gActorCurrent = actor;
                 gDebugActorIndex = gActorCurrent - gActors;
                 actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
-                actor->unk21C = 0;
+                actor->scriptTimer = 0;
                 actor->unk_201 = 0x14;
             }
             gMenuPageNext = -1;
@@ -746,7 +750,7 @@ void menu_update_options(void) {
         if (gOptionCursor == 9 && (gMenuState->buttons & 0xC)) {
             sound_apply_output_option();
             music_stop(gMenuMusic, 0);
-            gMenuMusic = music_play_sound_option(D_800E0BE9);
+            gMenuMusic = music_play_sound_option(gSoundOption);
         }
         buttons = gMenuState->buttons;
         if ((buttons & 0x10) && gOptionCursor == 0x15 && gMenuMarkerMove == 0.0f) {
@@ -767,9 +771,9 @@ void menu_update_options(void) {
             hud_set_primary_rgba(0xFF, 0, 0, alpha);
             hud_queue_layout_at(0x94, 0x14, 0x81, (u8 *)"#\0", 0x10);
         }
-        D_800BE9EC = 0;
-        if (gCheatFlags & 0x400000) D_800BE9EC = 1;
-        if (gCheatFlags & 0x800000) D_800BE9EC = 2;
+        gActorScriptCheatMode = 0;
+        if (gCheatFlags & 0x400000) gActorScriptCheatMode = 1;
+        if (gCheatFlags & 0x800000) gActorScriptCheatMode = 2;
     }
 }
 u8 chapter_load_tasks(s32, s32 *);
@@ -801,39 +805,39 @@ void menu_update_chapters(void) {
     s32 colorIndex;
     s32 red;
     s32 sound;
-    s8 previous;
+    s8 previousChapter;
     s8 row;
     u8 loaded;
     s32 green;
     s32 blue;
     s32 fade;
     s8 list[24];
-    static u8 D_8008FF08[27] = {
+    static u8 sChapterColors[27] = {
         0xD0, 0x3A, 0xFF, 0x70, 0xB0, 0x31, 0xFF, 0x29, 0x16, 0xFF, 0xD9, 0x00, 0xD1, 0x64,
         0x00, 0xFF, 0x80, 0x00, 0x98, 0x83, 0x95, 0x29, 0xA6, 0x60, 0xFF, 0xD9, 0x00,
     };
-    static s8 D_8008FF24 = 0;
-    static s8 D_8008FF28 = -1;
-    static s8 D_8008FF2C = 1;
-    static u8 D_8008FF30 = 0;
+    static s8 sSubChapterScrollY = 0;
+    static s8 sPreviousSubChapter = -1;
+    static s8 sChapterStep = 1;
+    static u8 sSubChapterPulseTicks = 0;
 
     sound = 0;
     fade = gMenuTravelFade;
     do {
-        previous = gChapterSelected;
+        previousChapter = gChapterSelected;
         retry = 0;
         if (gMenuPageNext == 1) {
             gChapterSelected--;
             if (gChapterSelected < 0) {
                 gChapterSelected = 8;
             }
-            D_8008FF2C = -1;
+            sChapterStep = -1;
         } else if (gMenuPageNext == 2) {
             gChapterSelected++;
             if (gChapterSelected >= 9) {
                 gChapterSelected = 0;
             }
-            D_8008FF2C = 1;
+            sChapterStep = 1;
         }
         do {
             firstName = 1;
@@ -878,7 +882,7 @@ void menu_update_chapters(void) {
                     }
                 }
                 chapter_free_tasks();
-                if (gChapterSelected == 8 && D_800BE3DE != 0 && !(mask & 8)) {
+                if (gChapterSelected == 8 && gChapter8Task3Unlocked != 0 && !(mask & 8)) {
                     mask |= 8;
                     count++;
                 }
@@ -887,7 +891,7 @@ void menu_update_chapters(void) {
                 count = 1;
             }
             if (count == 0) {
-                gChapterSelected += D_8008FF2C;
+                gChapterSelected += sChapterStep;
                 if (gChapterSelected >= 9) {
                     gChapterSelected = 0;
                 }
@@ -897,11 +901,11 @@ void menu_update_chapters(void) {
             }
         } while (count == 0);
         if (gMenuPageNext == 1 || gMenuPageNext == 2) {
-            if (previous == gChapterSelected) {
+            if (previousChapter == gChapterSelected) {
                 gMenuPageNext = -1;
             } else {
                 gMenuPageNext += 2;
-                gChapterSelected = previous;
+                gChapterSelected = previousChapter;
             }
             retry = 1;
         }
@@ -915,13 +919,13 @@ void menu_update_chapters(void) {
                 if (gChapterSelected < 0) {
                     gChapterSelected = 8;
                 }
-                D_8008FF2C = -1;
+                sChapterStep = -1;
             } else {
                 gChapterSelected++;
                 if (gChapterSelected >= 9) {
                     gChapterSelected = 0;
                 }
-                D_8008FF2C = 1;
+                sChapterStep = 1;
             }
             gMenuPageNext = -1;
         }
@@ -936,32 +940,32 @@ void menu_update_chapters(void) {
     if (alpha >= 0xFE) {
         alpha = 0xFF;
     }
-    if (D_8008FF24 > 0) {
-        D_8008FF24 -= 2;
-    } else if (D_8008FF24 < 0) {
-        D_8008FF24 += 2;
+    if (sSubChapterScrollY > 0) {
+        sSubChapterScrollY -= 2;
+    } else if (sSubChapterScrollY < 0) {
+        sSubChapterScrollY += 2;
     }
-    if (D_8008FF24 == 0 && gMenuPageFade == 0xFF) {
-        if (D_800BE91B < -0x31) {
-            D_8008FF28 = gSubChapterCursor;
+    if (sSubChapterScrollY == 0 && gMenuPageFade == 0xFF) {
+        if (gFirstPadStickY < -0x31) {
+            sPreviousSubChapter = gSubChapterCursor;
             gSubChapterCursor++;
-            D_8008FF24 = -10;
+            sSubChapterScrollY = -10;
             sound = 0x4FF;
-        } else if (D_800BE91B >= 0x32) {
-            D_8008FF28 = gSubChapterCursor;
+        } else if (gFirstPadStickY >= 0x32) {
+            sPreviousSubChapter = gSubChapterCursor;
             gSubChapterCursor--;
-            D_8008FF24 = 10;
+            sSubChapterScrollY = 10;
             sound = 0x4FF;
         }
     }
     if (gSubChapterCursor < 0) {
         gSubChapterCursor = 0;
-        D_8008FF24 = 0;
+        sSubChapterScrollY = 0;
         sound = 0;
     }
     if (gSubChapterCursor >= count) {
         gSubChapterCursor = count - 1;
-        D_8008FF24 = 0;
+        sSubChapterScrollY = 0;
         sound = 0;
     }
     hud_set_primary_rgba(0xFF, 0xFF, 0xFF, alpha);
@@ -980,7 +984,7 @@ void menu_update_chapters(void) {
         y = 0x2F;
         height = count * 11;
     } else {
-        y = 0x45 - gSubChapterCursor * 11 - D_8008FF24;
+        y = 0x45 - gSubChapterCursor * 11 - sSubChapterScrollY;
         height = 0x37;
         if (y >= 0x30) {
             y = 0x2F;
@@ -989,23 +993,23 @@ void menu_update_chapters(void) {
     row = -1;
     i = count - 3;
     for (j = -3; j < count + 3; j++) {
-        glow = D_8008FF24 * 12;
+        glow = sSubChapterScrollY * 12;
         if (glow < 0) {
             glow = -glow;
         }
         if (i == gSubChapterCursor) {
             glow = 0xFF - glow;
             if (glow == 0xFF) {
-                pulse = (D_8008FF30 * 2) & 0x7F;
+                pulse = (sSubChapterPulseTicks * 2) & 0x7F;
                 if (pulse >= 0x40) {
                     pulse = 0x7F - pulse;
                 }
                 glow = pulse + 0xC0;
-                D_8008FF30 += gFrameTicks;
+                sSubChapterPulseTicks += gFrameTicks;
             } else {
-                D_8008FF30 = 0x1F;
+                sSubChapterPulseTicks = 0x1F;
             }
-        } else if (D_8008FF28 == i) {
+        } else if (sPreviousSubChapter == i) {
             glow += 0x80;
         } else {
             glow = 0x80;
@@ -1029,9 +1033,9 @@ void menu_update_chapters(void) {
         if (opacity > alpha) {
             opacity = alpha;
         }
-        red = (D_8008FF08[colorIndex] * glow) >> 8;
-        green = (D_8008FF08[colorIndex + 1] * glow) >> 8;
-        blue = (D_8008FF08[colorIndex + 2] * glow) >> 8;
+        red = (sChapterColors[colorIndex] * glow) >> 8;
+        green = (sChapterColors[colorIndex + 1] * glow) >> 8;
+        blue = (sChapterColors[colorIndex + 2] * glow) >> 8;
         hud_set_primary_rgba(red, green, blue, opacity);
         if (y >= 0x46 && y < height + 0x50 && row == 0) {
             hud_queue_layout_at(0x94, y + 0xF, 0x81, gChapterTexts[firstName + list[i]]);
@@ -1213,7 +1217,7 @@ void menu_update_match_select(void) {
                 gMenuState->setupScreen = gMenuPageNext;
                 if (gMenuPageNext == 2) {
                     gOptionsChanged = 0;
-                    D_8008FDDC = 1;
+                    gMenuStickXBlockMask = 1;
                     gOptionCursor = 0;
                 }
                 match_options_load();
@@ -1277,7 +1281,7 @@ void menu_update_match_select(void) {
             x = 0x8C - ((count * 28) >> 1);
             for (i = 0; i < count; i++) {
                 hud_set_layout_position(0x53, x);
-                v = gMatchRules[sum + i].unk0;
+                v = gMatchRules[sum + i].label;
                 if (i == sel && gMenuChoice == 0) {
                     v++;
                 }
@@ -1333,7 +1337,7 @@ void menu_update_match_options(void) {
     hud_set_primary_rgba(0xFF, 0xFF, 0xFF, 0xFF);
     hud_queue_layout_at(0x94, 0x7E, 1, (u8 *)"#\0", 0x1A);
     hud_set_layout_flags(0x81);
-    sp24 = gMatchOptionMasks[gMatchRules[gMenuState->rules].unk4];
+    sp24 = gMatchOptionMasks[gMatchRules[gMenuState->rules].settingsIndex];
     if (gMenuPageNext == 0) {
         gMenuState->buttons &= 0xFFDF;
         var_v1 = gMenuPageFade - (gFrameTicks << 5);
@@ -1446,7 +1450,7 @@ void menu_update_join(void) {
         limit = 4;
     }
     gMenuCharactersShown = 0;
-    if (mode == 5 && gMatchRules[gMenuState->rules].unk8 != 8) {
+    if (mode == 5 && gMatchRules[gMenuState->rules].appearance != 8) {
         if (gMenuCharacters[0] == NULL) {
             menu_spawn_character(0, gMenuCharacterChoices[0]);
         }
@@ -1566,7 +1570,7 @@ void menu_update_bots(void) {
         gMenuPageFade = alpha;
     }
     hud_set_primary_rgba(0xFF, 0xFF, 0xFF, alpha);
-    limits = gCharacterLimits[D_8008FEE4[-gMatchRules[gMenuState->rules].team - 1]];
+    limits = gCharacterLimits[gBotLimitRows[-gMatchRules[gMenuState->rules].team - 1]];
     limit = *(limits - 1 + gJoinedPlayerCount);
     for (i = 0; i < gJoinedPlayerCount; i++) {
         if (gMenuSlotPlayers[i] >= 0) {
@@ -1604,7 +1608,7 @@ void menu_update_bots(void) {
         gMenuScreen = 7;
         gMenuFadeSpeed = 8;
         sound_play_with_pan(0x500, 0x7D00, 0x40, 0, 0);
-        if (gMatchRules[gMenuState->rules].unk6 == -1) {
+        if (gMatchRules[gMenuState->rules].introIndex == -1) {
             gMenuFadeCallback = match_start;
         } else {
             gMenuFadeCallback = match_start_intro;
@@ -1627,16 +1631,16 @@ void menu_update_bots(void) {
     }
     gMenuState->buttons &= 0xFFDF;
 }
-typedef struct Game20BDA0Offsets {
+typedef struct MatchTeamOffsets {
     s8 offsets[4];
-} Game20BDA0Offsets;
+} MatchTeamOffsets;
 
 s32 match_add_partners(s32 *);
-Game20BDA0Offsets D_8008FF34 = { { -12, -12, -12, -12 } };
+MatchTeamOffsets gTeamLabelOffsets = { { -12, -12, -12, -12 } };
 void menu_update_teams(void) {
     s32 alpha;
     s32 i;
-    const Game20BDA0Teams *entry;
+    const MatchTeamMode *entry;
     s8 minPlayers;
     s8 maxPlayers;
     s32 picks[4];
@@ -1648,7 +1652,7 @@ void menu_update_teams(void) {
     s16 x;
     s16 xs[4];
     s16 ys[4];
-    Game20BDA0Offsets offs;
+    MatchTeamOffsets labelOffsets;
     s8 maxs[4];
     s8 rows[4];
     s32 sound;
@@ -1660,7 +1664,7 @@ void menu_update_teams(void) {
     s16 slot;
 
     sound = 0;
-    offs = D_8008FF34;
+    labelOffsets = gTeamLabelOffsets;
     if (gMenuPageNext != -1) {
         gMenuState->buttons &= 0xFFDF;
         alpha = gMenuPageFade - (gFrameTicks << 5);
@@ -1856,12 +1860,12 @@ void menu_update_teams(void) {
     for (i = 0; i < slot; i++) {
         team = gMenuSlotTeams[i];
         if (slot == gTeamCount) {
-            offs.offsets[team] = 0;
+            labelOffsets.offsets[team] = 0;
         }
-        x = xs[team] + offs.offsets[team];
+        x = xs[team] + labelOffsets.offsets[team];
         y = ys[team];
-        offs.offsets[team] = -offs.offsets[team];
-        if (offs.offsets[team] < 0) {
+        labelOffsets.offsets[team] = -labelOffsets.offsets[team];
+        if (labelOffsets.offsets[team] < 0) {
             ys[team] += 0x18;
         }
         hud_set_layout_position(x, y);
@@ -1898,7 +1902,7 @@ void match_options_load(void) {
     MatchSettings *record;
     s32 index;
 
-    index = gMatchRules[gMenuState->rules].unk4;
+    index = gMatchRules[gMenuState->rules].settingsIndex;
     record = &gMatchSettings[index];
     if (record->botLevel >= 5) {
         record->botLevel = 4;
@@ -1952,7 +1956,7 @@ void match_options_store(void) {
     MatchSettings *record;
     s32 index;
 
-    index = gMatchRules[gMenuState->rules].unk4;
+    index = gMatchRules[gMenuState->rules].settingsIndex;
     record = &gMatchSettings[index];
     record->unk_00 = 0;
     record->lives = gOptions[2];
@@ -1997,7 +2001,7 @@ s32 match_add_partners(s32 *arg0) {
         gMatchPartnerSlots[0] = 0;
         gMatchPartnerSlots[1] = 0;
     }
-    if (gMatchRules[gMenuState->rules].unk8 == 8) {
+    if (gMatchRules[gMenuState->rules].appearance == 8) {
         mask = 0;
         count = 0;
         if (gOptions[14] != 0) {
@@ -2060,14 +2064,14 @@ void bzero(void *, u32);
 
 void match_start(void) {
     s32 i;
-    // RULE-EXCEPTION: frame, the reference keeps an untouched home at 0x48(sp); passing D_8008FF37[gMatchSlotCount] directly gives frame 0x48 not 0x50 (score 124)
-    s32 tableValue;
+    // RULE-EXCEPTION: frame, the reference keeps an untouched home at 0x48(sp); passing gMatchViewModesOneBased[gMatchSlotCount] directly gives frame 0x48 not 0x50 (score 124)
+    s32 viewMode;
     s32 flags;
-    s32 value;
+    s32 level;
     s32 count;
     s32 mask;
     s32 slot;
-    const Game20BDA0Entry *mode;
+    const MatchRule *mode;
     s32 used;
 
     mode = &gMatchRules[gMenuState->rules];
@@ -2097,11 +2101,11 @@ void match_start(void) {
     gPlayerPads[1] = 0xFF;
     gPlayerPads[2] = 0xFF;
     gPlayerPads[3] = 0xFF;
-    value = mode->unk2;
+    level = mode->level;
     gMatchFreeForAll = mode->team < 0;
-    flags = gMatchOptionMasks[mode->unk4];
-    gMatchHudFlags = gMatchHudFlagTable[mode->unk4];
-    gMatchFlags = gMatchFlagTable[mode->unk4] | 1;
+    flags = gMatchOptionMasks[mode->settingsIndex];
+    gMatchHudFlags = gMatchHudFlagTable[mode->settingsIndex];
+    gMatchFlags = gMatchFlagTable[mode->settingsIndex] | 1;
     if (flags & 0x80000) {
         gRaceReversed = gOptions[0x13];
     } else {
@@ -2134,12 +2138,12 @@ void match_start(void) {
     gStartingLives = gOptions[2];
     gStartingGrenades = 3;
     gStartingScore = 0;
-    D_800D2132 = 0;
+    gLevelChangeAirUsedTicks = 0;
     gMatchScoreTarget = gOptions[4];
     if (gOptions[3] >= 3) {
         gStartingLives = 99;
     }
-    if (mode->unk8 == 8) {
+    if (mode->appearance == 8) {
         // RULE-EXCEPTION: loop form, the reference's unrolled fill stores -4..-1(v1) in order from 0x151E2B8C and keeps mask in ra; a for loop scores 1256
         i = 0;
         do {
@@ -2173,7 +2177,7 @@ void match_start(void) {
         mask |= 1 << i;
         gMatchSlotCount++;
     }
-    if (mode->unk8 != 8) {
+    if (mode->appearance != 8) {
         if (gMenuCharactersShown != 0) {
             for (i = 0; gMenuSlotPlayers[i] >= 0 && i != 4; i++) {
                 gPlayerAppearances[i] = gMenuCharacterTable[gMenuCharacterChoices[i]].appearance;
@@ -2183,7 +2187,7 @@ void match_start(void) {
             count = 0;
         }
         for (i = count; i < 16; i++) {
-            gPlayerAppearances[i] = mode->unk8;
+            gPlayerAppearances[i] = mode->appearance;
             // RULE-EXCEPTION: loop form, as one else-if chain the -1 constant takes s0 and the frame is 0x58 not 0x50 (score 2129); a continue on the first arm alone also scores 0
             if (gMenuState->rules == 7) {
                 if (gMenuSlotPlayers[i] < -1) {
@@ -2205,9 +2209,9 @@ void match_start(void) {
                 }
                 continue;
             }
-            if (gMenuSlotTeams[i] != 0 && mode->unk8 == 4) {
+            if (gMenuSlotTeams[i] != 0 && mode->appearance == 4) {
                 gPlayerAppearances[i] = 3;
-            } else if (gMenuSlotPlayers[i] < -1 && mode->unk8 == 0xB) {
+            } else if (gMenuSlotPlayers[i] < -1 && mode->appearance == 0xB) {
                 gPlayerAppearances[i] = (i & 3) + 0xC;
             }
         }
@@ -2257,13 +2261,13 @@ void match_start(void) {
     gTeamScoresShown[1] = 0;
     menu_check_code();
     gMatchOver = 0;
-    D_800D2E40 = 0;
+    gChapterReplayMode = 0;
     gMatchFirstAppearance = gPlayerAppearances[0];
-    tableValue = D_8008FF37[gMatchSlotCount];
-    level_request_change(6, value, 0, tableValue, mask);
+    viewMode = gMatchViewModesOneBased[gMatchSlotCount];
+    level_request_change(6, level, 0, viewMode, mask);
 }
 void task_reset_all(void);
-void func_1509CC94();
+void chapter_complete_start_dependencies();
 void task_propagate_related_completion(s32);
 u8 chapter_load_tasks(s32, s32 *);
 void chapter_free_tasks(void);
@@ -2274,26 +2278,26 @@ void menu_check_code(void);
 void level_request_change(s32, s32, s32, s32, s32);
 
 void chapter_start(void) {
-    s32 sp2C;
-    s32 sp28;
-    s32 sp24;
+    s32 sceneCount;
+    s32 taskId;
+    s32 startScore;
 
-    sp24 = 0;
-    if (D_8008FDB4 != 0) {
-        sp28 = D_8008FDAC;
+    startScore = 0;
+    if (gChapterOverrideMode != 0) {
+        taskId = gChapterTaskOverride;
     } else {
-        chapter_load_tasks(gChapterSelected, &sp2C);
-        chapter_get_task(gChapterSelected, gSubChapterSelected, &sp28, &sp24);
+        chapter_load_tasks(gChapterSelected, &sceneCount);
+        chapter_get_task(gChapterSelected, gSubChapterSelected, &taskId, &startScore);
         chapter_free_tasks();
     }
     task_reset_all();
-    func_1509CC94(sp28);
-    task_propagate_related_completion(sp28);
-    gNextLevel = task_get_level(sp28);
-    player_set_stat(0, 9, sp24);
-    gStoryScore = sp24;
-    gLevelEntrances[0] = task_get_entrance(sp28);
-    if (D_8008FDB4 == 2) {
+    chapter_complete_start_dependencies(taskId);
+    task_propagate_related_completion(taskId);
+    gNextLevel = task_get_level(taskId);
+    player_set_stat(0, 9, startScore);
+    gStoryScore = startScore;
+    gLevelEntrances[0] = task_get_entrance(taskId);
+    if (gChapterOverrideMode == 2) {
         gLevelEntrances[0] = gDemoEntrance;
     }
     gMatchPartnerCount = 0;
@@ -2314,8 +2318,8 @@ void chapter_start(void) {
     gRespawnAfterDeath = 0;
     gTeamSize = 1;
     menu_check_code();
-    *(u8 *)&D_800D2E40 = 1;
-    level_request_change(6, gNextLevel, task_get_entrance(sp28), 0, 1);
+    *(u8 *)&gChapterReplayMode = 1;
+    level_request_change(6, gNextLevel, task_get_entrance(taskId), 0, 1);
 }
 /* Call context: level_request_change: unique active declaration in the allowed source */
 void level_request_change(s32, s32, s32, s32, s32);
@@ -2337,7 +2341,7 @@ void game_continue(void) {
     gPlayersAliveWithBots = 1;
     gRaceReversed = 0;
     gMenuScreen = 0;
-    D_800D2E40 = 0;
+    gChapterReplayMode = 0;
     level_request_change(6, (s32) gCheckpointLevel, (s32) gCheckpointEntrance, 0, 1);
     *(u8 *)&gWipeOpenOnLoad = 1;
     gTeamSize = 1;
@@ -2713,19 +2717,19 @@ void menu_update_match_intro(void) {
 void cutscene_start(s32, s32, s32, s32, s32);
 
 void match_start_intro(void) {
-    const Game20F9A0Selection *entry;
-    s8 index;
-    s8 choice;
+    const MatchCutscene *entry;
+    s8 introIndex;
+    s8 sceneIndex;
 
-    index = gMatchRules[gMenuState->rules].unk6;
-    if (index >= 0) {
-        entry = &D_800AB7A4[index];
+    introIndex = gMatchRules[gMenuState->rules].introIndex;
+    if (introIndex >= 0) {
+        entry = &gMatchIntroScenes[introIndex];
         if (gMenuSlotTeams[0] != 0) {
-            choice = entry->selected;
+            sceneIndex = entry->selected;
         } else {
-            choice = entry->alternate;
+            sceneIndex = entry->alternate;
         }
-        cutscene_start(entry->value, choice, 0, 0, 0);
+        cutscene_start(entry->level, sceneIndex, 0, 0, 0);
         gMenuStep = 1;
         gMenuScreen = 5;
         gPlayerCountWithBots = 1;
@@ -2744,26 +2748,26 @@ void menu_return_to_title(void);
 
 
 
-/* match_start reads these bytes as D_8008FF37[gMatchSlotCount], counting from 1. */
-u8 D_8008FF38[4] = { 0, 2, 3, 4 };
+/* match_start reads these bytes as gMatchViewModesOneBased[gMatchSlotCount], counting from 1. */
+u8 gMatchViewModes[4] = { 0, 2, 3, 4 };
 
 void menu_update_results(void) {
-    s8 choice;
+    s8 sceneIndex;
     s32 i;
     s32 y;
     s32 count;
     s8 ready;
     s8 joined;
-    s8 cur;
-    const Game20F9A0Selection *entry;
-    s8 index;
+    s8 stickX;
+    const MatchCutscene *entry;
+    s8 resultIndex;
     s32 j;
-    static s8 D_8008FF3C = 0;
+    static s8 sResultsPrevStickX = 0;
 
     if (gMenuStep == 1) {
-        index = gMatchRules[gMenuState->rules].unk7;
-        entry = &D_800AB7BC[index];
-        choice = entry->alternate;
+        resultIndex = gMatchRules[gMenuState->rules].resultIndex;
+        entry = &gMatchResultScenes[resultIndex];
+        sceneIndex = entry->alternate;
         if (gMenuState->rules == 0) {
             // RULE-EXCEPTION: reuse, count first holds the no-player-joined flag; a separate flag local adds a named home below count and scores 61 (frame still 0x60, 0x151E43DC addiu sp,sp,-96)
             count = 1;
@@ -2773,12 +2777,12 @@ void menu_update_results(void) {
                 }
             }
             if (count != 0) {
-                choice = entry->selected;
+                sceneIndex = entry->selected;
             }
         } else if (gMatchPlaces[0] != 1) {
-            choice = entry->selected;
+            sceneIndex = entry->selected;
         }
-        cutscene_start(entry->value, choice, 0, 0, 0);
+        cutscene_start(entry->level, sceneIndex, 0, 0, 0);
         gMenuStep = 0;
         return;
     }
@@ -2790,7 +2794,7 @@ void menu_update_results(void) {
         if (gHudFade >= 0x100) {
             gHudFade = 0xFF;
         }
-        D_800E0BDC = 0xFF - gHudFade;
+        gTextBoxHudAlpha = 0xFF - gHudFade;
         hud_set_primary_rgba(0xFF, 0xFF, 0, gHudFade);
         hud_queue_layout_at(0x94, 0x14, 0x81, (u8 *)"#\0", 0x4B);
         hud_queue_layout_at_current_position(" ");
@@ -2851,12 +2855,12 @@ void menu_update_results(void) {
                 }
             }
         }
-        cur = D_800BE91A;
-        if ((D_8008FF3C >= -30 && cur < -30) || (D_8008FF3C < 31 && cur >= 31)) {
+        stickX = gFirstPadStickX;
+        if ((sResultsPrevStickX >= -30 && stickX < -30) || (sResultsPrevStickX < 31 && stickX >= 31)) {
             gMenuChoice = 1 - gMenuChoice;
             sound_play_with_pan(0x62D, 0x4650, 0x40, 0, 0);
         }
-        D_8008FF3C = cur;
+        sResultsPrevStickX = stickX;
         hud_queue_layout_at(0x53, 0xB4, 1, (u8 *)"#\0", (gMenuChoice == 0) + 0x21);
         hud_queue_layout_at(0xD5, 0xB4, 1, (u8 *)"#\0", (gMenuChoice == 1) + 0xE);
         hud_queue_layout_at(0x94, 0xB4, 1, (u8 *)"#\0", 0x1A);
@@ -2903,8 +2907,8 @@ void menu_update_results(void) {
  * chosen character stands (menu_spawn_character). In the ROM they stand after the last string of
  * menu_update_results, which is the last string of the unit.
  */
-const Game20F9A0Sound D_800AB908[6] = { { 40, 41 }, { 38, 39 }, { 38, 39 }, { 38, 39 }, { 38, 39 }, { 38, 39 } };
-const Game20F9A0Sound D_800AB920[8] = {
+const MenuStopMusic gMenuStopMusic[6] = { { 40, 41 }, { 38, 39 }, { 38, 39 }, { 38, 39 }, { 38, 39 }, { 38, 39 } };
+const MenuStopMusic gMatchMenuStopMusic[8] = {
     { 41, 40 },
     { 42, 43 },
     { 42, 43 },
@@ -2922,8 +2926,8 @@ const Game20F9A0SpawnPosition gMenuCharacterPositions[4] = {
 };
 
 void match_show_results(void) {
-    s16 selection;
-    s8 alternate;
+    s16 level;
+    s8 resultIndex;
     s8 count;
     s32 i;
 
@@ -2932,7 +2936,7 @@ void match_show_results(void) {
     gTitleLoadStep = 0;
     gMenuTicks = 0;
     count = 0;
-    alternate = gMatchRules[gMenuState->rules].unk7;
+    resultIndex = gMatchRules[gMenuState->rules].resultIndex;
     gMatchHudFlags &= 0xF369;
     if (gMatchRules[gMenuState->rules].team >= 0) {
         for (i = 0; i < 4; i++) {
@@ -2940,14 +2944,14 @@ void match_show_results(void) {
         }
         count = count >= 2;
     }
-    if (alternate < 0 || count != 0) {
-        if (alternate == -2 && gGameEndArgument == 0) {
+    if (resultIndex < 0 || count != 0) {
+        if (resultIndex == -2 && gGameEndArgument == 0) {
             gMenuScreen = 6;
             gMenuStep = 2;
             gMatchHudFlags = 0;
             return;
         }
-        selection = 0x1D;
+        level = 0x1D;
         if (count == 0) {
             gMenuScreen = 3;
         } else {
@@ -2955,12 +2959,12 @@ void match_show_results(void) {
             gMenuStep = 4;
         }
     } else {
-        selection = D_800AB7BC[alternate].value;
+        level = gMatchResultScenes[resultIndex].level;
         gMenuScreen = 6;
         gMenuStep = 1;
     }
-    D_800D2E40 = 0;
-    level_request_change(6, selection, 0, 0, 1);
+    gChapterReplayMode = 0;
+    level_request_change(6, level, 0, 0, 1);
     player_pads_reset();
     gPlayerCountWithBots = 1;
     gPlayerCount = 1;
@@ -2984,7 +2988,7 @@ void menu_return_to_title(void) {
     gMenuScreen = 3;
     gTitleLoadStep = 0;
     gMenuStep = 0;
-    D_800D2E40 = 0;
+    gChapterReplayMode = 0;
     level_request_change(6, LEVEL_FRONTEND, 0, 0, 1);
 }
 void menu_update_pulse(void);
@@ -3005,7 +3009,7 @@ void menu_update_end_picture(void) {
 void menu_update_fade_out(void) {
     s32 alpha;
 
-    D_8008FDD0 = 1.0f - (f32)(u32)gMenuFade / 255.0f;
+    gMenuInverseFade = 1.0f - (f32)(u32)gMenuFade / 255.0f;
     if (gMenuFadeSpeed == 0xFF) {
         if (gWipeLevels[0] > 0.87f) {
             gMenuFade += gFrameTicks;
@@ -3031,7 +3035,7 @@ void menu_update_fade_out(void) {
     }
     gMenuFade = 0xFF;
     gMenuFadeSpeed = 8;
-    D_8008FDD0 = 1.0f;
+    gMenuInverseFade = 1.0f;
     gMenuFadeCallback();
 }
 
@@ -3043,8 +3047,8 @@ void menu_state_reset(void) {
     gMenuState->mode = 0;
     gMenuState->setupScreen = 0;
     gMenuState->cursor = 0;
-    gMenuState->unk_43 = 0;
-    gMenuState->unk_44 = 0;
+    gMenuState->queuedTurn = 0;
+    gMenuState->turnOnReturn = 0;
     gMenuState->sway = 0.0f;
     gMenuState->route = 0;
     gMenuState->swayDir[0] = 0.0f;
@@ -3067,15 +3071,15 @@ void menu_init(void) {
     gMenuTicks = 0;
     menu_text_reset();
     if (gMenuState == 0) {
-        gMenuState = &D_800E0AF0;
+        gMenuState = &gMenuStateStorage;
         menu_state_reset();
         if (gMenuState->mode == 1) {
-            gMenuState->page = D_800AB570[gMenuState->page];
+            gMenuState->page = gMatchMenuPages[gMenuState->page];
         }
     }
     task_reset_all();
     gMenuScreen = 0xB;
-    D_800D2E40 = 0;
+    gChapterReplayMode = 0;
     level_request_change(6, LEVEL_GENERIC_CUTSCENES, 0, 0, 1);
     gMenuScreenPrevious = gMenuScreen;
 }
@@ -3087,7 +3091,7 @@ void menu_update(void) {
 
     sp1F = gMenuScreen;
     gLastActivity = 0x08000000;
-    D_800E0BDC = 0xFF;
+    gTextBoxHudAlpha = 0xFF;
     hud_set_layout_flags(0x81);
     gMenuButtonsPressed = gPlayerPadPressed[0];
     if (gMenuIgnoreFrames != 0) {
@@ -3148,7 +3152,7 @@ void game_end(s32 arg0) {
     if (gMultiplayer != 0) {
         gMenuScreen = 7;
         gMenuFadeSpeed = 8;
-        if (gMatchRules[gMenuState->rules].unk7 != -1) {
+        if (gMatchRules[gMenuState->rules].resultIndex != -1) {
             gMenuState->setupScreen = 4;
             gMenuFadeCallback = match_show_results;
         } else {
@@ -3160,7 +3164,7 @@ void game_end(s32 arg0) {
         }
         gMatchHudFlags &= 0xE35F;
         gGameEndArgument = arg0;
-        if (gMatchRules[gMenuState->rules].unk7 == -2) {
+        if (gMatchRules[gMenuState->rules].resultIndex == -2) {
             if (arg0 == 0) {
                 match_show_results();
                 return;
@@ -3718,21 +3722,21 @@ void menu_text_reset(void) {
     gMenuTextData = 0;
     gChapterTextData = 0;
 }
-u8 D_8008FF40[6] = { 1, 2, 3, 4, 5, 6 };
-f32 D_8008FF48[6] = { 0.0085f, 0.05f, 0.03f, 0.03f, 0.03f, 0.03f };
-f32 D_8008FF60[6] = { 0.0f, 0.0f, 0.47000003f, 0.5f, 0.5f, 0.5f };
-s8 D_8008FF78[6] = { 30, 0, 45, 40, 45, 45 };
-s8 D_8008FF80[6] = { 30, 100, 80, 60, 60, 60 };
-u8 D_8008FF88[8] = { 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18 };
-f32 D_8008FF90[8] = { 0.012f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f };
-u8 D_8008FFB0[2][6] = { { 0x01, 0xFF, 0x04, 0x06, 0x08, 0x03 }, { 0xFF, 0xFF, 0xFF, 0xFF, 0x09, 0x05 } };
+u8 gMenuStopNodeIds[6] = { 1, 2, 3, 4, 5, 6 };
+f32 gMenuTravelSpeeds[6] = { 0.0085f, 0.05f, 0.03f, 0.03f, 0.03f, 0.03f };
+f32 gMenuTravelReductions[6] = { 0.0f, 0.0f, 0.47000003f, 0.5f, 0.5f, 0.5f };
+s8 gMenuLampOnPercent[6] = { 30, 0, 45, 40, 45, 45 };
+s8 gMenuLampOffPercent[6] = { 30, 100, 80, 60, 60, 60 };
+u8 gMatchMenuStopNodeIds[8] = { 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18 };
+f32 gMatchMenuTravelSpeeds[8] = { 0.012f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f };
+u8 gMenuLampIds[2][6] = { { 0x01, 0xFF, 0x04, 0x06, 0x08, 0x03 }, { 0xFF, 0xFF, 0xFF, 0xFF, 0x09, 0x05 } };
 
-typedef struct Game20F9A0Lamp {
+typedef struct MenuLamp {
     u8 unk_00[0x6E];
     u8 visible;
     u8 unk_6F[0x11];
     s32 lit;
-} Game20F9A0Lamp;
+} MenuLamp;
 
 void music_change(s32, s32, s32);
 f32 sinf(f32);
@@ -3740,7 +3744,7 @@ f32 math_catmull_rom(f32 *, s32, f32);
 s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
 s32 path_node_find_index_by_id(s32);
 
-void menu_update_camera(s32 arg0) {
+void menu_update_camera(s32 viewIndex) {
     Camera *camera;
     s32 i;
     s32 k;
@@ -3758,10 +3762,10 @@ void menu_update_camera(s32 arg0) {
     f32 zs[16];
     s8 path[16];
     u8 *stops;
-    const Game20F9A0Sound *sounds;
+    const MenuStopMusic *sounds;
     PathNode *node;
     PathNode *cur;
-    Game20F9A0Lamp *lamp;
+    MenuLamp *lamp;
     s32 change;
     s32 seg;
     f32 dx;
@@ -3777,19 +3781,19 @@ void menu_update_camera(s32 arg0) {
     f32 fromY;
     f32 fromZ;
 
-    camera = &gCameras[arg0];
+    camera = &gCameras[viewIndex];
     if (gMenuState->mode == 0) {
         home = 0;
         count = 6;
-        stops = D_8008FF40;
-        speeds = D_8008FF48;
-        sounds = D_800AB908;
+        stops = gMenuStopNodeIds;
+        speeds = gMenuTravelSpeeds;
+        sounds = gMenuStopMusic;
     } else {
         home = 0x10;
         count = 8;
-        stops = D_8008FF88;
-        speeds = D_8008FF90;
-        sounds = D_800AB920;
+        stops = gMatchMenuStopNodeIds;
+        speeds = gMatchMenuTravelSpeeds;
+        sounds = gMatchMenuStopMusic;
     }
     path_node_get_position(path_node_find_index_by_id(home), &camera->position.x, &camera->position.y, &camera->position.z);
     if (gMenuState->turnSpeed != 0.0f) {
@@ -3826,9 +3830,9 @@ void menu_update_camera(s32 arg0) {
         } else if (gMenuState->travel < 0.0f) {
             gMenuState->travel = 0.0f;
             gMenuState->travelSpeed = 0.0f;
-            if (gMenuState->page == 0 && gMenuState->mode == 1 && gMenuState->unk_44 != 0) {
-                gMenuState->unk_43 = 1;
-                gMenuState->unk_44 = 0;
+            if (gMenuState->page == 0 && gMenuState->mode == 1 && gMenuState->turnOnReturn != 0) {
+                gMenuState->queuedTurn = 1;
+                gMenuState->turnOnReturn = 0;
             }
         }
     } else if (gMenuState->buttons & 0x10) {
@@ -3844,10 +3848,10 @@ void menu_update_camera(s32 arg0) {
                 gMenuState->stop += count;
             }
         }
-        if ((gMenuState->buttons & 8) || gMenuState->unk_43 != 0) {
+        if ((gMenuState->buttons & 8) || gMenuState->queuedTurn != 0) {
             gMenuState->turnSpeed = 0.05f;
         }
-        gMenuState->unk_43 = 0;
+        gMenuState->queuedTurn = 0;
         if (gMenuState->stop < 0) {
             gMenuState->stop += count;
         }
@@ -3857,7 +3861,7 @@ void menu_update_camera(s32 arg0) {
     }
     travel = gMenuState->travel;
     if (gMenuState->mode == 0) {
-        travel *= 1.0f - D_8008FF60[gMenuState->page] * D_8008FDD0;
+        travel *= 1.0f - gMenuTravelReductions[gMenuState->page] * gMenuInverseFade;
     } else if (gMenuState->page != 0) {
         travel *= 0.6f;
     }
@@ -3867,15 +3871,16 @@ void menu_update_camera(s32 arg0) {
         for (j = 0; j < 2; j++) {
             u8 id;
 
-            id = D_8008FFB0[j][gMenuState->page];
+            id = gMenuLampIds[j][gMenuState->page];
             if (id != 0xFF) {
                 lamp = placed_object_find_by_id(id);
                 if (lamp != NULL) {
-                    if (gMenuState->travelSpeed > 0.0f || D_8008FDD0 < 1.0f) {
-                        if (D_8008FF78[gMenuState->page] < (s32)(travel * 100.0f)) {
+                    if (gMenuState->travelSpeed > 0.0f || gMenuInverseFade < 1.0f) {
+                        if (gMenuLampOnPercent[gMenuState->page] < (s32)(travel * 100.0f)) {
                             lamp->lit = 1;
                         }
-                    } else if (gMenuState->travelSpeed < 0.0f && D_8008FF80[gMenuState->page] >= (s32)(travel * 100.0f)) {
+                    } else if (gMenuState->travelSpeed < 0.0f &&
+                               gMenuLampOffPercent[gMenuState->page] >= (s32)(travel * 100.0f)) {
                         lamp->lit = 0;
                     }
                 }
@@ -4039,9 +4044,9 @@ void menu_update_camera(s32 arg0) {
         gMenuState->mode = 1 - gMenuState->mode;
         gMenuState->travel = 0.99f;
         if (gMenuState->mode != 0) {
-            gMenuState->travelSpeed = -D_8008FF90[0];
+            gMenuState->travelSpeed = -gMatchMenuTravelSpeeds[0];
         } else {
-            gMenuState->travelSpeed = -D_8008FF48[0];
+            gMenuState->travelSpeed = -gMenuTravelSpeeds[0];
         }
         if (gMenuState->mode != 0) {
             gMenuState->route = 1;
@@ -4061,7 +4066,7 @@ void menu_update_camera(s32 arg0) {
     }
     gMenuState->nearestStop = gMenuState->page;
     if (gMenuState->mode == 1) {
-        gMenuState->page = D_800AB570[gMenuState->page];
+        gMenuState->page = gMatchMenuPages[gMenuState->page];
     }
     camera->lookAt.x = camera->focus.x;
     camera->lookAt.y = camera->focus.y;
@@ -4077,9 +4082,9 @@ void menu_update_camera(s32 arg0) {
     // Reusing lamp instead of camLamp loses a stack home (frame 0x1A0 not 0x1A8, score 1352). The reference does not show
     // which scope camLamp was declared in: at function level, with left and right in the block, it compiles to the same code
     {
-        Game20F9A0Lamp *camLamp = placed_object_find_by_id(0xF8);
-        Game20F9A0Lamp *left;
-        Game20F9A0Lamp *right;
+        MenuLamp *camLamp = placed_object_find_by_id(0xF8);
+        MenuLamp *left;
+        MenuLamp *right;
 
         if (camLamp != NULL) {
             camLamp->visible = 1;
@@ -4098,23 +4103,23 @@ void menu_update_camera(s32 arg0) {
     }
 }
 
-void func_151E7DC0(void) {
+void menu_set_title_lamps(void) {
     s32 index;
     u8 id;
-    PlacedObject *resource;
+    PlacedObject *lamp;
 
     if ((gMenuState->travel < 0.8f) && (gMenuState->mode == 0)) {
         return;
     }
     for (index = 0; index < 2; index++) {
         if (gMenuState->mode == 0) {
-            id = D_8008FFB0[index][gMenuState->page];
+            id = gMenuLampIds[index][gMenuState->page];
         } else {
-            id = D_8008FFB0[index][0];
+            id = gMenuLampIds[index][0];
         }
-        resource = placed_object_find_by_id(id);
-        if (resource != 0) {
-            resource->unk_80.w = 2;
+        lamp = placed_object_find_by_id(id);
+        if (lamp != 0) {
+            lamp->unk_80.w = 2;
         }
     }
 }
@@ -4158,7 +4163,7 @@ s32 spawn_find_index_by_id(u8);
 void *memory_alloc(s32, s32, s32, s32);
 void bzero(void *, u32);
 s32 actor_spawn(SpawnRecord *, s32, s32, s32, s32);
-void func_15083384(void *, s32);
+void actor_apply_appearance(void *, s32);
 void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
 
 void menu_spawn_character(s32 arg0, s32 arg1) {
@@ -4197,7 +4202,7 @@ void menu_spawn_character(s32 arg0, s32 arg1) {
         actor = &gActors[objectId - 1];
         gMenuCharacters[arg0] = actor;
         actor->drawType = 7;
-        actor->unk2F8 |= 3;
+        actor->lookAndAnimationFlags |= 3;
         actor->y_scale = gMenuCharacterTable[arg1].scale;
         actor->xz_scale = gMenuCharacterTable[arg1].scale;
         if (actor->id == 0 || actor->id == 0x80) {
@@ -4207,7 +4212,7 @@ void menu_spawn_character(s32 arg0, s32 arg1) {
         if (model == 0x3B) {
             actor->textureIndex[0] = arg0 + 1;
         }
-        func_15083384(actor, gMenuCharacterTable[arg1].appearance);
+        actor_apply_appearance(actor, gMenuCharacterTable[arg1].appearance);
         actor_play_animation(actor, 0xF, 1.0f, 0.0f, 0.0f, 0.0f, 0);
     }
 }
@@ -4218,7 +4223,7 @@ void menu_characters_reset(void) {
     for (i = 0; i < 4; i++) {
         gMenuCharacters[i] = NULL;
     }
-    D_8008FD84 = 0;
+    gCutsceneFrontendSkipRequest = 0;
 }
 s32 fade_covers_all_views(void);                                /* extern */
 
@@ -4287,7 +4292,7 @@ void menu_update_credits_end(void) {
         gTitleLoadStep = 0;
         gMenuScreen = 1;
         gMenuTicks = 0;
-        D_800D2E40 = 0;
+        gChapterReplayMode = 0;
         level_request_change(6, LEVEL_WFRONTEND_TABLE, 0, 0, 1);
     }
 }

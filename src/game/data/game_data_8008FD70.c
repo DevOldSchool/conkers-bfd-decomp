@@ -23,7 +23,7 @@
  * Read by: game_20B0D0 (everything but gHudScaleX and gHudScaleY) and game_20B050 (gPlayerCountWithBots, gPlayerCount,
  * gTitleLoadStep). Twelve of the first 28 variables have a reader besides game_20B0D0; apart from game_20B050
  * these are game_215960 and 37 units that link before game_20B050:
- *   gMatchFirstAppearance: game_215960.  D_8008FD84: game_49D30.  gTitleLoadStep: game_20B050.
+ *   gMatchFirstAppearance: game_215960.  gCutsceneFrontendSkipRequest: game_49D30.  gTitleLoadStep: game_20B050.
  *   gPlayerCountWithBots (29 units): game_3BA70, game_43820, game_43D00, game_71820, game_77BE0, game_80B80, game_83300,
  *     game_981E0, game_A9820, game_A9D90, game_AC030, game_AEB40, game_B2220, game_B4080, game_BC510, game_C4DC0,
  *     game_CCD00, game_FBBF0, game_100810, game_1028F0, game_11A680, game_144C70, game_147470, game_1483E0,
@@ -36,7 +36,7 @@
  *   gMenuState: game_B2220, game_B4080, game_BC510, game_215960.
  * From 0x8008FDE0 on, besides game_20B0D0: gMenuMarkerMove, gMenuChoice and gJoinedPlayerCount: game_215960.
  *   gHudScaleX: game_70200, game_BC510, game_215960.  gHudScaleY: game_70200, game_215960.
- *   D_8008FE30: game_33990.  gMenuSlotPlayers: game_AEB40, game_215960.
+ *   gOptionsLoaded: game_33990.  gMenuSlotPlayers: game_AEB40, game_215960.
  *   gOptionDefaults, gOptionMinimums, gOptionMaximums: game_20AE20.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
@@ -55,14 +55,13 @@ void menu_update_credits(void);
 void menu_update_credits_end(void);
 
 /* The width of each variable is that of its loads and stores; the bytes after a one- or two-byte variable are
- * alignment. D_8008FD84, gMatchRestart, gBotCount, gTeamSizeShift and D_8008FDDC are only stored or have their
- * address taken. */
+ * alignment. gMatchRestart, gBotCount and gTeamSizeShift are only stored or have their address taken. */
 s8 gMatchPartnerCount = 0;
 u8 gMenuFadeSpeed = 8;
 s32 gMatchTicksLeft = 1000;
 s8 gMatchFirstAppearance = 0;
 u8 gMenuStep = 0;
-s8 D_8008FD84 = 0;
+s8 gCutsceneFrontendSkipRequest = 0;
 s8 gMatchSlotCount = 1;
 /* The number of players, which 30 units read (game_20B0D0 and the 29 the header names). */
 s8 gPlayerCountWithBots = 1;
@@ -73,20 +72,20 @@ s8 gMatchRestart = 0;
 s8 gBotCount = 0;
 u8 gTitleLoadStep = 0;
 s8 gSaveSlotPlaying = -1;
-s16 D_8008FDAC = 0;
+s16 gChapterTaskOverride = 0;
 s8 gSubChapterCursor = 0;
-u8 D_8008FDB4 = 0;
-u8 D_8008FDB8 = 0;
+u8 gChapterOverrideMode = 0;
+u8 gPauseSingleChoice = 0;
 u16 gMatchFlags = 0;
 u16 gMatchHudFlags = 0;
 s8 gTeamSizeShift = 0;
 s8 gMatchFreeForAll = 0;
 s16 gHudFade = 0;
-f32 D_8008FDD0 = 1.0f;
+f32 gMenuInverseFade = 1.0f;
 /* The menu state. */
 MenuState *gMenuState = NULL;
 u8 *gChapterTextData = NULL;
-s8 D_8008FDDC = 0;
+s8 gMenuStickXBlockMask = 0;
 
 /* 0x8008FDE0-0x8008FEF0: menu state that game_20B0D0 and other units read (the header names them). */
 s8 gOptionsChanged = 0;
@@ -106,7 +105,7 @@ f32 gHudScaleY = 1.0f;
 s32 D_8008FE24 = 0;
 s8 gMenuIgnoreFrames = 0;
 s8 gMenuChoice = 0;
-s8 D_8008FE30 = 0;
+s8 gOptionsLoaded = 0;
 u8 gOptionCursor = 0;
 f32 gOptionCursorMove = 0.0f;
 f32 gOptionCursorMoveSpeed = 0.0f;
@@ -126,5 +125,5 @@ s8 gMatchDefaultCharacters[8 * 4] = {
     0, 2, 11, 4, 0, 2, 11, 4, 0, 2, 11, 4, 4, 5, 0, 11,
     6, 7, 8, 10, 7, 8, 9, 14, 13, 12, 11, 11, 0, 0, 0, 0,
 };
-s8 D_8008FEE4[8] = { 0, 0, 0, 0, 0, 1, 0, 1 };
+s8 gBotLimitRows[8] = { 0, 0, 0, 0, 0, 1, 0, 1 };
 s8 gPauseCooldown = 0;

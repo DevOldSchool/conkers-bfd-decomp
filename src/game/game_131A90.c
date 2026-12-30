@@ -6,20 +6,20 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-void func_151045E0(s32 arg0, s32 arg1, s32 arg2) {
+void actor_draw_type_3_entry_noop(s32 actor, s32 arg1, s32 arg2) {
 }
-s32 func_151045F4(s32 arg0, s32 arg1) {
+s32 sprite_effect_update_keep_alive(s32 sprite, s32 previousPosition) {
     return 1;
 }
-void func_15104608(f32 arg0, f32 arg1, f32 arg2, s32 arg3) {
+void actor_shot_part_hit_noop(f32 x, f32 y, f32 z, s32 owner) {
 }
-s32 func_15104620(s32 arg0, s32 arg1) {
+s32 sprite_effect_allow_draw(s32 sprite, s32 viewIndex) {
     return 1;
 }
 s32 collision_find_level_surfaces(s32, s32);
 void collision_select_layer(s32);
 
-s32 func_15104634(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
+s32 collision_find_nearest_upward_height(f32 queryX, f32 queryZ, f32 referenceY, f32 *heightOut) {
     s32 count;
     s32 selectedCount;
     s32 i;
@@ -42,7 +42,7 @@ s32 func_15104634(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
     f32 nearest;
 
     collision_select_layer(0);
-    count = collision_find_level_surfaces(arg0, arg1);
+    count = collision_find_level_surfaces(queryX, queryZ);
     if (count == 0) {
         return 0;
     }
@@ -70,7 +70,7 @@ s32 func_15104634(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
     nearest = 10000.0f;
     for (k = 0; k < selectedCount; k++) {
         i = selected[k];
-        distance = gSurfaceCandidates[i].height * 0.00390625f - arg2;
+        distance = gSurfaceCandidates[i].height * 0.00390625f - referenceY;
         if (distance < 0.0f) {
             distance = -distance;
         }
@@ -79,6 +79,6 @@ s32 func_15104634(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
             best = i;
         }
     }
-    *arg3 = gSurfaceCandidates[best].height * 0.00390625f;
+    *heightOut = gSurfaceCandidates[best].height * 0.00390625f;
     return 1;
 }

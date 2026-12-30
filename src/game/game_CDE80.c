@@ -55,7 +55,7 @@ void zone_update_all(s32 arg0) {
                         // RULE-EXCEPTION: once-used local, packed holds the reloaded word (0x150A0BD4 lw $v1,0x1C($v0)); inline and an unused declaration score 275; a function-scope copy or reusing remaining as (u32) also score 0 (plain s32 reuse 200)
                         u32 packed = gZones[index].unk_1C.w;
 
-                        D_800DDF5C[(packed >> 8) & 0xFF] = 0;
+                        gCreatureFlockActive[(packed >> 8) & 0xFF] = 0;
                         gZones[index].unk_1C.w &= 0xFFFF0000;
                     }
                 }
@@ -202,14 +202,14 @@ void __osPiGetAccess(void);
 void __osPiRelAccess(void);
 void osPiRawReadIo(s32, s32 *);
 void cutscene_start(s32, s32, s32, s32, s32);
-void func_15055C88(Actor *);
+void player_begin_shrinking_death(Actor *);
 void player_set_context_action(Actor *, Zone *, s32, s32, s32);
-void func_150806A8(s32);
-void func_150829D8(Actor *);
+void player_clear_zone_actions(s32);
+void actor_init_no_shove_flags(Actor *);
 void zone_apply_camera_flags(Camera *, Zone **, s32);
 void zone_spawn_creatures(Zone *, s32);
 void camera_push_command(void *, s32, void *);
-void func_151AE06C(Actor *, void *);
+void rope_rider_enter_zone(Actor *, void *);
 
 void zone_apply_actor_effect(Zone *, Actor *, s32, s64);
 void zone_check_actor(Actor *actor) {
@@ -248,9 +248,9 @@ void zone_check_actor(Actor *actor) {
     y = actor->y_position;
     z = actor->z_position;
     if (actor->playerIndex != 0xFF) {
-        func_150806A8(actor->playerIndex);
+        player_clear_zone_actions(actor->playerIndex);
     }
-    func_150829D8(actor);
+    actor_init_no_shove_flags(actor);
     actor->minWaterY = -10000;
     D_800D3278 = 0;
     slotIndex = actor - gActors;
@@ -355,7 +355,7 @@ void zone_check_actor(Actor *actor) {
                         actor->noShoveFlags |= 2;
                         break;
                     case 4:
-                        func_15055C88(actor);
+                        player_begin_shrinking_death(actor);
                         break;
                     case 5:
                         rider = (GameCDE80Rider *)actor->extension;
@@ -425,7 +425,7 @@ void zone_check_actor(Actor *actor) {
                     break;
                 case ZONE_KIND_AUDIO_CONTROL:
                     if (gZones[i].subType == 0) {
-                        D_80041FD8 = gZones[i].unk_18.w;
+                        gSoundFxMixOffset = gZones[i].unk_18.w;
                     }
                     break;
                 case ZONE_KIND_MINI_SHAPE:
@@ -457,7 +457,7 @@ void zone_check_actor(Actor *actor) {
                     break;
                 case ZONE_KIND_NEUTRAL:
                     if (gZones[i].subType == 5) {
-                        func_151AE06C(actor, (&gZones[i]));
+                        rope_rider_enter_zone(actor, (&gZones[i]));
                     }
                     break;
                 case ZONE_KIND_CUTSCENE:
@@ -654,12 +654,12 @@ void zone_spawn_creatures(Zone *arg0, s32 arg1) {
     }
 }
 
-void func_150E7290(s32, s32, s32);
+void zone_try_screen_impact(s32, s32, s32);
 void zone_fire_tracer(void *, s32, void *, u8);
 void sound_play_at_actor(s32, void *, s32, s32, s32);
 void tripwire_beams_check_actor(void *, s32);
 void zone_dispatch_action(void *, void *);
-void func_151CE51C(void *, void *);
+void liquid_column_check_actor(void *, void *);
 
 void zone_apply_actor_effect(Zone *event, Actor *actor, s32 slot, s64 prevBits) {
     u8 *color;
@@ -669,7 +669,7 @@ void zone_apply_actor_effect(Zone *event, Actor *actor, s32 slot, s64 prevBits) 
         break;
     case 1:
         if (slot != 0xFF) {
-            func_150E7290(slot, 0xFF, 0);
+            zone_try_screen_impact(slot, 0xFF, 0);
         }
         break;
     case 2:
@@ -695,12 +695,12 @@ void zone_apply_actor_effect(Zone *event, Actor *actor, s32 slot, s64 prevBits) 
             }
             *timer += gFrameTicks;
             if (*timer >= 31) {
-                if (actor->unkB2 > 1440) {
-                    actor->unkB2 = 1200;
-                } else if (actor->unkB2 < 241) {
-                    actor->unkB2 = 90;
+                if (actor->airUsedTicks > 1440) {
+                    actor->airUsedTicks = 1200;
+                } else if (actor->airUsedTicks < 241) {
+                    actor->airUsedTicks = 90;
                 } else {
-                    actor->unkB2 -= 240;
+                    actor->airUsedTicks -= 240;
                 }
                 *timer = 0;
             }
@@ -713,7 +713,7 @@ void zone_apply_actor_effect(Zone *event, Actor *actor, s32 slot, s64 prevBits) 
         zone_dispatch_action(actor, event);
         break;
     case 10:
-        func_151CE51C(actor, event);
+        liquid_column_check_actor(actor, event);
         break;
     }
 }

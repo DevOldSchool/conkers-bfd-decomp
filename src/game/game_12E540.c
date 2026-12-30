@@ -13,145 +13,145 @@
 void sound_stop(u16);
 
 /* The payload of the beam that holds the others; each of them clears its pointer here when it ends. */
-typedef struct Game12E540Children {
+typedef struct ActorBeamChildren {
     u8 unk_00[0x24];
-    SpriteEffect *unk_24;
-    BeamEffect *unk_28;
-    LightEffect *unk_2C;
-    FlareBeamEffect *unk_30;
-    SpriteEffect *unk_34;
+    SpriteEffect *startSprite;
+    BeamEffect *surfaceGlow;
+    LightEffect *light;
+    FlareBeamEffect *flare;
+    SpriteEffect *endSprite;
     u8 unk_38[0x58];
     u16 sound;
-} Game12E540Children;
+} ActorBeamChildren;
 
-void func_15101090(BeamEffect *arg0) {
-    Game12E540Children *children;
+void actor_beam_free_later(BeamEffect *beam) {
+    ActorBeamChildren *children;
 
-    children = (Game12E540Children *)(arg0 + 1);
+    children = (ActorBeamChildren *)(beam + 1);
     if (children->sound != 0) {
         sound_stop(children->sound);
     }
-    if (children->unk_28 != NULL) {
-        effect_destroy(children->unk_28);
+    if (children->surfaceGlow != NULL) {
+        effect_destroy(children->surfaceGlow);
     }
-    if (children->unk_2C != NULL) {
-        effect_destroy(children->unk_2C);
+    if (children->light != NULL) {
+        effect_destroy(children->light);
     }
-    if (children->unk_24 != NULL) {
-        effect_destroy(children->unk_24);
+    if (children->startSprite != NULL) {
+        effect_destroy(children->startSprite);
     }
-    if (children->unk_30 != NULL) {
-        effect_destroy(children->unk_30);
+    if (children->flare != NULL) {
+        effect_destroy(children->flare);
     }
-    if (children->unk_34 != NULL) {
-        effect_destroy(children->unk_34);
+    if (children->endSprite != NULL) {
+        effect_destroy(children->endSprite);
     }
-    beam_effect_free_later(arg0);
+    beam_effect_free_later(beam);
 }
 
-void func_15101148(BeamEffect *arg0) {
-    Game12E540Children *children;
+void actor_beam_free(BeamEffect *beam) {
+    ActorBeamChildren *children;
 
-    children = (Game12E540Children *)(arg0 + 1);
-    if (children->unk_28 != NULL) {
-        effect_free_now(children->unk_28);
+    children = (ActorBeamChildren *)(beam + 1);
+    if (children->surfaceGlow != NULL) {
+        effect_free_now(children->surfaceGlow);
     }
-    if (children->unk_2C != NULL) {
-        effect_free_now(children->unk_2C);
+    if (children->light != NULL) {
+        effect_free_now(children->light);
     }
-    if (children->unk_24 != NULL) {
-        effect_free_now(children->unk_24);
+    if (children->startSprite != NULL) {
+        effect_free_now(children->startSprite);
     }
-    if (children->unk_30 != NULL) {
-        effect_free_now(children->unk_30);
+    if (children->flare != NULL) {
+        effect_free_now(children->flare);
     }
-    if (children->unk_34 != NULL) {
-        effect_free_now(children->unk_34);
+    if (children->endSprite != NULL) {
+        effect_free_now(children->endSprite);
     }
-    beam_effect_free(arg0);
+    beam_effect_free(beam);
 }
 
-typedef struct Game12E540SpritePayload {
+typedef struct ActorBeamStartLink {
     u8 unk_00[0x28];
     BeamEffect *parent;
-} Game12E540SpritePayload;
+} ActorBeamStartLink;
 
-void func_151011E8(BeamEffect *arg0) {
-    Game12E540Children *children;
+void actor_beam_surface_free_later(BeamEffect *surface) {
+    ActorBeamChildren *children;
 
-    children = (Game12E540Children *)(((Game12E540LinkState *)(arg0 + 1))->parent + 1);
-    children->unk_28 = NULL;
-    beam_effect_free_later(arg0);
+    children = (ActorBeamChildren *)(((ActorBeamSurfaceState *)(surface + 1))->parent + 1);
+    children->surfaceGlow = NULL;
+    beam_effect_free_later(surface);
 }
 
-void func_15101210(BeamEffect *arg0) {
-    Game12E540Children *children;
+void actor_beam_surface_free(BeamEffect *surface) {
+    ActorBeamChildren *children;
 
-    children = (Game12E540Children *)(((Game12E540LinkState *)(arg0 + 1))->parent + 1);
-    children->unk_28 = NULL;
-    beam_effect_free(arg0);
+    children = (ActorBeamChildren *)(((ActorBeamSurfaceState *)(surface + 1))->parent + 1);
+    children->surfaceGlow = NULL;
+    beam_effect_free(surface);
 }
 
-void func_15101238(LightEffect *arg0) {
-    Game12E540Children *children;
+void actor_beam_light_free_later(LightEffect *light) {
+    ActorBeamChildren *children;
 
-    children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
-    children->unk_2C = NULL;
-    light_effect_free_later(arg0);
+    children = (ActorBeamChildren *)(*(BeamEffect **)(light + 1) + 1);
+    children->light = NULL;
+    light_effect_free_later(light);
 }
 
-void func_15101260(LightEffect *arg0) {
-    Game12E540Children *children;
+void actor_beam_light_free(LightEffect *light) {
+    ActorBeamChildren *children;
 
-    children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
-    children->unk_2C = NULL;
-    light_effect_free(arg0);
+    children = (ActorBeamChildren *)(*(BeamEffect **)(light + 1) + 1);
+    children->light = NULL;
+    light_effect_free(light);
 }
 
-void func_15101288(SpriteEffect *arg0) {
-    Game12E540Children *children;
+void actor_beam_start_sprite_free_later(SpriteEffect *startSprite) {
+    ActorBeamChildren *children;
 
-    children = (Game12E540Children *)(((Game12E540SpritePayload *)(arg0 + 1))->parent + 1);
-    children->unk_24 = NULL;
-    sprite_effect_free_later(arg0);
+    children = (ActorBeamChildren *)(((ActorBeamStartLink *)(startSprite + 1))->parent + 1);
+    children->startSprite = NULL;
+    sprite_effect_free_later(startSprite);
 }
 
-void func_151012B0(SpriteEffect *arg0) {
-    Game12E540Children *children;
+void actor_beam_start_sprite_free(SpriteEffect *startSprite) {
+    ActorBeamChildren *children;
 
-    children = (Game12E540Children *)(((Game12E540SpritePayload *)(arg0 + 1))->parent + 1);
-    children->unk_24 = NULL;
-    sprite_effect_free(arg0);
+    children = (ActorBeamChildren *)(((ActorBeamStartLink *)(startSprite + 1))->parent + 1);
+    children->startSprite = NULL;
+    sprite_effect_free(startSprite);
 }
 
-void func_151012D8(FlareBeamEffect *arg0) {
-    Game12E540Children *children;
+void actor_beam_flare_free_later(FlareBeamEffect *flare) {
+    ActorBeamChildren *children;
 
-    children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
-    children->unk_30 = NULL;
-    flare_beam_free_later(arg0);
+    children = (ActorBeamChildren *)(*(BeamEffect **)(flare + 1) + 1);
+    children->flare = NULL;
+    flare_beam_free_later(flare);
 }
 
-void func_15101300(FlareBeamEffect *arg0) {
-    Game12E540Children *children;
+void actor_beam_flare_free(FlareBeamEffect *flare) {
+    ActorBeamChildren *children;
 
-    children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
-    children->unk_30 = NULL;
-    flare_beam_free(arg0);
+    children = (ActorBeamChildren *)(*(BeamEffect **)(flare + 1) + 1);
+    children->flare = NULL;
+    flare_beam_free(flare);
 }
-void func_15101328(SpriteEffect *arg0) {
-    Game12E540Children *children;
+void actor_beam_end_sprite_free_later(SpriteEffect *endSprite) {
+    ActorBeamChildren *children;
 
-    children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
-    children->unk_34 = NULL;
-    sprite_effect_free_later(arg0);
+    children = (ActorBeamChildren *)(*(BeamEffect **)(endSprite + 1) + 1);
+    children->endSprite = NULL;
+    sprite_effect_free_later(endSprite);
 }
-void func_15101350(SpriteEffect *arg0) {
-    Game12E540Children *children;
+void actor_beam_end_sprite_free(SpriteEffect *endSprite) {
+    ActorBeamChildren *children;
 
-    children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
-    children->unk_34 = NULL;
-    sprite_effect_free(arg0);
+    children = (ActorBeamChildren *)(*(BeamEffect **)(endSprite + 1) + 1);
+    children->endSprite = NULL;
+    sprite_effect_free(endSprite);
 }
 void *memcpy(void *, const void *, u32);
 f32 sinf(f32);
@@ -163,153 +163,154 @@ f32 sqrtf(f32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-typedef struct Game12E540Link {
+typedef struct ActorBeamSurface {
     u8 unk_0[0x34];
     Vec3f position;
     u8 unk_40[0x110 - 0x40];
-    Game12E540LinkState state;
-} Game12E540Link;
+    ActorBeamSurfaceState state;
+} ActorBeamSurface;
 
-typedef struct Game12E540TipState {
+typedef struct ActorBeamEndFlags {
     u8 unk_0[4];
     u8 flags;
-} Game12E540TipState;
+} ActorBeamEndFlags;
 
-typedef struct Game12E540Tip {
+typedef struct ActorBeamEndSprite {
     u8 unk_0[0x40];
     Vec3f position;
     u8 unk_4C[0xA8 - 0x4C];
-    Game12E540TipState state;
-} Game12E540Tip;
+    ActorBeamEndFlags state;
+} ActorBeamEndSprite;
 
-typedef struct Game12E540Glow {
+typedef struct ActorBeamStartSprite {
     u8 unk_0[0x38];
-    f32 scaleX;
-    f32 scaleY;
+    f32 halfWidth;
+    f32 halfHeight;
     Vec3f position;
     u8 unk_4C[0xA8 - 0x4C];
-    f32 baseX;
-    f32 baseY;
+    f32 widthFactor;
+    f32 heightFactor;
     u8 unk_B0[0xD4 - 0xB0];
     u8 flags;
-} Game12E540Glow;
+} ActorBeamStartSprite;
 
-typedef struct Game12E540Trail {
+typedef struct ActorBeamFlare {
     u8 unk_0[0x34];
     Vec3f start;
     Vec3f end;
     u8 unk_4C[0x58 - 0x4C];
     s32 flags;
     u8 unk_5C[0x174 - 0x5C];
-    u8 active;
-} Game12E540Trail;
+    u8 drawFlags;
+} ActorBeamFlare;
 
-typedef struct Game12E540BeamState {
+typedef struct ActorBeamState {
     Actor *owner;
-    u8 id;
+    u8 ownerKey;
     u8 unk_5[3];
     Vec3f start;
     Vec3f end;
     u8 joint;
-    u8 unk_21;
-    u8 unk_22;
+    u8 actorIndex;
+    u8 viewIndex;
     u8 flags;
-    Game12E540Glow *glow;
-    Game12E540Link *link;
+    ActorBeamStartSprite *startSprite;
+    ActorBeamSurface *surfaceGlow;
     LightEffect *light;
-    Game12E540Trail *trail;
-    Game12E540Tip *tip;
+    ActorBeamFlare *flare;
+    ActorBeamEndSprite *endSprite;
     f32 width;
     u8 unk_3C[8];
-    f32 maxLength;
-    f32 unk_48;
-    f32 unk_4C;
+    f32 length;
+    f32 textureRate;
+    f32 textureAmplitude;
     f32 phase;
     u8 unk_54[4];
-    f32 unk_58;
-} Game12E540BeamState;
+    f32 textureS;
+} ActorBeamState;
 
-typedef struct Game12E540Beam {
+typedef struct ActorBeamEffect {
     u8 unk_0[0x34];
     Vec3f start;
     Vec3f end;
     u8 unk_4C[0x74];
     Vtx_t vertexTemplate[4];
     Vtx_t *buffers[4];
-    Game12E540BeamState state;
-} Game12E540Beam;
+    ActorBeamState state;
+} ActorBeamEffect;
 
-s8 func_15101378(Game12E540Beam *arg0) {
+s8 actor_beam_update_endpoints(ActorBeamEffect *beam) {
     s8 result;
-    Game12E540BeamState *state;
+    ActorBeamState *state;
     Actor *owner;
-    u8 mode;
-    Game12E540Hit hitData;
+    u8 hitType;
+    ActorBeamTriangle hitData;
     Vec3f delta;
-    u8 valid;
+    u8 hasHit;
 
     result = 1;
-    owner = arg0->state.owner;
-    state = &arg0->state;
-    if (owner->interaction_state == 0 || owner->unique_id != state->id) {
+    owner = beam->state.owner;
+    state = &beam->state;
+    if (owner->interaction_state == 0 || owner->unique_id != state->ownerKey) {
         result = 0;
     } else {
-        valid = 1;
+        hasHit = 1;
         if (owner->jointMatrices != NULL && (gCutsceneState[0] != 1 || (owner->hiddenViews & 0xF) != 0xF)) {
             f32 (*matrix)[4][4] = &owner->jointMatrices[state->joint];
 
-            matrix_transform_offset(&state->start.x, &arg0->start.x, (s32)matrix);
+            matrix_transform_offset(&state->start.x, &beam->start.x, (s32)matrix);
             if (state->flags & 2) {
-                mode = ((Game1F1F60Hit *)owner->extension->unk_B0)->type;
-                if (mode != 0) {
-                    arg0->end = ((Game1F1F60Hit *)owner->extension->unk_B0)->hit;
-                    state->maxLength = ((Game1F1F60Hit *)owner->extension->unk_B0)->dist;
-                    hitData = *(Game12E540Hit *)((Game1F1F60Hit *)owner->extension->unk_B0)->surface;
-                    delta.x = arg0->end.x - arg0->start.x;
-                    delta.y = arg0->end.y - arg0->start.y;
-                    delta.z = arg0->end.z - arg0->start.z;
+                hitType = ((ShotPath *)owner->extension->unk_B0)->type;
+                if (hitType != 0) {
+                    beam->end = ((ShotPath *)owner->extension->unk_B0)->hit;
+                    state->length = ((ShotPath *)owner->extension->unk_B0)->dist;
+                    hitData = *(ActorBeamTriangle *)((ShotPath *)owner->extension->unk_B0)->surface;
+                    delta.x = beam->end.x - beam->start.x;
+                    delta.y = beam->end.y - beam->start.y;
+                    delta.z = beam->end.z - beam->start.z;
                 } else {
-                    valid = 0;
-                    mode = 2;
-                    state->maxLength = 2000.0f;
-                    delta.x = ((Game1F1F60Hit *)owner->extension->unk_B0)->end.x * 2000.0f;
-                    delta.y = ((Game1F1F60Hit *)owner->extension->unk_B0)->end.y * 2000.0f;
-                    delta.z = ((Game1F1F60Hit *)owner->extension->unk_B0)->end.z * 2000.0f;
-                    arg0->end.x = arg0->start.x + delta.x;
-                    arg0->end.y = arg0->start.y + delta.y;
-                    arg0->end.z = arg0->start.z + delta.z;
+                    hasHit = 0;
+                    hitType = 2;
+                    state->length = 2000.0f;
+                    delta.x = ((ShotPath *)owner->extension->unk_B0)->end.x * 2000.0f;
+                    delta.y = ((ShotPath *)owner->extension->unk_B0)->end.y * 2000.0f;
+                    delta.z = ((ShotPath *)owner->extension->unk_B0)->end.z * 2000.0f;
+                    beam->end.x = beam->start.x + delta.x;
+                    beam->end.y = beam->start.y + delta.y;
+                    beam->end.z = beam->start.z + delta.z;
                 }
             } else {
                 Vec3f end;
                 s32 surface;
 
                 matrix_transform_offset(&state->end.x, &end.x, (s32)matrix);
-                end.x -= arg0->start.x;
-                end.y -= arg0->start.y;
-                end.z -= arg0->start.z;
-                if (collision_cast_ray(arg0->start.x, arg0->start.y, arg0->start.z, end.x, end.y, end.z, &surface,
-                                  hitData.data, &arg0->end.x, &arg0->end.y, &arg0->end.z, NULL, NULL, NULL, 0.0f) != 0) {
-                    mode = 1;
-                    delta.x = arg0->end.x - arg0->start.x;
-                    delta.y = arg0->end.y - arg0->start.y;
-                    delta.z = arg0->end.z - arg0->start.z;
-                    state->maxLength = vector_length(&delta);
+                end.x -= beam->start.x;
+                end.y -= beam->start.y;
+                end.z -= beam->start.z;
+                if (collision_cast_ray(beam->start.x, beam->start.y, beam->start.z, end.x, end.y, end.z, &surface,
+                                  hitData.data, &beam->end.x, &beam->end.y, &beam->end.z, NULL, NULL, NULL,
+                                      0.0f) != 0) {
+                    hitType = 1;
+                    delta.x = beam->end.x - beam->start.x;
+                    delta.y = beam->end.y - beam->start.y;
+                    delta.z = beam->end.z - beam->start.z;
+                    state->length = vector_length(&delta);
                 } else {
-                    mode = 0;
+                    hitType = 0;
                 }
             }
         } else {
-            mode = 0;
+            hitType = 0;
         }
-        if (mode != 0) {
+        if (hitType != 0) {
             state->flags |= 1;
-            if (state->link != NULL) {
-                Game12E540Link *link = state->link;
-                Game12E540LinkState *linkState = &link->state;
+            if (state->surfaceGlow != NULL) {
+                ActorBeamSurface *surfaceGlow = state->surfaceGlow;
+                ActorBeamSurfaceState *surfaceState = &surfaceGlow->state;
                 f32 length;
 
-                if (mode == 1 && valid) {
-                    length = state->maxLength;
+                if (hitType == 1 && hasHit) {
+                    length = state->length;
                     if (length > 40.0f) {
                         f32 inv = 1.0f / length;
                         // RULE-EXCEPTION: frame, the reference spills state at sp+0x5C below 19 untouched homes
@@ -317,97 +318,97 @@ s8 func_15101378(Game12E540Beam *arg0) {
                         Vec3f offset;
 
                         offset.x = delta.x * inv * 20.0f;
-                        link->position.x = arg0->end.x - offset.x;
+                        surfaceGlow->position.x = beam->end.x - offset.x;
                         offset.y = delta.y * inv * 20.0f;
-                        link->position.y = arg0->end.y - offset.y;
+                        surfaceGlow->position.y = beam->end.y - offset.y;
                         offset.z = delta.z * inv * 20.0f;
-                        link->position.z = arg0->end.z - offset.z;
+                        surfaceGlow->position.z = beam->end.z - offset.z;
                     } else {
-                        link->position = arg0->end;
+                        surfaceGlow->position = beam->end;
                     }
-                    linkState->hit = hitData;
-                    linkState->flags |= 1;
+                    surfaceState->hit = hitData;
+                    surfaceState->flags |= 1;
                 } else {
-                    linkState->flags &= ~1;
+                    surfaceState->flags &= ~1;
                 }
             }
-            if (state->tip != NULL) {
-                Game12E540Tip *tip = state->tip;
-                Game12E540TipState *tipState = &tip->state;
+            if (state->endSprite != NULL) {
+                ActorBeamEndSprite *endSprite = state->endSprite;
+                ActorBeamEndFlags *endState = &endSprite->state;
 
-                if ((mode == 2 || mode == 3) && valid) {
-                    tip->position = arg0->end;
-                    tipState->flags |= 1;
+                if ((hitType == 2 || hitType == 3) && hasHit) {
+                    endSprite->position = beam->end;
+                    endState->flags |= 1;
                 } else {
-                    tipState->flags &= ~1;
+                    endState->flags &= ~1;
                 }
             }
             if (state->light != NULL) {
                 LightEffect *light = state->light;
 
-                light->light->position[0] = arg0->end.x;
-                light->light->position[1] = arg0->end.y;
-                light->light->position[2] = arg0->end.z;
-                if (valid) {
+                light->light->position[0] = beam->end.x;
+                light->light->position[1] = beam->end.y;
+                light->light->position[2] = beam->end.z;
+                if (hasHit) {
                     light->light->disabled = 0;
                 } else {
                     light->light->disabled = 1;
                 }
             }
-            if (state->glow != NULL) {
-                Game12E540Glow *glow = state->glow;
+            if (state->startSprite != NULL) {
+                ActorBeamStartSprite *startSprite = state->startSprite;
 
-                glow->position = arg0->start;
-                glow->scaleX = glow->baseX * state->width;
-                glow->scaleY = glow->baseY * state->width;
-                glow->flags |= 1;
+                startSprite->position = beam->start;
+                startSprite->halfWidth = startSprite->widthFactor * state->width;
+                startSprite->halfHeight = startSprite->heightFactor * state->width;
+                startSprite->flags |= 1;
             }
-            if (state->trail != NULL) {
-                Game12E540Trail *trail = state->trail;
+            if (state->flare != NULL) {
+                ActorBeamFlare *flare = state->flare;
 
-                trail->start = arg0->start;
-                trail->end = arg0->end;
-                trail->flags &= ~4;
-                trail->active |= 1;
+                flare->start = beam->start;
+                flare->end = beam->end;
+                flare->flags &= ~4;
+                flare->drawFlags |= 1;
             }
         } else {
             state->flags &= ~1;
-            // RULE-EXCEPTION: frame, linkState and tipState below fill two of the untouched homes at sp+0x60-0xA8;
+            // RULE-EXCEPTION: frame, surfaceState and endState below fill two of the untouched homes at sp+0x60-0xA8;
             // without both the frame is 0xE8, not 0xF0 (score 352)
-            if (state->link != NULL) {
-                Game12E540Link *link = state->link;
-                Game12E540LinkState *linkState = &link->state;
+            if (state->surfaceGlow != NULL) {
+                ActorBeamSurface *surfaceGlow = state->surfaceGlow;
+                ActorBeamSurfaceState *surfaceState = &surfaceGlow->state;
 
-                linkState->flags &= ~1;
+                surfaceState->flags &= ~1;
             }
             if (state->light != NULL) {
                 LightEffect *light = state->light;
 
                 light->light->disabled = 1;
             }
-            if (state->glow != NULL) {
-                Game12E540Glow *glow = state->glow;
+            if (state->startSprite != NULL) {
+                ActorBeamStartSprite *startSprite = state->startSprite;
 
-                glow->flags &= ~1;
+                startSprite->flags &= ~1;
             }
-            if (state->trail != NULL) {
-                Game12E540Trail *trail = state->trail;
+            if (state->flare != NULL) {
+                ActorBeamFlare *flare = state->flare;
 
-                trail->active &= ~1;
+                flare->drawFlags &= ~1;
             }
-            if (state->tip != NULL) {
-                Game12E540Tip *tip = state->tip;
-                Game12E540TipState *tipState = &tip->state;
+            if (state->endSprite != NULL) {
+                ActorBeamEndSprite *endSprite = state->endSprite;
+                ActorBeamEndFlags *endState = &endSprite->state;
 
-                tipState->flags &= ~1;
+                endState->flags &= ~1;
             }
         }
     }
     return result;
 }
 
-Vtx_t *func_151019C4(Game12E540Beam *arg0, s16 arg1) {
-    s32 w;
+Vtx_t *actor_beam_build_vertices(ActorBeamEffect *beam, s16 view) {
+    s32 wrappedS;
     Vtx_t *vtx;
     Vtx_t *start;
     Vec3f *camera;
@@ -420,49 +421,49 @@ Vtx_t *func_151019C4(Game12E540Beam *arg0, s16 arg1) {
     f32 ny;
     f32 nx;
     f32 lenSq;
-    s32 e;
-    s32 s;
+    s32 endS;
+    s32 startS;
     Vec3f p0;
     Vec3f p1;
     f32 len;
     u8 fresh;
-    Game12E540BeamState *state;
-    s32 d;
+    ActorBeamState *state;
+    s32 spanS;
 
-    state = &arg0->state;
-    if (arg1 == state->unk_22 && (state->owner == NULL || state->owner->extension->firstPersonView != 0)) {
+    state = &beam->state;
+    if (view == state->viewIndex && (state->owner == NULL || state->owner->extension->firstPersonView != 0)) {
         return NULL;
     }
     if (state->flags & 1) {
         f32 k;
 
-        double_buffer_get(arg0->buffers, arg1, sizeof(arg0->vertexTemplate), (void **)&vtx, &fresh);
+        double_buffer_get(beam->buffers, view, sizeof(beam->vertexTemplate), (void **)&vtx, &fresh);
         start = vtx;
         if (vtx != NULL) {
             if (fresh) {
-                memcpy(arg0->buffers[arg1], arg0->vertexTemplate, sizeof(arg0->vertexTemplate));
-                memcpy(arg0->buffers[arg1] + 4, arg0->vertexTemplate, sizeof(arg0->vertexTemplate));
+                memcpy(beam->buffers[view], beam->vertexTemplate, sizeof(beam->vertexTemplate));
+                memcpy(beam->buffers[view] + 4, beam->vertexTemplate, sizeof(beam->vertexTemplate));
             }
         } else {
             return NULL;
         }
-        camera = camera_get_position(arg1);
-        p0 = arg0->start;
-        if (3508.0f < state->maxLength) {
-            f32 scale = 3508.0f / state->maxLength;
-            dir.x = (arg0->end.x - p0.x) * scale;
-            dir.y = (arg0->end.y - p0.y) * scale;
-            dir.z = (arg0->end.z - p0.z) * scale;
+        camera = camera_get_position(view);
+        p0 = beam->start;
+        if (3508.0f < state->length) {
+            f32 scale = 3508.0f / state->length;
+            dir.x = (beam->end.x - p0.x) * scale;
+            dir.y = (beam->end.y - p0.y) * scale;
+            dir.z = (beam->end.z - p0.z) * scale;
             p1.x = p0.x + dir.x;
             p1.y = p0.y + dir.y;
             p1.z = p0.z + dir.z;
             len = 3508.0f;
         } else {
-            p1 = arg0->end;
+            p1 = beam->end;
             dir.x = p1.x - p0.x;
             dir.y = p1.y - p0.y;
             dir.z = p1.z - p0.z;
-            len = state->maxLength;
+            len = state->length;
         }
         segment_closest_point(&p0, &dir, camera, &out, NULL);
         dx = out.x - camera->x;
@@ -484,49 +485,49 @@ Vtx_t *func_151019C4(Game12E540Beam *arg0, s16 arg1) {
         }
         {
             f32 wave = sinf(state->phase);
-            f32 amp = state->unk_48 + state->unk_4C * wave;
+            f32 textureRate = state->textureRate + state->textureAmplitude * wave;
 
-            s = state->unk_58;
-            e = state->unk_58 + len * amp;
-            d = e - s;
+            startS = state->textureS;
+            endS = state->textureS + len * textureRate;
+            spanS = endS - startS;
         }
-        if (e >= 0x8000 || s < -0x8000) {
-            w = s;
-            while (w > 0x2000) {
-                w -= 0x2000;
+        if (endS >= 0x8000 || startS < -0x8000) {
+            wrappedS = startS;
+            while (wrappedS > 0x2000) {
+                wrappedS -= 0x2000;
             }
-            while (w < 0) {
-                w += 0x2000;
+            while (wrappedS < 0) {
+                wrappedS += 0x2000;
             }
-            s = w - 0x8000;
-            e = w + d - 0x8000;
+            startS = wrappedS - 0x8000;
+            endS = wrappedS + spanS - 0x8000;
         }
         vtx->ob[0] = p1.x + nx;
         vtx->ob[1] = p1.y + ny;
         vtx->ob[2] = p1.z + nz;
         vtx->tc[1] = 0;
-        vtx->tc[0] = e;
+        vtx->tc[0] = endS;
         vtx->flag = 0;
         vtx++;
         vtx->ob[0] = p1.x - nx;
         vtx->ob[1] = p1.y - ny;
         vtx->ob[2] = p1.z - nz;
         vtx->tc[1] = 0x7C0;
-        vtx->tc[0] = e;
+        vtx->tc[0] = endS;
         vtx->flag = 0;
         vtx++;
         vtx->ob[0] = p0.x - nx;
         vtx->ob[1] = p0.y - ny;
         vtx->ob[2] = p0.z - nz;
         vtx->tc[1] = 0x7C0;
-        vtx->tc[0] = s;
+        vtx->tc[0] = startS;
         vtx->flag = 0;
         vtx++;
         vtx->ob[0] = p0.x + nx;
         vtx->ob[1] = p0.y + ny;
         vtx->ob[2] = p0.z + nz;
         vtx->tc[1] = 0;
-        vtx->tc[0] = s;
+        vtx->tc[0] = startS;
         vtx->flag = 0;
         return start;
     }

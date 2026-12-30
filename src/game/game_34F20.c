@@ -8,8 +8,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-void func_15000090(void);
-void func_15005270(void);
+void game_release_stopped_music(void);
+void actor_reset_cull_candidates(void);
 void cutscene_clear_pending(void);
 void multiplayer_update_flag(s16, s32);
 void player_state_init(s16, s16);
@@ -18,24 +18,24 @@ void tasks_init(void);
 void task_list_reset_motion(void);
 void bots_reset(void);
 
-void game_start_at_level(s16 arg0, s16 arg1, s16 arg2) {
+void game_start_at_level(s16 viewMode, s16 playerMask, s16 level) {
     gLevelStartKind = 2;
     task_list_reset_motion();
-    gLevel = gNextLevel = arg2;
+    gLevel = gNextLevel = level;
     level_reset_entrances(gLevelEntrances[0]);
     cutscene_clear_pending();
-    func_15005270();
-    player_state_init(arg0, arg1);
-    multiplayer_update_flag(D_80087280[gPlayerState.unk_00], arg2);
+    actor_reset_cull_candidates();
+    player_state_init(viewMode, playerMask);
+    multiplayer_update_flag(gViewCountsByPlayerState[gPlayerState.viewMode], level);
     player_reset_health_display();
     tasks_init();
     bots_reset();
-    func_15000090();
+    game_release_stopped_music();
     gRumbleProbe = 1;
     gRespawnAfterDeath = 0;
     gLoadScreenWhite = 0;
 }
-void func_150006E0(s32);
+void views_init_level_lights_and_planes(s32);
 void level_texture_orbit_reset(void);
 void collision_set_actor_floor_margin(s32);
 void level_load_header(s32);
@@ -43,28 +43,28 @@ void collision_load_level(s32);
 void collision_build_trees(void);
 void func_150039B0(s32);
 void placed_object_cache_mesh_pointers(void);
-void func_15004D50(void);
+void slingshot_init_band_vertices(void);
 void detached_parts_reset(void);
 void actor_matrices_alloc(void);
 void actor_attachments_reset(void);
-void func_15004F10(void);
-void func_150081E4(void);
+void actor_reset_joint_chains(void);
+void level_clear_transient_pointers(void);
 void cutscene_init_level(s32);
 void cutscene_start_pending(void);
-void func_15008840(void);
+void ground_fire_sweeps_reset(void);
 void effect_lists_reset(s32);
-void func_15008930(s32);
+void effect_run_reset_callbacks(s32);
 void fades_reset(void);
-void func_15008DD0(void);
-void func_15009150(s32);
+void model_morph_cache_reset(void);
+void flares_init(s32);
 void lights_reset(void);
 void zones_setup_lights(void);
 void ground_sprites_reset(void);
 void model_resources_reset(void);
 void effects_init_level(s32);
-void func_1500E70C(s32);
+void level_reset_beach_event_state(s32);
 void effects_set_detail(void);
-void func_15012780(void);
+void vertex_effects_reset(void);
 void shared_model_reset(void);
 void zones_run_init(void);
 void func_15015910(void);
@@ -72,15 +72,15 @@ void display_list_alloc(void);
 void actors_reset(void);
 void players_reset_size(void);
 void zones_load_pillars(s32);
-void func_15016500(void);
-void func_15016670(void);
+void action_dialogue_reset(void);
+void player_reset_idle_requests(void);
 void respawn_load_points(s32);
 void func_1501748C(s16);
 void scene_groups_load(s32);
 void hud_reset(void);
 void task_start_level_scripts(void);
 void views_init(s32, s32);
-void func_1501B640(s32);
+void view_prepare_light_direction(s32);
 void controllers_schedule_read(void);
 void rumble_stop_all(void);
 void microcode_load(void);
@@ -89,7 +89,7 @@ void func_1502AAF8(s32);
 void func_15044370(void);
 void respawn_play_cutscene(s32, s32);
 s32 respawn_find_checkpoint(s32);
-void func_15080200(void);
+void lip_sync_reset(void);
 void path_nodes_load(void *);
 void task_run_scripts(s32);
 s32 level_allows_saving(void);
@@ -104,7 +104,7 @@ void lives_display_create(u8, s32);
 void rumble_effect_destroy_all(void);
 void func_151E562C(void);
 s8 player_get_count(void);
-void func_100014C4(s32);
+void paging_resize_pool(s32);
 void framebuffer_fill(s32, s32, s32);
 void memory_free_temporary(void);
 void sound_init_level(s32);
@@ -116,8 +116,8 @@ void level_load_model(s32);
 void placed_objects_load(s32, s32);
 void placed_objects_init(s32);
 void cameras_init_level(s32, s32);
-void func_1500C1E0(void);
-void func_150169A0(s32);
+void creature_flock_reset(void);
+void spawns_load_level(s32);
 void zones_load(s32);
 void player_set_stat(s16, s16, s32);
 void zone_check_actor(void *);
@@ -169,14 +169,14 @@ void level_load(void) {
         value = gSceneHeader->unk_11 + 0xEB;
         break;
     }
-    func_100014C4(value);
+    paging_resize_pool(value);
     gRumbleStopRequested = 0;
     effects_set_detail();
     model_resources_reset();
     gFlareBeamCount = 0;
     gJointTrailPairWatch = 0;
-    func_15008840();
-    D_8003E384 = 1;
+    ground_fire_sweeps_reset();
+    gAudioFreeUnusedBanksRequested = 1;
     resource = gLevelEntrances[0];
     slot = respawn_find_checkpoint((s32)&resource);
     if (gMenuScreen == 2) {
@@ -186,10 +186,10 @@ void level_load(void) {
     gLevel = gNextLevel;
     lights_reset();
     pulse_tracks_reset();
-    D_800BE619 = 0;
-    D_800BE61A = 0;
+    gFrameHistoryIndex = 0;
+    gFrameHistoryCount = 0;
     gFrameTimeDivisor = 0;
-    func_150081E4();
+    level_clear_transient_pointers();
     if (gLoadScreenWhite != 0) {
         framebuffer_fill(0xFF, 0xFF, 0xFF);
         gLoadScreenWhite = 0;
@@ -205,15 +205,15 @@ void level_load(void) {
     display_list_alloc();
     actors_reset();
     zones_load(gLevel);
-    func_15016500();
-    views_init(D_800BE9E8, 1);
+    action_dialogue_reset();
+    views_init(gPlayerViewLastIndex, 1);
     shared_model_reset();
     fades_reset();
     level_texture_orbit_reset();
-    func_15012780();
+    vertex_effects_reset();
     ground_sprites_reset();
     func_15044370();
-    func_15016670();
+    player_reset_idle_requests();
     actor_attachments_reset();
     actor_matrices_alloc();
     task_start_level_scripts();
@@ -236,17 +236,17 @@ void level_load(void) {
     sound_reset_filters();
     controllers_schedule_read();
     effect_lists_reset(1);
-    func_15008930(1);
+    effect_run_reset_callbacks(1);
     respawn_load_points(gLevel);
-    func_150169A0(gLevel);
+    spawns_load_level(gLevel);
     cameras_init_level(gLevel, resource);
     players_reset_size();
-    func_150006E0(gLevel);
+    views_init_level_lights_and_planes(gLevel);
     views_set_clip_planes(0);
     for (i = 0; i <= gViewLastIndex; i++) {
         camera_set_snap_frames(&gCameras[i], 1);
     }
-    func_1500E70C(gLevel);
+    level_reset_beach_event_state(gLevel);
     zones_load_pillars(gLevel);
     zones_setup_lights();
     sky_init_level(gLevel);
@@ -254,18 +254,18 @@ void level_load(void) {
         menu_characters_reset();
     }
     effects_init_level(gLevel);
-    func_15009150(gLevel);
+    flares_init(gLevel);
     path_nodes_load((void *)gLevel);
-    func_15008DD0();
-    func_1501B640(0);
-    func_15080200();
+    model_morph_cache_reset();
+    view_prepare_light_direction(0);
+    lip_sync_reset();
     gFrameTicks = 2;
     func_15015910();
-    func_15004F10();
+    actor_reset_joint_chains();
     func_1501748C(gPlayerMask);
-    func_1500C1E0();
+    creature_flock_reset();
     detached_parts_reset();
-    func_15004D50();
+    slingshot_init_band_vertices();
     cutscene_start_pending();
     if (gMultiplayer == 0) {
         player_set_stat(0, 9, gStoryScore);
@@ -311,10 +311,10 @@ void level_load(void) {
     rumble_effect_destroy_all();
 }
 
-void func_150081E4(void) {
+void level_clear_transient_pointers(void) {
     s32 i;
 
-    D_800D3668 = 0;
+    gVisibilityTriangleMarks = 0;
     gTriggerVolumes = NULL;
     gFlares = NULL;
     for (i = 0; i < 2; i++) {
@@ -343,8 +343,8 @@ void cutscene_init_level(s32 level) {
         gCutsceneTextSlots[i].owner = 0;
         gCutsceneTextSlots[i].descriptor.count = 0;
     }
-    D_800C3681 = 0;
-    D_800C3682 = 0;
+    gCutsceneSkipSky = 0;
+    gSkyUseDarkFill = 0;
     gCutsceneBlockPause = 0;
 }
 

@@ -15,92 +15,92 @@
 void trail_effect_send_event(u8 *arg0, u8 arg1);
 void joint_trail_stop(u8 arg0);
 
-void joint_trail_stop(u8 arg0) {
+void joint_trail_stop(u8 kind) {
     u8 data[4];
 
-    data[0] = arg0;
+    data[0] = kind;
     trail_effect_send_event(data, 6);
 }
-typedef struct Game1CA420Packet {
-    u8 pad0[6];
+typedef struct JointTrailControl {
+    u8 unk_0[6];
     u8 flags;
-} Game1CA420Packet;
+} JointTrailControl;
 
-typedef struct Game1CA420Actor {
-    u8 pad0[0x1E];
+typedef struct JointTrailControlView {
+    u8 unk_0[0x1E];
     u16 flags;
-    u8 pad20[0x10];
-    u8 state;
-    u8 pad31[0x67];
-    Game1CA420Packet *packet;
-} Game1CA420Actor;
+    u8 unk_20[0x10];
+    u8 updateCallback2;
+    u8 unk_31[0x67];
+    JointTrailControl *packet;
+} JointTrailControlView;
 
-void func_1519CFA0(Game1CA420Actor *arg0) {
-    Game1CA420Packet *packet;
+void joint_trail_stop_emitting(JointTrailControlView *trail) {
+    JointTrailControl *packet;
 
-    packet = arg0->packet;
-    arg0->state = 0;
-    arg0->flags &= ~2;
+    packet = trail->packet;
+    trail->updateCallback2 = 0;
+    trail->flags &= ~2;
     packet->flags = (packet->flags |= 1) | 4;
 }
 /* Call context: actor_detach_effect: unique active project prototype */
-void func_1519CFD0(TrailEffect *arg0) {
-    void **temp_v0;
+void joint_trail_free_later(TrailEffect *trail) {
+    void **owner;
 
-    temp_v0 = (void **)arg0->data;
-    actor_detach_effect(arg0, *temp_v0);
-    trail_effect_free_later(arg0);
+    owner = (void **)trail->data;
+    actor_detach_effect(trail, *owner);
+    trail_effect_free_later(trail);
 }
 /* Call context: actor_detach_effect: unique active project prototype */
-void func_1519D000(TrailEffect *arg0) {
-    void **temp_v0;
+void joint_trail_free(TrailEffect *trail) {
+    void **owner;
 
-    temp_v0 = (void **)arg0->data;
-    actor_detach_effect(arg0, *temp_v0);
-    trail_effect_free(arg0);
+    owner = (void **)trail->data;
+    actor_detach_effect(trail, *owner);
+    trail_effect_free(trail);
 }
 
-typedef struct Game1CA420TrailOwner {
+typedef struct JointTrailActor {
     s32 active;
-    u8 pad4[0x10];
+    u8 unk_4[0x10];
     Vec3f position;
-    u8 pad20[0x1B];
+    u8 unk_20[0x1B];
     u8 generation;
-    u8 pad3C[0x2B8];
+    u8 unk_3C[0x2B8];
     void *links;
-} Game1CA420TrailOwner;
+} JointTrailActor;
 
-typedef struct Game1CA420TrailSpec {
-    f32 field0;
-    f32 field4;
-    u8 field8;
-    u8 pad9[3];
+typedef struct JointTrailSpec {
+    f32 accelerationY;
+    f32 emissionRate;
+    u8 environmentShade;
+    u8 unk_9[3];
     s32 capacity;
-    u8 field10;
-    u8 pad11[3];
+    u8 jointIndex;
+    u8 unk_11[3];
     Vec3f position;
-    s16 field20;
-    s16 field22;
-    s16 field24;
-    u8 pad26[2];
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    f32 field34;
-    s16 field38;
-    s16 field3A;
-    u8 field3C;
-    u8 field3D;
-    u8 field3E;
-    u8 field3F;
-} Game1CA420TrailSpec;
+    s16 fade;
+    s16 delay;
+    s16 fadeRate;
+    u8 unk_26[2];
+    f32 halfWidth;
+    f32 widthRate;
+    f32 horizontalDamping;
+    f32 jointBlend;
+    s16 shadeStep;
+    s16 shadeRange;
+    u8 headFadeCount;
+    u8 headFadeStep;
+    u8 tailFadeCount;
+    u8 tailFadeStep;
+} JointTrailSpec;
 
 /* The settings of the particle trails that joint_trail_create attaches to an actor, one row per kind. joint_trail_pair_start
  * asks for rows 3 and 4, game_50D80 for row 0, and joint_trail_restart_update for the row stored in a timed effect; the
  * count of 5 is the highest constant index and the space up to the next object.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game1CA420TrailSpec gJointTrailTypes[5] = {
+const JointTrailSpec gJointTrailTypes[5] = {
     { 0.6f, 0.37f, 255, { 0 }, 11, 22, { 0 }, { 0.0f, 45.0f, 0.0f }, 255, 6, 18, { 0 }, 4.0f, 0.4f, 0.3f, 1.0f, 0, 7, 2, 127, 2, 127 },
     { 0.6f, 0.37f, 255, { 0 }, 11, 6, { 0 }, { 35.0f, 27.0f, 59.0f }, 100, 6, 4, { 0 }, 7.0f, 0.6f, 0.3f, 0.4f, 0, 32, 2, 127, 2, 127 },
     { 0.14999999f, 0.38f, 255, { 0 }, 10, 15, { 0 }, { -21.0f, -12.0f, 32.0f }, 150, 16, 6, { 0 }, 2.8f, 0.099999994f, 0.3f, 1.0f, 0, 5, 2, 127, 2, 127 },
@@ -108,7 +108,7 @@ const Game1CA420TrailSpec gJointTrailTypes[5] = {
     { 0.14999999f, 0.38f, 127, { 0 }, 15, 9, { 0 }, { 5.3f, -93.0f, 39.0f }, 150, 45, 7, { 0 }, 6.2000003f, 0.17f, 0.3f, 0.5f, 0, 7, 2, 127, 2, 127 },
 };
 
-typedef struct Game1CA420TrailData {
+typedef struct JointTrailState {
     void *owner;
     u8 generation;
     u8 index;
@@ -116,209 +116,209 @@ typedef struct Game1CA420TrailData {
     u8 shade;
     Vec3f position;
     Vec3f transformed;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    f32 field34;
-    f32 field38;
-    f32 field3C;
-    u8 field40;
-    u8 pad41;
+    f32 elapsed;
+    f32 accelerationY;
+    f32 emissionRate;
+    f32 emissionAccumulator;
+    f32 horizontalDamping;
+    f32 widthRate;
+    f32 initialHalfWidth;
+    f32 jointBlend;
+    u8 environmentShade;
+    u8 unk_41;
     s16 fade;
     s16 delay;
-    s16 field46;
-    s16 field48;
-    s16 field4A;
-    u8 field4C;
-    u8 pad4D[3];
+    s16 fadeRate;
+    s16 shadeStep;
+    s16 shadeRange;
+    u8 kind;
+    u8 unk_4D[3];
     Vec3f origin;
-    u8 field5C;
-    u8 field5D;
-    u8 field5E;
-    u8 field5F;
-} Game1CA420TrailData;
+    u8 headFadeCount;
+    u8 headFadeStep;
+    u8 tailFadeCount;
+    u8 tailFadeStep;
+} JointTrailState;
 
-struct Game1CA420Transform;
-s32 joint_trail_get_point(struct Game1CA420Transform *, f32 *, f32, f32, f32, f32);
+struct JointTrailTransform;
+s32 joint_trail_get_point(struct JointTrailTransform *, f32 *, f32, f32, f32, f32);
 void *memcpy(void *, const void *, u32);
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-s32 joint_trail_create(void *owner, s32 arg1, s16 lifetime, u8 arg3, u8 arg4, s32 group) {
+s32 joint_trail_create(void *owner, s32 kind, s16 lifetime, u8 timed, u8 eventKey, s32 group) {
     struct {
-        Game1CA420TrailData data;
+        JointTrailState data;
         TrailEffectParams spawn;
     } locals;
-    Game1CA420Actor *result;
+    JointTrailControlView *result;
     s32 flags;
-    const Game1CA420TrailSpec *spec;
+    const JointTrailSpec *spec;
 
     if (owner == 0) {
         return 0;
     }
-    locals.data.field20 = 0.0f;
-    locals.data.origin.x = ((Game1CA420TrailOwner *)owner)->position.x;
-    spec = &gJointTrailTypes[arg1];
-    locals.data.origin.y = ((Game1CA420TrailOwner *)owner)->position.y;
-    locals.data.origin.z = ((Game1CA420TrailOwner *)owner)->position.z;
+    locals.data.elapsed = 0.0f;
+    locals.data.origin.x = ((JointTrailActor *)owner)->position.x;
+    spec = &gJointTrailTypes[kind];
+    locals.data.origin.y = ((JointTrailActor *)owner)->position.y;
+    locals.data.origin.z = ((JointTrailActor *)owner)->position.z;
     locals.data.owner = owner;
-    locals.data.generation = ((Game1CA420TrailOwner *)owner)->generation;
+    locals.data.generation = ((JointTrailActor *)owner)->generation;
     locals.data.flags = 2;
     locals.data.shade = 0;
-    locals.data.field4C = arg1;
+    locals.data.kind = kind;
     locals.spawn.timer = lifetime;
-    locals.data.field2C = 0.0f;
-    flags = arg3 ? 1 : 0;
+    locals.data.emissionAccumulator = 0.0f;
+    flags = timed ? 1 : 0;
     locals.spawn.flags = flags | 2;
-    locals.data.field24 = spec->field0;
-    locals.data.field28 = spec->field4;
-    locals.data.field40 = spec->field8;
+    locals.data.accelerationY = spec->accelerationY;
+    locals.data.emissionRate = spec->emissionRate;
+    locals.data.environmentShade = spec->environmentShade;
     locals.spawn.capacity = spec->capacity;
-    locals.data.index = spec->field10;
+    locals.data.index = spec->jointIndex;
     locals.data.position = spec->position;
-    locals.data.fade = spec->field20;
-    locals.data.delay = spec->field22;
-    locals.data.field46 = spec->field24;
-    locals.data.field38 = spec->field28;
-    locals.data.field34 = spec->field2C;
-    locals.data.field30 = spec->field30;
-    locals.data.field3C = spec->field34;
-    locals.data.field48 = spec->field38;
-    locals.data.field4A = spec->field3A;
-    locals.data.field5C = spec->field3C;
-    locals.data.field5D = spec->field3D;
-    locals.data.field5E = spec->field3E;
-    locals.data.field5F = spec->field3F;
-    if (joint_trail_get_point((struct Game1CA420Transform *)&locals.data,
+    locals.data.fade = spec->fade;
+    locals.data.delay = spec->delay;
+    locals.data.fadeRate = spec->fadeRate;
+    locals.data.initialHalfWidth = spec->halfWidth;
+    locals.data.widthRate = spec->widthRate;
+    locals.data.horizontalDamping = spec->horizontalDamping;
+    locals.data.jointBlend = spec->jointBlend;
+    locals.data.shadeStep = spec->shadeStep;
+    locals.data.shadeRange = spec->shadeRange;
+    locals.data.headFadeCount = spec->headFadeCount;
+    locals.data.headFadeStep = spec->headFadeStep;
+    locals.data.tailFadeCount = spec->tailFadeCount;
+    locals.data.tailFadeStep = spec->tailFadeStep;
+    if (joint_trail_get_point((struct JointTrailTransform *)&locals.data,
                       &locals.spawn.position.x, 0.0f, 0.0f, 0.0f, 1.0f) != 0) {
         locals.data.transformed = locals.spawn.position;
         locals.spawn.flags |= 4;
     }
     locals.spawn.callbackSet = 4;
     result = trail_effect_create(&locals.spawn, (void *)0x60, 0x24, 3, 3, 3,
-                           0, 0, 0, arg4, group);
+                           0, 0, 0, eventKey, group);
     if (result != 0) {
         memcpy(result->packet, &locals.data, sizeof(locals.data));
     }
     return (s32)result;
 }
-typedef struct Game1CA420Particle {
+typedef struct JointTrailParticle {
     Vec3f position;
     Vec3f velocity;
-    f32 angle;
+    f32 halfWidth;
     s16 fade;
     s16 delay;
-    u8 active;
+    u8 alphaScale;
     u8 shade;
-    u8 pad22[2];
-} Game1CA420Particle;
+    u8 unk_22[2];
+} JointTrailParticle;
 
-typedef struct Game1CA420Trail {
-    u8 pad0[0x10];
+typedef struct JointTrail {
+    u8 unk_0[0x10];
     Vec3f current;
     s16 lifetime;
     u16 flags;
-    u8 pad20[5];
+    u8 unk_20[5];
     u8 capacity;
-    u8 pad26[6];
+    u8 unk_26[6];
     s8 count;
     s8 head;
     s8 tail;
-    u8 pad2F[0x25];
+    u8 unk_2F[0x25];
     Vec3f position;
-    u8 pad60[0x34];
-    Game1CA420Particle *particles;
-    Game1CA420TrailData *data;
-} Game1CA420Trail;
+    u8 unk_60[0x34];
+    JointTrailParticle *particles;
+    JointTrailState *data;
+} JointTrail;
 
-s32 func_1519D240(Game1CA420Trail *arg0) {
+s32 joint_trail_update_particles(JointTrail *trail) {
     s16 delay;
     s32 offset;
     s32 base;
     s32 index;
-    Game1CA420Particle *particle;
-    Game1CA420Particle *velocity;
-    Game1CA420TrailData *data;
+    JointTrailParticle *particle;
+    JointTrailParticle *velocity;
+    JointTrailState *data;
 
-    data = arg0->data;
-    base = (s32)arg0->particles;
-    if (arg0->count < 2 && (data->flags & 1)) {
+    data = trail->data;
+    base = (s32)trail->particles;
+    if (trail->count < 2 && (data->flags & 1)) {
         return 0;
     }
-    index = arg0->tail;
-    if (index != arg0->head) {
+    index = trail->tail;
+    if (index != trail->head) {
         do {
             index--;
             if (index < 0) {
-                index = arg0->capacity - 1;
+                index = trail->capacity - 1;
             }
             offset = index * 0x24;
-            particle = (Game1CA420Particle *)(offset + base);
-            particle->active = 0xFF;
-            velocity = &((Game1CA420Particle *)base)[index];
+            particle = (JointTrailParticle *)(offset + base);
+            particle->alphaScale = 0xFF;
+            velocity = &((JointTrailParticle *)base)[index];
             delay = particle->delay;
-            particle->velocity.x *= data->field30;
-            particle->velocity.y += data->field24 * gFrameTimeStep;
-            particle->velocity.z *= data->field30;
+            particle->velocity.x *= data->horizontalDamping;
+            particle->velocity.y += data->accelerationY * gFrameTimeStep;
+            particle->velocity.z *= data->horizontalDamping;
             particle->position.x += velocity->velocity.x * gFrameTimeStep;
             particle->position.y += velocity->velocity.y * gFrameTimeStep;
             particle->position.z += velocity->velocity.z * gFrameTimeStep;
             if (delay > 0) {
                 particle->delay = delay - gFrameTicks;
             } else {
-                particle->fade -= gFrameTicks * data->field46;
+                particle->fade -= gFrameTicks * data->fadeRate;
             }
-            particle->angle += gFrameTimeStep * data->field34;
+            particle->halfWidth += gFrameTimeStep * data->widthRate;
             if (particle->fade < 0) {
                 data->flags &= ~2;
-                if (index != arg0->head) {
+                if (index != trail->head) {
                     do {
-                        arg0->head++;
-                        if (arg0->head == arg0->capacity) {
-                            arg0->head = 0;
+                        trail->head++;
+                        if (trail->head == trail->capacity) {
+                            trail->head = 0;
                         }
-                        arg0->count--;
-                    } while (index != arg0->head);
+                        trail->count--;
+                    } while (index != trail->head);
                 }
-                ((Game1CA420Particle *)(base + arg0->head * 0x24))->fade = 0;
+                ((JointTrailParticle *)(base + trail->head * 0x24))->fade = 0;
             }
-        } while (index != arg0->head);
+        } while (index != trail->head);
     }
-    if (arg0->count > 0) {
-        arg0->position = ((Game1CA420Particle *)base)[arg0->head].position;
+    if (trail->count > 0) {
+        trail->position = ((JointTrailParticle *)base)[trail->head].position;
     } else {
-        arg0->position.x = 0.0f;
-        arg0->position.y = 0.0f;
-        arg0->position.z = 0.0f;
+        trail->position.x = 0.0f;
+        trail->position.y = 0.0f;
+        trail->position.z = 0.0f;
     }
     return 1;
 }
 
-typedef struct Game1CA420Link {
+typedef struct JointTrailTimerLink {
     u8 *actor;
     u8 generation;
-    u8 pad5[3];
-    s32 value;
-} Game1CA420Link;
+    u8 unk_5[3];
+    s32 kindOrTicks;
+} JointTrailTimerLink;
 
-typedef struct Game1CA420LinkedEffect {
-    u8 pad0[0x28];
-    Game1CA420Link link;
-} Game1CA420LinkedEffect;
+typedef struct JointTrailLinkedTimer {
+    u8 unk_0[0x28];
+    JointTrailTimerLink link;
+} JointTrailLinkedTimer;
 
-s32 joint_trail_update(Game1CA420Trail *arg0) {
-    Game1CA420TrailData *data;
-    Game1CA420Particle *base;
-    Game1CA420TrailOwner *actor;
+s32 joint_trail_update(JointTrail *trail) {
+    JointTrailState *data;
+    JointTrailParticle *base;
+    JointTrailActor *actor;
     f32 oldX;
     f32 oldZ;
-    Game1CA420Link link;
+    JointTrailTimerLink link;
     s32 initialized;
-    Game1CA420LinkedEffect *effect;
+    JointTrailLinkedTimer *effect;
 
-    data = arg0->data;
-    base = arg0->particles;
+    data = trail->data;
+    base = trail->particles;
     actor = data->owner;
     if (actor->active == 0) {
         return 0;
@@ -327,103 +327,105 @@ s32 joint_trail_update(Game1CA420Trail *arg0) {
         return 0;
     }
     initialized = 0;
-    if (!(arg0->flags & 4)) {
-        if (joint_trail_get_point((struct Game1CA420Transform *)data, &arg0->current.x, 0.0f, 0.0f, 0.0f, 1.0f) != 0) {
+    if (!(trail->flags & 4)) {
+        if (joint_trail_get_point((struct JointTrailTransform *)data, &trail->current.x, 0.0f, 0.0f, 0.0f,
+             1.0f) != 0) {
             initialized = 1;
-            data->transformed = arg0->current;
-            arg0->flags |= 4;
+            data->transformed = trail->current;
+            trail->flags |= 4;
         } else {
             return 1;
         }
     }
-    oldX = arg0->current.x;
-    oldZ = arg0->current.z;
+    oldX = trail->current.x;
+    oldZ = trail->current.z;
     if (initialized == 0 &&
-        joint_trail_get_point((struct Game1CA420Transform *)data, &arg0->current.x,
-                      arg0->current.x, arg0->current.y, arg0->current.z, data->field3C) == 0) {
-        func_1519CFA0((Game1CA420Actor *)arg0);
+        joint_trail_get_point((struct JointTrailTransform *)data, &trail->current.x,
+                      trail->current.x, trail->current.y, trail->current.z, data->jointBlend) == 0) {
+        joint_trail_stop_emitting((JointTrailControlView *)trail);
         link.actor = data->owner;
-        link.generation = ((Game1CA420TrailOwner *)data->owner)->generation;
-        link.value = data->field4C;
-        effect = timer_callback_object_create_without_draw_callback(arg0->lifetime, -1, 8, (arg0->flags & 1) ? 1 : 0, 2, 0xC, 0xFF, 0);
+        link.generation = ((JointTrailActor *)data->owner)->generation;
+        link.kindOrTicks = data->kind;
+        effect = timer_callback_object_create_without_draw_callback(trail->lifetime, -1, 8,
+            (trail->flags & 1) ? 1 : 0, 2, 0xC, 0xFF, 0);
         if (effect != NULL) {
             memcpy(&effect->link, &link, sizeof(link));
-            if (attached_effect_find_object(((Game1CA420TrailOwner *)data->owner)->links, arg0, NULL) != 0) {
+            if (attached_effect_find_object(((JointTrailActor *)data->owner)->links, trail, NULL) != 0) {
                 actor_attach_effect((s32)effect, (s32)data->owner, 0x11);
             }
         }
         return 1;
     }
-    data->field2C += data->field28 * gFrameTimeStep;
-    if (data->field2C > 1.0f) {
+    data->emissionAccumulator += data->emissionRate * gFrameTimeStep;
+    if (data->emissionAccumulator > 1.0f) {
         f32 time;
         f32 stepTime;
         Vec3f delta;
-        f32 angleDelta;
+        f32 widthDelta;
         Vec3f position;
-        f32 angle;
+        f32 halfWidth;
         f32 stepX;
         f32 stepY;
         f32 stepZ;
-        f32 stepAngle;
+        f32 widthStep;
         Vec3f velocity;
         f32 inverse;
 
-        inverse = 1.0f / data->field2C;
-        time = data->field20 + gFrameTimeStep;
+        inverse = 1.0f / data->emissionAccumulator;
+        time = data->elapsed + gFrameTimeStep;
         stepTime = time * inverse;
         position = data->transformed;
-        angle = data->field38 + data->field34 * time;
-        delta.x = arg0->current.x - data->transformed.x;
-        delta.y = arg0->current.y - data->transformed.y;
-        delta.z = arg0->current.z - data->transformed.z;
-        angleDelta = data->field38 - angle;
+        halfWidth = data->initialHalfWidth + data->widthRate * time;
+        delta.x = trail->current.x - data->transformed.x;
+        delta.y = trail->current.y - data->transformed.y;
+        delta.z = trail->current.z - data->transformed.z;
+        widthDelta = data->initialHalfWidth - halfWidth;
         stepX = delta.x * inverse;
         stepY = delta.y * inverse;
         stepZ = delta.z * inverse;
-        stepAngle = angleDelta * inverse;
-        velocity.x = (arg0->current.x - oldX) * gFrameTimeStepInverse;
+        widthStep = widthDelta * inverse;
+        velocity.x = (trail->current.x - oldX) * gFrameTimeStepInverse;
         velocity.y = 0.0f;
-        velocity.z = (arg0->current.z - oldZ) * gFrameTimeStepInverse;
+        velocity.z = (trail->current.z - oldZ) * gFrameTimeStepInverse;
         do {
-            Game1CA420Particle *particle;
+            JointTrailParticle *particle;
 
-            particle = &base[arg0->tail];
+            particle = &base[trail->tail];
             particle->position.x = position.x;
             particle->position.y = position.y;
             particle->position.z = position.z;
             particle->velocity = velocity;
             particle->shade = data->shade;
-            particle->angle = angle;
+            particle->halfWidth = halfWidth;
             particle->fade = data->fade;
             particle->delay = data->delay;
-            data->shade += data->field48 + random_u32() % (u32)(data->field4A + 1);
-            particle->active = 0xFF;
-            particle->velocity.y += data->field24 * time;
+            data->shade += data->shadeStep + random_u32() % (u32)(data->shadeRange + 1);
+            particle->alphaScale = 0xFF;
+            particle->velocity.y += data->accelerationY * time;
             particle->position.x += particle->velocity.x * time;
             particle->position.y += particle->velocity.y * time;
             particle->position.z += particle->velocity.z * time;
             time -= stepTime;
-            arg0->tail++;
-            if (arg0->tail == arg0->capacity) {
-                arg0->tail = 0;
+            trail->tail++;
+            if (trail->tail == trail->capacity) {
+                trail->tail = 0;
             }
-            arg0->count++;
-            if (arg0->tail == arg0->head) {
-                arg0->head++;
-                if (arg0->head == arg0->capacity) {
-                    arg0->head = 0;
+            trail->count++;
+            if (trail->tail == trail->head) {
+                trail->head++;
+                if (trail->head == trail->capacity) {
+                    trail->head = 0;
                 }
-                arg0->count--;
+                trail->count--;
             }
             position.x += stepX;
             position.y += stepY;
             position.z += stepZ;
-            angle += stepAngle;
-            data->field2C -= 1.0f;
-        } while (data->field2C > 1.0f);
+            halfWidth += widthStep;
+            data->emissionAccumulator -= 1.0f;
+        } while (data->emissionAccumulator > 1.0f);
         data->transformed = position;
-        data->field20 = time;
+        data->elapsed = time;
     }
     // RULE-EXCEPTION: block scope, the reference has no function-scope homes for these locals (time is at 0xCC, 16 bytes lower otherwise) and keeps li $s3,36 (0x1519D924) ahead of lw $a1,0($s2) (0x1519D928); at function scope the score is 664
     {
@@ -436,17 +438,17 @@ s32 joint_trail_update(Game1CA420Trail *arg0) {
         dx = actor->position.x - data->origin.x;
         dy = actor->position.y - data->origin.y;
         dz = actor->position.z - data->origin.z;
-        index = arg0->tail;
-        if (index != arg0->head) {
+        index = trail->tail;
+        if (index != trail->head) {
             do {
                 index--;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
                 (base + index)->position.x += dx;
                 (base + index)->position.y += dy;
                 (base + index)->position.z += dz;
-            } while (index != arg0->head);
+            } while (index != trail->head);
             actor = data->owner;
         }
         data->origin.x = actor->position.x;
@@ -455,12 +457,12 @@ s32 joint_trail_update(Game1CA420Trail *arg0) {
     }
     return 1;
 }
-typedef struct Game1CA420Vertex {
+typedef struct JointTrailVertex {
     s16 x, y, z;
     u16 flags;
     s16 s, t;
     u8 r, g, b, a;
-} Game1CA420Vertex;
+} JointTrailVertex;
 
 s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
@@ -469,10 +471,10 @@ Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 
-Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *gdl, s16 arg2) {
-    Game1CA420Vertex *vtx;
-    Game1CA420TrailData *data;
-    Game1CA420Particle *particles;
+Gfx *joint_trail_draw(JointTrail *trail, Gfx *gdl, s16 view) {
+    JointTrailVertex *vtx;
+    JointTrailState *data;
+    JointTrailParticle *particles;
     Vec3f next;
     Vec3f position;
     s32 index;
@@ -488,84 +490,86 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *gdl, s16 arg2) {
     f32 previousWidthX;
     s32 cursor;
 
-    if (arg0->count >= 2) {
-        double_buffer_get(((TrailEffect *)arg0)->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Game1CA420Vertex), (void **)&vtx, NULL);
+    if (trail->count >= 2) {
+        double_buffer_get(((TrailEffect *)trail)->buffers, view,
+                          (trail->capacity * 2 + 10) * sizeof(JointTrailVertex), (void **)&vtx, NULL);
         if (vtx != NULL) {
-            data = arg0->data;
-            particles = arg0->particles;
+            data = trail->data;
+            particles = trail->particles;
             flag = 1;
             if (data->flags & 2) {
                 s16 remaining;
                 u8 fade;
 
                 fade = 0;
-                remaining = data->field5C;
-                cursor = arg0->head;
+                remaining = data->headFadeCount;
+                cursor = trail->head;
                 do {
-                    particles[cursor].active = fade;
+                    particles[cursor].alphaScale = fade;
                     cursor++;
-                    fade += data->field5D;
-                    if (cursor == arg0->capacity) {
+                    fade += data->headFadeStep;
+                    if (cursor == trail->capacity) {
                         cursor = 0;
                     }
                     remaining--;
-                } while (remaining != 0 && cursor != arg0->tail);
+                } while (remaining != 0 && cursor != trail->tail);
             }
             if (data->flags & 4) {
                 s16 remaining;
                 u8 fade;
 
                 fade = 0;
-                remaining = data->field5E;
-                cursor = arg0->tail - 1;
+                remaining = data->tailFadeCount;
+                cursor = trail->tail - 1;
                 if (cursor < 0) {
-                    cursor = arg0->capacity - 1;
+                    cursor = trail->capacity - 1;
                 }
                 do {
-                    particles[cursor].active = (particles[cursor].active * fade) >> 8;
+                    particles[cursor].alphaScale = (particles[cursor].alphaScale * fade) >> 8;
                     cursor--;
-                    fade += data->field5F;
+                    fade += data->tailFadeStep;
                     if (cursor < 0) {
-                        cursor = arg0->capacity - 1;
+                        cursor = trail->capacity - 1;
                     }
                     remaining--;
-                } while (remaining != 0 && cursor != arg0->tail);
+                } while (remaining != 0 && cursor != trail->tail);
             }
             gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
-            gdl = render_set_env_color(gdl, data->field40, data->field40, data->field40, 0xFF, &flag);
+            gdl = render_set_env_color(gdl, data->environmentShade, data->environmentShade, data->environmentShade,
+                                       0xFF, &flag);
             gdl = render_set_combine_mode(gdl, 6, &flag);
             gdl = render_set_geometry_mode(gdl, 1, 0x160600);
             gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
-            if (arg0->flags & 2) {
-                index = arg0->tail - 1;
+            if (trail->flags & 2) {
+                index = trail->tail - 1;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
-                position = arg0->current;
+                position = trail->current;
                 previousShade = particles[index].shade;
-                previousWidthX = particles[index].angle * gViewYawCos[arg2];
-                previousWidthZ = particles[index].angle * gViewYawSin[arg2];
-                previousAlpha = (particles[index].fade * particles[index].active) >> 8;
+                previousWidthX = particles[index].halfWidth * gViewYawCos[view];
+                previousWidthZ = particles[index].halfWidth * gViewYawSin[view];
+                previousAlpha = (particles[index].fade * particles[index].alphaScale) >> 8;
             } else {
-                previous = arg0->tail - 1;
+                previous = trail->tail - 1;
                 if (previous < 0) {
-                    previous = arg0->capacity - 1;
+                    previous = trail->capacity - 1;
                 }
                 index = previous - 1;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
                 position = particles[previous].position;
-                previousWidthX = particles[previous].angle * gViewYawCos[arg2];
+                previousWidthX = particles[previous].halfWidth * gViewYawCos[view];
                 previousShade = particles[previous].shade;
-                previousWidthZ = particles[previous].angle * gViewYawSin[arg2];
-                previousAlpha = (particles[previous].fade * particles[previous].active) >> 8;
+                previousWidthZ = particles[previous].halfWidth * gViewYawSin[view];
+                previousAlpha = (particles[previous].fade * particles[previous].alphaScale) >> 8;
             }
             next = particles[index].position;
-            alpha = (particles[index].fade * particles[index].active) >> 8;
+            alpha = (particles[index].fade * particles[index].alphaScale) >> 8;
             shade = particles[index].shade;
-            widthX = particles[index].angle * gViewYawCos[arg2];
-            widthZ = particles[index].angle * gViewYawSin[arg2];
+            widthX = particles[index].halfWidth * gViewYawCos[view];
+            widthZ = particles[index].halfWidth * gViewYawSin[view];
             vtx->x = position.x + previousWidthX;
             vtx->y = position.y;
             vtx->z = position.z - previousWidthZ;
@@ -624,109 +628,111 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *gdl, s16 arg2) {
                 previous = index;
                 index--;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
-                if (previous != arg0->head) {
+                if (previous != trail->head) {
                     previousShade = shade;
                     position = particles[previous].position;
                     next = particles[index].position;
-                    alpha = (particles[index].fade * particles[index].active) >> 8;
-                    widthX = particles[index].angle * gViewYawCos[arg2];
+                    alpha = (particles[index].fade * particles[index].alphaScale) >> 8;
+                    widthX = particles[index].halfWidth * gViewYawCos[view];
                     shade = particles[index].shade;
-                    widthZ = particles[index].angle * gViewYawSin[arg2];
+                    widthZ = particles[index].halfWidth * gViewYawSin[view];
                 }
-            } while (previous != arg0->head);
+            } while (previous != trail->head);
         }
     }
     return gdl;
 }
 
-void func_1519E1F4(void *owner, void *arg1, u8 arg2) {
-    s32 temp_v1;
-    Game1CA420TrailData *temp_v0;
+void joint_trail_event(void *owner, void *event, u8 eventType) {
+    s32 ownerAddress;
+    JointTrailState *data;
 
-    temp_v0 = ((TrailEffect *)owner)->data;
-    if (arg2 == 0) {
-        if ((((EffectEvent *)arg1)->subject.address == (s32)temp_v0->owner) || (((EffectEvent *)arg1)->unk_04.key == temp_v0->generation)) {
-            func_1519CFA0(owner);
+    data = ((TrailEffect *)owner)->data;
+    if (eventType == 0) {
+        if ((((EffectEvent *)event)->subject.address == (s32)data->owner) ||
+             (((EffectEvent *)event)->unk_04.key == data->generation)) {
+            joint_trail_stop_emitting(owner);
         }
-    } else if (arg2 == 6) {
-        if (temp_v0->field4C == ((EffectEvent *)arg1)->subject.key) {
-            func_1519CFA0(owner);
+    } else if (eventType == 6) {
+        if (data->kind == ((EffectEvent *)event)->subject.key) {
+            joint_trail_stop_emitting(owner);
         }
-    } else if (arg2 == 7) {
-        if ((((EffectEvent *)arg1)->subject.address == (s32)temp_v0->owner) || (((EffectEvent *)arg1)->unk_04.key == temp_v0->generation)) {
-            func_1519CFA0(owner);
+    } else if (eventType == 7) {
+        if ((((EffectEvent *)event)->subject.address == (s32)data->owner) ||
+             (((EffectEvent *)event)->unk_04.key == data->generation)) {
+            joint_trail_stop_emitting(owner);
         }
-    } else if (arg2 == 0x2D) {
-        owner = ((EffectEvent *)arg1)->subject.object;
-        temp_v1 = (s32)temp_v0->owner;
-        if ((s32)owner == temp_v1) {
-            temp_v0->owner = ((EffectEvent *)arg1)->unk_04.object;
-            temp_v0->generation = ((EffectEvent *)arg1)->unk_09;
+    } else if (eventType == 0x2D) {
+        owner = ((EffectEvent *)event)->subject.object;
+        ownerAddress = (s32)data->owner;
+        if ((s32)owner == ownerAddress) {
+            data->owner = ((EffectEvent *)event)->unk_04.object;
+            data->generation = ((EffectEvent *)event)->unk_09;
             return;
         }
-        temp_v1 = ((EffectEvent *)arg1)->unk_04.address ^ temp_v1;
-        if (temp_v1 == 0) {
-            temp_v0->owner = owner;
-            temp_v0->generation = ((EffectEvent *)arg1)->unk_08;
+        ownerAddress = ((EffectEvent *)event)->unk_04.address ^ ownerAddress;
+        if (ownerAddress == 0) {
+            data->owner = owner;
+            data->generation = ((EffectEvent *)event)->unk_08;
         }
     }
 }
 
-typedef struct Game1CA420Transform {
+typedef struct JointTrailTransform {
     Actor *actor;
     u8 generation;
     u8 index;
     u8 flags;
-    u8 pad7;
+    u8 unk_7;
     f32 position[3];
-} Game1CA420Transform;
+} JointTrailTransform;
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-s32 joint_trail_get_point(Game1CA420Transform *arg0, f32 *arg1,
-                    f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+s32 joint_trail_get_point(JointTrailTransform *transform, f32 *result,
+                    f32 fromX, f32 fromY, f32 fromZ, f32 blend) {
     f32 transformed[3];
     f32 (*matrix)[4][4];
 
-    matrix = arg0->actor->jointMatrices;
+    matrix = transform->actor->jointMatrices;
     if (matrix == NULL) {
         return 0;
     }
-    matrix_transform_offset(arg0->position, transformed, (s32)matrix + (arg0->index << 6));
-    arg1[0] = ((transformed[0] - arg2) * arg5) + arg2;
-    arg1[1] = ((transformed[1] - arg3) * arg5) + arg3;
-    arg1[2] = ((transformed[2] - arg4) * arg5) + arg4;
+    matrix_transform_offset(transform->position, transformed, (s32)matrix + (transform->index << 6));
+    result[0] = ((transformed[0] - fromX) * blend) + fromX;
+    result[1] = ((transformed[1] - fromY) * blend) + fromY;
+    result[2] = ((transformed[2] - fromZ) * blend) + fromZ;
     return 1;
 }
 void joint_trail_pair_stop(void);
 s32 joint_trail_create(void *, s32, s16, u8, u8, s32);
 
-void joint_trail_pair_start(void *owner, s16 initialTimer, u8 arg2, s32 group) {
+void joint_trail_pair_start(void *owner, s16 initialTimer, u8 eventKey, s32 group) {
     joint_trail_pair_stop();
-    joint_trail_create(owner, 3, 0x12C, 0, arg2, group);
-    joint_trail_create(owner, 4, 0x12C, 0, arg2, group);
-    timer_callback_object_create_without_draw_callback(initialTimer, 6, -1, 1, 3, 0, arg2, group);
+    joint_trail_create(owner, 3, 0x12C, 0, eventKey, group);
+    joint_trail_create(owner, 4, 0x12C, 0, eventKey, group);
+    timer_callback_object_create_without_draw_callback(initialTimer, 6, -1, 1, 3, 0, eventKey, group);
 }
-typedef struct Game1CA420OwnerLink {
+typedef struct JointTrailTimerOwner {
     Actor *actor;
     u8 generation;
-    u8 pad5[3];
-    s32 value;
-} Game1CA420OwnerLink;
+    u8 unk_5[3];
+    s32 kindOrTicks;
+} JointTrailTimerOwner;
 
 void joint_trail_restart_update(TimedEffect *arg0) {
     struct {
         s32 result;
         u8 pad4[3];
         u8 remove;
-        Game1CA420OwnerLink *link;
+        JointTrailTimerOwner *link;
     } locals;
 
     locals.remove = 0;
-    locals.link = (Game1CA420OwnerLink *)(arg0 + 1);
-    if (((Game1CA420OwnerLink *)(arg0 + 1))->actor->interaction_state == 0) {
+    locals.link = (JointTrailTimerOwner *)(arg0 + 1);
+    if (((JointTrailTimerOwner *)(arg0 + 1))->actor->interaction_state == 0) {
         locals.remove = 1;
     }
     if (locals.link->actor->unique_id != locals.link->generation) {
@@ -734,7 +740,7 @@ void joint_trail_restart_update(TimedEffect *arg0) {
     }
     if (locals.remove == 0 && locals.link->actor->jointMatrices != 0) {
         locals.remove = 1;
-        locals.result = joint_trail_create(locals.link->actor, locals.link->value, arg0->timer,
+        locals.result = joint_trail_create(locals.link->actor, locals.link->kindOrTicks, arg0->timer,
                                arg0->flags & 1, arg0->unk_0C, arg0->link.group);
         if (locals.result != 0) {
             if (attached_effect_find_object(locals.link->actor->attachedEffects, arg0, 0) != 0) {
@@ -749,9 +755,9 @@ void joint_trail_restart_update(TimedEffect *arg0) {
 }
 
 void joint_trail_restart_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Game1CA420Link *link;
+    JointTrailTimerLink *link;
 
-    link = (Game1CA420Link *)(arg0 + 1);
+    link = (JointTrailTimerLink *)(arg0 + 1);
     if (arg2 == 0) {
         if (arg1->subject.object == link->actor ||
             arg1->unk_04.key == link->generation) {
@@ -786,12 +792,12 @@ void joint_trail_pair_stop(void);
 void *memcpy(void *, const void *, u32);
 
 void joint_trail_pair_watch_animation(u8 *actor) {
-    Game1CA420Link link;
+    JointTrailTimerLink link;
     TimedEffect *result;
 
     joint_trail_pair_stop();
     if (gJointTrailPairWatch == 0) {
-        link.value = 0;
+        link.kindOrTicks = 0;
         link.actor = actor;
         link.generation = actor[0x3B];
         result = timer_callback_object_create_without_draw_callback(0x12C, -1, 9, 0, 4, 0xC, 0xFF, 0);
@@ -802,22 +808,22 @@ void joint_trail_pair_watch_animation(u8 *actor) {
 }
 
 void joint_trail_pair_watch_update(TimedEffect *arg0) {
-    Game1CA420OwnerLink *link;
+    JointTrailTimerOwner *link;
     u8 remove;
 
     remove = 0;
-    link = (Game1CA420OwnerLink *)(arg0 + 1);
-    if (((Game1CA420OwnerLink *)(arg0 + 1))->actor->interaction_state == 0) {
+    link = (JointTrailTimerOwner *)(arg0 + 1);
+    if (((JointTrailTimerOwner *)(arg0 + 1))->actor->interaction_state == 0) {
         remove = 1;
     }
     if (link->actor->unique_id != link->generation) {
         remove = 1;
     }
     if (remove == 0) {
-        link->value += gFrameTicks;
+        link->kindOrTicks += gFrameTicks;
         if (link->actor->animationId.uh != 0x7C) {
             remove = 1;
-            if (link->value > 200) {
+            if (link->kindOrTicks > 200) {
                 joint_trail_pair_start(link->actor, 0x12C, arg0->unk_0C, arg0->link.group);
             }
         }

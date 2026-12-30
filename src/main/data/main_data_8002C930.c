@@ -22,7 +22,7 @@
 
 /* Clears ten geometry modes, sets depth test, shading and smooth shading again, sets the
  * other-mode words, waits for the pipe and ends. */
-const Gfx D_8002C930[5] = {
+const Gfx gViewSetupDL[5] = {
     gsSPClearGeometryMode(G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN |
                           G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH),
     gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_SHADING_SMOOTH),

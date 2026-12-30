@@ -7,7 +7,7 @@
  */
 
 #if PROFILE_US
-#define clear_bootstrap_region func_80001420
+#define clear_bootstrap_region paging_clear_table
 #define bootstrap_region D_80043B40
 #else
 #define clear_bootstrap_region func_800014B0
@@ -18,7 +18,7 @@
 /* globals.h declares it at its US address. */
 extern s32 bootstrap_region[508][2];
 #endif
-void func_80001420(void);
+void paging_clear_table(void);
 void memory_free(s32);
 void func_80005B04(s32);
 void func_80005BE0(void);
@@ -31,38 +31,38 @@ void osStopThread(OSThread *);
 void clear_bootstrap_region(void) {
     s32 a = 0;
     s32 b = 0;
-    s32 cnt = 4064;
+    s32 tableBytes = 4064;
     s32 occ;
     s32 occ2;
-    s32 *tmp = (s32 *)&bootstrap_region;
+    s32 *word = (s32 *)&bootstrap_region;
     if (1) {
         occ = 0;
         occ2 = 0;
         do {
-            *tmp++ = 0;
-        } while ((u32)tmp < ((u32)&bootstrap_region + cnt + a + b + occ + occ2));
+            *word++ = 0;
+        } while ((u32)word < ((u32)&bootstrap_region + tableBytes + a + b + occ + occ2));
     }
 }
 
-void func_80001444(void) {
-    s32 saved_mask;
+void paging_reset_for_level(void) {
+    s32 savedMask;
 
-    saved_mask = func_80022DC0();
+    savedMask = func_80022DC0();
     func_800061F8(2, 0x1F);
-    func_80001420();
+    paging_clear_table();
     func_80005BE0();
-    osInvalICache(&D_1002AAD0, 0x80400000 - (s32)&D_1002AAD0);
-    func_80022DE0(saved_mask);
+    osInvalICache(&gMainRuntimeTextEnd, 0x80400000 - (s32)&gMainRuntimeTextEnd);
+    func_80022DE0(savedMask);
 }
 
-void func_800014A0(void) {
-    osStopThread(&D_80031AE0);
+void boot_stop_main_thread(void) {
+    osStopThread(&gMainThread);
 }
 
-void func_800014C4(s32 arg0) {
-    s32 saved_mask;
+void paging_resize_pool(s32 pageCount) {
+    s32 savedMask;
 
-    saved_mask = func_80022DC0();
+    savedMask = func_80022DC0();
     func_800061F8(2, 0x1F);
     if (D_8003BE74 != 0) {
         memory_free(D_8003BE74 | 0x80000000);
@@ -70,8 +70,8 @@ void func_800014C4(s32 arg0) {
     if (D_8003BE70 != 0) {
         memory_free(D_8003BE70 | 0x80000000);
     }
-    func_80005B04(arg0);
-    func_80001420();
+    func_80005B04(pageCount);
+    paging_clear_table();
     func_80005BE0();
-    func_80022DE0(saved_mask);
+    func_80022DE0(savedMask);
 }

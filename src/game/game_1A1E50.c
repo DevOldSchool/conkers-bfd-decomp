@@ -39,7 +39,7 @@ void level_update_scenery(s32 level, s32 arg1) {
         ground_sprites_update_visible();
         pulse_tracks_update();
     }
-    D_800CBD4E += gFrameTicks << 6;
+    gTextIconPhase += gFrameTicks << 6;
 }
 typedef union Game1A1E50DisplayCommand {
     struct {
@@ -97,19 +97,19 @@ void (*gLevelUpdateCallbacks[])(s32) = {
     level_w2_boilerroom_update,
     level_w1_bronto_cavern_update,
     level_w2_outside_molehole_update,
-    func_150DEC90,
+    level_update_rain_and_reset_timer,
     level_w1_barn_update,
     level_w1_inside_safe_update,
     level_w2_harbour_update,
     level_w1_cog_land_update,
     level_w1_dino_arena_update,
     level_wmp_heist_update,
-    func_150DE320,
+    level_update_11_noop,
     NULL,
     level_frontend_update,
     level_w1_training_update,
     level_wmp_main_war_update,
-    func_150FCFB0,
+    level_update_actor_sound_cooldowns,
     level_wmp_beach_update,
     level_w5_throne_room_update,
     level_w1_u_bend_update,

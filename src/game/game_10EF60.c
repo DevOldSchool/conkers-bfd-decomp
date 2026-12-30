@@ -17,38 +17,38 @@ typedef struct {
     s16 zero;
     s16 u;
     s16 v;
-    u8 padC[4];
-} Game10EF60Vertex;
+    u8 unk_C[4];
+} ShotTracerVertex;
 
-typedef struct Game10EF60Effect {
-    u8 pad0[0x10];
-    Game10EF60Vertex quads[2][4];
+typedef struct ShotTracer {
+    u8 unk_0[0x10];
+    ShotTracerVertex quads[2][4];
     s16 lifetime;
-    u8 pad92[2];
+    u8 unk_92[2];
     f32 x, y, z;
     f32 pitch, yaw;
-    f32 scale, speed;
-    f32 target_x, target_y, target_z;
-    f32 range, rate;
+    f32 travelSpeed, stopDistance;
+    f32 targetX, targetY, targetZ;
+    f32 halfWidth, stripLength;
     f32 dx, dy, dz;
-    s8 mode;
-    u8 padD1;
-    s16 fieldD2, fieldD4, fieldD6;
-    s16 material;
-    u8 fieldDA, fieldDB;
+    s8 attached;
+    u8 unk_D1;
+    s16 activeTicks, idleTicks, pulseTimer;
+    s16 texture;
+    u8 ownerKey, drawn;
     Actor *owner;
-    s16 timeout;
-    u8 fieldE2, fieldE3;
-    f32 fieldE4, fieldE8, fieldEC, fieldF0, fieldF4, fieldF8;
-    u8 fieldFC, fieldFD, fieldFE, padFF;
-} Game10EF60Effect;
+    s16 requiredAnimation;
+    u8 joint, jointRefreshDelay;
+    f32 localStartX, localStartY, localStartZ, localEndX, localEndY, localEndZ;
+    u8 impactMaterial, fireDelay, testActors, unk_FF;
+} ShotTracer;
 
 /* This unit's complete .data section, one display list at
  * 0x800889E0-0x80088A00. Native code does not reference it; the record at
  * 0x8008B6E0 that carries this unit's callbacks points at it.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Gfx D_800889E0[] = {
+Gfx gShotTracerSetupDL[] = {
     gsDPPipeSync(),
     gsSPClearGeometryMode(G_CULL_BOTH | G_LIGHTING),
     gsDPSetCombineMode(G_CC_DECALRGBA, G_CC_DECALRGBA),
@@ -58,8 +58,12 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 math_atan2(f32, f32);
 
-void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 scale, f32 speed, f32 range, f32 rate, s16 lifetime, u16 material, s8 arg13, s16 arg14, s16 arg15, s32 owner, u8 arg17, u8 arg18, s32 timeout, u8 arg20, u8 arg21, f32 arg22, f32 arg23, f32 arg24, f32 arg25, f32 arg26, f32 arg27) {
-    Game10EF60Effect *effect;
+void shot_tracer_create(s32 arg0, f32 startX, f32 startY, f32 startZ, f32 targetX, f32 targetY, f32 targetZ,
+                        f32 travelSpeed, f32 stopDistance, f32 halfWidth, f32 stripLength, s16 lifetime,
+                        u16 texture, s8 attached, s16 activeTicks, s16 idleTicks, s32 owner, u8 ownerKey, u8 joint,
+                        s32 requiredAnimation, u8 impactMaterial, u8 testActors, f32 localStartX, f32 localStartY,
+                        f32 localStartZ, f32 localEndX, f32 localEndY, f32 localEndZ) {
+    ShotTracer *effect;
     s32 width;
     s32 height;
     s32 i;
@@ -67,52 +71,53 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
     effect = effect_create(0xB, 0, 0x100, 1, 0xFF, 1);
     if (effect != NULL) {
         effect->lifetime = lifetime;
-        effect->x = arg1;
-        effect->y = arg2;
-        effect->z = arg3;
-        effect->yaw = math_atan2(-(arg4 - arg1), -(arg6 - arg3));
-        effect->pitch = math_atan2(arg5 - arg2, sqrtf((arg4 - arg1) * (arg4 - arg1) + (arg6 - arg3) * (arg6 - arg3)));
+        effect->x = startX;
+        effect->y = startY;
+        effect->z = startZ;
+        effect->yaw = math_atan2(-(targetX - startX), -(targetZ - startZ));
+        effect->pitch = math_atan2(targetY - startY,
+                                   sqrtf((targetX - startX) * (targetX - startX) + (targetZ - startZ) * (targetZ - startZ)));
         effect->dx = 0.0f;
         effect->dy = 0.0f;
         effect->dz = 0.0f;
-        effect->target_x = arg4;
-        effect->target_y = arg5;
-        effect->target_z = arg6;
-        effect->speed = speed;
-        effect->scale = scale;
-        effect->range = range;
-        effect->rate = rate;
-        effect->fieldE3 = 0;
-        effect->fieldFC = arg20;
-        effect->fieldFD = 0;
-        effect->fieldFE = arg21;
+        effect->targetX = targetX;
+        effect->targetY = targetY;
+        effect->targetZ = targetZ;
+        effect->stopDistance = stopDistance;
+        effect->travelSpeed = travelSpeed;
+        effect->halfWidth = halfWidth;
+        effect->stripLength = stripLength;
+        effect->jointRefreshDelay = 0;
+        effect->impactMaterial = impactMaterial;
+        effect->fireDelay = 0;
+        effect->testActors = testActors;
         effect->owner = (Actor *)owner;
-        effect->material = material;
-        effect->mode = arg13;
-        if (effect->mode != 0) {
+        effect->texture = texture;
+        effect->attached = attached;
+        if (effect->attached != 0) {
             if (owner == 0) {
                 effect_free_now(effect);
                 return;
             }
-            effect->fieldD2 = arg14;
-            effect->fieldD6 = -arg15;
-            effect->fieldD4 = arg15;
-            effect->fieldDA = arg17;
-            effect->fieldE2 = arg18;
-            effect->timeout = timeout;
-            effect->fieldE4 = arg22;
-            effect->fieldE8 = arg23;
-            effect->fieldEC = arg24;
-            effect->fieldF0 = arg25;
-            effect->fieldF4 = arg26;
-            effect->fieldF8 = arg27;
+            effect->activeTicks = activeTicks;
+            effect->pulseTimer = -idleTicks;
+            effect->idleTicks = idleTicks;
+            effect->ownerKey = ownerKey;
+            effect->joint = joint;
+            effect->requiredAnimation = requiredAnimation;
+            effect->localStartX = localStartX;
+            effect->localStartY = localStartY;
+            effect->localStartZ = localStartZ;
+            effect->localEndX = localEndX;
+            effect->localEndY = localEndY;
+            effect->localEndZ = localEndZ;
         } else {
-            effect->fieldD6 = 1;
-            effect->timeout = -1;
+            effect->pulseTimer = 1;
+            effect->requiredAnimation = -1;
         }
         for (i = 0; i < 2; i++) {
-            width = (D_8008CA4C[effect->material]->width - 1) << 5;
-            height = (D_8008CA4C[effect->material]->height - 1) << 5;
+            width = (gEffectTextureSources[effect->texture]->width - 1) << 5;
+            height = (gEffectTextureSources[effect->texture]->height - 1) << 5;
             effect->quads[i][2].u = 0x2000;
             effect->quads[i][2].v = 0x2000;
             effect->quads[i][2].zero = 0;
@@ -126,7 +131,7 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
             effect->quads[i][1].v = height + 0x2000;
             effect->quads[i][1].zero = 0;
         }
-        effect->fieldDB = 0;
+        effect->drawn = 0;
     }
 }
 
@@ -140,11 +145,11 @@ f32 vector_dot(f32 *, f32 *);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 s32 shot_hit_first_actor(u8 *, f32, f32, f32, f32, f32, f32, s32, s32);
-void func_150E4550(f32, f32, f32, s32, s32, s32, s32);
+void shot_impact_create(f32, f32, f32, s32, s32, s32, s32);
 s32 material_get_kind(s32);
 s32 guRandom(void);
 
-void func_150E1D14(void *arg0) {
+void shot_tracer_update(void *data) {
     f32 x;
     f32 y;
     f32 z;
@@ -153,15 +158,15 @@ void func_150E1D14(void *arg0) {
     f32 dirX;
     f32 s;
     f32 c;
-    f32 hitAlpha;
+    f32 stopDistance;
     f32 distance;
-    f32 speed;
+    f32 shotSpeed;
     f32 (*matrix)[4];
-    s32 range;
-    s32 material;
+    s32 playerIndex;
+    s32 texture;
     s32 fire;
-    s32 surface;
-    Game10EF60Effect *effect = arg0;
+    s32 impactMaterial;
+    ShotTracer *effect = data;
     f32 delta[3];
     f32 spray[3];
     f32 length;
@@ -174,114 +179,126 @@ void func_150E1D14(void *arg0) {
     s32 index;
     s32 ownerIndex;
 
-    material = 0x23;
+    texture = 0x23;
     distance = 0.0f;
     effect->lifetime -= gFrameTicks;
     if (effect->lifetime < 0 ||
-        (effect->owner != NULL && effect->timeout != -1 && effect->owner->animationId.uh != effect->timeout)) {
+        (effect->owner != NULL && effect->requiredAnimation != -1 &&
+         effect->owner->animationId.uh != effect->requiredAnimation)) {
         effect_destroy(effect);
         return;
     }
-    if (effect->mode != 0) {
-        if (effect->fieldE3 == 0) {
-            if (effect->owner != NULL && effect->owner->jointMatrices != NULL && effect->owner->unique_id == effect->fieldDA) {
-                range = effect->owner->playerIndex;
-                if (range != 0xFF) {
-                    matrix = effect->owner->jointMatrices[effect->fieldE2];
-                    matrix_transform_point(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
-                    matrix_transform_point(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
-                    effect->fieldE3 = 3;
+    if (effect->attached != 0) {
+        if (effect->jointRefreshDelay == 0) {
+            if (effect->owner != NULL && effect->owner->jointMatrices != NULL &&
+                 effect->owner->unique_id == effect->ownerKey) {
+                playerIndex = effect->owner->playerIndex;
+                if (playerIndex != 0xFF) {
+                    matrix = effect->owner->jointMatrices[effect->joint];
+                    matrix_transform_point(matrix, effect->localStartX, effect->localStartY, effect->localStartZ,
+                                           &effect->x, &effect->y, &effect->z);
+                    matrix_transform_point(matrix, effect->localEndX, effect->localEndY, effect->localEndZ,
+                                           &effect->targetX, &effect->targetY, &effect->targetZ);
+                    effect->jointRefreshDelay = 3;
                 }
             }
         } else {
-            effect->fieldE3--;
+            effect->jointRefreshDelay--;
         }
-        effect->fieldD6 -= gFrameTicks;
-        if (effect->fieldD6 < -effect->fieldD4) {
-            effect->fieldD6 = effect->fieldD2;
-            if (effect->owner != NULL && effect->owner->jointMatrices != NULL && effect->owner->unique_id == effect->fieldDA) {
-                matrix = effect->owner->jointMatrices[effect->fieldE2];
-                matrix_transform_point(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
-                range = effect->owner->playerIndex;
-                matrix_transform_point(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
-                hitAlpha = 0.0f;
-                if (effect->fieldFD-- == 0) {
-                    effect->fieldFD = 2;
+        effect->pulseTimer -= gFrameTicks;
+        if (effect->pulseTimer < -effect->idleTicks) {
+            effect->pulseTimer = effect->activeTicks;
+            if (effect->owner != NULL && effect->owner->jointMatrices != NULL &&
+                 effect->owner->unique_id == effect->ownerKey) {
+                matrix = effect->owner->jointMatrices[effect->joint];
+                matrix_transform_point(matrix, effect->localStartX, effect->localStartY, effect->localStartZ,
+                                       &effect->x, &effect->y, &effect->z);
+                playerIndex = effect->owner->playerIndex;
+                matrix_transform_point(matrix, effect->localEndX, effect->localEndY, effect->localEndZ,
+                                       &effect->targetX, &effect->targetY, &effect->targetZ);
+                stopDistance = 0.0f;
+                if (effect->fireDelay-- == 0) {
+                    effect->fireDelay = 2;
                     fire = 1;
                 } else {
                     fire = 0;
                 }
-                if (effect->scale == 0.0f) {
-                    speed = guRandom() % 70 + 40.0f;
+                if (effect->travelSpeed == 0.0f) {
+                    shotSpeed = guRandom() % 70 + 40.0f;
                 } else {
-                    speed = effect->scale;
+                    shotSpeed = effect->travelSpeed;
                 }
-                surface = 0;
-                if (range != 0xFF) {
-                    if (effect->owner->moveAngle - effect->owner->extension->aimYawOffset == D_800D9960[range].yaw &&
-                        effect->owner->aimPitch == D_800D9960[range].pitch) {
-                        effect->target_x = D_800D9960[range].x;
-                        effect->target_y = D_800D9960[range].y;
-                        effect->target_z = D_800D9960[range].z;
-                        if (gMultiplayer == 0 && guRandom() % 100 < D_800D9960[range].chance) {
-                            delta[0] = effect->target_x - effect->x;
-                            delta[1] = effect->target_y - effect->y;
-                            delta[2] = effect->target_z - effect->z;
-                            vector_scale(D_800D9960[range].normal, 2.0f * vector_dot(D_800D9960[range].normal, delta), spray);
+                impactMaterial = 0;
+                if (playerIndex != 0xFF) {
+                    if (effect->owner->moveAngle - effect->owner->extension->aimYawOffset == gPlayerShotImpacts[playerIndex].yaw &&
+                        effect->owner->aimPitch == gPlayerShotImpacts[playerIndex].pitch) {
+                        effect->targetX = gPlayerShotImpacts[playerIndex].x;
+                        effect->targetY = gPlayerShotImpacts[playerIndex].y;
+                        effect->targetZ = gPlayerShotImpacts[playerIndex].z;
+                        if (gMultiplayer == 0 && guRandom() % 100 < gPlayerShotImpacts[playerIndex].chance) {
+                            delta[0] = effect->targetX - effect->x;
+                            delta[1] = effect->targetY - effect->y;
+                            delta[2] = effect->targetZ - effect->z;
+                            vector_scale(gPlayerShotImpacts[playerIndex].normal,
+                                         2.0f * vector_dot(gPlayerShotImpacts[playerIndex].normal, delta), spray);
                             vector_subtract_second(delta, spray, spray);
-                            spray[0] += effect->target_x;
-                            spray[1] += effect->target_y;
-                            spray[2] += effect->target_z;
-                            func_150E1AB0(0, effect->target_x, effect->target_y, effect->target_z, spray[0], spray[1], spray[2],
+                            spray[0] += effect->targetX;
+                            spray[1] += effect->targetY;
+                            spray[2] += effect->targetZ;
+                            shot_tracer_create(0, effect->targetX, effect->targetY, effect->targetZ, spray[0],
+                                spray[1], spray[2],
                                           guRandom() % 35 + 20.0f, 0.0f, 8.0f, 320.0f, 0x1E, 0x23, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                                           0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                            sound_play(guRandom() % 6 + 0x2B, 10000, 0, 0, range, effect->target_x, effect->target_y,
-                                          effect->target_z, 500, 2000);
+                            sound_play(guRandom() % 6 + 0x2B, 10000, 0, 0, playerIndex, effect->targetX,
+                                       effect->targetY,
+                                          effect->targetZ, 500, 2000);
                         }
-                        hitAlpha = 1.0f;
+                        stopDistance = 1.0f;
                     } else {
                         angle = effect->owner->aimPitch * 200;
                         math_heading_offset(effect->owner->moveAngle - effect->owner->extension->aimYawOffset, 2000.0f, angle * 0.005493164f,
-                                      &effect->target_x, &effect->target_z, &effect->target_y);
-                        effect->target_x += effect->x;
-                        effect->target_y += effect->y;
-                        effect->target_z += effect->z;
+                                      &effect->targetX, &effect->targetZ, &effect->targetY);
+                        effect->targetX += effect->x;
+                        effect->targetY += effect->y;
+                        effect->targetZ += effect->z;
                     }
-                    effect->rate = guRandom() % 3 * 80.0f + 80.0f;
+                    effect->stripLength = guRandom() % 3 * 80.0f + 80.0f;
                 } else {
                     if (fire) {
-                        hitX = effect->target_x - effect->x;
-                        hitY = effect->target_y - effect->y;
-                        hitZ = effect->target_z - effect->z;
+                        hitX = effect->targetX - effect->x;
+                        hitY = effect->targetY - effect->y;
+                        hitZ = effect->targetZ - effect->z;
                         // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): length and scale hold a vector length and a vector
                         // multiplier here and again in the step below; the ROM frame (0x128) has no room for another local; without it 666 (frame 0x130).
                         length = sqrtf(hitX * hitX + hitY * hitY + hitZ * hitZ);
-                        scale = 75.0f * speed / length;
+                        scale = 75.0f * shotSpeed / length;
                         if (collision_cast_ray(effect->x, effect->y, effect->z, hitX * scale, hitY * scale, hitZ * scale, &hit, NULL,
                                           &hitX, &hitY, &hitZ, NULL, NULL, NULL, 0.0f) != 0) {
-                            effect->target_x = hitX;
-                            effect->target_y = hitY;
-                            effect->target_z = hitZ;
-                            hitAlpha = 1.0f;
+                            effect->targetX = hitX;
+                            effect->targetY = hitY;
+                            effect->targetZ = hitZ;
+                            stopDistance = 1.0f;
                             index = (u32)(hit - (s32)gCollisionTriangles) / 12;
                             if (index >= 0 && index < gCollisionTriangleCount && gCollisionSurfaceFlags != NULL) {
-                                surface = material_get_kind(gCollisionSurfaceFlags[index]);
+                                impactMaterial = material_get_kind(gCollisionSurfaceFlags[index]);
                             }
                         }
                     }
-                    material = 0x43;
+                    texture = 0x43;
                 }
-                effect->yaw = math_atan2(-(effect->target_x - effect->x), -(effect->target_z - effect->z));
-                effect->pitch = math_atan2(effect->target_y - effect->y,
-                                              sqrtf((effect->target_x - effect->x) * (effect->target_x - effect->x) +
-                                                    (effect->target_z - effect->z) * (effect->target_z - effect->z)));
+                effect->yaw = math_atan2(-(effect->targetX - effect->x), -(effect->targetZ - effect->z));
+                effect->pitch = math_atan2(effect->targetY - effect->y,
+                                              sqrtf((effect->targetX - effect->x) * (effect->targetX - effect->x) +
+                                                    (effect->targetZ - effect->z) * (effect->targetZ - effect->z)));
                 effect->dx = 0.0f;
                 effect->dy = 0.0f;
                 effect->dz = 0.0f;
                 if (fire) {
-                    func_150E1AB0(0, effect->x, effect->y, effect->z, effect->target_x, effect->target_y, effect->target_z,
-                                  speed, hitAlpha, 15.0f, 820.0f, 0x4B, material, 0, 0, 0, (s32)effect->owner, 0, 0, 0, surface,
-                                  effect->fieldFE, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                    shot_tracer_create(0, effect->x, effect->y, effect->z, effect->targetX, effect->targetY,
+                                       effect->targetZ,
+                                  shotSpeed, stopDistance, 15.0f, 820.0f, 0x4B, texture, 0, 0, 0,
+                                      (s32)effect->owner, 0, 0, 0, impactMaterial,
+                                  effect->testActors, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                 }
             } else {
                 effect_destroy(effect);
@@ -289,12 +306,12 @@ void func_150E1D14(void *arg0) {
             }
         }
     } else {
-        // RULE-EXCEPTION: empty else (ruling of 2026-12-25): the ROM reloads fieldD6 on the mode == 0 edge in the delay slot at 0x150E1D94,
+        // RULE-EXCEPTION: empty else (ruling of 2026-12-25): the ROM reloads pulseTimer on the mode == 0 edge in the delay slot at 0x150E1D94,
         // but does not show what this arm held;
         // rom-leftover: 0x150E2594 lh $v0,0xD6($s0) is that arm's own reload, which no branch reaches;
         // without it 10062, or 1885 with distance = 0 as an integer constant.
     }
-    if (effect->fieldD6 > 0) {
+    if (effect->pulseTimer > 0) {
         x = -1.0f;
         y = 0.0f;
         z = 0.0f;
@@ -308,12 +325,12 @@ void func_150E1D14(void *arg0) {
         x = c * dirZ + s * dirX;
         y = dirY;
         z = -s * dirZ + c * dirX;
-        if (effect->speed != 0.0f) {
-            distance = sqrtf((effect->target_x - effect->x) * (effect->target_x - effect->x) +
-                             (effect->target_y - effect->y) * (effect->target_y - effect->y) +
-                             (effect->target_z - effect->z) * (effect->target_z - effect->z));
+        if (effect->stopDistance != 0.0f) {
+            distance = sqrtf((effect->targetX - effect->x) * (effect->targetX - effect->x) +
+                             (effect->targetY - effect->y) * (effect->targetY - effect->y) +
+                             (effect->targetZ - effect->z) * (effect->targetZ - effect->z));
         }
-        if (effect->fieldDB == 0) {
+        if (effect->drawn == 0) {
             x *= 0.5f;
             y *= 0.5f;
             z *= 0.5f;
@@ -321,18 +338,18 @@ void func_150E1D14(void *arg0) {
         effect->dx = x;
         effect->dy = y;
         effect->dz = z;
-        scale = effect->scale * gFrameTicks;
-        if (distance < scale && effect->speed != 0.0f) {
+        scale = effect->travelSpeed * gFrameTicks;
+        if (distance < scale && effect->stopDistance != 0.0f) {
             x *= distance;
             y *= distance;
             z *= distance;
-            effect->rate = distance;
+            effect->stripLength = distance;
         } else {
             x *= scale;
             y *= scale;
             z *= scale;
         }
-        if (effect->fieldFE == 1) {
+        if (effect->testActors == 1) {
             ownerIndex = effect->owner != NULL ? effect->owner - gActors : 0;
             shot_hit_first_actor((u8 *)effect->owner, effect->x, effect->y, effect->z, effect->x + x, effect->y + y, effect->z + z,
                           ownerIndex, 0);
@@ -340,19 +357,20 @@ void func_150E1D14(void *arg0) {
         effect->x += x;
         effect->y += y;
         effect->z += z;
-        if (effect->speed != 0.0f) {
-            length = sqrtf((effect->target_x - effect->x) * (effect->target_x - effect->x) +
-                           (effect->target_y - effect->y) * (effect->target_y - effect->y) +
-                           (effect->target_z - effect->z) * (effect->target_z - effect->z));
-            if (length < effect->speed || distance < length) {
-                if (effect->fieldFC != 0) {
-                    func_150E4550(effect->target_x, effect->target_y, effect->target_z, 1, effect->fieldFC, 0, 0xFF);
+        if (effect->stopDistance != 0.0f) {
+            length = sqrtf((effect->targetX - effect->x) * (effect->targetX - effect->x) +
+                           (effect->targetY - effect->y) * (effect->targetY - effect->y) +
+                           (effect->targetZ - effect->z) * (effect->targetZ - effect->z));
+            if (length < effect->stopDistance || distance < length) {
+                if (effect->impactMaterial != 0) {
+                    shot_impact_create(effect->targetX, effect->targetY, effect->targetZ, 1, effect->impactMaterial,
+                                       0, 0xFF);
                 }
                 effect_destroy(effect);
                 return;
             }
-            if (length < effect->rate) {
-                effect->rate = length;
+            if (length < effect->stripLength) {
+                effect->stripLength = length;
             }
         }
     }
@@ -365,7 +383,7 @@ typedef struct Game10EF60Owner {
 s32 texture_source_load(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_150E28DC(Gfx *gdl, Game10EF60Effect *arg1, s16 arg2) {
+Gfx *shot_tracer_draw(Gfx *gdl, ShotTracer *tracer, s16 view) {
     Vec3f points[2];
     f32 camera[3];
     f32 normal[3];
@@ -377,21 +395,21 @@ Gfx *func_150E28DC(Gfx *gdl, Game10EF60Effect *arg1, s16 arg2) {
     f32 scale;
     f32 temp;
     f32 distances[2];
-    f32 range;
+    f32 halfWidth;
     Game10EF60Owner owner;
     u8 flag;
 
-    if (arg1->fieldD6 > 0) {
-        points[0].x = arg1->x;
-        points[0].y = arg1->y;
-        points[0].z = arg1->z;
-        points[1].x = arg1->x + arg1->rate * arg1->dx;
-        points[1].y = arg1->y + arg1->rate * arg1->dy;
-        points[1].z = arg1->z + arg1->rate * arg1->dz;
-        camera[0] = gCameras[arg2].position.x;
-        camera[1] = gCameras[arg2].position.y;
-        camera[2] = gCameras[arg2].position.z;
-        range = arg1->range;
+    if (tracer->pulseTimer > 0) {
+        points[0].x = tracer->x;
+        points[0].y = tracer->y;
+        points[0].z = tracer->z;
+        points[1].x = tracer->x + tracer->stripLength * tracer->dx;
+        points[1].y = tracer->y + tracer->stripLength * tracer->dy;
+        points[1].z = tracer->z + tracer->stripLength * tracer->dz;
+        camera[0] = gCameras[view].position.x;
+        camera[1] = gCameras[view].position.y;
+        camera[2] = gCameras[view].position.z;
+        halfWidth = tracer->halfWidth;
         for (i = 0; i < 2; i++) {
             distances[i] = (points[i].x - camera[0]) * (points[i].x - camera[0]) + (points[i].y - camera[1]) * (points[i].y - camera[1]) + (points[i].z - camera[2]) * (points[i].z - camera[2]);
         }
@@ -404,24 +422,24 @@ Gfx *func_150E28DC(Gfx *gdl, Game10EF60Effect *arg1, s16 arg2) {
         temp = points[1].z;
         points[1].z = points[0].z;
         points[0].z = temp;
-        delta[0] = camera[0] - arg1->x;
-        delta[1] = camera[1] - arg1->y;
-        delta[2] = camera[2] - arg1->z;
-        normal[0] = delta[1] * arg1->dz - delta[2] * arg1->dy;
-        normal[1] = delta[2] * arg1->dx - delta[0] * arg1->dz;
-        normal[2] = delta[0] * arg1->dy - delta[1] * arg1->dx;
+        delta[0] = camera[0] - tracer->x;
+        delta[1] = camera[1] - tracer->y;
+        delta[2] = camera[2] - tracer->z;
+        normal[0] = delta[1] * tracer->dz - delta[2] * tracer->dy;
+        normal[1] = delta[2] * tracer->dx - delta[0] * tracer->dz;
+        normal[2] = delta[0] * tracer->dy - delta[1] * tracer->dx;
         for (i = 0; i < 2; i++) {
             delta[0] = points[i].x - camera[0];
             delta[1] = points[i].y - camera[1];
             delta[2] = points[i].z - camera[2];
-            normal[0] = delta[1] * arg1->dz - delta[2] * arg1->dy;
-            normal[1] = delta[2] * arg1->dx - delta[0] * arg1->dz;
-            normal[2] = delta[0] * arg1->dy - delta[1] * arg1->dx;
+            normal[0] = delta[1] * tracer->dz - delta[2] * tracer->dy;
+            normal[1] = delta[2] * tracer->dx - delta[0] * tracer->dz;
+            normal[2] = delta[0] * tracer->dy - delta[1] * tracer->dx;
             length = sqrtf(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]);
             if (length == 0.0f) {
                 return gdl;
             }
-            scale = range / length;
+            scale = halfWidth / length;
             normal[0] *= scale;
             normal[1] *= scale;
             normal[2] *= scale;
@@ -434,60 +452,60 @@ Gfx *func_150E28DC(Gfx *gdl, Game10EF60Effect *arg1, s16 arg2) {
         }
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 3; j++) {
-                arg1->quads[gFrameBufferIndex][i].pos[j] = corners[i][j];
+                tracer->quads[gFrameBufferIndex][i].pos[j] = corners[i][j];
             }
         }
-        gdl = (Gfx *)texture_source_load((s32)gdl, D_8008CA4C[arg1->material], 0, &owner, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)texture_source_load((s32)gdl, gEffectTextureSources[tracer->texture], 0, &owner, 0, 0, 0, 2, 3);
         flag = 0;
         gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x504A50, &flag);
-        gSPVertex(gdl++, arg1->quads[gFrameBufferIndex], 4, 0);
+        gSPVertex(gdl++, tracer->quads[gFrameBufferIndex], 4, 0);
         gSP1Triangle(gdl++, 0, 1, 3, 0);
         gSP1Triangle(gdl++, 0, 3, 2, 0);
     }
-    arg1->fieldDB = 1;
+    tracer->drawn = 1;
     return gdl;
 }
-s32 func_150E2DA4(s32 arg0, s32 arg1) {
-    return arg0;
+s32 shot_tracer_pass_display_list(s32 gdl, s32 viewIndex) {
+    return gdl;
 }
-void func_150E1AB0(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32,
+void shot_tracer_create(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32,
                    f32, s16, u16, s8, s16, s16, s32, u8, u8, s32,
                    u8, u8, f32, f32, f32, f32, f32, f32);
 
-void func_150E2DB4(s32 owner, u8 arg1, s16 arg2, s32 timeout,
-                   f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8,
-                   f32 arg9, s16 arg10, s16 arg11, u16 lifetime, u8 arg13) {
-    func_150E1AB0(0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-                  40.0f, 400.0f, (s32)lifetime, 0x27, 1, (s32)arg10,
-                  (s32)arg11, owner, (s32)arg1, (s32)arg2, timeout, 0,
-                  (s32)arg13, arg4, arg5, arg6, arg7, arg8, arg9);
+void shot_tracer_attach(s32 owner, u8 ownerKey, s16 joint, s32 requiredAnimation,
+                   f32 localStartX, f32 localStartY, f32 localStartZ, f32 localEndX, f32 localEndY,
+                   f32 localEndZ, s16 activeTicks, s16 idleTicks, u16 lifetime, u8 testActors) {
+    shot_tracer_create(0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                  40.0f, 400.0f, (s32)lifetime, 0x27, 1, (s32)activeTicks,
+                  (s32)idleTicks, owner, (s32)ownerKey, (s32)joint, requiredAnimation, 0,
+                  (s32)testActors, localStartX, localStartY, localStartZ, localEndX, localEndY, localEndZ);
 }
 
-void func_150E2EA4(s32 owner, u8 arg1, s16 arg2, s32 timeout,
-                   f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8,
-                   f32 arg9, s16 arg10, s16 arg11, u16 lifetime,
-                   f32 range, f32 rate, u8 arg15, f32 scale) {
-    func_150E1AB0(0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, scale, 0.0f,
-                  range, rate, (s32)lifetime, 0x27, 1, (s32)arg10,
-                  (s32)arg11, owner, (s32)arg1, (s32)arg2, timeout, 0,
-                  (s32)arg15, arg4, arg5, arg6, arg7, arg8, arg9);
+void shot_tracer_attach_sized(s32 owner, u8 ownerKey, s16 joint, s32 requiredAnimation,
+                   f32 localStartX, f32 localStartY, f32 localStartZ, f32 localEndX, f32 localEndY,
+                   f32 localEndZ, s16 activeTicks, s16 idleTicks, u16 lifetime,
+                   f32 halfWidth, f32 stripLength, u8 testActors, f32 travelSpeed) {
+    shot_tracer_create(0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, travelSpeed, 0.0f,
+                  halfWidth, stripLength, (s32)lifetime, 0x27, 1, (s32)activeTicks,
+                  (s32)idleTicks, owner, (s32)ownerKey, (s32)joint, requiredAnimation, 0,
+                  (s32)testActors, localStartX, localStartY, localStartZ, localEndX, localEndY, localEndZ);
 }
-void func_150E2F90(s32 arg0, s32 arg1, s16 arg2) {
-    func_150E2DA4(arg0, (s32) arg2);
+void shot_tracer_post_draw(s32 gdl, s32 type, s16 viewIndex) {
+    shot_tracer_pass_display_list(gdl, (s32) viewIndex);
 }
-void func_150E2FC0(Game10EF60Effect *arg0, EffectEvent *arg1, u8 arg2) {
+void shot_tracer_event(ShotTracer *tracer, EffectEvent *event, u8 eventType) {
     Actor *owner;
 
-    if (arg2 == 0x2D) {
-        owner = arg1->subject.actor;
-        if (owner == arg0->owner) {
-            arg0->owner = arg1->unk_04.actor;
-            arg0->fieldDA = arg1->unk_09;
+    if (eventType == 0x2D) {
+        owner = event->subject.actor;
+        if (owner == tracer->owner) {
+            tracer->owner = event->unk_04.actor;
+            tracer->ownerKey = event->unk_09;
             return;
         }
-        if (arg0->owner == arg1->unk_04.actor) {
-            arg0->owner = owner;
-            arg0->fieldDA = arg1->unk_08;
+        if (tracer->owner == event->unk_04.actor) {
+            tracer->owner = owner;
+            tracer->ownerKey = event->unk_08;
         }
     }
 }

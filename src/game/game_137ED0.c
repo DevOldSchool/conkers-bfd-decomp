@@ -8,7 +8,7 @@
  */
 
 void level_frontend_update(s32 arg0) {
-    func_15179008(0);
+    rain_update(0);
 }
 /* Call context: placed_object_play_sound: unique active declaration in the allowed source */
 void placed_object_play_sound(s32, s32, s32, s16, s32, s32);

@@ -23,6 +23,250 @@
 | Liquid effects and actor transitions, waiting for review | [Liquid effect names](liquid_effect_names.md) |
 | Placed objects and wave surfaces, waiting for review | [Placed object names](placed_object_names.md) |
 | Placement rendering and scenery, waiting for review | [Placement render names](placement_render_names.md) |
+| Particle sprites and effect drawing, waiting for review | [Particle and sprite names](particle_sprite_names.md) |
+| Expanding quads, ground marks and tiled images, waiting for review | [Effect geometry names](effect_geometry_names.md) |
+| Flock spawning, flight and wing animation, waiting for review | [Flock and swarm names](creature_flock_names.md) |
+| Rain, spray and actor trails, waiting for review | [Rain and trail names](rain_trail_names.md) |
+| Actor ground effects and release queues, waiting for review | [Ground effect selectors, joint probes and release callbacks](ground_effect_names.md) |
+| Shot tracers, bullet sweeps and surface impacts, waiting for review | [Tracers, sweeps and bullet hit effects](shot_tracer_names.md) |
+| Impact rings and point callbacks, waiting for review | [Impact ring and arc names](impact_ring_names.md) |
+| Spark lines, pipe debris and class display lists, waiting for review | [Spark line and display list names](spark_line_names.md) |
+| Puff motion, falling fragments and flames, waiting for review | [Puff and flame names](puff_flame_names.md) |
+| Falling liquid streams, jets and drip effects, waiting for review | [Liquid stream and drip names](liquid_stream_names.md) |
+| Particle ramps and stream bursts, waiting for review | [Particle ramp and burst names](particle_ramps_names.md) |
+| Rocket attachments and missile smoke, waiting for review | [Rocket and missile trail names](rocket_trails_names.md) |
+| Tank Factory and Canyon projectile effects, waiting for review | [Projectile zones and Canyon effect names](rocket_zones_names.md) |
+| Gun muzzles, smoke and carried weapons, waiting for review | [Gun and smoke names](gun_muzzles_names.md) |
+| Thrown objects, projectile impacts and explosion debris, waiting for review | [Projectile effect names](projectile_effects_names.md) |
+| Trails sampled from actors and moving models, waiting for review | [Linked trail names](linked_trails_names.md) |
+| Mesh animation, cutscene lamp tracks and vehicle attachments, waiting for review | [Mesh effect names](mesh_effects_names.md) |
+| Muzzle flashes and beam geometry, waiting for review | [Muzzle flashes and beam vertices](beam_vertices_names.md) |
+| Level texture loads, segments and animated surfaces, waiting for review | [Level texture selectors](level_texture_loads_names.md) |
+| Dino Arena particles and actor target rings, waiting for review | [Drifting beams and target rings](drifting_beams_names.md) |
+| Zone placement and bobbing effects, waiting for review | [Zone shape sampling, density and effect dispatch](zone_bobbing_names.md) |
+| Tasks and chapter start, waiting for review | [Task dependencies, related completions and chapter start](task_dependencies_names.md) |
+| Actor attachment sets and representation models, waiting for review | [Attachment commands, appearance and representation lists](actor_attachment_sets_names.md) |
+| Spawn records, paths and actor sound slots, waiting for review | [Scene spawn records, paths, actor update counters and model sound tables](spawn_setup_names.md) |
+| Asset directory reads and relocation, waiting for review | [Path lookup, entry caching and loading into a caller buffer](asset_directories_names.md) |
+| Player context actions, dialogue and voices, waiting for review | [Context action dialogue](action_dialogue_names.md) |
+| Held actions, aim offsets and player animation, waiting for review | [Held actions and player motion](held_actions_names.md) |
+| Font metrics, inline icons and screen scaling, waiting for review | [Glyphs and inline text icons](text_icons_names.md) |
+| Model triangle offsets, vertex color ramps and joint animation, waiting for review | [Model geometry and color animation](model_vertices_names.md) |
+| Actor joint commands and the chain at joints 24 through 27, waiting for review | [Joint commands and chain motion](joint_commands_names.md) |
+| Actor start callbacks, level selectors and attached effect kinds, waiting for review | [Start and control actor effects](actor_start_effects_names.md) |
+| Lightning beam links and child effects, waiting for review | [Fire a lightning beam and free its children](lightning_beam_names.md) |
+| Lightning bolt shape and actor joint callbacks, waiting for review | [Attach a lightning bolt to a joint and cache its endpoint](joint_lightning_names.md) |
+| Side muzzle flashes, actor glow and mist, waiting for review | [Follow side flashes and the glow, mist and light on actor 18](side_flashes_names.md) |
+| Lens flare placement, depth tests and draw tables, waiting for review | [Place, project and draw lens flare sprites](lens_flares_names.md) |
+| Sky modes, face selection and color storage, waiting for review | [Choose and draw the sky for each view](sky_modes_names.md) |
+| Camera shake effects, envelopes and event 27, waiting for review | [Accumulate shake offsets and scale them by distance](camera_shake_effect_names.md) |
+| Actor death effects and model fragments, waiting for review | [Select an actor death effect and emit the fragments](actor_death_names.md) |
+| Display list effects, spinning debris and geometry, waiting for review | [Matrix and update callbacks, fragment bursts and their geometry](display_list_debris_names.md) |
+| Motion trail bursts, texture selection and cutscene sprays, waiting for review | [Spray motion, light inputs and the remaining arc point callbacks](motion_trail_sprays_names.md) |
+| Extra lives, the pickup model and the lives display, waiting for review | [Extra life pickup tests, model selection and digits](life_pickup_names.md) |
+| Model materials, texture bindings and projection callbacks, waiting for review | [Model segment bindings and render tables](model_material_names.md) |
+| Animated model movement, the money caption and the million display, waiting for review | [Animated model transforms and both money displays](animated_display_names.md) |
+| Joint spray correction, actor velocity and animated fragments, waiting for review | [Joint spray correction and animated fragment motion](actor_motion_piece_names.md) |
+| Joint spray timing and two cutscene bubble emitters, waiting for review | [Joint spray timing and the two cutscene bubble paths](spray_bubble_names.md) |
+| Impact spray, bite drips and drops on a grabbed actor, waiting for review | [Impact spray and the remaining joint drip emitters](impact_drip_names.md) |
+| Actor fragment model lists and explosion effects, waiting for review | [Actor fragment profiles, ground callbacks and explosion effects](actor_fragment_names.md) |
+| Stuffing sprites and ground contact, waiting for review | [Stuffing sprites, damping and ground contact](stuffing_landing_names.md) |
+| Sprite colour selection, size and cutscene flashes, waiting for review | [Sprite colour selection, size and cutscene flashes](sprite_color_names.md) |
+| Actor stream profiles and pulsing drops, waiting for review | [Actor stream profiles and pulsing drops](actor_stream_drop_names.md) |
+| Head part masks, models and fragment bursts, waiting for review | [Head part masks, models and fragment bursts](head_part_names.md) |
+| Model resources, scaling and impact motion, waiting for review | [Model resources, scaling and impact motion](model_effect_impact_names.md) |
+| Actor impact slots and splitting model debris, waiting for review | [Actor impact slots and splitting model debris](impact_debris_names.md) |
+| Debris collision and tracking for actor model 0x0D, waiting for review | [Debris collision and tracking for actor model 0x0D](model_0d_debris_names.md) |
+| Range checks, zone searches and effect curves, waiting for review | [Range checks, zone searches and effect curves](range_and_falloff_names.md) |
+| Animation blending and the airborne model effect, waiting for review | [Animation blending and the airborne model effect](animation_blend_effects_names.md) |
+| Twin gun attachment points and saved shot paths, waiting for review | [Twin gun attachment points and saved shot paths](twin_gun_offsets_names.md) |
+| Slow bullets and their cutscene trail, waiting for review | [Slow bullets and their cutscene trail](slow_bullet_trail_names.md) |
+| Joint handler selectors and look callbacks, waiting for review | [Joint handler selectors and look callbacks](joint_handler_lists_names.md) |
+| Joint particle profiles and animation groups, waiting for review | [Joint particle profiles and animation groups](joint_emitter_profiles_names.md) |
+| Attached and released joint particles, waiting for review | [Joint particle movement and vertex generation](joint_particle_motion_names.md) |
+| Character fire presets and joint point sets, waiting for review | [Character fire presets and joint point sets](character_fire_points_names.md) |
+| Character fire callbacks and damage, waiting for review | [Character fire callbacks, events and damage](character_fire_callbacks_names.md) |
+| Character fire particles and rising beams, waiting for review | [Character fire particles and rising beams](character_fire_beams_names.md) |
+| Zone scatter callbacks and rising beam presets, waiting for review | [Zone scatter and rising beam presets](zone_particle_scatter_names.md) |
+| Light presets and owner callbacks, waiting for review | [Light presets and owner callbacks](light_preset_tables_names.md) |
+| Screen sprite motion and overlap testing, waiting for review | [Screen sprite motion and overlap testing](screen_sprite_motion_names.md) |
+| Blood on screen and on the ground, waiting for review | [Blood on screen and on the ground](blood_screen_and_ground_names.md) |
+| Sight sprites, zoom limits and panel events, waiting for review | [Sight sprites and zoom limits](sight_overlay_names.md) |
+| Framebuffer filters, actor mosaic and camera pulse, waiting for review | [Framebuffer filters, actor mosaic and camera pulse](framebuffer_filters_names.md) |
+| Tripwire contact and end models, waiting for review | [Tripwire contact, phase and end models](tripwire_beams_names.md) |
+| Twin jets and the underside beam, waiting for review | [Twin jet spark, glow and attachment callbacks](twin_jet_children_names.md) |
+| Flare beam visibility, events and depth samples, waiting for review | [Flare beam visibility and color stages](flare_beam_control_names.md) |
+| Joint flare attachments and visibility tests, waiting for review | [Joint flare visibility and owner exchange](joint_flare_tests_names.md) |
+| Zone flares and pendulum lights, waiting for review | [Flare zone modes and placed object attachments](zone_flares_and_pendulums_names.md) |
+| Lights and smoke that follow moving objects, waiting for review | [Swinging lamp, projectile light and smoke callbacks](following_lights_and_smoke_names.md) |
+| HUD digits, pause timing and model commands, waiting for review | [Number drawing and pause model state](hud_numbers_names.md) |
+| Cutscene pictures and tiled image coordinates, waiting for review | [Screen images in the front end and throne room](cutscene_images_names.md) |
+| Barn overlay commands and moving screen images, waiting for review | [The pulse, panels, scrolling rows and sliding markers](barn_overlay_names.md) |
+| View layouts, screen bounds and depth projection, waiting for review | [The viewport arrays and the display list header](view_layout_names.md) |
+| Per-view angles, frustum planes and projection scales, waiting for review | [Render view fields and the orthographic matrix](view_projection_names.md) |
+| Fog presets, screen color and clip planes, waiting for review | [Scene and camera inputs to the fog blend](fog_blend_names.md) |
+| Screen flashes, fades and cutscene bands, waiting for review | [Flash colors, timers and the two moving edges](screen_flashes_names.md) |
+| Wipe transitions, reticles and cutscene positioning, waiting for review | [Death and opening stages, center projection and mirrored drawing](wipe_transitions_names.md) |
+| View matrices and reflection vectors, waiting for review | [Two view builders and the camera's buffered LookAt state](look_at_views_names.md) |
+| Frame tables for sprites, beams and surface marks, waiting for review | [Texture selection and the two shifts before the frame lookup](effect_frame_ids_names.md) |
+| Liquid drop, splat and hit textures, waiting for review | [The three selectors and the two landing scales](liquid_frame_tables_names.md) |
+| Camera water transitions and bubble motion, waiting for review | [The two dry hooks, underwater bubbles and lens splats](camera_water_effects_names.md) |
+| Body drip points, attached beams and landing, waiting for review | [Joint slots, size oscillation and the handoff to falling beams](body_drip_beams_names.md) |
+| Bite blood attachment and release, waiting for review | [Joint layouts and the change from attached to falling beams](bite_blood_beams_names.md) |
+| Lava and thrown debris impacts, waiting for review | [Ground probe, trail records and debris model selection](lava_and_piece_effects_names.md) |
+| Colored trail packets and point updates, waiting for review | [Trail lengths, motion, geometry and both colors](colored_trail_motion_names.md) |
+| Liquid trail impacts, splash vertices and mist, waiting for review | [The trail collision path distinguishes a water hit by ground state 3.](liquid_trail_impact_names.md) |
+| Smoke vents, ground vapor and their drop bursts, waiting for review | [Two timed emitters put the same 16 bytes of horizontal motion after a sprite.](smoke_vent_names.md) |
+| Swaying object contact in the Volcano Race, waiting for review | [Update 40 enters mode 3 when the player reaches the object and records the player's unique ID.](placed_object_sway_contact_names.md) |
+| Actor beam joints, child effects and visibility, waiting for review | [Seven position pairs travel with a joint index that selects the owner's transformation matrix.](actor_beam_names.md) |
+| Attachment trail points, flares and sound, waiting for review | [Attachment 0x5D starts a strip that tapers according to the actor's speed.](attachment_trail_names.md) |
+| Context action 3 and its aimed stream, waiting for review | [The player controls the launch speed with the held button mask. Bots send a speed event.](aimed_stream_names.md) |
+| Follow trails on actor joints, waiting for review | [A timer tracks a point on a joint. A second effect samples the point and draws a fading strip.](follow_trail_names.md) |
+| Camera depth rows and projected colour samples, waiting for review | [level_draw can copy a camera row and processes a separate queue of three point samples.](depth_readback_names.md) |
+| Joint matrices and the single offset transform, waiting for review | [matrix_transform_offset records its progress around the conversion and transform calls.](joint_matrix_names.md) |
+| Line emitter paths and twin smoke, waiting for review | [The joint and placed object emitters use different geometry but select their segments with the same weights.](line_emitter_names.md) |
+| Ground track samples, taper and release, waiting for review | [A timed effect follows the actor while a separate strip keeps a ring of points on the ground.](ground_track_names.md) |
+| Joint strands and the joint 2 spray, waiting for review | [Both effects start on joint 2. Strands span two joints while the spray uses two points in a single matrix.](joint_strand_names.md) |
+| Liquid column events, motion and contact, waiting for review | [The timed effect at a liquid column zone starts a falling strip, stops emission and disables the zone when the strip is freed.](liquid_column_names.md) |
+| Climbable ropes and rider motion, waiting for review | [Neutral zone subtype 5 pairs an actor with a numbered rope. The rope moves its points and a separate effect positions the rider.](climb_rope_names.md) |
+| Dino Arena reins and Holten rope callbacks, waiting for review | [The reins in Dino Arena use three ropes while held and two plus a separate line when loose. The callbacks in effects/holtenrope.c select the anchors, shape and drawing settings.](reins_names.md) |
+| Camera setup from the scene header, waiting for review | [The header selects a camera initializer once per view. Some rows apply a distance preset and others supply their own height and distance.](level_camera_init_names.md) |
+| Cog Land lighting and the two scrolling tiles, waiting for review | [The setup and update paths use different rows from the scene header. Cog Land initializes five timed emitters and records eight light values. U Bend and Poo Boss advance the same two tiles at different rates.](level_visuals_names.md) |
+| Camera zones and placed object alpha, waiting for review | [The U Bend and Warboss camera updates each smooth three opacity values and pass the results to placed objects through the event system.](zone_object_alpha_names.md) |
+| U Bend split and spray motion, waiting for review | [The two actor masks, state 40 and the sprays on the cut](u_bend_split_names.md) |
+| Pipe stream trails and their cutscene presets, waiting for review | [The stream built by the pipe explosion and the three cutscene presets](pipe_stream_names.md) |
+| Spark flashes and actor light settings, waiting for review | [The two burst sizes, shot flash and three joint light selectors](spark_burst_lights_names.md) |
+| Zone tracer origins and aim, waiting for review | [Source rows, line segments, target selection and aim callbacks](tracer_sources_names.md) |
+| Tracer beam and impact callbacks, waiting for review | [The moving beam, its strip vertices and the optional surface mark](tracer_beams_names.md) |
+| Screen impact positions and overlap tests, waiting for review | [The zone roll, four edge placements and the timed sequence of marks](screen_impact_marks_names.md) |
+| Indexed explosions and smoke columns, waiting for review | [Event positions, particle angle ranges and the smoke sprite's two phases](smoke_column_and_spread_names.md) |
+| Distant blast sources and the model height test, waiting for review | [Dust damping, the one debris model and the separate mark callback](distant_blast_debris_names.md) |
+| Rotating light presets and zone 25 switches, waiting for review | [Six local directions, three motion presets and the ambient pulse](rotating_light_presets_names.md) |
+| Damage stage pairs and object visibility, waiting for review | [How selectors choose columns and advance the visible stage](damage_stage_pairs_names.md) |
+| Event fragment bursts and model settling, waiting for review | [Spawned actor fragments, a two-zone explosion and the slow landing test](event_fragment_bursts_names.md) |
+| Tether line controls and endpoints, waiting for review | [Attached effect kind 21, active bit and joint anchor](tether_line_control_names.md) |
+| Actor strike beam, waiting for review | [Action 42, beam width and impact, vertex S coordinates and child cleanup](actor_strike_beam_names.md) |
+| Actor sound events and cooldowns, waiting for review | [Four event cooldowns, paired variants, delayed callbacks and the two actor handles](event_actor_sound_names.md) |
+| Sound handles, dynamic volume slots and variant masks, waiting for review | [No-decay test, handle scan boundary, sample bank and variant history](sound_handles_names.md) |
+| Sound filter and effects routing, waiting for review | [Filter defaults, release of the second filter and sequence effect mix](sound_filter_names.md) |
+| Debugger input, pages and thread display, waiting for review | [Pad transitions, register and stack pages and framebuffer geometry](debugger_ui_state_names.md) |
+| Debugger formatting tables, waiting for review | [Field padding, flags, digit alphabets and floating-point output](debugger_format_names.md) |
+| Effect texture sources and air bubble burst, waiting for review | [Effect slots, shared frame IDs, unused counterparts and the burst at the end of the air gauge animation](effect_texture_sources_names.md) |
+| Cutscene ring beams, waiting for review | [Events 0x31 and 0x32, motion and track references, opacity and vertex buffers](cutscene_ring_beams_names.md) |
+| Red arc sprite and texture frames, waiting for review | [Timed emission, fade and blink phases, the frame array shared by slots 70 and 71 and the separate effect table](red_arc_sprite_and_texture_frames_names.md) |
+| Speech and thought bubbles, waiting for review | [Text box body and tail images, thought dots, per-part fades, advance gating and HUD opacity](text_box_bubbles_names.md) |
+| Slingshot bands, waiting for review | [Held actions 2 and 19, the moving anchor, two textured triangles and overlapping position storage](slingshot_bands_names.md) |
+| Player idle selection and playback, waiting for review | [Candidate pools, history, frame sequences, carried models, beat timing and the body drip timeout](player_idle_sequences_names.md) |
+| Area attacks and hit rules, waiting for review | [Actor slot 25, targeting and movement fields, rule selection, alternate moves and carry setup](area_attack_actor_names.md) |
+| View fades and actor positioning, waiting for review | [Per-view opacity, joint offset, water displacement, landing sound and contact fire](actor_view_fades_names.md) |
+| Slopes and player contact, waiting for review | [Local tilt, slide speeds, strafe headings, push and carry targets and pull origin](slope_motion_names.md) |
+| Triangle and box tests, waiting for review | [Triangle rejection, plane equation, dimensions, half sizes and aspect ratios](triangle_box_names.md) |
+| Ledges and collision layers, waiting for review | [Layer traversal, placed object lists, push controls and ledge results](ledge_queries_names.md) |
+| Actor updates and stored input, waiting for review | [Scene callbacks, alternating updates, button timers and requested animation blends](actor_update_timers_names.md) |
+| Swimming and air use, waiting for review | [Swimming, leaving the water and preserving air use on a level change](swim_air_names.md) |
+| Player lift motion and offsets, waiting for review | [Lift modes, material offsets, pitch and aim movement](player_lift_motion_names.md) |
+| Scripted actors and carried flags, waiting for review | [State callbacks, carried team flags and placed object links](scripted_actor_contacts_names.md) |
+| Actor death states, waiting for review | [Model flag dispatch, facing, corpse time, sinking, shrinkage and sound choices](actor_death_states_names.md) |
+| Child actors and projectile attachment, waiting for review | [Platform triggers, animation synchronization, crossbows, anvil and knife hits](actor_child_props_names.md) |
+| Bot target selection and fire timing, waiting for review | [Team costs, sight scoring, skill tables and player script inputs](bot_target_selection_names.md) |
+| Race path targets and camera updates, waiting for review | [Node codes, jump speeds, lap limits and script context](race_path_targets_names.md) |
+| Actor flight and transport, waiting for review | [Turn roll, airborne movement, catching a rider and race item charges](actor_flight_and_transport_names.md) |
+| Animation event inputs and actor look modes, waiting for review | [Animation filters, walk choices, height checks and event parameter aliases](animation_event_inputs_names.md) |
+| Projectile origins and muzzle flash offsets, waiting for review | [Thrown object joints, rocket and twin flashes, drips and debris](actor_projectile_offsets_names.md) |
+| Electric arc curves and owner links, waiting for review | [Bézier tangents, jitter points, joint and surface attachments and chain release](electric_arc_curve_names.md) |
+| Actor scripts, hit voices and death actions, waiting for review | [Model entries, fallback keys, command inputs and the shared actor timer](actor_script_inputs_names.md) |
+| Path node searches and height groups, waiting for review | [Height boundaries, nearest nodes, penalized routes and the two distance results](path_node_search_names.md) |
+| Tank controls and turret aim, waiting for review | [Track movement, first-person hiding, shot correction and aim-view actors](tank_controls_names.md) |
+| Cutscene control flags and actor tracks, waiting for review | [Skip requests, camera restoration, lip sync, actor identity and movement](cutscene_actor_tracks_names.md) |
+| Graphics tasks and RSP microcode, waiting for review | [RSP boot symbols, frame completion messages, task buffers and the microcode cache](graphics_task_microcode_names.md) |
+| Flat asset references and level scratch memory, waiting for review | [Texture ownership, release ranges, pending decode records and visibility marks](flat_asset_cache_names.md) |
+| Collision layers and per-view visibility rows, waiting for review | [Segmented vertices, bounds arrays, spatial leaves and compressed visibility](collision_layer_and_row_names.md) |
+| Ground sprite emitter and slot recycling, waiting for review | [Effect 0x25, owner events and the sprite expiry callback](ground_sprite_emitter_names.md) |
+| Projectile motion and distant flame callbacks, waiting for review | [Actor states 19, 20, 24 and 38, tile scrolling and the distant flame finish](projectile_motion_and_flame_names.md) |
+| Placed object fragments and impact sprites, waiting for review | [Shared model fragments, scripted object breaks, ground splashes and decals](placed_object_fragments_names.md) |
+| Cutscene track effects and attachment timers, waiting for review | [Animated texture packets and track-backed model, beam and timer state](cutscene_track_effect_names.md) |
+| Beam vertex and motion callbacks, waiting for review | [Upright quads, timed size targets, fading and segment motion](beam_vertex_and_motion_names.md) |
+| Joint trail particles and shutdown, waiting for review | [Joint offsets, particle width, end fades and owner events](joint_trail_particle_names.md) |
+| Wake trail points and attachment slots, waiting for review | [Trail geometry, two independent restart slots and owner events](wake_trail_points_names.md) |
+| Music channel updates, waiting for review | [Sequence notifications, control changes and tune callbacks](music_channel_updates_names.md) |
+| Sequence playback and storage, waiting for review | [Pause events, player slots, sequence buffers and audio heap](sequence_player_storage_names.md) |
+| Music records and GAME requests, waiting for review | [Player gains, cutscene skips, door state and the channel cue](music_record_gains_names.md) |
+| Actor script targets and command slots, waiting for review | [Target selection, script state, path steps and empty command handlers](actor_script_targets_names.md) |
+| Audio manager storage, waiting for review | [Task queue, command buffers, bank requests and driver storage](audio_manager_storage_names.md) |
+| Audio callback addresses, waiting for review | [Runtime entry points for the thread and DMA and bank callbacks](audio_runtime_callbacks_names.md) |
+| Scheduler task events, waiting for review | [Game notifications, retrace timing and graphics task completion](scheduler_task_events_names.md) |
+| Scheduler and reset threads, waiting for review | [Thread storage, event queues and controller shutdown](scheduler_threads_names.md) |
+| Boot thread entries, waiting for review | [Initial stacks and runtime entries for the four system threads](boot_thread_entries_names.md) |
+| Paging setup and storage, waiting for review | [Page tables, workspace addresses and level resets](paging_storage_names.md) |
+| ROM request queues, waiting for review | [PI manager slots, blocking and nonblocking requests and direct read flags](rom_request_queues_names.md) |
+| Controller reads and rumble, waiting for review | [Serial events, controller pad aliases and motor timing](controller_reads_names.md) |
+| Menu camera routes and page lamps, waiting for review | [Main and match menu paths, turn requests, music cues and lamp thresholds](menu_camera_names.md) |
+| Match rules and cutscene selection, waiting for review | [Rule fields, team positions, bot limits and the result screen](match_rules_names.md) |
+| Match slots and player view modes, waiting for review | [One-based slot lookup, pending level arguments and player initialization](player_view_modes_names.md) |
+| Title, chapter and pause menu navigation, waiting for review | [Stick history, chapter colors, title text timing and menu option aliases](menu_navigation_names.md) |
+| Ring buffer byte operations, waiting for review | [Wraparound copies, length prefixes and truncated records](ring_buffer_names.md) |
+| Queued HUD layouts, waiting for review | [Layout node links, selector metadata, format strings and style state](hud_layout_queue_names.md) |
+| Actor height control and carried movement, waiting for review | [Banking, scripted flight height, linked cargo and movement in water](actor_height_and_carry_names.md) |
+| Rider input, aiming and flight updates, waiting for review | [Actor state slots, mount scripts, steering and movement responses](actor_mounts_names.md) |
+| Animation end and event callback slots, waiting for review | [Shared no-op entries, forwarded actor parameters and movement animation flags](animation_callback_slots_names.md) |
+| Actor effect and movement hooks, waiting for review | [Startup and state effect slots, sprite decisions, script moves and ground height](actor_effect_slots_names.md) |
+| Actor animation groups and saved respawn index, waiting for review | [Model representatives, point selection and script access](animation_groups_and_respawn_index_names.md) |
+| Level music and view setup, waiting for review | [Stopped sequences, light buffers and pending view changes](view_light_and_projection_setup_names.md) |
+| Actor look hook and transport spray, waiting for review | [Target indices and water spray along three edges](actor_look_hook_and_transport_spray_names.md) |
+| Animation playback and visible actor pass, waiting for review | [Frame advancement, actor events and blending](animation_step_and_actor_pass_names.md) |
+| Task-controlled swimming flags, waiting for review | [Deferred updates, rising to the surface and the air counter](task_swim_flags_names.md) |
+| Framebuffer squares, waiting for review | [Solid and outlined markers and their different buffer writes](framebuffer_marks_names.md) |
+| Level vertex colors and palette blending, waiting for review | [RGB copies, display-list environment colors and per-group interpolation](level_color_groups_names.md) |
+| Frame timing and pause display, waiting for review | [Step accumulation, ten-sample smoothing and view draw suppression](frame_step_history_names.md) |
+| Fixed 8 by 12 font, waiting for review | [Glyph lookup, texture setup, text and rectangle commands in game_6E770](fixed_font_names.md) |
+| Camera packet aliases and view timers, waiting for review | [Camera snap counters, cutscene placement and Molehole object alpha](camera_settings_names.md) |
+| Actor expression morphs and lip sync, waiting for review | [Blink timers, lip sync modes, vertex morphs and cache lifetimes](actor_morphs_names.md) |
+| Actor model drawing and tint parameters, waiting for review | [Render state lists, visibility hook and the mode-dependent tint fields](actor_tint_names.md) |
+| Player death and camera transitions, waiting for review | [Death type, closing wipe, camera look point and player-out display setup](player_view_transitions_names.md) |
+| Vertex load slots, waiting for review | [Unpack a display list command into sixteen slots and transform the occupied ones](vertex_load_slots_names.md) |
+| Free camera control, waiting for review | [Per-view movement, strafe, roll and pitch from the controller](free_camera_control_names.md) |
+| Flame jet presets and trail clipping, waiting for review | [Point updates, joint and callback selectors, effect groups and zones](flame_jet_presets_names.md) |
+| Gunfire joints and aim planes, waiting for review | [Muzzle offsets, first-person aim planes and shot timing](gunfire_offsets_names.md) |
+| Scattered shots and the active actor test, waiting for review | [Aim ray, muzzle joints, flash offsets and the model set in game_119370](scattered_shots_names.md) |
+| Explosion pieces and aftermath, waiting for review | [Fifteen model offsets, spin components, launch speeds and debris parameters](explosion_aftermath_names.md) |
+| Actor fuse path and glow, waiting for review | [Glow textures, pulse amplitudes and the two sets of fuse joints](actor_fuse_path_names.md) |
+| Wall contact spray and falling beam callbacks, waiting for review | [Actor wall marks, surface emission and beam gravity and fading](wall_spray_names.md) |
+| Beam quad geometry and motion, waiting for review | [Model and camera transforms, beam size, vertical motion and timer fades](beam_quads_names.md) |
+| Beam fan and pulsing model updates, waiting for review | [Texture coordinate animation, view-facing quads and two scale waveforms](beam_fan_pulse_names.md) |
+| Drifting model motion and emitters, waiting for review | [Orbit, distance fade, positional sound and the model and scale choices](drifting_model_motion_names.md) |
+| Gun and smoke attachment points, waiting for review | [Local coordinates used by the flash, bullet, smoke and arc light](gun_and_smoke_points_names.md) |
+| Smoke, spray and sprite choices, waiting for review | [Particle sources, emission rates and small random tables](emitter_table_names_names.md) |
+| Tunnels switches and electric zones, waiting for review | [Switch contacts, flame selections, arc triggers and hit attribution](tunnels_electric_zones_names.md) |
+| Placed object defaults and motion callbacks, waiting for review | [Type defaults, radius counters, update markers and cavern rotation](placed_object_defaults_names.md) |
+| Level effect resets and scene hooks, waiting for review | [Sweep slots, emitter timing, debris state and empty scene callbacks](level_effect_reset_names.md) |
+| Zone point lights and ambient selections, waiting for review | [Point light creation, color priority and zone action checks](zone_light_setup_names.md) |
+| Haunted House zone switches, waiting for review | [The camera controller issues zone commands on mode changes](haunted_house_zones_names.md) |
+| Spring initialization and angle queries, waiting for review | [Two operations of event class 15](spring_and_angle_queries_names.md) |
+| Level rendering state and view lighting, waiting for review | [Culling candidates, light angles, vertex effects and per-level resets](level_render_state_names.md) |
+| Actor action markers and rumble distance, waiting for review | [Marker state changes, controller strength and arc removal](action_markers_rumble_names.md) |
+| Windmill contacts and actor particle emitters, waiting for review | [Contact directions, joint selection and emitter removal](windmill_contacts_and_actor_emitters_names.md) |
+| Actor impact bursts, waiting for review | [Explosion streams, spreading particles and the kind 0x35 model burst](actor_impact_bursts_names.md) |
+| Cutscene spray, trail and tripwire commands, waiting for review | [Actor blood spray, angled trails and grouped tripwire zones](cutscene_track_particle_commands_names.md) |
+| Lift sprites, lamp motion and view timer events, waiting for review | [Semicircle emission, swing rates and timer cancellation](lift_sprites_and_lamp_motion_names.md) |
+| Scenery visibility and deformation, waiting for review | [Haunted House visibility, bullet hits, vertex oscillation and draw hooks](scenery_visibility_and_deformation_names.md) |
+| Actor pair strand anchors, waiting for review | [The paired strand follows a separate joint on each of two actors.](actor_pair_strand_names.md) |
+| Surface dust handlers, waiting for review | [Actor model and material choose between two dust callbacks](surface_dust_handlers_names.md) |
+| Effect owner pairs, waiting for review | [Two calls to the same owner event handler](effect_owner_pair_names.md) |
+| Ground sprite placement patterns, waiting for review | [Three footprints and the alternating phase bit](ground_sprite_patterns_names.md) |
+| Event counters and game storage, waiting for review | [Ten counters, ten saved match settings and per-view buffers](event_view_storage_names.md) |
+| View shake presets and scene camera state, waiting for review | [Nine shake envelopes and the state carried between camera updates](camera_shake_and_scene_state_names.md) |
+| Scene model and particle sources, waiting for review | [Level geometry, the action marker model and three particle tables](scene_model_and_particle_sources_names.md) |
+| Debugger text and display helpers, waiting for review | [Indexed messages, glyphs, screen text and formatted output](debugger_labels_names.md) |
+| Music sequence runtime callbacks, waiting for review | [The sixteen nonzero callback entries in the sequence table](music_sequence_runtime_callbacks_names.md) |
+| Dynamic sound runtime callbacks, waiting for review | [Random intervals, water checks and sound callback addresses](dynamic_sound_runtime_callbacks_names.md) |
+| Boot, voice and level audio setup, waiting for review | [Expansion flag reset, voice transport and level sound settings](boot_and_level_audio_setup_names.md) |
+| Runtime addresses of OS callbacks, waiting for review | [Manager threads, PI transfers and the thread return address](os_runtime_entries_names.md) |
+| Heap allocation requests, waiting for review | [Five words record the request before the allocator rounds the size](heap_request_names.md) |
+| SP task pointer aliases, waiting for review | [The seven pointer fields translated in the temporary SDK task](sp_task_fields_names.md) |
+| US video mode records, waiting for review | [Two video modes for the 292 by 216 display](video_mode_records_names.md) |
+| Actor fields and shared ambient sounds, waiting for review | [Four actor aliases and the timer shared by Training and Warboss](first_actor_and_ambient_sound_names.md) |
+| Task completion, count samples and unused strings, waiting for review | [One-shot task completion guard, OS count samples and two literals](task_completion_and_counts_names.md) |
+| MP3 playback setup and actor object links, waiting for review | [Playback buffers and the type-zero object link stub](playback_setup_and_actor_link_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -375,12 +619,12 @@ and its members carry the names of the effect's members. The one difference is
 | `TrailMotion` render flags | `trail_effect_create_with_motion` (`arg11`) | `TrailRenderParams` | 0x20 bytes to `0x28` |
 | `Game1944C0MovingEffect` | `func_15167D84` | `Game1944C0MovingEffectParams` | 0x38 bytes to `0x10` |
 | `Game205C90Effect` | `func_151D8868` | `Game205C90EffectParams` | 8 bytes to `0xE` |
-| - | `func_15152190` | `Game152190Config` | each member is used as `rand % (range + 1) + base` |
-| - | `func_15152B38` | `Game152B38Config` | each member is used as `rand % (range + 1) + base` |
+| - | `func_15152190` | `RandomModelBurst` | each member is used as `rand % (range + 1) + base` |
+| - | `func_15152B38` | `ColoredTrailEmission` | each member is used as `rand % (range + 1) + base` |
 | - | `func_15153F18` (`arg0`) | `Game17CAF0AngleRanges` | each member is used as `rand % (range + 1) + base` |
 | - | `func_15153F18` (`arg1`) | `Game153CCCConfig` | each member is used as `rand % (range + 1) + base` |
 | - | `func_15151D6C` | `Game151D6CConfig` | each member is used as `rand * range + base` |
-| - | `func_1515080C` | `Game15080CConfig` | each member is used as `rand % (range + 1) + base` |
+| - | `func_1515080C` | `ModelListBurst` | each member is used as `rand % (range + 1) + base` |
 
 `ModelEffect.modelIndex` got its name here: `func_1513264C` gives it to
 `model_resource_load_by_lookup_selector`.
@@ -392,26 +636,26 @@ shared names, and the call casts them. With the shared type the object changes.
 | --- | --- | --- | --- |
 | `CharacterFlamethrowerJetSpawn` | `effects/characterflamethrower.c` | 0x18 of 0x1C | the full size changes the stack frame |
 | `Game131F30Spawn` | `game_131F30.c` | 0x18 of 0x1C | the same |
-| `Game152B38Spawn` | `game_17CAF0.c` | 0x18 of 0x1C | the same |
+| `ColoredTrailSpawnPrefix` | `game_17CAF0.c` | 0x18 of 0x1C | the same |
 | `Game175250PrimaryPacket` | `game_175250.c` | 0x18 of 0x1C | the same |
 | `CharacterFlamethrowerSparkPacket` | `effects/characterflamethrower.c` | 0x4C of 0x58 | the same |
-| `Game12CCF0Particle` | `game_12CCF0.c` | 0x68 of 0x70 | the same |
+| `ShotgunSparkPrefix` | `game_12CCF0.c` | 0x68 of 0x70 | the same |
 | `Game1BFDD0Emitter` | `game_1BFDD0.c` | 0x64 of 0x70 | the same |
-| `GameBAFECPacket` | `game_E8090.c` | 0x64 of 0x70 | the same |
+| `HeavyFootstepDustParams` | `game_E8090.c` | 0x64 of 0x70 | the same |
 | `Game1E6260Particle` | `game_1E6260.c` | 0x78 of 0x7C | the same |
-| `Game1EC390Spawn` | `game_1EC390.c` | 0x78 of 0x7C | the same |
-| `Game200930TransformPacket` | `game_200930.c` | 0x78 of 0x7C | the same |
-| `GameEEE70SpawnPacket` | `game_EEE70.c` | 0x78 of 0x7C | the same |
+| `LifePickupModelPrefix` | `game_1EC390.c` | 0x78 of 0x7C | the same |
+| `ShotModelParams` | `game_200930.c` | 0x78 of 0x7C | the same |
+| `RockGroundModelParams` | `game_EEE70.c` | 0x78 of 0x7C | the same |
 | `Game1BA670Packet` | `game_1BA670.c` | 0x58 | the shared type changes the stack frame |
-| `Game12FDD0Effect` | `game_12FDD0.c` | 0x58 | `width` and `height` are copied as one struct |
-| `GameFA360Packet` | `game_FA360.c` | 0x58 | `width` and `height` are copied as one struct |
-| `Game183640SpriteDescriptor` | `game_183640.c` | 0x70 | `halfWidth` and `halfHeight` are copied as one struct |
-| `Game114740Rectangle` | `game_113D60.c` | 0x58 | `x` and `y` are copied as one struct |
+| `MuzzleFlashBeamParams` | `game_12FDD0.c` | 0x58 | `width` and `height` are copied as one struct |
+| `FadingBeamInit` | `game_FA360.c` | 0x58 | `width` and `height` are copied as one struct |
+| `SparkingWallSprite` | `game_183640.c` | 0x70 | `halfWidth` and `halfHeight` are copied as one struct |
+| `ScreenImpactRectangle` | `game_113D60.c` | 0x58 | `x` and `y` are copied as one struct |
 | `GameFC9E0SpawnPacket` | `game_FC9E0.c` | 0x58 | `x` and `y` are copied as one struct |
-| `Game1136E0Descriptor` | `game_1136E0.c` | 0x30 | the shared type and 8 more bytes that the frame needs |
-| `GameE8C10Spawn` | `game_E8C10.c` | 0x80 | the shared type and 4 more bytes that the frame needs |
-| `GameF5D80EffectPacket` | `game_F5D80.c` | 0x80 | the same |
-| `GameF8590EffectPacket` | `game_F8590.c` | 0x80 | the same |
+| `TracerMarkDescriptor` | `game_1136E0.c` | 0x30 | the shared type and 8 more bytes that the frame needs |
+| `ZoneExplosionFragment` | `game_E8C10.c` | 0x80 | the shared type and 4 more bytes that the frame needs |
+| `StompFragmentPacket` | `game_F5D80.c` | 0x80 | the same |
+| `BugaGroundModelParams` | `game_F8590.c` | 0x80 | the same |
 
 The constructor reads the full size, so the short structs cannot be what the
 source had. They mark functions whose locals are not the original ones yet: five
@@ -431,17 +675,17 @@ settled. `screen_effect_create` and `func_15167D84` are defined in two of them
 | `ScreenEffectParams` | `effects/blood.c` |
 | `TrailEffectParams` | `game_1B9210.c`, `game_1CC440.c`, `game_1E37D0.c`, `game_1E73B0.c` |
 | `TrailMotionParams`, `TrailRenderParams` | `game_1B9210.c` |
-| `Game1944C0MovingEffectParams` | `game_1CE2F0.c` |
+| `MovingEffectParams` | `game_1CE2F0.c` |
 | `Game205C90EffectParams` | `game_16EE20.c` |
-| `Game152190Config` | `effects/blood.c`, `game_1E73B0.c` |
-| `Game152B38Config` | `game_1CE2F0.c` |
-| `Game153CCCConfig`, `Game17CAF0AngleRanges` | `effects/blood.c`, `game_16EE20.c`, `game_1DC150.c` |
+| `RandomModelBurst` | `effects/blood.c`, `game_1E73B0.c` |
+| `ColoredTrailEmission` | `game_1CE2F0.c` |
+| `LiquidTrailEmission`, `LiquidTrailAngles` | `effects/blood.c`, `game_16EE20.c`, `game_1DC150.c` |
 | `Game151D6CConfig` | `game_1E73B0.c` |
-| `Game15080CConfig` | `effects/blood.c` |
+| `ModelListBurst` | `effects/blood.c` |
 
-`flags34` of `Game1CE2F0SparkEmit` and `Game1CE2F0SparkTrailEmit` keeps its old
-name, because those structs use `flags` for another member. In `func_150ED748` and
-`func_1515FBC4` `arg0` stays, because a local is called `actor`.
+`flags34` of `SparkParams` and `OutwardSparkParams` keeps its old
+name, because those structs use `flags` for another member. In `func_1515FBC4`,
+`arg0` stays because a local is called `actor`.
 
 ## Recorded, but not applied
 
