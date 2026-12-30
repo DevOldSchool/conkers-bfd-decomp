@@ -10015,3 +10015,7 @@ ledge_test_triangle = 0x150AC480; // type:label
 
 // Page table shared with main. Evidence: docs/evidence/names/tlb_page_pool_names.md
 gGamePageTable = 0x80043B40;
+
+// Level message loop. Evidence: docs/evidence/names/hardware_init_and_registers_names.md
+gSchedulerLockupCountdownPaused = 0x8002AC60;
+gSchedulerLockupCountdown = 0x8002AC64;

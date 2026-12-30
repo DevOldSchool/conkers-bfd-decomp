@@ -42,8 +42,8 @@ void game_run_level(void) {
         do {
         } while (game_update_message() != 0);
     }
-    D_8002AC60 = 1;
-    D_8002AC64 = 0xDAC;
+    gSchedulerLockupCountdownPaused = 1;
+    gSchedulerLockupCountdown = 0xDAC;
     gPlayerControllers = controller_read();
     if (eeprom_write_poll(1) != 0) {
         do {
@@ -95,8 +95,8 @@ s32 game_update_message(void) {
 
     message = NULL;
     func_10023440(&gGameQueue, (OSMesg *)&message, 1);
-    D_8002AC60 = 0;
-    D_8002AC64 = 0x320;
+    gSchedulerLockupCountdownPaused = 0;
+    gSchedulerLockupCountdown = 0x320;
     switch (*message) {
     case 2:
         flare_sample_depth();

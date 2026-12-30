@@ -984,3 +984,12 @@ gFaultSkipDebuggerText = 0x8002AE1F;
 gGameArchiveRomStart = 0x42450;
 gDebuggerRomStart = 0x19EA88;
 gDebuggerRomEnd = 0x1A33E8;
+
+// Hardware initialization and reset handling. Evidence: docs/evidence/names/hardware_init_and_registers_names.md
+hardware_init_register = 0x800038E0; // type:func
+gHardwareInitRegister = 0x80038070;
+gHardwareInitValue = 0x80038074;
+hardware_probe_stub = 0x8000390C; // type:func
+gSchedulerLockupCountdownPaused = 0x8002AC60;
+gSchedulerLockupCountdown = 0x8002AC64;
+gSchedulerPreNmiMessage = 0x8003A5C8;

@@ -21,8 +21,8 @@ SchedulerTask *gSchedulerGraphicsTask = 0;
 SchedulerTask *gSchedulerAudioTask = 0;
 SchedulerTask *gLastStartedGraphicsTask = 0;
 u8 gShuttingDown = 0;
-s8 D_8002AC60 = 1;
-s16 D_8002AC64 = 800;
+s8 gSchedulerLockupCountdownPaused = 1;
+s16 gSchedulerLockupCountdown = 800;
 /* Unreferenced by native code; reproduces the ROM word inside this unit's extent. */
 s32 D_8002AC68 = -1;
 s8 gAudioTimerPending = 0;
@@ -53,7 +53,7 @@ void scheduler_thread(void *arg0) {
     *(s16 *)gSchedulerRetraceMessage = 1;
     message = 0;
     arg0 = 0;
-    D_8003A5C8 = 4;
+    gSchedulerPreNmiMessage = 4;
     while (1) {
         osRecvMesg(&gSchedulerQueue, &message, 1);
         switch ((s32)message) {

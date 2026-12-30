@@ -17,8 +17,8 @@
 #include <PR/os_cont.h>
 
 extern u16 *gFrameBuffers[2];
-extern s8 D_8002AC60;
-extern s16 D_8002AC64;
+extern s8 gSchedulerLockupCountdownPaused;
+extern s16 gSchedulerLockupCountdown;
 extern s32 gLastActivity;
 /* Main's first BSS clear stops here. Each page has a RAM address (zero if absent) and an age. */
 extern s32 gGamePageTable[508][2];

@@ -299,6 +299,7 @@
 | Fixed mappings and the page pool, waiting for review | [TLB entry points, packed pages, the free bitmap and miss handling](tlb_page_pool_names.md) |
 | Inflater blocks and decode tables, waiting for review | [The main inflater, DEFLATE blocks and lookup tables](main_inflate_names.md) |
 | US exception dispatch and fault display, waiting for review | [Thread operations, interrupt tables and the fault display](exception_and_fault_display_names.md) |
+| Hardware initialization and reset handling, waiting for review | [Startup register pair, device registers and scheduler messages](hardware_init_and_registers_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
