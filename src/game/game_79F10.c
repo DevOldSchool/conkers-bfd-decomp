@@ -251,7 +251,7 @@ void player_update(Actor *arg0) {
     tilt = 0;
     gActorPadPressed = gControllerPressed[gDebugActorIndex];
     gActorButtonsHeld = gActorPad->button;
-    D_800CC2B1 = 0;
+    gPlayerBlockZMovement = 0;
     gActorAimYawTarget = 0;
     gActorAimYawDivisor = 4.0f;
     prevHeading = arg0->moveAngle;
@@ -1651,7 +1651,8 @@ void player_update(Actor *arg0) {
     }
     if ((arg0->movementAnimationFlags & 1) && (arg0->extension->currentAction == 0) &&
          (arg0->extension->actionStage != 1) && (arg0->extension->actionStage != 3) &&
-        (arg0->in_water == 0) && (arg0->stunned == 0) && (D_800CC2B1 == 0) && ((arg0->disable_run == 0) || (arg0->animationId.uh == 0x279)) &&
+        (arg0->in_water == 0) && (arg0->stunned == 0) && (gPlayerBlockZMovement == 0) &&
+        ((arg0->disable_run == 0) || (arg0->animationId.uh == 0x279)) &&
         (arg0->extension->drunkenness <= 0) && (arg0->heightAboveGround == 0.0f) && (gActorPad->button & 0x2000)) {
         arg0->counter3 = 0;
         arg0->counter5 = 0;

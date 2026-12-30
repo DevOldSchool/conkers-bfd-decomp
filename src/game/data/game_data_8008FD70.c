@@ -102,7 +102,7 @@ void (*gMenuUpdateCallbacks[12])(void) = {
 /* Two scale factors that only game_70200, game_BC510 and game_215960 read; game_20B0D0 reads neither. */
 f32 gHudScaleX = 1.0f;
 f32 gHudScaleY = 1.0f;
-s32 D_8008FE24 = 0;
+s32 gMenuIdleTicks = 0;
 s8 gMenuIgnoreFrames = 0;
 s8 gMenuChoice = 0;
 s8 gOptionsLoaded = 0;

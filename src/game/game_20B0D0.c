@@ -577,7 +577,7 @@ loaded:
     }
     gMenuState->buttons = gMenuState->playerButtons[0];
     if (gCutsceneState[0] == 1) {
-        D_8008FE24 = 0;
+        gMenuIdleTicks = 0;
         if (gMenuTicks < 0x546 && gPlayerPadPressed[0] != 0) {
             gCutsceneFrontendSkipRequest = 1;
         }
@@ -3205,7 +3205,7 @@ void menu_update_pulse(void) {
     gMenuPulse = (u8)value;
 }
 
-void func_151E562C(void) {
+void menu_reset_on_level_load(void) {
     if (D_800E0A8C != 0) {
         D_800E0A8C = 0;
     }

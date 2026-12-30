@@ -67,7 +67,7 @@ void effects_set_detail(void);
 void vertex_effects_reset(void);
 void shared_model_reset(void);
 void zones_run_init(void);
-void func_15015910(void);
+void text_reset_level_state(void);
 void display_list_alloc(void);
 void actors_reset(void);
 void players_reset_size(void);
@@ -86,7 +86,7 @@ void rumble_stop_all(void);
 void microcode_load(void);
 void level_after_fog_init_noop(void);
 void level_before_model_load_noop(s32);
-void func_15044370(void);
+void collision_reset_actor_width_offset(void);
 void respawn_play_cutscene(s32, s32);
 s32 respawn_find_checkpoint(s32);
 void lip_sync_reset(void);
@@ -102,7 +102,7 @@ void wipe_start_opening(s32);
 void pulse_tracks_reset(void);
 void lives_display_create(u8, s32);
 void rumble_effect_destroy_all(void);
-void func_151E562C(void);
+void menu_reset_on_level_load(void);
 s8 player_get_count(void);
 void paging_resize_pool(s32);
 void framebuffer_fill(s32, s32, s32);
@@ -212,7 +212,7 @@ void level_load(void) {
     level_texture_orbit_reset();
     vertex_effects_reset();
     ground_sprites_reset();
-    func_15044370();
+    collision_reset_actor_width_offset();
     player_reset_idle_requests();
     actor_attachments_reset();
     actor_matrices_alloc();
@@ -260,7 +260,7 @@ void level_load(void) {
     view_prepare_light_direction(0);
     lip_sync_reset();
     gFrameTicks = 2;
-    func_15015910();
+    text_reset_level_state();
     actor_reset_joint_chains();
     player_init_mask_noop(gPlayerMask);
     creature_flock_reset();
@@ -280,7 +280,7 @@ void level_load(void) {
     if (slot != 0) {
         respawn_play_cutscene(resource, slot - 1);
     }
-    func_151E562C();
+    menu_reset_on_level_load();
     if ((gWipeOpenOnLoad != 0) || (gWipeOpenControl == 2)) {
         s32 enabled = 1;
 

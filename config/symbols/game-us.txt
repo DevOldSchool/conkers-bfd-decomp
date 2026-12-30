@@ -9928,3 +9928,11 @@ scenery_before_texture_scroll_noop = 0x15165F70; // type:func
 level_after_scenery_noop = 0x1501C860; // type:func
 actor_after_visibility_noop = 0x1501C870; // type:func
 level_after_reflection_queue_noop = 0x1515D6C8; // type:func
+
+// Level, menu and player input resets. Evidence: docs/evidence/names/level_and_title_resets_names.md
+collision_reset_actor_width_offset = 0x15044370; // type:func
+gActorCollisionWidthOffset = 0x800CBD9C;
+text_reset_level_state = 0x15015910; // type:func
+gMenuIdleTicks = 0x8008FE24;
+menu_reset_on_level_load = 0x151E562C; // type:func
+gPlayerBlockZMovement = 0x800CC2B1;

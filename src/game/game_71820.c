@@ -19,8 +19,8 @@ typedef struct TriggerPlayerBounds {
     s16 depthExtent;
 } TriggerPlayerBounds;
 
-void func_15044370(void) {
-    D_800CBD9C = 0;
+void collision_reset_actor_width_offset(void) {
+    gActorCollisionWidthOffset = 0;
 }
 void collision_select_layer(s32);
 void actor_set_collision_box(Actor *, f32, f32, f32);

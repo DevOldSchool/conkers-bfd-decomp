@@ -41979,7 +41979,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_15044370",
+          "symbol": "collision_reset_actor_width_offset",
           "vram": "0x15044370"
         }
       },
@@ -77247,7 +77247,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_151E562C",
+          "symbol": "menu_reset_on_level_load",
           "vram": "0x151E562C"
         }
       },
@@ -93345,7 +93345,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_15015910",
+          "symbol": "text_reset_level_state",
           "vram": "0x15015910"
         }
       },

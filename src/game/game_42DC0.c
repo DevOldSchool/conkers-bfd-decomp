@@ -6,6 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-void func_15015910(void) {
+void text_reset_level_state(void) {
     D_800CBD4C = 0;
 }
