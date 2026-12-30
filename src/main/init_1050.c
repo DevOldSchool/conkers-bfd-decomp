@@ -45,7 +45,10 @@ u8 gControllersInitialized = 0;
 /* The two framebuffers, allocated below. */
 u16 *gFrameBuffers[2] = { 0, 0 };
 
-void queue_message(OSThread *, s32, void *, s32, void *, s32);
+/* The runtime aliases of the two thread entries take the pointer installed in a0. */
+void idle_thread_runtime(void *);
+void main_thread_runtime(void *);
+void queue_message(OSThread *, s32, void (*)(void *), void *, void *, s32);
 void configure_task(s32, s32);
 void osCreateViManager(s32);
 void memory_clear_expansion_flag(void);
@@ -90,7 +93,7 @@ void boot_start_idle_thread(void) {
     start_task(&task_queue);
 }
 
-void idle_thread(s32 argument) {
+void idle_thread(void *argument) {
     rom_init();
     queue_message(&gMainThread, 3, &main_thread_runtime, argument, &task_queue, 10);
     if ((gShuttingDown == 0) && (osCicId == 0x17D9)) {
@@ -101,7 +104,7 @@ void idle_thread(s32 argument) {
     }
 }
 
-void main_thread(s32 argument) {
+void main_thread(void *argument) {
     u32 sizeOrCount;
     u32 pageCount;
     s32 dataOffset;

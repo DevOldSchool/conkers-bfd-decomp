@@ -775,8 +775,6 @@ extern s32 gAnimationFirstSlotYaw;
 extern s64 gRandomState;
 
 /* data not yet owned by a C unit */
-extern u8 idle_thread_runtime;
-extern u8 main_thread_runtime;
 extern s32 D_10003330[];
 extern u8 __osCleanupThread_runtime;
 extern u8 sound_callback_random_interval_runtime;
