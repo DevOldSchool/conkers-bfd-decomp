@@ -8,11 +8,12 @@
  * Candidates: that file or an object of its own.
  * No US code or data word refers to these bytes, and no reader was found in the EU,
  * debug or ECTS builds.
- * The type is only a reading of the values: four pairs, perhaps angles by quadrant.
+ * Each pair describes an octant on either side of a diagonal. The high two bits
+ * give the starting quarter turn. Bit zero selects subtraction of the acute angle.
  * Evidence: docs/evidence/data-layout/game_unread_data.md
  */
 
-const s16 D_8009A210[4][2] = {
+const s16 gMathOctantAngleCodes[4][2] = {
     { 0, 16385 },
     { -32767, 16384 },
     { 1, -16384 },

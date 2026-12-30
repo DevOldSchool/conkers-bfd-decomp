@@ -289,6 +289,7 @@
 | Camera modes, effect cleanup and tuning defaults, waiting for review | [The camera update and view calls, three effect and cutscene hooks, and the default for a named define](camera_effect_entry_points_names.md) |
 | Level and controller initialization hooks, waiting for review | [Player masks, controller channels, level loading and per-frame calls](level_and_serial_hooks_names.md) |
 | Level, menu and player input resets, waiting for review | [Width adjustment, text state, idle ticks and Z movement](level_and_title_resets_names.md) |
+| Unread tables and a directional light preset, waiting for review | [Tables identified by their contents, including one exceptional tangent sample](unused_table_values_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

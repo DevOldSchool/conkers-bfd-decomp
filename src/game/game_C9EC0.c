@@ -116,7 +116,7 @@ const u16 gTaskMrAndMrsCrateDependencies[] = {
 };
 const u16 gTaskMrAndMrsCrateRelated[] = { 22, 0xFFFF };
 const u16 gTaskPokeTheStacksDependencies[] = { TASK_MR_AND_MRS_CRATE, 0xFFFF };
-const u16 D_8009E5F0[] = { TASK_BURN_THE_BATS, 0xFFFF };
+const u16 gTaskUnusedBurnTheBatsList1[] = { TASK_BURN_THE_BATS, 0xFFFF };
 const u16 gTaskCreateTerminatorHaystackDependencies[] = { TASK_LEAVE_THE_BARN, 0xFFFF };
 const u16 gTaskBurnTheBatsStartDependencies[] = { TASK_POKE_THE_STACKS, TASK_LEAVE_THE_BARN, 0xFFFF };
 const u16 gTaskBurnTheBatsDependencies[] = { TASK_BURN_THE_BATS_START, TASK_LEAVE_THE_BARN, 0xFFFF };
@@ -124,7 +124,7 @@ const u16 gTaskFreeFrankieDependencies[] = { TASK_LEAVE_THE_BARN, 0xFFFF };
 const u16 gTaskTerminatorHaystackDependencies[] = {
     TASK_BURN_THE_BATS_START, TASK_CREATE_TERMINATOR_HAYSTACK, TASK_FREE_FRANKIE, 0xFFFF
 };
-const u16 D_8009E614[] = { TASK_BURN_THE_BATS, 0xFFFF };
+const u16 gTaskUnusedBurnTheBatsList2[] = { TASK_BURN_THE_BATS, 0xFFFF };
 const u16 gTaskTerminatorHaystack2Dependencies[] = { TASK_TERMINATOR_HAYSTACK, 0xFFFF };
 const u16 gTaskBarnArenaEscapeDependencies[] = { TASK_TERMINATOR_HAYSTACK_2, 0xFFFF };
 const u16 gTaskBarnInsideBackRoomDependencies[] = { TASK_BARN_ARENA_ESCAPE, 0xFFFF };

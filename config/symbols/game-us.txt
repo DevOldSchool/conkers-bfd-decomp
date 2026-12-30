@@ -478,8 +478,8 @@ gAttachedEffectKind0 = 0x800A5FCC; // size:0x8
 //   and members of the record table D_80090B60 by their own addresses, and
 //   the width of the records gSpeechBubbleTextures and gSpeechTailTexture; a pointer
 //   of gPlacedObjectTextureSequences enters gLevelSegmentTextureIds at its sixth element.
-// - No code and no pointer names D_8009025C, D_80090268, D_8009030C,
-//   gUnusedAirBubbleTexture, gUnusedChestnutTexture, gUnusedLiquidDropTexture102, gUnusedLiquidTexture103 and D_800917BC, so the
+// - No code and no pointer names gUnusedHalfClosedEyeTexture, gUnusedSlantedEyeTexture, gUnusedBrownSurfaceTexture,
+//   gUnusedAirBubbleTexture, gUnusedChestnutTexture, gUnusedLiquidDropTexture102, gUnusedLiquidTexture103 and gUnusedLavaTextureIds, so the
 //   reference has no symbol there and the object before each would run over
 //   it.
 // - gThroneImage2 is the file's last object; the twelve bytes after it up to
@@ -487,14 +487,14 @@ gAttachedEffectKind0 = 0x800A5FCC; // size:0x8
 // The sizes are those of the definitions. See
 // docs/evidence/data-layout/game_data_files.md.
 gAirGaugeBelow960Texture = 0x80090258; // size:0x4
-D_8009025C = 0x8009025C; // size:0x4
+gUnusedHalfClosedEyeTexture = 0x8009025C; // size:0x4
 gAirGaugeAtLeast1200Texture = 0x80090260; // size:0x4
 gAirGauge960To1199Texture = 0x80090264; // size:0x4
-D_80090268 = 0x80090268; // size:0x4
+gUnusedSlantedEyeTexture = 0x80090268; // size:0x4
 gAirGaugeBelow480Texture = 0x8009026C; // size:0x4
 gAirGaugeAtLeast480Texture = 0x80090270; // size:0x4
 gSharedTextureIds = 0x80090298; // size:0x74
-D_8009030C = 0x8009030C; // size:0x4
+gUnusedBrownSurfaceTexture = 0x8009030C; // size:0x4
 gLevelSegmentTextureIds = 0x80090324; // size:0x34
 gUnusedAirBubbleTexture = 0x80090394; // size:0xC
 gUnusedChestnutTexture = 0x800903A0; // size:0xC
@@ -515,7 +515,7 @@ gSpeechTailTexture = 0x8009057C; // type:u32 size:0xC
 gUnusedLiquidDropTexture102 = 0x800907D4; // size:0xC
 gUnusedLiquidTexture103 = 0x800907E0; // size:0xC
 gTextureSources = 0x80090B60; // size:0x9B4
-D_800917BC = 0x800917BC; // size:0x1C
+gUnusedLavaTextureIds = 0x800917BC; // size:0x1C
 gThroneImage2 = 0x80091948; // size:0xC
 
 // Objects of the data-only files of the third batch (src/game/data,
@@ -645,23 +645,24 @@ gSurfaceSplashRipples = 0x800A925C; // size:0xC
 // Objects no code reads (docs/evidence/data-layout/game_unread_data.md): the
 // disassembly alone has no symbol for them. Sizes are those of the definitions.
 D_800848C0 = 0x800848C0; // size:0x10
-D_80085CE0 = 0x80085CE0; // size:0x1A0
+gTextLatin1AccentGlyphs = 0x80085CE0; // size:0x1A0
 gUnusedDecimalLineFormat = 0x80088530; // size:0x4
 D_800888F0 = 0x800888F0; // size:0x10
 D_80088B70 = 0x80088B70; // size:0x10
-D_80088C70 = 0x80088C70; // size:0x20
+// ECTS light settings. Evidence: docs/evidence/names/unused_table_values_names.md
+gDirectionalLightPresetCopies = 0x80088C70; // size:0x20
 D_80089200 = 0x80089200; // size:0x34
 D_800895C0 = 0x800895C0; // size:0x10
 D_80099100 = 0x80099100; // size:0x20
 D_80099120 = 0x80099120; // size:0x20
-D_8009A210 = 0x8009A210; // size:0x10
-D_8009A324 = 0x8009A324; // size:0x84
-D_8009A3A8 = 0x8009A3A8; // size:0x84
+gMathOctantAngleCodes = 0x8009A210; // size:0x10
+gMathAtanDegrees = 0x8009A324; // size:0x84
+gMathScaledTangent = 0x8009A3A8; // size:0x84
 D_800A00E0 = 0x800A00E0; // size:0x20
 gFlareBeamUnusedColors = 0x800A51D0; // size:0x28
 gBeamUnusedColorCopy = 0x800A6470; // size:0x28
 D_800A6C80 = 0x800A6C80; // size:0x11
-D_800A6DF0 = 0x800A6DF0; // size:0xF
+gColorRgbSwatches = 0x800A6DF0; // size:0xF
 
 // The overlay's own copies of three library data sections (config/game/us-sdk.ld).
 // Evidence: docs/evidence/data-layout/game_unread_data.md
@@ -9936,3 +9937,9 @@ text_reset_level_state = 0x15015910; // type:func
 gMenuIdleTicks = 0x8008FE24;
 menu_reset_on_level_load = 0x151E562C; // type:func
 gPlayerBlockZMovement = 0x800CC2B1;
+
+// Unread tables and a directional light preset. Evidence: docs/evidence/names/unused_table_values_names.md
+gTwinGunMirroredPointPairs = 0x800AAB80;
+gLightningWidePointPair = 0x800A1608;
+gTaskUnusedBurnTheBatsList1 = 0x8009E5F0;
+gTaskUnusedBurnTheBatsList2 = 0x8009E614;

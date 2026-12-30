@@ -61,7 +61,7 @@ bound to main's copies, as in the ROM.
 | `game_data_80098C70.c` | `.data 0x80085CE0`-`0x80085E80`, `.rodata 0x80098C70`-`0x80098D40` | 416 + 208 | 52 accented letters with the number of an accent glyph, and their strings | `game_71240`, `game_71770`, `game_71820` |
 | `game_data_80099100.c` | `0x80099100`-`0x80099140` | 64 | sixteen `f32`, like the push speeds before them | the file of `game_data_800990C0.c`, `game_77BE0`, an object of its own |
 | `game_data_800A6470.c` | `0x800A6470`-`0x800A6498` | 40 | another copy of `gBeamDefaultColors` | `game_188F90`, `game_1890A0` |
-| `game_data_80088C70.c` | `.data 0x80088C70`-`0x80088C90` | 32 | two equal records | twelve units, `game_1368C0` to `game_13AE20` |
+| `game_data_80088C70.c` | `.data 0x80088C70`-`0x80088C90` | 32 | [two copies of a directional light preset](../names/unused_table_values_names.md#directional-lighting) | twelve units, `game_1368C0` to `game_13AE20` |
 | `game_data_800A00E0.c` | `0x800A00E0`-`0x800A0100` | 32 | four positions with a radius (a reading) | `game_EC360`, `game_EC420` |
 | `game_data_8009A210.c` | `0x8009A210`-`0x8009A220` | 16 | four `s16` pairs (a reading) | the file of `game_data_8009A220.c`, an object of its own |
 | `game_data_800A6DF0.c` | `0x800A6DF0`-`0x800A6DFF` (placed to `0x800A6E00`) | 15 | five RGB colours | `game_19A8B0`, `game_197F20` |

@@ -2589,13 +2589,13 @@ void actor_callback_launch_rocket(s32 arg0) {
 
 void actor_fire_lightning_beam(void *arg0, s32 arg1, s32 arg2);
 
-void actor_callback_fire_lightning_beam(s32 arg0) {
-    actor_fire_lightning_beam(gActorCurrent, (arg0 - 0x3E) & 0xFF, arg0);
+void actor_callback_fire_lightning_beam(s32 selector) {
+    actor_fire_lightning_beam(gActorCurrent, (selector - 0x3E) & 0xFF, selector);
 }
 void actor_stop_lightning_beam(void *arg0, s32 arg1, s32 arg2);
 
-void actor_callback_stop_lightning_beam(s32 arg0) {
-    actor_stop_lightning_beam(gActorCurrent, (arg0 - 0x3E) & 0xFF, arg0);
+void actor_callback_stop_lightning_beam(s32 selector) {
+    actor_stop_lightning_beam(gActorCurrent, (selector - 0x3E) & 0xFF, selector);
 }
 void *actor_fire_side_bullet(Actor *, s32, s32, s32);
 
@@ -3107,11 +3107,11 @@ void actor_callback_joint_19_spark_burst(s32 arg0) {
 }
 
 void actor_event_run_callback(void) {
-    void (*temp_v0)(s32);
+    void (*callback)(s32);
 
-    temp_v0 = gActorCallbacks[gActorEventParameter];
-    if (temp_v0 != 0) {
-        temp_v0(gActorEventParameter);
+    callback = gActorCallbacks[gActorEventParameter];
+    if (callback != 0) {
+        callback(gActorEventParameter);
     }
 }
 /* Call context: actor_event_run_callback: unique active project prototype */

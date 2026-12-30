@@ -17,7 +17,7 @@
  * assembly unit game_D4450 for the quarter wave; game_83300 (actor_receive_attack for
  * the rule sets and gHitReactionMoves; actor_start_death_action for gHitReactionMoves; actor_get_moves,
  * actor_take_hit and the functions they hand the default move set to).
- * Not read: D_8009A324 and D_8009A3A8 (264 bytes).
+ * Not read: gMathAtanDegrees and gMathScaledTangent (264 bytes).
  * Evidence: docs/evidence/data-layout/game_data_files.md and
  * docs/evidence/data-layout/game_unread_data.md
  */
@@ -41,7 +41,7 @@ const f32 gMathCosTable[65] = {
 };
 
 /* Not read: the arctangent of i / 32 in degrees. */
-const f32 D_8009A324[33] = {
+const f32 gMathAtanDegrees[33] = {
     0.0f, 1.7899106f, 3.5763345f, 5.355825f, 7.125016f,
     8.880659f, 10.619655f, 12.339087f, 14.036243f, 15.708638f,
     17.354025f, 18.970407f, 20.556046f, 22.109447f, 23.629377f,
@@ -51,7 +51,7 @@ const f32 D_8009A324[33] = {
     43.15239f, 44.09062f, 45.0f,
 };
 /* Not read: 45 times the tangent of i * 45 / 32 degrees. Entry 2 should be 2.2107. */
-const f32 D_8009A3A8[33] = {
+const f32 gMathScaledTangent[33] = {
     0.0f, 1.104688f, 2.107082f, 3.3193994f, 4.432113f,
     5.5502205f, 6.6751194f, 7.808241f, 8.9510565f, 10.105088f,
     11.271913f, 12.453177f, 13.650601f, 14.865992f, 16.101257f,

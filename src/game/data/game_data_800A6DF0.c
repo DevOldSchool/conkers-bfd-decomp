@@ -14,7 +14,7 @@
  */
 
 /* Red, yellow, green, blue and magenta. */
-const u8 D_800A6DF0[5][3] = {
+const u8 gColorRgbSwatches[5][3] = {
     { 255, 0, 0 },
     { 255, 255, 0 },
     { 0, 255, 0 },

@@ -18,7 +18,7 @@ typedef struct GameData80098C70Accent {
     u8 glyph;   // 0 to 26; a small letter and its capital share one
 } GameData80098C70Accent;
 
-GameData80098C70Accent D_80085CE0[52] = {
+GameData80098C70Accent gTextLatin1AccentGlyphs[52] = {
     { "\xDF", 0xDF, 0 }, { "\xE0", 0xE0, 1 }, { "\xC0", 0xC0, 1 },
     { "\xE1", 0xE1, 2 }, { "\xC1", 0xC1, 2 }, { "\xE2", 0xE2, 3 },
     { "\xC2", 0xC2, 3 }, { "\xE3", 0xE3, 4 }, { "\xC3", 0xC3, 4 },

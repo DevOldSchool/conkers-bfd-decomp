@@ -32,9 +32,10 @@
  *   and gRocketSprite99Start, gTextureSources[189] to [206] with their frame tables
  *   gYellowFlameEyesTextureIds to gDollarSignTextureIds, gTrailMotionTextureIds and gGroundShadowTextureIds.
  * - 156 bytes are read by no code ("not read" below) and are defined because
- *   they lie inside the run: D_8009025C, D_80090268, five words of
- *   gSharedTextureIds, D_8009030C, gUnusedAirBubbleTexture, gUnusedChestnutTexture, gUnusedLiquidDropTexture102Ids to
- *   gUnusedLiquidTexture103, D_800917BC and the last eight bytes of gEffectMode3Texture.
+ *   they lie inside the run: gUnusedHalfClosedEyeTexture, gUnusedSlantedEyeTexture, five words of
+ *   gSharedTextureIds, gUnusedBrownSurfaceTexture, gUnusedAirBubbleTexture, gUnusedChestnutTexture,
+ *   gUnusedLiquidDropTexture102Ids to gUnusedLiquidTexture103,
+ *   gUnusedLavaTextureIds and the last eight bytes of gEffectMode3Texture.
  * - A word that code reads by its own address mostly compiles the same as a
  *   variable and as an array element with a constant index, so the id words
  *   and lists up to gEffectBrownFragmentBurstTextureIds are split where the readers name them. The
@@ -84,13 +85,14 @@ s32 gArenaRaceTextureFrames1[5] = { 0x1259, 0x125A, 0x125B, 0x125C, 0x125D };
 
 /* Seven texture ids, a variable each. air_gauge_update of game_BC510 loads the low halves of five of them into
  * the u16 resource numbers of gAirGauge. Read as elements of one array the function compiles to other code
- * than the ROM's; read as variables it gives the ROM's bytes. D_8009025C and D_80090268 are not read: nothing
- * shows whether they are variables or part of a neighbour; they are split like the five by default. */
+ * than the ROM's; read as variables it gives the ROM's bytes.
+ * gUnusedHalfClosedEyeTexture and gUnusedSlantedEyeTexture have no known reader. They follow the same
+ * split as the five others. A larger neighboring object would also fit the bytes. */
 s32 gAirGaugeBelow960Texture = 0x791;
-s32 D_8009025C = 0x793; /* not read */
+s32 gUnusedHalfClosedEyeTexture = 0x793; /* not read */
 s32 gAirGaugeAtLeast1200Texture = 0x79A;
 s32 gAirGauge960To1199Texture = 0x796;
-s32 D_80090268 = 0x797; /* not read */
+s32 gUnusedSlantedEyeTexture = 0x797; /* not read */
 s32 gAirGaugeBelow480Texture = 0xE41;
 s32 gAirGaugeAtLeast480Texture = 0xE49;
 
@@ -108,7 +110,7 @@ s32 gSharedTextureIds[29] = {
 };
 
 /* Not read: one texture id between the last element of gSharedTextureIds and gHauntedHouseObjectScrollTexture. */
-s32 D_8009030C = 0xD07;
+s32 gUnusedBrownSurfaceTexture = 0xD07;
 
 /* The scroll setup in game_3E460, game_3E5A0 and game_3BA70 passes these IDs
  * to texture_scroll_add or texture_scroll_add_to_object. */
@@ -793,7 +795,7 @@ s32 gPlacedObjectBounceTextures[15] = {
 s32 gDinoArenaOrbitTextureId = 0x14C;
 
 /* Not read: the seven ids that follow gDinoArenaOrbitTextureId in number. */
-s32 D_800917BC[7] = { 0x14D, 0x14E, 0x14F, 0x150, 0x151, 0x152, 0x153 };
+s32 gUnusedLavaTextureIds[7] = { 0x14D, 0x14E, 0x14F, 0x150, 0x151, 0x152, 0x153 };
 
 /* A list of three texture ids, named by gPlacedObjectTextureSequences[16] and [17]. */
 s32 gPlacedObjectLoopTextures[3] = { 0xFF, 0x100, 0x101 };
