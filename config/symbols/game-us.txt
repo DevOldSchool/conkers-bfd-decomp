@@ -10002,3 +10002,13 @@ effect_forward_fixed_preset = 0x151A0E40; // type:func
 effect_forward_fixed_preset_copy = 0x151A0F28; // type:func
 effect_forward_scaled_preset = 0x151A1010; // type:func
 effect_preset_noop = 0x151A11CC; // type:func
+
+// Wave and collision return points. Evidence: docs/evidence/names/wave_and_collision_entries_names.md
+collision_next_unfiltered_triangle = 0x150A4AF4; // type:label
+vertex_wave_after_phase_cos = 0x150A75BC; // type:label
+vertex_wave_after_phase_sin = 0x150A75F0; // type:label
+vertex_wave_after_tilt_cos = 0x150A760C; // type:label
+vertex_wave_after_tilt_sin = 0x150A7624; // type:label
+vertex_wave_after_direction_cos = 0x150A763C; // type:label
+vertex_wave_after_direction_sin = 0x150A7654; // type:label
+ledge_test_triangle = 0x150AC480; // type:label
