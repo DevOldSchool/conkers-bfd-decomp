@@ -98648,7 +98648,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "29e6c2c75ad2286420a17c0710a102f24ffaeac54344966c9a0202ea60ce1771",
+            "assembly_sha256": "b81b65f540290d42ee3c20aff0b6649e16101f224394cce03807fed66e513a37",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "99c643c8698f78f90aae3800d4fa030773ff099291c01f0e5d18fbec662042e2",
             "verified_revision": "working-tree"
@@ -98763,7 +98763,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_160016F4",
+          "symbol": "debugger_keep_wait_value",
           "vram": "0x160016F4"
         }
       },
@@ -98799,7 +98799,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_16001984",
+          "symbol": "debugger_si_busy",
           "vram": "0x16001984"
         }
       },
@@ -98817,7 +98817,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_16000000",
+          "symbol": "debugger_draw_intro",
           "vram": "0x16000000"
         }
       },
@@ -98835,7 +98835,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_16000028",
+          "symbol": "debugger_input_intro",
           "vram": "0x16000028"
         }
       },
@@ -98853,7 +98853,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_16001B8C",
+          "symbol": "debugger_append_bytes",
           "vram": "0x16001B8C"
         }
       },
@@ -98871,7 +98871,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_16001AD0",
+          "symbol": "debugger_memcpy",
           "vram": "0x16001AD0"
         }
       },
@@ -98889,7 +98889,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_16001B00",
+          "symbol": "debugger_strlen",
           "vram": "0x16001B00"
         }
       },
@@ -98925,7 +98925,7 @@
           },
           "size_bytes": 88,
           "state": "matched",
-          "symbol": "func_16001338",
+          "symbol": "debugger_set_color",
           "vram": "0x16001338"
         }
       },
@@ -98943,7 +98943,7 @@
           },
           "size_bytes": 108,
           "state": "matched",
-          "symbol": "func_1600160C",
+          "symbol": "debugger_text_address",
           "vram": "0x1600160C"
         }
       },
@@ -98961,7 +98961,7 @@
           },
           "size_bytes": 124,
           "state": "matched",
-          "symbol": "func_16001678",
+          "symbol": "debugger_clear_framebuffer",
           "vram": "0x16001678"
         }
       },
@@ -98997,7 +98997,7 @@
           },
           "size_bytes": 112,
           "state": "matched",
-          "symbol": "func_16000314",
+          "symbol": "debugger_draw_registers",
           "vram": "0x16000314"
         }
       },
@@ -99015,7 +99015,7 @@
           },
           "size_bytes": 136,
           "state": "matched",
-          "symbol": "func_160012B0",
+          "symbol": "debugger_draw_text",
           "vram": "0x160012B0"
         }
       },
@@ -99033,7 +99033,7 @@
           },
           "size_bytes": 140,
           "state": "matched",
-          "symbol": "func_16001830",
+          "symbol": "debugger_unpack_controllers",
           "vram": "0x16001830"
         }
       },
@@ -99051,7 +99051,7 @@
           },
           "size_bytes": 200,
           "state": "matched",
-          "symbol": "func_160018BC",
+          "symbol": "debugger_pack_controller_read",
           "vram": "0x160018BC"
         }
       },
@@ -99069,7 +99069,7 @@
           },
           "size_bytes": 160,
           "state": "matched",
-          "symbol": "func_16000384",
+          "symbol": "debugger_input_registers",
           "vram": "0x16000384"
         }
       },
@@ -99087,7 +99087,7 @@
           },
           "size_bytes": 184,
           "state": "matched",
-          "symbol": "func_16002D2C",
+          "symbol": "debugger_unscale_double",
           "vram": "0x16002D2C"
         }
       },
@@ -99105,7 +99105,7 @@
           },
           "size_bytes": 184,
           "state": "matched",
-          "symbol": "func_16000A5C",
+          "symbol": "debugger_input_stack",
           "vram": "0x16000A5C"
         }
       },
@@ -99141,7 +99141,7 @@
           },
           "size_bytes": 192,
           "state": "matched",
-          "symbol": "func_160006CC",
+          "symbol": "debugger_draw_cpu_registers",
           "vram": "0x160006CC"
         }
       },
@@ -99159,7 +99159,7 @@
           },
           "size_bytes": 196,
           "state": "matched",
-          "symbol": "func_160019A8",
+          "symbol": "debugger_start_si_dma",
           "vram": "0x160019A8"
         }
       },
@@ -99177,7 +99177,7 @@
           },
           "size_bytes": 284,
           "state": "matched",
-          "symbol": "func_160014F0",
+          "symbol": "debugger_draw_glyph",
           "vram": "0x160014F0"
         }
       },
@@ -99213,7 +99213,7 @@
           },
           "size_bytes": 304,
           "state": "matched",
-          "symbol": "func_16001700",
+          "symbol": "debugger_poll_controllers",
           "vram": "0x16001700"
         }
       },
@@ -99231,7 +99231,7 @@
           },
           "size_bytes": 1608,
           "state": "matched",
-          "symbol": "func_16001BB4",
+          "symbol": "debugger_format_output",
           "vram": "0x16001BB4"
         }
       },
@@ -99249,7 +99249,7 @@
           },
           "size_bytes": 680,
           "state": "matched",
-          "symbol": "func_160033A8",
+          "symbol": "debugger_format_integer",
           "vram": "0x160033A8"
         }
       },
@@ -99267,7 +99267,7 @@
           },
           "size_bytes": 1476,
           "state": "matched",
-          "symbol": "func_16002DE4",
+          "symbol": "debugger_format_decimal",
           "vram": "0x16002DE4"
         }
       },
@@ -99285,7 +99285,7 @@
           },
           "size_bytes": 316,
           "state": "matched",
-          "symbol": "func_16000590",
+          "symbol": "debugger_draw_fp_registers",
           "vram": "0x16000590"
         }
       },
@@ -99303,7 +99303,7 @@
           },
           "size_bytes": 364,
           "state": "matched",
-          "symbol": "func_16000424",
+          "symbol": "debugger_draw_exception",
           "vram": "0x16000424"
         }
       },
@@ -99321,7 +99321,7 @@
           },
           "size_bytes": 460,
           "state": "matched",
-          "symbol": "func_16000058",
+          "symbol": "debugger_draw_menu",
           "vram": "0x16000058"
         }
       },
@@ -99339,7 +99339,7 @@
           },
           "size_bytes": 240,
           "state": "matched",
-          "symbol": "func_16000224",
+          "symbol": "debugger_input_menu",
           "vram": "0x16000224"
         }
       },
@@ -99357,7 +99357,7 @@
           },
           "size_bytes": 1184,
           "state": "matched",
-          "symbol": "func_1600288C",
+          "symbol": "debugger_format_float",
           "vram": "0x1600288C"
         }
       },
@@ -99375,7 +99375,7 @@
           },
           "size_bytes": 620,
           "state": "matched",
-          "symbol": "func_16001044",
+          "symbol": "debugger_draw_word",
           "vram": "0x16001044"
         }
       },
@@ -99393,7 +99393,7 @@
           },
           "size_bytes": 720,
           "state": "matched",
-          "symbol": "func_1600078C",
+          "symbol": "debugger_draw_stack",
           "vram": "0x1600078C"
         }
       },
@@ -99429,7 +99429,7 @@
           },
           "size_bytes": 1680,
           "state": "matched",
-          "symbol": "func_160021FC",
+          "symbol": "debugger_format_field",
           "vram": "0x160021FC"
         }
       },

@@ -12,7 +12,7 @@ import linked_aliases
 from candidate_tables import Object32
 from test_linked_aliases_si import object_bytes
 
-SYMBOL, START, SIZE, ORIGIN = "func_160019A8", 0x160019A8, 0xC4, 0x30
+SYMBOL, START, SIZE, ORIGIN = "debugger_start_si_dma", 0x160019A8, 0xC4, 0x30
 TAIL = ("func_16001A64", ORIGIN + 0xBC, 8, 1)
 WORDS = [0x3C19A480, 0xAF220000] + [0] * 43 + [0x03E00008, 0, 0x03E00008, 0]
 ROM = struct.pack(">49I", *WORDS)

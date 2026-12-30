@@ -302,6 +302,7 @@
 | Hardware initialization and reset handling, waiting for review | [Startup register pair, device registers and scheduler messages](hardware_init_and_registers_names.md) |
 | Debugger entry and TLB snapshot, waiting for review | [Debugger page loop and all four TLB register arrays](debugger_fault_entry_names.md) |
 | Actor fragment profiles, turn animation sets and thrown object moves, waiting for review | [US profile selectors, two default turn limits and the throwing move that triggers an explosion](actor_table_elements_names.md) |
+| Debugger pages and formatting routines, waiting for review | [Page callbacks, drawing, controller reads and formatted output](debugger_page_callbacks_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

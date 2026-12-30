@@ -1,6 +1,7 @@
 # Debugger SI DMA registered-span composition
 
-The US work item `func_160019A8` retains its registered `0xC4` bytes at
+The US work item `func_160019A8` names the C entry `debugger_start_si_dma`.
+It retains its registered `0xC4` bytes at
 `0x160019A8..0x16001A6C`. The independent raw reference is recovered from the checksum-validated US
 debugger image; the focused workflow retains it locally as
 `build/m2c/debugger/func_160019A8.s`. Its DMA wrapper
@@ -19,7 +20,8 @@ establish a match for `func_160019A8`.
 
 The linked-alias verifier permits this one explicit composition only when called
 for the debugger overlay, canonical start `0x160019A8`, and unchanged size `0xC4`.
-The primary must have extent `0xBC`, followed without gaps by the uniquely named
+The primary must be `debugger_start_si_dma` with extent `0xBC`, followed
+without gaps by the uniquely named
 `func_16001A64` of extent 8 in the same executable text section. Both must be global
 function symbols with default visibility. The local, default-visible `.text`
 section symbol at offset zero may describe either zero bytes or the complete

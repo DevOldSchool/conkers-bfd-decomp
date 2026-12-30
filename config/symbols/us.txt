@@ -998,3 +998,37 @@ gSchedulerPreNmiMessage = 0x8003A5C8;
 // Debugger entry and TLB snapshot. Evidence: docs/evidence/names/debugger_fault_entry_names.md
 debugger_run_fault_ui = 0x16000B14; // type:func
 debugger_capture_tlb = 0x16003650; // type:func
+
+// Debugger pages and formatting routines. Evidence: docs/evidence/names/debugger_page_callbacks_names.md
+debugger_draw_intro = 0x16000000; // type:func
+debugger_input_intro = 0x16000028; // type:func
+debugger_draw_menu = 0x16000058; // type:func
+debugger_input_menu = 0x16000224; // type:func
+debugger_draw_registers = 0x16000314; // type:func
+debugger_input_registers = 0x16000384; // type:func
+debugger_draw_stack = 0x1600078C; // type:func
+debugger_input_stack = 0x16000A5C; // type:func
+debugger_draw_exception = 0x16000424; // type:func
+debugger_draw_fp_registers = 0x16000590; // type:func
+debugger_draw_cpu_registers = 0x160006CC; // type:func
+debugger_draw_word = 0x16001044; // type:func
+debugger_draw_text = 0x160012B0; // type:func
+debugger_set_color = 0x16001338; // type:func
+debugger_draw_glyph = 0x160014F0; // type:func
+debugger_text_address = 0x1600160C; // type:func
+debugger_clear_framebuffer = 0x16001678; // type:func
+debugger_keep_wait_value = 0x160016F4; // type:func
+debugger_poll_controllers = 0x16001700; // type:func
+debugger_unpack_controllers = 0x16001830; // type:func
+debugger_pack_controller_read = 0x160018BC; // type:func
+debugger_si_busy = 0x16001984; // type:func
+debugger_start_si_dma = 0x160019A8; // type:func
+debugger_memcpy = 0x16001AD0; // type:func
+debugger_strlen = 0x16001B00; // type:func
+debugger_append_bytes = 0x16001B8C; // type:func
+debugger_format_output = 0x16001BB4; // type:func
+debugger_format_field = 0x160021FC; // type:func
+debugger_format_float = 0x1600288C; // type:func
+debugger_unscale_double = 0x16002D2C; // type:func
+debugger_format_decimal = 0x16002DE4; // type:func
+debugger_format_integer = 0x160033A8; // type:func
