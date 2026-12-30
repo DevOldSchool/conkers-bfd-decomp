@@ -196,7 +196,7 @@ extern Gfx gPlacedObjectFullAlphaRenderLists[24][2];
 
 /* Tables of callbacks and other data of one unit each. The structures without a definition here belong to that unit;
  * hoist-externs cannot see them. */
-union Game1A1E50DisplayCommand;
+union LevelDisplayCommand;
 struct BloodSprayEffect;
 struct CharacterFlamethrowerActor;
 struct ColourFramebufferEffect;
@@ -235,8 +235,8 @@ extern Gfx *(*gAnimatedModelEffectPostDrawCallbacks[])(Gfx *, struct AnimatedMod
 extern s32 (*gDisplayListEffectMatrixCallbacks[])(void *, struct DisplayListEffect *);
 extern void (*gColourFramebufferCallbacks[])(struct ColourFramebufferEffect *, s32);
 extern s32 (*gParticleSpriteUpdates[])(ParticleSprite *);
-extern union Game1A1E50DisplayCommand *(*gLevelFirstDrawCallbacks[])(union Game1A1E50DisplayCommand *, s32);
-extern union Game1A1E50DisplayCommand *(*gLevelSecondDrawCallbacks[])(union Game1A1E50DisplayCommand *, s32);
+extern union LevelDisplayCommand *(*gLevelFirstDrawCallbacks[])(union LevelDisplayCommand *, s32);
+extern union LevelDisplayCommand *(*gLevelSecondDrawCallbacks[])(union LevelDisplayCommand *, s32);
 extern JointEmitterProfile *gJointEmitterProfiles[];
 extern s32 (*gJointEmitterExpiryCallbacks[])(JointEmitterEffect *);
 extern const CharacterFireSettings *gCharacterFireRows[];

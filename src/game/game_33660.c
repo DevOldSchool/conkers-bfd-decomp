@@ -8,7 +8,7 @@
 
 void func_10023790(OSMesgQueue *, void *, s32);
 void func_100237C0(s32, OSMesgQueue *, s32);
-void func_15007644(void);
+void serial_after_pad_setup_noop(void);
 
 void serial_init(void) {
     func_10023790(&gSerialQueue, gSerialMessages, 8);
@@ -17,7 +17,7 @@ void serial_init(void) {
     gControllerPadPointers[1] = &gControllerPadChannel1;
     gControllerPadPointers[2] = &gControllerPadChannel2;
     gControllerPadPointers[3] = &gControllerPadChannel3;
-    func_15007644();
+    serial_after_pad_setup_noop();
 }
 /* SDK controller status and Pak storage, four independent channel lanes. */
 s32 osContInit(OSMesgQueue *, u8 *, OSContStatus *);

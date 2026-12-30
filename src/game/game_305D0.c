@@ -14,18 +14,18 @@ void collision_alloc_triangles(void);
 void collision_layer_alloc(void);
 void collision_select_layer(s32);
 
-void level_relocate_color_groups(s32 arg0, s32 arg1, LevelColorGroup *arg2) {
+void level_relocate_color_groups(s32 index, s32 modelBase, LevelColorGroup *groupsOffset) {
     s32 i;
 
-    gLevelColorGroups[arg0] = arg2;
-    gLevelColorGroupCounts[arg0] = 0;
-    if (arg2 != NULL) {
-        gLevelColorGroups[arg0] = (LevelColorGroup *)((u8 *)gLevelColorGroups[arg0] + arg1);
-        for (i = 0; gLevelColorGroups[arg0][i].colors != NULL; i++) {
-            gLevelColorGroups[arg0][i].colors = (ColorRgb *)((u8 *)gLevelColorGroups[arg0][i].colors + arg1);
-            gLevelColorGroups[arg0][i].indices = (u16 *)((u8 *)gLevelColorGroups[arg0][i].indices + arg1);
+    gLevelColorGroups[index] = groupsOffset;
+    gLevelColorGroupCounts[index] = 0;
+    if (groupsOffset != NULL) {
+        gLevelColorGroups[index] = (LevelColorGroup *)((u8 *)gLevelColorGroups[index] + modelBase);
+        for (i = 0; gLevelColorGroups[index][i].colors != NULL; i++) {
+            gLevelColorGroups[index][i].colors = (ColorRgb *)((u8 *)gLevelColorGroups[index][i].colors + modelBase);
+            gLevelColorGroups[index][i].indices = (u16 *)((u8 *)gLevelColorGroups[index][i].indices + modelBase);
         }
-        gLevelColorGroupCounts[arg0] = i;
+        gLevelColorGroupCounts[index] = i;
     }
 }
 void *memory_alloc(s32, s32, s32, s32);
@@ -728,14 +728,14 @@ s32 flat_asset_find_cached_index(s32 cachedAddress) {
     }
     return -1;
 }
-void func_150039B0(s32 level) {
+void level_before_scene_groups_noop(s32 level) {
 
 }
 
-void collision_set_surface_flags(s32 arg0) {
+void collision_set_surface_flags(s32 materials) {
     s32 v;
 
-    v = arg0;
+    v = materials;
     gCollisionSurfaceFlags = (s32 *)v;
     if (v != 0) {
         v = (s32)(((u32)v + 8U) & 0xFFFFFFFFFFFFFFFFu);

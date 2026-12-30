@@ -422,7 +422,7 @@ void options_save(void) {
         result = eeprom_write_start(&gSerialQueue, 0, (u8 *)&gSaveBuffer, 0x20);
     }
 }
-void func_15007644(void) {
+void serial_after_pad_setup_noop(void) {
 
 }
 

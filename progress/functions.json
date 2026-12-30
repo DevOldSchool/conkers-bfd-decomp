@@ -5025,7 +5025,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_15012770",
+          "symbol": "level_effect_reset_noop",
           "vram": "0x15012770"
         }
       },
@@ -5151,7 +5151,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_1501C860",
+          "symbol": "level_after_scenery_noop",
           "vram": "0x1501C860"
         }
       },
@@ -5169,7 +5169,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_1501C870",
+          "symbol": "actor_after_visibility_noop",
           "vram": "0x1501C870"
         }
       },
@@ -5343,7 +5343,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_15165F70",
+          "symbol": "scenery_before_texture_scroll_noop",
           "vram": "0x15165F70"
         }
       },
@@ -7143,7 +7143,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_1501748C",
+          "symbol": "player_init_mask_noop",
           "vram": "0x1501748C"
         }
       },
@@ -14259,7 +14259,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_150039B0",
+          "symbol": "level_before_scene_groups_noop",
           "vram": "0x150039B0"
         }
       },
@@ -14511,7 +14511,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_15007644",
+          "symbol": "serial_after_pad_setup_noop",
           "vram": "0x15007644"
         }
       },
@@ -17409,7 +17409,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_1502AAF0",
+          "symbol": "level_after_fog_init_noop",
           "vram": "0x1502AAF0"
         }
       },
@@ -17427,7 +17427,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_1502AAF8",
+          "symbol": "level_before_model_load_noop",
           "vram": "0x1502AAF8"
         }
       },
@@ -36651,7 +36651,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_1515D6C8",
+          "symbol": "level_after_reflection_queue_noop",
           "vram": "0x1515D6C8"
         }
       },

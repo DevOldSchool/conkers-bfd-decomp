@@ -307,7 +307,7 @@ model_effect_sway_rotation_xz = 0x150AE2A0; // type:func size:0xBC
 // Empty functions directly after a complete body: a call at 0x1500E524 and the data
 // word at 0x8008CB6C enter them. The C objects emit each as its own 8 bytes. See
 // docs/evidence/boundaries/game/mapping/game_unreferenced_return_stub_splits.md.
-func_15008BE0 = 0x15008BE0; // type:func size:0x8
+level_before_ground_effects_noop = 0x15008BE0; // type:func size:0x8
 effect_frame_noop = 0x151787A4; // type:func size:0x8
 // game_C9EC0's resource descriptor table is one object of 204 twenty-byte records
 // (src/game/game_C9EC0.c). The code also addresses fields of its first record
@@ -9916,3 +9916,15 @@ damage_stages_before_free_noop = 0x150F9788; // type:func
 cutscene_after_path_measure_noop = 0x150238D0; // type:func
 tumbling_strip_pass_display_list = 0x1517A394; // type:func
 tuning_define_default = 0x151422F8; // type:func
+
+// Level and controller initialization hooks. Evidence: docs/evidence/names/level_and_serial_hooks_names.md
+serial_after_pad_setup_noop = 0x15007644; // type:func
+level_effect_reset_noop = 0x15012770; // type:func
+player_init_mask_noop = 0x1501748C; // type:func
+level_after_fog_init_noop = 0x1502AAF0; // type:func
+level_before_model_load_noop = 0x1502AAF8; // type:func
+level_before_scene_groups_noop = 0x150039B0; // type:func
+scenery_before_texture_scroll_noop = 0x15165F70; // type:func
+level_after_scenery_noop = 0x1501C860; // type:func
+actor_after_visibility_noop = 0x1501C870; // type:func
+level_after_reflection_queue_noop = 0x1515D6C8; // type:func

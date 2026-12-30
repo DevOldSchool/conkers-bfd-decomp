@@ -226,7 +226,7 @@ s32 game_update_message(void) {
 
 void zone_update_all(s32);
 void actors_update_visibility(void);
-void func_1501C870(void);
+void actor_after_visibility_noop(void);
 void cutscene_update_actors(void);
 void actors_update(void);
 void players_store_health(s16);
@@ -236,7 +236,7 @@ void player_update_deaths(void);
 void level_update_actors(void) {
     zone_update_all(gFrameTicks);
     actors_update_visibility();
-    func_1501C870();
+    actor_after_visibility_noop();
     if (gPaused == 0) {
         if (gCutsceneState[0] == 1) {
             cutscene_update_actors();
@@ -249,9 +249,9 @@ void level_update_actors(void) {
     player_update_deaths();
 }
 s32 effect_draw_layer(s32, s32, s16, s32);
-union Game1A1E50DisplayCommand;
-union Game1A1E50DisplayCommand *level_draw_second_callback();
-union Game1A1E50DisplayCommand *level_draw_first_callback();
+union LevelDisplayCommand;
+union LevelDisplayCommand *level_draw_second_callback();
+union LevelDisplayCommand *level_draw_first_callback();
 void ground_sprites_draw(s32 *, s32);
 
 s32 view_draw_above_water(s32 arg0, s16 arg1) {
@@ -332,7 +332,7 @@ void trigger_volumes_update(void);
 void race_update_cameras(void);
 void camera_update_all(void);
 void actors_update_late(void);
-void func_1501C860(void);
+void level_after_scenery_noop(void);
 void effect_call_frame_callbacks(void);
 void effect_call_second_callbacks(void);
 void actor_prepare_all_for_draw(void);
@@ -348,7 +348,7 @@ void wipes_update(void);
 void view_flashes_update(void);
 void screen_flash_update(void);
 void actor_queue_water_reflections(void);
-void func_1515D6C8(void);
+void level_after_reflection_queue_noop(void);
 void event_scripts_update(s32);
 void task_run_scripts(s32);
 void cutscene_update(s32);
@@ -408,7 +408,7 @@ s32 level_update(void) {
     }
     placed_object_update_visibility(0);
     level_update_scenery(gLevel, 0);
-    func_1501C860();
+    level_after_scenery_noop();
     frame_buffer_index_noop(gFrameBufferIndex);
     motion_trails_update(0);
     if (gPaused == 0) {
@@ -438,7 +438,7 @@ s32 level_update(void) {
     view_flashes_update();
     screen_flash_update();
     actor_queue_water_reflections();
-    func_1515D6C8();
+    level_after_reflection_queue_noop();
     for (index = 0; index < 508; index++) {
         D_80043B40[index][1]++;
     }

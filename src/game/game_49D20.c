@@ -5,6 +5,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_units_up_to_64_bytes.md
  */
 
-void func_1501C870(void) {
+void actor_after_visibility_noop(void) {
 
 }

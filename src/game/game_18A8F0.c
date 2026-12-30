@@ -101,7 +101,7 @@ void point_lights_reset_views(void) {
         } while (light != 0);
     }
 }
-void func_1515D6C8(void) {
+void level_after_reflection_queue_noop(void) {
 
 }
 void view_update_light_scales(s32);

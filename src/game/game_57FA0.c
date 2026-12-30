@@ -8,10 +8,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-void func_1502AAF0(void) {
+void level_after_fog_init_noop(void) {
 
 }
-void func_1502AAF8(s32 level) {
+void level_before_model_load_noop(s32 level) {
 
 }
 typedef struct AssetTableWords {

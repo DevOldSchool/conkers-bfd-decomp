@@ -5,6 +5,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_units_up_to_64_bytes.md
  */
 
-void func_1501C860(void) {
+void level_after_scenery_noop(void) {
 
 }
