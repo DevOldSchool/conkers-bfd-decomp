@@ -40,10 +40,10 @@ void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32,
                    u8, f32, f32, u8, s32, u8, u8, s32, s32);
 
 /* gArcPointCallbacks[12] points here; its existing callback declaration fixes the slots. */
-s32 surface_splash_emit_drop(s32 arg0, s16 arg1, f32 x, f32 y, f32 z,
-                   f32 arg5, f32 arg6, f32 arg7, s32 yaw, s32 arg9,
-                   f32 arg10, s32 splashKind, f32 arg12, SurfaceSplashDropPayload *payload,
-                   s32 arg14) {
+s32 surface_splash_emit_drop(s32 arcMode, s16 pointIndex, f32 x, f32 y, f32 z,
+                   f32 originX, f32 originY, f32 originZ, s32 yaw, s32 baseAngle,
+                   f32 radius, s32 splashKind, f32 userValue, SurfaceSplashDropPayload *payload,
+                   s32 eventKey) {
     SurfaceSplashDropPayload *owner;
     f32 scale;
     const s8 *entry;
@@ -67,7 +67,7 @@ s32 surface_splash_emit_drop(s32 arg0, s16 arg1, f32 x, f32 y, f32 z,
         (random_u32() % (u32)(config->alphaRange + 1)) + config->alpha,
         random_fraction() * config->sizeRange + config->size,
         random_fraction() < config->probability,
-        scale, scale, 1, owner->surface, 1, 0, (u8)arg14, owner->group);
+        scale, scale, 1, owner->surface, 1, 0, (u8)eventKey, owner->group);
     return 1;
 }
 

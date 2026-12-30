@@ -71,10 +71,10 @@ void surface_splash_create(Vec3f *position, SurfaceSplashGround *surface,
 }
 f32 random_fraction(void);
 
-s32 surface_splash_emit_trail(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
-                   s32 arg5, s32 arg6, s32 arg7, s32 yaw, s32 arg9,
-                   s32 arg10, s32 splashKind, s32 arg12, SurfaceSplashPayload *payload,
-                   s32 arg14) {
+s32 surface_splash_emit_trail(s32 arcMode, s32 pointIndex, f32 x, f32 y, f32 z,
+                   s32 originXBits, s32 originYBits, s32 originZBits, s32 yaw, s32 baseAngle,
+                   s32 radiusBits, s32 splashKind, s32 userValueBits, SurfaceSplashPayload *payload,
+                   s32 eventKey) {
     TrailEffectParams spawn;
     TrailMotionParams motion;
     f32 roll;
@@ -147,7 +147,7 @@ s32 surface_splash_emit_trail(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
     motion.width = random_fraction() * style->sizeRange + style->sizeBase;
     motion.gravity = random_fraction() * style->growthRange + style->growthBase;
     trail_effect_create_with_motion(&spawn, &motion, 0, 1, 8, 0, hitCallback, waterHitCallback, 0, 0, 0,
-                  &flags, (s32)payload->surface, ((u8 *)&arg14)[3], payload->group);
+                  &flags, (s32)payload->surface, ((u8 *)&eventKey)[3], payload->group);
     return 1;
 }
 s32 trail_motion_fade_by_eight(TrailEffect *trail) {

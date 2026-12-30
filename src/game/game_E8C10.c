@@ -814,9 +814,9 @@ void actor_emit_edge_trails(Actor *actor, u8 eventKey, s32 arg2) {
 }
 f32 random_fraction(void);
 
-s32 arc_point_edge_trail(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
-                   f32 arg5, f32 arg6, f32 arg7, s32 arg8, s32 arg9,
-                   f32 arg10, s32 arg11, f32 arg12, f32 *directionData, u8 eventKey) {
+s32 arc_point_edge_trail(s32 arcMode, s32 pointIndex, f32 x, f32 y, f32 z,
+                   f32 originX, f32 originY, f32 originZ, s32 angle, s32 baseAngle,
+                   f32 radius, s32 userParam, f32 userValue, f32 *directionData, u8 eventKey) {
     f32 *direction;
     TrailEffectParams params;
     TrailMotionParams motion;

@@ -122,9 +122,10 @@ void *memcpy(void *, const void *, u32);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 f32 random_fraction(void);
 
-s32 arc_point_heavy_footstep_dust(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ, s32 arg5,
-                                  s32 arg6, s32 arg7,
-                  s32 yaw, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 eventKey) {
+s32 arc_point_heavy_footstep_dust(s32 arcMode, s32 pointIndex, f32 positionX, f32 positionY, f32 positionZ,
+                                  s32 originXBits, s32 originYBits, s32 originZBits,
+                                  s32 yaw, s32 baseAngle, s32 radiusBits,
+                                  s32 userParam, s32 userValueBits, s32 userData, s32 eventKey) {
     f32 scale;
     f32 horizontal;
     SpriteEffect *created;

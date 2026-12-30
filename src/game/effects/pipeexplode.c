@@ -248,9 +248,9 @@ void pipe_explosion_create(u8 pipeIndex, u8 eventKey) {
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 f32 random_fraction(void);
 
-s32 arc_point_pipe_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
-                   s32 arg5, s32 arg6, s32 arg7, s32 angle, s32 heading,
-                   f32 radius, s32 arg11, f32 spread, s32 arg13, u8 eventKey) {
+s32 arc_point_pipe_fragment(s32 arcMode, s32 pointIndex, f32 positionX, f32 positionY, f32 positionZ,
+                   s32 originXBits, s32 originYBits, s32 originZBits, s32 angle, s32 heading,
+                   f32 radius, s32 userParam, f32 spread, s32 userData, u8 eventKey) {
     f32 angleSine;
     f32 angleCosine;
     f32 pitchCosine;
@@ -313,9 +313,9 @@ s32 arc_point_pipe_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f3
 }
 void *memcpy(void *, const void *, u32);
 
-s32 arc_point_tuned_pipe_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
-                   s32 arg5, s32 arg6, s32 arg7, s32 angle, s32 heading,
-                   f32 radius, s32 arg11, f32 spread, s32 arg13, u8 eventKey) {
+s32 arc_point_tuned_pipe_fragment(s32 arcMode, s32 pointIndex, f32 positionX, f32 positionY, f32 positionZ,
+                   s32 originXBits, s32 originYBits, s32 originZBits, s32 angle, s32 heading,
+                   f32 radius, s32 userParam, f32 spread, s32 userData, u8 eventKey) {
     f32 angleSine;
     f32 angleCosine;
     f32 pitchCosine;

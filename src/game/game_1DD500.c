@@ -12,8 +12,10 @@ f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
-s32 arc_point_liquid_trail(s32 arg0, s32 arg1, f32 x, f32 y, f32 z, s32 arg5, s32 arg6, s32 arg7, s16 pitch,
-                           s16 yaw, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 eventKey) {
+s32 arc_point_liquid_trail(s32 arcMode, s32 pointIndex, f32 x, f32 y, f32 z,
+                           s32 originXBits, s32 originYBits, s32 originZBits,
+                           s16 pitch, s16 yaw, s32 radiusBits,
+                           s32 userParam, s32 userValueBits, s32 userData, u8 eventKey) {
     f32 position[3];
     f32 velocity[3];
     f32 speedRoll;

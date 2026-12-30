@@ -251,9 +251,9 @@ s32 cutscene_spray_fade(TrailEffect *trail) {
     return 1;
 }
 
-s32 arc_point_cutscene_spray(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
-                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 eventKey) {
+s32 arc_point_cutscene_spray(s32 arcMode, s32 pointIndex, f32 x, f32 y, f32 z,
+                   s32 originXBits, s32 originYBits, s32 originZBits, s32 angle, s32 baseAngle,
+                   s32 radiusBits, s32 userParam, s32 userValueBits, s32 userData, u8 eventKey) {
     CutsceneTrailBurst packet;
 
     packet.positionAndMotion[0] = x;
@@ -307,9 +307,9 @@ s32 arc_point_cutscene_spray(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
 
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 
-s32 arc_point_cutscene_drops(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
-                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 eventKey) {
+s32 arc_point_cutscene_drops(s32 arcMode, s32 pointIndex, f32 x, f32 y, f32 z,
+                   s32 originXBits, s32 originYBits, s32 originZBits, s32 angle, s32 baseAngle,
+                   s32 radiusBits, s32 userParam, s32 userValueBits, s32 userData, u8 eventKey) {
     CutsceneDropBurst spawn;
 
     spawn.position[0] = x;

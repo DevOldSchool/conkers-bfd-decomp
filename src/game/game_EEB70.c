@@ -9,9 +9,9 @@
 
 f32 random_fraction(void);
 
-s32 arc_point_texture_10_trail(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
-                  s32 arg5, s32 arg6, s32 arg7, s32 heading, s32 arg9,
-                  s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 eventKey) {
+s32 arc_point_texture_10_trail(s32 arcMode, s32 pointIndex, f32 x, f32 y, f32 z,
+                  s32 originXBits, s32 originYBits, s32 originZBits, s32 heading, s32 baseAngle,
+                  s32 radiusBits, s32 userParam, s32 userValueBits, s32 userData, u8 eventKey) {
     s32 count;
     TrailEffectParams position;
     TrailMotionParams motion;
