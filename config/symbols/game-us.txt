@@ -10036,3 +10036,7 @@ gThrowExplosionMove = 0x80099AD1;
 // ROM base and task loader address. Evidence: docs/evidence/names/rom_base_and_task_entry_names.md
 osRomBase = 0x80000308;
 osSpTaskLoad = 0x10003330; // type:func
+
+// Power, angles and vectors. Evidence: docs/evidence/names/power_and_vector_math_names.md
+math_exp = 0x1504A2B0; // type:func
+math_natural_log = 0x1504A620; // type:func

@@ -307,6 +307,7 @@
 | Effect event keys, waiting for review | [The fifth argument of effect_create and the byte carried into child effects](effect_event_keys_names.md) |
 | Thread creation at boot and device startup, waiting for review | [The SDK constructor, runtime thread entries and queue setup](boot_thread_creation_names.md) |
 | ROM base and task loader address, waiting for review | [The shared image base and the runtime address of the SDK task loader](rom_base_and_task_entry_names.md) |
+| Power, angles and vectors, waiting for review | [Fractional powers and the arguments to vector and angle operations](power_and_vector_math_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

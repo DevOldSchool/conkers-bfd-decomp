@@ -7,17 +7,17 @@
 
 f32 math_angle_difference(f32 arg0, f32 arg1);
 
-f32 math_lerp_degrees(f32 arg0, f32 arg1, f32 arg2) {
-    f32 result = math_angle_difference(arg1, arg2);
-    f32 product = result * arg0;
+f32 math_lerp_degrees(f32 fraction, f32 start, f32 end) {
+    f32 difference = math_angle_difference(start, end);
+    f32 step = difference * fraction;
 
-    return arg1 + product;
+    return start + step;
 }
-void math_wrap_degrees_in_place(f32 *arg0) {
-    while (*arg0 < 0.0f) {
-        *arg0 += 360.0f;
+void math_wrap_degrees_in_place(f32 *degrees) {
+    while (*degrees < 0.0f) {
+        *degrees += 360.0f;
     }
-    while (*arg0 >= 360.0f) {
-        *arg0 -= 360.0f;
+    while (*degrees >= 360.0f) {
+        *degrees -= 360.0f;
     }
 }

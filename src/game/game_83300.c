@@ -1754,57 +1754,57 @@ void actor_move(Actor *arg0) {
 f32 math_cos(f32);
 f32 math_sin(f32);
 
-void math_heading_offset(u16 arg0, register f32 arg1, f32 arg2, f32 *arg3,
-    f32 *arg4, f32 *arg5) {
-    f32 sine;
-    f32 cosine;
-    f32 angle;
+void math_heading_offset(u16 heading, register f32 span, f32 pitchDegrees, f32 *outX,
+    f32 *outZ, f32 *outY) {
+    f32 cosHeading;
+    f32 negSinHeading;
+    f32 headingRadians;
 
-    arg1 *= 0.5f;
-    arg2 *= 0.017453292f;
-    *arg5 = math_sin(arg2) * -arg1;
-    arg1 = math_cos(arg2) * arg1;
-    angle = (f32)arg0 * 0.0000958738f;
-    sine = math_cos(angle);
-    cosine = -math_sin(angle);
-    *arg3 = sine * arg1;
-    *arg4 = cosine * arg1;
+    span *= 0.5f;
+    pitchDegrees *= 0.017453292f;
+    *outY = math_sin(pitchDegrees) * -span;
+    span = math_cos(pitchDegrees) * span;
+    headingRadians = (f32)heading * 0.0000958738f;
+    cosHeading = math_cos(headingRadians);
+    negSinHeading = -math_sin(headingRadians);
+    *outX = cosHeading * span;
+    *outZ = negSinHeading * span;
 }
 
-void math_approach_xz(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
+void math_approach_xz(f32 targetX, f32 targetZ, f32 speed, f32 *x, f32 *z) {
     f32 dx;
-    f32 dy;
+    f32 dz;
     f32 length;
     f32 stepX;
-    f32 stepY;
+    f32 stepZ;
 
-    dx = arg0 - *arg3;
-    dy = arg1 - *arg4;
-    if ((dx != 0.0f) || (dy != 0.0f)) {
-        length = sqrtf((dx * dx) + (dy * dy));
-        arg2 *= gActorTimeStep;
-        stepX = fabsf((dx / length) * arg2);
-        stepY = fabsf((dy / length) * arg2);
+    dx = targetX - *x;
+    dz = targetZ - *z;
+    if ((dx != 0.0f) || (dz != 0.0f)) {
+        length = sqrtf((dx * dx) + (dz * dz));
+        speed *= gActorTimeStep;
+        stepX = fabsf((dx / length) * speed);
+        stepZ = fabsf((dz / length) * speed);
         if (dx >= 0.0f) {
-            *arg3 += stepX;
-            if (arg0 < *arg3) {
-                *arg3 = arg0;
+            *x += stepX;
+            if (targetX < *x) {
+                *x = targetX;
             }
         } else {
-            *arg3 -= stepX;
-            if (*arg3 < arg0) {
-                *arg3 = arg0;
+            *x -= stepX;
+            if (*x < targetX) {
+                *x = targetX;
             }
         }
-        if (dy >= 0.0f) {
-            *arg4 += stepY;
-            if (arg1 < *arg4) {
-                *arg4 = arg1;
+        if (dz >= 0.0f) {
+            *z += stepZ;
+            if (targetZ < *z) {
+                *z = targetZ;
             }
         } else {
-            *arg4 -= stepY;
-            if (*arg4 < arg1) {
-                *arg4 = arg1;
+            *z -= stepZ;
+            if (*z < targetZ) {
+                *z = targetZ;
             }
         }
     }
@@ -1893,8 +1893,8 @@ f32 controller_stick_magnitude(OSContPad *arg0) {
 }
 f32 math_atan2(f32, f32);
 
-u16 math_heading(f32 arg0, f32 arg1, s32 arg2) {
-    return (u16)(math_atan2(-arg0, arg1) * 10430.378f) + 0x4000;
+u16 math_heading(f32 horizontal, f32 vertical, s32 unused) {
+    return (u16)(math_atan2(-horizontal, vertical) * 10430.378f) + 0x4000;
 }
 f32 actor_distance_xz(Actor *arg0, Actor *arg1) {
     f32 temp_fa0;

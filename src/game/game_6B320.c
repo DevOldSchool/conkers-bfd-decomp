@@ -234,23 +234,23 @@ void vector_cross(f32 *, f32 *, f32 *);
 f32 vector_dot(f32 *, f32 *);
 f32 vector_magnitude(f32 *);
 
-void matrix_decompose(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
-                   s32 arg4, s32 arg5, s32 arg6, s32 arg7,
-                   s32 arg8, s32 arg9) {
+void matrix_decompose(u8 *source, s32 outX, s32 outY, s32 outZ,
+                   s32 outAngleX, s32 outAngleY, s32 outAngleZ, s32 outScaleX,
+                   s32 outScaleY, s32 outScaleZ) {
     f32 matrix[4][4];
     s32 i;
     f32 cross[3];
     f32 epsilon;
     f32 length;
-    f32 angle_x;
-    f32 angle_y;
-    f32 angle_z;
-    f32 scale;
+    f32 angleX;
+    f32 angleY;
+    f32 angleZ;
+    f32 degreesPerRadian;
 
-    bcopy(arg0, matrix, 0x40);
-    *(f32 *)arg1 = matrix[3][0];
-    *(f32 *)arg2 = matrix[3][1];
-    *(f32 *)arg3 = matrix[3][2];
+    bcopy(source, matrix, 0x40);
+    *(f32 *)outX = matrix[3][0];
+    *(f32 *)outY = matrix[3][1];
+    *(f32 *)outZ = matrix[3][2];
     epsilon = 0.0001f;
     for (i = 0; i < 3; i++) {
         length = vector_magnitude(matrix[i]);
@@ -258,37 +258,37 @@ void matrix_decompose(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
             length = epsilon;
         }
         if (i == 0) {
-            *(f32 *)arg7 = length;
+            *(f32 *)outScaleX = length;
         } else if (i == 1) {
-            *(f32 *)arg8 = length;
+            *(f32 *)outScaleY = length;
         } else {
-            *(f32 *)arg9 = length;
+            *(f32 *)outScaleZ = length;
         }
         vector_scale(matrix[i], 1.0f / length, matrix[i]);
     }
     vector_cross(matrix[1], matrix[2], cross);
     if (vector_dot(matrix[0], cross) < 0.0f) {
-        *(f32 *)arg7 = -*(f32 *)arg7;
-        *(f32 *)arg8 = -*(f32 *)arg8;
-        *(f32 *)arg9 = -*(f32 *)arg9;
+        *(f32 *)outScaleX = -*(f32 *)outScaleX;
+        *(f32 *)outScaleY = -*(f32 *)outScaleY;
+        *(f32 *)outScaleZ = -*(f32 *)outScaleZ;
         for (i = 0; i < 3; i++) {
             matrix[i][0] = -matrix[i][0];
             matrix[i][1] = -matrix[i][1];
             matrix[i][2] = -matrix[i][2];
         }
     }
-    angle_y = math_asin_lookup(-matrix[0][2]);
-    if (math_cos(angle_y) != 0.0f) {
-        angle_x = math_atan2(matrix[1][2], matrix[2][2]);
-        angle_z = math_atan2(matrix[0][1], matrix[0][0]);
+    angleY = math_asin_lookup(-matrix[0][2]);
+    if (math_cos(angleY) != 0.0f) {
+        angleX = math_atan2(matrix[1][2], matrix[2][2]);
+        angleZ = math_atan2(matrix[0][1], matrix[0][0]);
     } else {
-        angle_x = math_atan2(matrix[1][0], matrix[1][1]);
-        angle_z = 0.0f;
+        angleX = math_atan2(matrix[1][0], matrix[1][1]);
+        angleZ = 0.0f;
     }
-    scale = 57.295776f;
-    *(f32 *)arg4 = angle_x * scale;
-    *(f32 *)arg5 = angle_y * scale;
-    *(f32 *)arg6 = angle_z * scale;
+    degreesPerRadian = 57.295776f;
+    *(f32 *)outAngleX = angleX * degreesPerRadian;
+    *(f32 *)outAngleY = angleY * degreesPerRadian;
+    *(f32 *)outAngleZ = angleZ * degreesPerRadian;
 }
 /* Call context: matrix_scale_translate: matched US definition in src/game/game_71240.c */
 /* Call context: matrix_multiply: unique active project prototype */

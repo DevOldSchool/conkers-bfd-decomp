@@ -1000,28 +1000,28 @@ void zone_random_ground_point(Game16EE20Emitter *arg0, f32 *arg1, f32 *arg2, f32
 f32 sinf(f32);
 f32 cosf(f32);                             /* extern */
 
-void vector_from_yaw_pitch(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
-    f32 c0 = cosf(arg0);
-    f32 s0 = sinf(arg0);
-    f32 c1 = cosf(arg1);
-    f32 s1 = sinf(arg1);
-    f32 t = arg2 * c1;
+void vector_from_yaw_pitch(f32 yawRadians, f32 pitchRadians, f32 length, f32 *out) {
+    f32 cosYaw = cosf(yawRadians);
+    f32 sinYaw = sinf(yawRadians);
+    f32 cosPitch = cosf(pitchRadians);
+    f32 sinPitch = sinf(pitchRadians);
+    f32 horizontal = length * cosPitch;
 
-    arg3[0] = t * s0;
-    arg3[1] = -arg2 * s1;
-    arg3[2] = t * c0;
+    out[0] = horizontal * sinYaw;
+    out[1] = -length * sinPitch;
+    out[2] = horizontal * cosYaw;
 }
 f32 cosf(f32);                             /* extern */
 f32 sinf(f32);                             /* extern */
 
-void math_polar_to_xz(f32 arg0, f32 arg1, f32 *arg2, f32 *arg3) {
-    f32 sp1C;
-    f32 temp_fv0;
+void math_polar_to_xz(f32 radians, f32 radius, f32 *outX, f32 *outZ) {
+    f32 cosine;
+    f32 sine;
 
-    sp1C = cosf(arg0);
-    temp_fv0 = sinf(arg0);
-    *arg2 = arg1 * temp_fv0;
-    *arg3 = arg1 * sp1C;
+    cosine = cosf(radians);
+    sine = sinf(radians);
+    *outX = radius * sine;
+    *outZ = radius * cosine;
 }
 /* Call context: effect_cos_byte: unique active project prototype */
 
@@ -1053,17 +1053,17 @@ void math_spherical_to_vector_wrapper(s16 yaw, s16 pitch, f32 distance, Vec3f *v
     math_spherical_to_vector(yaw, pitch, distance, vector);
 }
 
-void math_polar_to_xy(s16 arg0, f32 arg1, f32 *arg2, f32 *arg3) {
-    f32 sp1C;
-    f32 cosine;
-    s32 angle;
+void math_polar_to_xy(s16 angleByte, f32 radius, f32 *outX, f32 *outY) {
+    f32 cosineY;
+    f32 sineX;
+    s32 shiftedAngle;
 
-    sp1C = effect_cos_byte(arg0);
-    angle = arg0;
-    angle -= 0x40;
-    cosine = effect_cos_byte(angle);
-    *arg2 = arg1 * cosine;
-    *arg3 = arg1 * sp1C;
+    cosineY = effect_cos_byte(angleByte);
+    shiftedAngle = angleByte;
+    shiftedAngle -= 0x40;
+    sineX = effect_cos_byte(shiftedAngle);
+    *outX = radius * sineX;
+    *outY = radius * cosineY;
 }
 
 void range_clamp(s32 *, s32 *, s32, s32);
@@ -1246,15 +1246,15 @@ s16 actor_get_aim_heading(Actor *arg0) {
     }
     return (s16)((s32)arg0->facingAngle >> 8);
 }
-f32 vector_length(void *arg0) {
-    f32 temp_fa0;
-    f32 temp_fa1;
-    f32 temp_fv1;
+f32 vector_length(void *vector) {
+    f32 y;
+    f32 z;
+    f32 x;
 
-    temp_fv1 = ((Vec3f *)arg0)->x;
-    temp_fa0 = ((Vec3f *)arg0)->y;
-    temp_fa1 = ((Vec3f *)arg0)->z;
-    return sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1));
+    x = ((Vec3f *)vector)->x;
+    y = ((Vec3f *)vector)->y;
+    z = ((Vec3f *)vector)->z;
+    return sqrtf((x * x) + (y * y) + (z * z));
 }
 typedef struct Game143E94Packet {
     s8 flags;
@@ -1505,18 +1505,18 @@ s32 wrap_to_range(s32 arg0, s32 arg1, s32 arg2) {
     }
     return arg0;
 }
-f32 math_wrap_range(f32 arg0, f32 arg1, f32 arg2) {
-    if (arg1 < arg0) {
+f32 math_wrap_range(f32 value, f32 upper, f32 lower) {
+    if (upper < value) {
         do {
-            arg0 -= arg1 - arg2;
-        } while (arg1 < arg0);
+            value -= upper - lower;
+        } while (upper < value);
     }
-    if (arg0 < arg2) {
+    if (value < lower) {
         do {
-            arg0 += arg1 - arg2;
-        } while (arg0 < arg2);
+            value += upper - lower;
+        } while (value < lower);
     }
-    return arg0;
+    return value;
 }
 
 f32 zone_get_area(Zone *arg0) {
@@ -1647,8 +1647,8 @@ void zone_random_point(Zone *arg0, f32 *arg1) {
         return;
     }
 }
-f32 vec3f_dot(Vec3f *arg0, Vec3f *arg1) {
-    return arg0->x * arg1->x + arg0->y * arg1->y + arg0->z * arg1->z;
+f32 vec3f_dot(Vec3f *left, Vec3f *right) {
+    return left->x * right->x + left->y * right->y + left->z * right->z;
 }
 
 f32 camera_get_view_yaw(s32 view) {
@@ -1672,11 +1672,11 @@ Vec3f *camera_get_position(s32 arg0) {
     return &gCameras[arg0].position;
 }
 
-f32 math_wrap_two_pi(f32 arg0) {
+f32 math_wrap_two_pi(f32 radians) {
     f32 hi = 6.2831855f;
     {
-        f32 x = arg0;
-        if (hi < arg0) {
+        f32 x = radians;
+        if (hi < radians) {
             do {
                 x -= hi;
             } while (hi < x);
@@ -1689,21 +1689,21 @@ f32 math_wrap_two_pi(f32 arg0) {
         return x;
     }
 }
-f32 math_wrap_degrees(f32 arg0) {
-    f32 var_fv1;
+f32 math_wrap_degrees(f32 degrees) {
+    f32 wrapped;
 
-    var_fv1 = arg0;
-    if (arg0 > 360.0f) {
+    wrapped = degrees;
+    if (degrees > 360.0f) {
         do {
-            var_fv1 -= 360.0f;
-        } while (var_fv1 > 360.0f);
+            wrapped -= 360.0f;
+        } while (wrapped > 360.0f);
     }
-    if (var_fv1 < 0.0f) {
+    if (wrapped < 0.0f) {
         do {
-            var_fv1 += 360.0f;
-        } while (var_fv1 < 0.0f);
+            wrapped += 360.0f;
+        } while (wrapped < 0.0f);
     }
-    return var_fv1;
+    return wrapped;
 }
 s16 math_wrap_by_255(s16 value) {
     s16 wrapped;
@@ -1725,17 +1725,17 @@ f32 math_wrap_two_pi(f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-f32 angle_difference_radians(f32 arg0, f32 arg1) {
-    f32 var_fv1;
+f32 angle_difference_radians(f32 first, f32 second) {
+    f32 shortest;
 
-    arg0 = math_wrap_two_pi(arg0);
+    first = math_wrap_two_pi(first);
     {
-        f32 temp_fv0 = fabsf(arg0 - math_wrap_two_pi(arg1));
-    var_fv1 = temp_fv0;
-    if (3.1415927f < temp_fv0) {
-        var_fv1 = 6.2831855f - temp_fv0;
+        f32 difference = fabsf(first - math_wrap_two_pi(second));
+    shortest = difference;
+    if (3.1415927f < difference) {
+        shortest = 6.2831855f - difference;
     }
-    return var_fv1;
+    return shortest;
     }
 }
 void matrix_transform_point_w(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
@@ -1820,33 +1820,33 @@ s32 triangle_get_normal(void *arg0, void *arg1, void *arg2, void *arg3) {
     *(Vec3f *)arg2 = first_edge;
     return 1;
 }
-void vec3f_cross(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
-    arg2->x = arg0->y * arg1->z - arg0->z * arg1->y;
-    arg2->y = arg0->z * arg1->x - arg0->x * arg1->z;
-    arg2->z = arg0->x * arg1->y - arg0->y * arg1->x;
+void vec3f_cross(Vec3f *left, Vec3f *right, Vec3f *out) {
+    out->x = left->y * right->z - left->z * right->y;
+    out->y = left->z * right->x - left->x * right->z;
+    out->z = left->x * right->y - left->y * right->x;
 }
-s32 vector_normalize(Vec3f *arg0, Vec3f *arg1,
-    f32 *arg2, f32 *arg3) {
-    f32 magnitude_squared;
+s32 vector_normalize(Vec3f *vector, Vec3f *unit,
+    f32 *outLength, f32 *outInverseLength) {
+    f32 lengthSquared;
     f32 inverse;
 
-    if (arg3 == 0) {
-        arg3 = &inverse;
+    if (outInverseLength == 0) {
+        outInverseLength = &inverse;
     }
-    magnitude_squared = (arg0->x * arg0->x) + (arg0->y * arg0->y) +
-                        (arg0->z * arg0->z);
-    if (magnitude_squared == 0.0f) {
+    lengthSquared = (vector->x * vector->x) + (vector->y * vector->y) +
+                        (vector->z * vector->z);
+    if (lengthSquared == 0.0f) {
         return 0;
     }
-    if (arg2 != 0) {
-        *arg2 = sqrtf(magnitude_squared);
-        *arg3 = 1.0f / *arg2;
+    if (outLength != 0) {
+        *outLength = sqrtf(lengthSquared);
+        *outInverseLength = 1.0f / *outLength;
     } else {
-        *arg3 = 1.0f / sqrtf(magnitude_squared);
+        *outInverseLength = 1.0f / sqrtf(lengthSquared);
     }
-    arg1->x = *arg3 * arg0->x;
-    arg1->y = *arg3 * arg0->y;
-    arg1->z = *arg3 * arg0->z;
+    unit->x = *outInverseLength * vector->x;
+    unit->y = *outInverseLength * vector->y;
+    unit->z = *outInverseLength * vector->z;
     return 1;
 }
 s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
@@ -2038,15 +2038,15 @@ void actor_get_aim_vectors(Actor *actor, Vec3f *direction,
 /* Call context: math_atan2: unique active project prototype */
 f32 math_atan2(f32, f32);
 
-void vector_to_yaw_pitch(Vec3f *arg0, f32 *arg1, f32 *arg2) {
-    f32 temp_ft4;
-    f32 temp_fv1;
+void vector_to_yaw_pitch(Vec3f *vector, f32 *outYawDegrees, f32 *outPitchDegrees) {
+    f32 z;
+    f32 x;
 
-    *arg1 = math_atan2(arg0->x, arg0->z) * 57.295776f;
-    if (arg2 != 0) {
-        temp_fv1 = arg0->x;
-        temp_ft4 = arg0->z;
-        *arg2 = (math_atan2(sqrtf((temp_fv1 * temp_fv1) + (temp_ft4 * temp_ft4)), arg0->y) * 57.295776f) - 90.0f;
+    *outYawDegrees = math_atan2(vector->x, vector->z) * 57.295776f;
+    if (outPitchDegrees != 0) {
+        x = vector->x;
+        z = vector->z;
+        *outPitchDegrees = (math_atan2(sqrtf((x * x) + (z * z)), vector->y) * 57.295776f) - 90.0f;
     }
 }
 
@@ -2445,11 +2445,11 @@ s32 attachment_transform_points(Actor *actor, ActorAttachment *attachment, s32 j
 
 
 
-s32 vector_is_in_world(struct17 *arg0) {
+s32 vector_is_in_world(struct17 *position) {
     f32 hi = 19500.0f;
     {
-        f32 x = fabsf(arg0->unk0);
-        if ((hi < x) || (hi < fabsf(arg0->unk8)) || (hi < arg0->unk4) || (arg0->unk4 < -9500.0f)) {
+        f32 x = fabsf(position->unk0);
+        if ((hi < x) || (hi < fabsf(position->unk8)) || (hi < position->unk4) || (position->unk4 < -9500.0f)) {
             return 0;
         }
         return 1;
