@@ -306,6 +306,7 @@
 | Debugger calls to the SDK, waiting for review | [Debugger cache operations, SI transfers, clock reads and formatter calls](debugger_sdk_calls_names.md) |
 | Effect event keys, waiting for review | [The fifth argument of effect_create and the byte carried into child effects](effect_event_keys_names.md) |
 | Thread creation at boot and device startup, waiting for review | [The SDK constructor, runtime thread entries and queue setup](boot_thread_creation_names.md) |
+| ROM base and task loader address, waiting for review | [The shared image base and the runtime address of the SDK task loader](rom_base_and_task_entry_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -730,7 +731,6 @@ name, because those structs use `flags` for another member. In `func_1515FBC4`,
 
 | Address | Placeholder kept | SDK name | Reason |
 | --- | --- | --- | --- |
-| `0x80000308` | `D_80000308` | `osRomBase` | a unit declares it with another type than the SDK header |
 | `0x10012844` | `func_10012844` | `alHeapDBAlloc` | a unit declares it with another type than the SDK header |
 | `0x10023790` | `func_10023790` | `osCreateMesgQueue` | a unit declares it with another type than the SDK header |
 | `0x10023440` | `func_10023440` | `osRecvMesg` | a unit declares it with another type than the SDK header |

@@ -10032,3 +10032,7 @@ gModel171Fragments = 0x800A40F8;
 gTurnSet0MiddleLimit = 0x80099A3E;
 gTurnSet0UpperLimit = 0x80099A43;
 gThrowExplosionMove = 0x80099AD1;
+
+// ROM base and task loader address. Evidence: docs/evidence/names/rom_base_and_task_entry_names.md
+osRomBase = 0x80000308;
+osSpTaskLoad = 0x10003330; // type:func

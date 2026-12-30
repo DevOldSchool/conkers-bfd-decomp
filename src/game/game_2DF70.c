@@ -423,7 +423,7 @@ void collision_tree_alloc(void) {
     while (stat & 3) {
         stat = *(volatile u32 *)0xA4600010;
     }
-    check = *(volatile u32 *)(((u32)D_80000308 | 0xB0000D24) | 0xA0000000);
+    check = *(volatile u32 *)(((u32)osRomBase | 0xB0000D24) | 0xA0000000);
     __osPiRelAccess();
     if (check != 0x98CCE31A) {
         size *= 2;

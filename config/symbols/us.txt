@@ -1047,3 +1047,6 @@ lldiv_runtime = 0x10022F60; // type:func
 
 // Thread creation at boot and device startup. Evidence: docs/evidence/names/boot_thread_creation_names.md
 osCreateThread = 0x800037F0; // type:func
+
+// Game image base. See SDK os_system.h and docs/evidence/names/rom_base_and_task_entry_names.md.
+osRomBase = 0x80000308;

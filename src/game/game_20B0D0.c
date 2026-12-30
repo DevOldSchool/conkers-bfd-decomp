@@ -4139,7 +4139,7 @@ void sound_apply_output_option(void) {
 void menu_update_in_play(void);
 void menu_start_title(void);
 
-void D_10003330(OSTask *);
+void osSpTaskLoad(OSTask *);
 
 void menu_check_code(void) {
     u32 cursor;
@@ -4157,7 +4157,7 @@ void menu_check_code(void) {
         } while (cursor < end);
     }
     if (checksum != 0xBFC924E3U) {
-        *(s32 *)(u32)D_10003330 = 0;
+        *(s32 *)(u32)osSpTaskLoad = 0;
     }
 }
 void actor_remove(u8 *, s32);

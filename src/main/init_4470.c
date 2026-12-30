@@ -126,7 +126,7 @@ void rom_read_direct(u32 source, void *destination, u32 size) {
     }
     while ((status = *(volatile u32 *)0xA4600010) & 3) {
     }
-    source |= (u32)D_80000308;
+    source |= (u32)osRomBase;
     if (source & 2) {
         size -= 2;
         readAddress = source;
