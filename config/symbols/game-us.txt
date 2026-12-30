@@ -9712,3 +9712,7 @@ visibility_point_outcode = 0x150A5AB8; // type:func
 gGroundSpriteSlotPairs = 0x800DDC20;
 gParticleSquareUnusedValues = 0x8008CBF4;
 light_entry_passes_filter = 0x15161238; // type:func
+
+// Timed actor joint motion and stun scripts. Evidence: docs/evidence/names/actor_joint_timers_and_stun_scripts_names.md
+actor_event_time_first_joint = 0x150730A4; // type:func
+actor_script_set_stun_end_key = 0x150764C8; // type:func

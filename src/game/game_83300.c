@@ -467,10 +467,10 @@ void actor_run_script_movement(Actor *arg0) {
     f32 distSq;
 
     canAct = 1;
-    if (arg0->unk23A) {
-        arg0->scriptCommand = (struct216 *)actor_find_script_command(4, arg0->unk23A);
+    if (arg0->pendingStunScriptKey) {
+        arg0->scriptCommand = (struct216 *)actor_find_script_command(4, arg0->pendingStunScriptKey);
         arg0->scriptTimer = 0;
-        arg0->unk23A = 0;
+        arg0->pendingStunScriptKey = 0;
     }
     if (gCutsceneActorsOnly != 0 && cutscene_controls_actor(arg0) != 0) {
         return;
@@ -995,7 +995,7 @@ typedef struct Game83300State585F0 {
     u8 pad1EE[0x2E];
     s16 cooldown21C;
     u8 pad21E[0x1A];
-    u8 owner238, pad239, backup23A;
+    u8 stunEndScriptKey, pad239, pendingStunScriptKey;
     u8 pad23B[0xE1];
     Game83300Child585F0 *child31C;
 } Game83300State585F0;
@@ -1014,7 +1014,7 @@ void actor_update_stunned(u8 *arg0, f32 arg1) {
     s32 flags;
     s32 copiedAngle;
     u16 angle;
-    s32 owner;
+    s32 stunEndKey;
 
     actor = (void *)arg0;
     arg1 = (f32)(u32)actor->strength109 * 0.1f;
@@ -1072,9 +1072,9 @@ void actor_update_stunned(u8 *arg0, f32 arg1) {
                 actor->gravity = 4.0f;
                 actor->flagsF8 &= 0xFFFF7FFF;
             }
-            owner = actor->owner238;
-            if (owner != 0) {
-                actor->backup23A = owner;
+            stunEndKey = actor->stunEndScriptKey;
+            if (stunEndKey != 0) {
+                actor->pendingStunScriptKey = stunEndKey;
             }
         } else {
             flags = actor->flags10B;

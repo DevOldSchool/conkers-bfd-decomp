@@ -733,7 +733,7 @@ void menu_update_options(void) {
                 gDebugActorIndex = gActorCurrent - gActors;
                 actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
                 actor->scriptTimer = 0;
-                actor->unk_201 = 0x14;
+                actor->firstJointRange = 0x14;
             }
             gMenuPageNext = -1;
         }
@@ -761,8 +761,8 @@ void menu_update_options(void) {
     }
     if (actor != NULL) {
         if (func_151F2CDC() == 1) {
-            if (actor->unk1FF == 0) actor->unk1FF = 1;
-        } else actor->unk1FF = 0;
+            if (actor->firstJointMode == 0) actor->firstJointMode = 1;
+        } else actor->firstJointMode = 0;
     }
     if (gCheatEntryOpen != 0) {
         if (gMenuState->buttons & 0x20) gMenuPageNext = 1;

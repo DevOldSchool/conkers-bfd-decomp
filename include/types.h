@@ -567,16 +567,16 @@ struct Actor {
     f32 unk_1F8;
     /* 0x1FC */ u8  motionFlags;  // 1 animation travel valid, 2 animation restarted, 4 animation looped, 8 skip the next move
     /* 0x1FD */ u8  animationEndTurn;  // heading change when the animation ends, 1/256 turn
-    u8  pad1FE;
-    u8  unk1FF;
-    s8  unk200;
-    s8  unk_201;
-    u8  pad202[0x2];
-    s16 unk204;
-    u8  unk_206;
-    u8  pad207;
-    s8  unk_208;
-    u8  pad209;
+    /* 0x1FE */ u8  firstJointAmount;
+    /* 0x1FF */ u8  firstJointMode;
+    /* 0x200 */ s8  firstJointTicks;
+    /* 0x201 */ s8  firstJointRange;
+    /* 0x202 */ u8  firstJointSpreadAndStep[0x2];
+    /* 0x204 */ s16 secondJointAmount;
+    /* 0x206 */ u8  secondJointMode;
+    /* 0x207 */ u8  secondJointTicks;
+    /* 0x208 */ s8  secondJointRange;
+    /* 0x209 */ u8  secondJointStep;
     u8  unk_20A;
     /* 0x20B */ u8  visibleWithIds[4];  // unique ids of actors; this actor counts as visible when one of them is
     /* 0x20F */ u8  pathNode;  // node the actor walks to next or stands at, index in gPathNodes; 0xFF if none
@@ -610,9 +610,9 @@ struct Actor {
     /* 0x235 */ u8  wideSightScriptKey;  // used instead of sightScriptKey, with a cone three times as wide; 0 off
     /* 0x236 */ u8  nearRange;  // units of 8; 0 uses defaultNearRange, 0xFF any distance
     /* 0x237 */ u8  nearAngle;  // full width of the near check, 1/256 turn; 0 turns the near check off
-    u8  unk238;
+    /* 0x238 */ u8  stunEndScriptKey;
     /* 0x239 */ u8  hitRuleSet;  // low 7 bits: row of gActorHitRuleSets and gActorHitRuleCounts, 0 none
-    u8  unk23A;
+    /* 0x23A */ u8  pendingStunScriptKey;
     /* 0x23B */ u8  hitActionOverride;  // action that picks this actor's reaction when it is hit, in place of that of the hit; 0 off
     /* 0x23C */ u8  defaultNearRange;  // units of 8; used when nearRange is 0
     /* 0x23D */ u8  sightRange;  // units of 8; 0xFF no own limit, sight then ends at 10000 units

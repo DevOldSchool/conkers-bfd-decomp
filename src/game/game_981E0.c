@@ -3649,9 +3649,9 @@ void func_15073070(void) {
 void actor_event_shake_camera(void) {
     camera_shake(0, gActorEventParameter, 1);
 }
-void func_150730A4(void) {
-    gActorCurrent->unk1FF = 3;
-    gActorCurrent->unk200 = (s8) gActorEventParameter;
+void actor_event_time_first_joint(void) {
+    gActorCurrent->firstJointMode = 3;
+    gActorCurrent->firstJointTicks = (s8) gActorEventParameter;
 }
 void actor_event_set_primary_look_override(void) {
     if (gActorEventParameter == 1) {
@@ -4576,7 +4576,8 @@ ActorEventCallback *gActorEventCallbacks[] = {
     actor_event_set_stunned, actor_event_fire_shot, actor_event_set_y_velocity_deep, actor_event_launch_missile,
     actor_event_noop_120, actor_event_set_sight_delay, actor_event_spawn_child, actor_event_show_only_parts,
     actor_event_show_parts, actor_event_hide_parts, actor_event_remove_actor, actor_event_remove_attached_actor,
-    actor_event_shake_camera, func_150730A4, actor_event_throw_sprite, actor_event_set_primary_look_override,
+    actor_event_shake_camera, actor_event_time_first_joint,
+    actor_event_throw_sprite, actor_event_set_primary_look_override,
     actor_event_launch_carried, actor_event_set_loop_time, actor_event_loop_for_time, actor_event_set_stick_speed,
     actor_event_hit_grabbed, actor_event_hide_trail_parts, actor_event_set_rope_swing,
         actor_event_fly_at_target_height,

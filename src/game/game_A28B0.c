@@ -417,8 +417,8 @@ void actor_script_set_turn_steps(void) {
         gActorCurrent->faceTurnStepLow = 0;
     }
 }
-void func_150764C8(void) {
-    gActorCurrent->unk238 = gActorScriptArgument0;
+void actor_script_set_stun_end_key(void) {
+    gActorCurrent->stunEndScriptKey = gActorScriptArgument0;
 }
 void actor_script_set_hit_rule_set(void) {
     gActorCurrent->hitRuleSet = gActorScriptArgument0;
@@ -1504,7 +1504,7 @@ void actor_script_set_script_of_actor(void) {
         state = &gActors[index];
         state->scriptKey = gActorScriptArgument1;
         state->scriptCommand = 0;
-        state->unk23A = 0;
+        state->pendingStunScriptKey = 0;
     }
 }
 
@@ -2457,7 +2457,8 @@ void (*gActorScriptCommands[])(void) = {
     actor_script_keep_beside_target, actor_script_skip_if_no_hit, actor_script_change_animation_rate, actor_script_intercept,
     actor_script_begin_move_flag_2, NULL, actor_script_forward_chase, actor_script_create_triple_strip,
     actor_script_set_drop_script, actor_script_set_zone_set, actor_script_skip_by_target_id, actor_script_set_face_turn_time,
-    actor_script_set_near_range, func_150764C8, actor_script_set_sight_height_alt, actor_script_set_hit_rule_set,
+    actor_script_set_near_range, actor_script_set_stun_end_key,
+    actor_script_set_sight_height_alt, actor_script_set_hit_rule_set,
     actor_script_set_sight_delay, actor_script_set_turn_steps, actor_script_set_hit_offset, actor_script_set_immune,
     actor_script_face_facing_angle, actor_script_control_child, actor_script_raise, actor_script_skip_if_coordinate_below,
     actor_script_set_disable_jump, actor_script_play_channel1_to_1800, actor_script_play_channel1_to_3000, actor_script_play_channel2_to_1800,

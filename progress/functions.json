@@ -23817,7 +23817,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_150730A4",
+          "symbol": "actor_event_time_first_joint",
           "vram": "0x150730A4"
         }
       },
@@ -25455,7 +25455,7 @@
           },
           "size_bytes": 28,
           "state": "matched",
-          "symbol": "func_150764C8",
+          "symbol": "actor_script_set_stun_end_key",
           "vram": "0x150764C8"
         }
       },

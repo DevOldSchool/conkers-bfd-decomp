@@ -665,23 +665,23 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             if (actor == NULL) {
                 return 1;
             }
-            actor->unk1FF = !record->unk_4;
-            if (actor->unk1FF) {
-                actor->unk1FF += record->unk_5;
+            actor->firstJointMode = !record->unk_4;
+            if (actor->firstJointMode) {
+                actor->firstJointMode += record->unk_5;
             }
             if (record->unk_4 == 0) {
-                actor->unk_201 = record->unk_6;
+                actor->firstJointRange = record->unk_6;
             }
         } else if (record->value == 0x16) {
             if (actor == NULL) {
                 return 1;
             }
-            actor->unk_206 = !record->unk_4;
-            if (actor->unk_206) {
-                actor->unk_206 += record->unk_5;
+            actor->secondJointMode = !record->unk_4;
+            if (actor->secondJointMode) {
+                actor->secondJointMode += record->unk_5;
             }
             if (record->unk_4 == 0) {
-                actor->unk_208 = record->unk_6;
+                actor->secondJointRange = record->unk_6;
             }
         // RULE-EXCEPTION: empty test, the reference compares the value with 0x18 and returns handled; without it scores 8898
         } else if (record->value == 0x18) { // rom-evidence: 0x15025004 li at,24; 0x15025008 beq s0,at to the common return
