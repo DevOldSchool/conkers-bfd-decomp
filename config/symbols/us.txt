@@ -883,3 +883,12 @@ gTmpTaskYieldData = 0x80036B98;
 // US video mode records. Evidence: docs/evidence/names/video_mode_records_names.md
 gVideoModeNtsc = 0x8002AB90;
 gVideoModeMpal = 0x8002ABE0;
+
+// Music player state and camera focus. Evidence: docs/evidence/names/music_distance_literals_names.md
+gMusicHarbourCenterZ = 0x8002C220;
+gMusicHarbourRadiusSquared = 0x8002C224;
+gMusicHarbourRadius = 0x8002C228;
+gMusicHarbourDistanceScale = 0x8002C22C;
+gMusicHarbourFadeTopY = 0x8002C230;
+gMusicHarbourHeightScale = 0x8002C234;
+gMusicRockSolidMaxVolume = 0x8002C238;
