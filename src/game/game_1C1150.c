@@ -27,9 +27,9 @@ void actor_create_wound_spray(Game1C1150Event *arg0, u8 arg1, u8 arg2, s32 group
     u8 kind;
 
     collision_get_actor_ground(hit, arg0);
-    pos[0] = D_800CC2C0;
-    pos[1] = D_800CC2C4;
-    pos[2] = D_800CC2C8;
+    pos[0] = gActorHitPositionX;
+    pos[1] = gActorHitPositionY;
+    pos[2] = gActorHitPositionZ;
     {
         u32 p;
         s32 sum;

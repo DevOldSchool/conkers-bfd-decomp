@@ -9868,3 +9868,23 @@ gFlameColumnBaseRate = 0x800A8DA0;
 gFlameColumnRateRange = 0x800A8DA4;
 gFlameColumnBaseGravity = 0x800A8DA8;
 gFlameColumnGravityRange = 0x800A8DAC;
+
+// Actor array addresses and hit position. Evidence: docs/evidence/names/actor_indices_and_hit_position_names.md
+gActorsByLastHitIndex = 0x800B2CD0;
+gActorAnimationByOneBasedIndex = 0x800CC028;
+gActorSpawnRecordByOneBasedIndex = 0x800CC0E8;
+gActorFirstYVelocity = 0x800CC2F0;
+gActorFirstGravity = 0x800CC2F4;
+gActorFirstCounter3 = 0x800CC351;
+gActorFirstFallStartY = 0x800CC49C;
+gActorFirstPlatformIndexPlusOne = 0x800CC544;
+gActorFirstUniqueId = 0x800CC30B;
+gActorFirstChildSelector = 0x800CC37B;
+gActorFirstChildFlags = 0x800CC3D1;
+gActorFirstPlayerIndex = 0x800CC3F7;
+gActorFirstCollisionRadius = 0x800CC3B4;
+gActorFirstCollisionHalfHeight = 0x800CC3B6;
+gActorFirstCollisionCenterY = 0x800CC3B8;
+gActorHitPositionX = 0x800CC2C0;
+gActorHitPositionY = 0x800CC2C4;
+gActorHitPositionZ = 0x800CC2C8;

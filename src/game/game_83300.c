@@ -3031,15 +3031,15 @@ s32 actor_test_attack(Actor *actor, s32 attacker) {
             // delay slot and jumps over the other x load at 0x1505CEE4. Both paths load z from 0x154($sp) at
             // 0x1505CEF8. On barn crate hits with traits 0x81, these slots still held words saved by
             // actor_keep_in_zone_set before the attack. Initialising them to 0.0f scores 2160.
-            D_800CC2C0 = x;
-            D_800CC2C4 = y;
-            D_800CC2C8 = z;
+            gActorHitPositionX = x;
+            gActorHitPositionY = y;
+            gActorHitPositionZ = z;
             result = actor_receive_attack(actor, other, moves, index, i, result, 0xF);
             index = actor->attackMoveIndexPlusOne - 1;
         }
     }
     if (result != 0) {
-        if (D_800B2CD0[actor->lastHitActor].interaction_state == 1) {
+        if (gActorsByLastHitIndex[actor->lastHitActor].interaction_state == 1) {
             if (actor->hitPlayerScriptKey != 0) {
                 actor->scriptKey = actor->hitPlayerScriptKey;
                 actor->scriptCommand = 0;

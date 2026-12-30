@@ -4321,9 +4321,9 @@ void actor_impact_rule_5_debris(s32 attacker, ImpactRuleTarget *target, s32 acti
 
     if ((target->hitRuleSet & 0x7F) == 5) {
         collision_get_actor_ground(ground, target);
-        position[0] = D_800CC2C0;
-        position[1] = D_800CC2C4;
-        position[2] = D_800CC2C8;
+        position[0] = gActorHitPositionX;
+        position[1] = gActorHitPositionY;
+        position[2] = gActorHitPositionZ;
         impact_create_splitting_debris(position, (s32) ground, 0x16, 1, 0xFF, 0);
     }
 }
