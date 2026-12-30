@@ -4139,6 +4139,8 @@ void sound_apply_output_option(void) {
 void menu_update_in_play(void);
 void menu_start_title(void);
 
+void D_10003330(OSTask *);
+
 void menu_check_code(void) {
     u32 cursor;
     u32 checksum;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rom_range.h"
 #include "libultra_os.h"
 #include "globals.h"
 
@@ -125,7 +126,7 @@ void rom_read_direct(u32 source, void *destination, u32 size) {
     }
     while ((status = *(volatile u32 *)0xA4600010) & 3) {
     }
-    source |= D_80000308;
+    source |= (u32)D_80000308;
     if (source & 2) {
         size -= 2;
         readAddress = source;

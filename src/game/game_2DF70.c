@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rom_range.h"
 #include "game_functions.h"
 #include "globals.h"
 #include "activity_ids.h"

@@ -775,7 +775,6 @@ extern s32 gAnimationFirstSlotYaw;
 extern s64 gRandomState;
 
 /* data not yet owned by a C unit */
-extern s32 D_10003330[];
 extern u8 __osCleanupThread_runtime;
 extern u8 sound_callback_random_interval_runtime;
 extern u8 sound_callback_fade_out_runtime;
@@ -924,7 +923,6 @@ extern u8 gPauseCashIconId[];
 extern u8 gSaveFrameCornerId[];
 extern u8 gPauseQuitFirstId[];
 extern s32 osTvType;
-extern s32 D_80000308;
 extern s32 osResetType;
 extern s32 osCicId;
 extern s16 n_eqpower[];
