@@ -1050,3 +1050,19 @@ osCreateThread = 0x800037F0; // type:func
 
 // Game image base. See SDK os_system.h and docs/evidence/names/rom_base_and_task_entry_names.md.
 osRomBase = 0x80000308;
+
+// Main calls into GAME. Evidence: docs/evidence/names/main_game_calls_names.md
+random_u32_main = 0x850ADA20; // type:func
+vector_dot = 0x850AD900; // type:func
+vector_magnitude = 0x850AD930; // type:func
+math_approximate_distance = 0x850AD960; // type:func
+math_approximate_length = 0x850AD9A0; // type:func
+game_main = 0x85007830; // type:func
+views_set_layouts_main = 0x85015FBC; // type:func
+hud_init_layouts = 0x85042D50; // type:func
+colour_framebuffer_run_effects = 0x8515FDA0; // type:func
+rain_set_mode = 0x85178EFC; // type:func
+texture_swings_set_target = 0x850C851C; // type:func
+material_get_kind = 0x8510F8CC; // type:func
+asset_get_path_load_size = 0x8502B9B4; // type:func
+mp3_init_playback = 0x85016170; // type:func

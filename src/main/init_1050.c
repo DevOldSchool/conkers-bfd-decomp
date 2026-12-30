@@ -69,7 +69,7 @@ void paging_clear_table(void);
 void memory_free(s32);
 void paging_allocate_pool(s32);
 void paging_mark_pool_free(void);
-void func_85007830(void);
+void game_main(void);
 void queue_start(void *, s32);
 void reset_task(void);
 void set_interrupt_mask(s32);
@@ -155,5 +155,5 @@ void main_thread(void *argument) {
     paging_allocate_pool(0xEB);
     paging_clear_table();
     paging_mark_pool_free();
-    func_85007830();
+    game_main();
 }

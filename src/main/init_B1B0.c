@@ -532,7 +532,7 @@ s32 music_init_channel_control(s32 initialized, s32 player, s32 focusXBits, s32 
     return initialized;
 }
 u8 sequence_get_channel_fade_volume(u8, u8);
-void func_850C851C(s32);
+void texture_swings_set_target(s32);
 
 s32 music_update_texture_swings(s32 callbackState, s32 player, s32 focusXBits, s32 focusYBits) {
     s32 value;
@@ -546,7 +546,7 @@ s32 music_update_texture_swings(s32 callbackState, s32 player, s32 focusXBits, s
         value = 1;
     }
     if (value != callbackState) {
-        func_850C851C(value - 1);
+        texture_swings_set_target(value - 1);
         callbackState = value;
     }
     return callbackState;
@@ -700,7 +700,7 @@ s32 music_update_frontend(u32 callbackState, s32 player, s32 focusXBits, s32 foc
     }
     return callbackState | packed;
 }
-void func_85178EFC(s32);
+void rain_set_mode(s32);
 void sequence_fade_channels(u8, s32, u8, s32);
 void sequence_set_channels_volume(u8, s32, u8);
 void sequence_stop(u8);
@@ -716,11 +716,11 @@ s32 music_update_frontend_cue(s32 state, u8 player, s32 focusXBits, s32 focusYBi
             music_set_target_volume(0x23, 0x61A8);
         } else if (gCutsceneIndex[0] == 3) {
             music_set_target_volume(0x23, 0xFA);
-            func_85178EFC(2);
+            rain_set_mode(2);
         } else if (gCutsceneIndex[0] == 6) {
             sequence_set_channels_volume(player, 0x1E, 1);
             sequence_set_channels_volume(player, 1, 0x40);
-            func_85178EFC(2);
+            rain_set_mode(2);
         } else {
             music_set_target_volume(0x23, 0x61A8);
         }

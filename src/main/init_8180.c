@@ -31,7 +31,7 @@ void func_80017870(u8);
 void func_80017944(s32, s32);
 void *func_8502B020(s32 *, s32, ...);
 s32 func_8502B8E0(void *, s32, s32, ...);
-s32 func_8502B9B4(s32, ...);
+s32 asset_get_path_load_size(s32, ...);
 s32 memory_alloc(s32, s32, s32, s32);
 void memory_free(void *);
 extern SequencePlayer *gSequencePlayers[];
@@ -65,7 +65,7 @@ void audio_init(void) {
     deviceConfig.maxCommands = 0xC00;
     driverConfig.waveBase = func_8502B020(0, 2, 0x17, 2);
     audio_create_manager(&driverConfig, 0xC, &deviceConfig);
-    bankSize = func_8502B9B4(2, 0x17, 0);
+    bankSize = asset_get_path_load_size(2, 0x17, 0);
     bankFile = (ALBankFile *)memory_alloc(bankSize, 0xFF, 2, 0);
     func_8502B8E0(bankFile, bankSize, 2, 0x17, 0);
     bankAddress = (u32)func_8502B020(0, 2, 0x17, 1);

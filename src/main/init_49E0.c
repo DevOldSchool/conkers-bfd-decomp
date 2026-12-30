@@ -26,7 +26,7 @@ s16 gSchedulerLockupCountdown = 800;
 /* Unreferenced by native code; reproduces the ROM word inside this unit's extent. */
 s32 D_8002AC68 = -1;
 s8 gAudioTimerPending = 0;
-void func_8515FDA0(s32);
+void colour_framebuffer_run_effects(s32);
 void osViSwapBuffer(void *);
 
 void scheduler_finish_graphics_task(void);
@@ -203,7 +203,7 @@ void scheduler_finish_graphics_task(void) {
     gGraphicsTaskState = 0;
     framebuffer = gSchedulerGraphicsTask->framebuffer;
     if ((gSchedulerGraphicsTask->flags & 0x40) && (gShuttingDown == 0)) {
-        func_8515FDA0((s32)framebuffer);
+        colour_framebuffer_run_effects((s32)framebuffer);
         osViSwapBuffer(framebuffer);
     }
     osSendMesg(gSchedulerGraphicsTask->completionQueue, gSchedulerGraphicsTask->completionMessage, 1);

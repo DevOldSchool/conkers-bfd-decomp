@@ -276,7 +276,7 @@ void memory_free(void *arg0) {
 }
 void memory_free(void *);
 s32 osSetIntMask(s32);
-void func_85042D50(void);
+void hud_init_layouts(void);
 
 void memory_age_blocks(void) {
     u32 tag;
@@ -306,7 +306,7 @@ void memory_free_temporary(void) {
 
     mask = osSetIntMask(1);
     block = gHeapFirstBlock;
-    func_85042D50();
+    hud_init_layouts();
     if (block != 0) {
         do {
             tag = block->taggedSize >> 24;
