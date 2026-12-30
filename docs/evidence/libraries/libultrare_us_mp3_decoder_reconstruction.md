@@ -58,7 +58,11 @@ now resolve to actual archive exports.
 
 ## Complete object evidence
 
-Compiler-object MD5: `7257cd8f7d34bbdc0e6d3fd6f7a09819`.
+The original IDO build used MD5 `7257cd8f7d34bbdc0e6d3fd6f7a09819`.
+[Decoder table names](../names/mp3_decoder_table_names.md) change the
+object's symbol and string tables. The compiler object with those names has
+MD5 `0dd41c37ab61b463463e88a8d78f8540`. The section bytes used for the
+linked image and all relocation entries agree with the earlier build.
 Resolved full-text SHA-1: `0f8348f8d83fe1d945cd01ed1a7dee90709cc608`.
 All 308 relocations are resolved: 61 calls, 107 HI/LO pairs and 33 data
 pointer relocations. No instruction rewriting or ROM-derived replacement

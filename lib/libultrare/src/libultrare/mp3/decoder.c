@@ -24,13 +24,13 @@ struct mp3decthing {
 	u32 unk04;
 };
 
-extern const struct mp3decthing var70054b40[];
+extern const struct mp3decthing gMp3HuffmanBook1[];
 
 extern f32 sine_block[4][36];
 extern f32 *var8009c644;
 extern f32 *var8009c648;
 
-const struct mp3decthing var70054b40[] = {
+const struct mp3decthing gMp3HuffmanBook1[] = {
 	{ 0,   0,   1,   0, 1 },
 	{ 0,   1,   3,   0, 4 },
 	{ 1,   0,   2,   0, 2 },
@@ -38,7 +38,7 @@ const struct mp3decthing var70054b40[] = {
 	{ 100, 100, 100, 0, 0 },
 };
 
-const struct mp3decthing var70054b68[] = {
+const struct mp3decthing gMp3HuffmanBook2[] = {
 	{ 0,   0,   1,   0, 1  },
 	{ 0,   1,   3,   0, 2  },
 	{ 0,   2,   6,   0, 32 },
@@ -51,7 +51,7 @@ const struct mp3decthing var70054b68[] = {
 	{ 100, 100, 100, 0, 0  },
 };
 
-const struct mp3decthing var70054bb8[] = {
+const struct mp3decthing gMp3HuffmanBook3[] = {
 	{ 0,   0,   2,   0, 3  },
 	{ 0,   1,   2,   0, 1  },
 	{ 0,   2,   6,   0, 32 },
@@ -64,7 +64,7 @@ const struct mp3decthing var70054bb8[] = {
 	{ 100, 100, 100, 0, 0  },
 };
 
-const struct mp3decthing var70054c08[] = {
+const struct mp3decthing gMp3HuffmanBook4To5[] = {
 	{ 0,   0,   1,   0, 1   },
 	{ 0,   1,   3,   0, 2   },
 	{ 0,   2,   6,   0, 24  },
@@ -84,7 +84,7 @@ const struct mp3decthing var70054c08[] = {
 	{ 100, 100, 100, 0, 0   },
 };
 
-const struct mp3decthing var70054c90[] = {
+const struct mp3decthing gMp3HuffmanBook6[] = {
 	{ 0,   0,   3,   0, 7  },
 	{ 0,   1,   3,   0, 6  },
 	{ 0,   2,   5,   0, 20 },
@@ -104,7 +104,7 @@ const struct mp3decthing var70054c90[] = {
 	{ 100, 100, 100, 0, 0  },
 };
 
-const struct mp3decthing var70054d18[] = {
+const struct mp3decthing gMp3HuffmanBook7[] = {
 	{ 0,   0,   1,   0, 1   },
 	{ 0,   1,   3,   0, 2   },
 	{ 0,   2,   6,   0, 20  },
@@ -144,7 +144,7 @@ const struct mp3decthing var70054d18[] = {
 	{ 100, 100, 100, 0, 0   },
 };
 
-const struct mp3decthing var70054e40[] = {
+const struct mp3decthing gMp3HuffmanBook8[] = {
 	{ 0,   0,   2,   0, 3    },
 	{ 0,   1,   3,   0, 1    },
 	{ 0,   2,   6,   0, 24   },
@@ -184,7 +184,7 @@ const struct mp3decthing var70054e40[] = {
 	{ 100, 100, 100, 0, 0    },
 };
 
-const struct mp3decthing var70054f68[] = {
+const struct mp3decthing gMp3HuffmanBook9[] = {
 	{ 0,   0,   3,   0, 7   },
 	{ 0,   1,   3,   0, 5   },
 	{ 0,   2,   5,   0, 18  },
@@ -224,7 +224,7 @@ const struct mp3decthing var70054f68[] = {
 	{ 100, 100, 100, 0, 0   },
 };
 
-const struct mp3decthing var70055090[] = {
+const struct mp3decthing gMp3HuffmanBook10[] = {
 	{ 0,   0,   1,   0, 1    },
 	{ 0,   1,   3,   0, 2    },
 	{ 0,   2,   6,   0, 20   },
@@ -292,7 +292,7 @@ const struct mp3decthing var70055090[] = {
 	{ 100, 100, 100, 0, 0    },
 };
 
-const struct mp3decthing var70055298[] = {
+const struct mp3decthing gMp3HuffmanBook11[] = {
 	{ 0,   0,   2,   0, 3    },
 	{ 0,   1,   3,   0, 1    },
 	{ 0,   2,   5,   0, 10   },
@@ -360,7 +360,7 @@ const struct mp3decthing var70055298[] = {
 	{ 100, 100, 100, 0, 0    },
 };
 
-const struct mp3decthing var700554a0[] = {
+const struct mp3decthing gMp3HuffmanBook12[] = {
 	{ 0,   0,   4,   0, 9   },
 	{ 0,   1,   3,   0, 3   },
 	{ 0,   2,   5,   0, 1   },
@@ -428,7 +428,7 @@ const struct mp3decthing var700554a0[] = {
 	{ 100, 100, 100, 0, 0   },
 };
 
-const struct mp3decthing var700556a8[] = {
+const struct mp3decthing gMp3HuffmanBook13[] = {
 	{ 0,   0,   1,   0, 1      },
 	{ 0,   1,   4,   0, 10     },
 	{ 0,   2,   6,   0, 28     },
@@ -688,7 +688,7 @@ const struct mp3decthing var700556a8[] = {
 	{ 100, 100, 100, 0, 0      },
 };
 
-const struct mp3decthing var70055eb0[] = {
+const struct mp3decthing gMp3HuffmanBook14To15[] = {
 	{ 0,   0,   3,   0, 7    },
 	{ 0,   1,   4,   0, 3    },
 	{ 0,   2,   5,   0, 9    },
@@ -948,7 +948,7 @@ const struct mp3decthing var70055eb0[] = {
 	{ 100, 100, 100, 0, 0    },
 };
 
-const struct mp3decthing var700566b8[] = {
+const struct mp3decthing gMp3HuffmanBook16To23[] = {
 	{ 0,   0,   1,   0, 1     },
 	{ 0,   1,   4,   0, 10    },
 	{ 0,   2,   6,   0, 28    },
@@ -1208,7 +1208,7 @@ const struct mp3decthing var700566b8[] = {
 	{ 100, 100, 100, 0, 0     },
 };
 
-const struct mp3decthing var70056ec0[] = {
+const struct mp3decthing gMp3HuffmanBook24To31[] = {
 	{ 0,   0,   4,   0, 15   },
 	{ 0,   1,   4,   0, 11   },
 	{ 0,   2,   6,   0, 29   },
@@ -1468,7 +1468,7 @@ const struct mp3decthing var70056ec0[] = {
 	{ 100, 100, 100, 0, 0    },
 };
 
-const struct mp3decthing var700576c8[] = {
+const struct mp3decthing gMp3HuffmanBook32[] = {
 	{ 0,   0,   1,   0, 1  },
 	{ 1,   1,   4,   0, 10 },
 	{ 2,   2,   4,   0, 2  },
@@ -1488,7 +1488,7 @@ const struct mp3decthing var700576c8[] = {
 	{ 100, 100, 100, 0, 0  },
 };
 
-const struct mp3decthing var70057750[] = {
+const struct mp3decthing gMp3HuffmanBook33[] = {
 	{ 0,   0,   4,   0, 15 },
 	{ 1,   1,   4,   0, 7  },
 	{ 2,   2,   4,   0, 11 },
@@ -1510,52 +1510,52 @@ const struct mp3decthing var70057750[] = {
 
 struct mp3decthing *var8005f670[] = {
 	NULL,
-	(struct mp3decthing *)var70054b40,
-	(struct mp3decthing *)var70054b68,
-	(struct mp3decthing *)var70054bb8,
-	(struct mp3decthing *)var70054c08,
-	(struct mp3decthing *)var70054c08,
-	(struct mp3decthing *)var70054c90,
-	(struct mp3decthing *)var70054d18,
-	(struct mp3decthing *)var70054e40,
-	(struct mp3decthing *)var70054f68,
-	(struct mp3decthing *)var70055090,
-	(struct mp3decthing *)var70055298,
-	(struct mp3decthing *)var700554a0,
-	(struct mp3decthing *)var700556a8,
-	(struct mp3decthing *)var70055eb0,
-	(struct mp3decthing *)var70055eb0,
-	(struct mp3decthing *)var700566b8,
-	(struct mp3decthing *)var700566b8,
-	(struct mp3decthing *)var700566b8,
-	(struct mp3decthing *)var700566b8,
-	(struct mp3decthing *)var700566b8,
-	(struct mp3decthing *)var700566b8,
-	(struct mp3decthing *)var700566b8,
-	(struct mp3decthing *)var700566b8,
-	(struct mp3decthing *)var70056ec0,
-	(struct mp3decthing *)var70056ec0,
-	(struct mp3decthing *)var70056ec0,
-	(struct mp3decthing *)var70056ec0,
-	(struct mp3decthing *)var70056ec0,
-	(struct mp3decthing *)var70056ec0,
-	(struct mp3decthing *)var70056ec0,
-	(struct mp3decthing *)var70056ec0,
-	(struct mp3decthing *)var700576c8,
-	(struct mp3decthing *)var70057750,
+	(struct mp3decthing *)gMp3HuffmanBook1,
+	(struct mp3decthing *)gMp3HuffmanBook2,
+	(struct mp3decthing *)gMp3HuffmanBook3,
+	(struct mp3decthing *)gMp3HuffmanBook4To5,
+	(struct mp3decthing *)gMp3HuffmanBook4To5,
+	(struct mp3decthing *)gMp3HuffmanBook6,
+	(struct mp3decthing *)gMp3HuffmanBook7,
+	(struct mp3decthing *)gMp3HuffmanBook8,
+	(struct mp3decthing *)gMp3HuffmanBook9,
+	(struct mp3decthing *)gMp3HuffmanBook10,
+	(struct mp3decthing *)gMp3HuffmanBook11,
+	(struct mp3decthing *)gMp3HuffmanBook12,
+	(struct mp3decthing *)gMp3HuffmanBook13,
+	(struct mp3decthing *)gMp3HuffmanBook14To15,
+	(struct mp3decthing *)gMp3HuffmanBook14To15,
+	(struct mp3decthing *)gMp3HuffmanBook16To23,
+	(struct mp3decthing *)gMp3HuffmanBook16To23,
+	(struct mp3decthing *)gMp3HuffmanBook16To23,
+	(struct mp3decthing *)gMp3HuffmanBook16To23,
+	(struct mp3decthing *)gMp3HuffmanBook16To23,
+	(struct mp3decthing *)gMp3HuffmanBook16To23,
+	(struct mp3decthing *)gMp3HuffmanBook16To23,
+	(struct mp3decthing *)gMp3HuffmanBook16To23,
+	(struct mp3decthing *)gMp3HuffmanBook24To31,
+	(struct mp3decthing *)gMp3HuffmanBook24To31,
+	(struct mp3decthing *)gMp3HuffmanBook24To31,
+	(struct mp3decthing *)gMp3HuffmanBook24To31,
+	(struct mp3decthing *)gMp3HuffmanBook24To31,
+	(struct mp3decthing *)gMp3HuffmanBook24To31,
+	(struct mp3decthing *)gMp3HuffmanBook24To31,
+	(struct mp3decthing *)gMp3HuffmanBook24To31,
+	(struct mp3decthing *)gMp3HuffmanBook32,
+	(struct mp3decthing *)gMp3HuffmanBook33,
 };
 
 u8 *var8005f6f8 = NULL;
 u8 *var8005f6fc = NULL;
 
-const s32 var700577d8[34] = {
+const s32 gMp3HuffmanLinbits[34] = {
 	0,  0,  0,  0,  0, 0, 0, 0, 0, 0,
 	0,  0,  0,  0,  0, 0, 1, 2, 3, 4,
 	6,  8,  10, 13, 4, 5, 6, 7, 8, 9,
 	11, 13, -1, -1,
 };
 
-const s16 var70057860[2][3][22] = {
+const s16 gMp3LongBandEnds[2][3][22] = {
 	{
 		{ 5, 11, 17, 23, 29, 35, 43, 53, 65, 79, 95, 115, 139, 167, 199, 237, 283, 335, 395, 463, 521, 575 },
 		{ 5, 11, 17, 23, 29, 35, 43, 53, 65, 79, 95, 113, 135, 161, 193, 231, 277, 331, 393, 463, 539, 575 },
@@ -1567,7 +1567,7 @@ const s16 var70057860[2][3][22] = {
 	},
 };
 
-const u8 var70057968[2][3][13] = {
+const u8 gMp3ShortBandEnds[2][3][13] = {
 	{
 		{ 3, 7, 11, 17, 23, 31, 41, 55, 73, 99,  131, 173, 191 },
 		{ 3, 7, 11, 17, 25, 35, 47, 61, 79, 103, 135, 179, 191 },
@@ -1584,7 +1584,7 @@ struct mp3decthing2 {
 	s16 unk2e[14];
 };
 
-const struct mp3decthing2 var700579b8[6] = {
+const struct mp3decthing2 gMp3BandBoundaries[6] = {
 	{ { 0, 6, 12, 18, 24, 30, 36, 44, 54, 66, 80, 96, 116, 140, 168, 200, 238, 284, 336, 396, 464, 522, 576 }, { 0, 4, 8, 12, 18, 24, 32, 42, 56, 74, 100, 132, 174, 192 } },
 	{ { 0, 6, 12, 18, 24, 30, 36, 44, 54, 66, 80, 96, 114, 136, 162, 194, 232, 278, 330, 394, 464, 540, 576 }, { 0, 4, 8, 12, 18, 26, 36, 48, 62, 80, 104, 136, 180, 192 } },
 	{ { 0, 6, 12, 18, 24, 30, 36, 44, 54, 66, 80, 96, 116, 140, 168, 200, 238, 284, 336, 396, 464, 522, 576 }, { 0, 4, 8, 12, 18, 26, 36, 48, 62, 80, 104, 134, 174, 192 } },
@@ -1593,14 +1593,14 @@ const struct mp3decthing2 var700579b8[6] = {
 	{ { 0, 4, 8,  12, 16, 20, 24, 30, 36, 44, 54, 66, 82,  102, 126, 156, 194, 240, 296, 364, 448, 550, 576 }, { 0, 4, 8, 12, 16, 22, 30, 42, 58, 78, 104, 138, 180, 192 } },
 };
 
-const u8 var70057b74[] = { 0, 6, 11, 16, 21, 0, 6, 12 };
+const u8 gMp3ScaleFactorGroupBounds[] = { 0, 6, 11, 16, 21, 0, 6, 12 };
 
-const u8 var70057b7c[2][16] = {
+const u8 gMp3ScaleFactorBitCounts[2][16] = {
 	{ 0, 0, 0, 0, 3, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 },
 	{ 0, 1, 2, 3, 0, 1, 2, 3, 1, 2, 3, 1, 2, 3, 2, 3 },
 };
 
-const s16 var70057b9c[2][3][576] = {
+const s16 gMp3ShortBlockReorder[2][3][576] = {
 	{
 		{
 			0,   1,   2,   3,   6,   7,   8,   9,   12,  13,  14,  15,  4,   5,   18,  19,
@@ -1830,7 +1830,7 @@ const s16 var70057b9c[2][3][576] = {
 	},
 };
 
-const f32 var7005969c[] = {
+const f32 gMp3AliasSines[] = {
 	-0.51449573040009,
 	-0.47173196077347,
 	-0.31337743997574,
@@ -1841,7 +1841,7 @@ const f32 var7005969c[] = {
 	-0.0036999746225774,
 };
 
-const f32 var700596bc[] = {
+const f32 gMp3AliasCosines[] = {
 	0.85749292373657,
 	0.88174200057983,
 	0.94962865114212,
@@ -1862,222 +1862,222 @@ const u32 g_SampleRateTable[2][4] = {
 	/* MPEG 1 */ { 44100, 48000, 32000, 44100 },
 };
 
-const u32 var70059774[] = {0xbd03ba34};
-const u32 var70059778[] = {0x3dd41398};
-const u32 var7005977c[] = {0xbe3aec8d};
-const u32 var70059780[] = {0x3e8890b4};
-const u32 var70059784[] = {0xbeb50508};
-const u32 var70059788[] = {0x3ee17918};
-const u32 var7005978c[] = {0xbf0649c3};
-const u32 var70059790[] = {0x3f1a8273};
-const u32 var70059794[] = {0xbf2cc954};
-const u32 var70059798[] = {0x3f3c902e};
-const u32 var7005979c[] = {0xbf495c64};
-const u32 var700597a0[] = {0x3f52ca58};
-const u32 var700597a4[] = {0xbf5890a3};
-const u32 var700597a8[] = {0x3f5a8284};
-const u32 var700597ac[] = {0xbf5890a3};
-const u32 var700597b0[] = {0x3f52ca47};
-const u32 var700597b4[] = {0xbf495c64};
-const u32 var700597b8[] = {0x3f3c902e};
-const u32 var700597bc[] = {0xbf2cc954};
-const u32 var700597c0[] = {0x3f1a8273};
-const u32 var700597c4[] = {0xbf0649d4};
-const u32 var700597c8[] = {0x3ee1793a};
-const u32 var700597cc[] = {0xbeb504e6};
-const u32 var700597d0[] = {0x3e8890b4};
-const u32 var700597d4[] = {0xbe3aecd0};
-const u32 var700597d8[] = {0x3dd41398};
-const u32 var700597dc[] = {0xbd03ba34};
-const u32 var700597e0[] = {0xbcf168f9};
-const u32 var700597e4[] = {0x3da2bb66};
-const u32 var700597e8[] = {0xbdee2b06};
-const u32 var700597ec[] = {0x3e0e2ef5};
-const u32 var700597f0[] = {0xbe15f5f1};
-const u32 var700597f4[] = {0x3e0e2ef5};
-const u32 var700597f8[] = {0xbdee2b06};
-const u32 var700597fc[] = {0x3da2bb66};
-const u32 var70059800[] = {0xbcf168f9};
-const u32 var70059804[] = {0xbd03ba34};
-const u32 var70059808[] = {0x3dd41398};
-const u32 var7005980c[] = {0xbe3aec8d};
-const u32 var70059810[] = {0x3e8890b4};
-const u32 var70059814[] = {0xbeb50508};
-const u32 var70059818[] = {0x3ee17918};
-const u32 var7005981c[] = {0xbf0649c3};
-const u32 var70059820[] = {0x3f1a8273};
-const u32 var70059824[] = {0xbf2cc954};
-const u32 var70059828[] = {0x3f3c902e};
-const u32 var7005982c[] = {0xbf495c64};
-const u32 var70059830[] = {0x3f52ca58};
-const u32 var70059834[] = {0xbf5890a3};
-const u32 var70059838[] = {0x3f5a8284};
-const u32 var7005983c[] = {0xbf5890a3};
-const u32 var70059840[] = {0x3f52ca47};
-const u32 var70059844[] = {0xbf495c64};
-const u32 var70059848[] = {0x3f3c902e};
-const u32 var7005984c[] = {0xbf2cf377};
-const u32 var70059850[] = {0x3f1bd7c3};
-const u32 var70059854[] = {0xbf098c7e};
-const u32 var70059858[] = {0x3eec6a5d};
-const u32 var7005985c[] = {0xbec3ef07};
-const u32 var70059860[] = {0x3e99f623};
-const u32 var70059864[] = {0xbe5bbcf5};
-const u32 var70059868[] = {0x3df6f7e4};
-const u32 var7005986c[] = {0xbd0dbf05};
-const u32 var70059870[] = {0xbcd987c6};
-const u32 var70059874[] = {0x3d4c985f};
-const u32 var70059878[] = {0xbce76ea4};
-const u32 var7005987c[] = {0x00000000};
-const u32 var70059880[] = {0x00000000};
-const u32 var70059884[] = {0x00000000};
-const u32 var70059888[] = {0x00000000};
-const u32 var7005988c[] = {0x00000000};
-const u32 var70059890[] = {0x00000000};
-const u32 var70059894[] = {0xbdd41398};
-const u32 var70059898[] = {0x3eb50508};
-const u32 var7005989c[] = {0xbf1a8273};
-const u32 var700598a0[] = {0x3f495c64};
-const u32 var700598a4[] = {0xbf5a8284};
-const u32 var700598a8[] = {0x3f495c64};
-const u32 var700598ac[] = {0xbf1a8273};
-const u32 var700598b0[] = {0x3eb504e6};
-const u32 var700598b4[] = {0xbdd41398};
-const u32 var700598b8[] = {0xbda2bb66};
-const u32 var700598bc[] = {0x3e15f5f1};
-const u32 var700598c0[] = {0xbda2bb66};
-const u32 var700598c4[] = {0x00000000};
-const u32 var700598c8[] = {0x00000000};
-const u32 var700598cc[] = {0x00000000};
-const u32 var700598d0[] = {0x00000000};
-const u32 var700598d4[] = {0x00000000};
-const u32 var700598d8[] = {0x00000000};
-const u32 var700598dc[] = {0x00000000};
-const u32 var700598e0[] = {0x00000000};
-const u32 var700598e4[] = {0x00000000};
-const u32 var700598e8[] = {0x00000000};
-const u32 var700598ec[] = {0x00000000};
-const u32 var700598f0[] = {0x00000000};
-const u32 var700598f4[] = {0x00000000};
-const u32 var700598f8[] = {0x00000000};
-const u32 var700598fc[] = {0x00000000};
-const u32 var70059900[] = {0x00000000};
-const u32 var70059904[] = {0x00000000};
-const u32 var70059908[] = {0x00000000};
-const u32 var7005990c[] = {0x00000000};
-const u32 var70059910[] = {0x00000000};
-const u32 var70059914[] = {0x00000000};
-const u32 var70059918[] = {0x00000000};
-const u32 var7005991c[] = {0x00000000};
-const u32 var70059920[] = {0x00000000};
-const u32 var70059924[] = {0x00000000};
-const u32 var70059928[] = {0x00000000};
-const u32 var7005992c[] = {0x00000000};
-const u32 var70059930[] = {0x00000000};
-const u32 var70059934[] = {0x00000000};
-const u32 var70059938[] = {0x00000000};
-const u32 var7005993c[] = {0xbe027d89};
-const u32 var70059940[] = {0x3ec24207};
-const u32 var70059944[] = {0xbf1bb1d1};
-const u32 var70059948[] = {0x3f4ae7b4};
-const u32 var7005994c[] = {0xbf6a7d67};
-const u32 var70059950[] = {0x3f77cb2e};
-const u32 var70059954[] = {0xbf7426cc};
-const u32 var70059958[] = {0x3f6c8366};
-const u32 var7005995c[] = {0xbf631327};
-const u32 var70059960[] = {0x3f57e879};
-const u32 var70059964[] = {0xbf4b192f};
-const u32 var70059968[] = {0x3f3cbe2f};
-const u32 var7005996c[] = {0xbf2cc954};
-const u32 var70059970[] = {0x3f1a8273};
-const u32 var70059974[] = {0xbf0649d4};
-const u32 var70059978[] = {0x3ee1793a};
-const u32 var7005997c[] = {0xbeb504e6};
-const u32 var70059980[] = {0x3e8890b4};
-const u32 var70059984[] = {0xbe3aecd0};
-const u32 var70059988[] = {0x3dd41398};
-const u32 var7005998c[] = {0xbd03ba34};
-const u32 var70059990[] = {0xbcf168f9};
-const u32 var70059994[] = {0x3da2bb66};
-const u32 var70059998[] = {0xbdee2b06};
-const u32 var7005999c[] = {0x3e0e2ef5};
-const u32 var700599a0[] = {0xbe15f5f1};
-const u32 var700599a4[] = {0x3e0e2ef5};
-const u32 var700599a8[] = {0xbdee2b06};
-const u32 var700599ac[] = {0x3da2bb66};
-const u32 var700599b0[] = {0xbcf168f9};
-const u32 var700599b4[] = {0xbe327e95};
-const u32 var700599b8[] = {0xbf0483ed};
-const u32 var700599bc[] = {0xbf586174};
-const u32 var700599c0[] = {0xbf92d5e9};
-const u32 var700599c4[] = {0xbfb504f7};
-const u32 var700599c8[] = {0xbfd1b3f2};
-const u32 var700599cc[] = {0xbfe803cd};
-const u32 var700599d0[] = {0xbff746ed};
-const u32 var700599d4[] = {0xbfff069a};
-const u32 var700599d8[] = {0x3e327e95};
-const u32 var700599dc[] = {0x3f0483ed};
-const u32 var700599e0[] = {0x3f586174};
-const u32 var700599e4[] = {0x3f92d5e9};
-const u32 var700599e8[] = {0x3fb504f7};
-const u32 var700599ec[] = {0x3fd1b3f2};
-const u32 var700599f0[] = {0x3fe803cd};
-const u32 var700599f4[] = {0x3ff746ed};
-const u32 var700599f8[] = {0x3fff069a};
-const u32 var700599fc[] = {0xbe327e95};
-const u32 var70059a00[] = {0xbf0483ed};
-const u32 var70059a04[] = {0xbf586174};
-const u32 var70059a08[] = {0xbf92d5e9};
-const u32 var70059a0c[] = {0xbfb504f7};
-const u32 var70059a10[] = {0xbfd1b3f2};
-const u32 var70059a14[] = {0xbfe803cd};
-const u32 var70059a18[] = {0xbff746ed};
-const u32 var70059a1c[] = {0xbfff069a};
-const u32 var70059a20[] = {0x3e327e95};
-const u32 var70059a24[] = {0x3f0483ed};
-const u32 var70059a28[] = {0x3f586174};
-const u32 var70059a2c[] = {0x3f92d5e9};
-const u32 var70059a30[] = {0x3fb504f7};
-const u32 var70059a34[] = {0x3fd1b3f2};
-const u32 var70059a38[] = {0x3fe803cd};
-const u32 var70059a3c[] = {0x3ff746ed};
-const u32 var70059a40[] = {0x3fff069a};
-const u32 var70059a44[] = {0xbf0483ed};
-const u32 var70059a48[] = {0xbfb504d5};
-const u32 var70059a4c[] = {0xbff746dc};
-const u32 var70059a50[] = {0x3f0483ed};
-const u32 var70059a54[] = {0x3fb504d5};
-const u32 var70059a58[] = {0x3ff746dc};
-const u32 var70059a5c[] = {0x00000000};
-const u32 var70059a60[] = {0x00000000};
-const u32 var70059a64[] = {0x00000000};
-const u32 var70059a68[] = {0x00000000};
-const u32 var70059a6c[] = {0x00000000};
-const u32 var70059a70[] = {0x00000000};
-const u32 var70059a74[] = {0x00000000};
-const u32 var70059a78[] = {0x00000000};
-const u32 var70059a7c[] = {0x00000000};
-const u32 var70059a80[] = {0x00000000};
-const u32 var70059a84[] = {0x00000000};
-const u32 var70059a88[] = {0x00000000};
-const u32 var70059a8c[] = {0xbe327e95};
-const u32 var70059a90[] = {0xbf0483ed};
-const u32 var70059a94[] = {0xbf586174};
-const u32 var70059a98[] = {0xbf92d5e9};
-const u32 var70059a9c[] = {0xbfb504f7};
-const u32 var70059aa0[] = {0xbfd1b3f2};
-const u32 var70059aa4[] = {0xbfe803cd};
-const u32 var70059aa8[] = {0xbff746ed};
-const u32 var70059aac[] = {0xbfff069a};
-const u32 var70059ab0[] = {0x3e327e95};
-const u32 var70059ab4[] = {0x3f0483ed};
-const u32 var70059ab8[] = {0x3f586174};
-const u32 var70059abc[] = {0x3f92d5e9};
-const u32 var70059ac0[] = {0x3fb504f7};
-const u32 var70059ac4[] = {0x3fd1b3f2};
-const u32 var70059ac8[] = {0x3fe803cd};
-const u32 var70059acc[] = {0x3ff746ed};
-const u32 var70059ad0[] = {0x3fff069a};
+const u32 gMp3LongWindowWeight00[] = {0xbd03ba34};
+const u32 gMp3LongWindowWeight01[] = {0x3dd41398};
+const u32 gMp3LongWindowWeight02[] = {0xbe3aec8d};
+const u32 gMp3LongWindowWeight03[] = {0x3e8890b4};
+const u32 gMp3LongWindowWeight04[] = {0xbeb50508};
+const u32 gMp3LongWindowWeight05[] = {0x3ee17918};
+const u32 gMp3LongWindowWeight06[] = {0xbf0649c3};
+const u32 gMp3LongWindowWeight07[] = {0x3f1a8273};
+const u32 gMp3LongWindowWeight08[] = {0xbf2cc954};
+const u32 gMp3LongWindowWeight09[] = {0x3f3c902e};
+const u32 gMp3LongWindowWeight10[] = {0xbf495c64};
+const u32 gMp3LongWindowWeight11[] = {0x3f52ca58};
+const u32 gMp3LongWindowWeight12[] = {0xbf5890a3};
+const u32 gMp3LongWindowWeight13[] = {0x3f5a8284};
+const u32 gMp3LongWindowWeight14[] = {0xbf5890a3};
+const u32 gMp3LongWindowWeight15[] = {0x3f52ca47};
+const u32 gMp3LongWindowWeight16[] = {0xbf495c64};
+const u32 gMp3LongWindowWeight17[] = {0x3f3c902e};
+const u32 gMp3LongWindowWeight18[] = {0xbf2cc954};
+const u32 gMp3LongWindowWeight19[] = {0x3f1a8273};
+const u32 gMp3LongWindowWeight20[] = {0xbf0649d4};
+const u32 gMp3LongWindowWeight21[] = {0x3ee1793a};
+const u32 gMp3LongWindowWeight22[] = {0xbeb504e6};
+const u32 gMp3LongWindowWeight23[] = {0x3e8890b4};
+const u32 gMp3LongWindowWeight24[] = {0xbe3aecd0};
+const u32 gMp3LongWindowWeight25[] = {0x3dd41398};
+const u32 gMp3LongWindowWeight26[] = {0xbd03ba34};
+const u32 gMp3LongWindowWeight27[] = {0xbcf168f9};
+const u32 gMp3LongWindowWeight28[] = {0x3da2bb66};
+const u32 gMp3LongWindowWeight29[] = {0xbdee2b06};
+const u32 gMp3LongWindowWeight30[] = {0x3e0e2ef5};
+const u32 gMp3LongWindowWeight31[] = {0xbe15f5f1};
+const u32 gMp3LongWindowWeight32[] = {0x3e0e2ef5};
+const u32 gMp3LongWindowWeight33[] = {0xbdee2b06};
+const u32 gMp3LongWindowWeight34[] = {0x3da2bb66};
+const u32 gMp3LongWindowWeight35[] = {0xbcf168f9};
+const u32 gMp3StartWindowWeight00[] = {0xbd03ba34};
+const u32 gMp3StartWindowWeight01[] = {0x3dd41398};
+const u32 gMp3StartWindowWeight02[] = {0xbe3aec8d};
+const u32 gMp3StartWindowWeight03[] = {0x3e8890b4};
+const u32 gMp3StartWindowWeight04[] = {0xbeb50508};
+const u32 gMp3StartWindowWeight05[] = {0x3ee17918};
+const u32 gMp3StartWindowWeight06[] = {0xbf0649c3};
+const u32 gMp3StartWindowWeight07[] = {0x3f1a8273};
+const u32 gMp3StartWindowWeight08[] = {0xbf2cc954};
+const u32 gMp3StartWindowWeight09[] = {0x3f3c902e};
+const u32 gMp3StartWindowWeight10[] = {0xbf495c64};
+const u32 gMp3StartWindowWeight11[] = {0x3f52ca58};
+const u32 gMp3StartWindowWeight12[] = {0xbf5890a3};
+const u32 gMp3StartWindowWeight13[] = {0x3f5a8284};
+const u32 gMp3StartWindowWeight14[] = {0xbf5890a3};
+const u32 gMp3StartWindowWeight15[] = {0x3f52ca47};
+const u32 gMp3StartWindowWeight16[] = {0xbf495c64};
+const u32 gMp3StartWindowWeight17[] = {0x3f3c902e};
+const u32 gMp3StartWindowWeight18[] = {0xbf2cf377};
+const u32 gMp3StartWindowWeight19[] = {0x3f1bd7c3};
+const u32 gMp3StartWindowWeight20[] = {0xbf098c7e};
+const u32 gMp3StartWindowWeight21[] = {0x3eec6a5d};
+const u32 gMp3StartWindowWeight22[] = {0xbec3ef07};
+const u32 gMp3StartWindowWeight23[] = {0x3e99f623};
+const u32 gMp3StartWindowWeight24[] = {0xbe5bbcf5};
+const u32 gMp3StartWindowWeight25[] = {0x3df6f7e4};
+const u32 gMp3StartWindowWeight26[] = {0xbd0dbf05};
+const u32 gMp3StartWindowWeight27[] = {0xbcd987c6};
+const u32 gMp3StartWindowWeight28[] = {0x3d4c985f};
+const u32 gMp3StartWindowWeight29[] = {0xbce76ea4};
+const u32 gMp3StartWindowWeight30[] = {0x00000000};
+const u32 gMp3StartWindowWeight31[] = {0x00000000};
+const u32 gMp3StartWindowWeight32[] = {0x00000000};
+const u32 gMp3StartWindowWeight33[] = {0x00000000};
+const u32 gMp3StartWindowWeight34[] = {0x00000000};
+const u32 gMp3StartWindowWeight35[] = {0x00000000};
+const u32 gMp3ShortWindowWeight00[] = {0xbdd41398};
+const u32 gMp3ShortWindowWeight01[] = {0x3eb50508};
+const u32 gMp3ShortWindowWeight02[] = {0xbf1a8273};
+const u32 gMp3ShortWindowWeight03[] = {0x3f495c64};
+const u32 gMp3ShortWindowWeight04[] = {0xbf5a8284};
+const u32 gMp3ShortWindowWeight05[] = {0x3f495c64};
+const u32 gMp3ShortWindowWeight06[] = {0xbf1a8273};
+const u32 gMp3ShortWindowWeight07[] = {0x3eb504e6};
+const u32 gMp3ShortWindowWeight08[] = {0xbdd41398};
+const u32 gMp3ShortWindowWeight09[] = {0xbda2bb66};
+const u32 gMp3ShortWindowWeight10[] = {0x3e15f5f1};
+const u32 gMp3ShortWindowWeight11[] = {0xbda2bb66};
+const u32 gMp3ShortWindowWeight12[] = {0x00000000};
+const u32 gMp3ShortWindowWeight13[] = {0x00000000};
+const u32 gMp3ShortWindowWeight14[] = {0x00000000};
+const u32 gMp3ShortWindowWeight15[] = {0x00000000};
+const u32 gMp3ShortWindowWeight16[] = {0x00000000};
+const u32 gMp3ShortWindowWeight17[] = {0x00000000};
+const u32 gMp3ShortWindowWeight18[] = {0x00000000};
+const u32 gMp3ShortWindowWeight19[] = {0x00000000};
+const u32 gMp3ShortWindowWeight20[] = {0x00000000};
+const u32 gMp3ShortWindowWeight21[] = {0x00000000};
+const u32 gMp3ShortWindowWeight22[] = {0x00000000};
+const u32 gMp3ShortWindowWeight23[] = {0x00000000};
+const u32 gMp3ShortWindowWeight24[] = {0x00000000};
+const u32 gMp3ShortWindowWeight25[] = {0x00000000};
+const u32 gMp3ShortWindowWeight26[] = {0x00000000};
+const u32 gMp3ShortWindowWeight27[] = {0x00000000};
+const u32 gMp3ShortWindowWeight28[] = {0x00000000};
+const u32 gMp3ShortWindowWeight29[] = {0x00000000};
+const u32 gMp3ShortWindowWeight30[] = {0x00000000};
+const u32 gMp3ShortWindowWeight31[] = {0x00000000};
+const u32 gMp3ShortWindowWeight32[] = {0x00000000};
+const u32 gMp3ShortWindowWeight33[] = {0x00000000};
+const u32 gMp3ShortWindowWeight34[] = {0x00000000};
+const u32 gMp3ShortWindowWeight35[] = {0x00000000};
+const u32 gMp3StopWindowWeight00[] = {0x00000000};
+const u32 gMp3StopWindowWeight01[] = {0x00000000};
+const u32 gMp3StopWindowWeight02[] = {0x00000000};
+const u32 gMp3StopWindowWeight03[] = {0x00000000};
+const u32 gMp3StopWindowWeight04[] = {0x00000000};
+const u32 gMp3StopWindowWeight05[] = {0x00000000};
+const u32 gMp3StopWindowWeight06[] = {0xbe027d89};
+const u32 gMp3StopWindowWeight07[] = {0x3ec24207};
+const u32 gMp3StopWindowWeight08[] = {0xbf1bb1d1};
+const u32 gMp3StopWindowWeight09[] = {0x3f4ae7b4};
+const u32 gMp3StopWindowWeight10[] = {0xbf6a7d67};
+const u32 gMp3StopWindowWeight11[] = {0x3f77cb2e};
+const u32 gMp3StopWindowWeight12[] = {0xbf7426cc};
+const u32 gMp3StopWindowWeight13[] = {0x3f6c8366};
+const u32 gMp3StopWindowWeight14[] = {0xbf631327};
+const u32 gMp3StopWindowWeight15[] = {0x3f57e879};
+const u32 gMp3StopWindowWeight16[] = {0xbf4b192f};
+const u32 gMp3StopWindowWeight17[] = {0x3f3cbe2f};
+const u32 gMp3StopWindowWeight18[] = {0xbf2cc954};
+const u32 gMp3StopWindowWeight19[] = {0x3f1a8273};
+const u32 gMp3StopWindowWeight20[] = {0xbf0649d4};
+const u32 gMp3StopWindowWeight21[] = {0x3ee1793a};
+const u32 gMp3StopWindowWeight22[] = {0xbeb504e6};
+const u32 gMp3StopWindowWeight23[] = {0x3e8890b4};
+const u32 gMp3StopWindowWeight24[] = {0xbe3aecd0};
+const u32 gMp3StopWindowWeight25[] = {0x3dd41398};
+const u32 gMp3StopWindowWeight26[] = {0xbd03ba34};
+const u32 gMp3StopWindowWeight27[] = {0xbcf168f9};
+const u32 gMp3StopWindowWeight28[] = {0x3da2bb66};
+const u32 gMp3StopWindowWeight29[] = {0xbdee2b06};
+const u32 gMp3StopWindowWeight30[] = {0x3e0e2ef5};
+const u32 gMp3StopWindowWeight31[] = {0xbe15f5f1};
+const u32 gMp3StopWindowWeight32[] = {0x3e0e2ef5};
+const u32 gMp3StopWindowWeight33[] = {0xbdee2b06};
+const u32 gMp3StopWindowWeight34[] = {0x3da2bb66};
+const u32 gMp3StopWindowWeight35[] = {0xbcf168f9};
+const u32 gMp3DoubleSineRow0Value00[] = {0xbe327e95};
+const u32 gMp3DoubleSineRow0Value01[] = {0xbf0483ed};
+const u32 gMp3DoubleSineRow0Value02[] = {0xbf586174};
+const u32 gMp3DoubleSineRow0Value03[] = {0xbf92d5e9};
+const u32 gMp3DoubleSineRow0Value04[] = {0xbfb504f7};
+const u32 gMp3DoubleSineRow0Value05[] = {0xbfd1b3f2};
+const u32 gMp3DoubleSineRow0Value06[] = {0xbfe803cd};
+const u32 gMp3DoubleSineRow0Value07[] = {0xbff746ed};
+const u32 gMp3DoubleSineRow0Value08[] = {0xbfff069a};
+const u32 gMp3DoubleSineRow0Value09[] = {0x3e327e95};
+const u32 gMp3DoubleSineRow0Value10[] = {0x3f0483ed};
+const u32 gMp3DoubleSineRow0Value11[] = {0x3f586174};
+const u32 gMp3DoubleSineRow0Value12[] = {0x3f92d5e9};
+const u32 gMp3DoubleSineRow0Value13[] = {0x3fb504f7};
+const u32 gMp3DoubleSineRow0Value14[] = {0x3fd1b3f2};
+const u32 gMp3DoubleSineRow0Value15[] = {0x3fe803cd};
+const u32 gMp3DoubleSineRow0Value16[] = {0x3ff746ed};
+const u32 gMp3DoubleSineRow0Value17[] = {0x3fff069a};
+const u32 gMp3DoubleSineRow1Value00[] = {0xbe327e95};
+const u32 gMp3DoubleSineRow1Value01[] = {0xbf0483ed};
+const u32 gMp3DoubleSineRow1Value02[] = {0xbf586174};
+const u32 gMp3DoubleSineRow1Value03[] = {0xbf92d5e9};
+const u32 gMp3DoubleSineRow1Value04[] = {0xbfb504f7};
+const u32 gMp3DoubleSineRow1Value05[] = {0xbfd1b3f2};
+const u32 gMp3DoubleSineRow1Value06[] = {0xbfe803cd};
+const u32 gMp3DoubleSineRow1Value07[] = {0xbff746ed};
+const u32 gMp3DoubleSineRow1Value08[] = {0xbfff069a};
+const u32 gMp3DoubleSineRow1Value09[] = {0x3e327e95};
+const u32 gMp3DoubleSineRow1Value10[] = {0x3f0483ed};
+const u32 gMp3DoubleSineRow1Value11[] = {0x3f586174};
+const u32 gMp3DoubleSineRow1Value12[] = {0x3f92d5e9};
+const u32 gMp3DoubleSineRow1Value13[] = {0x3fb504f7};
+const u32 gMp3DoubleSineRow1Value14[] = {0x3fd1b3f2};
+const u32 gMp3DoubleSineRow1Value15[] = {0x3fe803cd};
+const u32 gMp3DoubleSineRow1Value16[] = {0x3ff746ed};
+const u32 gMp3DoubleSineRow1Value17[] = {0x3fff069a};
+const u32 gMp3DoubleSineRow2Value00[] = {0xbf0483ed};
+const u32 gMp3DoubleSineRow2Value01[] = {0xbfb504d5};
+const u32 gMp3DoubleSineRow2Value02[] = {0xbff746dc};
+const u32 gMp3DoubleSineRow2Value03[] = {0x3f0483ed};
+const u32 gMp3DoubleSineRow2Value04[] = {0x3fb504d5};
+const u32 gMp3DoubleSineRow2Value05[] = {0x3ff746dc};
+const u32 gMp3DoubleSineRow2Value06[] = {0x00000000};
+const u32 gMp3DoubleSineRow2Value07[] = {0x00000000};
+const u32 gMp3DoubleSineRow2Value08[] = {0x00000000};
+const u32 gMp3DoubleSineRow2Value09[] = {0x00000000};
+const u32 gMp3DoubleSineRow2Value10[] = {0x00000000};
+const u32 gMp3DoubleSineRow2Value11[] = {0x00000000};
+const u32 gMp3DoubleSineRow2Value12[] = {0x00000000};
+const u32 gMp3DoubleSineRow2Value13[] = {0x00000000};
+const u32 gMp3DoubleSineRow2Value14[] = {0x00000000};
+const u32 gMp3DoubleSineRow2Value15[] = {0x00000000};
+const u32 gMp3DoubleSineRow2Value16[] = {0x00000000};
+const u32 gMp3DoubleSineRow2Value17[] = {0x00000000};
+const u32 gMp3DoubleSineRow3Value00[] = {0xbe327e95};
+const u32 gMp3DoubleSineRow3Value01[] = {0xbf0483ed};
+const u32 gMp3DoubleSineRow3Value02[] = {0xbf586174};
+const u32 gMp3DoubleSineRow3Value03[] = {0xbf92d5e9};
+const u32 gMp3DoubleSineRow3Value04[] = {0xbfb504f7};
+const u32 gMp3DoubleSineRow3Value05[] = {0xbfd1b3f2};
+const u32 gMp3DoubleSineRow3Value06[] = {0xbfe803cd};
+const u32 gMp3DoubleSineRow3Value07[] = {0xbff746ed};
+const u32 gMp3DoubleSineRow3Value08[] = {0xbfff069a};
+const u32 gMp3DoubleSineRow3Value09[] = {0x3e327e95};
+const u32 gMp3DoubleSineRow3Value10[] = {0x3f0483ed};
+const u32 gMp3DoubleSineRow3Value11[] = {0x3f586174};
+const u32 gMp3DoubleSineRow3Value12[] = {0x3f92d5e9};
+const u32 gMp3DoubleSineRow3Value13[] = {0x3fb504f7};
+const u32 gMp3DoubleSineRow3Value14[] = {0x3fd1b3f2};
+const u32 gMp3DoubleSineRow3Value15[] = {0x3fe803cd};
+const u32 gMp3DoubleSineRow3Value16[] = {0x3ff746ed};
+const u32 gMp3DoubleSineRow3Value17[] = {0x3fff069a};
 
 extern struct mp3decfourbytes **var8009c650;
 extern u8 *__conker_mp3_huffman_base;
@@ -2191,14 +2191,14 @@ s32 mp3dec00040164(struct asistream *stream, u32 gr, u32 ch)
 
 	if (stream->window_switching[gr][ch] && stream->block_type[gr][ch] == 2) {
 		if (stream->mixed_block_flag[gr][ch]) {
-			sp1b8 = var700579b8[sp1bc].unk00[1];
+			sp1b8 = gMp3BandBoundaries[sp1bc].unk00[1];
 		} else {
-			sp1b8 = var700579b8[sp1bc].unk2e[1] * 3;
-			sp1b0 = var700579b8[sp1bc].unk2e[1];
+			sp1b8 = gMp3BandBoundaries[sp1bc].unk2e[1] * 3;
+			sp1b0 = gMp3BandBoundaries[sp1bc].unk2e[1];
 			sp1b4 = 0;
 		}
 	} else {
-		sp1b8 = var700579b8[sp1bc].unk00[1];
+		sp1b8 = gMp3BandBoundaries[sp1bc].unk00[1];
 	}
 
 	sp60 = __conker_mp3_pow(2, (stream->global_gain[gr][ch] - 210.0f) * 0.25f);
@@ -2266,25 +2266,25 @@ s32 mp3dec00040164(struct asistream *stream, u32 gr, u32 ch)
 
 		if (stream->window_switching[gr][ch] && stream->block_type[gr][ch] == 2) {
 			if (stream->mixed_block_flag[gr][ch]) {
-				if (var700579b8[sp1bc].unk00[8] == sp48) {
-					sp1b8 = var700579b8[sp1bc].unk2e[4] * 3;
+				if (gMp3BandBoundaries[sp1bc].unk00[8] == sp48) {
+					sp1b8 = gMp3BandBoundaries[sp1bc].unk2e[4] * 3;
 					sfb = 3;
-					sp1b0 = var700579b8[sp1bc].unk2e[sfb + 1] - var700579b8[sp1bc].unk2e[sfb];
-					sp1b4 = var700579b8[sp1bc].unk2e[sfb] * 3;
-				} else if (sp48 < var700579b8[sp1bc].unk00[8]) {
-					sp1b8 = var700579b8[sp1bc].unk00[++sfb + 1];
+					sp1b0 = gMp3BandBoundaries[sp1bc].unk2e[sfb + 1] - gMp3BandBoundaries[sp1bc].unk2e[sfb];
+					sp1b4 = gMp3BandBoundaries[sp1bc].unk2e[sfb] * 3;
+				} else if (sp48 < gMp3BandBoundaries[sp1bc].unk00[8]) {
+					sp1b8 = gMp3BandBoundaries[sp1bc].unk00[++sfb + 1];
 				} else {
-					sp1b8 = var700579b8[sp1bc].unk2e[++sfb + 1] * 3;
-					sp1b0 = var700579b8[sp1bc].unk2e[sfb + 1] - var700579b8[sp1bc].unk2e[sfb];
-					sp1b4 = var700579b8[sp1bc].unk2e[sfb] * 3;
+					sp1b8 = gMp3BandBoundaries[sp1bc].unk2e[++sfb + 1] * 3;
+					sp1b0 = gMp3BandBoundaries[sp1bc].unk2e[sfb + 1] - gMp3BandBoundaries[sp1bc].unk2e[sfb];
+					sp1b4 = gMp3BandBoundaries[sp1bc].unk2e[sfb] * 3;
 				}
 			} else {
-				sp1b8 = var700579b8[sp1bc].unk2e[++sfb + 1] * 3;
-				sp1b0 = var700579b8[sp1bc].unk2e[sfb + 1] - var700579b8[sp1bc].unk2e[sfb];
-				sp1b4 = var700579b8[sp1bc].unk2e[sfb] * 3;
+				sp1b8 = gMp3BandBoundaries[sp1bc].unk2e[++sfb + 1] * 3;
+				sp1b0 = gMp3BandBoundaries[sp1bc].unk2e[sfb + 1] - gMp3BandBoundaries[sp1bc].unk2e[sfb];
+				sp1b4 = gMp3BandBoundaries[sp1bc].unk2e[sfb] * 3;
 			}
 		} else {
-			sp1b8 = var700579b8[sp1bc].unk00[++sfb + 1];
+			sp1b8 = gMp3BandBoundaries[sp1bc].unk00[++sfb + 1];
 		}
 	}
 
@@ -2306,16 +2306,18 @@ s32 mp3dec_unpack_scale_fac(struct asistream *stream, u32 gr, u32 ch)
 		if (stream->mixed_block_flag[gr][ch] != 0) {
 			for (sfb = 0; sfb < 8; sfb++) {
 				stream->scalefac[gr][ch].l[sfb] =
-					var70057b7c[0][stream->scalefac_compress[gr][ch]]
-					? mp3util_get_bits(stream->unk1c, &stream->unk2020, var70057b7c[0][stream->scalefac_compress[gr][ch]])
+					gMp3ScaleFactorBitCounts[0][stream->scalefac_compress[gr][ch]]
+					? mp3util_get_bits(stream->unk1c, &stream->unk2020,
+						gMp3ScaleFactorBitCounts[0][stream->scalefac_compress[gr][ch]])
 					: 0;
 			}
 
 			for (sfb = 3; sfb < 6; sfb++) {
 				for (window = 0; window < 3; window++) {
 					stream->scalefac[gr][ch].s[window][sfb] =
-						var70057b7c[0][stream->scalefac_compress[gr][ch]]
-						? mp3util_get_bits(stream->unk1c, &stream->unk2020, var70057b7c[0][stream->scalefac_compress[gr][ch]])
+						gMp3ScaleFactorBitCounts[0][stream->scalefac_compress[gr][ch]]
+						? mp3util_get_bits(stream->unk1c, &stream->unk2020,
+							gMp3ScaleFactorBitCounts[0][stream->scalefac_compress[gr][ch]])
 						: 0;
 				}
 			}
@@ -2323,18 +2325,20 @@ s32 mp3dec_unpack_scale_fac(struct asistream *stream, u32 gr, u32 ch)
 			for (sfb = 6; sfb < 12; sfb++) {
 				for (window = 0; window < 3; window++) {
 					stream->scalefac[gr][ch].s[window][sfb] =
-						var70057b7c[1][stream->scalefac_compress[gr][ch]]
-						? mp3util_get_bits(stream->unk1c, &stream->unk2020, var70057b7c[1][stream->scalefac_compress[gr][ch]])
+						gMp3ScaleFactorBitCounts[1][stream->scalefac_compress[gr][ch]]
+						? mp3util_get_bits(stream->unk1c, &stream->unk2020,
+							gMp3ScaleFactorBitCounts[1][stream->scalefac_compress[gr][ch]])
 						: 0;
 				}
 			}
 		} else {
 			for (i = 0; i < 2; i++) {
-				for (sfb = var70057b74[5 + i]; sfb < var70057b74[6 + i]; sfb++) {
+				for (sfb = gMp3ScaleFactorGroupBounds[5 + i]; sfb < gMp3ScaleFactorGroupBounds[6 + i]; sfb++) {
 					for (window = 0; window < 3; window++) {
 						stream->scalefac[gr][ch].s[window][sfb] =
-							var70057b7c[i][stream->scalefac_compress[gr][ch]]
-							? mp3util_get_bits(stream->unk1c, &stream->unk2020, var70057b7c[i][stream->scalefac_compress[gr][ch]])
+							gMp3ScaleFactorBitCounts[i][stream->scalefac_compress[gr][ch]]
+							? mp3util_get_bits(stream->unk1c, &stream->unk2020,
+								gMp3ScaleFactorBitCounts[i][stream->scalefac_compress[gr][ch]])
 							: 0;
 					}
 				}
@@ -2347,14 +2351,15 @@ s32 mp3dec_unpack_scale_fac(struct asistream *stream, u32 gr, u32 ch)
 	} else {
 		for (i = 0; i < 4; i++) {
 			if (stream->scfsi[ch][i] == 0 || gr == 0) {
-				for (sfb = var70057b74[i]; sfb < var70057b74[i + 1]; sfb++) {
+				for (sfb = gMp3ScaleFactorGroupBounds[i]; sfb < gMp3ScaleFactorGroupBounds[i + 1]; sfb++) {
 					stream->scalefac[gr][ch].l[sfb] =
-						var70057b7c[i < 2 ? 0 : 1][stream->scalefac_compress[gr][ch]]
-						? mp3util_get_bits(stream->unk1c, &stream->unk2020, var70057b7c[i < 2 ? 0 : 1][stream->scalefac_compress[gr][ch]])
+						gMp3ScaleFactorBitCounts[i < 2 ? 0 : 1][stream->scalefac_compress[gr][ch]]
+						? mp3util_get_bits(stream->unk1c, &stream->unk2020,
+							gMp3ScaleFactorBitCounts[i < 2 ? 0 : 1][stream->scalefac_compress[gr][ch]])
 						: 0;
 				}
 			} else {
-				for (sfb = var70057b74[i]; sfb < var70057b74[1 + i]; sfb++) {
+				for (sfb = gMp3ScaleFactorGroupBounds[i]; sfb < gMp3ScaleFactorGroupBounds[1 + i]; sfb++) {
 					stream->scalefac[1][ch].l[sfb] = stream->scalefac[0][ch].l[sfb];
 				}
 			}
@@ -2564,8 +2569,8 @@ s32 mp3dec00042238(struct asistream *stream, u32 gr, u32 ch)
 	}
 
 	sp60 = stream->big_value[gr][ch] * 2;
-	sp50 = var70057860[stream->version][stream->samplerateindex];
-	sp4c = var70057968[stream->version][stream->samplerateindex];
+	sp50 = gMp3LongBandEnds[stream->version][stream->samplerateindex];
+	sp4c = gMp3ShortBandEnds[stream->version][stream->samplerateindex];
 
 	if (stream->window_switching[gr][ch] == 0 && stream->block_type[gr][ch] == 0) {
 		sp54[0] = sp50[stream->region0_count[gr][ch]] + 1;
@@ -2600,7 +2605,7 @@ s32 mp3dec00042238(struct asistream *stream, u32 gr, u32 ch)
 
 	for (i = 0; i < 3; i++) {
 		sp38 = stream->table_select[gr][ch][i];
-		sp34 = var700577d8[sp38];
+		sp34 = gMp3HuffmanLinbits[sp38];
 		sp30 = sp54[i];
 
 		if (var8009c650[sp38] == NULL) {
@@ -2639,7 +2644,7 @@ s32 mp3dec00042238(struct asistream *stream, u32 gr, u32 ch)
 
 s32 mp3dec000427d8(struct asistream *stream, u32 gr)
 {
-	const s16 *sp14 = var70057b9c[stream->version][stream->samplerateindex];
+	const s16 *sp14 = gMp3ShortBlockReorder[stream->version][stream->samplerateindex];
 	f32 *sp10 = stream->unk4f64[0][0].unk00;
 	f32 *sp0c = stream->unk4664[0][0].unk00;
 	s32 i = 0;
@@ -2678,43 +2683,43 @@ s32 mp3dec_reduce_aliases(struct asistream *stream, u32 gr, u32 ch)
 
 		sp04 = sp08->unk00[0];
 		sp00 = sp08->unk00[-1];
-		sp08->unk00[-1] = sp00 * var700596bc[0] - var7005969c[0] * sp04;
-		sp08->unk00[0] = sp04 * var700596bc[0] + var7005969c[0] * sp00;
+		sp08->unk00[-1] = sp00 * gMp3AliasCosines[0] - gMp3AliasSines[0] * sp04;
+		sp08->unk00[0] = sp04 * gMp3AliasCosines[0] + gMp3AliasSines[0] * sp00;
 
 		sp04 = sp08->unk00[1];
 		sp00 = sp08->unk00[-2];
-		sp08->unk00[-2] = sp00 * var700596bc[1] - var7005969c[1] * sp04;
-		sp08->unk00[1] = sp04 * var700596bc[1] + var7005969c[1] * sp00;
+		sp08->unk00[-2] = sp00 * gMp3AliasCosines[1] - gMp3AliasSines[1] * sp04;
+		sp08->unk00[1] = sp04 * gMp3AliasCosines[1] + gMp3AliasSines[1] * sp00;
 
 		sp04 = sp08->unk00[2];
 		sp00 = sp08->unk00[-3];
-		sp08->unk00[-3] = sp00 * var700596bc[2] - var7005969c[2] * sp04;
-		sp08->unk00[2] = sp04 * var700596bc[2] + var7005969c[2] * sp00;
+		sp08->unk00[-3] = sp00 * gMp3AliasCosines[2] - gMp3AliasSines[2] * sp04;
+		sp08->unk00[2] = sp04 * gMp3AliasCosines[2] + gMp3AliasSines[2] * sp00;
 
 		sp04 = sp08->unk00[3];
 		sp00 = sp08->unk00[-4];
-		sp08->unk00[-4] = sp00 * var700596bc[3] - var7005969c[3] * sp04;
-		sp08->unk00[3] = sp04 * var700596bc[3] + var7005969c[3] * sp00;
+		sp08->unk00[-4] = sp00 * gMp3AliasCosines[3] - gMp3AliasSines[3] * sp04;
+		sp08->unk00[3] = sp04 * gMp3AliasCosines[3] + gMp3AliasSines[3] * sp00;
 
 		sp04 = sp08->unk00[4];
 		sp00 = sp08->unk00[-5];
-		sp08->unk00[-5] = sp00 * var700596bc[4] - var7005969c[4] * sp04;
-		sp08->unk00[4] = sp04 * var700596bc[4] + var7005969c[4] * sp00;
+		sp08->unk00[-5] = sp00 * gMp3AliasCosines[4] - gMp3AliasSines[4] * sp04;
+		sp08->unk00[4] = sp04 * gMp3AliasCosines[4] + gMp3AliasSines[4] * sp00;
 
 		sp04 = sp08->unk00[5];
 		sp00 = sp08->unk00[-6];
-		sp08->unk00[-6] = sp00 * var700596bc[5] - var7005969c[5] * sp04;
-		sp08->unk00[5] = sp04 * var700596bc[5] + var7005969c[5] * sp00;
+		sp08->unk00[-6] = sp00 * gMp3AliasCosines[5] - gMp3AliasSines[5] * sp04;
+		sp08->unk00[5] = sp04 * gMp3AliasCosines[5] + gMp3AliasSines[5] * sp00;
 
 		sp04 = sp08->unk00[6];
 		sp00 = sp08->unk00[-7];
-		sp08->unk00[-7] = sp00 * var700596bc[6] - var7005969c[6] * sp04;
-		sp08->unk00[6] = sp04 * var700596bc[6] + var7005969c[6] * sp00;
+		sp08->unk00[-7] = sp00 * gMp3AliasCosines[6] - gMp3AliasSines[6] * sp04;
+		sp08->unk00[6] = sp04 * gMp3AliasCosines[6] + gMp3AliasSines[6] * sp00;
 
 		sp04 = sp08->unk00[7];
 		sp00 = sp08->unk00[-8];
-		sp08->unk00[-8] = sp00 * var700596bc[7] - var7005969c[7] * sp04;
-		sp08->unk00[7] = sp04 * var700596bc[7] + var7005969c[7] * sp00;
+		sp08->unk00[-8] = sp00 * gMp3AliasCosines[7] - gMp3AliasSines[7] * sp04;
+		sp08->unk00[7] = sp04 * gMp3AliasCosines[7] + gMp3AliasSines[7] * sp00;
 	}
 
 	return 1;

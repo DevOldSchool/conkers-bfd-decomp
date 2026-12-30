@@ -76,8 +76,8 @@ class Mp3TableCodecTests(unittest.TestCase):
     def test_parser_rejects_malformed_rows_terminators_and_pointer_expressions(self):
         source = (build.ROOT / build.SEED_SOURCE).read_text()
         for old, new in [('100, 100, 100, 0, 0', '100, 100, 99, 0, 0'),
-                         ('(struct mp3decthing *)var70054b40', '(struct mp3decthing *)(var70054b40+1)'),
-                         ('var70054b40[] = {', 'var70054b40[] = { unexpected,')]:
+                         ('(struct mp3decthing *)gMp3HuffmanBook1', '(struct mp3decthing *)(gMp3HuffmanBook1+1)'),
+                         ('gMp3HuffmanBook1[] = {', 'gMp3HuffmanBook1[] = { unexpected,')]:
             self.assertIn(old, source)
             with self.subTest(old=old), self.assertRaises(ValueError):
                 codec.seed_records(source.replace(old, new, 1))

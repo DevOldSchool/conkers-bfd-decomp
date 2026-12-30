@@ -268,6 +268,7 @@
 | Task completion, count samples and unused strings, waiting for review | [One-shot task completion guard, OS count samples and two literals](task_completion_and_counts_names.md) |
 | MP3 playback setup and actor object links, waiting for review | [Playback buffers and the type-zero object link stub](playback_setup_and_actor_link_names.md) |
 | Sky rendering, visibility and sprite defaults, waiting for review | [Model regions, sky buffers, sprite defaults and a light entry filter](scene_buffers_and_sprite_defaults_names.md) |
+| MP3 decoder, waiting for review | [Huffman selectors, bands, reorder indices and transform constants](mp3_decoder_table_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
