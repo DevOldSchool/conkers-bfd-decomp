@@ -923,13 +923,13 @@ void actor_build_joint_matrices(f32 *rootMatrix, s32 actorIndex) {
                                  (struct Game58F80Anim *)gActors[actorIndex].animation, gModelJoints[model], size,
                                  &commands[0].opcode, (s32)handlerNumbers, height);
     }
-    gActors[actorIndex].modAngle = D_8008857C;
-    if (D_80088558 != 0) {
+    gActors[actorIndex].modAngle = gAnimationFirstSlotYaw;
+    if (gAnimationClipTravel != 0) {
         f32 phase;
 
-        phase = D_80088554 / 32768.0f;
+        phase = gAnimationRootTravel1024 / 32768.0f;
         if (gActors[actorIndex].motionFlags & 4) {
-            gActors[actorIndex].unk_1F8 -= D_80088558 * 0.03125f;
+            gActors[actorIndex].unk_1F8 -= gAnimationClipTravel * 0.03125f;
         }
         gActors[actorIndex].unk1F4 = phase - gActors[actorIndex].unk_1F8;
         gActors[actorIndex].unk_1F8 = phase;
@@ -945,7 +945,7 @@ void actor_build_joint_matrices(f32 *rootMatrix, s32 actorIndex) {
 
             anim = (struct Game58F80Anim *)gActors[actorIndex].animation;
             // RULE-EXCEPTION: reuse, every step sums into $fv0 (0x1502DEF0..0x1502DF00) and the frame has no home for a second f32; a separate ratio local gives frame 0x428 and scores 214
-            speed = D_80088558 * 0.03125f;
+            speed = gAnimationClipTravel * 0.03125f;
             speed = gActors[actorIndex].xz_scale * speed;
             speed /= anim->unk_18[0];
             speed = gActors[actorIndex].xz_velocity / speed;
@@ -959,7 +959,7 @@ void actor_build_joint_matrices(f32 *rootMatrix, s32 actorIndex) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void *actor_find_child(void *, s32);
-void func_150A9B0C(f32 *, f32, f32, f32, f32, f32, f32);
+void matrix_set_scaled_rotation(f32 *, f32, f32, f32, f32, f32, f32);
 void bcopy(void *, void *, s32);
 void actor_build_joint_matrices(f32 *, s32);
 
@@ -1053,7 +1053,7 @@ void actor_build_pose(s32 actorIndex, s32 rootOnly) {
             mtx[3][3] = 1.0f;
         }
     } else {
-        func_150A9B0C(mtx[0], actor->pitch, actor->yaw, actor->roll,
+        matrix_set_scaled_rotation(mtx[0], actor->pitch, actor->yaw, actor->roll,
                       actor->xz_scale, actor->y_scale, actor->xz_scale);
         if (actor->unk101 & 0x10) {
             pose = gActors[actor->parentIndexPlusOne - 1].jointMatrices;

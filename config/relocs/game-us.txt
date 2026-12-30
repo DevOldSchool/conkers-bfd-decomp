@@ -24,10 +24,10 @@ rom:0x143400 reloc:MIPS_NONE symbol:D_7FFFFFC0
 // func_1502DB84 loads 0x8008857C with one unindexed lw and stores the low half
 // of the value in an actor field; it never jumps through it. The ROM word is 0,
 // not a code address, so this is no jump table: game_D5650.c defines it as s32
-// D_8008857C among that unit's state words. Without these overrides splat
+// gAnimationFirstSlotYaw among its state words. Without the overrides splat
 // guesses the name jtbl_8008857C_game.
-rom:0x2DE20 reloc:MIPS_HI16 symbol:D_8008857C
-rom:0x2DE24 reloc:MIPS_LO16 symbol:D_8008857C
+rom:0x2DE20 reloc:MIPS_HI16 symbol:gAnimationFirstSlotYaw
+rom:0x2DE24 reloc:MIPS_LO16 symbol:gAnimationFirstSlotYaw
 
 // menu_update_in_play passes gHudFade to hud_set_primary_rgba as a u8 colour, so IDO loads
 // only its low byte. Every other user reads or writes the s16 at 0x8008FDCC.

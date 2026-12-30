@@ -766,10 +766,10 @@ extern s32 gMatchRuleImages[];
 extern TextureSource gSaveSlotImage;
 
 /* src/game/game_D5650.c */
-extern s64 **D_80088544;
-extern s32 D_80088554;
-extern s32 D_80088558;
-extern s32 D_8008857C;
+extern s64 **gAnimationMatrixCursorAddress;
+extern s32 gAnimationRootTravel1024;
+extern s32 gAnimationClipTravel;
+extern s32 gAnimationFirstSlotYaw;
 
 /* src/game/game_DAE50.c */
 extern s64 D_800885B0;
@@ -1621,8 +1621,8 @@ extern const u8 gTextureLoadCountShift[4];
 extern const u8 gTextureTileLineFactors[4];
 extern const u8 gTextureLoadTexelSizes[4];
 extern const f32 gViewBoxExtentScale[1];
-extern const f32 D_8009F6C0[1];
-extern const f32 D_8009F6D0[1];
+extern const f32 gMatrixRotationRadiansPerDegree[1];
+extern const f32 gMatrixScaledRotationRadiansPerDegree[1];
 extern const f32 D_8009F714[1];
 extern const f32 D_8009F718[1];
 extern const f32 D_8009F71C[1];

@@ -22,4 +22,4 @@
  * The linked section is defined in src/game/game_D52A0.s. The definition below
  * is the same bytes; it is kept for the report's C-only data comparison.
  */
-const f32 D_8009F6B0[1] = { 0.017453292f };
+const f32 gMatrixFixedRotationRadiansPerDegree[1] = { 0.017453292f };

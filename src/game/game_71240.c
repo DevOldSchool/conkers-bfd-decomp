@@ -60,11 +60,11 @@ void matrix_scale_translate(TransformMatrix *matrix, f32 scaleX, f32 scaleY, f32
     matrix->m[2][1] = matrix->m[2][1] * scaleZ;
     matrix->m[2][2] = matrix->m[2][2] * scaleZ;
 }
-void func_150A9B0C(void *, f32, f32, f32, f32, f32, f32);
+void matrix_set_scaled_rotation(void *, f32, f32, f32, f32, f32, f32);
 
 void matrix_scale_rotate_translate(TransformMatrix *matrix, f32 angleX, f32 angleY, f32 angleZ,
                    f32 scaleX, f32 scaleY, f32 scaleZ, f32 x, f32 y, f32 z) {
-    func_150A9B0C(matrix, angleX, angleY, angleZ, scaleX, scaleY, scaleZ);
+    matrix_set_scaled_rotation(matrix, angleX, angleY, angleZ, scaleX, scaleY, scaleZ);
     matrix->m[3][0] = x;
     matrix->m[3][1] = y;
     matrix->m[3][2] = z;
