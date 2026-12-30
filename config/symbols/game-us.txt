@@ -9826,3 +9826,14 @@ gSineReducedCoeff5 = 0x8009F738;
 gSineReducedCoeff3 = 0x8009F73C;
 gRandomState = 0x800885B0;
 gRandomFractionScale = 0x8009F740;
+
+// Internal addresses in collision tests. Evidence: docs/evidence/names/collision_loop_and_hook_labels_names.md
+collision_next_level_triangle = 0x150A3B88; // type:label
+collision_next_placed_triangle = 0x150A44DC; // type:label
+collision_next_actor_triangle = 0x150A5070; // type:label
+ledge_setup_actor_box = 0x150AB40C; // type:label
+push_out_setup_swept_box = 0x150AB4A8; // type:label
+collision_after_move_direction = 0x150AB5C8; // type:label
+ledge_start_facing_search = 0x150AB60C; // type:label
+push_out_test_triangle = 0x150AB988; // type:label
+push_out_finish_move = 0x150AC2AC; // type:label

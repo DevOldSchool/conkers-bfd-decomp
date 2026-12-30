@@ -277,6 +277,7 @@
 | Box, ledge and ray tests, waiting for review | [Box outcodes, triangle rejection, ledge constants and ray distance](box_triangle_tests_names.md) |
 | Word transforms and a fixed spin loop, waiting for review | [PI read operands, the gas mask offset and a fixed count loop](word_transforms_names.md) |
 | Sine approximation and random number state, waiting for review | [Angle conversion, two sine polynomials, generator state and fraction scale](sine_reduction_and_random_state_names.md) |
+| Internal addresses in collision tests, waiting for review | [Triangle loop returns and the ledge and push-out hooks](collision_loop_and_hook_labels_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
