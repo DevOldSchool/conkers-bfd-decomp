@@ -133,9 +133,12 @@ class ReviewedNameTests(unittest.TestCase):
             (root / 'progress').mkdir()
             entry = {'symbol': 'f', 'overlay': 'debugger', 'source': 'src/f.c',
                      'regions': {'us': {'symbol': 'f', 'vram': '0x10'}}}
-            unit = {'source': 'src/f.c', 'functions': ['f'], 'boundary_evidence': {'us': {'reviewed': True}},
+            local = {'symbol': 'func_00000014', 'overlay': 'debugger', 'source': 'src/f.c',
+                     'regions': {'us': {'symbol': 'osLocal', 'vram': '0x14'}}}
+            unit = {'source': 'src/f.c', 'functions': ['f', local['symbol']],
+                    'boundary_evidence': {'us': {'reviewed': True}},
                     'regions': {'us': {'start': '0x10', 'end': '0x18'}}}
-            (root / 'progress/functions.json').write_text(json.dumps({'functions': [entry]}))
+            (root / 'progress/functions.json').write_text(json.dumps({'functions': [entry, local]}))
             (root / 'progress/source_units.json').write_text(json.dumps({'source_units': [unit]}))
             null = [0] * 10
             text = [0, 1, 6, 0, 0, 8, 0, 0, 4, 0]
@@ -155,6 +158,35 @@ class ReviewedNameTests(unittest.TestCase):
         import linked_aliases
         return linked_aliases.ReviewedNames(addresses, frozenset(n for n in addresses if n.startswith('os')),
                                             frozenset(refused))
+
+    def test_defined_text_target_uses_recorded_function_at_exact_unit_offset(self):
+        for kind in (2, 4):
+            with self.subTest(kind=kind):
+                call = {(1, 0): (kind, ('osLocal', 4, 4, 1))}
+                context = self.context(call, {0: 0}, self.names(osLocal=0x14))
+                self.assertEqual(context['definitions'], {})
+                address = {(1, 0): (kind, ('func_00000014', 4, 4, 1))}
+                self.assertEqual(self.context(address, {0: 0}), context)
+
+    def test_defined_text_target_must_be_one_registered_member_with_no_addend(self):
+        valid = self.names(osLocal=0x14)
+        for case, name, value, kind, word, names in (
+                ('no map', 'osLocal', 4, 4, 0, None),
+                ('missing', 'osLocal', 4, 4, 0, self.names()),
+                ('wrong address', 'osLocal', 4, 4, 0, self.names(osLocal=0x10)),
+                ('not a member', 'osOther', 4, 4, 0, self.names(osOther=0x14)),
+                ('data name', 'gLocal', 4, 4, 0, self.names(gLocal=0x14)),
+                ('refused', 'osLocal', 4, 4, 0, self.names(('osLocal',), osLocal=0x14)),
+                ('wrong offset', 'osLocal', 0, 4, 0, valid),
+                ('adjusted map', 'osLocal', 0, 4, 0, self.names(osLocal=0x10)),
+                ('wrong kind', 'osLocal', 4, 5, 0, valid),
+                ('call with addend', 'osLocal', 4, 4, 1, valid),
+                ('pointer with addend', 'osLocal', 4, 2, 4, valid),
+                ('wrong numeric label', 'func_00000010', 4, 4, 0, None),
+                ('unaligned', 'func_00000011', 1, 4, 0, None),
+                ('outside', 'func_00000018', 8, 4, 0, None)):
+            with self.subTest(case=case), self.assertRaises(linked.CandidateMismatch):
+                self.context({(1, 0): (kind, (name, value, 4, 1))}, {0: word}, names)
 
     def test_named_global_and_function_take_their_recorded_addresses(self):
         pair = {(1, 0): (5, ('__osViCurr', 0, 0, 0)), (1, 4): (6, ('__osViCurr', 0, 0, 0))}
