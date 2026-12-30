@@ -529,14 +529,14 @@ s32 light_effect_follow_ray(LightEffect *arg0) {
     return 1;
 }
 
-s32 func_15161238(LightEntry *arg0, LightEntry *arg1) {
-    if (arg0->unk0 == 0) {
+s32 light_entry_passes_filter(LightEntry *entry, LightEntry *excluded) {
+    if (entry->unk0 == 0) {
         return 0;
     }
-    if (arg0->unk4 == 0xFF) {
+    if (entry->unk4 == 0xFF) {
         return 0;
     }
-    if (arg0 == arg1) {
+    if (entry == excluded) {
         return 0;
     }
     return 1;

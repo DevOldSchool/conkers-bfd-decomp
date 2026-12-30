@@ -9,10 +9,11 @@
  * with a zero word up to this 16-byte address. An object writes its tables before its literals, and the last
  * literal is loaded by zone_ambient_start_color_cycle, while every reader here is ground_sprites_find_textures or a later function. So the
  * bytes show a second original object inside game_36680. It starts at ground_sprites_load_choices: that is the only
- * function on a 16-byte address after zone_ambient_start_color_cycle and not after ground_sprite_type_init, which reads D_80095CC4 here.
+ * function on a 16-byte address after zone_ambient_start_color_cycle
+ * and no later than ground_sprite_type_init, which reads gGroundSpritePairDefaults here.
  * ground_sprites_place_pattern, ground_sprites_reset_vertex_buffers and ground_sprites_create also start on
- * 16-byte addresses, but with a start at one of
- * them ground_sprite_type_init would be in the first object and would read D_80095CC4 as an extern of another object;
+ * 16-byte addresses, but a start at one of them would put ground_sprite_type_init in the first object.
+ * It would have to read gGroundSpritePairDefaults as an extern of another object and
  * only then is a later start possible. The thirteen zero bytes after the last table reach a 16-byte address,
  * where an object can end; the textures at 0x80095CE0 are in a file of their own for that reason.
  * Candidates: that second object of game_36680. The unit boundary is not changed here.
@@ -48,4 +49,4 @@ const u8 D_80095CA4[32] = {
     7, 15, 4, 12, 3, 11, 5, 6, 0, 0, 2, 2, 0, 0, 0, 0,
 };
 /* One byte for each of the 15 slots that ground_sprites_create passes to ground_sprite_type_init. */
-const u8 D_80095CC4[15] = { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 };
+const u8 gGroundSpritePairDefaults[15] = { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 };

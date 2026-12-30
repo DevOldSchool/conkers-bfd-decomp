@@ -1873,7 +1873,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_15161238",
+          "symbol": "light_entry_passes_filter",
           "vram": "0x15161238"
         }
       },
@@ -92768,14 +92768,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "7129f3bfb1d175fef23381bbef47507890c8a1299464707cddc884ab2240d15e",
+            "assembly_sha256": "9ec4786fd7c30af9135296bd3f17073f6d7193550df5f0cb20864c0b8271d3f9",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "cbca49aa24446c7a62ebdba364c9cbc26422b7e312f88af75db463026730c184",
             "verified_revision": "working-tree"
           },
           "size_bytes": 1024,
           "state": "original_asm",
-          "symbol": "func_150FB4C0",
+          "symbol": "sky_emit_visible_points",
           "vram": "0x150FB4C0"
         }
       },
@@ -93524,7 +93524,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "fa8b184e2b6a2cbddbb1ae8cbbe858ab01373377190080f9324f4c969cc98ad6",
+            "assembly_sha256": "d1dfa95b2b7b4b043adc03af20f6575a428d2cc898ebf6f9d683a931ebbbef81",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "eecb92ce72cf8775a49a6174e1d78764578c411e9b4204f89b9f4049723ccd13",
             "verified_revision": "working-tree"
@@ -93548,14 +93548,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "f5bb64f6a811ba27c6a91426bc7ec6334aff71bccaba7e0ff940f232a2a403f2",
+            "assembly_sha256": "57ea9ea3495fe4abbcf378103f583eea304773d7292aab9adecbb3e1c50b381f",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "edbe50cbbd858f7473f499b19d2986aeb7f172214f59aefc44db31163153a755",
             "verified_revision": "working-tree"
           },
           "size_bytes": 540,
           "state": "original_asm",
-          "symbol": "func_150A515C",
+          "symbol": "visibility_copy_side_tested_triangles",
           "vram": "0x150A515C"
         }
       },
@@ -93572,14 +93572,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "2c3b6d1b8057d7afa5544f68ebee814afb26a7b7ba9e7e9f77ea5a8441e52920",
+            "assembly_sha256": "35e2d0a1ec71af4798ac1c14eccdc5a10d28bef76afcd24e5d362c8beb7c9829",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "7674656f35575c9434a8528c58c0e5e908f2706d1962a86c6f889e48a13b51fd",
             "verified_revision": "working-tree"
           },
           "size_bytes": 912,
           "state": "original_asm",
-          "symbol": "func_150A5378",
+          "symbol": "visibility_filter_level_list",
           "vram": "0x150A5378"
         }
       },
@@ -93596,14 +93596,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "65694f9bb724b58b0b54dad1a52938c3f060934a234014554521508c56067fde",
+            "assembly_sha256": "a48c4ba69baf6f02a5c553255789f59cefb8845d7f0a6546e92f00bfcdf703fc",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "2fc7d54e0270ab2b24383d29f10a8004f5fcb5dcd6692f3dec95dc45d3bd1631",
             "verified_revision": "working-tree"
           },
           "size_bytes": 944,
           "state": "original_asm",
-          "symbol": "func_150A5708",
+          "symbol": "visibility_copy_marked_triangles",
           "vram": "0x150A5708"
         }
       },
@@ -93620,14 +93620,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "ce598dda50d94dd14c16b31ad8b980573c8f6f5b431548da233ca5e7bd83eb73",
+            "assembly_sha256": "6a008dae15ef4b77dc6ba359124de70a0ccf3f1a0c76e48c60ea4054a6ecb650",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "d7f573364549d3d9733206d8eaadd8f59c378080a8dfa3b6cfb8e1729432c15d",
             "verified_revision": "working-tree"
           },
           "size_bytes": 216,
           "state": "original_asm",
-          "symbol": "func_150A5AB8",
+          "symbol": "visibility_point_outcode",
           "vram": "0x150A5AB8"
         }
       },

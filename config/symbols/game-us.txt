@@ -601,7 +601,7 @@ gOptionMaximums = 0x8008FE84; // size:0x17
 gMatchDefaultCharacters = 0x8008FEC4; // size:0x20
 gBotLimitRows = 0x8008FEE4; // size:0x8
 gPauseCooldown = 0x8008FEEC; // size:0x1
-D_80095CC4 = 0x80095CC4; // size:0xF
+gGroundSpritePairDefaults = 0x80095CC4; // size:0xF
 gGroundSpriteTextureInfo = 0x80095CE0; // size:0x2B2
 gPipeStreamPointLifetimes = 0x8009FC84; // size:0x6
 gPipeStreamCapacities = 0x8009FC8C; // size:0xC
@@ -9696,3 +9696,18 @@ mp3_init_playback = 0x15016170; // type:func
 g_Mp3Vars = 0x800E0D80;
 n_eqpower = 0x8002BC10;
 actor_resolve_object_link_stub = 0x1504AEF4; // type:func
+
+// Sky rendering, visibility and sprite defaults. Evidence: docs/evidence/names/scene_buffers_and_sprite_defaults_names.md
+gLevelModelSecondaryRegions = 0x800B0E20;
+gSkyData = 0x800DBE80;
+gVisibilityVertexTests = 0x800D35E8;
+gVisibilityFarClipLimit = 0x800D3670;
+sky_emit_visible_points = 0x150FB4C0; // type:func
+visibility_copy_side_tested_triangles = 0x150A515C; // type:func
+gVisibilityUnusedCopyPassValue = 0x8009F690;
+visibility_filter_level_list = 0x150A5378; // type:func
+visibility_copy_marked_triangles = 0x150A5708; // type:func
+visibility_point_outcode = 0x150A5AB8; // type:func
+gGroundSpriteSlotPairs = 0x800DDC20;
+gParticleSquareUnusedValues = 0x8008CBF4;
+light_entry_passes_filter = 0x15161238; // type:func

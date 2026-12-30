@@ -1058,7 +1058,7 @@ typedef struct ParticleSquarePalette {
     u8 value[3][3];
 } ParticleSquarePalette;
 
-extern ParticleSquareValues D_8008CBF4;
+extern ParticleSquareValues gParticleSquareUnusedValues;
 extern ParticleSquareValues gParticleSquareSizeRanges;
 extern ParticleSquarePalette gParticleSquareColors;
 
@@ -1089,7 +1089,8 @@ void particle_sprite_scatter_on_square(f32 (*vertices)[3], f32 arg1, f32 arg2, s
     u32 rnd;
     u32 rnd0;
     s32 count;
-    ParticleSquareValues base = D_8008CBF4; // The ROM copies this table too (0x15170130-0x1517015C) and never reads it.
+    // The ROM also copies these three values (0x15170130-0x1517015C) and never reads the copy.
+    ParticleSquareValues base = gParticleSquareUnusedValues;
     ParticleSquareValues range = gParticleSquareSizeRanges;
     ParticleSquarePalette colors = gParticleSquareColors;
 
@@ -1301,6 +1302,6 @@ ParticleSpriteProfileTable gParticleSpriteVelocityFactors = { { 250, 250, 235, 2
 ParticleSpriteProfileTable gParticleSpriteGrowthRates = { { 16, 7, 7, 7, 20, 8, 40, 40, 40, 20, 20 } };
 ParticleSpriteProfileTable gParticleSpriteAlphaLimits = { { 255, 255, 255, 255, 190, 170, 120, 200, 60, 120, 200 } };
 ParticleSpriteProfileTable gParticleSpriteFadeRates = { { 8, 2, 10, 1, 8, 10, 255, 10, 2, 255, 10 } };
-ParticleSquareValues D_8008CBF4 = { { 143.0f, 30.0f, 30.0f } };
+ParticleSquareValues gParticleSquareUnusedValues = { { 143.0f, 30.0f, 30.0f } };
 ParticleSquareValues gParticleSquareSizeRanges = { { 571.0f, 130.0f, 130.0f } };
 ParticleSquarePalette gParticleSquareColors = { { { 134, 106, 60 }, { 200, 190, 180 }, { 255, 210, 128 } } };

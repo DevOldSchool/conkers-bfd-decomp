@@ -14,7 +14,7 @@ typedef struct SkyPointCommand {
 
 void sky_build_view_matrix(s32, void *, f32, f32, f32);
 SkyPointCommand *sky_fill_rect(SkyPointCommand *, s32, s32, s32, s32, s32, s32, u8);
-void func_150FB4C0(void *, f32 *);
+void sky_emit_visible_points(void *, f32 *);
 
 typedef struct {
     u8 pad[8];
@@ -35,5 +35,5 @@ void sky_draw_points(SkyPointCommand *gdl, s32 arg1, s32 arg2, s32 arg3,
     { SkyPointCommand *command = gdl++; command->high = 0xE7000000; command->low = 0; }
     { SkyPointCommand *command = gdl++; command->high = 0xEF002C0F; command->low = 0x0F0A4004; }
     { SkyPointCommand *command = gdl++; command->high = 0xFC357E6A; command->low = -1; }
-    func_150FB4C0(gdl, matrix);
+    sky_emit_visible_points(gdl, matrix);
 }

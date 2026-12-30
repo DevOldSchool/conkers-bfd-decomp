@@ -72,7 +72,7 @@ void collision_select_layer(s32);
 struct Game18A8F0LightOutput;
 Gfx *lights_draw_nearest(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightOutput *, s32,
                    Ambient *, u8 *, s32, u8 *, s32, PointLight **);
-Gfx *func_150A5378(Gfx *, Gfx *, u8 *, s32, s32, s32);
+Gfx *visibility_filter_level_list(Gfx *, Gfx *, u8 *, s32, s32, s32);
 Gfx *func_150A50C0(Gfx *, Gfx *, u8 *, s32, s32, s32);
 Gfx *camera_copy_depth_row(Gfx *, Camera *);
 Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
@@ -131,7 +131,8 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
                 gDPPipeSync(gdl++);
                 if (gCollisionTreesReady != 0) {
                     if (gLevel != LEVEL_W1_DINO_ARENA && gLevel != LEVEL_WMP_VOLCANO_RACE && gLevel != LEVEL_W1_VOLCANO_RACE) {
-                        gdl = func_150A5378(gLevelDisplayLists[0], gdl, gViewMatricesFloat + viewport * 64, 0, 0, 1 << viewport);
+                        gdl = visibility_filter_level_list(gLevelDisplayLists[0], gdl,
+                                                           gViewMatricesFloat + viewport * 64, 0, 0, 1 << viewport);
                     } else {
                         gSPDisplayList(gdl++, gLevelDisplayLists[0]);
                     }

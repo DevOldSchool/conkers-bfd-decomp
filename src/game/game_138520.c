@@ -13,7 +13,7 @@ void guOrtho(void *, f32, f32, f32, f32, f32, f32, f32);
 void views_set_clip_planes(s32 arg0) {
     gNearPlane = (f32)gFogNearPlane;
     gFarPlane = (f32)gFogFarPlane;
-    D_800D3670 = 100.0f - gFarPlane;
+    gVisibilityFarClipLimit = 100.0f - gFarPlane;
     guOrtho(&gViewOrthoMatrix, -gViews->halfWidth, gViews->halfWidth,
                   -gViews->halfHeight, gViews->halfHeight, 1.0f, 10000.0f, 1.0f);
 }

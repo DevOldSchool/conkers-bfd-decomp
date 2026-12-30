@@ -660,9 +660,9 @@ void ground_sprite_type_init(s32 slot, s32 textureId, s32 selector) {
     } else {
         gGroundSpriteAnimationLengths[slot] = 0;
     }
-    textureId = D_80095CC4[slot];
+    textureId = gGroundSpritePairDefaults[slot];
     gGroundSpriteTriangleCounts[slot] = 0;
-    cursor = D_800DDC20[slot];
+    cursor = gGroundSpriteSlotPairs[slot];
     cursor[0] = textureId;
     cursor[1] = textureId;
 }

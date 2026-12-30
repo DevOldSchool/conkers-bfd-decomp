@@ -196,7 +196,7 @@ void views_init_level_lights_and_planes(s32 level) {
 
     gNearPlane = (f32)(u32)gSceneHeader->nearPlane;
     gFarPlane = (f32)(u32)gSceneHeader->farPlane;
-    D_800D3670 = 100.0f - gFarPlane;
+    gVisibilityFarClipLimit = 100.0f - gFarPlane;
     views_reset_tint(level);
     for (view = 0; view < 4; view++) {
         for (i = 0; i < 3; i++) {

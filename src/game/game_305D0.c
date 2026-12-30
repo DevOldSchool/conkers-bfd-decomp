@@ -86,7 +86,7 @@ void level_load_model(s32 level) {
                     commands = gLevelDisplayLists[index];
                     gLevelVertices[index] = model->vertices;
                     gLevelVertexCounts[index] = ((u32)commands - (u32)model->vertices) >> 4;
-                    D_800B0E20[index] = model->unk_08;
+                    gLevelModelSecondaryRegions[index] = model->unk_08;
                     if (index == 0) {
                         collision_set_surface_flags((s32)model->materials);
                         commands = gLevelDisplayLists[index];

@@ -61,7 +61,7 @@ void sky_init_level(s32 level) {
             gSkyVertices[i][0] = (Vtx *) memory_alloc(count * (2 * sizeof(Vtx)), 1, 2, 0);
             gSkyVertices[i][1] = gSkyVertices[i][0] + count;
         }
-        asset_load_path(&D_800DBE80, 2, 0xD, gSceneHeader->selection);
+        asset_load_path(&gSkyData, 2, 0xD, gSceneHeader->selection);
         if (gMemoryExpanded != 0) {
             for (i = 0; i < 0x168; i++) {
                 flat_asset_load(*gSkyFaceBases[gSceneHeader->selection] + i, NULL, 0x3F, 0);
@@ -74,8 +74,8 @@ void sky_init_level(s32 level) {
             gSkyLoadBeyondLimit = 0;
         }
     } else if (mode == 2) {
-        D_800DBE80 = (void *) memory_alloc(0x1000, 1, 1, 0);
-        table = D_800DBE80;
+        gSkyData = (void *) memory_alloc(0x1000, 1, 1, 0);
+        table = gSkyData;
         switch (gLevel) {
             case LEVEL_W1_BULL_PADDOCK:
             case LEVEL_W1_TRAINING:

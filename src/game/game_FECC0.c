@@ -33,7 +33,7 @@ SkyGradientCommand *sky_draw_gradient(SkyGradientCommand *gdl, s32 arg1, s32 arg
         topOffset = -0x13;
         bottomOffset = 0x65;
     }
-    gradient.image = (u32)D_800DBE80;
+    gradient.image = (u32)gSkyData;
     gradient.width = 4;
     gradient.height = 0x100;
     gradient.format = 0;
