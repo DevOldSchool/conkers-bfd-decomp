@@ -274,6 +274,7 @@
 | Event script stack and native dispatch, waiting for review | [Instruction widths, interpreter state and class handlers](event_vm_dispatch_names.md) |
 | Vertex waves, upright sprites and pixel masks, waiting for review | [Wave flags, the sprite draw callback, green-channel masks and byte fill](vertex_waves_and_pixel_masks_names.md) |
 | Animation pose arrays and matrix helpers, waiting for review | [Pose interpolation, root travel, joint handlers and scaled rotation](animation_pose_work_arrays_names.md) |
+| Box, ledge and ray tests, waiting for review | [Box outcodes, triangle rejection, ledge constants and ray distance](box_triangle_tests_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

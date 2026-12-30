@@ -10,10 +10,10 @@ typedef struct BoxTriangleVertices {
     s32 words[9];
 } BoxTriangleVertices;
 
-s32 func_150AAD98(BoxTriangleVertices);
+s32 collision_box_rejects_triangle_by_value(BoxTriangleVertices);
 
 s32 collision_box_rejects_triangle(BoxTriangleVertices vertices) {
-    return func_150AAD98(vertices);
+    return collision_box_rejects_triangle_by_value(vertices);
 }
 
 

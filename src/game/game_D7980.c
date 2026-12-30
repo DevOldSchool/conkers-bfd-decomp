@@ -11,14 +11,14 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/func_150AA4D0.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/func_150AA5A8.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/func_150AA644.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/func_150AA814.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/collision_box_edge_outcode.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/collision_box_corner_outcode.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/collision_box_segment_outcode.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/collision_triangle_rejects_point.s")
 /* Semantic placeholder only; this registered range is embedded data, not a callable function. */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/func_150AA9A0.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/func_150AAA20.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/func_150AAD98.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/collision_store_triangle_plane.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/collision_box_rejects_loaded_triangle.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/collision_box_rejects_triangle_by_value.s")
 
 /*
  * This unit's .rodata section, 0x8009F6E0-0x8009F6E4 plus end-of-object
@@ -29,4 +29,4 @@
  * The linked section is defined in src/game/game_D7980.s. The definition below
  * is the same bytes; it is kept for the report's C-only data comparison.
  */
-const f32 D_8009F6E0[1] = { 0.005f };
+const f32 gCollisionTriangleBoundsMargin[1] = { 0.005f };

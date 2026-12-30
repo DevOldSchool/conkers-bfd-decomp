@@ -9784,3 +9784,20 @@ matrix_transform_point_finish_w = 0x150A7A14; // type:func
 matrix_scale_fixed = 0x150A7C10; // type:func
 gAnimationSineZero = 0x150A9C3C; // type:label
 gAnimationSineTail = 0x150A9C40; // type:label
+
+// Box, ledge and ray tests. Evidence: docs/evidence/names/box_triangle_tests_names.md
+collision_box_face_outcode = 0x150AA470; // type:func
+collision_box_edge_outcode = 0x150AA4D0; // type:func
+collision_box_corner_outcode = 0x150AA5A8; // type:func
+collision_box_segment_outcode = 0x150AA644; // type:func
+collision_triangle_rejects_point = 0x150AA814; // type:func
+gCollisionTriangleBoundsMargin = 0x8009F6E0;
+collision_store_triangle_plane = 0x150AA9A0; // type:func
+collision_box_rejects_loaded_triangle = 0x150AAA20; // type:func
+collision_box_rejects_triangle_by_value = 0x150AAD98; // type:func
+actor_finish_ledge_search = 0x150AC9B0; // type:func
+gLedgeAngleAndNormalLimits = 0x8009F6F0; // size:0x8
+gLedgeVerticalSlope = 0x8009F6F8;
+gLedgeHangDistanceSquared = 0x8009F6FC;
+gLedgeRadiansToDegrees = 0x8009F700;
+collision_ray_test_triangle = 0x150AD364; // type:func
