@@ -118,39 +118,39 @@ typedef struct Game1765E0State {
     u8 callbackSetIndex;
 } Game1765E0State;
 
-void timed_effect_call_free_later(Game1765E0State *arg0) {
-    s32 temp_v0;
+void timed_effect_call_free_later(Game1765E0State *effect) {
+    s32 callbackIndex;
 
-    temp_v0 = arg0->callbackSetIndex;
-    if (temp_v0 < 0) {
-        temp_v0 = 0;
-    } else if (temp_v0 >= 0x4A) {
-        temp_v0 = 0;
+    callbackIndex = effect->callbackSetIndex;
+    if (callbackIndex < 0) {
+        callbackIndex = 0;
+    } else if (callbackIndex >= 0x4A) {
+        callbackIndex = 0;
     }
-    gTimedEffectFreeLaterCallbacks[temp_v0]();
+    gTimedEffectFreeLaterCallbacks[callbackIndex]();
 }
 
-void timed_effect_call_free(Game1765E0State *arg0) {
-    s32 temp_v0;
+void timed_effect_call_free(Game1765E0State *effect) {
+    s32 callbackIndex;
 
-    temp_v0 = arg0->callbackSetIndex;
-    if (temp_v0 < 0) {
-        temp_v0 = 0;
-    } else if (temp_v0 >= 0x4A) {
-        temp_v0 = 0;
+    callbackIndex = effect->callbackSetIndex;
+    if (callbackIndex < 0) {
+        callbackIndex = 0;
+    } else if (callbackIndex >= 0x4A) {
+        callbackIndex = 0;
     }
-    gTimedEffectFreeCallbacks[temp_v0]();
+    gTimedEffectFreeCallbacks[callbackIndex]();
 }
 
-void timed_effect_call_event(TimedEffect *arg0, void *arg1, u8 arg2) {
-    s32 var_v0;
+void timed_effect_call_event(TimedEffect *effect, void *payload, u8 eventId) {
+    s32 callbackIndex;
 
-    var_v0 = arg0->callbackSet;
-    if ((var_v0 < 0) || (var_v0 >= 0x4A)) {
-        var_v0 = 0;
+    callbackIndex = effect->callbackSet;
+    if ((callbackIndex < 0) || (callbackIndex >= 0x4A)) {
+        callbackIndex = 0;
     }
-    if (gTimedEffectEventCallbacks[var_v0] != 0) {
-        gTimedEffectEventCallbacks[var_v0](arg0, arg1, arg2);
+    if (gTimedEffectEventCallbacks[callbackIndex] != 0) {
+        gTimedEffectEventCallbacks[callbackIndex](effect, payload, eventId);
     }
 }
 typedef struct Game1765E0DispatchState {
@@ -159,19 +159,19 @@ typedef struct Game1765E0DispatchState {
 } Game1765E0DispatchState;
 
 
-s32 timed_effect_call_draw(s32 arg0, Game1765E0DispatchState *arg1, s16 arg2) {
+s32 timed_effect_call_draw(s32 displayList, Game1765E0DispatchState *effect, s16 view) {
     s8 drawCallbackIndex;
 
-    drawCallbackIndex = arg1->drawCallbackIndex;
+    drawCallbackIndex = effect->drawCallbackIndex;
     if (drawCallbackIndex != -1) {
-        arg0 = gTimedEffectDrawCallbacks[drawCallbackIndex](arg0, arg1, arg2);
+        displayList = gTimedEffectDrawCallbacks[drawCallbackIndex](displayList, effect, view);
     }
-    return arg0;
+    return displayList;
 }
 void effect_send_event(void *, s32, void *, u8);
 
-void timed_effect_send_event(void *arg0, u8 arg1) {
-    effect_send_event(&gTimedEffectTypes, 2, arg0, arg1);
+void timed_effect_send_event(void *payload, u8 eventId) {
+    effect_send_event(&gTimedEffectTypes, 2, payload, eventId);
 }
 void effect_follow_owner_event(s32, u8, s32, s32, s32);
 

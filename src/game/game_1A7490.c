@@ -296,7 +296,7 @@ void tumbling_strip_scatter_at_ground(f32 speed, s32 x, s32 y, s32 z, s32 count)
 }
 void *view_load_matrices(s32 arg0, s32 arg1);
 
-void tumbling_strip_restore_view(s32 gdl, s32 arg1, s16 view) {
+void tumbling_strip_restore_view(s32 gdl, s32 effectType, s16 view) {
     view_load_matrices(gdl, view);
 }
 

@@ -151,75 +151,75 @@ const s32 gQuadEffectTypes[3] = { 27, 97, 74 };
 void quad_effect_release_lights(QuadEffect *arg0);
 void beam_effect_release_lights(BeamEffect *arg0);
 
-void quad_effect_update(QuadEffect *arg0) {
+void quad_effect_update(QuadEffect *effect) {
     s32 boundary;
     s8 expired;
     s32 speed;
     u8 callback;
     s32 size;
 
-    if (!(arg0->active & 1)) return;
+    if (!(effect->active & 1)) return;
     expired = 0;
-    if (arg0->flags & 1) {
-        arg0->timer -= gFrameTicks;
-        if (arg0->timer < 0) expired = 1;
+    if (effect->flags & 1) {
+        effect->timer -= gFrameTicks;
+        if (effect->timer < 0) expired = 1;
     }
-    callback = arg0->updateCallback;
+    callback = effect->updateCallback;
     if (callback != 0) {
-        if (gQuadEffectUpdateCallbacks[callback]((u8 *)arg0) == 0) expired = 1;
+        if (gQuadEffectUpdateCallbacks[callback]((u8 *)effect) == 0) expired = 1;
     }
-    if ((arg0->flags & 0x8000) && expired == 0) {
-        if (arg0->timer < arg0->fadeTime) {
-            if (arg0->timer * arg0->fadeRate < arg0->alpha) {
-                arg0->alpha = arg0->timer * arg0->fadeRate;
+    if ((effect->flags & 0x8000) && expired == 0) {
+        if (effect->timer < effect->fadeTime) {
+            if (effect->timer * effect->fadeRate < effect->alpha) {
+                effect->alpha = effect->timer * effect->fadeRate;
             }
         }
     }
-    if ((arg0->flags & 0x10000) && expired == 0) {
-        if (arg0->timer < arg0->fadeTime) {
-            if (arg0->timer * arg0->fadeRate < arg0->alpha) arg0->colorAlpha = arg0->timer * arg0->fadeRate;
+    if ((effect->flags & 0x10000) && expired == 0) {
+        if (effect->timer < effect->fadeTime) {
+            if (effect->timer * effect->fadeRate < effect->alpha) effect->colorAlpha = effect->timer * effect->fadeRate;
         }
     }
     if (expired == 0) {
-        speed = arg0->frameSpeed;
+        speed = effect->frameSpeed;
         if (speed != 0) {
-            size = gTextureSources[arg0->texture].frames;
+            size = gTextureSources[effect->texture].frames;
             boundary = (size << 16) - 1;
-            arg0->frame += speed * gFrameTicks;
-            if (boundary < arg0->frame) {
-                if (arg0->flags & 2) expired = 1;
-                else if (arg0->flags & 0x40) {
-                    arg0->frameSpeed = 0;
-                    arg0->frame = boundary;
-                } else if (arg0->flags & 4) {
-                    arg0->frame = boundary - arg0->frame % boundary;
-                    arg0->frameSpeed = -speed;
+            effect->frame += speed * gFrameTicks;
+            if (boundary < effect->frame) {
+                if (effect->flags & 2) expired = 1;
+                else if (effect->flags & 0x40) {
+                    effect->frameSpeed = 0;
+                    effect->frame = boundary;
+                } else if (effect->flags & 4) {
+                    effect->frame = boundary - effect->frame % boundary;
+                    effect->frameSpeed = -speed;
                 } else {
                     do {
-                        arg0->frame -= boundary;
-                    } while (boundary < arg0->frame);
+                        effect->frame -= boundary;
+                    } while (boundary < effect->frame);
                 }
-            } else if (arg0->frame < 0) {
-                if (arg0->flags & 8) expired = 1;
-                else if (arg0->flags & 0x80) {
-                    arg0->frameSpeed = 0;
-                    arg0->frame = 0;
-                } else if (arg0->flags & 4) {
-                    arg0->frame = -arg0->frame % boundary;
-                    arg0->frameSpeed = -speed;
+            } else if (effect->frame < 0) {
+                if (effect->flags & 8) expired = 1;
+                else if (effect->flags & 0x80) {
+                    effect->frameSpeed = 0;
+                    effect->frame = 0;
+                } else if (effect->flags & 4) {
+                    effect->frame = -effect->frame % boundary;
+                    effect->frameSpeed = -speed;
                 } else {
                     do {
-                        arg0->frame += boundary;
-                    } while (arg0->frame < 0);
+                        effect->frame += boundary;
+                    } while (effect->frame < 0);
                 }
             }
         }
     }
     if (expired != 0) {
-        callback = arg0->expiredCallback;
+        callback = effect->expiredCallback;
         if (callback != 0) {
-            if (gQuadEffectExpiredCallbacks[callback]((u8 *)arg0) != 0) effect_destroy(arg0);
-        } else effect_destroy(arg0);
+            if (gQuadEffectExpiredCallbacks[callback]((u8 *)effect) != 0) effect_destroy(effect);
+        } else effect_destroy(effect);
     }
 }
 
@@ -409,26 +409,26 @@ void quad_effect_release_lights(QuadEffect *arg0) {
     }
 }
 
-void quad_effect_call_free_later(QuadEffect *arg0) {
-    u8 var_v0;
+void quad_effect_call_free_later(QuadEffect *effect) {
+    u8 callbackIndex;
 
-    if (arg0->flags & 0x1000) {
-        var_v0 = arg0->callbackSet;
+    if (effect->flags & 0x1000) {
+        callbackIndex = effect->callbackSet;
     } else {
-        var_v0 = 0;
+        callbackIndex = 0;
     }
-    gQuadEffectFreeLaterCallbacks[var_v0]();
+    gQuadEffectFreeLaterCallbacks[callbackIndex]();
 }
 
-void quad_effect_call_free(QuadEffect *arg0) {
-    u8 var_v0;
+void quad_effect_call_free(QuadEffect *effect) {
+    u8 callbackIndex;
 
-    if (arg0->flags & 0x1000) {
-        var_v0 = arg0->callbackSet;
+    if (effect->flags & 0x1000) {
+        callbackIndex = effect->callbackSet;
     } else {
-        var_v0 = 0;
+        callbackIndex = 0;
     }
-    gQuadEffectFreeCallbacks[var_v0]();
+    gQuadEffectFreeCallbacks[callbackIndex]();
 }
 void beam_effect_release_slots(u8 *arg0) {
     effect_release_slots(arg0 + 0x100, arg0);
@@ -456,26 +456,26 @@ void beam_effect_release_lights(BeamEffect *arg0) {
     }
 }
 
-void beam_effect_call_free_later(BeamEffect *arg0) {
-    u8 var_v0;
+void beam_effect_call_free_later(BeamEffect *effect) {
+    u8 callbackIndex;
 
-    if (arg0->flags & 0x400000) {
-        var_v0 = arg0->callbackSet;
+    if (effect->flags & 0x400000) {
+        callbackIndex = effect->callbackSet;
     } else {
-        var_v0 = 0;
+        callbackIndex = 0;
     }
-    gBeamEffectFreeLaterCallbacks[var_v0]();
+    gBeamEffectFreeLaterCallbacks[callbackIndex]();
 }
 
-void beam_effect_call_free(BeamEffect *arg0) {
-    u8 var_v0;
+void beam_effect_call_free(BeamEffect *effect) {
+    u8 callbackIndex;
 
-    if (arg0->flags & 0x400000) {
-        var_v0 = arg0->callbackSet;
+    if (effect->flags & 0x400000) {
+        callbackIndex = effect->callbackSet;
     } else {
-        var_v0 = 0;
+        callbackIndex = 0;
     }
-    gBeamEffectFreeCallbacks[var_v0]();
+    gBeamEffectFreeCallbacks[callbackIndex]();
 }
 
 struct QuadDrawState {
@@ -572,83 +572,83 @@ Gfx *quad_effect_draw(Gfx *gdl, QuadDrawState *owner, s16 viewport) {
     return gdl;
 }
 
-void quad_effect_call_event(s32 arg0, s32 arg1, u8 arg2) {
-    gQuadEffectEventCallbacks(arg0, arg1, arg2);
+void quad_effect_call_event(s32 effect, s32 payload, u8 eventId) {
+    gQuadEffectEventCallbacks(effect, payload, eventId);
 }
 void quad_effect_ignore_event(s32 quad, s32 event, s32 kind) {
 }
 
-void beam_effect_update(BeamEffect *arg0) {
+void beam_effect_update(BeamEffect *effect) {
     s32 flags;
     s8 expired;
     s32 speed, boundary;
     u8 width;
     u8 callback;
 
-    if (arg0->active & 1) {
+    if (effect->active & 1) {
         expired = 0;
-        if (arg0->flags & 1) {
-            arg0->timer -= gFrameTicks;
-            if (arg0->timer < 0) expired = 1;
+        if (effect->flags & 1) {
+            effect->timer -= gFrameTicks;
+            if (effect->timer < 0) expired = 1;
         }
-        callback = arg0->updateCallback;
+        callback = effect->updateCallback;
         if (callback != 0) {
-            if (gBeamEffectUpdateCallbacks[callback](arg0) == 0) expired = 1;
+            if (gBeamEffectUpdateCallbacks[callback](effect) == 0) expired = 1;
         }
-        callback = arg0->updateCallback2;
+        callback = effect->updateCallback2;
         if (callback != 0) {
-            if (gBeamEffectUpdateCallbacks2[callback](arg0) == 0) expired = 1;
+            if (gBeamEffectUpdateCallbacks2[callback](effect) == 0) expired = 1;
         }
-        if ((arg0->flags & 0x08000000) && expired == 0) {
-            if (arg0->timer < arg0->fadeTime) {
-                if (arg0->timer * arg0->fadeRate < arg0->alpha) {
-                    arg0->alpha = arg0->timer * arg0->fadeRate;
+        if ((effect->flags & 0x08000000) && expired == 0) {
+            if (effect->timer < effect->fadeTime) {
+                if (effect->timer * effect->fadeRate < effect->alpha) {
+                    effect->alpha = effect->timer * effect->fadeRate;
                 }
             }
         }
-        if ((arg0->flags & 0x10000000) && expired == 0) {
-            if (arg0->timer < arg0->fadeTime) {
-                if (arg0->timer * arg0->fadeRate < arg0->alpha) {
-                    arg0->colorAlpha = arg0->timer * arg0->fadeRate;
+        if ((effect->flags & 0x10000000) && expired == 0) {
+            if (effect->timer < effect->fadeTime) {
+                if (effect->timer * effect->fadeRate < effect->alpha) {
+                    effect->colorAlpha = effect->timer * effect->fadeRate;
                 }
             }
         }
         if (expired == 0) {
-            speed = arg0->frameSpeed;
+            speed = effect->frameSpeed;
             if (speed != 0) {
-                width = gTextureSources[arg0->texture].frames;
+                width = gTextureSources[effect->texture].frames;
                 boundary = (width << 16) - 1;
-                arg0->frame += speed * gFrameTicks;
-                if (boundary < arg0->frame) {
-                    if (arg0->flags & 0x800) expired = 1;
-                    else if (arg0->flags & 0x400) {
-                        arg0->frame = boundary - arg0->frame % boundary;
-                        arg0->frameSpeed = -speed;
+                effect->frame += speed * gFrameTicks;
+                if (boundary < effect->frame) {
+                    if (effect->flags & 0x800) expired = 1;
+                    else if (effect->flags & 0x400) {
+                        effect->frame = boundary - effect->frame % boundary;
+                        effect->frameSpeed = -speed;
                     } else {
                         do {
-                            arg0->frame -= boundary;
-                        } while (boundary < arg0->frame);
+                            effect->frame -= boundary;
+                        } while (boundary < effect->frame);
                     }
-                } else if (arg0->frame < 0) {
-                    if (arg0->flags & 0x1000) expired = 1;
-                    else if (arg0->flags & 0x400) {
-                        arg0->frame = -arg0->frame % boundary;
-                        arg0->frameSpeed = -speed;
+                } else if (effect->frame < 0) {
+                    if (effect->flags & 0x1000) expired = 1;
+                    else if (effect->flags & 0x400) {
+                        effect->frame = -effect->frame % boundary;
+                        effect->frameSpeed = -speed;
                     } else {
                         do {
-                            arg0->frame += boundary;
-                        } while (arg0->frame < 0);
+                            effect->frame += boundary;
+                        } while (effect->frame < 0);
                     }
                 }
             }
         }
         if (expired != 0) {
-            callback = arg0->expiredCallback;
+            callback = effect->expiredCallback;
             if (callback != 0) {
-                if (gBeamEffectExpiredCallbacks[callback](arg0) != 0) expired = 0;
+                if (gBeamEffectExpiredCallbacks[callback](effect) != 0) expired = 0;
             }
         }
-        if (expired != 0) effect_destroy(arg0);
+        if (expired != 0) effect_destroy(effect);
     }
 }
 typedef struct BeamDrawState {
@@ -1872,12 +1872,12 @@ void *beam_effect_rotate_quad_in_place(RotatedBeam *beam, s16 viewport) {
 }
 void effect_send_event(void *arg0, s32 arg1, s32 arg2, u8 arg3);
 
-void beam_effect_send_event(void *arg0, u8 arg1) {
-    effect_send_event(gBeamEffectTypes, 4, (s32) arg0, arg1);
+void beam_effect_send_event(void *payload, u8 eventId) {
+    effect_send_event(gBeamEffectTypes, 4, (s32) payload, eventId);
 }
 
-void quad_effect_send_event(s32 arg0, u8 arg1) {
-    effect_send_event(gQuadEffectTypes, 3, arg0, arg1);
+void quad_effect_send_event(s32 payload, u8 eventId) {
+    effect_send_event(gQuadEffectTypes, 3, payload, eventId);
 }
 s32 beam_effect_build_axis_vertices(s32 beam, s32 widthAxis, s32 heightAxis, s16 viewport) {
     RotatedBeamVertex *vertices;
@@ -1925,7 +1925,7 @@ s32 beam_effect_build_axis_vertices(s32 beam, s32 widthAxis, s32 heightAxis, s16
     return (s32)result;
 }
 
-s32 effect_list_sort_by_texture(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
+s32 effect_list_sort_by_texture(s32 displayList, s32 effectType, s32 group, s16 view) {
     BeamDrawState head;
     EffectLink **slot;
     BeamDrawState *it;
@@ -1935,10 +1935,10 @@ s32 effect_list_sort_by_texture(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     s32 key;
     s32 other;
 
-    if (arg3 != 0) {
-        return arg0;
+    if (view != 0) {
+        return displayList;
     }
-    slot = &gEffectLists[arg2][arg1];
+    slot = &gEffectLists[group][effectType];
     it = (BeamDrawState *)*slot;
     head.descriptor.texture = 0;
     head.descriptor.frame = 0;
@@ -1971,7 +1971,7 @@ s32 effect_list_sort_by_texture(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     }
     *slot = head.link.next;
     head.link.next->prev = NULL;
-    return arg0;
+    return displayList;
 }
 
 typedef s32 (*QuadUpdateCallback)(u8 *);

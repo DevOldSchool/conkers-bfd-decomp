@@ -138,26 +138,26 @@ void model_effect_update(ModelEffectState *state) {
     }
 }
 
-void model_effect_call_free_later(ModelEffect *arg0) {
-    u8 var_v0;
+void model_effect_call_free_later(ModelEffect *effect) {
+    u8 callbackIndex;
 
-    if (arg0->flags & 0x100) {
-        var_v0 = arg0->callbackSet;
+    if (effect->flags & 0x100) {
+        callbackIndex = effect->callbackSet;
     } else {
-        var_v0 = 0;
+        callbackIndex = 0;
     }
-    gModelEffectFreeLaterCallbacks[var_v0]();
+    gModelEffectFreeLaterCallbacks[callbackIndex]();
 }
 
-void model_effect_call_free(ModelEffect *arg0) {
-    u8 var_v0;
+void model_effect_call_free(ModelEffect *effect) {
+    u8 callbackIndex;
 
-    if (arg0->flags & 0x100) {
-        var_v0 = arg0->callbackSet;
+    if (effect->flags & 0x100) {
+        callbackIndex = effect->callbackSet;
     } else {
-        var_v0 = 0;
+        callbackIndex = 0;
     }
-    gModelEffectFreeCallbacks[var_v0]();
+    gModelEffectFreeCallbacks[callbackIndex]();
 }
 typedef struct {
     u8 unk_0[0x66];
@@ -639,38 +639,38 @@ s32 model_effect_build_scaled_matrix(void *matrix, ModelEffectState *state) {
 void swinging_beam_lamp_start_ramp(void *);
 typedef void (*Game15F680EventCallback)(void *, void *, u8);
 
-void model_effect_call_event(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void model_effect_call_event(ModelEffect *effect, EffectEvent *packet, u8 eventId) {
     Game15F680EventCallback callback;
     s32 index;
 
-    if (arg2 == 0x1B && arg0->modelIndex == 0x22) {
-        swinging_beam_lamp_start_ramp(arg0);
+    if (eventId == 0x1B && effect->modelIndex == 0x22) {
+        swinging_beam_lamp_start_ramp(effect);
     }
-    if (arg2 == 0x2D) {
-        // RULE-EXCEPTION: copy, a pointer local here puts index at 24(sp) (sw $v0,24($sp)); with arg1 it is at 28(sp)
-        EffectEvent *event = arg1;
+    if (eventId == 0x2D) {
+        // RULE-EXCEPTION: copy, a pointer local here puts index at 24(sp) (sw $v0,24($sp)); with packet it is at 28(sp)
+        EffectEvent *event = packet;
         Actor *cur = event->subject.actor;
 
-        if (cur == arg0->actor) {
-            arg0->actor = event->unk_04.actor;
-            arg0->actorKey = event->unk_09;
-        } else if (arg0->actor == event->unk_04.actor) {
-            arg0->actor = cur;
-            arg0->actorKey = event->unk_08;
+        if (cur == effect->actor) {
+            effect->actor = event->unk_04.actor;
+            effect->actorKey = event->unk_09;
+        } else if (effect->actor == event->unk_04.actor) {
+            effect->actor = cur;
+            effect->actorKey = event->unk_08;
         }
-    } else if (arg2 == 0) {
-        Actor *cur = arg1->subject.actor;
+    } else if (eventId == 0) {
+        Actor *cur = packet->subject.actor;
 
-        if (cur == arg0->actor ||
-            arg1->unk_04.key == arg0->actorKey) {
-            arg0->actor = 0;
-            arg0->actorKey = 0;
+        if (cur == effect->actor ||
+            packet->unk_04.key == effect->actorKey) {
+            effect->actor = 0;
+            effect->actorKey = 0;
         }
     }
-    index = (arg0->flags & 0x100) ? arg0->callbackSet : 0;
+    index = (effect->flags & 0x100) ? effect->callbackSet : 0;
     callback = gModelEffectEventCallbacks[index];
     if (callback != 0) {
-        callback(arg0, arg1, arg2);
+        callback(effect, packet, eventId);
     }
 }
 s32 *asset_load_relocated(u32 *, s32, s32 *, s32, ...);

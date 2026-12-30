@@ -770,7 +770,7 @@ void matrix_rotate(void *, f32, f32, f32);
 void matrix_multiply(void *, void *, void *);
 void *render_set_other_mode(void *, s32, s32, u8 *);
 
-void *creature_flock_draw_member(u32 *gdl, CreatureFlockMember *state, s16 arg2) {
+void *creature_flock_draw_member(u32 *gdl, CreatureFlockMember *state, s16 view) {
     s32 model;
     f32 second[4][4];
     f32 first[4][4];

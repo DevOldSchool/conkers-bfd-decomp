@@ -169,7 +169,7 @@ void rumble_effect_update_distance(RumbleEffect *effect, RumbleDistance *data) {
     }
     effect->strength = (u32)(alpha * 8.0f);
 }
-void rumble_effect_event(void *effect, s32 arg1, u8 eventId) {
+void rumble_effect_event(void *effect, s32 payload, u8 eventId) {
     if (eventId == 0x58) {
         effect_destroy(effect);
         return;

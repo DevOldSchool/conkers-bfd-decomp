@@ -75,9 +75,9 @@ const BubbleZoneEmitterPreset gBubbleZoneEmitterPresets[1] = {
 
 void wake_trails_stop(ActorStateEffect *arg0);
 
-void actor_state_effect_free(ActorStateEffect *arg0) {
-    actor_detach_effect(arg0, arg0->actor);
-    effect_free(arg0);
+void actor_state_effect_free(ActorStateEffect *effect) {
+    actor_detach_effect(effect, effect->actor);
+    effect_free(effect);
 }
 s32 actor_state_effect_is_out_of_water(Actor *, u8);
 s32 actor_state_effect_is_deep_water(Actor *, u8);

@@ -322,9 +322,9 @@ void blood_drip_update(BloodDripEffect *drip) {
         effect_destroy(drip);
     }
 }
-s32 blood_drip_draw(s32 arg0, BloodDripEffect *arg1, s32 arg2) {
-    arg1->flags = (u8)(arg1->flags & 0xFFEF);
-    return arg0;
+s32 blood_drip_draw(s32 displayList, BloodDripEffect *effect, s32 view) {
+    effect->flags = (u8)(effect->flags & 0xFFEF);
+    return displayList;
 }
 void blood_drip_free_later(void *arg0) {
     effect_free_later(arg0);
@@ -333,30 +333,30 @@ void blood_drip_free(void *arg0) {
     effect_free(arg0);
 }
 
-void blood_drip_call_free_later(BloodDripEffect *arg0) {
-    s32 temp_v0;
+void blood_drip_call_free_later(BloodDripEffect *effect) {
+    s32 callbackIndex;
 
-    temp_v0 = arg0->callbackSet;
-    if (temp_v0 < 0) {
-        temp_v0 = 0;
+    callbackIndex = effect->callbackSet;
+    if (callbackIndex < 0) {
+        callbackIndex = 0;
     }
-    if (temp_v0 >= 0xA) {
-        temp_v0 = 0;
+    if (callbackIndex >= 0xA) {
+        callbackIndex = 0;
     }
-    gBloodDripFreeLaterCallbacks[temp_v0]();
+    gBloodDripFreeLaterCallbacks[callbackIndex]();
 }
 
-void blood_drip_call_free(BloodDripEffect *arg0) {
-    s32 temp_v0;
+void blood_drip_call_free(BloodDripEffect *effect) {
+    s32 callbackIndex;
 
-    temp_v0 = arg0->callbackSet;
-    if (temp_v0 < 0) {
-        temp_v0 = 0;
+    callbackIndex = effect->callbackSet;
+    if (callbackIndex < 0) {
+        callbackIndex = 0;
     }
-    if (temp_v0 >= 0xA) {
-        temp_v0 = 0;
+    if (callbackIndex >= 0xA) {
+        callbackIndex = 0;
     }
-    gBloodDripFreeCallbacks[temp_v0]();
+    gBloodDripFreeCallbacks[callbackIndex]();
 }
 typedef struct DripEventTarget {
     u8 unk_0[0x18];
@@ -499,9 +499,9 @@ void blood_trail_update(BloodTrailEffect *trail) {
         }
     }
 }
-void blood_trail_event(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    if (arg0->callbackSet == 1) {
-        blood_trail_owner_event(arg0, arg1, arg2);
+void blood_trail_event(BloodTrailEffect *effect, EffectEvent *payload, u8 eventId) {
+    if (effect->callbackSet == 1) {
+        blood_trail_owner_event(effect, payload, eventId);
     }
 }
 void blood_trail_emit_none(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
@@ -775,12 +775,12 @@ void blood_spray_transform_points(s32 matrix, s32 startOffset, s32 endOffset, s3
 void blood_spray_event_set_2(BloodSprayEffect *, EffectEvent *, u8);
 void blood_spray_event_set_1(struct102 *, s32 *, u8);
 
-void blood_spray_event(void *arg0, s32 *arg1, u8 arg2) {
-    BloodSprayEffect *spray = arg0;
+void blood_spray_event(void *effect, s32 *payload, u8 eventId) {
+    BloodSprayEffect *spray = effect;
     EffectEvent *removed;
 
-    if (arg2 == 0x2D) {
-        EffectEvent *event = (EffectEvent *)arg1;
+    if (eventId == 0x2D) {
+        EffectEvent *event = (EffectEvent *)payload;
 
         if (spray->actor == event->subject.actor) {
             spray->actor = event->unk_04.actor;
@@ -792,14 +792,14 @@ void blood_spray_event(void *arg0, s32 *arg1, u8 arg2) {
     }
     switch (spray->callbackSet) {
     case 1:
-        blood_spray_event_set_1(arg0, arg1, arg2);
+        blood_spray_event_set_1(effect, payload, eventId);
         break;
     case 2:
-        blood_spray_event_set_2(spray, (EffectEvent *)arg1, arg2);
+        blood_spray_event_set_2(spray, (EffectEvent *)payload, eventId);
         break;
     default:
-        if (arg2 == 0) {
-            removed = (EffectEvent *)arg1;
+        if (eventId == 0) {
+            removed = (EffectEvent *)payload;
         } else {
             break;
         }

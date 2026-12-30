@@ -562,26 +562,26 @@ void sprite_effect_free(void *arg0) {
     effect_free(arg0);
 }
 
-void sprite_effect_call_free_later(SpriteEffect *arg0) {
-    u8 var_v0;
+void sprite_effect_call_free_later(SpriteEffect *effect) {
+    u8 callbackIndex;
 
-    if (arg0->flags & 0x4000) {
-        var_v0 = arg0->callbackSet;
+    if (effect->flags & 0x4000) {
+        callbackIndex = effect->callbackSet;
     } else {
-        var_v0 = 0;
+        callbackIndex = 0;
     }
-    gSpriteEffectFreeLaterCallbacks[var_v0]();
+    gSpriteEffectFreeLaterCallbacks[callbackIndex]();
 }
 
-void sprite_effect_call_free(SpriteEffect *arg0) {
-    u8 var_v0;
+void sprite_effect_call_free(SpriteEffect *effect) {
+    u8 callbackIndex;
 
-    if (arg0->flags & 0x4000) {
-        var_v0 = arg0->callbackSet;
+    if (effect->flags & 0x4000) {
+        callbackIndex = effect->callbackSet;
     } else {
-        var_v0 = 0;
+        callbackIndex = 0;
     }
-    gSpriteEffectFreeCallbacks[var_v0]();
+    gSpriteEffectFreeCallbacks[callbackIndex]();
 }
 s32 sprite_effect_skip_draw(s32 sprite, s32 viewIndex) {
     return 0;
@@ -706,13 +706,13 @@ s32 sprite_effect_bounce(SpriteEffect *sprite, s32 previousPosition, Vec3f *cont
 }
 typedef void (*Game15D730Callback)(void *, s32, u8);
 
-void sprite_effect_call_event(SpriteEffect *arg0, s32 arg1, u8 arg2) {
-    Game15D730Callback temp_v0;
+void sprite_effect_call_event(SpriteEffect *effect, s32 payload, u8 eventId) {
+    Game15D730Callback callback;
 
-    if (arg0->flags & 0x4000) {
-        temp_v0 = gSpriteEffectEventCallbacks[arg0->callbackSet];
-        if (temp_v0 != 0) {
-            temp_v0(arg0, arg1, arg2);
+    if (effect->flags & 0x4000) {
+        callback = gSpriteEffectEventCallbacks[effect->callbackSet];
+        if (callback != 0) {
+            callback(effect, payload, eventId);
         }
     }
 }
@@ -726,11 +726,11 @@ void sprite_advance_size_pulse(u8 *phase, s8 *phaseStep, f32 base, f32 *amplitud
 }
 void effect_send_event(Game15D730Args *, s32, void *, u8);
 
-void sprite_effect_send_event(void *arg0, u8 arg1) {
-    Game15D730Args sp1C;
+void sprite_effect_send_event(void *payload, u8 eventId) {
+    Game15D730Args types;
 
-    sp1C = gSpriteEffectTypes;
-    effect_send_event(&sp1C, 3, arg0, arg1);
+    types = gSpriteEffectTypes;
+    effect_send_event(&types, 3, payload, eventId);
 }
 /* The payload of sprites whose half sizes sprite_advance_size_pulse makes swing. */
 typedef struct SpriteSizePulse {

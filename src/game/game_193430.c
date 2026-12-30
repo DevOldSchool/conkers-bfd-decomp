@@ -146,7 +146,7 @@ void expanding_quad_update(ExpandingQuadEffect *effect) {
     }
     effect->timeLeft = timeLeft;
 }
-Gfx *expanding_quad_draw(Gfx *gdl, ExpandingQuadEffect *effect, s32 arg2) {
+Gfx *expanding_quad_draw(Gfx *gdl, ExpandingQuadEffect *effect, s32 view) {
     s32 i;
     s32 x;
     s32 y;
@@ -252,7 +252,7 @@ Gfx *expanding_quad_draw(Gfx *gdl, ExpandingQuadEffect *effect, s32 arg2) {
 void *render_set_other_mode(void *, s32, s32, u8 *);
 s32 texture_source_load();
 
-void expanding_quad_draw_setup(void *gdl, s32 arg1, s32 arg2, s32 arg3) {
+void expanding_quad_draw_setup(void *gdl, s32 effectType, s32 group, s32 view) {
     u8 changed;
     s16 offset;
 

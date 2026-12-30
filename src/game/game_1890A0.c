@@ -33,7 +33,7 @@ void *render_set_other_mode(void *, s32, s32, u8 *);
 void effect_get_prim_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void effect_get_env_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 
-void *flat_quad_effect_draw(s32 *displayList, FlatQuadEffect *effect, s32 arg2) {
+void *flat_quad_effect_draw(s32 *displayList, FlatQuadEffect *effect, s32 view) {
     Gfx *gdl;
     u8 state;
     s16 primRed, primGreen, primBlue, primAlpha;

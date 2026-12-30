@@ -193,7 +193,7 @@ typedef struct CreatureFlockCommand {
     u32 w1;
 } CreatureFlockCommand;
 
-CreatureFlockCommand *creature_flock_draw_setup(CreatureFlockCommand *gdl, s32 effectType, s32 arg2, s32 arg3) {
+CreatureFlockCommand *creature_flock_draw_setup(CreatureFlockCommand *gdl, s32 effectType, s32 group, s32 view) {
     s32 index = -1;
     s32 i;
 

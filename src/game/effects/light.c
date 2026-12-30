@@ -90,21 +90,21 @@ void light_effect_update(void *object) {
 }
 void spark_play_sound(u16, s16, u8, s32, Vec3f *, s16, s16);
 
-void light_effect_call_event(void *object, EffectEvent *arg1, u8 arg2) {
+void light_effect_call_event(void *object, EffectEvent *payload, u8 eventId) {
     LightEffect *light = object;
     void (*callback)(LightEffect *, EffectEvent *, u8);
     Vec3f position;
 
-    switch (arg2) {
+    switch (eventId) {
     case 0x17:
     case 0x18:
     case 0x1C:
     case 0x1F:
     case 0x22:
-        if (light->settings.callbackSet != arg1->subject.key) {
+        if (light->settings.callbackSet != payload->subject.key) {
             return;
         }
-        switch (arg2) {
+        switch (eventId) {
         case 0:
             break;
         case 0x17:
@@ -131,7 +131,7 @@ void light_effect_call_event(void *object, EffectEvent *arg1, u8 arg2) {
     default:
         callback = gLightEffectEventCallbacks[light->settings.callbackSet];
         if (callback != 0) {
-            callback(light, arg1, arg2);
+            callback(light, payload, eventId);
         }
         break;
     }
@@ -709,21 +709,21 @@ void light_effect_free(LightEffect *arg0) {
     effect_free(arg0);
 }
 
-void light_effect_call_free_later(LightEffect *arg0) {
-    LightEffect *temp_a1;
+void light_effect_call_free_later(LightEffect *effect) {
+    LightEffect *lightEffect;
 
-    temp_a1 = arg0;
-    if (temp_a1->settings.flags & 2) {
-        point_light_free(temp_a1->light);
+    lightEffect = effect;
+    if (lightEffect->settings.flags & 2) {
+        point_light_free(lightEffect->light);
     }
-    gLightEffectFreeLaterCallbacks[temp_a1->settings.callbackSet](temp_a1);
+    gLightEffectFreeLaterCallbacks[lightEffect->settings.callbackSet](lightEffect);
 }
 
-void light_effect_call_free(LightEffect *arg0) {
-    if (arg0->settings.flags & 2) {
-        point_light_free(arg0->light);
+void light_effect_call_free(LightEffect *effect) {
+    if (effect->settings.flags & 2) {
+        point_light_free(effect->light);
     }
-    gLightEffectFreeCallbacks[arg0->settings.callbackSet](arg0);
+    gLightEffectFreeCallbacks[effect->settings.callbackSet](effect);
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 

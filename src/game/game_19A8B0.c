@@ -164,7 +164,7 @@ s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *render_set_other_mode(void *, s32, s32, u8 *);
 void *sprite_draw_projected(void *, ParticleSpriteDrawParams *);
 
-ParticleSpriteCommand *particle_sprite_draw(ParticleSpriteCommand *gdl, ParticleSprite *particle, s32 arg2) {
+ParticleSpriteCommand *particle_sprite_draw(ParticleSpriteCommand *gdl, ParticleSprite *particle, s32 view) {
     ParticleSpriteDrawParams sprite;
     TextureSource *resources[2];
     s32 sync;
@@ -316,7 +316,7 @@ typedef union ParticleSpriteVelocity {
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void particle_emitter_random_direction(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3);
 
-void particle_emitter_update(void *arg0) {
+void particle_emitter_update(void *effect) {
     ParticleSpriteEmitter *emitter;
     s32 i;
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x17C that no instruction touches; without this local the frame is 0x180 not 0x188 (score 474)
@@ -369,7 +369,7 @@ void particle_emitter_update(void *arg0) {
     s32 alternate;
     s32 counter;
 
-    emitter = arg0;
+    emitter = effect;
     if (emitter->type == 0x11) {
         alternate = 0;
     } else {

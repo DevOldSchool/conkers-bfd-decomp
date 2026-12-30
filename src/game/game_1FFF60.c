@@ -184,49 +184,49 @@ void *particle_list_create(void *params, s32 payloadSize, u8 eventKey, s32 group
     return (void *)result;
 }
 
-void particle_list_update(ParticleListEffect *arg0) {
+void particle_list_update(ParticleListEffect *effect) {
     Actor *actor;
     s32 flags;
     u8 previousMode;
     u8 currentMode;
     s8 callback;
 
-    actor = arg0->actor;
-    flags = arg0->flags;
+    actor = effect->actor;
+    flags = effect->flags;
     previousMode = flags & 2;
-    if (actor->interaction_state == 0 || actor->id == 0xFF || actor->unique_id != arg0->actorKey) {
-        effect_destroy(arg0);
+    if (actor->interaction_state == 0 || actor->id == 0xFF || actor->unique_id != effect->actorKey) {
+        effect_destroy(effect);
         return;
     }
     if (actor->jointMatrices != 0 && (actor->hiddenViews & 0xF) != 0xF) {
         flags |= 2;
-        arg0->flags = flags;
+        effect->flags = flags;
     } else {
         flags &= ~2;
-        arg0->flags = flags;
+        effect->flags = flags;
     }
-    if (arg0->flags & 1) {
-        arg0->timer -= gFrameTicks;
-        if (arg0->timer < 0) {
-            callback = arg0->expiredCallback;
+    if (effect->flags & 1) {
+        effect->timer -= gFrameTicks;
+        if (effect->timer < 0) {
+            callback = effect->expiredCallback;
             if (callback != -1) {
-                gParticleListExpiredCallbacks[callback](arg0);
+                gParticleListExpiredCallbacks[callback](effect);
             }
-            effect_destroy(arg0);
+            effect_destroy(effect);
             return;
         }
     }
-    currentMode = arg0->flags & 2;
+    currentMode = effect->flags & 2;
     if (previousMode != currentMode) {
         if (currentMode != 0) {
-            gParticleListShownCallbacks[arg0->shownCallback](arg0);
+            gParticleListShownCallbacks[effect->shownCallback](effect);
         } else {
-            gParticleListHiddenCallbacks[arg0->hiddenCallback](arg0);
+            gParticleListHiddenCallbacks[effect->hiddenCallback](effect);
         }
     }
-    callback = arg0->updateCallback;
-    if (callback != -1 && gParticleListUpdateCallbacks[callback](arg0) == 0) {
-        effect_destroy(arg0);
+    callback = effect->updateCallback;
+    if (callback != -1 && gParticleListUpdateCallbacks[callback](effect) == 0) {
+        effect_destroy(effect);
     }
 }
 
@@ -252,35 +252,35 @@ void particle_list_release(ParticleListEffect *arg0) {
 }
 void particle_list_release(ParticleListEffect *arg0);
 
-void particle_list_free_later(void *arg0) {
-    particle_list_release(arg0);
-    effect_free_later(arg0);
+void particle_list_free_later(void *effect) {
+    particle_list_release(effect);
+    effect_free_later(effect);
 }
-void particle_list_free(void *arg0) {
-    particle_list_release(arg0);
-    effect_free(arg0);
+void particle_list_free(void *effect) {
+    particle_list_release(effect);
+    effect_free(effect);
 }
 void particle_list_destroy_for_owner(struct ParticleListEffect *, struct EffectEvent *);
 
-void particle_list_event(void *arg0, void *arg1, u8 arg2) {
+void particle_list_event(void *effect, void *payload, u8 eventId) {
     void (*callback)(void *, void *, u8);
 
-    if (arg2 == 0) {
-        void *self = arg0;
+    if (eventId == 0) {
+        void *self = effect;
 
-        particle_list_destroy_for_owner(self, arg1);
-    } else if (arg2 == 0x2D) {
-        if (((ParticleListEffect *)arg0)->actor == ((EffectEvent *)arg1)->subject.actor) {
-            ((ParticleListEffect *)arg0)->actor = ((EffectEvent *)arg1)->unk_04.actor;
-            ((ParticleListEffect *)arg0)->actorKey = ((EffectEvent *)arg1)->unk_09;
-        } else if (((ParticleListEffect *)arg0)->actor == ((EffectEvent *)arg1)->unk_04.actor) {
-            ((ParticleListEffect *)arg0)->actor = ((EffectEvent *)arg1)->subject.actor;
-            ((ParticleListEffect *)arg0)->actorKey = ((EffectEvent *)arg1)->unk_08;
+        particle_list_destroy_for_owner(self, payload);
+    } else if (eventId == 0x2D) {
+        if (((ParticleListEffect *)effect)->actor == ((EffectEvent *)payload)->subject.actor) {
+            ((ParticleListEffect *)effect)->actor = ((EffectEvent *)payload)->unk_04.actor;
+            ((ParticleListEffect *)effect)->actorKey = ((EffectEvent *)payload)->unk_09;
+        } else if (((ParticleListEffect *)effect)->actor == ((EffectEvent *)payload)->unk_04.actor) {
+            ((ParticleListEffect *)effect)->actor = ((EffectEvent *)payload)->subject.actor;
+            ((ParticleListEffect *)effect)->actorKey = ((EffectEvent *)payload)->unk_08;
         }
     }
-    callback = gParticleListEventCallbacks[((ParticleListEffect *)arg0)->callbackSet];
+    callback = gParticleListEventCallbacks[((ParticleListEffect *)effect)->callbackSet];
     if (callback != 0) {
-        callback(arg0, arg1, arg2);
+        callback(effect, payload, eventId);
     }
 }
 void particle_list_add(ListedParticleEffect *particle) {
