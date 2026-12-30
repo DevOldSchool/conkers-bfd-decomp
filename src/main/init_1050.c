@@ -38,7 +38,7 @@
 /* The ROM range GAME loads a bank from, by bank number: the first runs from
  * the GAME archive index to the debugger, the second is empty. GAME
  * placed_object_interpolate_morph_frames reads it. */
-RomRange gGameArchiveRanges[2] = { { (s32)&D_42450, (s32)&D_19EA88 } };
+RomRange gGameArchiveRanges[2] = { { (s32)&gGameArchiveRomStart, (s32)&gDebuggerRomStart } };
 /* Set by the pre-NMI thread and by GAME; read by the TLB code and the pre-NMI thread. */
 u8 gPagingRejectMiss = 0;
 u8 gControllersInitialized = 0;
@@ -128,11 +128,11 @@ void main_thread(s32 argument) {
     gFrameBuffers[0] = (u16 *)memory_alloc_block(framebufferSize, 0xFF, 3, 1, 0);
     gFrameBuffers[1] = (u16 *)memory_alloc_block(framebufferSize, 0xFF, 3, 1, 0);
     osCreateViManager(0xFE);
-    offset = (s32)&D_42450;
+    offset = (s32)&gGameArchiveRomStart;
     rom_read(offset, gLevelAssetLists, 0x10U, 1);
     /* The game .data address holds the ROM offset table until func_80006240 unpacks the section there. */
     dataOffset = (s32)gLevelAssetLists[0] + offset;
-    sizeOrCount = (u32)&D_19EA88 - dataOffset;
+    sizeOrCount = (u32)&gDebuggerRomStart - dataOffset;
     packedData = memory_alloc(sizeOrCount, 1, 2, 0);
     rom_read(dataOffset, (void *)packedData, sizeOrCount, 1);
     func_80006240((void *)packedData, gLevelAssetLists, (void *)D_8003809C);

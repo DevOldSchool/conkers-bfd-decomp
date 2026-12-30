@@ -98096,14 +98096,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "3192d0fd89ced9fd65f862ad4821007e3570d18c9282098c8625d85f0c9f4d4f",
+            "assembly_sha256": "4496b68150f9a4f29935c79620d167d66463b2f4d090c674c1fd72b1034342d9",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "a45e7497d9b1ae318665a675d85972e06b9865a413346ccd382da7c89e7d7fa4",
             "verified_revision": "working-tree"
           },
           "size_bytes": 96,
           "state": "original_asm",
-          "symbol": "func_80008120",
+          "symbol": "osMapTLBRdb",
           "vram": "0x80008120"
         }
       },
@@ -98192,7 +98192,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "78d0e032e77ca8e51736c57046ee06dbfd70a1edcc7e515fc0dfdc8b928f6d8f",
+            "assembly_sha256": "981d1c2ec0363346e57b55144faafc177ec03e5ffc25b1c828099c656e8ef12e",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "2b3182a83025e61e6ec0bac798683fc13ae348da0ef15f952758208eff3986e7",
             "verified_revision": "working-tree"
@@ -98480,14 +98480,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "bf27d4c32218eab261a57e308b35a182d0e510d766067b08698b8d8d9f556b5c",
+            "assembly_sha256": "b2a267a3e1c820e1b51e5b1d8efe34b1618514f5cd2d8e36575624afcba603ae",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "ba78a6087cf100fa46f4045a57ad85b6536e88184af72914420e3cb9719cb908",
             "verified_revision": "working-tree"
           },
           "size_bytes": 1452,
           "state": "original_asm",
-          "symbol": "func_800071D0",
+          "symbol": "__osExceptionPreamble_cached",
           "vram": "0x800071D0"
         }
       },
@@ -98504,14 +98504,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "facf2f005d0e3f45fc6c253fc025794532854df52c80640de44da3f8e2aa38b5",
+            "assembly_sha256": "41cf5f5f189aff8313d8660a4c1bbc32e1b43d2f3db08525637dd130db5af104",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "ef1762f1c120268b65c5abd50988486039d959748fc046cef8aad972ec539a99",
             "verified_revision": "working-tree"
           },
           "size_bytes": 604,
           "state": "original_asm",
-          "symbol": "func_8000777C",
+          "symbol": "exception_handle_fault",
           "vram": "0x8000777C"
         }
       },
@@ -98528,14 +98528,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "af951ab417c89ecc7585092983c17d128164f3e311fa2a4ca15b59d4531d33a9",
+            "assembly_sha256": "563f3683e6ad7c86145467d6f1fd48d6f7b9668834084168b17c59ca7bc3af76",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "c830daccbfdb0ffa3dd1861154b3cc9d6e5940ae67f14f1443acb092f5c05d53",
             "verified_revision": "working-tree"
           },
           "size_bytes": 76,
           "state": "original_asm",
-          "symbol": "func_800079D8",
+          "symbol": "__osEnqueueThread",
           "vram": "0x800079D8"
         }
       },
@@ -98552,14 +98552,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "c93f8ad30b2f4859f53eb81a8c17a4bb7398c896bf03f8cd2e7123109f66f9b3",
+            "assembly_sha256": "5e94d1c62da8c41ad040e23427c4d6cde3842241ead474f49e7147d52e8fe644",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "397c7e3ffdad1ac5762a6c3a69ac2364d58132ee248686ffcb7531a20e5239c0",
             "verified_revision": "working-tree"
           },
           "size_bytes": 20,
           "state": "original_asm",
-          "symbol": "func_80007A24",
+          "symbol": "__osPopThread",
           "vram": "0x80007A24"
         }
       },
@@ -98576,14 +98576,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "189596eb9e5cce94bedcfd70def66d3507e4839cdbcd431e7582a15d62469577",
+            "assembly_sha256": "0efa911084c4f0f9b25474df096902ac0c0b9da81f19c33cb307100252ed309a",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "848a39a0cd94a308a553dbfeee3ddc38b72fac6e889ebe6552620df2475e48d2",
             "verified_revision": "working-tree"
           },
           "size_bytes": 572,
           "state": "original_asm",
-          "symbol": "func_80007A38",
+          "symbol": "__osDispatchThread",
           "vram": "0x80007A38"
         }
       },
@@ -98600,14 +98600,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "827419f1f35f1c786420b4d925bad05147abd3570e81bf533bef6f81bd74ab23",
+            "assembly_sha256": "5d7f2182da8c1f5054add39d0fbf594426f5477b1c02a487cef60ed3ab928d1e",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "cefd5d67e93c79dcd04c2b932a491f100fa71294c5088e3b6bc7041bf33ab623",
             "verified_revision": "working-tree"
           },
           "size_bytes": 300,
           "state": "original_asm",
-          "symbol": "func_80007C74",
+          "symbol": "fault_draw_hex_word",
           "vram": "0x80007C74"
         }
       },
@@ -98624,14 +98624,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "d7cabf0420f0782f268a13d4db96c727156ed27cf0bd1f158eba4f75c9c6b1e4",
+            "assembly_sha256": "344bf01aa1c25bdf02db93c91aeb671a44ab8747cdda9a7eb64d5d319ac03114",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "93a82a1b5ea7573dcc02d0ec39a725e0531ef38269410216133b8518e27c4652",
             "verified_revision": "working-tree"
           },
           "size_bytes": 12,
           "state": "original_asm",
-          "symbol": "func_80007DA0",
+          "symbol": "exception_raise_syscall",
           "vram": "0x80007DA0"
         }
       },
@@ -98648,14 +98648,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "5990e88969aa56c69b2ced959b6448b98f4bb2a880d8ca17144216c6958b7f01",
+            "assembly_sha256": "2e01291165a0a9244c30188c7a8efc6a2aa05ae21dc605b524e94e9d603e9e94",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "99c643c8698f78f90aae3800d4fa030773ff099291c01f0e5d18fbec662042e2",
             "verified_revision": "working-tree"
           },
           "size_bytes": 884,
           "state": "original_asm",
-          "symbol": "func_80007DAC",
+          "symbol": "fault_display_and_start_debugger",
           "vram": "0x80007DAC"
         }
       },

@@ -298,6 +298,7 @@
 | Print formatting, waiting for review | [Padding, field flags and floating-point notation](printf_table_names.md) |
 | Fixed mappings and the page pool, waiting for review | [TLB entry points, packed pages, the free bitmap and miss handling](tlb_page_pool_names.md) |
 | Inflater blocks and decode tables, waiting for review | [The main inflater, DEFLATE blocks and lookup tables](main_inflate_names.md) |
+| US exception dispatch and fault display, waiting for review | [Thread operations, interrupt tables and the fault display](exception_and_fault_display_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -736,11 +737,6 @@ name, because those structs use `flags` for another member. In `func_1515FBC4`,
 | `0x80024BC0` | `func_80024BC0` | `osContStartReadData` | a unit declares it with another type than the SDK header |
 | `0x100237C0` | `func_100237C0` | `osSetEventMesg` | a unit declares it with another type than the SDK header |
 | `0x800037F0` | `func_800037F0` | `osCreateThread` | a unit declares it with another type than the SDK header |
-| `0x800071D0` | `func_800071D0` | `__osExceptionPreamble` | held as original assembly with a checked digest |
-| `0x800079D8` | `func_800079D8` | `__osEnqueueThread` | held as original assembly with a checked digest |
-| `0x80007A24` | `func_80007A24` | `__osPopThread` | held as original assembly with a checked digest |
-| `0x80007A38` | `func_80007A38` | `__osDispatchThread` | held as original assembly with a checked digest |
-| `0x80008120` | `func_80008120` | `osMapTLBRdb` | held as original assembly with a checked digest |
 | `0x10022F14` | `func_10022F14` | `strchr` | debugger only: main links the name at its `0x8000xxxx` address |
 | `0x10022F60` | `func_10022F60` | `lldiv` | debugger only: main links the name at its `0x8000xxxx` address |
 | `0x10023060` | `func_10023060` | `ldiv` | debugger only: main links the name at its `0x8000xxxx` address |

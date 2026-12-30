@@ -11,11 +11,11 @@
  * Evidence: docs/evidence/boundaries/main/main_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/func_800071D0.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/func_8000777C.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/func_800079D8.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/func_80007A24.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/func_80007A38.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/func_80007C74.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/func_80007DA0.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/func_80007DAC.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/__osExceptionPreamble_cached.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/exception_handle_fault.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/__osEnqueueThread.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/__osPopThread.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/__osDispatchThread.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/fault_draw_hex_word.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/exception_raise_syscall.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/main/init_71D0/fault_display_and_start_debugger.s")
