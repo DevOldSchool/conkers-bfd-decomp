@@ -207,13 +207,13 @@ void model_effect_release_resource(u8 *effect) {
 }
 void model_effect_release_resource(u8 *arg0);
 
-void model_effect_free_later(void *arg0) {
-    model_effect_release_resource(arg0);
-    effect_free_later(arg0);
+void model_effect_free_later(void *effect) {
+    model_effect_release_resource(effect);
+    effect_free_later(effect);
 }
-void model_effect_free(void *arg0) {
-    model_effect_release_resource(arg0);
-    effect_free(arg0);
+void model_effect_free(void *effect) {
+    model_effect_release_resource(effect);
+    effect_free(effect);
 }
 void memory_set_tag(void *, s32);
 
@@ -488,97 +488,101 @@ typedef struct {
     u8 unk_19E[0x192];
 } ModelCollisionProbe;
 
-s32 model_effect_move_and_collide(ModelEffect *arg0) {
+s32 model_effect_move_and_collide(ModelEffect *model) {
     Vec3f prior;
     Vec3f test;
     ModelCollisionProbe probe;
     f32 speed;
 
-    if (arg0->flags & 7) {
-        memcpy(&prior, &arg0->position, 0xC);
+    if (model->flags & 7) {
+        memcpy(&prior, &model->position, 0xC);
     }
-    if (arg0->flags & 8) {
-        arg0->velocity.y += arg0->gravity * gFrameTimeStep;
+    if (model->flags & 8) {
+        model->velocity.y += model->gravity * gFrameTimeStep;
     }
-    if (arg0->flags & 0x20) {
-        arg0->position.x += arg0->velocity.x * gFrameTimeStep;
-        arg0->position.y += arg0->velocity.y * gFrameTimeStep;
-        arg0->position.z += arg0->velocity.z * gFrameTimeStep;
+    if (model->flags & 0x20) {
+        model->position.x += model->velocity.x * gFrameTimeStep;
+        model->position.y += model->velocity.y * gFrameTimeStep;
+        model->position.z += model->velocity.z * gFrameTimeStep;
     }
-    if (arg0->flags & 0x40) {
-        arg0->rotation.x += arg0->rotationSpeed.x * gFrameTimeStep;
-        arg0->rotation.y += arg0->rotationSpeed.y * gFrameTimeStep;
-        arg0->rotation.z += arg0->rotationSpeed.z * gFrameTimeStep;
+    if (model->flags & 0x40) {
+        model->rotation.x += model->rotationSpeed.x * gFrameTimeStep;
+        model->rotation.y += model->rotationSpeed.y * gFrameTimeStep;
+        model->rotation.z += model->rotationSpeed.z * gFrameTimeStep;
     }
-    if (arg0->flags & 7) {
-        test.x = arg0->position.x;
+    if (model->flags & 7) {
+        test.x = model->position.x;
         test.y = prior.y;
-        test.z = arg0->position.z;
-        if (collision_find_ground(&test.x, 0, arg0->position.y - arg0->groundOffset, &arg0->ground) != 0) {
-            if (arg0->ground.active == 1 || (arg0->ground.active == 2 && (arg0->ground.flags & 1))) {
-                arg0->collisionFlags |= 1;
-                if (arg0->flags & 0x10) {
-                    speed = sqrtf(arg0->velocity.x * arg0->velocity.x + arg0->velocity.y * arg0->velocity.y + arg0->velocity.z * arg0->velocity.z);
+        test.z = model->position.z;
+        if (collision_find_ground(&test.x, 0, model->position.y - model->groundOffset, &model->ground) != 0) {
+            if (model->ground.active == 1 || (model->ground.active == 2 && (model->ground.flags & 1))) {
+                model->collisionFlags |= 1;
+                if (model->flags & 0x10) {
+                    speed = sqrtf(model->velocity.x * model->velocity.x +
+                                  model->velocity.y * model->velocity.y +
+                                  model->velocity.z * model->velocity.z);
                     if (speed > 1.0f) {
-                        arg0->collisionFlags |= 8;
-                        arg0->speed = speed;
-                        arg0->inverseImpactSpeed = 1.0f / speed;
+                        model->collisionFlags |= 8;
+                        model->speed = speed;
+                        model->inverseImpactSpeed = 1.0f / speed;
                     }
                 }
-                if (arg0->groundCallback != 0 &&
-                    gModelEffectGroundCallbacks[arg0->groundCallback](arg0, prior.x, prior.y, prior.z,
-                                                   arg0->ground.height, arg0->ground.points) == 0) {
+                if (model->groundCallback != 0 &&
+                    gModelEffectGroundCallbacks[model->groundCallback](model, prior.x, prior.y, prior.z,
+                                                   model->ground.height, model->ground.points) == 0) {
                     return 0;
                 }
-                if (arg0->flags & 0x10) {
-                    memcpy(&arg0->origin, &arg0->position, 0xC);
+                if (model->flags & 0x10) {
+                    memcpy(&model->origin, &model->position, 0xC);
                 }
             }
-            if (arg0->ground.active == 3) {
-                arg0->collisionFlags |= 2;
-                if (arg0->secondListCallback != 0 &&
-                    gModelEffectSecondListCallbacks[arg0->secondListCallback](arg0, prior.x, prior.y, prior.z,
-                                                   arg0->ground.height) == 0) {
+            if (model->ground.active == 3) {
+                model->collisionFlags |= 2;
+                if (model->secondListCallback != 0 &&
+                    gModelEffectSecondListCallbacks[model->secondListCallback](model, prior.x, prior.y, prior.z,
+                                                   model->ground.height) == 0) {
                     return 0;
                 }
             }
         }
-        if (arg0->flags & 4) {
+        if (model->flags & 4) {
             probe.interactionState = 4;
-            probe.position.x = arg0->position.x;
-            probe.position.y = arg0->position.y;
-            probe.position.z = arg0->position.z;
+            probe.position.x = model->position.x;
+            probe.position.y = model->position.y;
+            probe.position.z = model->position.z;
             probe.groundTriangle = 0;
-            probe.groundVertices = *(ModelGroundTriangle *)arg0->ground.points;
+            probe.groundVertices = *(ModelGroundTriangle *)model->ground.points;
             probe.heightAboveGround = 1.0f;
             probe.xzScale = 1.0f;
-            probe.collisionRadius = arg0->groundOffset;
+            probe.collisionRadius = model->groundOffset;
             probe.yScale = 1.0f;
-            probe.collisionHalfHeight = arg0->groundOffset;
-            if (arg0->ground.flags & 2) {
-                probe.groundY = arg0->ground.height;
+            probe.collisionHalfHeight = model->groundOffset;
+            if (model->ground.flags & 2) {
+                probe.groundY = model->ground.height;
             } else {
                 probe.groundY = -10000.0f;
             }
             probe.noShoveFlags = 0;
             if (actor_collide_with_triangles(prior.x, prior.y, prior.z, &probe, 0, 0) != 0) {
-                arg0->collisionFlags |= 4;
-                if (arg0->flags & 0x10) {
-                    speed = sqrtf(arg0->velocity.x * arg0->velocity.x + arg0->velocity.y * arg0->velocity.y + arg0->velocity.z * arg0->velocity.z);
+                model->collisionFlags |= 4;
+                if (model->flags & 0x10) {
+                    speed = sqrtf(model->velocity.x * model->velocity.x +
+                                  model->velocity.y * model->velocity.y +
+                                  model->velocity.z * model->velocity.z);
                     if (speed > 1.0f) {
-                        arg0->collisionFlags |= 0x10;
-                        arg0->speed = speed;
-                        arg0->inverseImpactSpeed = 1.0f / speed;
-                        arg0->wallAngle = math_atan2(probe.position.x - arg0->position.x,
-                            probe.position.z - arg0->position.z) * 40.743664f;
+                        model->collisionFlags |= 0x10;
+                        model->speed = speed;
+                        model->inverseImpactSpeed = 1.0f / speed;
+                        model->wallAngle = math_atan2(probe.position.x - model->position.x,
+                            probe.position.z - model->position.z) * 40.743664f;
                     }
                 }
-                if (arg0->wallCallback != 0 &&
-                    gModelEffectWallCallbacks[arg0->wallCallback](arg0, &probe, prior.x, prior.y, prior.z) == 0) {
+                if (model->wallCallback != 0 &&
+                    gModelEffectWallCallbacks[model->wallCallback](model, &probe, prior.x, prior.y, prior.z) == 0) {
                     return 0;
                 }
-                if (arg0->flags & 0x10) {
-                    memcpy(&arg0->origin, &arg0->position, 0xC);
+                if (model->flags & 0x10) {
+                    memcpy(&model->origin, &model->position, 0xC);
                 }
             }
         }
@@ -701,16 +705,16 @@ s32 model_effect_build_matrix(s32 matrix, ModelEffectState *state) {
     return 1;
 }
 
-s32 model_effect_move(ModelEffect *arg0) {
+s32 model_effect_move(ModelEffect *model) {
     f32 *rate = &gFrameTimeStep;
 
-    arg0->position.x += arg0->velocity.x * *rate;
-    arg0->position.y += (arg0->velocity.y * *rate) + (arg0->gravity * *rate * *rate * 0.5f);
-    arg0->position.z += arg0->velocity.z * *rate;
-    arg0->velocity.y += arg0->gravity * *rate;
-    arg0->rotation.x += arg0->rotationSpeed.x * *rate;
-    arg0->rotation.y += arg0->rotationSpeed.y * *rate;
-    arg0->rotation.z += arg0->rotationSpeed.z * *rate;
+    model->position.x += model->velocity.x * *rate;
+    model->position.y += (model->velocity.y * *rate) + (model->gravity * *rate * *rate * 0.5f);
+    model->position.z += model->velocity.z * *rate;
+    model->velocity.y += model->gravity * *rate;
+    model->rotation.x += model->rotationSpeed.x * *rate;
+    model->rotation.y += model->rotationSpeed.y * *rate;
+    model->rotation.z += model->rotationSpeed.z * *rate;
     return 1;
 }
 s32 model_effect_move(ModelEffect *);
@@ -853,14 +857,14 @@ s32 fragment_bounce_with_sound(void *effect, f32 priorX, f32 priorY, f32 priorZ,
     }
     return 1;
 }
-void model_effect_destroy_with_actor_event(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 temp_v0;
+void model_effect_destroy_with_actor_event(ModelEffect *effect, EffectEvent *payload, u8 eventId) {
+    s32 subjectAddress;
 
-    if (arg2 == 0) {
-        temp_v0 = arg1->subject.address;
-        if ((temp_v0 == (s32)arg0->actor) ||
-            (arg0->actorKey == arg1->unk_04.key)) {
-            effect_destroy(arg0);
+    if (eventId == 0) {
+        subjectAddress = payload->subject.address;
+        if ((subjectAddress == (s32)effect->actor) ||
+            (effect->actorKey == payload->unk_04.key)) {
+            effect_destroy(effect);
         }
     }
 }

@@ -754,29 +754,29 @@ void joint_trail_restart_update(TimedEffect *arg0) {
     }
 }
 
-void joint_trail_restart_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void joint_trail_restart_event(TimedEffect *effect, EffectEvent *payload, u8 eventId) {
     JointTrailTimerLink *link;
 
-    link = (JointTrailTimerLink *)(arg0 + 1);
-    if (arg2 == 0) {
-        if (arg1->subject.object == link->actor ||
-            arg1->unk_04.key == link->generation) {
-            effect_destroy(arg0);
+    link = (JointTrailTimerLink *)(effect + 1);
+    if (eventId == 0) {
+        if (payload->subject.object == link->actor ||
+            payload->unk_04.key == link->generation) {
+            effect_destroy(effect);
         }
-    } else if (arg2 == 0x2D) {
-        if (link->actor == arg1->subject.object) {
-            link->actor = arg1->unk_04.object;
-            link->generation = arg1->unk_09;
-        } else if (link->actor == arg1->unk_04.object) {
-            link->actor = arg1->subject.object;
-            link->generation = arg1->unk_08;
+    } else if (eventId == 0x2D) {
+        if (link->actor == payload->subject.object) {
+            link->actor = payload->unk_04.object;
+            link->generation = payload->unk_09;
+        } else if (link->actor == payload->unk_04.object) {
+            link->actor = payload->subject.object;
+            link->generation = payload->unk_08;
         }
     }
 }
 
-void joint_trail_pair_event(void *arg0, s32 arg1, u8 arg2) {
-    if ((arg2 == 0) || (arg2 == 9)) {
-        effect_destroy(arg0);
+void joint_trail_pair_event(void *effect, s32 payload, u8 eventId) {
+    if ((eventId == 0) || (eventId == 9)) {
+        effect_destroy(effect);
     }
 }
 void joint_trail_pair_expire(s32 arg0) {
@@ -834,50 +834,50 @@ void joint_trail_pair_watch_update(TimedEffect *arg0) {
         arg0->flags |= 1;
     }
 }
-void joint_trail_pair_watch_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 temp_t6;
-    EffectOwner *temp_v0;
+void joint_trail_pair_watch_event(TimedEffect *effect, EffectEvent *payload, u8 eventId) {
+    s32 eventId32;
+    EffectOwner *actorLink;
 
-    temp_t6 = arg2;
-    temp_v0 = (EffectOwner *)(arg0 + 1);
-    if (temp_t6 == 0) {
-        if ((arg1->subject.address == (s32)temp_v0->actor) ||
-            (arg1->unk_04.key == temp_v0->actorKey)) {
-            u8 *owner = (u8 *)arg0;
+    eventId32 = eventId;
+    actorLink = (EffectOwner *)(effect + 1);
+    if (eventId32 == 0) {
+        if ((payload->subject.address == (s32)actorLink->actor) ||
+            (payload->unk_04.key == actorLink->actorKey)) {
+            u8 *owner = (u8 *)effect;
 
             effect_destroy(owner);
             gJointTrailPairWatch = 0;
         }
-    } else if (temp_t6 == 0x2D) {
-        if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
-            temp_v0->actorKey = arg1->unk_09;
-        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
-            EffectOwner *dst = temp_v0;
+    } else if (eventId32 == 0x2D) {
+        if ((s32)actorLink->actor == payload->subject.address) {
+            actorLink->actor = (struct Actor *)payload->unk_04.address;
+            actorLink->actorKey = payload->unk_09;
+        } else if ((s32)actorLink->actor == payload->unk_04.address) {
+            EffectOwner *dst = actorLink;
 
-            dst->actor = (struct Actor *)arg1->subject.address;
-            dst->actorKey = arg1->unk_08;
+            dst->actor = (struct Actor *)payload->subject.address;
+            dst->actorKey = payload->unk_08;
         }
     }
 }
 /* Call context: timed_effect_free_later: unique active project prototype */
 /* Call context: actor_detach_effect: unique active project prototype */
 
-void joint_trail_restart_free_later(TimedEffect *arg0) {
-    actor_detach_effect(arg0, ((EffectOwner *)(arg0 + 1))->actor);
-    timed_effect_free_later(arg0);
+void joint_trail_restart_free_later(TimedEffect *effect) {
+    actor_detach_effect(effect, ((EffectOwner *)(effect + 1))->actor);
+    timed_effect_free_later(effect);
 }
-void joint_trail_restart_free(TimedEffect *arg0) {
-    actor_detach_effect(arg0, ((EffectOwner *)(arg0 + 1))->actor);
-    timed_effect_free(arg0);
+void joint_trail_restart_free(TimedEffect *effect) {
+    actor_detach_effect(effect, ((EffectOwner *)(effect + 1))->actor);
+    timed_effect_free(effect);
 }
 /* Call context: timed_effect_free_later: unique active project prototype */
 
-void joint_trail_pair_watch_free_later(void *arg0) {
+void joint_trail_pair_watch_free_later(void *effect) {
     gJointTrailPairWatch = 0;
-    timed_effect_free_later(arg0);
+    timed_effect_free_later(effect);
 }
-void joint_trail_pair_watch_free(void *arg0) {
+void joint_trail_pair_watch_free(void *effect) {
     gJointTrailPairWatch = 0;
-    timed_effect_free(arg0);
+    timed_effect_free(effect);
 }

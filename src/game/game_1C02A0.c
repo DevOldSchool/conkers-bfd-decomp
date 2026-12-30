@@ -99,53 +99,53 @@ void actor_side_dust_update(TimedEffect *arg0) {
     }
 }
 
-void actor_feet_dust_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 temp_t6;
-    EffectOwner *temp_v0;
+void actor_feet_dust_event(TimedEffect *effect, EffectEvent *payload, u8 eventId) {
+    s32 eventId32;
+    EffectOwner *owner;
 
-    temp_t6 = arg2;
-    temp_v0 = (EffectOwner *)(arg0 + 1);
-    if (temp_t6 == 0x2D) {
-        if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
-            temp_v0->actorKey = arg1->unk_09;
-        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
-            EffectOwner *dst = temp_v0;
+    eventId32 = eventId;
+    owner = (EffectOwner *)(effect + 1);
+    if (eventId32 == 0x2D) {
+        if ((s32)owner->actor == payload->subject.address) {
+            owner->actor = (struct Actor *)payload->unk_04.address;
+            owner->actorKey = payload->unk_09;
+        } else if ((s32)owner->actor == payload->unk_04.address) {
+            EffectOwner *dst = owner;
 
-            dst->actor = (struct Actor *)arg1->subject.address;
-            dst->actorKey = arg1->unk_08;
+            dst->actor = (struct Actor *)payload->subject.address;
+            dst->actorKey = payload->unk_08;
         }
-    } else if (temp_t6 == 0) {
-        s32 temp_v1 = arg1->subject.address;
+    } else if (eventId32 == 0) {
+        s32 subjectAddress = payload->subject.address;
 
-        if ((temp_v1 == (s32)temp_v0->actor) ||
-            (arg1->unk_04.key == temp_v0->actorKey)) {
-            effect_destroy(arg0);
+        if ((subjectAddress == (s32)owner->actor) ||
+            (payload->unk_04.key == owner->actorKey)) {
+            effect_destroy(effect);
         }
     }
 }
-void actor_side_dust_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 temp_t6;
-    EffectOwner *temp_v0;
+void actor_side_dust_event(TimedEffect *effect, EffectEvent *payload, u8 eventId) {
+    s32 eventId32;
+    EffectOwner *owner;
 
-    temp_t6 = arg2;
-    temp_v0 = (EffectOwner *)(arg0 + 1);
-    if (temp_t6 == 0x2D) {
-        if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
-            temp_v0->actorKey = arg1->unk_09;
-        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
-            EffectOwner *dst = temp_v0;
+    eventId32 = eventId;
+    owner = (EffectOwner *)(effect + 1);
+    if (eventId32 == 0x2D) {
+        if ((s32)owner->actor == payload->subject.address) {
+            owner->actor = (struct Actor *)payload->unk_04.address;
+            owner->actorKey = payload->unk_09;
+        } else if ((s32)owner->actor == payload->unk_04.address) {
+            EffectOwner *dst = owner;
 
-            dst->actor = (struct Actor *)arg1->subject.address;
-            dst->actorKey = arg1->unk_08;
+            dst->actor = (struct Actor *)payload->subject.address;
+            dst->actorKey = payload->unk_08;
         }
-    } else if (temp_t6 == 0) {
-        s32 temp_v1 = arg1->subject.address;
+    } else if (eventId32 == 0) {
+        s32 subjectAddress = payload->subject.address;
 
-        if ((temp_v1 == (s32)temp_v0->actor) ||
-            (arg1->unk_04.key == temp_v0->actorKey)) {
-            effect_destroy(arg0);
+        if ((subjectAddress == (s32)owner->actor) ||
+            (payload->unk_04.key == owner->actorKey)) {
+            effect_destroy(effect);
         }
     }
 }

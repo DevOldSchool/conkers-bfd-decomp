@@ -1730,26 +1730,26 @@ void *model_effect_create_expanding(void *arg0, f32 duration, f32 arg2, f32 alph
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-s32 model_effect_update_expanding(ModelEffect *arg0) {
-    f32 temp_fv1;
-    Game1541B8Extra *temp_v0;
+s32 model_effect_update_expanding(ModelEffect *effect) {
+    f32 currentScale;
+    Game1541B8Extra *expansion;
 
-    temp_v0 = (Game1541B8Extra *)(arg0 + 1);
-    temp_fv1 = temp_v0->size * sqrtf(temp_v0->elapsed);
-    arg0->xzScale = temp_fv1;
-    if (!(temp_v0->mode & 1)) {
-        arg0->yScale = temp_fv1;
+    expansion = (Game1541B8Extra *)(effect + 1);
+    currentScale = expansion->size * sqrtf(expansion->elapsed);
+    effect->xzScale = currentScale;
+    if (!(expansion->mode & 1)) {
+        effect->yScale = currentScale;
     }
     {
-        f32 elapsed = temp_v0->elapsed;
-    arg0->alpha = (s8)(u32)(temp_v0->alpha - (temp_v0->decay * elapsed * elapsed));
-    temp_v0->elapsed += gFrameTimeStep;
-    if (temp_v0->duration < temp_v0->elapsed) {
+        f32 elapsed = expansion->elapsed;
+    effect->alpha = (s8)(u32)(expansion->alpha - (expansion->decay * elapsed * elapsed));
+    expansion->elapsed += gFrameTimeStep;
+    if (expansion->duration < expansion->elapsed) {
         return 0;
     }
-    arg0->rotation.x += arg0->rotationSpeed.x * gFrameTimeStep;
-    arg0->rotation.y += arg0->rotationSpeed.y * gFrameTimeStep;
-    arg0->rotation.z += arg0->rotationSpeed.z * gFrameTimeStep;
+    effect->rotation.x += effect->rotationSpeed.x * gFrameTimeStep;
+    effect->rotation.y += effect->rotationSpeed.y * gFrameTimeStep;
+    effect->rotation.z += effect->rotationSpeed.z * gFrameTimeStep;
     return 1;
     }
 }
@@ -1877,22 +1877,22 @@ void *model_effect_create_pulse(Vec3f *arg0, f32 timer, f32 arg2,
 /* Call context: sinf: unique active project prototype */
 f32 sinf(f32);
 
-s32 model_effect_update_pulse(ModelEffect *arg0) {
+s32 model_effect_update_pulse(ModelEffect *effect) {
     f32 scale;
     Game17CAF0Pulse *pulse;
 
-    pulse = (Game17CAF0Pulse *)(arg0 + 1);
+    pulse = (Game17CAF0Pulse *)(effect + 1);
     scale = sinf(pulse->angle);
-    arg0->xzScale = arg0->yScale = pulse->size * scale;
-    arg0->alpha = (u32)(((u32)pulse->alpha & 0xFF) * scale);
+    effect->xzScale = effect->yScale = pulse->size * scale;
+    effect->alpha = (u32)(((u32)pulse->alpha & 0xFF) * scale);
     pulse->timer -= gFrameTimeStep;
     if (pulse->timer <= 0.0f) {
         return 0;
     }
     pulse->angle += pulse->angleSpeed * gFrameTimeStep;
-    arg0->rotation.x += arg0->rotationSpeed.x * gFrameTimeStep;
-    arg0->rotation.y += arg0->rotationSpeed.y * gFrameTimeStep;
-    arg0->rotation.z += arg0->rotationSpeed.z * gFrameTimeStep;
+    effect->rotation.x += effect->rotationSpeed.x * gFrameTimeStep;
+    effect->rotation.y += effect->rotationSpeed.y * gFrameTimeStep;
+    effect->rotation.z += effect->rotationSpeed.z * gFrameTimeStep;
     return 1;
 }
 

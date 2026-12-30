@@ -201,7 +201,7 @@ s32 drifting_model_update_fade_and_sound(DriftingModel *model) {
 }
 
 
-void drifting_model_event(DriftingModel *model, u8 arg1, u8 eventId) {
+void drifting_model_event(DriftingModel *model, u8 payloadByte, u8 eventId) {
     DriftingModelMotion *motion = &model->motion;
 
     if (eventId == 0x4E) {

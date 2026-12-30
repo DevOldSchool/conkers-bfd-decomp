@@ -183,7 +183,7 @@ typedef struct ElectricZoneState { u8 unk_0[0x14]; u8 disabled; } ElectricZoneSt
 typedef struct ElectricRingEventState { ElectricZoneState *owner; u16 unk4; u8 unk_6[2]; s16 timer; u8 unk_A[2]; u8 unkC; u8 unk_D[0x63]; s32 *unk70; } ElectricRingEventState;
 typedef struct ElectricRingEventTarget { u8 unk_0[0x28]; ElectricRingEventState *stateStart; } ElectricRingEventTarget;
 
-void electric_arc_emitter_event(ElectricRingEventTarget *emitter, s32 arg1, u8 eventId) {
+void electric_arc_emitter_event(ElectricRingEventTarget *emitter, s32 payload, u8 eventId) {
     ElectricRingEventState *state = (ElectricRingEventState *)&emitter->stateStart;
     if ((eventId == 0x38) && (state->owner->disabled == 1)) {
         state->timer = 300;
@@ -377,7 +377,7 @@ void bullet_end_hole_and_fragments(BulletImpactEffect *bullet) {
 
 void electric_danger_emit_burst(TimedEffect *);
 
-void electric_danger_event(TimedEffect *effect, s32 arg1, u8 eventId) {
+void electric_danger_event(TimedEffect *effect, s32 payload, u8 eventId) {
     u8 *part = (u8 *)(effect + 1);
 
     if ((s32)eventId == 0x38) {

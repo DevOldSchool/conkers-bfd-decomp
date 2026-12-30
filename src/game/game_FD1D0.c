@@ -150,17 +150,17 @@ typedef void (*GameFD1D0Callback)(GameFD1D0State *);
 void caption_show_next_line(GameFD1D0State *);
 extern GameFD1D0Callback gCaptionEventCallbacks[];
 
-void caption_event(GameFD1D0State *arg0, u8 *arg1, u8 arg2) {
+void caption_event(GameFD1D0State *effect, u8 *payload, u8 eventId) {
     GameFD1D0Callback callback;
 
-    if (arg2 == 0x51) {
-        if (*arg1 == arg0->text.field_0) {
-            caption_show_next_line(arg0);
+    if (eventId == 0x51) {
+        if (*payload == effect->text.field_0) {
+            caption_show_next_line(effect);
         }
     } else {
-        callback = gCaptionEventCallbacks[arg0->text.mode];
+        callback = gCaptionEventCallbacks[effect->text.mode];
         if (callback != 0) {
-            callback(arg0);
+            callback(effect);
         }
     }
 }

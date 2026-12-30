@@ -175,12 +175,12 @@ s32 actor_get_fragment_effect_profile_index(Actor *actor) {
         return 0x63;
     }
 }
-s32 quad_effect_update_fade_out(QuadEffect *arg0) {
+s32 quad_effect_update_fade_out(QuadEffect *effect) {
     short timer;
 
-    timer = arg0->timer;
+    timer = effect->timer;
     if (timer < 0x20) {
-        arg0->alpha = (char)(timer * 8);
+        effect->alpha = (char)(timer * 8);
     }
     return 1;
 }
@@ -326,11 +326,11 @@ s32 blood_drip_draw(s32 displayList, BloodDripEffect *effect, s32 view) {
     effect->flags = (u8)(effect->flags & 0xFFEF);
     return displayList;
 }
-void blood_drip_free_later(void *arg0) {
-    effect_free_later(arg0);
+void blood_drip_free_later(void *effect) {
+    effect_free_later(effect);
 }
-void blood_drip_free(void *arg0) {
-    effect_free(arg0);
+void blood_drip_free(void *effect) {
+    effect_free(effect);
 }
 
 void blood_drip_call_free_later(BloodDripEffect *effect) {
@@ -716,11 +716,11 @@ void blood_spray_update(void *effect) {
         effect_destroy(spray);
     }
 }
-void blood_spray_free_later(void *arg0) {
-    effect_free_later(arg0);
+void blood_spray_free_later(void *effect) {
+    effect_free_later(effect);
 }
-void blood_spray_free(void *arg0) {
-    effect_free(arg0);
+void blood_spray_free(void *effect) {
+    effect_free(effect);
 }
 /* extern */
 
@@ -839,8 +839,8 @@ void blood_spray_event_set_1(struct102 *arg0, s32 *arg1, u8 arg2) {
         break;
     }
 }
-s32 blood_spray_update_full_power(f32 *arg0) {
-    arg0[0x1D] = 1.0f;
+s32 blood_spray_update_full_power(f32 *effect) {
+    effect[0x1D] = 1.0f;
     return 1;
 }
 
@@ -1912,8 +1912,8 @@ s32 blood_get_hit_axes(Vec3f *arg0, Vec3f *arg1, Vec3f *direction,
 }
 f32 random_fraction();                                /* extern */
 
-s32 blood_spray_update_random_power(BloodSprayEffect *arg0) {
-    arg0->power = (f32) (((random_fraction() * 50.0f) + 580.0f) * 0.001f);
+s32 blood_spray_update_random_power(BloodSprayEffect *effect) {
+    effect->power = (f32) (((random_fraction() * 50.0f) + 580.0f) * 0.001f);
     return 1;
 }
 typedef struct BloodStruct259 { u8 pad0[0x74]; f32 unk74; } struct259;

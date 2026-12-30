@@ -555,11 +555,11 @@ s32 sprite_effect_damp(SpriteEffect *sprite, s32 previousPosition) {
     vector_damp(&sprite->velocity, *(f32 *)(sprite + 1));
     return 1;
 }
-void sprite_effect_free_later(void *arg0) {
-    effect_free_later(arg0);
+void sprite_effect_free_later(void *effect) {
+    effect_free_later(effect);
 }
-void sprite_effect_free(void *arg0) {
-    effect_free(arg0);
+void sprite_effect_free(void *effect) {
+    effect_free(effect);
 }
 
 void sprite_effect_call_free_later(SpriteEffect *effect) {

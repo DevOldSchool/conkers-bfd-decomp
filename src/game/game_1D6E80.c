@@ -403,10 +403,10 @@ void *actor_create_neck_blood_spray(Actor *arg0, ActorStateEffect *effect) {
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 guRandom(void);
 
-s32 blood_spray_update_with_sound(void *arg0) {
+s32 blood_spray_update_with_sound(void *effect) {
     register BloodSprayEffect *object;
 
-    object = arg0;
+    object = effect;
     ((Game1D6E80SpawnLocals *)(object + 1))->angle = 0;
     if (random_u32() & 1) {
         sound_play(0xA, 0x55F0,
@@ -535,20 +535,20 @@ void actor_state_request_submerged_effects(ActorStateEffect *stateEffect) {
     }
 }
 
-void blood_spray_free_later_owned(BloodSprayEffect *arg0) {
-    ActorSurfaceEffects *temp_v0;
+void blood_spray_free_later_owned(BloodSprayEffect *effect) {
+    ActorSurfaceEffects *surfaceEffects;
 
-    temp_v0 = (ActorSurfaceEffects *)(*(ActorStateEffect **)(arg0 + 1) + 1);
-    temp_v0->neckSpray = 0;
-    blood_spray_free_later(arg0);
+    surfaceEffects = (ActorSurfaceEffects *)(*(ActorStateEffect **)(effect + 1) + 1);
+    surfaceEffects->neckSpray = 0;
+    blood_spray_free_later(effect);
 }
 
-void blood_spray_free_owned(BloodSprayEffect *arg0) {
-    ActorSurfaceEffects *temp_v0;
+void blood_spray_free_owned(BloodSprayEffect *effect) {
+    ActorSurfaceEffects *surfaceEffects;
 
-    temp_v0 = (ActorSurfaceEffects *)(*(ActorStateEffect **)(arg0 + 1) + 1);
-    temp_v0->neckSpray = 0;
-    blood_spray_free(arg0);
+    surfaceEffects = (ActorSurfaceEffects *)(*(ActorStateEffect **)(effect + 1) + 1);
+    surfaceEffects->neckSpray = 0;
+    blood_spray_free(effect);
 }
 s32 blood_spray_check_active(BloodSprayEffect *arg0) {
     s32 var_v1;

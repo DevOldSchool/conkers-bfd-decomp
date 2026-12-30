@@ -145,31 +145,31 @@ void actor_ground_spray_update(Game1028F0Effect *arg0) {
         }
     }
 }
-void actor_ground_spray_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_ground_spray_event(TimedEffect *effect, EffectEvent *payload, u8 eventId) {
     Game1028F0D5440Packet *state;
     Actor *other;
 
-    state = (Game1028F0D5440Packet *)(arg0 + 1);
-    if ((arg2 == 0) || (arg2 == 0x2F) || (arg2 == 3)) {
-        other = arg1->subject.actor;
-        if ((other == state->owner) || (arg1->unk_04.key == state->type)) {
-            effect_destroy(arg0);
+    state = (Game1028F0D5440Packet *)(effect + 1);
+    if ((eventId == 0) || (eventId == 0x2F) || (eventId == 3)) {
+        other = payload->subject.actor;
+        if ((other == state->owner) || (payload->unk_04.key == state->type)) {
+            effect_destroy(effect);
         }
-    } else if (arg2 == 0x2D) {
-        if (state->owner == arg1->subject.actor) {
-            state->owner = arg1->unk_04.actor;
-            state->type = arg1->unk_09;
-        } else if (state->owner == arg1->unk_04.actor) {
-            state->owner = arg1->subject.actor;
-            state->type = arg1->unk_08;
+    } else if (eventId == 0x2D) {
+        if (state->owner == payload->subject.actor) {
+            state->owner = payload->unk_04.actor;
+            state->type = payload->unk_09;
+        } else if (state->owner == payload->unk_04.actor) {
+            state->owner = payload->subject.actor;
+            state->type = payload->unk_08;
         }
     }
 }
-void actor_ground_spray_free_later(void *arg0) {
-    timed_effect_free_later(arg0);
+void actor_ground_spray_free_later(void *effect) {
+    timed_effect_free_later(effect);
 }
-void actor_ground_spray_free(void *arg0) {
-    timed_effect_free(arg0);
+void actor_ground_spray_free(void *effect) {
+    timed_effect_free(effect);
 }
 typedef struct FragmentRayHit {
     s16 unk_00;

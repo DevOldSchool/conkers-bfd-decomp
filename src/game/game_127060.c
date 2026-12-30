@@ -562,9 +562,9 @@ void zone_drifting_model_emitter_update(ZoneDriftEmitter *effect) {
     }
 }
 
-void zone_drifting_model_emitter_event(void *arg0, s32 arg1, u8 arg2) {
-    if ((arg2 == 0x4E) || (arg2 == 0x4F)) {
-        effect_destroy(arg0);
+void zone_drifting_model_emitter_event(void *effect, s32 payload, u8 eventId) {
+    if ((eventId == 0x4E) || (eventId == 0x4F)) {
+        effect_destroy(effect);
     }
 }
 

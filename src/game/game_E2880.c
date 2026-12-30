@@ -100,35 +100,35 @@ void electric_shock_release_points(u8 *effect) {
     emission_points_release(6);
 }
 
-void actor_electric_shock_free_later(void *arg0) {
-    electric_shock_release_points(arg0);
-    timed_effect_free_later(arg0);
+void actor_electric_shock_free_later(void *effect) {
+    electric_shock_release_points(effect);
+    timed_effect_free_later(effect);
 }
-void actor_electric_shock_free(void *arg0) {
-    electric_shock_release_points(arg0);
-    timed_effect_free(arg0);
+void actor_electric_shock_free(void *effect) {
+    electric_shock_release_points(effect);
+    timed_effect_free(effect);
 }
 /* Call context: effect_destroy: unique active declaration in the allowed source */
 
-void actor_electric_shock_event(u8 *arg0, u8 *arg1, u8 arg2) {
-    s32 temp_t6;
-    EffectOwner *temp_v0;
+void actor_electric_shock_event(u8 *effect, u8 *payload, u8 eventId) {
+    s32 eventId32;
+    EffectOwner *owner;
 
-    temp_t6 = arg2;
-    temp_v0 = (EffectOwner *)((TimedEffect *)arg0 + 1);
-    if (temp_t6 == 0) {
-        s32 temp_v1 = ((EffectEvent *)arg1)->subject.address;
+    eventId32 = eventId;
+    owner = (EffectOwner *)((TimedEffect *)effect + 1);
+    if (eventId32 == 0) {
+        s32 subjectAddress = ((EffectEvent *)payload)->subject.address;
 
-        if ((temp_v1 == (s32)temp_v0->actor) || (((EffectEvent *)arg1)->unk_04.key == temp_v0->actorKey)) {
-            effect_destroy(arg0);
+        if ((subjectAddress == (s32)owner->actor) || (((EffectEvent *)payload)->unk_04.key == owner->actorKey)) {
+            effect_destroy(effect);
         }
-    } else if (temp_t6 == 0x2D) {
-        if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->subject.address) {
-            temp_v0->actor = (Actor *)((EffectEvent *)arg1)->unk_04.address;
-            temp_v0->actorKey = ((EffectEvent *)arg1)->unk_09;
-        } else if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->unk_04.address) {
-            temp_v0->actor = (Actor *)((EffectEvent *)arg1)->subject.address;
-            temp_v0->actorKey = ((EffectEvent *)arg1)->unk_08;
+    } else if (eventId32 == 0x2D) {
+        if ((s32)owner->actor == ((EffectEvent *)payload)->subject.address) {
+            owner->actor = (Actor *)((EffectEvent *)payload)->unk_04.address;
+            owner->actorKey = ((EffectEvent *)payload)->unk_09;
+        } else if ((s32)owner->actor == ((EffectEvent *)payload)->unk_04.address) {
+            owner->actor = (Actor *)((EffectEvent *)payload)->subject.address;
+            owner->actorKey = ((EffectEvent *)payload)->unk_08;
         }
     }
 }

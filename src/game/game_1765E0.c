@@ -105,13 +105,13 @@ void timed_effect_release_slots(u8 *arg0) {
     effect_release_slots(arg0 + 0x14, arg0);
 }
 
-void timed_effect_free_later(void *arg0) {
-    timed_effect_release_slots(arg0);
-    effect_free_later(arg0);
+void timed_effect_free_later(void *effect) {
+    timed_effect_release_slots(effect);
+    effect_free_later(effect);
 }
-void timed_effect_free(void *arg0) {
-    timed_effect_release_slots(arg0);
-    effect_free(arg0);
+void timed_effect_free(void *effect) {
+    timed_effect_release_slots(effect);
+    effect_free(effect);
 }
 typedef struct Game1765E0State {
     u8 pad_0[0x13];

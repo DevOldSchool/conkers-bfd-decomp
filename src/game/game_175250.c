@@ -41,22 +41,22 @@ void *trail_effect_create_with_motion(TrailEffectParams *params, TrailMotionPara
 }
 typedef s32 (*Game175250Callback)();
 
-s8 trail_motion_update(TrailEffect *arg0) {
-    TrailMotion *motion = arg0->data;
+s8 trail_motion_update(TrailEffect *trail) {
+    TrailMotion *motion = trail->data;
     s8 state = 0;
     u8 index;
     TrailMotionPoint *points;
 
     index = motion->update;
     if (index != 0) {
-        if (gTrailMotionUpdateCallbacks[index](arg0) == 0) {
+        if (gTrailMotionUpdateCallbacks[index](trail) == 0) {
             state = 1;
         }
     }
     index = motion->callback;
     // RULE-EXCEPTION: mixed zero spellings, !state here and state == 0 below keep IDO from sharing one sltiu; one spelling hoists sltiu a3,a2,1 above the flags test (reference bnez a2 at 0x15147F58) and scores 1244
     if (index != 0 && !state) {
-        if (gTrailMotionUpdateCallbacks2[index](arg0) == 0) {
+        if (gTrailMotionUpdateCallbacks2[index](trail) == 0) {
             state = 1;
         }
     }
@@ -64,7 +64,7 @@ s8 trail_motion_update(TrailEffect *arg0) {
         s16 count;
         s32 product;
 
-        count = arg0->timer;
+        count = trail->timer;
         if (count < motion->fadeOutStart) {
             product = count * motion->fadeOutRate;
             if (product < motion->alpha) {
@@ -75,17 +75,18 @@ s8 trail_motion_update(TrailEffect *arg0) {
     if (state != 0) {
         index = motion->endCallback;
         if (index != 0) {
-            gTrailMotionEndCallbacks[index](arg0, state == 0, state);
+            gTrailMotionEndCallbacks[index](trail, state == 0, state);
         }
     }
-    points = arg0->points;
-    if (arg0->count > 0) {
-        // RULE-EXCEPTION: (u32) byte arithmetic as in trail_motion_grow; points + arg0->tail swaps addu t8,v0,t7 at 0x15147FEC (scores 10)
-        arg0->lightPosition = *(Vec3f *)((u32)points + arg0->tail * 0x14);
+    points = trail->points;
+    if (trail->count > 0) {
+        // RULE-EXCEPTION: (u32) byte arithmetic as in trail_motion_grow. Using points + trail->tail
+        // swaps addu t8,v0,t7 at 0x15147FEC (score 10).
+        trail->lightPosition = *(Vec3f *)((u32)points + trail->tail * 0x14);
     } else {
-        arg0->lightPosition.x = 0.0f;
-        arg0->lightPosition.y = 0.0f;
-        arg0->lightPosition.z = 0.0f;
+        trail->lightPosition.x = 0.0f;
+        trail->lightPosition.y = 0.0f;
+        trail->lightPosition.z = 0.0f;
     }
     return state == 0;
 }
@@ -541,8 +542,8 @@ s32 trail_motion_fade(TrailEffect *arg0) {
     }
     return 1;
 }
-void trail_motion_free(void *arg0) {
-    trail_effect_free_later(arg0);
+void trail_motion_free(void *effect) {
+    trail_effect_free_later(effect);
 }
 
 s32 actor_trail_grow_from_box(TrailEffect *);

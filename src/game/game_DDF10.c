@@ -72,8 +72,8 @@ void transport_spray_create(Actor *owner, u8 eventKey, s32 group) {
         memcpy(effect + 1, &packet, 0xC);
     }
 }
-void transport_spray_event(s32 arg0, s32 arg1, u8 arg2) {
-    effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+void transport_spray_event(s32 effect, s32 payload, u8 eventId) {
+    effect_follow_owner_event(payload, eventId, effect + 0x28, effect + 0x2C, effect);
 }
 void transport_spray_sample_edge(Actor *, Actor *, f32 *, f32 *, f32 *, s16 *);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);

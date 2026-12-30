@@ -386,13 +386,13 @@ void *quad_effect_create_on_triangle_alt(QuadEffectParams *params, s32 arg1, u8 
     }
     return result;
 }
-void quad_effect_free_later(void *arg0) {
-    quad_effect_release_lights(arg0);
-    effect_free_later(arg0);
+void quad_effect_free_later(void *effect) {
+    quad_effect_release_lights(effect);
+    effect_free_later(effect);
 }
-void quad_effect_free(void *arg0) {
-    quad_effect_release_lights(arg0);
-    effect_free(arg0);
+void quad_effect_free(void *effect) {
+    quad_effect_release_lights(effect);
+    effect_free(effect);
 }
 void memory_set_tag(void *, s32);
 
@@ -433,15 +433,15 @@ void quad_effect_call_free(QuadEffect *effect) {
 void beam_effect_release_slots(u8 *arg0) {
     effect_release_slots(arg0 + 0x100, arg0);
 }
-void beam_effect_free_later(void *arg0) {
-    beam_effect_release_slots(arg0);
-    beam_effect_release_lights(arg0);
-    effect_free_later(arg0);
+void beam_effect_free_later(void *effect) {
+    beam_effect_release_slots(effect);
+    beam_effect_release_lights(effect);
+    effect_free_later(effect);
 }
-void beam_effect_free(void *arg0) {
-    beam_effect_release_slots(arg0);
-    beam_effect_release_lights(arg0);
-    effect_free(arg0);
+void beam_effect_free(void *effect) {
+    beam_effect_release_slots(effect);
+    beam_effect_release_lights(effect);
+    effect_free(effect);
 }
 void beam_effect_release_lights(BeamEffect *arg0) {
     s32 i;
@@ -1049,26 +1049,26 @@ dispatch:
 void beam_effect_ignore_event(s32 beam, s32 event, s32 kind) {
 }
 
-void beam_effect_follow_owner_event(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void beam_effect_follow_owner_event(BeamEffect *effect, EffectEvent *payload, u8 eventId) {
     EffectOwner *state;
 
-    state = (EffectOwner *)(arg0 + 1);
-    if (arg2 == 0x1A) {
-        if ((arg1->subject.address == *(s32 *)state) ||
-            (state->actorKey == arg1->unk_04.key)) {
-            effect_destroy(arg0);
+    state = (EffectOwner *)(effect + 1);
+    if (eventId == 0x1A) {
+        if ((payload->subject.address == *(s32 *)state) ||
+            (state->actorKey == payload->unk_04.key)) {
+            effect_destroy(effect);
         }
         return;
     }
-    if (arg2 != 0x2D) {
+    if (eventId != 0x2D) {
         return;
     }
-    if (arg1->subject.address == *(s32 *)state) {
-        *(s32 *)state = arg1->unk_04.address;
-        state->actorKey = arg1->unk_09;
-    } else if (arg1->unk_04.address == *(s32 *)state) {
-        *(s32 *)state = arg1->subject.address;
-        state->actorKey = arg1->unk_08;
+    if (payload->subject.address == *(s32 *)state) {
+        *(s32 *)state = payload->unk_04.address;
+        state->actorKey = payload->unk_09;
+    } else if (payload->unk_04.address == *(s32 *)state) {
+        *(s32 *)state = payload->subject.address;
+        state->actorKey = payload->unk_08;
     }
 }
 void func_1513E134(void) {

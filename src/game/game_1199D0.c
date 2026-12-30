@@ -151,8 +151,8 @@ void actor_tint_effect_create(Actor *actor, u8 arg1, u8 arg2, u8 arg3,
         memcpy(result + 1, &params, 0xC);
     }
 }
-void actor_tint_effect_event(s32 arg0, s32 arg1, u8 arg2) {
-    effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+void actor_tint_effect_event(s32 effect, s32 payload, u8 eventId) {
+    effect_follow_owner_event(payload, eventId, effect + 0x28, effect + 0x2C, effect);
 }
 
 typedef struct Game1199D0Params {

@@ -102,13 +102,13 @@ void reins_destroy_ropes(TimedEffect *controller) {
     }
 }
 
-void reins_free_later(void *arg0) {
-    reins_destroy(arg0);
-    timed_effect_free_later(arg0);
+void reins_free_later(void *effect) {
+    reins_destroy(effect);
+    timed_effect_free_later(effect);
 }
-void reins_free(void *arg0) {
-    reins_destroy(arg0);
-    timed_effect_free(arg0);
+void reins_free(void *effect) {
+    reins_destroy(effect);
+    timed_effect_free(effect);
 }
 s32 reins_get_state(TimedEffect *controller) {
     Actor *owner;

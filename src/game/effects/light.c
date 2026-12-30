@@ -137,8 +137,8 @@ void light_effect_call_event(void *object, EffectEvent *payload, u8 eventId) {
     }
 }
 
-s32 light_effect_update_tuned_range(LightEffect *arg0) {
-    arg0->light->range =
+s32 light_effect_update_tuned_range(LightEffect *effect) {
+    effect->light->range =
         tuning_value_get(0, "scale", 0, 0xFF, 0xFF, "../Effects/Light/light.c", 0x23F);
     return 1;
 }
@@ -204,42 +204,42 @@ const f32 gLightSwingSpeeds[14] = {
 };
 const Vec3f gSwingLightJointOffset = { 0.0f, 35.0f, 73.0f };
 
-s32 light_effect_swing(LightEffect *arg0) {
-    light_swing_range((LightSwing *)(arg0 + 1), arg0);
+s32 light_effect_swing(LightEffect *effect) {
+    light_swing_range((LightSwing *)(effect + 1), effect);
     return 1;
 }
 void light_flicker_range(LightEffect *, LightFlicker *);
-s32 light_effect_flicker(LightEffect *arg0) {
-    light_flicker_range(arg0, (LightFlicker *)(arg0 + 1));
+s32 light_effect_flicker(LightEffect *effect) {
+    light_flicker_range(effect, (LightFlicker *)(effect + 1));
     return 1;
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_rotate(void *, f32, f32, f32);
 
-s32 light_effect_follow_placed_object(LightEffect *arg0) {
+s32 light_effect_follow_placed_object(LightEffect *effect) {
     PlacedObject **source;
-    PlacedObject *temp_v0;
+    PlacedObject *placedObject;
     struct {
         f32 output[3];
         f32 matrix[16];
     } locals;
 
-    source = (PlacedObject **)(arg0 + 1);
-    temp_v0 = *source;
-    matrix_rotate(locals.matrix, temp_v0->angleX,
-                  temp_v0->angleY,
-                  temp_v0->angleZ);
+    source = (PlacedObject **)(effect + 1);
+    placedObject = *source;
+    matrix_rotate(locals.matrix, placedObject->angleX,
+                  placedObject->angleY,
+                  placedObject->angleZ);
     locals.matrix[12] = (f32)(*source)->x;
     locals.matrix[13] = (f32)(*source)->y;
     locals.matrix[14] = (f32)(*source)->z;
     matrix_transform_point(locals.matrix, gPlacedLightOffset[0], gPlacedLightOffset[1],
                   gPlacedLightOffset[2], &locals.output[0], &locals.output[1],
                   &locals.output[2]);
-    arg0->light->position[0] =
+    effect->light->position[0] =
         (s16)(s32)locals.output[0];
-    arg0->light->position[1] =
+    effect->light->position[1] =
         (s16)(s32)locals.output[1];
-    arg0->light->position[2] =
+    effect->light->position[2] =
         (s16)(s32)locals.output[2];
     return 1;
 }
@@ -255,8 +255,8 @@ typedef struct LightSpark {
 
 void light_spark_start(f32 *, f32 *, f32 *, f32 *, LightEffect *);
 
-s32 light_effect_update_sparks(LightEffect *arg0) {
-    LightSpark *spark = (LightSpark *)(arg0 + 1);
+s32 light_effect_update_sparks(LightEffect *effect) {
+    LightSpark *spark = (LightSpark *)(effect + 1);
     f32 limit;
 
     if (spark->count != 0) {
@@ -267,7 +267,7 @@ s32 light_effect_update_sparks(LightEffect *arg0) {
                 spark->value = spark->peak;
                 spark->count -= 1;
                 if (spark->count != 0) {
-                    light_spark_start(&spark->value, &spark->peak, &spark->speed, &spark->delay, arg0);
+                    light_spark_start(&spark->value, &spark->peak, &spark->speed, &spark->delay, effect);
                 }
             }
         } else {
@@ -275,9 +275,9 @@ s32 light_effect_update_sparks(LightEffect *arg0) {
         }
     } else if (random_fraction() < 0.0050000004f) {
         spark->count = (random_u32() % 5U) + 1;
-        light_spark_start(&spark->value, &spark->peak, &spark->speed, &spark->delay, arg0);
+        light_spark_start(&spark->value, &spark->peak, &spark->speed, &spark->delay, effect);
     }
-    arg0->light->range = (s8)(u32)spark->value;
+    effect->light->range = (s8)(u32)spark->value;
     return 1;
 }
 void light_spark_start(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3,
@@ -344,15 +344,15 @@ LightEffect *light_effect_create_at_joint(Actor *actor, u8 joint, const void *ar
 }
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-u8 light_effect_follow_joint(LightEffect *arg0) {
+u8 light_effect_follow_joint(LightEffect *effect) {
     u8 result;
     s8 selector;
     LightJoint *slot;
     Actor *entity;
 
-    entity = *(Actor **)(arg0 + 1);
+    entity = *(Actor **)(effect + 1);
     result = 1;
-    slot = (LightJoint *)(arg0 + 1);
+    slot = (LightJoint *)(effect + 1);
     if (entity->interaction_state == 0) {
         return 0;
     }
@@ -364,20 +364,20 @@ u8 light_effect_follow_joint(LightEffect *arg0) {
 
         matrix_transform_offset(&slot->offset.x, transformed,
                        (s32)&entity->jointMatrices[slot->joint]);
-        arg0->light->position[0] = (s16)(s32)transformed[0];
-        arg0->light->position[1] = (s16)(s32)transformed[1];
-        arg0->light->position[2] = (s16)(s32)transformed[2];
+        effect->light->position[0] = (s16)(s32)transformed[0];
+        effect->light->position[1] = (s16)(s32)transformed[1];
+        effect->light->position[2] = (s16)(s32)transformed[2];
     } else {
-        arg0->light->position[0] =
+        effect->light->position[0] =
             (s16)(s32)entity->x_position;
-        arg0->light->position[1] =
+        effect->light->position[1] =
             (s16)(s32)entity->y_position;
-        arg0->light->position[2] =
+        effect->light->position[2] =
             (s16)(s32)entity->z_position;
     }
     selector = slot->updateCallback;
     if (selector != -1) {
-        result = gLightEffectJointCallbacks[selector](arg0);
+        result = gLightEffectJointCallbacks[selector](effect);
     }
     return result;
 }
@@ -443,13 +443,13 @@ void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
-s32 light_effect_follow_ray(LightEffect *arg0) {
+s32 light_effect_follow_ray(LightEffect *effect) {
     u8 type;
     Actor *entity;
     LightRay *payload;
 
-    entity = *(Actor **)(arg0 + 1);
-    payload = (LightRay *)(arg0 + 1);
+    entity = *(Actor **)(effect + 1);
+    payload = (LightRay *)(effect + 1);
     if (entity->interaction_state == 0) {
         return 0;
     }
@@ -479,22 +479,22 @@ s32 light_effect_follow_ray(LightEffect *arg0) {
             f32 inverse;
 
             if (vector_normalize(&first.x, &first.x, &length, &inverse) == 0) {
-                arg0->light->position[0] = entity->x_position;
-                arg0->light->position[1] = entity->y_position;
-                arg0->light->position[2] = entity->z_position;
-                arg0->light->range = 0;
-                arg0->light->disabled = 1;
+                effect->light->position[0] = entity->x_position;
+                effect->light->position[1] = entity->y_position;
+                effect->light->position[2] = entity->z_position;
+                effect->light->range = 0;
+                effect->light->disabled = 1;
                 return 1;
             }
         }
         shot_cast_ray(entity, second.x, second.y, second.z, first.x, first.y, first.z, &hit, 0.0f, 0, 0, 1, -1, 0, 0);
         type = hit.type;
         if (type == 0) {
-            arg0->light->position[0] = entity->x_position;
-            arg0->light->position[1] = entity->y_position;
-            arg0->light->position[2] = entity->z_position;
-            arg0->light->range = 0;
-            arg0->light->disabled = 1;
+            effect->light->position[0] = entity->x_position;
+            effect->light->position[1] = entity->y_position;
+            effect->light->position[2] = entity->z_position;
+            effect->light->range = 0;
+            effect->light->disabled = 1;
             return 1;
         }
         if ((payload->flags & 2) && type >= 2) {
@@ -504,9 +504,9 @@ s32 light_effect_follow_ray(LightEffect *arg0) {
                 object->unk2E4.w = 1;
             }
         }
-        arg0->light->position[0] = hit.position.x;
-        arg0->light->position[1] = hit.position.y;
-        arg0->light->position[2] = hit.position.z;
+        effect->light->position[0] = hit.position.x;
+        effect->light->position[1] = hit.position.y;
+        effect->light->position[2] = hit.position.z;
         {
             f32 alpha = payload->rangeScale * hit.distance;
 
@@ -516,15 +516,15 @@ s32 light_effect_follow_ray(LightEffect *arg0) {
             if (alpha < 0.0f) {
                 alpha = 0.0f;
             }
-            arg0->light->range = alpha;
+            effect->light->range = alpha;
         }
-        arg0->light->disabled = 0;
+        effect->light->disabled = 0;
     } else {
-        arg0->light->position[0] = entity->x_position;
-        arg0->light->position[1] = entity->y_position;
-        arg0->light->position[2] = entity->z_position;
-        arg0->light->range = 0;
-        arg0->light->disabled = 1;
+        effect->light->position[0] = entity->x_position;
+        effect->light->position[1] = entity->y_position;
+        effect->light->position[2] = entity->z_position;
+        effect->light->range = 0;
+        effect->light->disabled = 1;
     }
     return 1;
 }
@@ -686,27 +686,27 @@ void light_effect_send_event(u8 arg0, u8 arg1, s32 arg2) {
     effect_send_event_to_type(0x35, (s8 *)&data, arg1);
 }
 
-void light_effect_detach_and_free_later(LightEffect *arg0) {
-    actor_detach_effect(arg0, ((LightOwner *)(arg0 + 1))->actor);
-    light_effect_free_later(arg0);
+void light_effect_detach_and_free_later(LightEffect *effect) {
+    actor_detach_effect(effect, ((LightOwner *)(effect + 1))->actor);
+    light_effect_free_later(effect);
 }
-void light_effect_detach_and_free(LightEffect *arg0) {
-    actor_detach_effect(arg0, ((LightOwner *)(arg0 + 1))->actor);
-    light_effect_free(arg0);
+void light_effect_detach_and_free(LightEffect *effect) {
+    actor_detach_effect(effect, ((LightOwner *)(effect + 1))->actor);
+    light_effect_free(effect);
 }
-void light_effect_detach_ray_and_free_later(LightEffect *arg0) {
-    actor_detach_effect(arg0, ((LightOwner *)(arg0 + 1))->actor);
-    light_effect_free_later(arg0);
+void light_effect_detach_ray_and_free_later(LightEffect *effect) {
+    actor_detach_effect(effect, ((LightOwner *)(effect + 1))->actor);
+    light_effect_free_later(effect);
 }
-void light_effect_detach_ray_and_free(LightEffect *arg0) {
-    actor_detach_effect(arg0, ((LightOwner *)(arg0 + 1))->actor);
-    light_effect_free(arg0);
+void light_effect_detach_ray_and_free(LightEffect *effect) {
+    actor_detach_effect(effect, ((LightOwner *)(effect + 1))->actor);
+    light_effect_free(effect);
 }
-void light_effect_free_later(LightEffect *arg0) {
-    effect_free_later(arg0);
+void light_effect_free_later(LightEffect *effect) {
+    effect_free_later(effect);
 }
-void light_effect_free(LightEffect *arg0) {
-    effect_free(arg0);
+void light_effect_free(LightEffect *effect) {
+    effect_free(effect);
 }
 
 void light_effect_call_free_later(LightEffect *effect) {
@@ -760,7 +760,7 @@ LightEffect *light_effect_create_on_cutscene_track(s32 arg0, s16 timer, u8 arg2,
     return result;
 }
 
-s32 light_effect_follow_cutscene_track(LightEffect *arg0) {
+s32 light_effect_follow_cutscene_track(LightEffect *effect) {
     if (gCutsceneState[0] == 1) {
         GameTrackState *light;
         f32 red;
@@ -769,26 +769,26 @@ s32 light_effect_follow_cutscene_track(LightEffect *arg0) {
         f32 range;
         f32 value;
 
-        light = *(s32 *)(arg0 + 1) + gCutsceneTrackStates[0];
-        arg0->light->position[0] = light->x;
-        arg0->light->position[1] = light->y;
-        arg0->light->position[2] = light->z;
+        light = *(s32 *)(effect + 1) + gCutsceneTrackStates[0];
+        effect->light->position[0] = light->x;
+        effect->light->position[1] = light->y;
+        effect->light->position[2] = light->z;
         red = light->unk_24;
         value = (red < 0.0f) ? 0.0f : (red > 255.0f) ? 255.0f : red;
         light->unk_24 = value;
-        arg0->light->color[0] = value;
+        effect->light->color[0] = value;
         green = light->unk_28;
         value = (green < 0.0f) ? 0.0f : (green > 255.0f) ? 255.0f : green;
         light->unk_28 = value;
-        arg0->light->color[1] = value;
+        effect->light->color[1] = value;
         blue = light->unk_2C;
         value = (blue < 0.0f) ? 0.0f : (blue > 255.0f) ? 255.0f : blue;
         light->unk_2C = value;
-        arg0->light->color[2] = value;
+        effect->light->color[2] = value;
         range = light->unk_18;
         value = (range < 0.0f) ? 0.0f : (range > 255.0f) ? 255.0f : range;
         light->unk_18 = value;
-        arg0->light->range = value;
+        effect->light->range = value;
     }
     return 1;
 }
@@ -820,23 +820,23 @@ LightEffect *light_effect_create_on_actor(Actor *actor, u8 eventCallback, u8 fla
     return result;
 }
 s32 light_move_to_actor(LightEffect *, LightOwner *);
-void light_effect_follow_actor(LightEffect *arg0) {
-    light_move_to_actor(arg0, (LightOwner *)(arg0 + 1));
+void light_effect_follow_actor(LightEffect *effect) {
+    light_move_to_actor(effect, (LightOwner *)(effect + 1));
 }
 
-void light_effect_actor_event(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void light_effect_actor_event(LightEffect *effect, EffectEvent *payload, u8 eventId) {
     void (*callback)(LightEffect *, EffectEvent *, u8);
-    LightOwner *link = (LightOwner *)(arg0 + 1);
+    LightOwner *link = (LightOwner *)(effect + 1);
 
-    if (arg2 == 0) {
-        EffectEvent *event = arg1;
+    if (eventId == 0) {
+        EffectEvent *event = payload;
 
         // RULE-EXCEPTION: operand order, 0x15161F70 lw $t7,0x0($v0) loads link->actor before the actor of the event; writing link->actor first swaps t7/t8 and scores 20
         if (event->subject.actor == link->actor || event->unk_04.key == link->uniqueId) {
-            effect_destroy(arg0);
+            effect_destroy(effect);
         }
-    } else if (arg2 == 0x2D) {
-        EffectEvent *event = arg1;
+    } else if (eventId == 0x2D) {
+        EffectEvent *event = payload;
 
         if (link->actor == event->subject.actor) {
             link->actor = event->unk_04.actor;
@@ -846,9 +846,9 @@ void light_effect_actor_event(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
             link->uniqueId = event->unk_08;
         }
     }
-    callback = gLightEffectActorEventCallbacks[((LightOwner *)(arg0 + 1))->eventCallback];
+    callback = gLightEffectActorEventCallbacks[((LightOwner *)(effect + 1))->eventCallback];
     if (callback != 0) {
-        callback(arg0, arg1, arg2);
+        callback(effect, payload, eventId);
     }
 }
 
@@ -1322,13 +1322,13 @@ LightEffect *light_effect_create_swing(PointLight *light, u8 preset, u8 callback
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);
 
-s32 light_effect_update_half_swing(LightEffect *arg0) {
-    LightSwing *state = (LightSwing *)(arg0 + 1);
+s32 light_effect_update_half_swing(LightEffect *effect) {
+    LightSwing *state = (LightSwing *)(effect + 1);
     f32 value;
     f32 angle;
 
     value = sinf(state->angle);
-    arg0->light->range = (u32)(state->middle + state->amplitude * value);
+    effect->light->range = (u32)(state->middle + state->amplitude * value);
     state->angle += state->speed * gFrameTimeStep;
     angle = math_wrap_two_pi(state->angle);
     state->angle = angle;
@@ -1366,33 +1366,33 @@ typedef struct LightLevelRow {
     f32 scale;
 } LightLevelRow;
 
-s32 light_effect_follow_pulse_track(LightEffect *arg0) {
-    LightLevelRow *temp_v1;
-    s32 sp20[3];
-    f32 sp1C;
+s32 light_effect_follow_pulse_track(LightEffect *effect) {
+    LightLevelRow *track;
+    s32 color[3];
+    f32 level;
 
-    temp_v1 = (LightLevelRow *)(arg0 + 1);
-    pulse_track_get_color(((LightLevelRow *)(arg0 + 1))->row, sp20);
-    pulse_track_get_level(temp_v1->row, &sp1C);
-    arg0->light->range = temp_v1->base + (temp_v1->scale * sp1C);
+    track = (LightLevelRow *)(effect + 1);
+    pulse_track_get_color(((LightLevelRow *)(effect + 1))->row, color);
+    pulse_track_get_level(track->row, &level);
+    effect->light->range = track->base + (track->scale * level);
     return 1;
 }
-void light_effect_switch_event(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    if (arg2 == 0x27) {
-        arg0->light->disabled = 1;
+void light_effect_switch_event(LightEffect *effect, EffectEvent *payload, u8 eventId) {
+    if (eventId == 0x27) {
+        effect->light->disabled = 1;
         return;
     }
-    if (arg2 == 0x28) {
-        arg0->light->disabled = 0;
+    if (eventId == 0x28) {
+        effect->light->disabled = 0;
     }
 }
-void light_effect_inverse_switch_event(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    if (arg2 == 0x27) {
-        arg0->light->disabled = 0;
+void light_effect_inverse_switch_event(LightEffect *effect, EffectEvent *payload, u8 eventId) {
+    if (eventId == 0x27) {
+        effect->light->disabled = 0;
         return;
     }
-    if (arg2 == 0x28) {
-        arg0->light->disabled = 1;
+    if (eventId == 0x28) {
+        effect->light->disabled = 1;
     }
 }
 
@@ -1514,87 +1514,87 @@ s32 light_move_to_actor(LightEffect *arg0, LightOwner *arg1) {
     return 1;
 }
 
-void light_effect_joint_event(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void light_effect_joint_event(LightEffect *effect, EffectEvent *payload, u8 eventId) {
     void (*callback)(LightEffect *, EffectEvent *, u8);
-    s32 temp_t6;
-    LightOwner *temp_v0;
+    s32 eventId32;
+    LightOwner *owner;
 
-    temp_t6 = arg2;
-    temp_v0 = (LightOwner *)(arg0 + 1);
-    if (temp_t6 == 0) {
-        Actor *actor = arg1->subject.actor;
+    eventId32 = eventId;
+    owner = (LightOwner *)(effect + 1);
+    if (eventId32 == 0) {
+        Actor *actor = payload->subject.actor;
 
-        if ((actor == temp_v0->actor) ||
-            (arg1->unk_04.key == temp_v0->uniqueId)) {
-            effect_destroy(arg0);
+        if ((actor == owner->actor) ||
+            (payload->unk_04.key == owner->uniqueId)) {
+            effect_destroy(effect);
         }
-    } else if (temp_t6 == 0x2D) {
-        if (temp_v0->actor == arg1->subject.actor) {
-            temp_v0->actor = arg1->unk_04.actor;
-            temp_v0->uniqueId = arg1->unk_09;
-        } else if (temp_v0->actor == arg1->unk_04.actor) {
-            LightOwner *dst = temp_v0;
+    } else if (eventId32 == 0x2D) {
+        if (owner->actor == payload->subject.actor) {
+            owner->actor = payload->unk_04.actor;
+            owner->uniqueId = payload->unk_09;
+        } else if (owner->actor == payload->unk_04.actor) {
+            LightOwner *dst = owner;
 
-            dst->actor = arg1->subject.actor;
-            dst->uniqueId = arg1->unk_08;
+            dst->actor = payload->subject.actor;
+            dst->uniqueId = payload->unk_08;
         }
     } else {
-        callback = gLightEffectJointEventCallbacks[((LightJoint *)(arg0 + 1))->eventCallback];
+        callback = gLightEffectJointEventCallbacks[((LightJoint *)(effect + 1))->eventCallback];
         if (callback != 0) {
-            callback(arg0, arg1, arg2);
+            callback(effect, payload, eventId);
         }
     }
 }
 void placed_object_transform_point_list(PlacedObject *, void **, f32 **, s32);
 
-void light_effect_joint_destroy_event(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void light_effect_joint_destroy_event(LightEffect *effect, EffectEvent *payload, u8 eventId) {
     LightOwner *record;
-    LightOwner *own = (LightOwner *)(arg0 + 1);
+    LightOwner *own = (LightOwner *)(effect + 1);
     Actor *recordOwner;
     Actor *owner;
     u8 recordType;
     u8 ownType;
 
-    if (arg2 == 0x29) {
-        record = arg1->unk_04.object;
+    if (eventId == 0x29) {
+        record = payload->unk_04.object;
         recordOwner = record->actor;
         owner = own->actor;
         ownType = own->uniqueId;
         recordType = record->uniqueId;
         if (owner == recordOwner || ownType == recordType || owner->unique_id == recordType) {
-            effect_destroy(arg0);
+            effect_destroy(effect);
         }
     }
 }
 
-void light_effect_ray_event(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void light_effect_ray_event(LightEffect *effect, EffectEvent *payload, u8 eventId) {
     void (*callback)(LightEffect *, EffectEvent *, u8);
-    s32 temp_t6;
-    LightOwner *temp_v0;
+    s32 eventId32;
+    LightOwner *owner;
 
-    temp_t6 = arg2;
-    temp_v0 = (LightOwner *)(arg0 + 1);
-    if (temp_t6 == 0) {
-        Actor *actor = arg1->subject.actor;
+    eventId32 = eventId;
+    owner = (LightOwner *)(effect + 1);
+    if (eventId32 == 0) {
+        Actor *actor = payload->subject.actor;
 
-        if ((actor == temp_v0->actor) ||
-            (arg1->unk_04.key == temp_v0->uniqueId)) {
-            effect_destroy(arg0);
+        if ((actor == owner->actor) ||
+            (payload->unk_04.key == owner->uniqueId)) {
+            effect_destroy(effect);
         }
-    } else if (temp_t6 == 0x2D) {
-        if (temp_v0->actor == arg1->subject.actor) {
-            temp_v0->actor = arg1->unk_04.actor;
-            temp_v0->uniqueId = arg1->unk_09;
-        } else if (temp_v0->actor == arg1->unk_04.actor) {
-            LightOwner *dst = temp_v0;
+    } else if (eventId32 == 0x2D) {
+        if (owner->actor == payload->subject.actor) {
+            owner->actor = payload->unk_04.actor;
+            owner->uniqueId = payload->unk_09;
+        } else if (owner->actor == payload->unk_04.actor) {
+            LightOwner *dst = owner;
 
-            dst->actor = arg1->subject.actor;
-            dst->uniqueId = arg1->unk_08;
+            dst->actor = payload->subject.actor;
+            dst->uniqueId = payload->unk_08;
         }
     } else {
-        callback = gLightEffectRayEventCallbacks[((LightRay *)(arg0 + 1))->eventCallback];
+        callback = gLightEffectRayEventCallbacks[((LightRay *)(effect + 1))->eventCallback];
         if (callback != 0) {
-            callback(arg0, arg1, arg2);
+            callback(effect, payload, eventId);
         }
     }
 }
@@ -1630,32 +1630,32 @@ LightEffect *light_effect_create_fade(PointLight *light, u8 arg1, u8 arg2, s32 g
     return result;
 }
 
-s32 light_effect_update_fade(LightEffect *arg0) {
+s32 light_effect_update_fade(LightEffect *effect) {
     f32 value;
 
-    arg0->light->range = (s8)(u32)((LightFade *)(arg0 + 1))->range;
-    value = ((LightFade *)(arg0 + 1))->range;
-    ((LightFade *)(arg0 + 1))->range = value - (value * 0.70000005f);
+    effect->light->range = (s8)(u32)((LightFade *)(effect + 1))->range;
+    value = ((LightFade *)(effect + 1))->range;
+    ((LightFade *)(effect + 1))->range = value - (value * 0.70000005f);
     return 1;
 }
-void light_effect_fade_event(LightEffect *arg0, LightFadeEvent *arg1, u8 arg2) {
-    LightFade *temp_v0;
+void light_effect_fade_event(LightEffect *effect, LightFadeEvent *payload, u8 eventId) {
+    LightFade *fade;
 
-    temp_v0 = (LightFade *)(arg0 + 1);
-    if ((arg2 == 0x33) &&
-        (temp_v0->selector == arg1->selector)) {
-        temp_v0->range = arg1->value;
-        arg0->light->color[0] = arg1->color[0];
-        arg0->light->color[1] = arg1->color[1];
-        arg0->light->color[2] = arg1->color[2];
+    fade = (LightFade *)(effect + 1);
+    if ((eventId == 0x33) &&
+        (fade->selector == payload->selector)) {
+        fade->range = payload->value;
+        effect->light->color[0] = payload->color[0];
+        effect->light->color[1] = payload->color[1];
+        effect->light->color[2] = payload->color[2];
     }
 }
-void light_effect_ray_set_hidden_event(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    LightRay *state = (LightRay *)(arg0 + 1);
+void light_effect_ray_set_hidden_event(LightEffect *effect, EffectEvent *payload, u8 eventId) {
+    LightRay *state = (LightRay *)(effect + 1);
 
-    if (arg2 == 0x40) {
+    if (eventId == 0x40) {
         state->flags |= 1;
-    } else if (arg2 == 0x41) {
+    } else if (eventId == 0x41) {
         state->flags &= ~1;
     }
 }
@@ -1666,8 +1666,8 @@ typedef struct LightObjectPoint {
 } LightObjectPoint;
 
 void light_move_to_object_point(LightEffect *, LightObjectPoint *);
-s32 light_effect_follow_object_point(LightEffect *arg0) {
-    light_move_to_object_point(arg0, (LightObjectPoint *)(arg0 + 1));
+s32 light_effect_follow_object_point(LightEffect *effect) {
+    light_move_to_object_point(effect, (LightObjectPoint *)(effect + 1));
     return 1;
 }
 void light_move_to_object_point(LightEffect *arg0, LightObjectPoint *arg1) {

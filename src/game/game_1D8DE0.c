@@ -99,21 +99,21 @@ void actor_liquid_spray_update(TimedEffect *arg0) {
     }
 }
 
-void actor_liquid_spray_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    EffectOwner *temp_v0;
+void actor_liquid_spray_event(TimedEffect *effect, EffectEvent *payload, u8 eventId) {
+    EffectOwner *owner;
 
-    temp_v0 = (EffectOwner *)(arg0 + 1);
-    if (arg2 == 0) {
-        if ((arg1->subject.address == (s32)temp_v0->actor) || (arg1->unk_04.key == temp_v0->actorKey)) {
-            effect_destroy(arg0);
+    owner = (EffectOwner *)(effect + 1);
+    if (eventId == 0) {
+        if ((payload->subject.address == (s32)owner->actor) || (payload->unk_04.key == owner->actorKey)) {
+            effect_destroy(effect);
         }
-    } else if (arg2 == 0x2D) {
-        if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
-            temp_v0->actorKey = arg1->unk_09;
-        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
-            temp_v0->actor = (struct Actor *)arg1->subject.address;
-            temp_v0->actorKey = arg1->unk_08;
+    } else if (eventId == 0x2D) {
+        if ((s32)owner->actor == payload->subject.address) {
+            owner->actor = (struct Actor *)payload->unk_04.address;
+            owner->actorKey = payload->unk_09;
+        } else if ((s32)owner->actor == payload->unk_04.address) {
+            owner->actor = (struct Actor *)payload->subject.address;
+            owner->actorKey = payload->unk_08;
         }
     }
 }
