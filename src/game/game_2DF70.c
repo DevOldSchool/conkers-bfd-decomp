@@ -745,7 +745,7 @@ loop_1:
     }
 }
 s32 asset_load(u32 *, s32, ...);
-void func_150183D0(s16, s32, s32, s32);
+void visibility_index_rows(s16, s32, s32, s32);
 
 void visibility_load_level(void) {
     s32 nodeCount;
@@ -762,7 +762,7 @@ void visibility_load_level(void) {
         gVisibilityStream = 0;
         return;
     }
-    func_150183D0(gVisibilityRowBytes, rowCount, stream, codebook);
+    visibility_index_rows(gVisibilityRowBytes, rowCount, stream, codebook);
     memory_free(codebook);
 }
 

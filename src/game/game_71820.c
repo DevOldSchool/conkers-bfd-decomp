@@ -614,12 +614,13 @@ s32 collision_search_actor_ground(Vec3f *position, f32 minY, Game71820Hit *hit) 
     hit->flags &= ~2;
     return 0;
 }
-s32 func_150A6500(s16, s16, s32, u16);
+s32 collision_list_objects_at_xz(s16, s16, s32, u16);
 void collision_select_layer(s32);
 
 void collision_list_objects_at_point(Vec3f *position, u16 skipIndexPlusOne, s32 *firstCount, s32 secondCountAddress) {
     collision_select_layer(2);
-    *firstCount = func_150A6500((s16)(s32)position->x, (s16)(s32)position->z, secondCountAddress, skipIndexPlusOne);
+    *firstCount = collision_list_objects_at_xz((s16)(s32)position->x, (s16)(s32)position->z,
+                                                secondCountAddress, skipIndexPlusOne);
 }
 s32 collision_scan_second_list_ground(Vec3f *, f32, void *, Game71820Hit *); /* extern */
 

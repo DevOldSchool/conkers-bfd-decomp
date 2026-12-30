@@ -1620,7 +1620,7 @@ extern const u8 gTextureLoadRoundBias[4];
 extern const u8 gTextureLoadCountShift[4];
 extern const u8 gTextureTileLineFactors[4];
 extern const u8 gTextureLoadTexelSizes[4];
-extern const f32 D_8009F6A0[1];
+extern const f32 gViewBoxExtentScale[1];
 extern const f32 D_8009F6C0[1];
 extern const f32 D_8009F6D0[1];
 extern const f32 D_8009F714[1];

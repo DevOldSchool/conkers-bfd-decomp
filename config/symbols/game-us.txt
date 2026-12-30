@@ -9716,3 +9716,13 @@ light_entry_passes_filter = 0x15161238; // type:func
 // Timed actor joint motion and stun scripts. Evidence: docs/evidence/names/actor_joint_timers_and_stun_scripts_names.md
 actor_event_time_first_joint = 0x150730A4; // type:func
 actor_script_set_stun_end_key = 0x150764C8; // type:func
+
+// Visibility rows and shadow receivers. Evidence: docs/evidence/names/visibility_rows_and_shadow_receivers_names.md
+visibility_index_rows = 0x150183D0; // type:func
+visibility_build_decode_tree = 0x15018500; // type:func
+view_test_box_current_return = 0x150A6354; // type:func
+gViewBoxExtentScale = 0x8009F6A0;
+collision_list_objects_at_xz = 0x150A6500; // type:func
+shadow_emit_level_receivers = 0x150A5B90; // type:func
+shadow_emit_placed_receivers = 0x150A5E44; // type:func
+shadow_transform_receiver_vertex = 0x150A613C; // type:func

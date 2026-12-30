@@ -270,6 +270,7 @@
 | Sky rendering, visibility and sprite defaults, waiting for review | [Model regions, sky buffers, sprite defaults and a light entry filter](scene_buffers_and_sprite_defaults_names.md) |
 | MP3 decoder, waiting for review | [Huffman selectors, bands, reorder indices and transform constants](mp3_decoder_table_names.md) |
 | Timed actor joint motion and stun scripts, waiting for review | [Joint command parameters and the script queued when a stun ends](actor_joint_timers_and_stun_scripts_names.md) |
+| Visibility rows and shadow receivers, waiting for review | [Row starts, box tests and shadow receiver triangles](visibility_rows_and_shadow_receivers_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
