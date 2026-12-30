@@ -13,10 +13,11 @@ __osSiAccessQueueEnabled = 0x8002BE20; // size:0x4
 osViModePalLan1 = 0x8002BE30; // size:0x50
 osViModeMpalLan1 = 0x8002BE80; // size:0x50
 osViModeNtscLan1 = 0x8002BED0; // size:0x50
-D_8002BF20 = 0x8002BF20; // size:0x48
-D_8002BF68 = 0x8002BF68; // size:0x4
-D_8002BF6C = 0x8002BF6C; // size:0x4
-D_8002BF70 = 0x8002BF70; // size:0x2
+// Formatter arrays in xprintf.c and xldtob.c. See docs/evidence/names/printf_table_names.md.
+pows = 0x8002BF20; // size:0x48
+gPrintNanText = 0x8002BF68; // size:0x4
+gPrintInfinityText = 0x8002BF6C; // size:0x4
+gPrintZeroText = 0x8002BF70; // size:0x2
 __conkerIntOffTable = 0x8002C1B0; // size:0x20
 __conkerIntTable = 0x8002C1D0; // size:0x24
 __libm_qnan_f = 0x8002C920; // size:0x4
@@ -235,11 +236,13 @@ gAudioResampleRatioLimit = 0x8002C840; // type:f64 size:0x8 can_reference:False
 gAudioResampleClampedRatio = 0x8002C848; // type:f32 size:0x4 can_reference:False
 
 // SDK runtime pointer metadata; docs/evidence/data-layout/us_sdk_pointer_symbols.md
-D_8002AAF0 = 0x8002AAF0; // type:u8 size:0x21 can_reference:False
-D_8002AB14 = 0x8002AB14; // type:u8 size:0x21 can_reference:False
-D_8002BF80 = 0x8002BF80; // type:u8 size:0x4 can_reference:False
-D_8002BF84 = 0x8002BF84; // type:u8 size:0x6 can_reference:False
-D_8002BF8C = 0x8002BF8C; // type:u32 size:0x18 can_reference:False
+// Formatter arrays in xprintf.c and xldtob.c. See docs/evidence/names/printf_table_names.md.
+spaces = 0x8002AAF0; // type:u8 size:0x21 can_reference:False
+zeroes = 0x8002AB14; // type:u8 size:0x21 can_reference:False
+// Formatter arrays in xprintf.c and xldtob.c. See docs/evidence/names/printf_table_names.md.
+gPrintQualifiers = 0x8002BF80; // type:u8 size:0x4 can_reference:False
+fchar = 0x8002BF84; // type:u8 size:0x6 can_reference:False
+fbit = 0x8002BF8C; // type:u32 size:0x18 can_reference:False
 jtbl_8002BFA4 = 0x8002BFA4; // type:jtbl size:0xD0
 __n_cspControls = 0x8002BA50; // size:0x174
 __n_cspHighControls = 0x8002BBC4; // size:0x10
