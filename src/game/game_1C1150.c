@@ -189,7 +189,7 @@ void actor_impact_blood_ahead(void *arg0, u8 *arg1, s32 arg2) {
         collision_get_actor_ground(scratch, arg1);
         slot = actor_get_fragment_effect_profile_index(arg1);
         if (slot != 0x63) {
-            kind = D_800A3FD8[slot].variant;
+            kind = gFragmentProfiles[slot].variant;
             if (kind != 2) {
                 config.position = position;
                 config.widthBase = 6.7f;

@@ -319,14 +319,14 @@ gTaskTable = 0x80087430; // size:0xFF0
 // (src/game/effects/blood.c). The code also names eight of the records by
 // their own addresses; without the size the reference splits the table there.
 // See docs/evidence/data-layout/game_blood_fragment_profiles.md.
-D_800A3FD8 = 0x800A3FD8; // size:0x140
+gFragmentProfiles = 0x800A3FD8; // size:0x140
 
 // Byte tables of game_981E0 (src/game/game_981E0.c): two hold elements
 // that the code also names by their own addresses, and padding follows the
 // first and the last. See docs/evidence/data-layout/game_981e0_front_tables.md.
 gAnimationEventFilterIds = 0x80099A30; // size:0x9
-D_80099A3C = 0x80099A3C; // size:0x78
-D_80099AC4 = 0x80099AC4; // size:0x13
+gTurnAnimationSets = 0x80099A3C; // size:0x78
+gThrownObjectMoves = 0x80099AC4; // size:0x13
 
 // Two tables of game_142560 that game_1483E0 reads (src/game/game_142560.c):
 // the code also names the second byte of the first, and padding follows both.
@@ -10019,3 +10019,16 @@ gGamePageTable = 0x80043B40;
 // Level message loop. Evidence: docs/evidence/names/hardware_init_and_registers_names.md
 gSchedulerLockupCountdownPaused = 0x8002AC60;
 gSchedulerLockupCountdown = 0x8002AC64;
+
+// Actor fragment profiles, turn animation sets and thrown object moves. Evidence: docs/evidence/names/actor_table_elements_names.md
+gTedizFragments = 0x800A3FF8;
+gUgaAndPunkFragments = 0x800A4018;
+gHatVillagerFragments = 0x800A4028;
+gBonnetVillagerFragments = 0x800A4038;
+gDressZombieFragments = 0x800A4058;
+gSuitZombieFragments = 0x800A4068;
+gBroadTedizFragments = 0x800A40C8;
+gModel171Fragments = 0x800A40F8;
+gTurnSet0MiddleLimit = 0x80099A3E;
+gTurnSet0UpperLimit = 0x80099A43;
+gThrowExplosionMove = 0x80099AD1;

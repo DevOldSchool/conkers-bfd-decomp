@@ -1053,7 +1053,7 @@ void actor_script_turn_to_path_point(void) {
     if (angle & 0x80) {
         angle = -angle;
     }
-    if (D_80099A3C[mode][0] < angle) {
+    if (gTurnAnimationSets[mode][0] < angle) {
         gActorCurrent->turnAnimationRate = gActorScriptArgument1;
         actor_start_turn_animation(gActorCurrent, angle, mode);
     }

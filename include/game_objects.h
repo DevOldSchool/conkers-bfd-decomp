@@ -621,7 +621,7 @@ typedef struct WeightedZone {
     struct WeightedZone *next;
 } WeightedZone;
 
-/* One fragment profile, 0x10 bytes. actor_get_fragment_effect_profile_index maps an actor's model to one of the 20 at D_800A3FD8. */
+/* One of 20 records in gFragmentProfiles, selected by actor_get_fragment_effect_profile_index. Size 0x10. */
 typedef struct FragmentProfile {
     f32 offset[3];  // origin of the fragments, in the space of joint 12
     u16 kind;  // model selector of the burst made by actor_throw_head

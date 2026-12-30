@@ -1397,13 +1397,13 @@ extern const u16 gAction9SoundAnimations[4];
 extern const u16 gAction56SoundAnimations[4];
 extern const u16 gAction27SoundAnimations[3];
 extern const u8 gAnimationEventFilterIds[9];
-extern const u8 D_80099A3C[12][10];
-extern const u8 D_80099A3E; /* D_80099A3C[0][2], named on its own (see src/game/game_981E0.c) */
-extern const u8 D_80099A43; /* D_80099A3C[0][7] */
+extern const u8 gTurnAnimationSets[12][10];
+extern const u8 gTurnSet0MiddleLimit; /* gTurnAnimationSets[0][2], named on its own (see src/game/game_981E0.c) */
+extern const u8 gTurnSet0UpperLimit; /* gTurnAnimationSets[0][7] */
 extern const u8 gDrunkWalkAnimations[8];
 extern const u8 gHangoverWalkAnimations[8];
-extern const u8 D_80099AC4[19];
-extern const u8 D_80099AD1[]; /* D_80099AC4[13] */
+extern const u8 gThrownObjectMoves[19];
+extern const u8 gThrowExplosionMove[]; /* gThrownObjectMoves[13] */
 extern const Vec3f gActorRocketFlashStart;
 extern const Vec3f gActorRocketFlashEnd;
 extern const Vec3f gActorMuzzleFlashStart;
@@ -1817,15 +1817,15 @@ extern const s32 gModelABFragmentModels[7];
 extern const s32 gModel9AFragmentModels[9];
 extern const s32 gFragmentModelCounts[20];
 extern const s32 gFragmentGroundCallbacks[20];
-extern const FragmentProfile D_800A3FD8[20];
-extern const FragmentProfile D_800A3FF8; /* D_800A3FD8[2], named on its own (see src/game/effects/blood.c) */
-extern const FragmentProfile D_800A4018; /* D_800A3FD8[4] */
-extern const FragmentProfile D_800A4028; /* D_800A3FD8[5] */
-extern const FragmentProfile D_800A4038; /* D_800A3FD8[6] */
-extern const FragmentProfile D_800A4058; /* D_800A3FD8[8] */
-extern const FragmentProfile D_800A4068; /* D_800A3FD8[9] */
-extern const FragmentProfile D_800A40C8; /* D_800A3FD8[15] */
-extern const FragmentProfile D_800A40F8; /* D_800A3FD8[18] */
+extern const FragmentProfile gFragmentProfiles[20];
+extern const FragmentProfile gTedizFragments; /* gFragmentProfiles[2], see src/game/effects/blood.c */
+extern const FragmentProfile gUgaAndPunkFragments; /* gFragmentProfiles[4] */
+extern const FragmentProfile gHatVillagerFragments; /* gFragmentProfiles[5] */
+extern const FragmentProfile gBonnetVillagerFragments; /* gFragmentProfiles[6] */
+extern const FragmentProfile gDressZombieFragments; /* gFragmentProfiles[8] */
+extern const FragmentProfile gSuitZombieFragments; /* gFragmentProfiles[9] */
+extern const FragmentProfile gBroadTedizFragments; /* gFragmentProfiles[15] */
+extern const FragmentProfile gModel171Fragments; /* gFragmentProfiles[18] */
 extern const u8 gSoldierHeadPartMasks[6];
 extern const s32 gSoldierHeadAttachedModels[4];
 extern const s32 gSoldierHeadFlyingModels[4];

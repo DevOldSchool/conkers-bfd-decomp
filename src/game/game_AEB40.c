@@ -353,7 +353,7 @@ s32 shot_apply_hit(Actor *shooter, ShotRayHit *shot, u32 attackIndex) {
         return 2;
     }
     far = 0;
-    attackMove = D_80099AC4[attackIndex];
+    attackMove = gThrownObjectMoves[attackIndex];
     if (attackIndex == 7 && gLevel == LEVEL_WMP_BEACH) {
         attackMove = 0x27;
     }
@@ -430,7 +430,7 @@ s32 shot_apply_hit(Actor *shooter, ShotRayHit *shot, u32 attackIndex) {
     if (collide) {
         actor_create_hit_effects(shot->actor, &shot->hit, &shot->point, &shot->end, 0xFF, 1);
     }
-    if (D_80099AD1 == &D_80099AC4[attackIndex]) {
+    if (gThrowExplosionMove == &gThrownObjectMoves[attackIndex]) {
         explosion_create_with_particle_spread(&shot->hit, 0xFF, 1);
     }
     if (alive == 0) {

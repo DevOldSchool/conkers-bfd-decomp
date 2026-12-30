@@ -843,7 +843,7 @@ and id.
 ## Liquids, blood and impacts
 
 A liquid kind selects the textures and colors of splats, drops and ripples. A fragment
-profile, a row of `D_800A3FD8`, says what an actor breaks into.
+profile, a row of [gFragmentProfiles](actor_table_elements_names.md), says what an actor breaks into.
 
 | Was | Name | Why |
 | --- | --- | --- |
@@ -1071,8 +1071,6 @@ call sites.
 
 The code tells what these do only in part, so they keep their address names:
 
-- `D_800A3FD8`, the fragment profiles: `scripts/game_element_names.py` works out
-  addresses from this name;
 - `func_1514DA38`, `func_1514DAA4`, `func_1514DB18`, `func_1514DCF4`, `func_1514DE94`,
   `func_1514E9FC`, `func_1514EB6C` and `func_1514EB8C` of the start effects;
 - `func_1514DD2C` to `func_1514DE0C`: eight start effects with the same body, which

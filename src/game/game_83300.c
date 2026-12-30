@@ -379,9 +379,9 @@ void actor_start_turn_animation(Actor *arg0, u8 arg1, u8 arg2) {
     const u8 *entry;
 
     index = 0;
-    if (D_80099A3C[arg2][7] < arg1) {
+    if (gTurnAnimationSets[arg2][7] < arg1) {
         index = 5;
-    } else if (D_80099A3C[arg2][2] < arg1) {
+    } else if (gTurnAnimationSets[arg2][2] < arg1) {
         index = 2;
     }
     current = arg0->moveAngle;
@@ -390,7 +390,7 @@ void actor_start_turn_animation(Actor *arg0, u8 arg1, u8 arg2) {
     } else {
         index += 4;
     }
-    entry = &D_80099A3C[arg2][index];
+    entry = &gTurnAnimationSets[arg2][index];
     if (*entry != 0xFF) {
         arg0->scriptCommand -= 1;
         arg0->scriptTimer = 0x4E20;
@@ -790,7 +790,7 @@ void actor_run_script_movement(Actor *arg0) {
         turnResult = actor_turn_move_angle(arg0, turnSpeed);
         if (mode != 0xD) {
             if (arg0->turnAnimationSet != 0 && (mode != 0 || arriveDist < distance)) {
-                if (D_80099A3C[(u8)(arg0->turnAnimationSet - 1)][0] < turnResult) {
+                if (gTurnAnimationSets[(u8)(arg0->turnAnimationSet - 1)][0] < turnResult) {
                     arg0->moveAngle = oldAngle;
                     actor_start_turn_animation(arg0, turnResult, arg0->turnAnimationSet - 1);
                 }

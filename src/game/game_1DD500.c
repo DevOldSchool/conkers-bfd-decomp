@@ -66,7 +66,7 @@ void bite_blood_burst_create(Actor *owner, Actor *profileActor) {
             ((profileActor->id == 0x53 || profileActor->id == 0xA5) ?
                 4 : actor_get_fragment_effect_profile_index(profileActor)) : 4;
         if (effectProfileIndex != 0x63) {
-            if (D_800A3FD8[effectProfileIndex].variant != 2) {
+            if (gFragmentProfiles[effectProfileIndex].variant != 2) {
                 shade = (owner->facingAngle >> 8) + 0x40;
                 matrix_transform_offset(sBiteBloodBurstOffset, &config.position, (s32)&owner->jointMatrices[6]);
                 config.countBase = 0xA;
@@ -88,7 +88,7 @@ void bite_blood_burst_create(Actor *owner, Actor *profileActor) {
                 config.speedBase = 6.0f;
                 config.speedRange = 13.900001f;
                 config.chance = 0.5f;
-                if (D_800A3FD8[effectProfileIndex].variant == 1) {
+                if (gFragmentProfiles[effectProfileIndex].variant == 1) {
                     config.kind = 1;
                 } else {
                     config.kind = 0;
@@ -267,10 +267,10 @@ void *bite_blood_create(Actor *owner, Actor *profileActor, s16 duration, u8 even
     if (profileIndex == 0x63) {
         return NULL;
     }
-    if (D_800A3FD8[profileIndex].variant == 2) {
+    if (gFragmentProfiles[profileIndex].variant == 2) {
         return NULL;
     }
-    if (D_800A3FD8[profileIndex].variant == 1) {
+    if (gFragmentProfiles[profileIndex].variant == 1) {
         packet.liquidKind = 1;
     } else {
         packet.liquidKind = 0;

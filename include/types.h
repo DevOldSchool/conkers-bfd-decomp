@@ -632,7 +632,7 @@ struct Actor {
     /* 0x24C */ u8  landedOnScriptKey;  // script started when a player's slam (unkA9 2) lands on this actor; 0 off. An ordinary landing does not start it
     u8  unk24D;
     /* 0x24E */ u8  wallScriptKey;  // script started when the collision check moves the actor in x or z; 0 off; cleared then and whenever an animation starts
-    /* 0x24F */ u8  turnAnimationSet;  // row + 1 of D_80099A3C, 0 none
+    /* 0x24F */ u8  turnAnimationSet;  // row + 1 of gTurnAnimationSets, 0 none
     /* 0x250 */ u8  turnAnimationRate;  // low 7 bits: rate of the turn animation
     /* 0x251 */ u8  scriptState;  // actor_script_set_state
     /* 0x252 */ u8  fallAction;  // action that picks the reaction once the actor is more than fallActionHeight below fallStartY; 0 none

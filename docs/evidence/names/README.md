@@ -301,6 +301,7 @@
 | US exception dispatch and fault display, waiting for review | [Thread operations, interrupt tables and the fault display](exception_and_fault_display_names.md) |
 | Hardware initialization and reset handling, waiting for review | [Startup register pair, device registers and scheduler messages](hardware_init_and_registers_names.md) |
 | Debugger entry and TLB snapshot, waiting for review | [Debugger page loop and all four TLB register arrays](debugger_fault_entry_names.md) |
+| Actor fragment profiles, turn animation sets and thrown object moves, waiting for review | [US profile selectors, two default turn limits and the throwing move that triggers an explosion](actor_table_elements_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

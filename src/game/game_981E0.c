@@ -22,17 +22,17 @@ typedef struct ThrownObjectSpawnOffset {
  *
  * The turn table has one row for each turn animation set: columns 0, 2 and 7 are angle limits and the others are
  * the animations for the ranges between them. game_83300 and game_A28B0 read it as rows; actor_play_turn_to_player reads row
- * 0 only. Three elements also have a name of their own (D_80099A3E, D_80099A43 and, for the move numbers,
- * D_80099AD1; include/globals.h): declarations without a definition, which the link places at the address in the
- * name, the element noted here. They stay because the ROM loads each of those addresses on its own; with the
- * elements written D_80099A3C[0][2] and D_80099A3C[0][7], the compiler keeps the table's address in a register
+ * 0 only. The US GAME symbol map assigns names to two limits in that row and one entry in gThrownObjectMoves.
+ * Each has a declaration in include/globals.h. The ROM loads these three addresses independently. With
+ * gTurnAnimationSets[0][2] and gTurnAnimationSets[0][7], the compiler keeps the table address in a register
  * and actor_play_turn_to_player compiles to other code. For the same reason that function reads row 0 by its column as
  * gAnimationEventFilterIds[index + 12], past the end of the id list and its three alignment bytes: any read of the column
  * through the turn table's own name shares the address with the read of column 0. A form to replace if a natural
  * one is found: docs/evidence/data-layout/game_981e0_front_tables.md. */
 const u8 gAnimationEventFilterIds[9] = { 105, 106, 157, 148, 126, 127, 122, 41, 0 };
-const u8 D_80099A3C[12][10] = {
-    { 16, 0, 48, 4, 5, 2, 3, 255, 2, 3 },  /* [0][2], also named D_80099A3E; [0][7], also named D_80099A43 */
+const u8 gTurnAnimationSets[12][10] = {
+    { 16, 0, 48, 4, 5, 2, 3, 255, 2, 3 },  /* [0][2], also named gTurnSet0MiddleLimit
+                                              [0][7], also named gTurnSet0UpperLimit */
     { 32, 3, 255, 6, 5, 6, 5, 255, 6, 5 },
     { 32, 0, 64, 10, 11, 4, 3, 112, 8, 9 },
     { 14, 0, 32, 4, 3, 2, 1, 255, 2, 1 },
@@ -47,9 +47,9 @@ const u8 D_80099A3C[12][10] = {
 };
 const u8 gDrunkWalkAnimations[8] = { 166, 167, 166, 166, 166, 167, 166, 168 };
 const u8 gHangoverWalkAnimations[8] = { 172, 173, 172, 172, 172, 173, 172, 169 };
-const u8 D_80099AC4[19] = {
+const u8 gThrownObjectMoves[19] = {
     0, 0, 16, 16, 0, 19, 16, 18, 35, 36, 37, 16, 16,
-    16,  /* [13], also named D_80099AD1 */
+    16,  /* [13], also named gThrowExplosionMove */
     16, 60, 26, 16, 16,
 };
 
@@ -278,12 +278,12 @@ void actor_play_turn_to_player(void) {
     if (angle & 0x80) {
         angle = -angle;
     }
-    if (angle < D_80099A3C[0][0]) {
+    if (angle < gTurnAnimationSets[0][0]) {
         index = 1;
     } else {
-        if (D_80099A43 < angle) {
+        if (gTurnSet0UpperLimit < angle) {
             index = 5;
-        } else if (D_80099A3E < angle) {
+        } else if (gTurnSet0MiddleLimit < angle) {
             index = 2;
         }
         if (diff < 0) {
@@ -972,7 +972,7 @@ void *thrown_object_create(f32 yaw, f32 horizontalSpeed, f32 verticalSpeed, f32 
     actor->homingHalfAngle = 0x26;
     if (skipAttack == 0)
     {
-        actor->attackMoveIndexPlusOne = D_80099AC4[kind] + 1;
+        actor->attackMoveIndexPlusOne = gThrownObjectMoves[kind] + 1;
     }
     actor->heightAboveGround = 100.0f;
     actor->attackMoveTimeLeft = 255.0f;
