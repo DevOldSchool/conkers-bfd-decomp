@@ -181,10 +181,11 @@ gDebuggerThread = 0x1600389C; // size:0x4
 gDebuggerFirstTextRow = 0x160038A0; // size:0x4
 gDebuggerGameSyscall = 0x160038A4; // size:0x1
 gDebuggerFrameWidth = 0x160038A8; // size:0x4
-D_160038AC = 0x160038AC; // size:0x80
-D_1600392C = 0x1600392C; // size:0x80
-D_160039AC = 0x160039AC; // size:0x80
-D_16003A2C = 0x16003A2C; // size:0x80
+// TLB register order in src/debugger/tlb.s and docs/evidence/names/debugger_fault_entry_names.md.
+gDebuggerTlbEntryLo0 = 0x160038AC; // size:0x80
+gDebuggerTlbEntryLo1 = 0x1600392C; // size:0x80
+gDebuggerTlbEntryHi = 0x160039AC; // size:0x80
+gDebuggerTlbPageMask = 0x16003A2C; // size:0x80
 gDebuggerPcPageValid = 0x16003AF0; // size:0x4
 gDebuggerPage = 0x16003AF4; // size:0x1
 gDebuggerDrawCallbacks = 0x16003AF8; // size:0x10
@@ -993,3 +994,7 @@ hardware_probe_stub = 0x8000390C; // type:func
 gSchedulerLockupCountdownPaused = 0x8002AC60;
 gSchedulerLockupCountdown = 0x8002AC64;
 gSchedulerPreNmiMessage = 0x8003A5C8;
+
+// Debugger entry and TLB snapshot. Evidence: docs/evidence/names/debugger_fault_entry_names.md
+debugger_run_fault_ui = 0x16000B14; // type:func
+debugger_capture_tlb = 0x16003650; // type:func

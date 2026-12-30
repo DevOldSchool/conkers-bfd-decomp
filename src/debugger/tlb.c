@@ -5,4 +5,4 @@
  * Keep this independent GLOBAL_ASM for the original-span verification workflow.
  * Evidence: docs/evidence/debugger/us_debugger_tlb.md
  */
-#pragma GLOBAL_ASM("asm/us/nonmatchings/debugger/tlb/func_16003650.s")
+#pragma GLOBAL_ASM("asm/us/nonmatchings/debugger/tlb/debugger_capture_tlb.s")

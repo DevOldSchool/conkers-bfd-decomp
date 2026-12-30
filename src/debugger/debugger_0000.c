@@ -336,15 +336,15 @@ typedef struct {
 } DebuggerCapture;
 
 /* DebuggerCapture.tlb at +8 in the 0x18-byte gLastActivity region.
- * func_16000B14 loads four words through this subobject address. */
-/* COP0 EntryLo0, EntryLo1, EntryHi and PageMask captured by func_16003650. */
-void func_16003650(void);
+ * debugger_run_fault_ui loads four words through this subobject address. */
+/* COP0 EntryLo0, EntryLo1, EntryHi and PageMask captured by debugger_capture_tlb. */
+void debugger_capture_tlb(void);
 void func_16001678(void);
 void func_10024F10(void);
 s32 func_16001700(void);
 void func_16001830(OSContPad *data);
 
-s32 func_16000B14(struct OSThread_s *thread) {
+s32 debugger_run_fault_ui(struct OSThread_s *thread) {
     u32 *savedEntry;
     u32 *frame;
     u32 entryLo;
@@ -372,11 +372,11 @@ s32 func_16000B14(struct OSThread_s *thread) {
         gFrameBuffers[1] = (u16 *)0x80350000;
         return 0;
     }
-    func_16003650();
+    debugger_capture_tlb();
     savedEntry = gDebuggerSavedTlbSlot15;
     saved = savedEntry;
-    D_160038AC[15] = saved[0];
-    D_1600392C[15] = saved[1];
+    gDebuggerTlbEntryLo0[15] = saved[0];
+    gDebuggerTlbEntryLo1[15] = saved[1];
     gDebuggerEntryHi15 = saved[2];
     gDebuggerPageMask15 = saved[3];
     if ((((u32 *)thread)[0x11C / 4] & 0xFF000000) != 0x15000000) {
@@ -388,8 +388,8 @@ s32 func_16000B14(struct OSThread_s *thread) {
         page = pagePairBase;
         gDebuggerPcPageValid = 0;
         for (tlbIndex = 0; tlbIndex < 32; tlbIndex++) {
-            if (page == D_160039AC[tlbIndex]) {
-                entryLo = odd ? D_1600392C[tlbIndex] : D_160038AC[tlbIndex];
+            if (page == gDebuggerTlbEntryHi[tlbIndex]) {
+                entryLo = odd ? gDebuggerTlbEntryLo1[tlbIndex] : gDebuggerTlbEntryLo0[tlbIndex];
                 entryFlags = entryLo;
                 if (entryFlags & 2) {
                     gDebuggerPcPageValid = 1;
@@ -907,10 +907,10 @@ OSThread *gDebuggerThread = 0;
 s32 gDebuggerFirstTextRow = 0;
 u8 gDebuggerGameSyscall = 0;
 s32 gDebuggerFrameWidth = 292;
-u32 D_160038AC[32] = {0};
-u32 D_1600392C[32] = {0};
-u32 D_160039AC[32] = {0};
-u32 D_16003A2C[32] = {0};
+u32 gDebuggerTlbEntryLo0[32] = {0};
+u32 gDebuggerTlbEntryLo1[32] = {0};
+u32 gDebuggerTlbEntryHi[32] = {0};
+u32 gDebuggerTlbPageMask[32] = {0};
 u32 debuggerReserved3AAC[17] = {0};
 s32 gDebuggerPcPageValid = 1;
 u8 gDebuggerPage = 0;
