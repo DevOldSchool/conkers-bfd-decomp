@@ -1982,7 +1982,7 @@ typedef void (*BeamEventCallback)(void *, s32, u8);
 
 s32 quad_effect_update_fade_out(QuadEffect *);
 s32 quad_effect_fade_last_64_ticks(void *);
-s32 func_150BA35C(void *);
+s32 quad_effect_fade_last_64(void *);
 s32 quad_effect_fade_32_slot_4(void *);
 s32 quad_effect_fade_32_slot_5(void *);
 s32 quad_effect_fade_from_tail(void *);
@@ -1998,14 +1998,14 @@ s32 actor_state_detach_mark_8(void *);
 s32 actor_state_detach_mark_9(void *);
 s32 flare_beam_update_on_joint(void *);
 s32 beam_effect_fall_and_stretch(BeamEffect *);
-s32 func_150BA37C(void *);
+s32 beam_effect_fall_and_spin(void *);
 s32 beam_move_save_previous(void *);
 s32 beam_move_blend_end(void *);
 s32 joint_particle_move_and_blend_endpoints(void *);
 s32 joint_particle_move_endpoints(void *);
 s32 cutscene_joint_ring_update(void *);
 s32 flame_jet_beam_move(void *);
-s32 func_151AC9EC(BeamEffect *);
+s32 beam_effect_expand_uniformly(BeamEffect *);
 s32 body_drip_update_attached(u8 *);
 s32 body_drip_update_falling(void *);
 s32 liquid_splash_flat_update(BeamEffect *);
@@ -2016,10 +2016,10 @@ s32 lava_ground_beam_grow(BeamEffect *);
 s32 fading_beam_update(void *);
 s32 distant_flame_check_view(void *);
 s8 bullet_update(void *);
-s32 func_150AE35C(s32);
+s32 beam_effect_update_keep_alive(s32);
 s32 tripwire_beam_update(BeamEffect *);
 s32 rocket_ribbon_update(void *);
-s32 func_151CEA20(void *);
+s32 beam_effect_integrate_height_and_fade(void *);
 s32 lightning_beam_update(void *);
 s32 lightning_beam_flare_update(u8 *);
 s32 flamethrower_beam_move(void *);
@@ -2034,7 +2034,7 @@ s32 cutscene_track_beam_update(void *);
 s32 canyon_zone_beam_update(void *);
 s32 muzzle_flash_update_endpoints(void *);
 s32 beam_effect_fade_last_32_ticks(void *);
-s32 func_150BA424(void *);
+s32 beam_effect_fade_above_height(void *);
 void flare_beam_update_linked_position(void *);
 s32 beam_flicker_size_and_frame_speed(void *);
 s32 beam_grow_to_flicker(void *);
@@ -2049,7 +2049,7 @@ s32 flame_flicker(u8 *);
 s32 flame_grow(u8 *);
 s32 flame_shrink(void *);
 s32 flame_rise_and_shrink(void *);
-s32 func_151ACA20(void *);
+s32 beam_effect_limit_alpha_by_timer(void *);
 s32 body_drip_fade(void *);
 s32 liquid_splash_flat_update_2(u8 *);
 s32 liquid_splash_sprite_update_2(BeamEffect *);
@@ -2069,7 +2069,7 @@ s32 flamethrower_beam_shrink_and_fade(u8 *);
 void rising_beam_update_initial_size(u8 *);
 void rising_beam_update_released_size(u8 *);
 s32 jet_spark_update(u8 *);
-s32 func_150D317C(BeamEffect *);
+s32 beam_fan_update_spark(BeamEffect *);
 s32 attachment_trail_update_spark(void *);
 s32 flame_column_update(u8 *);
 s32 flare_beam_pulse_size(u8 *);
@@ -2085,7 +2085,7 @@ void * cutscene_joint_ring_vertices(void *, s16);
 void * cutscene_track_ring_vertices(void *, s16);
 void * flame_jet_beam_build_vertices(void *, s16);
 void * flame_build_vertices(void *, s16);
-void * func_151AC810(void *, s16);
+void * beam_effect_build_scaled_billboard(void *, s16);
 void * body_drip_build_vertices(u8 *, s16);
 void * liquid_splash_sprite_build_vertices(void *, s16);
 void * tracer_beam_build_vertices(void *, s16);
@@ -2094,13 +2094,13 @@ void * fading_beam_build_vertices(void *, s16);
 void * actor_beam_build_vertices(void *, s16);
 void * actor_beam_surface_build_vertices(u8 *, s32);
 void * bullet_write_vertices(void *, s16);
-void * func_150AE36C(BeamEffect *, s16);
+void * beam_effect_build_model_billboard(BeamEffect *, s16);
 void * muzzle_flash_build_vertices(void *, s16);
 void * tripwire_beam_build_vertices(void *, s16);
 void rocket_ribbon_build_vertices(void *, s16);
 void * flamethrower_beam_build_vertices(void *, s16);
 void * jet_spark_build_vertices(void *, s16);
-void * func_150D2D6C(void *, s16);
+void * beam_fan_build_vertices(void *, s16);
 void * flame_column_build_vertices(void *, s16);
 void slow_bullet_trail_build_vertices(s32, s16);
 void * actor_strike_beam_build_vertices(void *, s16);
@@ -2147,7 +2147,7 @@ s32 (*gQuadEffectUpdateCallbacks[])(u8 *) = {
     NULL,
     (QuadUpdateCallback)quad_effect_update_fade_out,
     (QuadUpdateCallback)quad_effect_fade_last_64_ticks,
-    (QuadUpdateCallback)func_150BA35C,
+    (QuadUpdateCallback)quad_effect_fade_last_64,
     (QuadUpdateCallback)quad_effect_fade_32_slot_4,
     (QuadUpdateCallback)quad_effect_fade_32_slot_5,
     (QuadUpdateCallback)quad_effect_fade_from_tail,
@@ -2170,14 +2170,14 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (BeamUpdateCallback)beam_effect_update_motion,
     (BeamUpdateCallback)flare_beam_update_on_joint,
     (BeamUpdateCallback)beam_effect_fall_and_stretch,
-    (BeamUpdateCallback)func_150BA37C,
+    (BeamUpdateCallback)beam_effect_fall_and_spin,
     (BeamUpdateCallback)beam_move_save_previous,
     (BeamUpdateCallback)beam_move_blend_end,
     (BeamUpdateCallback)joint_particle_move_and_blend_endpoints,
     (BeamUpdateCallback)joint_particle_move_endpoints,
     (BeamUpdateCallback)cutscene_joint_ring_update,
     (BeamUpdateCallback)flame_jet_beam_move,
-    (BeamUpdateCallback)func_151AC9EC,
+    (BeamUpdateCallback)beam_effect_expand_uniformly,
     (BeamUpdateCallback)body_drip_update_attached,
     (BeamUpdateCallback)body_drip_update_falling,
     (BeamUpdateCallback)liquid_splash_flat_update,
@@ -2189,12 +2189,12 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (BeamUpdateCallback)distant_flame_check_view,
     (BeamUpdateCallback)actor_beam_update_endpoints,
     (BeamUpdateCallback)bullet_update,
-    (BeamUpdateCallback)func_150AE35C,
+    (BeamUpdateCallback)beam_effect_update_keep_alive,
     (BeamUpdateCallback)beam_effect_grow,
     (BeamUpdateCallback)beam_effect_move_with_gravity,
     (BeamUpdateCallback)tripwire_beam_update,
     (BeamUpdateCallback)rocket_ribbon_update,
-    (BeamUpdateCallback)func_151CEA20,
+    (BeamUpdateCallback)beam_effect_integrate_height_and_fade,
     (BeamUpdateCallback)lightning_beam_update,
     (BeamUpdateCallback)lightning_beam_flare_update,
     (BeamUpdateCallback)flamethrower_beam_move,
@@ -2212,7 +2212,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
 s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     NULL,
     (BeamUpdateCallback)beam_effect_fade_last_32_ticks,
-    (BeamUpdateCallback)func_150BA424,
+    (BeamUpdateCallback)beam_effect_fade_above_height,
     (BeamUpdateCallback)flare_beam_update_linked_position,
     (BeamUpdateCallback)beam_flicker_size_and_frame_speed,
     (BeamUpdateCallback)beam_grow_to_flicker,
@@ -2227,7 +2227,7 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (BeamUpdateCallback)flame_grow,
     (BeamUpdateCallback)flame_shrink,
     (BeamUpdateCallback)flame_rise_and_shrink,
-    (BeamUpdateCallback)func_151ACA20,
+    (BeamUpdateCallback)beam_effect_limit_alpha_by_timer,
     (BeamUpdateCallback)body_drip_fade,
     (BeamUpdateCallback)liquid_splash_flat_update_2,
     (BeamUpdateCallback)liquid_splash_sprite_update_2,
@@ -2248,7 +2248,7 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (BeamUpdateCallback)rising_beam_update_initial_size,
     (BeamUpdateCallback)rising_beam_update_released_size,
     (BeamUpdateCallback)jet_spark_update,
-    (BeamUpdateCallback)func_150D317C,
+    (BeamUpdateCallback)beam_fan_update_spark,
     (BeamUpdateCallback)attachment_trail_update_spark,
     (BeamUpdateCallback)flame_column_update,
     (BeamUpdateCallback)flare_beam_pulse_size,
@@ -2272,7 +2272,7 @@ BeamVertexCallback gBeamEffectVertexCallbacks[] = {
     (BeamVertexCallback)cutscene_track_ring_vertices,
     (BeamVertexCallback)flame_jet_beam_build_vertices,
     (BeamVertexCallback)flame_build_vertices,
-    (BeamVertexCallback)func_151AC810,
+    (BeamVertexCallback)beam_effect_build_scaled_billboard,
     (BeamVertexCallback)beam_effect_build_axis_vertices_from_data,
     (BeamVertexCallback)body_drip_build_vertices,
     (BeamVertexCallback)liquid_splash_sprite_build_vertices,
@@ -2282,7 +2282,7 @@ BeamVertexCallback gBeamEffectVertexCallbacks[] = {
     (BeamVertexCallback)actor_beam_build_vertices,
     (BeamVertexCallback)actor_beam_surface_build_vertices,
     (BeamVertexCallback)bullet_write_vertices,
-    (BeamVertexCallback)func_150AE36C,
+    (BeamVertexCallback)beam_effect_build_model_billboard,
     (BeamVertexCallback)muzzle_flash_build_vertices,
     (BeamVertexCallback)beam_effect_build_rotated_quad_vertices,
     (BeamVertexCallback)tripwire_beam_build_vertices,
@@ -2292,7 +2292,7 @@ BeamVertexCallback gBeamEffectVertexCallbacks[] = {
     (BeamVertexCallback)beam_effect_build_ribbon_start_pair,
     (BeamVertexCallback)jet_spark_build_vertices,
     (BeamVertexCallback)beam_effect_rotate_quad_in_place,
-    (BeamVertexCallback)func_150D2D6C,
+    (BeamVertexCallback)beam_fan_build_vertices,
     (BeamVertexCallback)flame_column_build_vertices,
     (BeamVertexCallback)slow_bullet_trail_build_vertices,
     (BeamVertexCallback)beam_effect_build_billboard_default,

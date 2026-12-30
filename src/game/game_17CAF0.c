@@ -601,52 +601,52 @@ void display_list_debris_emit(ParticleBurstConfig *config, u8 alternate, u8 even
         } while (count != 0);
     }
 }
-typedef struct Game1511FCConfig {
+typedef struct SurfaceBeamSprayParams {
     s16 countBase;
     s16 countRange;
     Vec3f position;
     Vec3f normal;
     u8 triangle[0x14];
     f32 spread;
-    u8 field34;
-    u8 field35;
-    u16 field36;
-    s16 field38;
-    s16 field3A;
+    u8 texture;
+    u8 callbackSet;
+    u16 modes;
+    s16 timerBase;
+    s16 timerRange;
     f32 scaleBase;
     f32 scaleRange;
     s32 flags;
-    u8 lifeBase;
-    u8 lifeRange;
-    u8 pad4A[2];
-    f32 durationBase;
-    f32 durationRange;
+    u8 alphaBase;
+    u8 alphaRange;
+    u8 unk_4A[2];
+    f32 gravityBase;
+    f32 gravityRange;
     f32 speedBase;
     f32 speedRange;
-    u8 field5C;
-    u8 field5D;
-    u8 pad5E[2];
+    u8 unk_5C;
+    u8 unk_5D;
+    u8 unk_5E[2];
     s32 maxLights;
     s32 mask;
-    s16 field68;
-    s16 field6A;
-    f32 field6C;
+    s16 fadeTime;
+    s16 fadeRate;
+    f32 damping;
     f32 jitter;
-} Game1511FCConfig;
+} SurfaceBeamSprayParams;
 
 typedef struct {
     Vec3f velocity;
-    f32 duration;
-    f32 field10;
-    f32 jitterX;
-    f32 field18;
-    f32 jitterZ;
-} Game1511FCMotion;
+    f32 gravity;
+    f32 damping;
+    f32 rotationRateX;
+    f32 rotationRateY;
+    f32 rotationRateZ;
+} SurfaceBeamMotion;
 
 void *memcpy(void *, const void *, u32);
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
-void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 group) {
+void beam_emit_surface_spray(SurfaceBeamSprayParams *params, u8 eventKey, s32 group) {
     BeamEffect *result;
     Vec3f basis1;
     f32 magnitude1, inverse1;
@@ -655,68 +655,68 @@ void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 group) {
     Vec3f basis3;
     f32 magnitude3, inverse3;
     BeamEffectParams packet;
-    Game1511FCMotion motion;
+    SurfaceBeamMotion motion;
     f32 speed;
     f32 second;
     f32 first;
     s32 count;
     u32 random;
 
-    packet.fadeTime = arg0->field68;
-    packet.fadeRate = arg0->field6A;
-    packet.texture = arg0->field34;
-    packet.callbackSet = arg0->field35;
-    packet.modes = arg0->field36;
+    packet.fadeTime = params->fadeTime;
+    packet.fadeRate = params->fadeRate;
+    packet.texture = params->texture;
+    packet.callbackSet = params->callbackSet;
+    packet.modes = params->modes;
     packet.frame = 0;
     packet.frameSpeed = 0;
     packet.red = 0xFF;
     packet.green = 0xFF;
     packet.blue = 0xFF;
     packet.colorAlpha = 0xFF;
-    packet.position = arg0->position;
+    packet.position = params->position;
     packet.unk_34.x = 1.0f;
     packet.unk_34.y = 1.0f;
     packet.unk_34.z = 1.0f;
-    packet.flags = arg0->flags | 0x08000000;
+    packet.flags = params->flags | 0x08000000;
     packet.intensity = 0xFF;
-    packet.unk_46 = arg0->field5C;
-    packet.unk_47 = arg0->field5D;
-    motion.field10 = arg0->field6C;
-    if (triangle_get_normal(arg0->triangle, &basis1, &basis2, &basis3) != 0) {
+    packet.unk_46 = params->unk_5C;
+    packet.unk_47 = params->unk_5D;
+    motion.damping = params->damping;
+    if (triangle_get_normal(params->triangle, &basis1, &basis2, &basis3) != 0) {
         vector_normalize(&basis1.x, &basis1.x, &magnitude1, &inverse1);
         vector_normalize(&basis2.x, &basis2.x, &magnitude2, &inverse2);
         vector_normalize(&basis3.x, &basis3.x, &magnitude3, &inverse3);
-        if (vec3f_dot(&basis3, &arg0->normal) < 0.0f) {
+        if (vec3f_dot(&basis3, &params->normal) < 0.0f) {
             basis3.x = -basis3.x;
             basis3.y = -basis3.y;
             basis3.z = -basis3.z;
         }
-        motion.field18 = 0.0f;
+        motion.rotationRateY = 0.0f;
         basis3.x *= 1000.0f;
         basis3.y *= 1000.0f;
         basis3.z *= 1000.0f;
-        count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
+        count = random_u32() % (u32)(params->countRange + 1) + params->countBase;
         if (count != 0) {
             do {
                 random = random_u32();
-                math_polar_to_xy((s16)(random & 0xFF), random_fraction() * arg0->spread, &first, &second);
-                speed = random_fraction() * arg0->speedRange + arg0->speedBase;
-                packet.timer = random_fraction() * (f32)arg0->field3A + (f32)arg0->field38;
-                packet.height = random_fraction() * arg0->scaleRange + arg0->scaleBase;
+                math_polar_to_xy((s16)(random & 0xFF), random_fraction() * params->spread, &first, &second);
+                speed = random_fraction() * params->speedRange + params->speedBase;
+                packet.timer = random_fraction() * (f32)params->timerRange + (f32)params->timerBase;
+                packet.height = random_fraction() * params->scaleRange + params->scaleBase;
                 packet.width = packet.height;
                 packet.unk_28.x = random_fraction() * 360.0f;
                 packet.unk_28.y = random_fraction() * 360.0f;
                 packet.unk_28.z = random_fraction() * 360.0f;
-                packet.alpha = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
+                packet.alpha = random_u32() % (u32)(params->alphaRange + 1) + params->alphaBase;
                 motion.velocity.x = (basis1.x * first + basis2.x * second + basis3.x) * speed;
                 motion.velocity.y = (basis1.y * first + basis2.y * second + basis3.y) * speed;
                 motion.velocity.z = (basis1.z * first + basis2.z * second + basis3.z) * speed;
-                motion.duration = random_fraction() * arg0->durationRange + arg0->durationBase;
-                motion.jitterX = random_fraction() * (2.0f * arg0->jitter) - arg0->jitter;
-                motion.jitterZ = random_fraction() * (2.0f * arg0->jitter) - arg0->jitter;
+                motion.gravity = random_fraction() * params->gravityRange + params->gravityBase;
+                motion.rotationRateX = random_fraction() * (2.0f * params->jitter) - params->jitter;
+                motion.rotationRateZ = random_fraction() * (2.0f * params->jitter) - params->jitter;
                 result = beam_effect_create_with_colors(&packet, gBeamDefaultColors, 0x19, 0, 0, 0x17,
                                        (random_u32() & 1) * 2 + (random_u32() & 1),
-                                       arg0->maxLights, arg0->mask, 0x20, arg1, group);
+                                       params->maxLights, params->mask, 0x20, eventKey, group);
                 if (result != NULL) {
                     memcpy((u8 *)(result + 1), &motion, sizeof(motion));
                 }

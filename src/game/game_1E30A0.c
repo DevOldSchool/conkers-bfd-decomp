@@ -13,38 +13,38 @@ void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void level_load_header(s32);
 void level_load_header_end(void);
 
-void *pulsing_model_2_create(Vec3f *arg0, Vec3f *arg1,
-                   f32 arg2, Vec3f *arg3, Vec3f *arg4,
-                   f32 gravity, s16 arg6, u8 alpha, s32 arg8, f32 arg9,
-                   u8 arg10, u8 arg11, u8 arg12, s32 group) {
+void *pulsing_model_2_create(Vec3f *position, Vec3f *velocity,
+                   f32 baseScale, Vec3f *rotation, Vec3f *rotationSpeed,
+                   f32 gravity, s16 lifetime, u8 alpha, s32 arg8, f32 bounce,
+                   u8 fadeShift, u8 enableGroundCallback, u8 eventKey, s32 group) {
     ModelEffect *result;
     ModelEffectParams spawn;
     f32 extra[2];
     s32 step;
 
-    extra[1] = arg2;
+    extra[1] = baseScale;
     extra[0] = 0.0f;
-    spawn.yScale = arg2;
-    spawn.xzScale = arg2;
-    spawn.groundOffset = 24.7f * arg2;
-    spawn.bounce = arg9;
-    spawn.rotation = *arg3;
+    spawn.yScale = baseScale;
+    spawn.xzScale = baseScale;
+    spawn.groundOffset = 24.7f * baseScale;
+    spawn.bounce = bounce;
+    spawn.rotation = *rotation;
     spawn.scale.x = 1.0f;
     spawn.scale.y = 1.0f;
     spawn.scale.z = 1.0f;
-    spawn.position = *arg0;
+    spawn.position = *position;
     spawn.flags = 0xB908;
     spawn.gravity = gravity;
-    if (arg6 == -1) {
+    if (lifetime == -1) {
         spawn.timer = 300;
-        step = 0x100 >> arg10;
+        step = 0x100 >> fadeShift;
     } else {
-        step = 0x100 >> arg10;
-        spawn.timer = arg6 + step;
+        step = 0x100 >> fadeShift;
+        spawn.timer = lifetime + step;
         spawn.flags = 0xB988;
     }
-    if (arg1 != 0) {
-        spawn.velocity = *arg1;
+    if (velocity != 0) {
+        spawn.velocity = *velocity;
         spawn.flags |= 0x20;
     } else {
         spawn.velocity.x = 0.0f;
@@ -67,15 +67,15 @@ void *pulsing_model_2_create(Vec3f *arg0, Vec3f *arg1,
             gSaveSlotPlaying = -1;
         }
     }
-    if (arg4 != 0) {
-        spawn.rotationSpeed = *arg4;
+    if (rotationSpeed != 0) {
+        spawn.rotationSpeed = *rotationSpeed;
         spawn.flags |= 0x40;
     } else {
         spawn.rotationSpeed.x = 0.0f;
         spawn.rotationSpeed.y = 0.0f;
         spawn.rotationSpeed.z = 0.0f;
     }
-    if (arg11 != 0) {
+    if (enableGroundCallback != 0) {
         spawn.flags |= 1;
     }
     spawn.modelIndex = 2;
@@ -95,7 +95,7 @@ void *pulsing_model_2_create(Vec3f *arg0, Vec3f *arg1,
     spawn.actorKey = 0;
     spawn.fadeTime = step;
     spawn.fadeRate = 0xFF / step;
-    result = model_effect_create(&spawn, 3, 0xFF, 8, arg12, group);
+    result = model_effect_create(&spawn, 3, 0xFF, 8, eventKey, group);
     if (result != 0) {
         memcpy((u8 *)(result + 1), extra, sizeof(extra));
     }
@@ -109,37 +109,37 @@ s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 sinf(f32);
 s8 model_effect_move_and_test_ground(void *);
 
-typedef struct Game1E30A0Wobble { f32 a; f32 b; } Game1E30A0Wobble;
-typedef struct Game1E30A0Actor { u8 pad0[0x18]; f32 f18; f32 f1C; u8 pad20[0x18]; f32 x; f32 y; f32 z; u8 pad44[0x170-0x44]; Game1E30A0Wobble s; } Game1E30A0Actor;
-void func_151B5E94(Game1E30A0Actor *arg0) {
+typedef struct ModelPulse { f32 phase; f32 baseScale; } ModelPulse;
+typedef struct PulsingModel { u8 unk_0[0x18]; f32 xzScale; f32 yScale; u8 unk_20[0x18]; f32 x; f32 y; f32 z; u8 unk_44[0x170-0x44]; ModelPulse pulse; } PulsingModel;
+void pulsing_model_2_update(PulsingModel *model) {
     f32 value;
-    Game1E30A0Wobble *values = &arg0->s;
-    values->a += 1.0020001f * gFrameTimeStep;
-    if (values->a > 29.9f) {
-        values->a = 0.0f;
-        sound_play(0x502, 0x5DC0U, 0, 0, -1, (s32)arg0->x, (s32)arg0->y, (s32)arg0->z, 0x64, 0x1F4);
+    ModelPulse *values = &model->pulse;
+    values->phase += 1.0020001f * gFrameTimeStep;
+    if (values->phase > 29.9f) {
+        values->phase = 0.0f;
+        sound_play(0x502, 0x5DC0U, 0, 0, -1, (s32)model->x, (s32)model->y, (s32)model->z, 0x64, 0x1F4);
     }
-    if (values->a < 12.566371f) {
-        f32 t = sinf(values->a);
-        value = values->b + (t * (0.05f * values->b));
-        arg0->f1C = value;
-        arg0->f18 = value;
+    if (values->phase < 12.566371f) {
+        f32 t = sinf(values->phase);
+        value = values->baseScale + (t * (0.05f * values->baseScale));
+        model->yScale = value;
+        model->xzScale = value;
     } else {
-        value = values->b;
-        arg0->f1C = value;
-        arg0->f18 = value;
+        value = values->baseScale;
+        model->yScale = value;
+        model->xzScale = value;
     }
-    model_effect_move_and_test_ground(arg0);
+    model_effect_move_and_test_ground(model);
 }
 /* Call context: sound_stop: unique active project prototype */
 void sound_stop(s32, void *);
 
-void func_151B5FCC(ModelEffect *arg0) {
+void pulsing_model_2_stop_sound(ModelEffect *model) {
     s32 soundHandle;
 
-    soundHandle = arg0->soundHandle;
+    soundHandle = model->soundHandle;
     if (soundHandle != 0) {
-        sound_stop(soundHandle & 0xFFFF, arg0);
-        arg0->soundHandle = 0;
+        sound_stop(soundHandle & 0xFFFF, model);
+        model->soundHandle = 0;
     }
 }

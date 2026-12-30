@@ -13,17 +13,17 @@
  * muzzle_flash_create; game_50D80 transforms the first.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_800AAA90 = { -113.8288f, -14.082394f, 14.5422f };
-const Vec3f D_800AAA9C = { -124.648605f, -14.082394f, 14.5422f };
-const Vec3f D_800AAAA8 = { 7.3199987f, -14.082394f, 4.5422006f };
+const Vec3f gAttachedGunMuzzle = { -113.8288f, -14.082394f, 14.5422f };
+const Vec3f gAttachedGunFlashEnd = { -124.648605f, -14.082394f, 14.5422f };
+const Vec3f gAttachedGunBulletEnd = { 7.3199987f, -14.082394f, 4.5422006f };
 
-typedef struct Game1F2730PointPair {
+typedef struct AttachedGunOutputs {
     void *points[2];
-} Game1F2730PointPair;
+} AttachedGunOutputs;
 
-typedef struct Game1F2730InputPair {
+typedef struct AttachedGunPoints {
     const Vec3f *points[2];
-} Game1F2730InputPair;
+} AttachedGunPoints;
 
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 attachment_transform_points(void *, s32, s32, const Vec3f **, void **, s32);
@@ -33,14 +33,14 @@ void attached_gun_muzzle_flash_create(s32, s32, s16, u8, s32);
 s32 bullet_create(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 f32 random_fraction(void);
 
-void attached_gun_fire(Actor *owner, u8 arg1, s32 group) {
+void attached_gun_fire(Actor *owner, u8 eventKey, s32 group) {
     Vec3f position;
     Vec3f endpoint;
     Vec3f direction;
     Vec3f side;
     void *model;
-    Game1F2730InputPair inputs;
-    Game1F2730PointPair outputs;
+    AttachedGunPoints inputs;
+    AttachedGunOutputs outputs;
     s32 mode;
     s32 alpha;
     u32 random;
@@ -53,8 +53,8 @@ void attached_gun_fire(Actor *owner, u8 arg1, s32 group) {
         direction.y *= 0.001f;
         direction.z *= 0.001f;
         if (owner->jointMatrices != 0) {
-            inputs.points[0] = &D_800AAA90;
-            inputs.points[1] = &D_800AAAA8;
+            inputs.points[0] = &gAttachedGunMuzzle;
+            inputs.points[1] = &gAttachedGunBulletEnd;
             outputs.points[0] = &position;
             outputs.points[1] = &endpoint;
             model = actor_find_attachment(owner, 0x46, 0);
@@ -64,9 +64,9 @@ void attached_gun_fire(Actor *owner, u8 arg1, s32 group) {
             if (attachment_transform_points(owner, (s32)model, 0, inputs.points, outputs.points, 2) == 0) {
                 return;
             }
-            muzzle_flash_small_light_create(&position, arg1, group);
+            muzzle_flash_small_light_create(&position, eventKey, group);
             if (random_u32() & 1) {
-                attached_gun_muzzle_flash_create((s32)owner, (s32)&position, 0x46, arg1, group);
+                attached_gun_muzzle_flash_create((s32)owner, (s32)&position, 0x46, eventKey, group);
             }
         } else {
             position.x = owner->x_position;
@@ -96,25 +96,25 @@ void attached_gun_fire(Actor *owner, u8 arg1, s32 group) {
                       300.0f, 0.0033333334f, random1 * 10.0f + 25.0f,
                       random2 * 150.0f + 400.0f, 80.0f, random % 56U + 0xC8,
                       owner, 1, 1, 0, alpha, 0, 1, 0, 0x1A, 0.0f,
-                      0xFF, mode, 0, arg1, group);
+                      0xFF, mode, 0, eventKey, group);
     }
 }
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 f32 random_fraction(void);
 
-void attached_gun_muzzle_flash_create(s32 actor, s32 arg1, s16 part, u8 arg3, s32 group) {
+void attached_gun_muzzle_flash_create(s32 actor, s32 spritePosition, s16 part, u8 eventKey, s32 group) {
     f32 scale[2];
-    f32 random_angle;
+    f32 randomAngle;
     u32 random[2];
 
     scale[1] = ((random_fraction() * 1001.0f) + 604.0f) * 0.01f;
     scale[0] = ((random_fraction() * 59.0f) + 141.0f) * 0.1f;
     random[0] = random_u32();
     random[1] = random_u32();
-    random_angle = random_fraction();
-    muzzle_flash_create(actor, 0, (s32)&D_800AAA90, (s32)&D_800AAA9C,
-                  scale, (random[0] & 3) + 6, 0xFF, (random_angle * 270.0f) + 359.0f,
-                  arg1, 0xFF, 0, part, arg3, group);
+    randomAngle = random_fraction();
+    muzzle_flash_create(actor, 0, (s32)&gAttachedGunMuzzle, (s32)&gAttachedGunFlashEnd,
+                  scale, (random[0] & 3) + 6, 0xFF, (randomAngle * 270.0f) + 359.0f,
+                  spritePosition, 0xFF, 0, part, eventKey, group);
 }
 
 void muzzle_flash_small_light_create(Vec3f *arg0, u8 arg1, s32 group) {

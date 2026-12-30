@@ -11,11 +11,11 @@
 /* Joint-space points of effects attached to an actor: the start and end of the particle stream of actor_joint_5_smoke_update, the two points underside_beam_update passes for its linked effects, and the light and spark origin of game_123960.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_800A1B00 = { 0.0f, 0.0f, 14.0f };
-const Vec3f D_800A1B0C = { 0.0f, 0.0f, 78.0f };
+const Vec3f gJoint5SmokeStart = { 0.0f, 0.0f, 14.0f };
+const Vec3f gJoint5SmokeEnd = { 0.0f, 0.0f, 78.0f };
 const Vec3f gUndersideBeamStart = { 0.0f, -55.0f, 0.0f };
 const Vec3f gUndersideBeamEnd = { 0.0f, -115.0f, 0.0f };
-const f32 D_800A1B30[3] = { 0.0f, 465.0f, -102.0f };
+const f32 gJointArcOrigin[3] = { 0.0f, 465.0f, -102.0f };
 
 void underside_beam_destroy_children(TimedEffect *);
 void *memcpy(void *, const void *, u32);
@@ -201,8 +201,8 @@ void actor_joint_5_smoke_update(TimedEffect *arg0) {
             packet.red2 = 0xB4;
             packet.green2 = 0xB4;
             packet.blue2 = 0xB4;
-            sources[0] = (u8 *)&D_800A1B00;
-            sources[1] = (u8 *)&D_800A1B0C;
+            sources[0] = (u8 *)&gJoint5SmokeStart;
+            sources[1] = (u8 *)&gJoint5SmokeEnd;
             targets[0] = &start;
             targets[1] = &end;
             matrix_transform_offsets((s32 *)sources, (s32 *)targets, (s32)&actor->jointMatrices[0x5], 2);

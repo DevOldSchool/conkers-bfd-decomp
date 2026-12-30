@@ -8,10 +8,10 @@
  */
 
 /* The payload of the effect that actor_gunfire_destroy_child cleans up. */
-typedef struct Game129DE0Payload {
+typedef struct GunfireShakeLink {
     u8 unk_00[0x10];
-    void *child;
-} Game129DE0Payload;
+    void *cameraShake;
+} GunfireShakeLink;
 
 s32 shot_filter_exclude_models_12_23_73_8a(Actor *actor, s32 arg1, s32 arg2) {
     u8 model;
@@ -24,14 +24,14 @@ s32 shot_filter_exclude_models_12_23_73_8a(Actor *actor, s32 arg1, s32 arg2) {
 }
 void actor_gunfire_destroy_child(struct TimedEffect *);
 
-void actor_gunfire_destroy_child(TimedEffect *arg0) {
-    void **field_38 = &((Game129DE0Payload *)(arg0 + 1))->child;
+void actor_gunfire_destroy_child(TimedEffect *effect) {
+    void **shakeHandle = &((GunfireShakeLink *)(effect + 1))->cameraShake;
 
-    if (*field_38 != 0) {
-        effect_destroy(*field_38);
+    if (*shakeHandle != 0) {
+        effect_destroy(*shakeHandle);
     }
 }
-void actor_gunfire_free_later(void *arg0) {
-    actor_gunfire_destroy_child(arg0);
-    timed_effect_free_later(arg0);
+void actor_gunfire_free_later(void *effect) {
+    actor_gunfire_destroy_child(effect);
+    timed_effect_free_later(effect);
 }

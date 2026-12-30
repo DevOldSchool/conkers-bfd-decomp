@@ -10,17 +10,17 @@
 /* Ray segment ends, then two muzzle start and end points and their joints.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const f32 D_800A1500[3] = { -40.0f, 0.0f, 57.0f };
-const f32 D_800A150C[3] = { -40.0f, 0.0f, 160.0f };
-const Vec3f D_800A1518[2] = {
+const f32 gScatteredShotRayStart[3] = { -40.0f, 0.0f, 57.0f };
+const f32 gScatteredShotRayEnd[3] = { -40.0f, 0.0f, 160.0f };
+const Vec3f gScatteredShotMuzzles[2] = {
     { 17.0f, 0.0f, 570.0f },
     { -17.0f, 0.0f, 570.0f },
 };
-const Vec3f D_800A1530[2] = {
+const Vec3f gScatteredShotFlashTargets[2] = {
     { 17.0f, 0.0f, 700.0f },
     { -17.0f, 0.0f, 700.0f },
 };
-const u8 D_800A1548[2] = { 2, 4 };
+const u8 gScatteredShotJoints[2] = { 2, 4 };
 
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *,
                   void *, f32);
@@ -30,7 +30,7 @@ void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, 
 s32 bullet_create(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8,
                   u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-s32 actor_fire_scattered_bullet(Actor *arg0, s32 arg1, s32 arg2, s32 group) {
+s32 actor_fire_scattered_bullet(Actor *actor, s32 side, s32 eventKey, s32 group) {
     s32 value;
     Vec3f start;
     Vec3f direction;
@@ -51,31 +51,31 @@ s32 actor_fire_scattered_bullet(Actor *arg0, s32 arg1, s32 arg2, s32 group) {
     f32 random1;
     u32 scratch;
 
-    if (arg0 == NULL) {
+    if (actor == NULL) {
         return 0;
     }
-    if (((u8 *)&arg1)[3] >= 2) {
+    if (((u8 *)&side)[3] >= 2) {
         return 0;
     }
-    if (arg0->jointMatrices == NULL) {
+    if (actor->jointMatrices == NULL) {
         return 0;
     }
-    inputs[0] = (f32 *)D_800A1500;
-    inputs[1] = (f32 *)D_800A150C;
+    inputs[0] = (f32 *)gScatteredShotRayStart;
+    inputs[1] = (f32 *)gScatteredShotRayEnd;
     outputs[0] = &start.x;
     outputs[1] = &direction.x;
-    matrix_transform_offsets(inputs, outputs, (s32)&arg0->jointMatrices[2], 2);
+    matrix_transform_offsets(inputs, outputs, (s32)&actor->jointMatrices[2], 2);
     direction.x -= start.x;
     direction.y -= start.y;
     direction.z -= start.z;
     {
         u8 *bone;
 
-        value = ((u8 *)&arg1)[3];
-        input = (f32 *)&D_800A1518[value];
+        value = ((u8 *)&side)[3];
+        input = (f32 *)&gScatteredShotMuzzles[value];
         output = &position.x;
-        scratch = (u32)&arg0->jointMatrices[D_800A1548[value]];
-        bone = (u8 *)&D_800A1548[value];
+        scratch = (u32)&actor->jointMatrices[gScatteredShotJoints[value]];
+        bone = (u8 *)&gScatteredShotJoints[value];
         matrix_transform_offsets(&input, &output, scratch, 1);
         if (collision_cast_ray(start.x, start.y, start.z, direction.x, direction.y, direction.z, NULL,
                           NULL, &hit.x, &hit.y, &hit.z, NULL, NULL, NULL, 0.0f) != 0) {
@@ -98,7 +98,7 @@ s32 actor_fire_scattered_bullet(Actor *arg0, s32 arg1, s32 arg2, s32 group) {
         random_u32();
         value = bullet_create(&position.x, &velocity->x, 0, 0, 0, 0, 130.0f, 0.0076923077f,
                               random1 * 18.0f + 29.0f, random2 * 400.0f + 262.0f, 100.0f, 255,
-                              arg0, 1, 1, 0, 0, 0, 1, 3, 0x1A, 0.0f, 255, -1, 0, ((u8 *)&arg2)[3],
+                              actor, 1, 1, 0, 0, 0, 1, 3, 0x1A, 0.0f, 255, -1, 0, ((u8 *)&eventKey)[3],
                               group);
         {
             LightEffect *light_effect_create(LightSettings *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -112,35 +112,35 @@ s32 actor_fire_scattered_bullet(Actor *arg0, s32 arg1, s32 arg2, s32 group) {
             lightPosition[2] = position.z;
             scratch = random_u32() % 13U + 90;
             light_effect_create(&light, lightPosition, scratch, 255, 255, 255, 255, 0, 0,
-                          ((u8 *)&arg2)[3], group);
+                          ((u8 *)&eventKey)[3], group);
         }
         motion[1] = (random_fraction() * 2586.0f + 1758.0f) * 0.001f;
         motion[0] = (random_fraction() * 1357.0f + 968.0f) * 0.1f;
         scratch = random_u32();
         random = random_u32();
         random1 = random_fraction();
-        muzzle_flash_create((s32)arg0, *bone, (s32)((u8 *)D_800A1518 + ((u8 *)&arg1)[3] * 12),
-                      (s32)((u8 *)D_800A1530 + ((u8 *)&arg1)[3] * 12), motion, scratch % 6U + 6,
+        muzzle_flash_create((s32)actor, *bone, (s32)((u8 *)gScatteredShotMuzzles + ((u8 *)&side)[3] * 12),
+                      (s32)((u8 *)gScatteredShotFlashTargets + ((u8 *)&side)[3] * 12), motion, scratch % 6U + 6,
                       random % 52U + 0xC1, random1 * 1077.0f + 4000.0f,
-                      (s32)&position, 255, 0, -1, ((u8 *)&arg2)[3], group);
+                      (s32)&position, 255, 0, -1, ((u8 *)&eventKey)[3], group);
     }
     return value;
 }
-s32 func_150EC3D4(Actor *arg0, void *arg1) {
-    s32 temp_v0;
+s32 actor_is_other_active_conker_or_tank(Actor *candidate, void *excluded) {
+    s32 model;
 
-    if (arg0 == arg1) {
+    if (candidate == excluded) {
         return 0;
     }
-    if (arg0->interaction_state == 0) {
+    if (candidate->interaction_state == 0) {
         return 0;
     }
-    temp_v0 = arg0->id;
-    if (temp_v0 == 0xFF) {
+    model = candidate->id;
+    if (model == 0xFF) {
         return 0;
     }
-    if ((temp_v0 == 0) || (temp_v0 == 1) || (temp_v0 == 2) || (temp_v0 == 3) ||
-        (temp_v0 == 4) || (temp_v0 == 0x28) || (temp_v0 == 0x77)) {
+    if ((model == 0) || (model == 1) || (model == 2) || (model == 3) ||
+        (model == 4) || (model == 0x28) || (model == 0x77)) {
         return 1;
     }
     return 0;

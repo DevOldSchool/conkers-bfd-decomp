@@ -102,27 +102,27 @@ typedef struct CharacterFlamethrowerState {
     Vec3f second;
     f32 gravity;
     f32 unk_24;
-    f32 unk28;
+    f32 maxLength;
     f32 width;
     f32 size_rate;
     char pad34;
-    s8 unk35;
-    s8 unk36;
+    s8 attackCallback;
+    s8 endCallback;
     char pad37;
-    s8 callback38;
-    s8 unk39;
-    u8 alpha3A;
+    s8 moveSoundCallback;
+    s8 stopSoundCallback;
+    u8 pointAlpha;
     char pad3B;
-    f32 unk3C;
-    f32 unk40;
-    f32 unk44;
-    s8 callback48;
+    f32 fadeStartFraction;
+    f32 textureSpeed;
+    f32 textureScale;
+    s8 continueCallback;
     char pad49[3];
     union {
         CharacterFlamethrowerEmitter emitter;
         struct {
             char pad4C[0x1A];
-            u16 unk66;
+            u16 soundHandle;
         } jet;
     } kind;
     CharacterFlamethrowerSmokeEmitter smoke;
@@ -131,14 +131,14 @@ typedef struct CharacterFlamethrowerState {
     Vec3f unk_11C;
     f32 unk_128;
     f32 unk_12C;
-    u16 unk130;
+    u16 soundHandle;
     char pad132[2];
     f32 unk134;
     f32 unk_138;
     f32 unk_13C;
-    f32 unk140;
-    f32 texture144;
-    LightEffect *unk148;
+    f32 fadeAlpha;
+    f32 textureOffset;
+    LightEffect *light;
     f32 spacing;
     u8 flags150;
     s8 unk_151;
@@ -307,8 +307,8 @@ CharacterFlamethrowerPanel *texture_scroll_create(s32 identity, s32 dimensions, 
     }
     return result;
 }
-s16 func_15195A84(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    return arg0;
+s16 texture_scroll_keep_tile_index(s16 index, s32 panel, s32 dimensions, s32 doubled) {
+    return index;
 }
 s32 texture_scroll_find_tile_command(Gfx *, s32, s32, s32 *);
 
@@ -363,7 +363,7 @@ s32 texture_scroll_add(Gfx *commands, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s3
                 return 0;
             }
         } else {
-            index = func_15195A84(index, (s32)panel, dimensions, arg2);
+            index = texture_scroll_keep_tile_index(index, (s32)panel, dimensions, arg2);
             arg4 = 0;
         }
         if (panel->active < count) {
@@ -487,7 +487,7 @@ CharacterFlamethrowerPanel *texture_scroll_add_to_list(s32 arg0, s32 arg1, s32 a
                 return 0;
             }
         } else {
-            index = func_15195A84(index, (s32)panel, dimensions, arg2);
+            index = texture_scroll_keep_tile_index(index, (s32)panel, dimensions, arg2);
             arg4 = 0;
         }
         if (panel->active < count) {
@@ -604,9 +604,9 @@ void texture_scroll_set_speed(CharacterFlamethrowerControl *arg0, s32 arg1, s32 
 typedef struct CharacterFlamethrowerJet {
     Actor *owner;
     u8 unk4;
-    u8 unk5;
+    u8 jointIndex;
     u8 unk6;
-    s8 unk7;
+    s8 powerCallback;
     Vec3f unk8;
     Vec3f unk14;
     Vec3f unk20;
@@ -624,22 +624,22 @@ typedef struct CharacterFlamethrowerJet {
     u8 delay;
     f32 unk58;
     f32 unk5C;
-    s8 unk60;
-    s8 unk61;
-    s8 unk62;
-    s8 unk63;
-    s8 unk64;
-    s8 unk65;
-    s16 unk66;
-    s8 unk68;
-    u8 unk69;
+    s8 startCallback;
+    s8 hitCallback;
+    s8 endCallback;
+    s8 startSoundCallback;
+    s8 moveSoundCallback;
+    s8 stopSoundCallback;
+    s16 soundHandle;
+    s8 pointCallback;
+    u8 flameStyle;
     u8 unk6A;
     f32 unk6C;
     f32 unk70;
-    u8 unk74;
+    u8 burstPreset;
     f32 unk78;
     f32 unk7C;
-    u8 unk80;
+    u8 emissionPreset;
     f32 unk84;
     f32 unk88;
     u8 unk8C;
@@ -654,11 +654,11 @@ void flame_jet_free_later(TrailEffect *arg0) {
     s8 temp_v1_2;
 
     temp_v0 = arg0->data;
-    temp_v1 = temp_v0->unk65;
+    temp_v1 = temp_v0->stopSoundCallback;
     if (temp_v1 != -1) {
         gFlameJetStopSoundCallbacks[temp_v1](arg0);
     }
-    temp_v1_2 = temp_v0->unk62;
+    temp_v1_2 = temp_v0->endCallback;
     if (temp_v1_2 != -1) {
         gFlameJetEndCallbacks[temp_v1_2](arg0);
     }
@@ -670,11 +670,11 @@ void flame_jet_free(TrailEffect *arg0) {
     s8 temp_v1_2;
 
     temp_v0 = arg0->data;
-    temp_v1 = temp_v0->unk65;
+    temp_v1 = temp_v0->stopSoundCallback;
     if (temp_v1 != -1) {
         gFlameJetStopSoundCallbacks[temp_v1](arg0);
     }
-    temp_v1_2 = temp_v0->unk62;
+    temp_v1_2 = temp_v0->endCallback;
     if (temp_v1_2 != -1) {
         gFlameJetEndCallbacks[temp_v1_2](arg0);
     }
@@ -686,29 +686,29 @@ typedef struct CharacterFlamethrowerJetTemplate {
     f32 unk8;
     u8 unkC;
     s32 capacity;
-    u8 unk14;
+    u8 jointIndex;
     Vec3f unk18;
     Vec3f unk24;
-    s8 unk30;
+    s8 powerCallback;
     u8 unk31;
-    u8 unk32;
-    u8 unk33;
+    u8 intensity;
+    u8 delay;
     f32 unk34;
     f32 unk38;
-    s8 unk3C;
-    s8 unk3D;
-    s8 unk3E;
-    s8 unk3F;
-    s8 unk40;
-    s8 unk41;
-    s8 unk42;
+    s8 startCallback;
+    s8 hitCallback;
+    s8 endCallback;
+    s8 startSoundCallback;
+    s8 moveSoundCallback;
+    s8 stopSoundCallback;
+    s8 pointCallback;
     u16 flags;
-    u8 unk46;
+    u8 flameStyle;
     u8 unk47;
     f32 unk48;
-    u8 unk4C;
+    u8 burstPreset;
     f32 unk50;
-    u8 unk54;
+    u8 emissionPreset;
     f32 unk58;
     u8 unk5C;
     u8 unk5D;
@@ -752,22 +752,22 @@ typedef struct CharacterFlamethrowerEmissionPreset {
 /* Flame styles, burst and emission presets, and jet templates.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-static const CharacterFlamethrowerFlameStyle D_800A8710[2] = {
+static const CharacterFlamethrowerFlameStyle sFlameJetStyles[2] = {
     { 1.0f, 1.0f, 9, 12 },
     { 0.656f, 1.3f, 5, 12 },
 };
 
-static const CharacterFlamethrowerBurstPreset D_800A8728[2] = {
+static const CharacterFlamethrowerBurstPreset sFlameJetBurstPresets[2] = {
     { 20.0f, 0.114f, 0.506f, 5.0f, 12.0f, 0.0f, 0.47f, 55, 10, 3, 7 },
     { 20.0f, 0.5f, 0.8f, 5.0f, 5.0f, 1.0f, 1.0f, 17, 10, 3, 2 },
 };
 
-static const CharacterFlamethrowerEmissionPreset D_800A8770[2] = {
+static const CharacterFlamethrowerEmissionPreset sFlameJetEmissionPresets[2] = {
     { 45.19f, 40.0f, 25.0f, -314, 186, 8, 11, 385, 386 },
     { 40.0f, 30.0f, 20.0f, -100, 70, 10, 20, 200, 150 },
 };
 
-static const CharacterFlamethrowerJetTemplate D_800A87A0[7] = {
+static const CharacterFlamethrowerJetTemplate sFlameJetTemplates[7] = {
     {
         600, 1.141f, 1.04f, 255, 20, 12,
         { 0.0f, 0.0f, 80.0f }, { 0.0f, -2.0f, 102.0f },
@@ -838,7 +838,7 @@ void *flame_jet_create(Actor *owner, s32 arg1, u8 arg2, s32 group) {
         return NULL;
     }
     local.owner = owner;
-    entry = &D_800A87A0[arg1];
+    entry = &sFlameJetTemplates[arg1];
     local.unk4 = owner->unique_id;
     local.unk6 = 2;
     local.texture = 0;
@@ -846,45 +846,45 @@ void *flame_jet_create(Actor *owner, s32 arg1, u8 arg2, s32 group) {
     local.unk70 = 0.0f;
     local.unk7C = 0.0f;
     local.unk88 = 0.0f;
-    local.unk60 = entry->unk3C;
-    local.unk61 = entry->unk3D;
-    local.unk62 = entry->unk3E;
+    local.startCallback = entry->startCallback;
+    local.hitCallback = entry->hitCallback;
+    local.endCallback = entry->endCallback;
     spawn.timer = entry->timer;
     local.unk40 = entry->unk4;
     local.unk48 = entry->unk8;
     local.unk51 = entry->unkC;
     spawn.capacity = entry->capacity;
-    local.unk5 = entry->unk14;
+    local.jointIndex = entry->jointIndex;
     local.unk8 = entry->unk18;
     local.unk14 = entry->unk24;
-    local.unk7 = entry->unk30;
+    local.powerCallback = entry->powerCallback;
     local.unk52 = entry->unk31;
-    local.intensity = entry->unk32;
-    local.delay = entry->unk33;
+    local.intensity = entry->intensity;
+    local.delay = entry->delay;
     spawn.flags = entry->flags;
     local.unk6A = entry->unk47;
-    local.unk74 = entry->unk4C;
-    local.unk80 = entry->unk54;
-    local.unk63 = entry->unk3F;
+    local.burstPreset = entry->burstPreset;
+    local.emissionPreset = entry->emissionPreset;
+    local.startSoundCallback = entry->startSoundCallback;
     local.unk58 = entry->unk34;
     local.unk5C = entry->unk38;
     local.unk6C = entry->unk48;
     local.unk78 = entry->unk50;
     local.unk84 = entry->unk58;
-    local.unk64 = entry->unk40;
-    local.unk65 = entry->unk41;
-    local.unk68 = entry->unk42;
-    local.unk69 = entry->unk46;
+    local.moveSoundCallback = entry->moveSoundCallback;
+    local.stopSoundCallback = entry->stopSoundCallback;
+    local.pointCallback = entry->pointCallback;
+    local.flameStyle = entry->flameStyle;
     local.unk8C = entry->unk5C;
     local.unk8D = entry->unk5D;
     local.unk8E = entry->unk5E;
     local.unk8F = entry->unk5F;
-    if (local.unk63 != -1) {
-        local.unk66 = gFlameJetStartSoundCallbacks[local.unk63]();
+    if (local.startSoundCallback != -1) {
+        local.soundHandle = gFlameJetStartSoundCallbacks[local.startSoundCallback]();
     } else {
-        local.unk66 = 0;
+        local.soundHandle = 0;
     }
-    matrix = (s32)&local.owner->jointMatrices[local.unk5];
+    matrix = (s32)&local.owner->jointMatrices[local.jointIndex];
     matrix_transform_offset(&local.unk8.x, &local.unk20.x, matrix);
     matrix_transform_offset(&local.unk14.x, &local.unk2C.x, matrix);
     spawn.callbackSet = 3;
@@ -898,14 +898,14 @@ void *flame_jet_create(Actor *owner, s32 arg1, u8 arg2, s32 group) {
         jet = result->data;
         memcpy(result->data,
                       &local, 0x90);
-        kind = jet->unk7;
+        kind = jet->powerCallback;
         if (kind != -1) {
             jet->unk38 = gFlameJetPowerCallbacks[kind](result, kind);
         } else {
             jet->unk38 = 0.0f;
         }
-        if (local.unk60 != -1) {
-            gFlameJetStartCallbacks[local.unk60](result);
+        if (local.startCallback != -1) {
+            gFlameJetStartCallbacks[local.startCallback](result);
         }
     }
     return result;
@@ -989,13 +989,13 @@ s32 flame_jet_update_points(CharacterFlamethrowerActor *arg0) {
             CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, arg0->point_capacity);
         } while (--count != 0 && index != arg0->point_end);
     }
-    if (state->unk64 != -1) {
-        gFlameJetMoveSoundCallbacks[state->unk64](arg0);
+    if (state->moveSoundCallback != -1) {
+        gFlameJetMoveSoundCallbacks[state->moveSoundCallback](arg0);
     }
-    if (state->unk68 != -1) {
-        D_8008F89C[state->unk68](arg0);
+    if (state->pointCallback != -1) {
+        gFlameJetPointCallbacks[state->pointCallback](arg0);
     }
-    if (state->unk61 != -1 && gFlameJetHitCallbacks[state->unk61](arg0) == 0) {
+    if (state->hitCallback != -1 && gFlameJetHitCallbacks[state->hitCallback](arg0) == 0) {
         return 0;
     }
     if (arg0->unk2C > 0) {
@@ -1040,10 +1040,10 @@ s32 flame_jet_update_emit(CharacterFlamethrowerActor *arg0, s32 arg1) {
     if (state->owner->jointMatrices == NULL) {
         return 0;
     }
-    if (state->unk7 != -1) {
-        state->unk44 = gFlameJetPowerCallbacks[state->unk7](arg0, arg1);
+    if (state->powerCallback != -1) {
+        state->unk44 = gFlameJetPowerCallbacks[state->powerCallback](arg0, arg1);
     }
-    matrix = (s32)&state->owner->jointMatrices[state->unk5];
+    matrix = (s32)&state->owner->jointMatrices[state->jointIndex];
     matrix_transform_offset(&state->unk8.x, arg0->position, matrix);
     matrix_transform_offset(&state->unk14.x, &tip.x, matrix);
     state->unk4C += state->unk48 * gFrameTimeStep;
@@ -1596,7 +1596,7 @@ void flame_jet_emit_beams(CharacterFlamethrowerActor *arg0, s32 arg1) {
     state = (CharacterFlamethrowerJet *)arg0->state;
     points = arg0->points;
     state->unk70 += state->unk6C;
-    style = &D_800A8710[state->unk69];
+    style = &sFlameJetStyles[state->flameStyle];
     // RULE-EXCEPTION: byte stride, the reference adds points first (0x15198180 addu $s4,$s1,$t9); &points[arg1] scores 10
     current = (CharacterFlamethrowerFlamePoint *)((u8 *)points + arg1 * sizeof(*points));
     current->emitted = 1;
@@ -1806,7 +1806,7 @@ typedef struct CharacterFlamethrowerFlame {
     u8 unk_ED;
 } CharacterFlamethrowerFlame;
 
-extern CharacterFlamethrowerGroups D_8008F8A0;
+extern CharacterFlamethrowerGroups gFlameJetFlockGroups;
 void creature_flock_load_model(s32);
 s32 collision_get_level_height(s32, s32, s32, s32 *);
 
@@ -1832,7 +1832,7 @@ s32 flame_jet_hit_flock_creatures(CharacterFlamethrowerActor *arg0) {
 
     state = arg0->state;
     points = arg0->points;
-    groups = D_8008F8A0;
+    groups = gFlameJetFlockGroups;
     identity = state->identity;
     control = identity->extension;
     if (control == NULL) {
@@ -1896,7 +1896,7 @@ void flame_jet_move_sound(CharacterFlamethrowerActor *actor) {
     u16 sound;
 
     if (actor->unk2C != 0) {
-        sound = state->kind.jet.unk66;
+        sound = state->kind.jet.soundHandle;
         if (sound != 0) {
             func_1000F91C(sound, 0x7FFF, 0, 0, 0,
                          (s32)points[actor->point_index][0], (s32)points[actor->point_index][1], (s32)points[actor->point_index][2],
@@ -1909,14 +1909,14 @@ void flame_jet_stop_sound(CharacterFlamethrowerActor *arg0) {
     u16 temp_a0;
 
     if (arg0->unk2C != 0) {
-        temp_a0 = temp_v0->kind.jet.unk66;
+        temp_a0 = temp_v0->kind.jet.soundHandle;
         if (temp_a0 != 0) {
             sound_stop(temp_a0);
         }
     }
 }
 
-void func_15198D7C(s32 arg0) {
+void flame_jet_point_noop(s32 jet) {
 
 }
 
@@ -1941,7 +1941,7 @@ void flame_jet_emit_trails(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
     CharacterFlamethrowerJet *state;
 
     state = (CharacterFlamethrowerJet *)arg0->state;
-    preset = &D_800A8728[state->unk74];
+    preset = &sFlameJetBurstPresets[state->burstPreset];
     spawn.flags = 1;
     motion.texture = 10;
     motion.intensity = 255;
@@ -1985,7 +1985,7 @@ void flame_jet_emit_trails(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
 
 f32 random_fraction(void);
 /* Actor kinds that the flame searches accept. */
-static const u8 D_800A8A9C[6] = { 6, 7, 8, 9, 10, 11 };
+static const u8 sFlamethrowerZoneIds[6] = { 6, 7, 8, 9, 10, 11 };
 
 void flame_jet_emit_moving_effects(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
     f32 speed;
@@ -2004,7 +2004,7 @@ void flame_jet_emit_moving_effects(CharacterFlamethrowerActor *arg0, Vec3f *arg1
     CharacterFlamethrowerJet *state;
 
     state = (CharacterFlamethrowerJet *)arg0->state;
-    preset = &D_800A8770[state->unk80];
+    preset = &sFlameJetEmissionPresets[state->emissionPreset];
     packet.x = arg0->position[0];
     packet.y = arg0->position[1];
     packet.z = arg0->position[2];
@@ -2056,56 +2056,56 @@ void flame_jet_stop_emitting(CharacterFlamethrowerActor *arg0) {
     state->flags6 |= 4;
 }
 
-void flame_jet_enable_zone(CharacterFlamethrowerActor *arg0) {
-    CharacterFlamethrowerState *temp_v0;
+void flame_jet_enable_zone(CharacterFlamethrowerActor *effect) {
+    CharacterFlamethrowerState *state;
     Actor *identity;
-    s32 var_a1;
-    s32 var_a2;
-    u8 *var_t0;
-    s32 temp_a3;
+    s32 zoneIndex;
+    s32 found;
+    u8 *zoneId;
+    s32 actorId;
 
-    temp_v0 = arg0->state;
-    identity = temp_v0->identity;
-    var_a1 = 0;
-    var_a2 = 0;
-    temp_a3 = identity->unique_id;
-    var_t0 = (u8 *)D_800A8A9C;
+    state = effect->state;
+    identity = state->identity;
+    zoneIndex = 0;
+    found = 0;
+    actorId = identity->unique_id;
+    zoneId = (u8 *)sFlamethrowerZoneIds;
     do {
-        if (temp_a3 == *var_t0) {
-            var_a2 = 1;
+        if (actorId == *zoneId) {
+            found = 1;
         } else {
-            var_a1++;
-            var_t0++;
+            zoneIndex++;
+            zoneId++;
         }
-    } while ((var_a2 == 0) && (var_a1 < 6));
-    if (var_a2 != 0) {
-        gFlamethrowerZones[var_a1]->disabled = 0;
+    } while ((found == 0) && (zoneIndex < 6));
+    if (found != 0) {
+        gFlamethrowerZones[zoneIndex]->disabled = 0;
     }
 }
-void flame_jet_disable_zone(CharacterFlamethrowerActor *arg0) {
-    CharacterFlamethrowerState *temp_v0;
+void flame_jet_disable_zone(CharacterFlamethrowerActor *effect) {
+    CharacterFlamethrowerState *state;
     Actor *identity;
-    s32 var_a1;
-    s32 var_a2;
-    u8 *var_t0;
-    s32 temp_a3;
+    s32 zoneIndex;
+    s32 found;
+    u8 *zoneId;
+    s32 actorId;
 
-    temp_v0 = arg0->state;
-    identity = temp_v0->identity;
-    var_a1 = 0;
-    var_a2 = 0;
-    temp_a3 = identity->unique_id;
-    var_t0 = (u8 *)D_800A8A9C;
+    state = effect->state;
+    identity = state->identity;
+    zoneIndex = 0;
+    found = 0;
+    actorId = identity->unique_id;
+    zoneId = (u8 *)sFlamethrowerZoneIds;
     do {
-        if (temp_a3 == *var_t0) {
-            var_a2 = 1;
+        if (actorId == *zoneId) {
+            found = 1;
         } else {
-            var_a1++;
-            var_t0++;
+            zoneIndex++;
+            zoneId++;
         }
-    } while ((var_a2 == 0) && (var_a1 < 6));
-    if (var_a2 != 0) {
-        gFlamethrowerZones[var_a1]->disabled = 1;
+    } while ((found == 0) && (zoneIndex < 6));
+    if (found != 0) {
+        gFlamethrowerZones[zoneIndex]->disabled = 1;
     }
 }
 typedef struct {
@@ -2201,19 +2201,19 @@ void *flamethrower_trail_create(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 a
             state = result->state;
             memcpy(state, &initial, 0x154);
             if (initial.seed.sound != -1) {
-                state->unk130 = gFlamethrowerTrailStartSoundCallbacks[initial.seed.sound]();
+                state->soundHandle = gFlamethrowerTrailStartSoundCallbacks[initial.seed.sound]();
             } else {
-                state->unk130 = 0;
+                state->soundHandle = 0;
             }
             if (initial.seed.initialize != -1) {
                 gFlamethrowerTrailStartCallbacks[initial.seed.initialize](result);
             }
             if (arg1->flags & 1) {
-                state->unk148 = flamethrower_light_create((s32)result, &spawn.position.x,
+                state->light = flamethrower_light_create((s32)result, &spawn.position.x,
                                    arg1->red, arg1->green, arg1->blue, arg1->alpha,
                                    arg2, group);
             } else {
-                state->unk148 = NULL;
+                state->light = NULL;
             }
         }
     }
@@ -2259,24 +2259,24 @@ void flamethrower_trail_free(void *arg0) {
     flamethrower_trail_release(arg0);
     trail_effect_free(arg0);
 }
-void flamethrower_trail_release(void *arg0) {
-    CharacterFlamethrowerState *var_v1;
-    s8 temp_v0;
-    s8 temp_v0_2;
-    void *temp_a0;
+void flamethrower_trail_release(void *effect) {
+    CharacterFlamethrowerState *state;
+    s8 stopSound;
+    s8 finish;
+    void *light;
 
-    var_v1 = ((CharacterFlamethrowerActor *)arg0)->state;
-    temp_v0 = var_v1->unk39;
-    if (temp_v0 != -1) {
-        gFlamethrowerTrailStopSoundCallbacks[temp_v0]();
+    state = ((CharacterFlamethrowerActor *)effect)->state;
+    stopSound = state->stopSoundCallback;
+    if (stopSound != -1) {
+        gFlamethrowerTrailStopSoundCallbacks[stopSound]();
     }
-    temp_v0_2 = var_v1->unk36;
-    if (temp_v0_2 != -1) {
-        gFlamethrowerTrailEndCallbacks[temp_v0_2](arg0);
+    finish = state->endCallback;
+    if (finish != -1) {
+        gFlamethrowerTrailEndCallbacks[finish](effect);
     }
-    temp_a0 = var_v1->unk148;
-    if (temp_a0 != 0) {
-        effect_destroy(temp_a0);
+    light = state->light;
+    if (light != 0) {
+        effect_destroy(light);
     }
     return;
 }
@@ -2306,7 +2306,7 @@ s32 flamethrower_trail_update_points(CharacterFlamethrowerActor *arg0) {
     if ((arg0->unk2C < 2) && (arg0->flags1E & 8)) {
         return 0;
     }
-    if ((state->callback48 != -1) && (gFlamethrowerTrailContinueCallbacks[state->callback48](arg0) == 0)) {
+    if ((state->continueCallback != -1) && (gFlamethrowerTrailContinueCallbacks[state->continueCallback](arg0) == 0)) {
         return 0;
     }
     index = arg0->point_end;
@@ -2322,7 +2322,7 @@ s32 flamethrower_trail_update_points(CharacterFlamethrowerActor *arg0) {
         } while (index != arg0->point_index);
     }
     {
-        LightEffect *attachment = state->unk148;
+        LightEffect *attachment = state->light;
         if ((attachment != 0) && (arg0->unk2C >= 2)) {
             s32 idx = arg0->point_index;
             light = attachment->light;
@@ -2332,8 +2332,8 @@ s32 flamethrower_trail_update_points(CharacterFlamethrowerActor *arg0) {
             light->position[2] = (s16)(s32)head->position.z;
         }
     }
-    if (state->callback38 != -1) {
-        gFlamethrowerTrailMoveSoundCallbacks[state->callback38](arg0);
+    if (state->moveSoundCallback != -1) {
+        gFlamethrowerTrailMoveSoundCallbacks[state->moveSoundCallback](arg0);
     }
     state->flags150 &= ~1;
     if (arg0->unk2C > 0) {
@@ -2440,8 +2440,8 @@ s32 flamethrower_trail_update_emit(CharacterFlamethrowerActor *arg0) {
             point->velocity.z = current2.z - current1.z;
             point->size = state->width;
             point->length = 0.0f;
-            point->alpha = state->alpha3A;
-            point->texture = state->texture144;
+            point->alpha = state->pointAlpha;
+            point->texture = state->textureOffset;
             flamethrower_trail_move_point(&point->position, &point->velocity, state->gravity, size);
             point->size += state->size_rate * size;
             CHARACTER_FLAMETHROWER_NEXT_POINT(arg0->point_end, arg0->point_capacity);
@@ -2655,7 +2655,7 @@ typedef struct CharacterFlamethrowerSparkPacket {
     s32 visibility;
 } CharacterFlamethrowerSparkPacket;
 
-s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
+s32 flamethrower_trail_clip_and_texture(CharacterFlamethrowerActor *trail) {
     CharacterFlamethrowerState *state;
     CharacterFlamethrowerMovingPoint *points;
     f32 limit;
@@ -2709,16 +2709,16 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
     Vec3f *tail;
     Vec3f offset;
 
-    state = arg0->state;
-    points = arg0->points;
-    limit = state->unk28;
-    if ((state->flags150 & 4) && (arg0->unk2C >= 2)) {
+    state = trail->state;
+    points = trail->points;
+    limit = state->maxLength;
+    if ((state->flags150 & 4) && (trail->unk2C >= 2)) {
         identity = state->identity;
-        if (arg0->flags1E & 2) {
-            end = (Vec3f *)arg0->position;
+        if (trail->flags1E & 2) {
+            end = (Vec3f *)trail->position;
         } else {
-            last = arg0->point_end;
-            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(last, arg0->point_capacity);
+            last = trail->point_end;
+            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(last, trail->point_capacity);
             end = &points[last].position;
         }
         x = identity->x_position;
@@ -2732,19 +2732,19 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
             limit = distance;
         }
     }
-    if (arg0->unk2C >= 2) {
-        index = arg0->point_end;
+    if (trail->unk2C >= 2) {
+        index = trail->point_end;
         state->spacing = 0.0f;
-        if (arg0->flags1E & 2) {
-            previous = (Vec3f *)arg0->position;
+        if (trail->flags1E & 2) {
+            previous = (Vec3f *)trail->position;
         } else {
-            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, arg0->point_capacity);
+            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, trail->point_capacity);
             previous = &points[index].position;
         }
         do {
             CharacterFlamethrowerMovingPoint *point;
 
-            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, arg0->point_capacity);
+            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, trail->point_capacity);
             point = &points[index];
             delta.x = point->position.x - previous->x;
             delta.y = point->position.y - previous->y;
@@ -2759,68 +2759,68 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
                     point->position.z -= delta.z * t;
                     point->length *= 1.0f - t;
                 }
-                while (index != arg0->point_index) {
-                    CHARACTER_FLAMETHROWER_NEXT_POINT(arg0->point_index, arg0->point_capacity);
-                    arg0->unk2C--;
+                while (index != trail->point_index) {
+                    CHARACTER_FLAMETHROWER_NEXT_POINT(trail->point_index, trail->point_capacity);
+                    trail->unk2C--;
                 }
                 state->spacing = limit;
             }
             previous = &point->position;
-        } while (index != arg0->point_index);
+        } while (index != trail->point_index);
     }
-    if (arg0->unk2C >= 2) {
-        fade = state->spacing * state->unk3C;
+    if (trail->unk2C >= 2) {
+        fade = state->spacing * state->fadeStartFraction;
         range = state->spacing - fade;
         inverse = 1.0f / range;
         total = 0.0f;
-        i = arg0->point_end;
+        i = trail->point_end;
         do {
-            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(i, arg0->point_capacity);
+            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(i, trail->point_capacity);
             record = &points[i];
             total += record->length;
             if (fade < total) {
                 f32 excess = total - fade;
 
-                record->alpha = state->unk140 * ((range - excess) * inverse);
+                record->alpha = state->fadeAlpha * ((range - excess) * inverse);
             } else {
-                record->alpha = state->alpha3A;
+                record->alpha = state->pointAlpha;
             }
-        } while (i != arg0->point_index);
+        } while (i != trail->point_index);
     }
-    if (arg0->unk2C >= 2) {
+    if (trail->unk2C >= 2) {
         f32 coordinate;
 
-        state->texture144 += state->unk40 * gFrameTimeStep;
-        state->texture144 = math_wrap_range(state->texture144, 16383.0f, -16384.0f);
-        textureIndex = arg0->point_end;
+        state->textureOffset += state->textureSpeed * gFrameTimeStep;
+        state->textureOffset = math_wrap_range(state->textureOffset, 16383.0f, -16384.0f);
+        textureIndex = trail->point_end;
         textureSum = 0.0f;
         do {
-            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(textureIndex, arg0->point_capacity);
+            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(textureIndex, trail->point_capacity);
             texturePoint = &points[textureIndex];
             textureSum += texturePoint->length;
-            coordinate = state->texture144 + textureSum * state->unk44;
+            coordinate = state->textureOffset + textureSum * state->textureScale;
             texturePoint->texture = math_wrap_range(coordinate, 16383.0f, -16384.0f);
-        } while (textureIndex != arg0->point_index);
+        } while (textureIndex != trail->point_index);
     }
-    if ((arg0->unk2C >= 3) && (!(state->flags150 & 0x20) || !(state->flags150 & 0x10)) && (limit <= state->spacing)) {
+    if ((trail->unk2C >= 3) && (!(state->flags150 & 0x20) || !(state->flags150 & 0x10)) && (limit <= state->spacing)) {
         state->unk134 += (state->kind.emitter.rate + random_fraction() * state->kind.emitter.rate_range) *
-                         points[arg0->point_index].size * gFrameTimeStep;
+                         points[trail->point_index].size * gFrameTimeStep;
         if (state->unk134 > 1.0f) {
-            head = arg0->point_index;
+            head = trail->point_index;
             size = 0.0f;
             next = head + 1;
-            if (next == arg0->point_capacity) {
+            if (next == trail->point_capacity) {
                 next = 0;
             }
             sum = 0.0f;
             found = 0;
             prior = NULL;
             threshold = state->spacing * state->kind.emitter.unk84;
-            j = arg0->point_end;
+            j = trail->point_end;
             do {
                 CharacterFlamethrowerMovingPoint *current;
 
-                CHARACTER_FLAMETHROWER_PREVIOUS_POINT(j, arg0->point_capacity);
+                CHARACTER_FLAMETHROWER_PREVIOUS_POINT(j, trail->point_capacity);
                 current = &points[j];
                 sum += current->length;
                 if (threshold <= sum) {
@@ -2843,7 +2843,7 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
                     }
                 }
                 prior = current;
-            } while ((j != arg0->point_index) && (found == 0));
+            } while ((j != trail->point_index) && (found == 0));
             packet.frame = 0;
             packet.frameSpeed = 0;
             motion.unk1C = state->kind.emitter.unk78;
@@ -2895,7 +2895,8 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
                 packet.unk_28.z = packet.position.z + direction.z;
                 packet.alpha = random_u32() % (state->kind.emitter.unk89 + 1) + state->kind.emitter.unk88;
                 mode = ((random_u32() & 1) ? 1 : 0) | 2;
-                spark = beam_effect_create_with_colors((BeamEffectParams *)&packet, gBeamDefaultColors, 0x1F, 0x22, 0, 0x1A, mode, 0, 0, 0x2C, arg0->unkC, arg0->group);
+                spark = beam_effect_create_with_colors((BeamEffectParams *)&packet, gBeamDefaultColors, 0x1F, 0x22,
+                    0, 0x1A, mode, 0, 0, 0x2C, trail->unkC, trail->group);
                 if (spark != NULL) {
                     memcpy(&spark->motion, &motion, sizeof(motion));
                 }
@@ -2903,20 +2904,20 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
             } while (state->unk134 > 1.0f);
         }
     }
-    if (state->unk35 != -1) {
-        gFlamethrowerTrailAttackCallbacks[state->unk35](arg0);
+    if (state->attackCallback != -1) {
+        gFlamethrowerTrailAttackCallbacks[state->attackCallback](trail);
     }
-    if ((state->flags150 & 2) && (arg0->unk2C >= 2)) {
-        if (arg0->flags1E & 2) {
-            tail = (Vec3f *)arg0->position;
+    if ((state->flags150 & 2) && (trail->unk2C >= 2)) {
+        if (trail->flags1E & 2) {
+            tail = (Vec3f *)trail->position;
         } else {
-            tailIndex = arg0->point_end - 1;
+            tailIndex = trail->point_end - 1;
             if (tailIndex < 0) {
-                tailIndex = arg0->point_capacity - 1;
+                tailIndex = trail->point_capacity - 1;
             }
             tail = &points[tailIndex].position;
         }
-        first = &points[arg0->point_index].position;
+        first = &points[trail->point_index].position;
         bot_add_danger_area((first->x + tail->x) * 0.5f, (first->y + tail->y) * 0.5f, (first->z + tail->z) * 0.5f,
                       state->spacing * 0.5f);
     }
@@ -3003,8 +3004,8 @@ Gfx *flamethrower_trail_draw(CharacterFlamethrowerActor *arg0, Gfx *gdl, s16 arg
         }
         cur = *(Vec3f *)arg0->position;
         curWidth = state->width;
-        curAlpha = state->alpha3A;
-        curTexture = state->texture144;
+        curAlpha = state->pointAlpha;
+        curTexture = state->textureOffset;
     } else {
         previous = arg0->point_end - 1;
         if (previous < 0) {
@@ -3143,56 +3144,56 @@ void flamethrower_trail_move_point(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 arg3)
     arg0->y = (f32) (arg0->y + ((temp.y * arg3) + (0.5f * arg2 * arg3 * arg3)));
     arg0->z = (f32) (arg0->z + (temp.z * arg3));
 }
-void flamethrower_trail_enable_zone(CharacterFlamethrowerActor *arg0) {
-    CharacterFlamethrowerState *temp_v0;
+void flamethrower_trail_enable_zone(CharacterFlamethrowerActor *effect) {
+    CharacterFlamethrowerState *state;
     Actor *identity;
-    s32 var_a1;
-    s32 var_a2;
-    u8 *var_t0;
-    s32 temp_a3;
+    s32 zoneIndex;
+    s32 found;
+    u8 *zoneId;
+    s32 actorId;
 
-    temp_v0 = arg0->state;
-    identity = temp_v0->identity;
-    var_a1 = 0;
-    var_a2 = 0;
-    temp_a3 = identity->unique_id;
-    var_t0 = (u8 *)D_800A8A9C;
+    state = effect->state;
+    identity = state->identity;
+    zoneIndex = 0;
+    found = 0;
+    actorId = identity->unique_id;
+    zoneId = (u8 *)sFlamethrowerZoneIds;
     do {
-        if (temp_a3 == *var_t0) {
-            var_a2 = 1;
+        if (actorId == *zoneId) {
+            found = 1;
         } else {
-            var_a1++;
-            var_t0++;
+            zoneIndex++;
+            zoneId++;
         }
-    } while ((var_a2 == 0) && (var_a1 < 6));
-    if (var_a2 != 0) {
-        gFlamethrowerZones[var_a1]->disabled = 0;
+    } while ((found == 0) && (zoneIndex < 6));
+    if (found != 0) {
+        gFlamethrowerZones[zoneIndex]->disabled = 0;
     }
 }
-void flamethrower_trail_disable_zone(CharacterFlamethrowerActor *arg0) {
-    CharacterFlamethrowerState *temp_v0;
+void flamethrower_trail_disable_zone(CharacterFlamethrowerActor *effect) {
+    CharacterFlamethrowerState *state;
     Actor *identity;
-    s32 var_a1;
-    s32 var_a2;
-    u8 *var_t0;
-    s32 temp_a3;
+    s32 zoneIndex;
+    s32 found;
+    u8 *zoneId;
+    s32 actorId;
 
-    temp_v0 = arg0->state;
-    identity = temp_v0->identity;
-    var_a1 = 0;
-    var_a2 = 0;
-    temp_a3 = identity->unique_id;
-    var_t0 = (u8 *)D_800A8A9C;
+    state = effect->state;
+    identity = state->identity;
+    zoneIndex = 0;
+    found = 0;
+    actorId = identity->unique_id;
+    zoneId = (u8 *)sFlamethrowerZoneIds;
     do {
-        if (temp_a3 == *var_t0) {
-            var_a2 = 1;
+        if (actorId == *zoneId) {
+            found = 1;
         } else {
-            var_a1++;
-            var_t0++;
+            zoneIndex++;
+            zoneId++;
         }
-    } while ((var_a2 == 0) && (var_a1 < 6));
-    if (var_a2 != 0) {
-        gFlamethrowerZones[var_a1]->disabled = 1;
+    } while ((found == 0) && (zoneIndex < 6));
+    if (found != 0) {
+        gFlamethrowerZones[zoneIndex]->disabled = 1;
     }
 }
 void flamethrower_trail_start_sound(void) {
@@ -3204,7 +3205,7 @@ void flamethrower_trail_move_sound(CharacterFlamethrowerActor *actor) {
     u16 sound;
 
     if (actor->unk2C != 0) {
-        sound = state->unk130;
+        sound = state->soundHandle;
         if (sound != 0) {
             func_1000F91C(sound, 0x7FFF, 0, 0, 0,
                          (s32)points[actor->point_index][0], (s32)points[actor->point_index][1], (s32)points[actor->point_index][2],
@@ -3214,7 +3215,7 @@ void flamethrower_trail_move_sound(CharacterFlamethrowerActor *actor) {
 }
 void flamethrower_trail_stop_sound(CharacterFlamethrowerActor *arg0) {
     register CharacterFlamethrowerState *temp_v0 = arg0->state;
-    register u16 temp_a1 = temp_v0->unk130;
+    register u16 temp_a1 = temp_v0->soundHandle;
 
     if (temp_a1 != 0) {
         sound_stop(temp_a1);
@@ -3265,7 +3266,7 @@ void flamethrower_light_free(LightEffect *arg0) {
 void flamethrower_light_release(CharacterFlamethrowerContext *arg0) {
     void *state = arg0->actor->state;
 
-    ((CharacterFlamethrowerState *)state)->unk148 = 0;
+    ((CharacterFlamethrowerState *)state)->light = 0;
 }
 typedef struct CharacterFlamethrowerVelocity {
     Vec3f first;
@@ -3743,8 +3744,10 @@ void (*gFlameJetEndCallbacks[])(void *) = { (void (*)(void *))flame_jet_disable_
 s16 (*gFlameJetStartSoundCallbacks[])(void) = { (s16 (*)(void))flame_jet_start_sound };
 void (*gFlameJetMoveSoundCallbacks[])(CharacterFlamethrowerActor *) = { flame_jet_move_sound };
 void (*gFlameJetStopSoundCallbacks[])(void *) = { (void (*)(void *))flame_jet_stop_sound };
-void (*D_8008F89C[])(CharacterFlamethrowerActor *) = { (void (*)(CharacterFlamethrowerActor *))func_15198D7C };
-CharacterFlamethrowerGroups D_8008F8A0 = { { 21, 22, 23 } };
+void (*gFlameJetPointCallbacks[])(CharacterFlamethrowerActor *) = {
+    (void (*)(CharacterFlamethrowerActor *))flame_jet_point_noop
+};
+CharacterFlamethrowerGroups gFlameJetFlockGroups = { { 21, 22, 23 } };
 void (*gFlamethrowerTrailStartCallbacks[])(void *) = { (void (*)(void *))flamethrower_trail_enable_zone };
 s32 (*gFlamethrowerTrailAttackCallbacks[])(CharacterFlamethrowerActor *) = { flamethrower_trail_attack_28, flamethrower_trail_attack_29, flamethrower_trail_attack_29_dense };
 void (*gFlamethrowerTrailEndCallbacks[])(void *) = { (void (*)(void *))flamethrower_trail_disable_zone };

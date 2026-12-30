@@ -11,8 +11,8 @@
 /* Emission rate and its random part in transport_spray_update, by whether the character is large.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const f32 D_8009F860[2] = { 1.0f, 1.2590001f };
-const f32 D_8009F868[2] = { 0.0f, 1.079f };
+const f32 gTransportSprayRates[2] = { 1.0f, 1.2590001f };
+const f32 gTransportSpraySpreads[2] = { 0.0f, 1.079f };
 
 f32 random_fraction();                                /* extern */
 
@@ -53,23 +53,23 @@ void actor_start_effect_transport_spray(void *owner) {
     transport_spray_create(owner, 0xFF, 1);
 }
 void *memcpy(void *, const void *, u32);
-typedef struct GameDDF10B0C58Packet {
+typedef struct TransportSprayState {
     void *owner;
-    u8 type;
-    u8 pad5[3];
-    f32 value;
-} GameDDF10B0C58Packet;
+    u8 ownerId;
+    u8 unk_5[3];
+    f32 accum;
+} TransportSprayState;
 
-void transport_spray_create(Actor *owner, u8 arg1, s32 group) {
-    GameDDF10B0C58Packet packet;
-    TimedEffect *temp_v0;
+void transport_spray_create(Actor *owner, u8 eventKey, s32 group) {
+    TransportSprayState packet;
+    TimedEffect *effect;
 
     packet.owner = owner;
-    packet.type = owner->unique_id;
-    packet.value = 0.0f;
-    temp_v0 = timer_callback_object_create(0x12C, -1, 0x58, -1, 0, 0x43, 0xC, arg1, group);
-    if (temp_v0 != 0) {
-        memcpy(temp_v0 + 1, &packet, 0xC);
+    packet.ownerId = owner->unique_id;
+    packet.accum = 0.0f;
+    effect = timer_callback_object_create(0x12C, -1, 0x58, -1, 0, 0x43, 0xC, eventKey, group);
+    if (effect != 0) {
+        memcpy(effect + 1, &packet, 0xC);
     }
 }
 void transport_spray_event(s32 arg0, s32 arg1, u8 arg2) {
@@ -80,11 +80,11 @@ void math_polar_to_xz(f32, f32, f32 *, f32 *);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
 
-void transport_spray_update(u8 *arg0) {
+void transport_spray_update(u8 *effect) {
     f32 randomSize;
     Actor *owner;
     f32 randomAlpha;
-    GameDDF10B0C58Packet *state;
+    TransportSprayState *state;
     Actor *player;
     s32 big;
     f32 forward[2], side[2];
@@ -95,10 +95,10 @@ void transport_spray_update(u8 *arg0) {
     u32 choice;
     u32 other;
 
-    owner = ((GameDDF10B0C58Packet *)((TimedEffect *)arg0 + 1))->owner;
-    state = (GameDDF10B0C58Packet *)((TimedEffect *)arg0 + 1);
-    if (owner->interaction_state == 0 || owner->unique_id != state->type) {
-        ((TimedEffect *)arg0)->timer = -1;
+    owner = ((TransportSprayState *)((TimedEffect *)effect + 1))->owner;
+    state = (TransportSprayState *)((TimedEffect *)effect + 1);
+    if (owner->interaction_state == 0 || owner->unique_id != state->ownerId) {
+        ((TimedEffect *)effect)->timer = -1;
         return;
     }
     idx = owner->owner;
@@ -118,8 +118,8 @@ void transport_spray_update(u8 *arg0) {
         }
     }
     if (big != 0) {
-        state->value += (D_8009F860[big] + random_fraction() * D_8009F868[big]) * gFrameTimeStep;
-        if (state->value > 1.0f) {
+        state->accum += (gTransportSprayRates[big] + random_fraction() * gTransportSpraySpreads[big]) * gFrameTimeStep;
+        if (state->accum > 1.0f) {
             if (actor_get_reverse_velocity((struct ActorVelocityOwner *)owner, (u8 **)&motion) == 0) {
                 motion = &gVectorZero;
             }
@@ -143,9 +143,9 @@ void transport_spray_update(u8 *arg0) {
                               other % 21U + 20, choice % 101U + 155,
                               randomAlpha * 50.0f + 80.0f,
                               random_fraction() < 0.044000003f,
-                              1.4f, 1.4f, 1, 0, 1, 0, arg0[0xC], arg0[1]);
-                state->value -= 1.0f;
-            } while (state->value > 1.0f);
+                              1.4f, 1.4f, 1, 0, 1, 0, effect[0xC], effect[1]);
+                state->accum -= 1.0f;
+            } while (state->accum > 1.0f);
         }
     }
 }

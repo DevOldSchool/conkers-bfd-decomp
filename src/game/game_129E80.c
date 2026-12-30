@@ -8,7 +8,7 @@
 
 void actor_gunfire_destroy_child(void *arg0);
 
-void actor_gunfire_free(void *arg0) {
-    actor_gunfire_destroy_child(arg0);
-    timed_effect_free(arg0);
+void actor_gunfire_free(void *effect) {
+    actor_gunfire_destroy_child(effect);
+    timed_effect_free(effect);
 }

@@ -9,63 +9,63 @@
  */
 
 void *memcpy(void *, const void *, u32);
-typedef struct Game1DEF60B1AB0Packet {
+typedef struct JointDustInit {
     void *owner;
-    u8 type;
-    u8 pad5[3];
-    f32 value;
-} Game1DEF60B1AB0Packet;
+    u8 ownerId;
+    u8 unk_5[3];
+    f32 accum;
+} JointDustInit;
 
 void actor_joint_dust_pair_create(void *owner) {
-    TimedEffect *temp_v0;
-    Game1DEF60B1AB0Packet packet;
+    TimedEffect *effect;
+    JointDustInit packet;
 
     if ((s32)owner != 0) {
         packet.owner = owner;
-        packet.type = ((Actor *)packet.owner)->unique_id;
-        packet.value = 0.0f;
-        temp_v0 = timer_callback_object_create_without_draw_callback(0x3C, -1, 0x15, 1, 0x11, 0xC, 0xFF, 1);
-        if (temp_v0 != 0) {
-            memcpy(temp_v0 + 1, &packet, 0xC);
+        packet.ownerId = ((Actor *)packet.owner)->unique_id;
+        packet.accum = 0.0f;
+        effect = timer_callback_object_create_without_draw_callback(0x3C, -1, 0x15, 1, 0x11, 0xC, 0xFF, 1);
+        if (effect != 0) {
+            memcpy(effect + 1, &packet, 0xC);
         }
     }
 }
-typedef struct Game1DEF60Emitter {
-    u8 pad00;
+typedef struct JointDustEmitter {
+    u8 unk_0;
     u8 group;
-    u8 pad02[0xA];
-    u8 field0C;
-    u8 pad0D[0x1B];
-    struct Game1DEF60Link {
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D[0x1B];
+    struct JointDustLink {
         Actor *owner;
-        f32 field04;
+        f32 unk_4;
         f32 accum;
     } link;
-} Game1DEF60Emitter;
+} JointDustEmitter;
 
 f32 random_fraction(void);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-void actor_joint_dust_pair_update(Game1DEF60Emitter *arg0) {
-    struct Game1DEF60Link *link;
+void actor_joint_dust_pair_update(JointDustEmitter *emitter) {
+    struct JointDustLink *link;
     SpriteEffectParams descriptor;
     u8 *result;
     f32 spin;
     Vec3f left;
     Vec3f right;
 
-    link = &arg0->link;
+    link = &emitter->link;
     link->accum += (697.0f + random_fraction() * 342.0f) * 0.001f * gFrameTimeStep;
     if (link->accum > 1.0f) {
         if (link->owner->jointMatrices != NULL) {
             {
-                Vec3f leftOffset = D_8008FAD0;
+                Vec3f leftOffset = gJointDustLeftOffset;
 
                 matrix_transform_offset(&leftOffset.x, &left.x, (s32)&link->owner->jointMatrices[32]);
             }
             {
-                Vec3f rightOffset = D_8008FADC;
+                Vec3f rightOffset = gJointDustRightOffset;
 
                 matrix_transform_offset(&rightOffset.x, &right.x, (s32)&link->owner->jointMatrices[25]);
             }
@@ -124,7 +124,7 @@ void actor_joint_dust_pair_update(Game1DEF60Emitter *arg0) {
                 if (random_u32() & 1) {
                     descriptor.flags |= 0x80;
                 }
-                result = sprite_effect_create(&descriptor, 1, 4, arg0->field0C, arg0->group);
+                result = sprite_effect_create(&descriptor, 1, 4, emitter->eventKey, emitter->group);
                 if (result != NULL) {
                     memcpy(result + 0xA8, &spin, 4);
                 }
@@ -170,5 +170,5 @@ void actor_joint_dust_pair_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) 
  * offsets actor_joint_dust_pair_update copies whole.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Vec3f D_8008FAD0 = { 19.0f, 0.0f, 25.0f };
-Vec3f D_8008FADC = { 19.0f, 0.0f, 25.0f };
+Vec3f gJointDustLeftOffset = { 19.0f, 0.0f, 25.0f };
+Vec3f gJointDustRightOffset = { 19.0f, 0.0f, 25.0f };

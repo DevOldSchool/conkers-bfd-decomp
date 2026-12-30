@@ -962,8 +962,8 @@ typedef void (*Game15F680Hook)(void);
 s32 model_effect_move_with_gravity_and_spin(ModelEffect *);
 s32 ground_impact_fragment_update(ModelEffect *);
 s32 stomp_fragment_update(ModelEffect *);
-void func_151B5E94(void *);
-void func_151B6254(ModelEffect *);
+void pulsing_model_2_update(void *);
+void pulsing_model_3_update(ModelEffect *);
 s32 impact_ring_fragment_update(ModelEffect *);
 s32 swinging_beam_lamp_swing(ModelEffect *);
 s32 rocket_update(ModelEffect *);
@@ -976,7 +976,7 @@ s32 model_effect_update_pulse(u8 *);
 s32 slow_bullet_update(void *);
 s32 cutscene_slow_bullet_update(void *);
 s32 cutscene_track_model_update(void *);
-s32 func_150F48D0(void *);
+s32 drifting_model_update(void *);
 s32 model_effect_update_animation_e9(ModelEffect *);
 s32 dog_fish_life_model_update(ModelEffect *);
 s32 model_0d_debris_track_conker(void *);
@@ -985,7 +985,7 @@ s32 fragment_test_ground_height(void *);
 s32 fragment_fade_by_height_and_time(void *);
 s32 explosion_debris_update_trail(void *);
 s32 spark_model_alpha_from_light(void *);
-s32 func_150F4A38(void *);
+s32 drifting_model_update_fade_and_sound(void *);
 s32 model_0d_debris_hit_ground(void *, f32, f32, f32, f32, s32);
 s32 model_effect_bounce_or_settle(ModelEffect *, s32, s32, s32, f32);
 s32 model_effect_bounce_on_ground(void *, s32, s32, s32, f32, void *);
@@ -997,7 +997,7 @@ s32 rock_fragment_break_on_ground(void *, s32, s32, s32, f32);
 s32 impact_debris_split_or_bounce(ModelEffect *, f32, f32, f32, f32, s32);
 s32 model_0d_debris_hit_wall(void *, void *, f32, f32, f32);
 void explosion_debris_expire(void *);
-void func_151B5FCC(ModelEffect *);
+void pulsing_model_2_stop_sound(ModelEffect *);
 s32 model_effect_matrix_look_at_point(void *, void *);
 s32 model_effect_set_identity_matrix(void *, s32);
 s32 swinging_beam_lamp_build_matrix(s32, void *);
@@ -1007,8 +1007,8 @@ void rocket_free(void *);
 void cutscene_model_with_trail_free(void *);
 void rocket_receive_event(u8 *, u8 *, u8);
 void fragment_model_event(void *, s32, u8);
-void func_150F4CFC(void *, u8, u8);
-s32 func_150AE2A0(ModelEffectState *);
+void drifting_model_event(void *, u8, u8);
+s32 model_effect_sway_rotation_xz(ModelEffectState *);
 
 /*
  * This unit's complete .data section, the particle callback tables at
@@ -1021,13 +1021,13 @@ ModelEffectUpdateCallback gModelEffectUpdateCallbacks[] = {
     (ModelEffectUpdateCallback)model_effect_move_with_gravity_and_spin,
     (ModelEffectUpdateCallback)ground_impact_fragment_update,
     (ModelEffectUpdateCallback)stomp_fragment_update,
-    (ModelEffectUpdateCallback)func_151B5E94,
-    (ModelEffectUpdateCallback)func_151B6254,
+    (ModelEffectUpdateCallback)pulsing_model_2_update,
+    (ModelEffectUpdateCallback)pulsing_model_3_update,
     (ModelEffectUpdateCallback)impact_ring_fragment_update,
     (ModelEffectUpdateCallback)model_effect_move,
     (ModelEffectUpdateCallback)swinging_beam_lamp_swing,
     (ModelEffectUpdateCallback)rocket_update,
-    (ModelEffectUpdateCallback)func_150AE2A0,
+    (ModelEffectUpdateCallback)model_effect_sway_rotation_xz,
     (ModelEffectUpdateCallback)shot_impact_model_swing,
     (ModelEffectUpdateCallback)model_effect_move_and_test_ground,
     (ModelEffectUpdateCallback)model_effect_bob_and_spin,
@@ -1038,7 +1038,7 @@ ModelEffectUpdateCallback gModelEffectUpdateCallbacks[] = {
     (ModelEffectUpdateCallback)slow_bullet_update,
     (ModelEffectUpdateCallback)cutscene_slow_bullet_update,
     (ModelEffectUpdateCallback)cutscene_track_model_update,
-    (ModelEffectUpdateCallback)func_150F48D0,
+    (ModelEffectUpdateCallback)drifting_model_update,
     (ModelEffectUpdateCallback)model_effect_update_animation_e9,
     (ModelEffectUpdateCallback)dog_fish_life_model_update,
 };
@@ -1050,7 +1050,7 @@ ModelEffectUpdateCallback gModelEffectUpdateCallbacks2[] = {
     (ModelEffectUpdateCallback)fragment_fade_by_height_and_time,
     (ModelEffectUpdateCallback)explosion_debris_update_trail,
     (ModelEffectUpdateCallback)spark_model_alpha_from_light,
-    (ModelEffectUpdateCallback)func_150F4A38,
+    (ModelEffectUpdateCallback)drifting_model_update_fade_and_sound,
 };
 s32 (*gModelEffectGroundCallbacks[])(void *, f32, f32, f32, f32, void *) = {
     NULL,
@@ -1079,7 +1079,7 @@ s32 (*gModelEffectWallCallbacks[])(void *, void *, f32, f32, f32) = {
 ModelEffectExpiredCallback gModelEffectExpiredCallbacks[] = {
     NULL,
     (ModelEffectExpiredCallback)explosion_debris_expire,
-    (ModelEffectExpiredCallback)func_151B5FCC,
+    (ModelEffectExpiredCallback)pulsing_model_2_stop_sound,
 };
 ModelEffectUpdateCallback gModelEffectImpactCallbacks[] = {
     (ModelEffectUpdateCallback)model_effect_update_impact,
@@ -1128,5 +1128,5 @@ void (*gModelEffectEventCallbacks[])(void *, void *, u8) = {
     (Game15F680EventCallback)model_effect_destroy_with_actor_event,
     (Game15F680EventCallback)fragment_model_event,
     NULL,
-    (Game15F680EventCallback)func_150F4CFC,
+    (Game15F680EventCallback)drifting_model_event,
 };

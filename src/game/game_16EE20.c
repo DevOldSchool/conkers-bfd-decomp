@@ -146,7 +146,7 @@ s32 D_8008A154[3] = { 0, 0, 0 };
 
 /* Four shades of each of nine colours, read by color_palette_random, which picks one of the four at random. The callers
  * pass rows 0, 1, 3, 4 and 8; nothing bounds the row, and nine is what stands before the end of the section. */
-ColorRgb D_8008A160[9][4] = {
+ColorRgb gRandomColorPalettes[9][4] = {
     { { 0x83, 0x94, 0xAA }, { 0x50, 0x5E, 0x76 }, { 0x28, 0x34, 0x40 }, { 0x1A, 0x24, 0x30 } },
     { { 0xFF, 0xFF, 0xDE }, { 0xCA, 0xAA, 0x7A }, { 0xE9, 0xD4, 0x9F }, { 0xD5, 0xBC, 0x8A } },
     { { 0xFF, 0xFF, 0x00 }, { 0xF0, 0xDC, 0x00 }, { 0xFF, 0xDC, 0x14 }, { 0xF5, 0xEB, 0x0A } },
@@ -727,13 +727,13 @@ void matrix_build(f32 (*matrix)[4], f32 xzScale, f32 yScale, f32 rotationX, f32 
     matrix[2][2] *= xzScale;
 }
 
-void color_palette_random(u8 arg0, u8 *arg1, u8 *arg2, u8 *arg3) {
+void color_palette_random(u8 palette, u8 *red, u8 *green, u8 *blue) {
     ColorRgb *entry;
 
-    entry = D_8008A160[arg0] + (random_u32() & 3);
-    *arg1 = entry->red;
-    *arg2 = entry->green;
-    *arg3 = entry->blue;
+    entry = gRandomColorPalettes[palette] + (random_u32() & 3);
+    *red = entry->red;
+    *green = entry->green;
+    *blue = entry->blue;
 }
 s32 actor_animation_is_blending(Actor *actor) {
     s16 *animationHalfwords = (s16 *)actor->animation;

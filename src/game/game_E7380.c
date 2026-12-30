@@ -9,65 +9,65 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-typedef struct GameE7380Actor {
-    u8 pad0[0x14];
+typedef struct WallSprayActor {
+    u8 unk_0[0x14];
     Vec3f position;
-} GameE7380Actor;
+} WallSprayActor;
 
-typedef struct GameE7380Triangle {
+typedef struct WallSprayTriangle {
     s16 words[9];
-} GameE7380Triangle;
+} WallSprayTriangle;
 
-typedef struct GameE7380Spray {
+typedef struct WallSprayParams {
     s16 countBase;
     s16 countRange;
     Vec3f position;
     Vec3f normal;
-    GameE7380Triangle triangle;
-    u8 pad2E[2];
+    WallSprayTriangle triangle;
+    u8 unk_2E[2];
     f32 spread;
-    u8 field34;
-    u8 field35;
-    u16 field36;
-    s16 field38;
-    s16 field3A;
+    u8 texture;
+    u8 callbackSet;
+    u16 modes;
+    s16 timerBase;
+    s16 timerRange;
     f32 scaleBase;
     f32 scaleRange;
     s32 flags;
-    u8 lifeBase;
-    u8 lifeRange;
-    u8 pad4A[2];
-    f32 durationBase;
-    f32 durationRange;
+    u8 alphaBase;
+    u8 alphaRange;
+    u8 unk_4A[2];
+    f32 gravityBase;
+    f32 gravityRange;
     f32 speedBase;
     f32 speedRange;
-    u8 field5C;
-    u8 field5D;
-    u8 pad5E[2];
-    s32 field60;
-    s32 field64;
-    s16 field68;
-    s16 field6A;
-    f32 field6C;
+    u8 unk_5C;
+    u8 unk_5D;
+    u8 unk_5E[2];
+    s32 maxLights;
+    s32 mask;
+    s16 fadeTime;
+    s16 fadeRate;
+    f32 damping;
     f32 jitter;
-} GameE7380Spray;
+} WallSprayParams;
 
 s32 zone_point_in_neutral_subtype(s32, s16, s16, s16);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 s32 placed_object_allows_surface_mark(s32);
 f32 random_fraction(void);
-void func_151511FC(GameE7380Spray *, u8, s32);
+void beam_emit_surface_spray(WallSprayParams *, u8, s32);
 void menu_check_code(void);
 void menu_spawn_character(s32, s32);
 
-void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
-    GameE7380Actor *actor;
+void actor_create_wall_mark_and_spray(void *owner, f32 oldX, f32 oldZ, u8 eventKey, s32 group) {
+    WallSprayActor *actor;
     s32 *cursor;
     s32 *end;
     s32 sum;
 
-    actor = arg0;
+    actor = owner;
     if (actor != NULL) {
         sum = 0;
         end = (s32 *)menu_spawn_character;
@@ -91,15 +91,15 @@ void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
             f32 dy;
             f32 dx;
             Vec3f hit;
-            GameE7380Triangle triangle;
+            WallSprayTriangle triangle;
             s32 surface;
             QuadEffectParams particle;
-            GameE7380Spray spray;
+            WallSprayParams spray;
 
             y = actor->position.y + 80.0f;
-            dx = -(actor->position.x - arg1);
+            dx = -(actor->position.x - oldX);
             dy = 0.0f;
-            dz = -(actor->position.z - arg2);
+            dz = -(actor->position.z - oldZ);
             found = collision_cast_ray(actor->position.x, y, actor->position.z, dx, dy, dz, NULL, triangle.words,
                     &hit.x, &hit.y, &hit.z, NULL, &surface, NULL, 0.0f);
             if (found == 0) {
@@ -126,7 +126,7 @@ void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
                 result = quad_effect_create_on_triangle_with_lights(&particle, 0, 0, (s32)&triangle, hit.x, hit.y, hit.z,
                     random_fraction() * 20.0f + 40.0f, random_fraction() * 20.0f + 40.0f,
                     random_u32() & 0xFF,
-                    (random_u32() & 1) * 2 + (random_u32() & 1), 3, 0xFF, 0, arg3, group);
+                    (random_u32() & 1) * 2 + (random_u32() & 1), 3, 0xFF, 0, eventKey, group);
             }
             spray.countBase = 0xF;
             spray.countRange = 0xA;
@@ -138,87 +138,88 @@ void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
             spray.spread = 675.0f;
             spray.scaleBase = 7.0f;
             spray.scaleRange = 10.0f;
-            spray.durationBase = -1.0220001f;
-            spray.durationRange = 0.54200006f;
-            spray.field34 = 7;
-            spray.field36 = 0x3B01;
-            spray.field35 = 0;
-            spray.field38 = 0x1A;
-            spray.field3A = 0x14;
+            spray.gravityBase = -1.0220001f;
+            spray.gravityRange = 0.54200006f;
+            spray.texture = 7;
+            spray.modes = 0x3B01;
+            spray.callbackSet = 0;
+            spray.timerBase = 0x1A;
+            spray.timerRange = 0x14;
             spray.flags = 0x5C0001;
-            spray.lifeBase = 100;
-            spray.lifeRange = 155;
-            spray.field5C = 0;
-            spray.field5D = 7;
-            spray.field60 = 3;
-            spray.field64 = 0xFF;
-            spray.field68 = 0xA;
-            spray.field6A = 0x19;
+            spray.alphaBase = 100;
+            spray.alphaRange = 155;
+            spray.unk_5C = 0;
+            spray.unk_5D = 7;
+            spray.maxLights = 3;
+            spray.mask = 0xFF;
+            spray.fadeTime = 0xA;
+            spray.fadeRate = 0x19;
             spray.speedBase = 0.0374f;
             spray.speedRange = 0.0235f;
-            spray.field6C = 0.940404f;
+            spray.damping = 0.940404f;
             spray.jitter = 1.0840001f;
-            func_151511FC(&spray, arg3, group);
+            beam_emit_surface_spray(&spray, eventKey, group);
         }
     }
 }
-typedef struct GameE7380Object {
-    u8 pad0[0x1C];
-    s16 field_1C;
-    u8 pad1E[0xA];
-    s8 field_28;
-} GameE7380Object;
+typedef struct QuadTimerFade {
+    u8 unk_0[0x1C];
+    s16 timer;
+    u8 unk_1E[0xA];
+    s8 alpha;
+} QuadTimerFade;
 
-s32 func_150BA35C(GameE7380Object *arg0) {
-    s16 value = arg0->field_1C;
+s32 quad_effect_fade_last_64(QuadTimerFade *quad) {
+    s16 timer = quad->timer;
 
-    if (value < 0x40) {
-        arg0->field_28 = value * 4;
+    if (timer < 0x40) {
+        quad->alpha = timer * 4;
     }
 
     return 1;
 }
 
-typedef struct GameE7380Payload {
+typedef struct FallingBeamMotion {
     Vec3f velocity;
-    f32 unk_0C;             // per frame, added to unk_40.x
-    f32 unk_10;             // per frame, added to unk_40.y
-    f32 unk_14;             // the height at which the falling beam ends; it fades out on the way
-} GameE7380Payload;
+    f32 rotationRateX;             // per frame, added to unk_40.x
+    f32 rotationRateY;             // per frame, added to unk_40.y
+    f32 referenceY;             // the height at which the falling beam ends; it fades out on the way
+} FallingBeamMotion;
 
-s32 func_150BA37C(BeamEffect *arg0) {
-    ((GameE7380Payload *)(arg0 + 1))->velocity.y = ((GameE7380Payload *)(arg0 + 1))->velocity.y + (-0.6f * gFrameTimeStep);
-    arg0->position.x += ((GameE7380Payload *)(arg0 + 1))->velocity.x * gFrameTimeStep;
-    arg0->position.y += ((GameE7380Payload *)(arg0 + 1))->velocity.y * gFrameTimeStep;
-    arg0->position.z += ((GameE7380Payload *)(arg0 + 1))->velocity.z * gFrameTimeStep;
-    arg0->unk_40.x += ((GameE7380Payload *)(arg0 + 1))->unk_0C * gFrameTimeStep;
-    arg0->unk_40.y += ((GameE7380Payload *)(arg0 + 1))->unk_10 * gFrameTimeStep;
+s32 beam_effect_fall_and_spin(BeamEffect *beam) {
+    ((FallingBeamMotion *)(beam + 1))->velocity.y =
+        ((FallingBeamMotion *)(beam + 1))->velocity.y + (-0.6f * gFrameTimeStep);
+    beam->position.x += ((FallingBeamMotion *)(beam + 1))->velocity.x * gFrameTimeStep;
+    beam->position.y += ((FallingBeamMotion *)(beam + 1))->velocity.y * gFrameTimeStep;
+    beam->position.z += ((FallingBeamMotion *)(beam + 1))->velocity.z * gFrameTimeStep;
+    beam->unk_40.x += ((FallingBeamMotion *)(beam + 1))->rotationRateX * gFrameTimeStep;
+    beam->unk_40.y += ((FallingBeamMotion *)(beam + 1))->rotationRateY * gFrameTimeStep;
     return 1;
 }
-s32 func_150BA424(void *arg0) {
-    f32 temp_fv0;
-    s32 var_v0;
-    s32 var_v1;
+s32 beam_effect_fade_above_height(void *beam) {
+    f32 height;
+    s32 timerAlpha;
+    s32 heightAlpha;
 
-    temp_fv0 = ((BeamEffect *)arg0)->position.y - ((GameE7380Payload *)((BeamEffect *)arg0 + 1))->unk_14;
-    if (temp_fv0 < 0.0f) {
+    height = ((BeamEffect *)beam)->position.y - ((FallingBeamMotion *)((BeamEffect *)beam + 1))->referenceY;
+    if (height < 0.0f) {
         return 0;
     }
-    var_v0 = ((BeamEffect *)arg0)->timer;
-    var_v0 *= 0x10;
-    if (var_v0 >= 0x100) {
-        var_v0 = 0xFF;
+    timerAlpha = ((BeamEffect *)beam)->timer;
+    timerAlpha *= 0x10;
+    if (timerAlpha >= 0x100) {
+        timerAlpha = 0xFF;
     }
-    var_v1 = (s32) temp_fv0 * 4;
-    if (var_v1 >= 0x100) {
-        var_v1 = 0xFF;
+    heightAlpha = (s32) height * 4;
+    if (heightAlpha >= 0x100) {
+        heightAlpha = 0xFF;
     }
-    if (var_v1 < var_v0) {
-        ((BeamEffect *)arg0)->alpha = var_v1;
+    if (heightAlpha < timerAlpha) {
+        ((BeamEffect *)beam)->alpha = heightAlpha;
     } else {
-        ((BeamEffect *)arg0)->alpha = var_v0;
+        ((BeamEffect *)beam)->alpha = timerAlpha;
     }
-    if ((s32) (u8) ((BeamEffect *)arg0)->alpha < 0) {
+    if ((s32) (u8) ((BeamEffect *)beam)->alpha < 0) {
         return 0;
     }
     return 1;

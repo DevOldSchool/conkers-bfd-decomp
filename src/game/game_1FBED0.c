@@ -8,24 +8,24 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-s32 func_151CEA20(void *arg0) {
+s32 beam_effect_integrate_height_and_fade(void *beam) {
     typedef struct {
-        u8 pad0[0x38];
-        f32 position;
-        u8 pad3C[4];
-        f32 acceleration;
-        f32 velocity;
-        u8 pad48[4];
+        u8 unk_0[0x38];
+        f32 y;
+        u8 unk_3C[4];
+        f32 accelerationY;
+        f32 velocityY;
+        u8 unk_48[4];
         f32 fadeRate;
         f32 fade;
-    } Game1FBED0Motion;
-    Game1FBED0Motion *motion = arg0;
+    } BeamHeightFade;
+    BeamHeightFade *motion = beam;
 
     {
-        f32 previous = motion->velocity;
+        f32 previous = motion->velocityY;
 
-        motion->velocity += motion->acceleration * gFrameTimeStep;
-        motion->position += (previous + 0.5f * motion->acceleration * gFrameTimeStep) * gFrameTimeStep;
+        motion->velocityY += motion->accelerationY * gFrameTimeStep;
+        motion->y += (previous + 0.5f * motion->accelerationY * gFrameTimeStep) * gFrameTimeStep;
     }
     motion->fade += motion->fadeRate * gFrameTimeStep;
     if (motion->fade > 1.0f) {

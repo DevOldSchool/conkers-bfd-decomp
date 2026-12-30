@@ -1096,7 +1096,7 @@ f32 collision_get_placed_object_height(f32, f32, f32);
 void collision_query_ground_with_fallback_mode(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32,
                                                u16, Actor *, f32, f32, s32);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
-void func_150B9ED0(void *, f32, f32, u8, s32);
+void actor_create_wall_mark_and_spray(void *, f32, f32, u8, s32);
 s32 actor_find_target_in_front(Actor *, u16 *, u8, u8, u8);
 void actor_event_play_channel2_to_1800(void);
 
@@ -1159,7 +1159,7 @@ void actor_update_ground(Actor *actor, f32 arg1) {
                 actor->movementControl |= 0x10000;
                 if (actor->wallScriptKey != 0) {
                     if (actor->id == 0xC) {
-                        func_150B9ED0(actor, oldX, oldZ, 0xFF, 0);
+                        actor_create_wall_mark_and_spray(actor, oldX, oldZ, 0xFF, 0);
                     }
                     actor->scriptKey = actor->wallScriptKey;
                     actor->wallScriptKey = 0;

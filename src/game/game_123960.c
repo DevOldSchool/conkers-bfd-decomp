@@ -51,7 +51,7 @@ void joint_arcs_update(Game123960Object *arg0) {
             LightSettings light;
             s32 integerPosition[3];
             u8 color[4];
-            matrix_transform_offset(D_800A1B30, position, (s32)actor->jointMatrices);
+            matrix_transform_offset(gJointArcOrigin, position, (s32)actor->jointMatrices);
             light.flags = 3;
             light.updateCallback = -1;
             light.timer = random_u32() % 9U + 0xA;
@@ -66,7 +66,7 @@ void joint_arcs_update(Game123960Object *arg0) {
                 color[1] = 0xA0;
                 color[2] = 0xFF;
                 color[3] = random_u32() % 101U + 0x9B;
-                actor_joint_electric_arc_create(actor, 0, D_800A1B30, random_u32() & 0xFF,
+                actor_joint_electric_arc_create(actor, 0, gJointArcOrigin, random_u32() & 0xFF,
                     random_u32() % 43U - 0x32, random_u32() % 18U + 5, 4, 27.0f,
                     random_fraction() * 16.0f + 20.0f, 0, 2, (struct ElectricArcColor *)color, arg0->flags0C,
                                     arg0->flags01);

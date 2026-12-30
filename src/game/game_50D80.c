@@ -2116,7 +2116,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                             const f32 *source;
                             f32 *dest;
 
-                            source = &D_800AAA90.x;
+                            source = &gAttachedGunMuzzle.x;
                             dest = &pos.x;
                             if (attachment_transform_points(trackActor, node, 0, &source, &dest, 1) != 0) {
                                 attached_gun_muzzle_flash_create((s32) trackActor, (s32) &pos, 0x46, sceneIndex, 1);

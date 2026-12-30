@@ -8,10 +8,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
-typedef struct Game128D70Target {
+typedef struct GunfireScreenTarget {
     u8 side;
-    Camera *player;
-} Game128D70Target;
+    Camera *camera;
+} GunfireScreenTarget;
 
 s32 *actor_find_rider(s32);
 f32 random_fraction(void);
@@ -22,25 +22,25 @@ void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f
 void *muzzle_flash_create(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void screen_effect_send_event(s32, u8);
 
-void actor_gunfire_shoot(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) {
-    static const u8 D_800A1DD0[2] = { 5, 7 };
-    static const Vec3f D_800A1DD4[2] = { { 13.0f, 0.0f, 200.0f }, { -13.0f, 0.0f, 200.0f } };
-    static const Vec3f D_800A1DEC[2] = { { 13.0f, 0.0f, 300.0f }, { -13.0f, 0.0f, 300.0f } };
-    static const Vec3f D_800A1E04[2] = { { 50.0f, 0.0f, 200.0f }, { -50.0f, 0.0f, 200.0f } };
-    static const Vec3f D_800A1E1C[2] = { { 13.0f, 50.0f, 220.0f }, { -13.0f, 50.0f, 220.0f } };
-    static const u8 D_800A1E34[2] = { 3, 2 };
-    static const Vec3f D_800A1E38[2] = { { 0.0f, 0.0f, 200.0f }, { 0.0f, 0.0f, 200.0f } };
-    static const Vec3f D_800A1E50[2] = { { 0.0f, 0.0f, 300.0f }, { 0.0f, 0.0f, 300.0f } };
-    static const Vec3f D_800A1E68[2] = { { 50.0f, 0.0f, 200.0f }, { -50.0f, 0.0f, 200.0f } };
-    static const Vec3f D_800A1E80[2] = { { 0.0f, 50.0f, 220.0f }, { 0.0f, 50.0f, 220.0f } };
-    Actor *actor;
+void actor_gunfire_shoot(Actor *gun, u8 side, f32 initialTicks, u8 skipRider, u8 eventKey, s32 group) {
+    static const u8 sOffsetGunJoints[2] = { 5, 7 };
+    static const Vec3f sOffsetGunMuzzles[2] = { { 13.0f, 0.0f, 200.0f }, { -13.0f, 0.0f, 200.0f } };
+    static const Vec3f sOffsetGunTargets[2] = { { 13.0f, 0.0f, 300.0f }, { -13.0f, 0.0f, 300.0f } };
+    static const Vec3f sOffsetGunPlaneSides[2] = { { 50.0f, 0.0f, 200.0f }, { -50.0f, 0.0f, 200.0f } };
+    static const Vec3f sOffsetGunPlaneTops[2] = { { 13.0f, 50.0f, 220.0f }, { -13.0f, 50.0f, 220.0f } };
+    static const u8 sCenteredGunJoints[2] = { 3, 2 };
+    static const Vec3f sCenteredGunMuzzles[2] = { { 0.0f, 0.0f, 200.0f }, { 0.0f, 0.0f, 200.0f } };
+    static const Vec3f sCenteredGunTargets[2] = { { 0.0f, 0.0f, 300.0f }, { 0.0f, 0.0f, 300.0f } };
+    static const Vec3f sCenteredGunPlaneSides[2] = { { 50.0f, 0.0f, 200.0f }, { -50.0f, 0.0f, 200.0f } };
+    static const Vec3f sCenteredGunPlaneTops[2] = { { 0.0f, 50.0f, 220.0f }, { 0.0f, 50.0f, 220.0f } };
+    Actor *rider;
     u8 aiming;
     Vec3f position;
     Vec3f target;
     Vec3f hit;
     Vec3f direction;
-    Vec3f start;
-    Vec3f end;
+    Vec3f planeSide;
+    Vec3f planeTop;
     f32 *inputs[3];
     f32 *outputs[3];
     s32 transform;
@@ -48,55 +48,55 @@ void actor_gunfire_shoot(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 g
 
     // RULE-EXCEPTION: always-false test, the reference compares the u8 side with zero (bltz $v0 at 0x150FB8F0);
     // without it the score is 2365
-    if (arg0 == NULL || side < 0 || side >= 2) {
+    if (gun == NULL || side < 0 || side >= 2) {
         return;
     }
-    if (arg3) {
-        actor = NULL;
+    if (skipRider) {
+        rider = NULL;
         aiming = 0;
     } else {
-        actor = (Actor *)actor_find_rider((s32)arg0);
-        if (actor == NULL || actor->extension == NULL) {
+        rider = (Actor *)actor_find_rider((s32)gun);
+        if (rider == NULL || rider->extension == NULL) {
             return;
         }
-        if (actor->extension->firstPersonView) {
+        if (rider->extension->firstPersonView) {
             aiming = 1;
         } else {
             aiming = 0;
         }
     }
-    if (arg0->jointMatrices == NULL) {
+    if (gun->jointMatrices == NULL) {
         return;
     }
-    if (arg0->id == 0x23) {
-        inputs[0] = (f32 *)&D_800A1E38[side];
+    if (gun->id == 0x23) {
+        inputs[0] = (f32 *)&sCenteredGunMuzzles[side];
         if (aiming) {
-            inputs[1] = (f32 *)&D_800A1E68[side];
+            inputs[1] = (f32 *)&sCenteredGunPlaneSides[side];
         } else {
-            inputs[1] = (f32 *)&D_800A1E50[side];
+            inputs[1] = (f32 *)&sCenteredGunTargets[side];
         }
-        inputs[2] = (f32 *)&D_800A1E80[side];
-        transform = (s32)&arg0->jointMatrices[D_800A1E34[side]];
+        inputs[2] = (f32 *)&sCenteredGunPlaneTops[side];
+        transform = (s32)&gun->jointMatrices[sCenteredGunJoints[side]];
     } else {
         offset.x = (13.0f - (1.0f + random_fraction() * 6.0f)) * (side ? -1 : 1);
-        offset.y = D_800A1DEC[side].y;
-        offset.z = D_800A1DEC[side].z;
-        inputs[0] = (f32 *)&D_800A1DD4[side];
+        offset.y = sOffsetGunTargets[side].y;
+        offset.z = sOffsetGunTargets[side].z;
+        inputs[0] = (f32 *)&sOffsetGunMuzzles[side];
         if (aiming) {
-            inputs[1] = (f32 *)&D_800A1E04[side];
+            inputs[1] = (f32 *)&sOffsetGunPlaneSides[side];
         } else {
             inputs[1] = &offset.x;
         }
-        inputs[2] = (f32 *)&D_800A1E1C[side];
-        transform = (s32)&arg0->jointMatrices[D_800A1DD0[side]];
+        inputs[2] = (f32 *)&sOffsetGunPlaneTops[side];
+        transform = (s32)&gun->jointMatrices[sOffsetGunJoints[side]];
     }
     outputs[0] = &position.x;
     if (aiming) {
-        outputs[1] = &start.x;
+        outputs[1] = &planeSide.x;
     } else {
         outputs[1] = &target.x;
     }
-    outputs[2] = &end.x;
+    outputs[2] = &planeTop.x;
     matrix_transform_offsets(inputs, outputs, transform, aiming ? 3 : 2);
     if (aiming) {
         Vec3f normal;
@@ -106,56 +106,56 @@ void actor_gunfire_shoot(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 g
         f32 t;
         Vec3f *point;
 
-        point = &actor->extension->viewOrigin;
-        start.x -= position.x;
-        start.y -= position.y;
-        start.z -= position.z;
-        end.x -= position.x;
-        end.y -= position.y;
-        end.z -= position.z;
-        vec3f_cross(&start, &end, &normal);
+        point = &rider->extension->viewOrigin;
+        planeSide.x -= position.x;
+        planeSide.y -= position.y;
+        planeSide.z -= position.z;
+        planeTop.x -= position.x;
+        planeTop.y -= position.y;
+        planeTop.z -= position.z;
+        vec3f_cross(&planeSide, &planeTop, &normal);
         dx = position.x - point->x;
         dy = position.y - point->y;
         dz = position.z - point->z;
         t = (normal.x * dx + normal.y * dy + normal.z * dz) /
-            (normal.x * actor->extension->viewDirection.x + normal.y * actor->extension->viewDirection.y +
-             normal.z * actor->extension->viewDirection.z);
-        hit.x = point->x + t * actor->extension->viewDirection.x;
-        hit.y = point->y + t * actor->extension->viewDirection.y;
-        hit.z = point->z + t * actor->extension->viewDirection.z;
-        direction.x = actor->extension->viewDirection.x;
-        direction.y = actor->extension->viewDirection.y;
-        direction.z = actor->extension->viewDirection.z;
+            (normal.x * rider->extension->viewDirection.x + normal.y * rider->extension->viewDirection.y +
+             normal.z * rider->extension->viewDirection.z);
+        hit.x = point->x + t * rider->extension->viewDirection.x;
+        hit.y = point->y + t * rider->extension->viewDirection.y;
+        hit.z = point->z + t * rider->extension->viewDirection.z;
+        direction.x = rider->extension->viewDirection.x;
+        direction.y = rider->extension->viewDirection.y;
+        direction.z = rider->extension->viewDirection.z;
     } else {
         target.x -= position.x;
         target.y -= position.y;
         target.z -= position.z;
     }
-    // RULE-EXCEPTION: block scope, mask and kind have homes (0x12F, 0x12E) just below the locals of the aiming arm
+    // RULE-EXCEPTION: block scope, mask and endSlot have homes (0x12F, 0x12E) just below the locals of the aiming arm
     // above, so they are declared after them; declared at the top of the function the frame is 0x1D0 instead of 0x1C8
     {
         u8 mask;
-        s8 kind;
+        s8 endSlot;
 
-        if (!aiming || actor->camera == NULL) {
+        if (!aiming || rider->camera == NULL) {
             mask = 0xFF;
         } else {
             // RULE-EXCEPTION: compiler-deleted & 0xFF (as in bullet_end_impact_except_owner_view), without it here and for flashMask below
             // the temporaries are renumbered and the score is 1695
-            mask = ~(1U << actor->camera->viewIndex) & 0xFF;
+            mask = ~(1U << rider->camera->viewIndex) & 0xFF;
         }
         if (gLevel == LEVEL_WMP_TUNNELS || gLevel == LEVEL_W2_MACHINEGUNNEST) {
-            kind = 5;
+            endSlot = 5;
         } else {
-            kind = 4;
+            endSlot = 4;
         }
         bullet_create(&position, aiming ? NULL : &target, aiming ? (s32)&hit : 0,
                       aiming ? &direction : NULL, aiming ? 1 : 0, 0, 252.0f, 0.003968254f,
                       random_fraction() * 20.0f + 75.0f, random_fraction() * 250.0f + 502.0f, 50.0f,
-                      random_u32() % 31U + 0xE1, actor != NULL ? (u8 *)actor : (u8 *)arg0, 1, 1,
-                      gMultiplayer ? 0 : 1, 0x32, 0, 1, kind, 0x2C, arg2, mask, 0, 0, arg4, group);
+                      random_u32() % 31U + 0xE1, rider != NULL ? (u8 *)rider : (u8 *)gun, 1, 1,
+                      gMultiplayer ? 0 : 1, 0x32, 0, 1, endSlot, 0x2C, initialTicks, mask, 0, 0, eventKey, group);
     }
-    if ((arg0->hiddenViews & 0xF) != 0xF) {
+    if ((gun->hiddenViews & 0xF) != 0xF) {
         if (!(random_u32() & 7)) {
             LightSettings light;
             s32 lightPosition[3];
@@ -168,7 +168,7 @@ void actor_gunfire_shoot(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 g
             lightPosition[1] = position.y;
             lightPosition[2] = position.z;
             light_effect_create(&light, lightPosition, random_u32() % 31U + 0x46, 0xFF, 0xFF, 0xFF,
-                          0xFF, 0, 0, arg4, group);
+                          0xFF, 0, 0, eventKey, group);
         }
         if (!(random_u32() & 1)) {
             f32 values[2];
@@ -176,23 +176,23 @@ void actor_gunfire_shoot(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 g
 
             values[1] = random_fraction() * 2.4350002f + 3.5340002f;
             values[0] = random_fraction() * 43.4f + 48.4f;
-            if (!aiming || actor->camera == NULL) {
+            if (!aiming || rider->camera == NULL) {
                 flashMask = 0xFF;
             } else {
-                flashMask = ~(1U << actor->camera->viewIndex) & 0xFF;
+                flashMask = ~(1U << rider->camera->viewIndex) & 0xFF;
             }
-            muzzle_flash_create((s32)arg0,
-                          arg0->id == 0x23 ? D_800A1E34[side] : D_800A1DD0[side],
-                          (Vec3f *)(arg0->id == 0x23 ? &D_800A1E38[side] : &D_800A1DD4[side]),
-                          (Vec3f *)(arg0->id == 0x23 ? &D_800A1E50[side] : &D_800A1DEC[side]),
+            muzzle_flash_create((s32)gun,
+                          gun->id == 0x23 ? sCenteredGunJoints[side] : sOffsetGunJoints[side],
+                          (Vec3f *)(gun->id == 0x23 ? &sCenteredGunMuzzles[side] : &sOffsetGunMuzzles[side]),
+                          (Vec3f *)(gun->id == 0x23 ? &sCenteredGunTargets[side] : &sOffsetGunTargets[side]),
                           values, random_u32() % 3U + 4, random_u32() % 101U + 0x9B,
                           random_fraction() * 1012.0f + 1497.0f, (s32)&position, flashMask, 0, -1,
-                          arg4, group);
+                          eventKey, group);
         }
     }
-    if (aiming && actor->camera != NULL) {
+    if (aiming && rider->camera != NULL) {
         ScreenEffectParams sprite;
-        Game128D70Target pair;
+        GunfireScreenTarget pair;
 
         if (side) {
             sprite.x = -59.0f;
@@ -228,10 +228,10 @@ void actor_gunfire_shoot(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 g
         sprite.renderFlags3 = 0x20;
         sprite.primMode = 0;
         sprite.envMode = 7;
-        sprite.view = actor->camera->viewIndex;
+        sprite.view = rider->camera->viewIndex;
         screen_effect_create(&sprite, 0, 0, 0, 0, 0, group);
         pair.side = side;
-        pair.player = actor->camera;
+        pair.camera = rider->camera;
         screen_effect_send_event((s32)&pair, 0x37);
     }
 }
@@ -264,23 +264,23 @@ void bullet_end_impact_except_owner_view(BeamEffect *bullet) {
     bullet_create_surface_effects(bullet, 1.0f, 1.0f, 0.6f, 0.0f, 0xFF, 0xFF, beamMask);
 }
 
-typedef struct Game128D70Owner {
-    Actor *owner;
-    u8 type;
-    u8 pad5[3];
-    f32 value;
+typedef struct GunfireState {
+    Actor *gun;
+    u8 gunId;
+    u8 unk_5[3];
+    f32 shotCountdown;
     u8 side;
-    u8 mode;
-    u8 padE[2];
-    void *effect;
-    s16 field14;
-    s8 player;
-    u8 pad17;
-    Actor *other;
-    u8 otherType;
-    u8 field1D;
-    u8 pad1E[2];
-} Game128D70Owner;
+    u8 skipRider;
+    u8 unk_E[2];
+    void *cameraShake;
+    s16 rumbleCountdown;
+    s8 viewIndex;
+    u8 unk_17;
+    Actor *rider;
+    u8 riderId;
+    u8 animationId;
+    u8 unk_1E[2];
+} GunfireState;
 
 typedef struct GunfireShakeParams {
     u8 flags;
@@ -297,42 +297,42 @@ typedef struct GunfireShakeParams {
 void *memcpy(void *, const void *, u32);
 void *camera_shake_effect_allocate(u8 *, s32, u8, s32);
 
-void actor_gunfire_create(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3) {
-    Game128D70Owner owner;
+void actor_gunfire_create(Actor *gun, Actor *rider, u8 skipRider, u8 animationId) {
+    GunfireState fire;
     u8 *object;
-    Camera *player;
+    Camera *camera;
     GunfireShakeParams effect;
-    Game128D70Owner *result;
+    GunfireState *result;
 
-    owner.owner = arg0;
-    owner.type = arg0->unique_id;
-    owner.value = 0.0f;
-    owner.side = 0;
-    owner.mode = arg2;
-    owner.effect = 0;
-    owner.field14 = 0;
-    owner.field1D = arg3;
-    if (arg1 != 0 && (player = arg1->camera) != 0) {
-        owner.player = player->viewIndex;
+    fire.gun = gun;
+    fire.gunId = gun->unique_id;
+    fire.shotCountdown = 0.0f;
+    fire.side = 0;
+    fire.skipRider = skipRider;
+    fire.cameraShake = 0;
+    fire.rumbleCountdown = 0;
+    fire.animationId = animationId;
+    if (rider != 0 && (camera = rider->camera) != 0) {
+        fire.viewIndex = camera->viewIndex;
     } else {
-        owner.player = -1;
+        fire.viewIndex = -1;
     }
-    owner.other = arg1;
-    if (arg1 != 0) {
-        owner.otherType = arg1->unique_id;
+    fire.rider = rider;
+    if (rider != 0) {
+        fire.riderId = rider->unique_id;
     } else {
-        owner.otherType = 0xFF;
+        fire.riderId = 0xFF;
     }
     object = timer_callback_object_create(0x12C, -1, 0x27, -1, 0, 0x25, 0x20, 0xFF, 1);
-    result = (Game128D70Owner *)((u32)object + 0x28U);
+    result = (GunfireState *)((u32)object + 0x28U);
     if (object != 0) {
-        memcpy(result, &owner, 0x20);
-        if (arg1 != 0 && arg1->camera != 0) {
+        memcpy(result, &fire, 0x20);
+        if (rider != 0 && rider->camera != 0) {
             effect.flags = 4;
             effect.updateCallback = -1;
             effect.scaleCallback = -1;
             effect.lifetime = 0x12C;
-            effect.view = arg1->camera->viewIndex;
+            effect.view = rider->camera->viewIndex;
             effect.offsetX = 12.0f;
             effect.offsetY = 20.0f;
             effect.offsetZ = 19.0f;
@@ -345,107 +345,107 @@ void actor_gunfire_create(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3) {
             effect.pitchRate = 1.8865999f;
             effect.yawRate = 1.9912f;
             effect.rollRate = 1.2549f;
-            result->effect = camera_shake_effect_allocate((u8 *)&effect, 0, 0xFF, 1);
+            result->cameraShake = camera_shake_effect_allocate((u8 *)&effect, 0, 0xFF, 1);
         }
     }
 }
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
-void actor_gunfire_update(TimedEffect *arg0) {
-    Actor *actor;
-    Game128D70Owner *owner;
+void actor_gunfire_update(TimedEffect *effect) {
+    Actor *gun;
+    GunfireState *fire;
     Game205C90EffectParams event;
-    ActorExtension *state;
+    ActorExtension *riderExtension;
 
-    actor = *(Actor **)(arg0 + 1);
-    if (actor->interaction_state == 0 ||
-        (owner = (Game128D70Owner *)(arg0 + 1), actor->id == 0xFF) ||
-        actor->unique_id != owner->type || gCutsceneState[0] == 1) {
-        arg0->timer = -1;
+    gun = *(Actor **)(effect + 1);
+    if (gun->interaction_state == 0 ||
+        (fire = (GunfireState *)(effect + 1), gun->id == 0xFF) ||
+        gun->unique_id != fire->gunId || gCutsceneState[0] == 1) {
+        effect->timer = -1;
         return;
     }
-    if (actor->animationId.uh != owner->field1D) {
-        arg0->timer = -1;
+    if (gun->animationId.uh != fire->animationId) {
+        effect->timer = -1;
         return;
     }
-    owner->value -= gFrameTimeStep;
-    if (owner->value < 0.0f) {
+    fire->shotCountdown -= gFrameTimeStep;
+    if (fire->shotCountdown < 0.0f) {
         do {
-            actor_gunfire_shoot(actor, owner->side, -owner->value, owner->mode,
-                           arg0->unk_0C, arg0->link.group);
-            owner->side ^= 1;
-            if (owner->other != 0) {
-                state = owner->other->extension;
-                if (state != 0) {
-                    state->attackCount += 1;
+            actor_gunfire_shoot(gun, fire->side, -fire->shotCountdown, fire->skipRider,
+                           effect->unk_0C, effect->link.group);
+            fire->side ^= 1;
+            if (fire->rider != 0) {
+                riderExtension = fire->rider->extension;
+                if (riderExtension != 0) {
+                    riderExtension->attackCount += 1;
                 }
             }
-            owner->value += 4.0f + random_fraction() * 4.0f;
-        } while (owner->value < 0.0f);
+            fire->shotCountdown += 4.0f + random_fraction() * 4.0f;
+        } while (fire->shotCountdown < 0.0f);
     }
-    if (owner->player != -1) {
-        owner->field14 -= gFrameTicks;
-        if (owner->field14 < 0) {
+    if (fire->viewIndex != -1) {
+        fire->rumbleCountdown -= gFrameTicks;
+        if (fire->rumbleCountdown < 0) {
             event.flags = 1;
             random_u32();
             event.timer = 0x1E;
-            event.viewMask = 1 << owner->player;
+            event.viewMask = 1 << fire->viewIndex;
             event.strength = (random_u32() % 6U) + 3;
             event.updateCallback = -1;
-            rumble_effect_create(&event, 0, arg0->unk_0C, arg0->link.group);
+            rumble_effect_create(&event, 0, effect->unk_0C, effect->link.group);
             random_u32();
-            owner->field14 = 0xFA;
+            fire->rumbleCountdown = 0xFA;
         }
     }
 }
 
-void actor_gunfire_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Game128D70Owner *state = (Game128D70Owner *)(arg0 + 1);
+void actor_gunfire_event(TimedEffect *effect, EffectEvent *event, u8 eventId) {
+    GunfireState *state = (GunfireState *)(effect + 1);
     s32 current;
 
-    if (arg2 == 0) {
+    if (eventId == 0) {
         s32 first;
-        s32 subtype;
+        s32 uniqueId;
 
-        first = arg1->subject.address;
-        current = (s32)state->owner;
+        first = event->subject.address;
+        current = (s32)state->gun;
         if ((current == first) ||
-            ((subtype = arg1->unk_04.key) == state->type)) {
-            effect_destroy(arg0);
+            ((uniqueId = event->unk_04.key) == state->gunId)) {
+            effect_destroy(effect);
             return;
         }
-        current = (s32)state->other;
+        current = (s32)state->rider;
         if ((current != 0) &&
-            ((first == current) || (subtype == state->otherType))) {
-            effect_destroy(arg0);
+            ((first == current) || (uniqueId == state->riderId))) {
+            effect_destroy(effect);
         }
-    } else if (arg2 == 0x2D) {
+    } else if (eventId == 0x2D) {
         s32 first;
         s32 second;
 
-        first = arg1->subject.address;
-        current = (s32)state->owner;
+        first = event->subject.address;
+        current = (s32)state->gun;
         if (first == current) {
-            state->owner = (Actor *)arg1->unk_04.address;
-            state->type = arg1->unk_09;
+            state->gun = (Actor *)event->unk_04.address;
+            state->gunId = event->unk_09;
             return;
         }
-        second = arg1->unk_04.address;
+        second = event->unk_04.address;
         if (second == current) {
-            state->owner = (Actor *)first;
-            state->type = arg1->unk_08;
+            state->gun = (Actor *)first;
+            state->gunId = event->unk_08;
             return;
         }
-        current = (s32)state->other;
+        current = (s32)state->rider;
         if (current != 0) {
             if (first == current) {
-                state->other = (Actor *)second;
-                state->otherType = arg1->unk_09;
+                state->rider = (Actor *)second;
+                state->riderId = event->unk_09;
                 return;
             }
             if (second == current) {
-                state->other = (Actor *)first;
-                state->otherType = arg1->unk_08;
+                state->rider = (Actor *)first;
+                state->riderId = event->unk_08;
             }
         }
     }

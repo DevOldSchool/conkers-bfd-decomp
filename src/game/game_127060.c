@@ -499,53 +499,53 @@ void actor_create_joint_5_splash(Actor *actor, u8 offsetIndex, u8 eventKey, s32 
  */
 u8 gZoneDriftingModelEmitterStarted = 0;
 
-void zone_drifting_model_emitter_create(u8 arg0, s32 group) {
-    struct { Zone *first; Zone *second; f32 value; } packet;
-    TimedEffect *temp_v0;
+void zone_drifting_model_emitter_create(u8 eventKey, s32 group) {
+    struct { Zone *first; Zone *second; f32 count; } packet;
+    TimedEffect *effect;
 
     if (gZoneDriftingModelEmitterStarted == 0) {
         packet.first = &gZones[35];
         packet.second = &gZones[34];
-        packet.value = 0.0f;
-        temp_v0 = timer_callback_object_create(0x12C, -1, 0x57, -1, 0, 0x46, 0xC, (s32)arg0, group);
-        if (temp_v0 != 0) {
+        packet.count = 0.0f;
+        effect = timer_callback_object_create(0x12C, -1, 0x57, -1, 0, 0x46, 0xC, (s32)eventKey, group);
+        if (effect != 0) {
             gZoneDriftingModelEmitterStarted = 1;
         }
-        if (temp_v0 != 0) {
-            memcpy(temp_v0 + 1, &packet, 0xCU);
+        if (effect != 0) {
+            memcpy(effect + 1, &packet, 0xCU);
         }
     }
 }
-typedef struct Game127060Emission {
+typedef struct ZoneDriftEmission {
     Zone *first;
     Zone *second;
     f32 count;
-} Game127060Emission;
+} ZoneDriftEmission;
 
 f32 random_fraction(void);
 void zone_random_point(Zone *, void *);
 void drifting_model_create(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
-typedef struct Game127060Emitter {
+typedef struct ZoneDriftEmitter {
     u8 unk_0;
     u8 group;
     u8 unk_2[0xA];
-    u8 unk_C;
+    u8 eventKey;
     u8 unk_D[0x1B];
-    Game127060Emission emission;
-} Game127060Emitter;
+    ZoneDriftEmission emission;
+} ZoneDriftEmitter;
 
 
 #define RAND_RANGE(min, range) (random_fraction() * (range) + (min))
 
-void zone_drifting_model_emitter_update(Game127060Emitter *arg0) {
+void zone_drifting_model_emitter_update(ZoneDriftEmitter *effect) {
     ParticleChoices *choices;
     Vec3f first;
     Vec3f second;
-    f32 duration;
+    f32 speed;
     s32 index;
-    Game127060Emission *emission;
+    ZoneDriftEmission *emission;
 
-    emission = &arg0->emission;
+    emission = &effect->emission;
     emission->count += (0.080000006f + random_fraction() * 0.18f) * gFrameTimeStep;
     if (emission->count > 1.0f) {
         do {
@@ -553,10 +553,10 @@ void zone_drifting_model_emitter_update(Game127060Emitter *arg0) {
             zone_random_point(emission->second, &second);
             choices = &gDriftingModelChoices[1];
             index = (random_u32() % choices->count) & 0xFF;
-            duration = RAND_RANGE(30.0f, 25.0f);
-            drifting_model_create(&first, &second, choices->kinds[index], duration, 1.0f / duration,
+            speed = RAND_RANGE(30.0f, 25.0f);
+            drifting_model_create(&first, &second, choices->kinds[index], speed, 1.0f / speed,
                          choices->scales[index] * RAND_RANGE(1, 1),
-                         1, random_u32() % 3U + 750, arg0->unk_C, arg0->group);
+                         1, random_u32() % 3U + 750, effect->eventKey, effect->group);
             emission->count -= 1.0f;
         } while (emission->count > 1.0f);
     }

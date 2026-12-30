@@ -11,9 +11,9 @@
  * docs/evidence/data-layout/game_142560_float_constants.md.
  * placed_object_rotate_mesh_from_neighbors reads the count at gPlacedObjectRotationPairs,
  * then pairs of vertex index and neighbour selector.
- * placed_object_update_group_visibility copies the three sound IDs at D_800A2F84 to a local. */
+ * placed_object_update_group_visibility copies the three sound IDs at gPlacedGroupPanSounds to a local. */
 const u8 gPlacedObjectRotationPairs[17] = { 8, 0, 0, 1, 1, 2, 0, 3, 1, 4, 0, 5, 1, 6, 1, 7, 0 };
-const Game1483E0SoundSet D_800A2F84 = { { 0x2B6, 0x2BD, 0x2BE } };
+const PlacedGroupPanSounds gPlacedGroupPanSounds = { { 0x2B6, 0x2BD, 0x2BE } };
 
 void func_151150B0(PlacedObject *arg0) {
 

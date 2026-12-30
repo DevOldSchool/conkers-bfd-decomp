@@ -9,26 +9,26 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-typedef struct Game10C170Smoke {
+typedef struct AftermathDebrisParams {
     s16 count;
     u8 unk_2[2];
     Vec3f position;
-    s16 unk_10;
+    s16 timer;
     u8 unk_12[2];
-    f32 unk_14;
-    s16 unk_18, unk_1A, unk_1C, unk_1E;
-    f32 unk_20, unk_24, unk_28, unk_2C;
-    f32 unk_30, unk_34, unk_38, unk_3C;
-    f32 unk_40, unk_44, unk_48, unk_4C, unk_50;
-    s8 unk_54, unk_55;
-    s16 unk_56, unk_58;
+    f32 radius;
+    s16 azimuthBase, azimuthRange, pitchBase, pitchRange;
+    f32 speedBase, speedRange, upBase, upRange;
+    f32 directionX, directionY, directionZ, sizeBase;
+    f32 sizeRange, gravityBase, gravityRange, spinBase, spinRange;
+    s8 spawnFlames, useExpiry;
+    s16 flameLifeBase, flameLifeRange;
     u8 unk_5A[2];
-} Game10C170Smoke;
+} AftermathDebrisParams;
 
-typedef struct Game10C170Effect {
+typedef struct ExplosionAftermathTimer {
     u8 unk_0[0x28];
     Vec3f position;
-} Game10C170Effect;
+} ExplosionAftermathTimer;
 
 void *memcpy(void *, const void *, u32);
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
@@ -40,7 +40,7 @@ f32 random_fraction(void);
 /* Offset, velocity scales, speed and range index of the 15 particles.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_800A0D60[15] = {
+const Vec3f gExplosionPieceOffsets[15] = {
     { -29.022f, -20.655f, -14.009f },
     { -51.612f, -23.07f, -212.214f },
     { 93.48f, -24.76f, -141.967f },
@@ -57,43 +57,43 @@ const Vec3f D_800A0D60[15] = {
     { -254.773f, -20.701f, -179.78f },
     { -135.739f, -23.215f, -316.984f },
 };
-const f32 D_800A0E14[15] = {
+const f32 gExplosionPieceRadialX[15] = {
     -0.900571f, -0.236319f, 0.549948f, 0.927915f, -0.008936f,
     -0.915855f, -0.923174f, 0.216125f, 0.797771f, 0.888685f,
     0.288496f, -0.598969f, -0.995468f, -0.817058f, -0.393647f,
 };
-const f32 D_800A0E50[15] = {
+const f32 gExplosionPieceRadialZ[15] = {
     -0.434708f, -0.971676f, -0.835199f, 0.372791f, 0.99996f,
     0.401509f, -0.384383f, -0.976366f, -0.60296f, 0.458518f,
     0.957481f, 0.800772f, 0.095092f, -0.576555f, -0.919262f,
 };
-const f32 D_800A0E8C[15] = {
+const f32 gExplosionPieceRadii[15] = {
     32.226208f, 218.40005f, 169.97981f, 146.95631f, 139.54156f,
     200.59071f, 217.31447f, 331.32156f, 276.4577f, 270.65262f,
     313.49448f, 296.62985f, 341.1238f, 311.81744f, 344.8245f,
 };
-const f32 D_800A0EC8[15] = {
+const f32 gExplosionPieceSpeedClasses[15] = {
     0.0f, 1.0f, 1.0f, 1.0f, 1.0f,
     1.0f, 1.0f, 2.0f, 2.0f, 2.0f,
     2.0f, 2.0f, 2.0f, 2.0f, 2.0f,
 };
 /* This unit's complete .data section, 0x80088960-0x80088978 plus end-of-object
- * padding to 0x80088980: base and range tables indexed by D_800A0EC8 (0-2).
+ * padding to 0x80088980: base and range tables indexed by gExplosionPieceSpeedClasses (0-2).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-f32 D_80088960[] = { 28.0f, 23.0f, 15.0f };
-f32 D_8008896C[] = { 4.0f, 5.0f, 4.0f };
+f32 gExplosionPieceUpSpeedBase[] = { 28.0f, 23.0f, 15.0f };
+f32 gExplosionPieceUpSpeedRange[] = { 4.0f, 5.0f, 4.0f };
 
-void explosion_with_aftermath_create(f32 *arg0, u8 arg1, s32 group) {
-    s32 bias;
-    Game10C170Effect *result;
+void explosion_with_aftermath_create(f32 *origin, u8 eventKey, s32 group) {
+    s32 cameraYaw;
+    ExplosionAftermathTimer *result;
 
-    bias = (s32)(gCameras[gViewCurrent].viewYaw * 0.7111111f);
+    cameraYaw = (s32)(gCameras[gViewCurrent].viewYaw * 0.7111111f);
     {
         ModelEffectParams packet;
         s32 i;
-        Game10C170Smoke smoke;
-        u8 index;
+        AftermathDebrisParams debris;
+        u8 speedClass;
 
         packet.groundOffset = 15.0f;
         packet.bounce = 0.2f;
@@ -125,13 +125,14 @@ void explosion_with_aftermath_create(f32 *arg0, u8 arg1, s32 group) {
         packet.velocity.x = 0.0f;
         packet.velocity.z = 0.0f;
         for (i = 0; i < 15; i++) {
-            index = D_800A0EC8[i];
-            packet.position.x = arg0[0] + D_800A0D60[i].x;
-            packet.position.y = arg0[1] + D_800A0D60[i].y;
-            packet.position.z = arg0[2] + D_800A0D60[i].z;
-            packet.velocity.y = D_80088960[index] + random_fraction() * D_8008896C[index];
-            packet.rotationSpeed.x = D_800A0E8C[i] * D_800A0E50[i] * 0.019000001f;
-            packet.rotationSpeed.z = D_800A0E8C[i] * D_800A0E14[i] * 0.019000001f;
+            speedClass = gExplosionPieceSpeedClasses[i];
+            packet.position.x = origin[0] + gExplosionPieceOffsets[i].x;
+            packet.position.y = origin[1] + gExplosionPieceOffsets[i].y;
+            packet.position.z = origin[2] + gExplosionPieceOffsets[i].z;
+            packet.velocity.y =
+                gExplosionPieceUpSpeedBase[speedClass] + random_fraction() * gExplosionPieceUpSpeedRange[speedClass];
+            packet.rotationSpeed.x = gExplosionPieceRadii[i] * gExplosionPieceRadialZ[i] * 0.019000001f;
+            packet.rotationSpeed.z = gExplosionPieceRadii[i] * gExplosionPieceRadialX[i] * 0.019000001f;
             packet.gravity = random_fraction() * 0.208f + -1.0320001f;
             packet.timer = random_u32() % 111U + 0x82;
             if (random_u32() & 1) {
@@ -139,45 +140,46 @@ void explosion_with_aftermath_create(f32 *arg0, u8 arg1, s32 group) {
             } else {
                 packet.modelIndex = 0xC5;
             }
-            model_effect_create_with_params(&packet, 3, 0xFF, 0, 0, arg1, group);
+            model_effect_create_with_params(&packet, 3, 0xFF, 0, 0, eventKey, group);
         }
-        expanding_quad_create(-1, arg0[0], arg0[1], arg0[2], 0x1E, 0x32, 0, arg1, group);
-        explosion_rumble_create(arg0, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, arg1, group);
-        explosion_shake_views(arg0, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, group);
-        explosion_sparks_create(arg0, arg1, group);
-        explosion_light_create(arg0, arg1, group);
-        model_effect_create_expanding(arg0, random_fraction() * 4.0f + 12.0f, 1.6409999f, random_u32() % 56U + 0xC8, 0.0f, arg1, group);
-        smoke.count = (random_u32() & 3) + 3;
-        smoke.unk_10 = 0xBE;
-        smoke.unk_18 = bias - 0x40;
-        smoke.unk_1A = 0x80;
-        smoke.unk_1C = -0x3F;
-        smoke.unk_1E = 0x5A;
-        smoke.unk_14 = 250.0f;
-        smoke.position = *(Vec3f *)arg0;
-        smoke.unk_20 = 5.0f;
-        smoke.unk_28 = 15.0f;
-        smoke.unk_2C = 15.0f;
-        smoke.unk_30 = 0.0f;
-        smoke.unk_34 = 0.0f;
-        smoke.unk_54 = 1;
-        smoke.unk_55 = 1;
-        smoke.unk_56 = 0x64;
-        smoke.unk_58 = 0x32;
-        smoke.unk_24 = 10.0f;
-        smoke.unk_50 = 10.0f;
-        smoke.unk_38 = 0.0f;
-        smoke.unk_3C = 0.25f;
-        smoke.unk_40 = 0.5f;
-        smoke.unk_44 = -0.7f;
-        smoke.unk_48 = -0.62f;
-        smoke.unk_4C = -5.0f;
-        explosion_emit_debris(&smoke.count, 0, arg1, group);
+        expanding_quad_create(-1, origin[0], origin[1], origin[2], 0x1E, 0x32, 0, eventKey, group);
+        explosion_rumble_create(origin, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, eventKey, group);
+        explosion_shake_views(origin, 506.0f, 1013.0f, 0.0009871669f, 5, eventKey, group);
+        explosion_sparks_create(origin, eventKey, group);
+        explosion_light_create(origin, eventKey, group);
+        model_effect_create_expanding(origin, random_fraction() * 4.0f + 12.0f, 1.6409999f,
+                                      random_u32() % 56U + 0xC8, 0.0f, eventKey, group);
+        debris.count = (random_u32() & 3) + 3;
+        debris.timer = 0xBE;
+        debris.azimuthBase = cameraYaw - 0x40;
+        debris.azimuthRange = 0x80;
+        debris.pitchBase = -0x3F;
+        debris.pitchRange = 0x5A;
+        debris.radius = 250.0f;
+        debris.position = *(Vec3f *)origin;
+        debris.speedBase = 5.0f;
+        debris.upBase = 15.0f;
+        debris.upRange = 15.0f;
+        debris.directionX = 0.0f;
+        debris.directionY = 0.0f;
+        debris.spawnFlames = 1;
+        debris.useExpiry = 1;
+        debris.flameLifeBase = 0x64;
+        debris.flameLifeRange = 0x32;
+        debris.speedRange = 10.0f;
+        debris.spinRange = 10.0f;
+        debris.directionZ = 0.0f;
+        debris.sizeBase = 0.25f;
+        debris.sizeRange = 0.5f;
+        debris.gravityBase = -0.7f;
+        debris.gravityRange = -0.62f;
+        debris.spinBase = -5.0f;
+        explosion_emit_debris(&debris.count, 0, eventKey, group);
         {
             Vec3f position;
 
-            position = *(Vec3f *)arg0;
-            result = timer_callback_object_create(0xF, 8, -1, -1, 1, 0, 0xC, arg1, group);
+            position = *(Vec3f *)origin;
+            result = timer_callback_object_create(0xF, 8, -1, -1, 1, 0, 0xC, eventKey, group);
             if (result != NULL) {
                 memcpy(&result->position, &position, 0xC);
             }
@@ -189,31 +191,31 @@ extern s32 collision_search_ground(Vec3f *, u16, f32, Game71820Hit *);
 extern void smoke_column_create(Vec3f *, s16, u8, s32);
 void ground_points_run_callback(Vec3f *, f32, f32, f32 *, s32, u8, s32, u8, s32);
 
-void explosion_aftermath_expire(TimedEffect *arg0) {
+void explosion_aftermath_expire(TimedEffect *effect) {
     Vec3f *position;
     Game71820Hit hit;
-    u8 flag;
-    Vec3f alternate;
+    u8 foundGround;
+    Vec3f groundPosition;
     Vec3f start;
     Vec3f result;
 
-    flag = 0;
-    position = (Vec3f *)(arg0 + 1);
+    foundGround = 0;
+    position = (Vec3f *)(effect + 1);
     start.x = position->x;
     start.y = position->y + 500.0f;
     start.z = position->z;
     if (collision_search_ground(&start, 0, start.y - 1000.0f, &hit) != 0) {
-        alternate.x = position->x;
-        alternate.y = hit.height;
-        alternate.z = position->z;
-        flag = 1;
+        groundPosition.x = position->x;
+        groundPosition.y = hit.height;
+        groundPosition.z = position->z;
+        foundGround = 1;
     }
-    smoke_column_create(flag ? &alternate : position, (s16)((random_u32() % 62U) + 0x78),
-                  arg0->unk_0C, arg0->link.group);
-    result = *(flag ? &alternate : position);
+    smoke_column_create(foundGround ? &groundPosition : position, (s16)((random_u32() % 62U) + 0x78),
+                  effect->unk_0C, effect->link.group);
+    result = *(foundGround ? &groundPosition : position);
     result.y += 500.0f;
     ground_points_run_callback(&result, result.y - 1000.0f, 250.0f, &hit.height, (random_u32() % 3U) + 3, 1, 0,
-                  arg0->unk_0C, arg0->link.group);
+                  effect->unk_0C, effect->link.group);
 }
 typedef struct GroundFlameParams {
     Vec3f position;

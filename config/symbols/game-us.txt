@@ -300,7 +300,7 @@ D_80098DB4 = 0x80098DB4; // type:f32 size:0x4 can_reference:False
 func_1503EB70 = 0x1503EB70; // type:func size:0x8
 func_1507DB34 = 0x1507DB34; // type:func size:0x8
 func_1507DB3C = 0x1507DB3C; // type:func size:0x8
-func_150AE2A0 = 0x150AE2A0; // type:func size:0xBC
+model_effect_sway_rotation_xz = 0x150AE2A0; // type:func size:0xBC
 // Empty functions directly after a complete body: a call at 0x1500E524 and the data
 // word at 0x8008CB6C enter them. The C objects emit each as its own 8 bytes. See
 // docs/evidence/boundaries/game/mapping/game_unreferenced_return_stub_splits.md.
@@ -329,7 +329,7 @@ D_80099AC4 = 0x80099AC4; // size:0x13
 // the code also names the second byte of the first, and padding follows both.
 // See docs/evidence/data-layout/game_142560_float_constants.md.
 gPlacedObjectRotationPairs = 0x800A2F70; // size:0x11
-D_800A2F84 = 0x800A2F84; // size:0x6
+gPlacedGroupPanSounds = 0x800A2F84; // size:0x6
 
 // Two data-only files and the odd-sized model groups of game_B21B0; padding
 // follows each. See docs/evidence/data-layout/game_data_files.md and
@@ -549,7 +549,7 @@ D_80087414 = 0x80087414; // size:0x14
 // padding after it.
 gActorGroundEffectHandlers = 0x8008A0B4; // size:0xA0
 D_8008A154 = 0x8008A154; // size:0xC
-D_8008A160 = 0x8008A160; // size:0x6C
+gRandomColorPalettes = 0x8008A160; // size:0x6C
 
 gPlacedObjectBehaviors = 0x80088C90; // size:0x42C
 gFlareOnAmbientColor = 0x800886F0; // size:0x3
@@ -9427,3 +9427,98 @@ camera_update_free_movement = 0x15129C30; // type:func
 gFreeCameraVerticalSpeed = 0x80089560;
 gFreeCameraStrafeRollSpeed = 0x80089570;
 gFreeCameraPitchSpeed = 0x80089580;
+
+// Flame jet presets and trail clipping. Evidence: docs/evidence/names/flame_jet_presets_names.md
+sFlameJetTemplates = 0x800A87A0;
+gFlameJetPointCallbacks = 0x8008F89C;
+flame_jet_point_noop = 0x15198D7C; // type:func
+sFlameJetStyles = 0x800A8710;
+sFlameJetBurstPresets = 0x800A8728;
+sFlameJetEmissionPresets = 0x800A8770;
+gFlameJetFlockGroups = 0x8008F8A0;
+flamethrower_trail_clip_and_texture = 0x1519A9A4; // type:func
+sFlamethrowerZoneIds = 0x800A8A9C;
+texture_scroll_keep_tile_index = 0x15195A84; // type:func
+
+// Gunfire joints and aim planes. Evidence: docs/evidence/names/gunfire_offsets_names.md
+sOffsetGunJoints = 0x800A1DD0;
+sOffsetGunMuzzles = 0x800A1DD4;
+sOffsetGunTargets = 0x800A1DEC;
+sOffsetGunPlaneSides = 0x800A1E04;
+sOffsetGunPlaneTops = 0x800A1E1C;
+sCenteredGunJoints = 0x800A1E34;
+sCenteredGunMuzzles = 0x800A1E38;
+sCenteredGunTargets = 0x800A1E50;
+sCenteredGunPlaneSides = 0x800A1E68;
+sCenteredGunPlaneTops = 0x800A1E80;
+
+// Scattered shots and the active actor test. Evidence: docs/evidence/names/scattered_shots_names.md
+gScatteredShotRayStart = 0x800A1500;
+gScatteredShotRayEnd = 0x800A150C;
+gScatteredShotMuzzles = 0x800A1518;
+gScatteredShotFlashTargets = 0x800A1530;
+gScatteredShotJoints = 0x800A1548;
+actor_is_other_active_conker_or_tank = 0x150EC3D4; // type:func
+
+// Explosion pieces and aftermath. Evidence: docs/evidence/names/explosion_aftermath_names.md
+gExplosionPieceOffsets = 0x800A0D60;
+gExplosionPieceRadialX = 0x800A0E14;
+gExplosionPieceRadialZ = 0x800A0E50;
+gExplosionPieceRadii = 0x800A0E8C;
+gExplosionPieceSpeedClasses = 0x800A0EC8;
+gExplosionPieceUpSpeedBase = 0x80088960;
+gExplosionPieceUpSpeedRange = 0x8008896C;
+
+// Actor fuse path and glow. Evidence: docs/evidence/names/actor_fuse_path_names.md
+gFuseGlowTextures = 0x800A0340;
+gFuseJointOffsets = 0x800A0350;
+gFuseJoints = 0x800A0374;
+gFuseAttachmentOffsets = 0x800A0378;
+gFuseAttachmentJoints = 0x800A03A8;
+
+// Wall contact spray and falling beam callbacks. Evidence: docs/evidence/names/wall_spray_names.md
+actor_create_wall_mark_and_spray = 0x150B9ED0; // type:func
+beam_emit_surface_spray = 0x151511FC; // type:func
+quad_effect_fade_last_64 = 0x150BA35C; // type:func
+beam_effect_fall_and_spin = 0x150BA37C; // type:func
+beam_effect_fade_above_height = 0x150BA424; // type:func
+
+// Beam quad geometry and motion. Evidence: docs/evidence/names/beam_quads_names.md
+beam_effect_update_keep_alive = 0x150AE35C; // type:func
+beam_effect_build_model_billboard = 0x150AE36C; // type:func
+beam_effect_build_scaled_billboard = 0x151AC810; // type:func
+beam_effect_expand_uniformly = 0x151AC9EC; // type:func
+beam_effect_limit_alpha_by_timer = 0x151ACA20; // type:func
+beam_effect_integrate_height_and_fade = 0x151CEA20; // type:func
+
+// Beam fan and pulsing model updates. Evidence: docs/evidence/names/beam_fan_pulse_names.md
+beam_fan_build_vertices = 0x150D2D6C; // type:func
+beam_fan_update_spark = 0x150D317C; // type:func
+pulsing_model_2_update = 0x151B5E94; // type:func
+pulsing_model_2_stop_sound = 0x151B5FCC; // type:func
+pulsing_model_3_update = 0x151B6254; // type:func
+
+// Drifting model motion and emitters. Evidence: docs/evidence/names/drifting_model_motion_names.md
+drifting_model_update = 0x150F48D0; // type:func
+drifting_model_update_fade_and_sound = 0x150F4A38; // type:func
+drifting_model_event = 0x150F4CFC; // type:func
+gDriftingModelKinds0 = 0x800A19F0;
+gDriftingModelScales0 = 0x800A19F8;
+gDriftingModelKinds1 = 0x800A1A04;
+gDriftingModelScales1 = 0x800A1A24;
+
+// Gun and smoke attachment points. Evidence: docs/evidence/names/gun_and_smoke_points_names.md
+gAttachedGunMuzzle = 0x800AAA90;
+gAttachedGunFlashEnd = 0x800AAA9C;
+gAttachedGunBulletEnd = 0x800AAAA8;
+gJoint5SmokeStart = 0x800A1B00;
+gJoint5SmokeEnd = 0x800A1B0C;
+gJointArcOrigin = 0x800A1B30;
+
+// Smoke, spray and sprite choices. Evidence: docs/evidence/names/emitter_table_names_names.md
+gSmokeEmitterOrigins = 0x800A0FE4;
+gSmokeEmitterAimPoints = 0x800A0FFC;
+gJointDustLeftOffset = 0x8008FAD0;
+gJointDustRightOffset = 0x8008FADC;
+gTransportSprayRates = 0x8009F860;
+gTransportSpraySpreads = 0x8009F868;

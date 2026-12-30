@@ -225,6 +225,17 @@
 | Player death and camera transitions, waiting for review | [Death type, closing wipe, camera look point and player-out display setup](player_view_transitions_names.md) |
 | Vertex load slots, waiting for review | [Unpack a display list command into sixteen slots and transform the occupied ones](vertex_load_slots_names.md) |
 | Free camera control, waiting for review | [Per-view movement, strafe, roll and pitch from the controller](free_camera_control_names.md) |
+| Flame jet presets and trail clipping, waiting for review | [Point updates, joint and callback selectors, effect groups and zones](flame_jet_presets_names.md) |
+| Gunfire joints and aim planes, waiting for review | [Muzzle offsets, first-person aim planes and shot timing](gunfire_offsets_names.md) |
+| Scattered shots and the active actor test, waiting for review | [Aim ray, muzzle joints, flash offsets and the model set in game_119370](scattered_shots_names.md) |
+| Explosion pieces and aftermath, waiting for review | [Fifteen model offsets, spin components, launch speeds and debris parameters](explosion_aftermath_names.md) |
+| Actor fuse path and glow, waiting for review | [Glow textures, pulse amplitudes and the two sets of fuse joints](actor_fuse_path_names.md) |
+| Wall contact spray and falling beam callbacks, waiting for review | [Actor wall marks, surface emission and beam gravity and fading](wall_spray_names.md) |
+| Beam quad geometry and motion, waiting for review | [Model and camera transforms, beam size, vertical motion and timer fades](beam_quads_names.md) |
+| Beam fan and pulsing model updates, waiting for review | [Texture coordinate animation, view-facing quads and two scale waveforms](beam_fan_pulse_names.md) |
+| Drifting model motion and emitters, waiting for review | [Orbit, distance fade, positional sound and the model and scale choices](drifting_model_motion_names.md) |
+| Gun and smoke attachment points, waiting for review | [Local coordinates used by the flash, bullet, smoke and arc light](gun_and_smoke_points_names.md) |
+| Smoke, spray and sprite choices, waiting for review | [Particle sources, emission rates and small random tables](emitter_table_names_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

@@ -702,7 +702,7 @@ void placed_object_update_group_visibility(PlacedObject *object) {
     PlacedObject *other;
     u16 first;
     u16 second;
-    Game1483E0SoundSet sounds;
+    PlacedGroupPanSounds sounds;
 
     state = object->state & 3;
     child = &object[1];
@@ -749,7 +749,7 @@ void placed_object_update_group_visibility(PlacedObject *object) {
                     break;
                 case 0:
                     first = random_u32() % 3;
-                    sounds = D_800A2F84;
+                    sounds = gPlacedGroupPanSounds;
                     second = ((random_u32() & 1) + first + 1) % 3;
                     first = sounds.id[first];
                     second = sounds.id[second];

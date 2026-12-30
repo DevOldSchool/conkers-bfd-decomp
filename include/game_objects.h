@@ -982,9 +982,9 @@ typedef struct PlacedObjectTextureSequence {
     u8 pad9[3];
 } PlacedObjectTextureSequence;
 
-typedef struct Game1483E0SoundSet {
+typedef struct PlacedGroupPanSounds {
     u16 id[3];
-} Game1483E0SoundSet;
+} PlacedGroupPanSounds;
 
 typedef struct PlacedObjectScrollPreset {
     f32 rate;

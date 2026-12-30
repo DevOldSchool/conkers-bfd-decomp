@@ -266,7 +266,7 @@ s32 linked_trail_sample(TrailEffect *);
 s32 ribbon_trail_sample(void *);
 s32 follow_trail_sample(void *);
 s32 ground_track_sample(u8 *);
-s32 func_1519A9A4(void *);
+s32 flamethrower_trail_clip_and_texture(void *);
 s32 attachment_trail_trim(void *);
 s32 linked_trail_trim(TrailEffect *);
 s32 ribbon_trail_trim_and_wave(void *);
@@ -386,7 +386,7 @@ s32 (*gTrailEffectUpdateCallbacks2[])(TrailEffect *, s32) = {
     (TrailUpdateCallback)ground_track_sample,
 };
 s32 (*gTrailEffectUpdateCallbacks3[])(TrailEffect *, s32) = {
-    (TrailUpdateCallback)func_1519A9A4,
+    (TrailUpdateCallback)flamethrower_trail_clip_and_texture,
     (TrailUpdateCallback)attachment_trail_trim,
     (TrailUpdateCallback)linked_trail_trim,
     (TrailUpdateCallback)ribbon_trail_trim_and_wave,
