@@ -1270,7 +1270,7 @@ void camera_shake(Camera *, s32, s32);
 void *rumble_effect_create(Game143E94Packet *, s32, u8, s32);
 
 
-u8 camera_shake_unless_in_zone(s32 arg0, s32 arg1) {
+u8 camera_shake_unless_in_zone(s32 preset, s32 zone) {
     u8 success = 0;
 
     {
@@ -1290,7 +1290,7 @@ u8 camera_shake_unless_in_zone(s32 arg0, s32 arg1) {
             index = 0;
             effect_found = 0;
             while (!effect_found && index < limit) {
-                if (zone_test_actor_by_index(index, arg1) == 0) {
+                if (zone_test_actor_by_index(index, zone) == 0) {
                     effect_found = 1;
                 } else {
                     index++;
@@ -1299,7 +1299,7 @@ u8 camera_shake_unless_in_zone(s32 arg0, s32 arg1) {
             if (effect_found != 0) {
                 Game143E94Packet packet;
 
-                camera_shake(&gCameras[gPlayerViewLastIndex], arg0, 1);
+                camera_shake(&gCameras[gPlayerViewLastIndex], preset, 1);
                 packet.flags = 1;
                 packet.lifetime = (random_u32() & 0xF) + 0x14;
                 packet.strength = (random_u32() & 3) + 4;
@@ -1651,10 +1651,10 @@ f32 vec3f_dot(Vec3f *arg0, Vec3f *arg1) {
     return arg0->x * arg1->x + arg0->y * arg1->y + arg0->z * arg1->z;
 }
 
-f32 camera_get_view_yaw(s32 arg0) {
+f32 camera_get_view_yaw(s32 view) {
     f32 viewYaw;
 
-    viewYaw = gCameras[arg0].viewYaw;
+    viewYaw = gCameras[view].viewYaw;
     if (viewYaw > 360.0f) {
         do {
             viewYaw -= 360.0f;
@@ -1925,17 +1925,17 @@ s32 ray_intersect_sphere(void *rayOrigin, void *rayDirection, Vec3f *center, f32
     return 1;
 }
 
-s32 camera_is_within_distance(u8 arg0, f32 arg1, Vec3f *arg2) {
-    f32 temp_fa0;
-    f32 temp_fv0;
-    f32 temp_fv1;
-    Vec3f *temp_v0;
+s32 camera_is_within_distance(u8 view, f32 distance, Vec3f *point) {
+    f32 dz;
+    f32 dx;
+    f32 dy;
+    Vec3f *position;
 
-    temp_v0 = camera_get_position((s32) arg0);
-    temp_fv0 = arg2->x - temp_v0->x;
-    temp_fv1 = arg2->y - temp_v0->y;
-    temp_fa0 = arg2->z - temp_v0->z;
-    if ((arg1 * arg1) < ((temp_fv0 * temp_fv0) + (temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0))) {
+    position = camera_get_position((s32) view);
+    dx = point->x - position->x;
+    dy = point->y - position->y;
+    dz = point->z - position->z;
+    if ((distance * distance) < ((dx * dx) + (dy * dy) + (dz * dz))) {
         return 0;
     }
     return 1;

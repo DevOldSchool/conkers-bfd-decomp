@@ -142,16 +142,16 @@ void camera_update_distance(void *);
 void camera_update_height(void *);
 
 void camera_move_follow(Camera *camera) {
-    f32 sp44[3];
-    f32 sp38[3];
-    f32 sp34;
-    f32 sp30;
+    f32 previousVector[3];
+    f32 currentVector[3];
+    f32 previousYaw;
+    f32 currentYaw;
 
     if (camera->motion != 4) {
-        vector_subtract(&camera->position, &camera->previousLookAt, sp44);
-        vector_subtract(&camera->position, &camera->lookAt, sp38);
-        sp34 = vector_get_yaw_degrees(sp44);
-        sp30 = vector_get_yaw_degrees(sp38);
+        vector_subtract(&camera->position, &camera->previousLookAt, previousVector);
+        vector_subtract(&camera->position, &camera->lookAt, currentVector);
+        previousYaw = vector_get_yaw_degrees(previousVector);
+        currentYaw = vector_get_yaw_degrees(currentVector);
         if (camera->actorMoved == 0) {
             camera->targetYawTurnFraction = 0.0f;
         } else if ((camera->availableModes & 0x100000) ||
@@ -163,7 +163,7 @@ void camera_move_follow(Camera *camera) {
         }
         math_spring_to_target(&camera->yawTurnFraction, camera->targetYawTurnFraction,
                         &camera->yawTurnFractionVelocity, 1.0f, 2.0f, camera->timeStep);
-        camera->yaw += math_angle_difference(sp34, sp30) * camera->yawTurnFraction;
+        camera->yaw += math_angle_difference(previousYaw, currentYaw) * camera->yawTurnFraction;
         camera->yawRadians = camera->yaw * 0.017453292f;
     }
     camera_update_distance(camera);

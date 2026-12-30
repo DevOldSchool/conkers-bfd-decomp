@@ -25,10 +25,10 @@ void camera_point_views_clear(void) {
     gCameraPointViewActive = 0;
 }
 
-s32 camera_point_view_test_earlier(s32 arg0) {
+s32 camera_point_view_test_earlier(s32 index) {
     s32 i;
 
-    for (i = 0; i < arg0; i++) {
+    for (i = 0; i < index; i++) {
         if (((GameC3E20Command *)&gCameraPointViews)[i].state != 0) {
             return 1;
         }
@@ -37,20 +37,20 @@ s32 camera_point_view_test_earlier(s32 arg0) {
 }
 void camera_push_command(void *, s32, void *);
 
-s32 camera_point_view_update(s32 arg0) {
+s32 camera_point_view_update(s32 index) {
     CameraPoint *pose;
 
-    switch (((GameC3E20Command *)&gCameraPointViews)[arg0].state) {
+    switch (((GameC3E20Command *)&gCameraPointViews)[index].state) {
     case 1: {
         CameraPacket *packet = &gCutsceneCameraPacket;
         Camera *actor;
 
-        actor = &gCameras[((GameC3E20Command *)&gCameraPointViews)[arg0].actor];
+        actor = &gCameras[((GameC3E20Command *)&gCameraPointViews)[index].actor];
         pose = gCameraPoints;
-        pose = &pose[((GameC3E20Command *)&gCameraPointViews)[arg0].pose & 0xFFF];
+        pose = &pose[((GameC3E20Command *)&gCameraPointViews)[index].pose & 0xFFF];
         gCameraPointViewLookAtY = actor->lookAt.y;
         gCameraPointViewActive = 1;
-        gCameraSnapFrames[((GameC3E20Command *)&gCameraPointViews)[arg0].actor] = 3;
+        gCameraSnapFrames[((GameC3E20Command *)&gCameraPointViews)[index].actor] = 3;
         packet->unk_0 = 1;
         packet->unk_4 = 0;
         packet->position.x = pose->x;
@@ -62,34 +62,34 @@ s32 camera_point_view_update(s32 arg0) {
         packet->fovOffset = 0.0f;
         camera_push_command(actor, 5, 0);
         camera_push_command(actor, 7, packet);
-        if (!(((GameC3E20Command *)&gCameraPointViews)[arg0].flags & 1)) {
+        if (!(((GameC3E20Command *)&gCameraPointViews)[index].flags & 1)) {
             actor->actor->opacity = 0;
             actor->actor->taskAttributes |= 0x200;
         }
-        gCameraPointViewSpeeds[arg0] = ((GameC3E20Command *)&gCameraPointViews)[arg0].duration;
-        ((GameC3E20Command *)&gCameraPointViews)[arg0].state = 2;
+        gCameraPointViewSpeeds[index] = ((GameC3E20Command *)&gCameraPointViews)[index].duration;
+        ((GameC3E20Command *)&gCameraPointViews)[index].state = 2;
     }
         break;
     case 2: {
         Camera *actor;
 
-        actor = &gCameras[((GameC3E20Command *)&gCameraPointViews)[arg0].actor];
-        ((GameC3E20Command *)&gCameraPointViews)[arg0].timer -= gFrameSteps;
+        actor = &gCameras[((GameC3E20Command *)&gCameraPointViews)[index].actor];
+        ((GameC3E20Command *)&gCameraPointViews)[index].timer -= gFrameSteps;
         if (actor->actor->health == 0) {
-            ((GameC3E20Command *)&gCameraPointViews)[arg0].timer = 0;
+            ((GameC3E20Command *)&gCameraPointViews)[index].timer = 0;
         }
-        if (((GameC3E20Command *)&gCameraPointViews)[arg0].timer <= 0) {
-            actor->returnYaw = ((GameC3E20Command *)&gCameraPointViews)[arg0].finalSpeed;
-            if (!(((GameC3E20Command *)&gCameraPointViews)[arg0].flags & 2)) {
+        if (((GameC3E20Command *)&gCameraPointViews)[index].timer <= 0) {
+            actor->returnYaw = ((GameC3E20Command *)&gCameraPointViews)[index].finalSpeed;
+            if (!(((GameC3E20Command *)&gCameraPointViews)[index].flags & 2)) {
                 camera_push_command(actor, 6, 0);
             }
             gCameraPointViewActive = 0;
-            if (!(((GameC3E20Command *)&gCameraPointViews)[arg0].flags & 1)) {
+            if (!(((GameC3E20Command *)&gCameraPointViews)[index].flags & 1)) {
                 actor->actor->taskAttributes &= ~0x200;
                 actor->actor->opacity = 0xFF;
             }
-            ((GameC3E20Command *)&gCameraPointViews)[arg0].timer = 0;
-            ((GameC3E20Command *)&gCameraPointViews)[arg0].state = 0;
+            ((GameC3E20Command *)&gCameraPointViews)[index].timer = 0;
+            ((GameC3E20Command *)&gCameraPointViews)[index].state = 0;
             actor->lookAt.y = gCameraPointViewLookAtY;
             return 0;
         }
@@ -363,19 +363,19 @@ fail:
 
 void vector_normalize_or_zero(void *, void *);
 
-void camera_point_view_move_back(s32 arg0) {
+void camera_point_view_move_back(s32 viewIndex) {
     Camera *view;
     f32 direction[5];
 
-    view = &gCameras[arg0];
+    view = &gCameras[viewIndex];
     if (gCameraPointViewActive != 0) {
         vector_subtract(&view->focus, &view->position, direction + 2);
         vector_normalize_or_zero(direction + 2, direction + 2);
-        view->focus.x += direction[2] * -2.5f * (f32)gCameraPointViewSpeeds[arg0];
-        view->focus.y += direction[3] * -2.0f * (f32)gCameraPointViewSpeeds[arg0];
-        view->focus.z += direction[4] * -2.5f * (f32)gCameraPointViewSpeeds[arg0];
-        view->position.x += direction[2] * -2.5f * (f32)gCameraPointViewSpeeds[arg0];
-        view->position.y += direction[3] * -2.0f * (f32)gCameraPointViewSpeeds[arg0];
-        view->position.z += direction[4] * -2.5f * (f32)gCameraPointViewSpeeds[arg0];
+        view->focus.x += direction[2] * -2.5f * (f32)gCameraPointViewSpeeds[viewIndex];
+        view->focus.y += direction[3] * -2.0f * (f32)gCameraPointViewSpeeds[viewIndex];
+        view->focus.z += direction[4] * -2.5f * (f32)gCameraPointViewSpeeds[viewIndex];
+        view->position.x += direction[2] * -2.5f * (f32)gCameraPointViewSpeeds[viewIndex];
+        view->position.y += direction[3] * -2.0f * (f32)gCameraPointViewSpeeds[viewIndex];
+        view->position.z += direction[4] * -2.5f * (f32)gCameraPointViewSpeeds[viewIndex];
     }
 }

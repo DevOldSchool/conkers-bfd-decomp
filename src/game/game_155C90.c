@@ -49,7 +49,7 @@ f32 gCameraAngleOffsetPresets[][5] = {
     { 5.8f, 6.0f, 0.0f, 8.0f, 0.0f },
 };
 
-void camera_update_angle_offsets(Game155C90Camera *arg0, f32 *arg1, f32 *arg2) {
+void camera_update_angle_offsets(Game155C90Camera *camera, f32 *yawOffsetOut, f32 *pitchOffsetOut) {
     f32 angle;
     s32 savedSetting;
     f32 scaleA;
@@ -61,31 +61,32 @@ void camera_update_angle_offsets(Game155C90Camera *arg0, f32 *arg1, f32 *arg2) {
     f32 angle2;
     f32 speed;
 
-    savedSetting = arg0->setting;
-    if (arg0->flags & 0x40) {
-        arg0->setting = 0;
+    savedSetting = camera->setting;
+    if (camera->flags & 0x40) {
+        camera->setting = 0;
     }
-    if (gCameraPointViewActive != 0 || (arg0->state73C != 0 && arg0->state73C != 3) || arg0->target->active != 0) {
-        math_spring_to_target(&arg0->yawOffset, 0.0f, &arg0->velocityB, 6.0f, 9.0f, arg0->delta);
-        math_spring_to_target(&arg0->pitchOffset, 0.0f, &arg0->velocityA, 1.5f, 2.5f, arg0->delta);
+    if (gCameraPointViewActive != 0 || (camera->state73C != 0 && camera->state73C != 3) ||
+        camera->target->active != 0) {
+        math_spring_to_target(&camera->yawOffset, 0.0f, &camera->velocityB, 6.0f, 9.0f, camera->delta);
+        math_spring_to_target(&camera->pitchOffset, 0.0f, &camera->velocityA, 1.5f, 2.5f, camera->delta);
         return;
     }
-    scaleA = gCameraAngleOffsetPresets[arg0->setting][0];
-    scaleB = gCameraAngleOffsetPresets[arg0->setting][1];
-    speedScaleA = gCameraAngleOffsetPresets[arg0->setting][2];
-    speedScaleB = gCameraAngleOffsetPresets[arg0->setting][3];
-    bias = gCameraAngleOffsetPresets[arg0->setting][4];
-    if (arg0->instant != 0 || scaleA == speedScaleA) {
+    scaleA = gCameraAngleOffsetPresets[camera->setting][0];
+    scaleB = gCameraAngleOffsetPresets[camera->setting][1];
+    speedScaleA = gCameraAngleOffsetPresets[camera->setting][2];
+    speedScaleB = gCameraAngleOffsetPresets[camera->setting][3];
+    bias = gCameraAngleOffsetPresets[camera->setting][4];
+    if (camera->instant != 0 || scaleA == speedScaleA) {
         speed = 0.0f;
     } else {
-        speed = arg0->actor->speed;
+        speed = camera->actor->speed;
     }
     if (speed > 30.0f) {
         speed = 30.0f;
     }
-    angle = arg0->angle;
-    if (arg0->state != 0 && (arg0->mode == 10 || arg0->mode == 14)) {
-        angle = fabsf(arg0->angle);
+    angle = camera->angle;
+    if (camera->state != 0 && (camera->mode == 10 || camera->mode == 14)) {
+        angle = fabsf(camera->angle);
     }
     while (angle > 180.0f) {
         angle = 360.0f - angle;
@@ -95,18 +96,18 @@ void camera_update_angle_offsets(Game155C90Camera *arg0, f32 *arg1, f32 *arg2) {
     }
     angle -= 90.0f * (angle < 0.0f ? -1.0f : 1.0f);
     value = (angle * 0.011111111f * scaleA - angle * speed * 0.00037037037f * speedScaleA) + bias;
-    if (arg0->flags & 0x100) {
+    if (camera->flags & 0x100) {
         value = 0.0f;
     }
-    if (arg2 != 0) {
-        *arg2 = value;
-    } else if (arg0->instant != 0) {
-        arg0->pitchOffset = value;
-        arg0->velocityA = 0.0f;
+    if (pitchOffsetOut != 0) {
+        *pitchOffsetOut = value;
+    } else if (camera->instant != 0) {
+        camera->pitchOffset = value;
+        camera->velocityA = 0.0f;
     } else {
-        math_spring_to_target(&arg0->pitchOffset, value, &arg0->velocityA, 1.5f, 2.5f, arg0->delta);
+        math_spring_to_target(&camera->pitchOffset, value, &camera->velocityA, 1.5f, 2.5f, camera->delta);
     }
-    angle2 = arg0->angle;
+    angle2 = camera->angle;
     while (angle2 > 180.0f) {
         angle2 -= 360.0f;
     }
@@ -115,15 +116,17 @@ void camera_update_angle_offsets(Game155C90Camera *arg0, f32 *arg1, f32 *arg2) {
     } else if (angle2 < -90.0f) {
         angle2 = -180.0f - angle2;
     }
-    if (arg1 != 0) {
-        *arg1 = -(angle2 * 0.011111111f * scaleB) - angle2 * speed * 0.00037037037f * speedScaleB;
-    } else if (arg0->instant != 0) {
-        arg0->yawOffset = -(angle2 * 0.011111111f * scaleB) - angle2 * speed * 0.00037037037f * speedScaleB;
-        arg0->velocityB = 0.0f;
-    } else if (arg0->flags & 0x100) {
-        math_spring_to_target(&arg0->yawOffset, -(angle2 * 0.011111111f * scaleB) - angle2 * speed * 0.00037037037f * speedScaleB, &arg0->velocityB, 6.0f, 9.0f, arg0->delta);
+    if (yawOffsetOut != 0) {
+        *yawOffsetOut = -(angle2 * 0.011111111f * scaleB) - angle2 * speed * 0.00037037037f * speedScaleB;
+    } else if (camera->instant != 0) {
+        camera->yawOffset = -(angle2 * 0.011111111f * scaleB) - angle2 * speed * 0.00037037037f * speedScaleB;
+        camera->velocityB = 0.0f;
+    } else if (camera->flags & 0x100) {
+        math_spring_to_target(&camera->yawOffset, -(angle2 * 0.011111111f * scaleB) - angle2 * speed * 0.00037037037f *
+                              speedScaleB, &camera->velocityB, 6.0f, 9.0f, camera->delta);
     } else {
-        math_spring_to_target(&arg0->yawOffset, -(angle2 * 0.011111111f * scaleB) - angle2 * speed * 0.00037037037f * speedScaleB, &arg0->velocityB, 1.5f, 2.5f, arg0->delta);
+        math_spring_to_target(&camera->yawOffset, -(angle2 * 0.011111111f * scaleB) - angle2 * speed * 0.00037037037f *
+                              speedScaleB, &camera->velocityB, 1.5f, 2.5f, camera->delta);
     }
-    arg0->setting = savedSetting;
+    camera->setting = savedSetting;
 }

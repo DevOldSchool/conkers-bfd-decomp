@@ -272,112 +272,114 @@ f32 sinf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void camera_move_aim(Camera *arg0) {
-    Game14D110State *turn = &((Game14D110Camera *)arg0)->turn;
+void camera_move_aim(Camera *camera) {
+    Game14D110State *turn = &((Game14D110Camera *)camera)->turn;
     f32 height;
     f32 distance;
     s32 kind;
     s32 special;
 
-    kind = arg0->actorContext;
+    kind = camera->actorContext;
     special = gActionDialogueId == 0x42 && kind == 0x1A;
-    collision_query_ground_in_range(0, 0, &height, (s32)&arg0->waterY, 0, 0, arg0->position.x, arg0->position.y,
-                  arg0->position.z, arg0->position.y, 0, 0, -10000.0f, arg0->position.y);
-    arg0->actorExtension->aimState = arg0->aiming;
-    arg0->distance = sqrtf((arg0->position.x - arg0->lookAt.x) * (arg0->position.x - arg0->lookAt.x) +
-                          (arg0->position.z - arg0->lookAt.z) * (arg0->position.z - arg0->lookAt.z));
-    if (arg0->snapUpdates != 0) {
+    collision_query_ground_in_range(0, 0, &height, (s32)&camera->waterY, 0, 0, camera->position.x, camera->position.y,
+                  camera->position.z, camera->position.y, 0, 0, -10000.0f, camera->position.y);
+    camera->actorExtension->aimState = camera->aiming;
+    camera->distance = sqrtf((camera->position.x - camera->lookAt.x) * (camera->position.x - camera->lookAt.x) +
+                          (camera->position.z - camera->lookAt.z) * (camera->position.z - camera->lookAt.z));
+    if (camera->snapUpdates != 0) {
         turn->unk_30 = height;
     }
-    if (kind != 0x2A && arg0->aiming != 3) {
+    if (kind != 0x2A && camera->aiming != 3) {
         if (kind == 0xD) {
-            arg0->targetVerticalOffset = 100.0f;
+            camera->targetVerticalOffset = 100.0f;
         } else if (kind == 3) {
             turn->unk_38 = 15.0f;
-            arg0->targetSideOffset = 0.0f;
+            camera->targetSideOffset = 0.0f;
             turn->unk_44 = 350.0f;
-            if (arg0->distanceBlocked != 0) {
-                turn->unk_3C *= arg0->freeDistance * 0.0028571428f;
+            if (camera->distanceBlocked != 0) {
+                turn->unk_3C *= camera->freeDistance * 0.0028571428f;
                 turn->unk_3C = turn->unk_3C < 0.0f ? 0.0f : turn->unk_3C;
             }
         } else if (special) {
-            arg0->targetVerticalOffset = 18.0f;
-            arg0->targetSideOffset = 60.0f;
+            camera->targetVerticalOffset = 18.0f;
+            camera->targetSideOffset = 60.0f;
             turn->unk_44 = 250.0f;
-            turn->angle = arg0->actor->yaw;
+            turn->angle = camera->actor->yaw;
         } else if (kind == 0x1A) {
-            arg0->targetVerticalOffset = 35.0f;
-            arg0->targetSideOffset = 100.0f;
+            camera->targetVerticalOffset = 35.0f;
+            camera->targetSideOffset = 100.0f;
             turn->unk_44 = 250.0f;
         } else {
-            arg0->targetVerticalOffset = 20.0f;
-            arg0->targetSideOffset = 0.0f;
-            camera_set_aim_offsets(arg0);
+            camera->targetVerticalOffset = 20.0f;
+            camera->targetSideOffset = 0.0f;
+            camera_set_aim_offsets(camera);
         }
     }
-    arg0->unk35C = arg0->baseY = arg0->lookAt.y;
-    actor_fade(arg0->actor, 2, 0xFF, 0x20, arg0->viewIndex);
+    camera->unk35C = camera->baseY = camera->lookAt.y;
+    actor_fade(camera->actor, 2, 0xFF, 0x20, camera->viewIndex);
     distance = turn->unk_44;
-    if (arg0->aiming == 1) {
+    if (camera->aiming == 1) {
         s32 inside;
         s32 cosine;
         s32 sine;
 
-        if (arg0->aimTimeouts != 0) {
-            arg0->aimTimeouts -= gFrameTicks;
-            if (arg0->aimTimeouts <= 0) {
-                arg0->actorExtension->aimState = 1;
-                arg0->aiming = 2;
-                turn->angle = arg0->yaw;
+        if (camera->aimTimeouts != 0) {
+            camera->aimTimeouts -= gFrameTicks;
+            if (camera->aimTimeouts <= 0) {
+                camera->actorExtension->aimState = 1;
+                camera->aiming = 2;
+                turn->angle = camera->yaw;
                 return;
             }
         }
-        arg0->angleOffsetPreset = 1;
+        camera->angleOffsetPreset = 1;
         cosine = cosf(turn->unk_3C * 0.017453292f) * distance;
         sine = sinf(turn->unk_3C * 0.017453292f) * distance;
-        arg0->targetDistance = cosine;
-        arg0->targetHeight = sine;
-        if (arg0->snapUpdates != 0) {
+        camera->targetDistance = cosine;
+        camera->targetHeight = sine;
+        if (camera->snapUpdates != 0) {
             if (special) {
-                turn->angle = arg0->actor->yaw;
+                turn->angle = camera->actor->yaw;
             } else {
-                turn->angle = arg0->actor->yaw - 180.0f;
+                turn->angle = camera->actor->yaw - 180.0f;
             }
-            arg0->yaw = turn->angle;
-            arg0->yawRadians = arg0->yaw * 0.017453292f;
-            arg0->sideOffset = arg0->targetSideOffset;
-            arg0->verticalOffset = arg0->targetVerticalOffset;
+            camera->yaw = turn->angle;
+            camera->yawRadians = camera->yaw * 0.017453292f;
+            camera->sideOffset = camera->targetSideOffset;
+            camera->verticalOffset = camera->targetVerticalOffset;
         }
         if (turn->unk_4D != 0) {
             // 0x15120524 calls math_angle_difference. The ROM takes its absolute value at 0x15120534.
             // rom-evidence: 0x1512053C c.lt.s, then 0x15120544 bc1fl and 0x1512054C b both reach 0x15120570.
-            if (fabsf(math_angle_difference(arg0->yaw, turn->angle)) < 0.01f) {
+            if (fabsf(math_angle_difference(camera->yaw, turn->angle)) < 0.01f) {
             }
         } else {
-            arg0->actorExtension->aimState = 1;
-            arg0->aiming = 2;
+            camera->actorExtension->aimState = 1;
+            camera->aiming = 2;
             goto finishTurn;
         }
         if (turn->unk_4E == -1) {
-            inside = arg0->distance < turn->unk_48;
+            inside = camera->distance < turn->unk_48;
         } else {
-            inside = turn->unk_48 < arg0->distance;
+            inside = turn->unk_48 < camera->distance;
         }
         // RULE-EXCEPTION: redundant mask, takes the temporary $t9 that the reference skips between 0x1512056C (lb $t8)
         // and 0x151205CC (lbu $t2); without it the score is 820. `(turn->unk_4E ^ -1) == 0` above and no mask gives
         // the same bytes.
         if (inside || (turn->field4C & 0xFF)) {
-            if (arg0->distanceBlocked != 0) {
-                math_spring_angle_to_target(&arg0->yaw, turn->angle, &turn->unk_18, 10.0f, 18.0f, arg0->timeStep);
+            if (camera->distanceBlocked != 0) {
+                math_spring_angle_to_target(&camera->yaw, turn->angle, &turn->unk_18, 10.0f, 18.0f, camera->timeStep);
             } else {
-                math_spring_angle_to_target(&arg0->yaw, turn->angle, &turn->unk_18, 5.0f, 9.0f, arg0->timeStep);
+                math_spring_angle_to_target(&camera->yaw, turn->angle, &turn->unk_18, 5.0f, 9.0f, camera->timeStep);
             }
-            math_spring_to_target(&arg0->sideOffset, arg0->targetSideOffset, &arg0->sideOffsetVelocity, 5.0f, 9.0f, arg0->timeStep);
-            math_spring_to_target(&arg0->verticalOffset, arg0->targetVerticalOffset, &arg0->verticalOffsetVelocity, 5.0f, 9.0f, arg0->timeStep);
-            arg0->yawRadians = arg0->yaw * 0.017453292f;
+            math_spring_to_target(&camera->sideOffset, camera->targetSideOffset, &camera->sideOffsetVelocity,
+                                  5.0f, 9.0f, camera->timeStep);
+            math_spring_to_target(&camera->verticalOffset, camera->targetVerticalOffset,
+                                  &camera->verticalOffsetVelocity, 5.0f, 9.0f, camera->timeStep);
+            camera->yawRadians = camera->yaw * 0.017453292f;
         }
     finishTurn:;
-    } else if (arg0->aiming == 2) {
+    } else if (camera->aiming == 2) {
         s32 free;
         f32 reach;
         f32 rise;
@@ -389,28 +391,28 @@ void camera_move_aim(Camera *arg0) {
         } else {
             speed = 0.025f;
         }
-        if (arg0->snapUpdates != 0) {
+        if (camera->snapUpdates != 0) {
             if (special) {
-                turn->angle = arg0->actor->yaw;
+                turn->angle = camera->actor->yaw;
             } else {
-                turn->angle = arg0->actor->yaw - 180.0f;
+                turn->angle = camera->actor->yaw - 180.0f;
             }
-            arg0->yaw = turn->angle;
-            arg0->yawRadians = arg0->yaw * 0.017453292f;
-            arg0->sideOffset = arg0->targetSideOffset;
-            arg0->verticalOffset = arg0->targetVerticalOffset;
+            camera->yaw = turn->angle;
+            camera->yawRadians = camera->yaw * 0.017453292f;
+            camera->sideOffset = camera->targetSideOffset;
+            camera->verticalOffset = camera->targetVerticalOffset;
         }
         if (CAMERA_KIND_IS_SPECIAL(kind)) {
-            if (arg0->aimOnTarget == 0) {
-                sight_create_for_action(arg0, kind);
-                arg0->aimOnTarget = 1;
+            if (camera->aimOnTarget == 0) {
+                sight_create_for_action(camera, kind);
+                camera->aimOnTarget = 1;
             }
-        } else if (arg0->aimOnTarget != 0) {
-            sight_remove(arg0);
-            arg0->aimOnTarget = 0;
+        } else if (camera->aimOnTarget != 0) {
+            sight_remove(camera);
+            camera->aimOnTarget = 0;
         }
         if (kind != 0xD) {
-            free = !arg0->collisionFree;
+            free = !camera->collisionFree;
             if (turn->unk_4D == 0) {
                 if (!free) {
                     turn->unk_64 = 0;
@@ -418,44 +420,47 @@ void camera_move_aim(Camera *arg0) {
                     s32 stickX;
 
                     if (turn->unk_64 == 0) {
-                        stickX = arg0->controller->stick_x;
+                        stickX = camera->controller->stick_x;
                         turn->unk_64 |= stickX > 0 ? 1 : stickX < 0 ? 2 : 0;
                     }
-                    arg0->position = arg0->previousPosition;
+                    camera->position = camera->previousPosition;
                     if (turn->unk_64 & 1) {
-                        stickX = arg0->controller->stick_x;
-                        arg0->controller->stick_x = stickX > 0 ? 0 : stickX;
+                        stickX = camera->controller->stick_x;
+                        camera->controller->stick_x = stickX > 0 ? 0 : stickX;
                     } else if (turn->unk_64 & 2) {
-                        stickX = arg0->controller->stick_x;
-                        arg0->controller->stick_x = stickX < 0 ? 0 : stickX;
+                        stickX = camera->controller->stick_x;
+                        camera->controller->stick_x = stickX < 0 ? 0 : stickX;
                     }
                 }
             }
             if (CAMERA_KIND_IS_SPECIAL(kind)) {
-                turn->angle = (arg0->actor->facingAngle - arg0->actorExtension->aimYawOffset + 0xC000) * 0.005493164f;
+                turn->angle =
+                    (camera->actor->facingAngle - camera->actorExtension->aimYawOffset + 0xC000) * 0.005493164f;
             } else if (special) {
-                turn->angle = arg0->actor->yaw;
+                turn->angle = camera->actor->yaw;
             } else if (kind != 0xF) {
-                if (arg0->specialFlags & 2) {
-                    turn->angle = (arg0->actor->facingAngle - arg0->actorExtension->aimYawOffset * 0.35f + 49152.0f) * 0.005493164f;
+                if (camera->specialFlags & 2) {
+                    turn->angle = (camera->actor->facingAngle - camera->actorExtension->aimYawOffset * 0.35f +
+                        49152.0f) * 0.005493164f;
                 } else {
                     if (kind == 0x34) {
-                        turn->angle -= arg0->controller->stick_x * speed * gFrameTicks;
+                        turn->angle -= camera->controller->stick_x * speed * gFrameTicks;
                     }
-                    turn->angle -= arg0->controller->stick_x * speed * gFrameTicks;
+                    turn->angle -= camera->controller->stick_x * speed * gFrameTicks;
                 }
             }
             if (kind != 3 && kind != 0x1A && !special && kind != 0xF) {
-                turn->unk_38 += arg0->controller->stick_y * speed * gFrameTicks;
+                turn->unk_38 += camera->controller->stick_y * speed * gFrameTicks;
             }
             if (kind == 0x38) {
-                if (arg0->controller->button & 0x2000) {
-                    offset = arg0->lastGunRecoil - (((Game14D110Model *)arg0->actor->extension)->unk_1A2 >> 8) * 1.0986328f;
+                if (camera->controller->button & 0x2000) {
+                    offset = camera->lastGunRecoil -
+                        (((Game14D110Model *)camera->actor->extension)->unk_1A2 >> 8) * 1.0986328f;
                 } else {
                     offset = 0.0f;
                 }
                 turn->unk_38 += offset;
-                arg0->lastGunRecoil = (((Game14D110Model *)arg0->actor->extension)->unk_1A2 >> 8) * 1.0986328f;
+                camera->lastGunRecoil = (((Game14D110Model *)camera->actor->extension)->unk_1A2 >> 8) * 1.0986328f;
             }
             math_wrap_degrees_in_place(&turn->angle);
             if (kind == 0x34) {
@@ -470,112 +475,117 @@ void camera_move_aim(Camera *arg0) {
             if (gMultiplayer == 0 && CAMERA_KIND_IS_SPECIAL(kind)) {
                 turn->unk_38 = turn->unk_38 < -20.0f ? -20.0f : turn->unk_38;
             }
-            if (arg0->snapUpdates != 0) {
-                arg0->yaw = turn->angle;
+            if (camera->snapUpdates != 0) {
+                camera->yaw = turn->angle;
                 turn->unk_3C = turn->unk_38;
-                arg0->sideOffset = arg0->targetSideOffset;
-                arg0->verticalOffset = arg0->targetVerticalOffset;
+                camera->sideOffset = camera->targetSideOffset;
+                camera->verticalOffset = camera->targetVerticalOffset;
             } else if (kind != 0 || special) {
-                math_spring_angle_to_target(&arg0->yaw, turn->angle, &turn->unk_18, 3.91f, 8.21f, arg0->timeStep);
-                math_spring_angle_to_target(&turn->unk_3C, turn->unk_38, &turn->unk_1C, 3.91f, 8.21f, arg0->timeStep);
-                math_spring_to_target(&arg0->sideOffset, arg0->targetSideOffset, &arg0->sideOffsetVelocity, 3.91f, 8.21f, arg0->timeStep);
-                math_spring_to_target(&arg0->verticalOffset, arg0->targetVerticalOffset, &arg0->verticalOffsetVelocity, 3.91f, 8.21f, arg0->timeStep);
+                math_spring_angle_to_target(&camera->yaw, turn->angle, &turn->unk_18, 3.91f, 8.21f, camera->timeStep);
+                math_spring_angle_to_target(&turn->unk_3C, turn->unk_38, &turn->unk_1C, 3.91f, 8.21f, camera->timeStep);
+                math_spring_to_target(&camera->sideOffset, camera->targetSideOffset, &camera->sideOffsetVelocity,
+                                      3.91f, 8.21f, camera->timeStep);
+                math_spring_to_target(&camera->verticalOffset, camera->targetVerticalOffset,
+                                      &camera->verticalOffsetVelocity, 3.91f, 8.21f, camera->timeStep);
             } else {
-                math_spring_angle_to_target(&arg0->yaw, turn->angle, &turn->unk_18, 4.3f, 7.3f, arg0->timeStep);
-                math_spring_angle_to_target(&turn->unk_3C, turn->unk_38, &turn->unk_1C, 4.3f, 7.3f, arg0->timeStep);
+                math_spring_angle_to_target(&camera->yaw, turn->angle, &turn->unk_18, 4.3f, 7.3f, camera->timeStep);
+                math_spring_angle_to_target(&turn->unk_3C, turn->unk_38, &turn->unk_1C, 4.3f, 7.3f, camera->timeStep);
             }
         }
-        arg0->actorExtension->viewYaw = arg0->yaw;
-        arg0->actorExtension->viewPitch = turn->unk_3C;
-        arg0->actorExtension->viewTarget = arg0->lookAt;
-        arg0->actorExtension->viewOrigin = arg0->position;
-        while (arg0->actorExtension->viewPitch > 180.0f) {
-            arg0->actorExtension->viewPitch -= 360.0f;
+        camera->actorExtension->viewYaw = camera->yaw;
+        camera->actorExtension->viewPitch = turn->unk_3C;
+        camera->actorExtension->viewTarget = camera->lookAt;
+        camera->actorExtension->viewOrigin = camera->position;
+        while (camera->actorExtension->viewPitch > 180.0f) {
+            camera->actorExtension->viewPitch -= 360.0f;
         }
-        while (arg0->actorExtension->viewPitch < -180.0f) {
-            arg0->actorExtension->viewPitch += 360.0f;
+        while (camera->actorExtension->viewPitch < -180.0f) {
+            camera->actorExtension->viewPitch += 360.0f;
         }
         reach = cosf(turn->unk_3C * 0.017453292f) * distance;
         rise = sinf(turn->unk_3C * 0.017453292f) * distance;
-        arg0->targetDistance = reach;
-        arg0->targetHeight = rise;
-        turn->eye.x = sinf(arg0->yaw * 0.017453292f + 3.1415927f) * distance + arg0->lookAt.x;
-        turn->eye.y = sinf(turn->unk_3C * 0.017453292f + 3.1415927f) * distance + arg0->lookAt.y;
-        turn->eye.z = cosf(arg0->yaw * 0.017453292f + 3.1415927f) * distance + arg0->lookAt.z;
+        camera->targetDistance = reach;
+        camera->targetHeight = rise;
+        turn->eye.x = sinf(camera->yaw * 0.017453292f + 3.1415927f) * distance + camera->lookAt.x;
+        turn->eye.y = sinf(turn->unk_3C * 0.017453292f + 3.1415927f) * distance + camera->lookAt.y;
+        turn->eye.z = cosf(camera->yaw * 0.017453292f + 3.1415927f) * distance + camera->lookAt.z;
         if (turn->unk_3C >= 180.0f) {
             turn->unk_40 = turn->unk_3C - 360.0f;
         } else {
             turn->unk_40 = turn->unk_3C;
         }
-        camera_check_aim_release(arg0);
-    } else if (arg0->aiming == 3) {
+        camera_check_aim_release(camera);
+    } else if (camera->aiming == 3) {
         f32 difference;
 
-        difference = fabsf(math_angle_difference(arg0->yaw, turn->unk_20));
-        arg0->angleOffsetPreset = arg0->savedAngleOffsetPreset[CAMERA_SLOT_AIM];
-        if (arg0->aimTimeouts != 0) {
-            arg0->aimTimeouts -= gFrameTicks;
-            if (arg0->aimTimeouts <= 0) {
-                arg0->actorExtension->aimState = 0;
-                arg0->aiming = 0;
+        difference = fabsf(math_angle_difference(camera->yaw, turn->unk_20));
+        camera->angleOffsetPreset = camera->savedAngleOffsetPreset[CAMERA_SLOT_AIM];
+        if (camera->aimTimeouts != 0) {
+            camera->aimTimeouts -= gFrameTicks;
+            if (camera->aimTimeouts <= 0) {
+                camera->actorExtension->aimState = 0;
+                camera->aiming = 0;
                 return;
             }
         }
-        if ((arg0->availableModes & 0x200000) || arg0->actorContext == 9 || arg0->actorContext == 0x38 || arg0->actorContext == 0x39 ||
-            arg0->actorContext == 0x37 || arg0->actorContext == 0x3B || arg0->actorContext == 0x15 || arg0->actorContext == 0x26 ||
-            arg0->actorContext == 0x3A) {
+        if ((camera->availableModes & 0x200000) || camera->actorContext == 9 || camera->actorContext == 0x38 ||
+            camera->actorContext == 0x39 ||
+            camera->actorContext == 0x37 || camera->actorContext == 0x3B || camera->actorContext == 0x15 ||
+                camera->actorContext == 0x26 ||
+            camera->actorContext == 0x3A) {
             turn->unk_4D = 0;
         }
         if (turn->unk_4D == 0 || difference < 45.0f) {
-            arg0->targetDistance = turn->unk_24;
-            arg0->targetHeight = turn->unk_28;
-            if ((arg0->specialFlags & 0x40) || arg0->waterY != 0.0f) {
-                arg0->unk35C = turn->unk_30;
-                arg0->baseY = turn->unk_30;
+            camera->targetDistance = turn->unk_24;
+            camera->targetHeight = turn->unk_28;
+            if ((camera->specialFlags & 0x40) || camera->waterY != 0.0f) {
+                camera->unk35C = turn->unk_30;
+                camera->baseY = turn->unk_30;
             } else {
-                arg0->unk35C = arg0->actor->groundY;
-                arg0->baseY = arg0->actor->groundY;
+                camera->unk35C = camera->actor->groundY;
+                camera->baseY = camera->actor->groundY;
             }
         }
         if (turn->unk_4D == 0 || difference < 0.05f) {
-            arg0->actorExtension->aimState = 0;
-            arg0->aiming = 0;
+            camera->actorExtension->aimState = 0;
+            camera->aiming = 0;
         } else {
-            math_spring_angle_to_target(&arg0->yaw, turn->unk_20, &turn->unk_18, 5.0f, 9.0f, arg0->timeStep);
+            math_spring_angle_to_target(&camera->yaw, turn->unk_20, &turn->unk_18, 5.0f, 9.0f, camera->timeStep);
         }
     }
-    arg0->yawRadians = arg0->yaw * 0.017453292f;
+    camera->yawRadians = camera->yaw * 0.017453292f;
     if ((kind == 2 || kind == 0x13 || kind == 0x12 || kind == 0xA || kind == 0x34) && kind != 0xD) {
         Vec3f shift;
         f32 pitch;
 
-        if (arg0->specialFlags & 2) {
+        if (camera->specialFlags & 2) {
             pitch = turn->angle * -3.0f;
         } else {
             pitch = -35.0f;
         }
-        shift.x = sinf(arg0->yawRadians - 1.5707964f) * pitch;
-        shift.z = cosf(arg0->yawRadians - 1.5707964f) * pitch;
-        if (arg0->snapUpdates != 0) {
+        shift.x = sinf(camera->yawRadians - 1.5707964f) * pitch;
+        shift.z = cosf(camera->yawRadians - 1.5707964f) * pitch;
+        if (camera->snapUpdates != 0) {
             turn->unk_0C = shift.x;
             turn->unk_14 = shift.z;
             turn->unk_5C = 0.0f;
         } else {
-            math_spring_to_target(&turn->unk_0C, shift.x, &turn->unk_5C, 4.0f, 9.0f, arg0->timeStep);
-            math_spring_to_target(&turn->unk_14, shift.z, &turn->unk_60, 4.0f, 9.0f, arg0->timeStep);
+            math_spring_to_target(&turn->unk_0C, shift.x, &turn->unk_5C, 4.0f, 9.0f, camera->timeStep);
+            math_spring_to_target(&turn->unk_14, shift.z, &turn->unk_60, 4.0f, 9.0f, camera->timeStep);
         }
     } else {
-        math_spring_to_target(&turn->unk_0C, 0.0f, &turn->unk_5C, 4.0f, 9.0f, arg0->timeStep);
-        math_spring_to_target(&turn->unk_14, 0.0f, &turn->unk_60, 4.0f, 9.0f, arg0->timeStep);
+        math_spring_to_target(&turn->unk_0C, 0.0f, &turn->unk_5C, 4.0f, 9.0f, camera->timeStep);
+        math_spring_to_target(&turn->unk_14, 0.0f, &turn->unk_60, 4.0f, 9.0f, camera->timeStep);
     }
-    arg0->actorExtension->viewTarget.x += turn->unk_0C;
-    arg0->actorExtension->viewTarget.z += turn->unk_14;
-    arg0->actorExtension->viewOrigin.x += turn->unk_0C;
-    arg0->actorExtension->viewOrigin.z += turn->unk_14;
-    vector_get_direction(&arg0->actorExtension->viewOrigin, &arg0->actorExtension->viewTarget, &arg0->actorExtension->viewDirection);
-    camera_update_distance(arg0);
-    camera_update_height(arg0);
-    camera_update_angles(arg0);
+    camera->actorExtension->viewTarget.x += turn->unk_0C;
+    camera->actorExtension->viewTarget.z += turn->unk_14;
+    camera->actorExtension->viewOrigin.x += turn->unk_0C;
+    camera->actorExtension->viewOrigin.z += turn->unk_14;
+    vector_get_direction(&camera->actorExtension->viewOrigin, &camera->actorExtension->viewTarget,
+                         &camera->actorExtension->viewDirection);
+    camera_update_distance(camera);
+    camera_update_height(camera);
+    camera_update_angles(camera);
 }
 
 f32 sinf(f32);
@@ -620,94 +630,94 @@ void player_update_aim_view(Actor *arg0, OSContPad *arg1) {
     }
 }
 
-void camera_set_aim_offsets(Camera *arg0) {
-    s32 temp_v0;
+void camera_set_aim_offsets(Camera *camera) {
+    s32 context;
 
-    temp_v0 = arg0->actorContext;
-    if (temp_v0 != 0) {
-        if (temp_v0 == 0x34) {
-            arg0->targetVerticalOffset = 80.0f;
-            arg0->unk_784 = 350.0f;
+    context = camera->actorContext;
+    if (context != 0) {
+        if (context == 0x34) {
+            camera->targetVerticalOffset = 80.0f;
+            camera->unk_784 = 350.0f;
             return;
         }
-        if ((temp_v0 == 0x3B) && ((gLevel == LEVEL_W3_HORROR_INTRO) || (gLevel == LEVEL_W3_HAUNTED_HOUSE))) {
-            arg0->targetVerticalOffset = -12.0f;
-            arg0->targetFocusSideOffset = -28.0f;
-            arg0->unk_784 = 106.0f;
+        if ((context == 0x3B) && ((gLevel == LEVEL_W3_HORROR_INTRO) || (gLevel == LEVEL_W3_HAUNTED_HOUSE))) {
+            camera->targetVerticalOffset = -12.0f;
+            camera->targetFocusSideOffset = -28.0f;
+            camera->unk_784 = 106.0f;
             return;
         }
-        if ((temp_v0 == 2) || (temp_v0 == 0xA) || (temp_v0 == 0x13)) {
-            arg0->targetVerticalOffset = 10.0f;
-            arg0->availableModes = (arg0->availableModes | 0x80);
-            arg0->unk_784 = 135.0f;
-            arg0->targetFocusSideOffset = 0.0f;
+        if ((context == 2) || (context == 0xA) || (context == 0x13)) {
+            camera->targetVerticalOffset = 10.0f;
+            camera->availableModes = (camera->availableModes | 0x80);
+            camera->unk_784 = 135.0f;
+            camera->targetFocusSideOffset = 0.0f;
             return;
         }
-        if ((temp_v0 == 0x12) && (gLevel == LEVEL_W3_HAUNTED_HOUSE)) {
-            arg0->targetVerticalOffset = 10.0f;
-            arg0->unk_784 = 180.0f;
-            arg0->targetFocusSideOffset = 0.0f;
+        if ((context == 0x12) && (gLevel == LEVEL_W3_HAUNTED_HOUSE)) {
+            camera->targetVerticalOffset = 10.0f;
+            camera->unk_784 = 180.0f;
+            camera->targetFocusSideOffset = 0.0f;
             return;
         }
-        if (temp_v0 == 0xF) {
-            arg0->targetVerticalOffset = 10.0f;
-            arg0->unk_784 = 480.0f;
-            arg0->targetFocusSideOffset = 0.0f;
+        if (context == 0xF) {
+            camera->targetVerticalOffset = 10.0f;
+            camera->unk_784 = 480.0f;
+            camera->targetFocusSideOffset = 0.0f;
             return;
         }
-        if (temp_v0 == 0x38) {
-            arg0->unk_784 = 110.0f;
-            arg0->targetVerticalOffset = 5.0f;
-            arg0->targetFocusSideOffset = 0.0f;
+        if (context == 0x38) {
+            camera->unk_784 = 110.0f;
+            camera->targetVerticalOffset = 5.0f;
+            camera->targetFocusSideOffset = 0.0f;
             return;
         }
-        if (temp_v0 == 0x15) {
-            arg0->unk_784 = 110.0f;
-            arg0->targetVerticalOffset = 25.0f;
-            arg0->targetFocusSideOffset = 0.0f;
+        if (context == 0x15) {
+            camera->unk_784 = 110.0f;
+            camera->targetVerticalOffset = 25.0f;
+            camera->targetFocusSideOffset = 0.0f;
             return;
         }
-        arg0->targetVerticalOffset = 5.0f;
-        arg0->unk_784 = 75.0f;
-        arg0->targetFocusSideOffset = 0.0f;
+        camera->targetVerticalOffset = 5.0f;
+        camera->unk_784 = 75.0f;
+        camera->targetFocusSideOffset = 0.0f;
         return;
     }
-    arg0->unk_784 = 90.0f;
-    arg0->targetVerticalOffset = 25.0f;
-    arg0->targetFocusSideOffset = 0.0f;
+    camera->unk_784 = 90.0f;
+    camera->targetVerticalOffset = 25.0f;
+    camera->targetFocusSideOffset = 0.0f;
 }
 void actor_fade(Actor *, u8, u8, u8, u8);
 void sight_remove(void *);
 
-void camera_check_aim_release(Camera *arg0) {
-    Game14D110State *turn = &((Game14D110Camera *)arg0)->turn;
+void camera_check_aim_release(Camera *camera) {
+    Game14D110State *turn = &((Game14D110Camera *)camera)->turn;
 
-    if (arg0->controller->button & 0x10) {
+    if (camera->controller->button & 0x10) {
         return;
     }
-    if (arg0->savedMovementMode[1] == 0x40) {
-        if (arg0->zoneSubtype == 0xF) {
-            arg0->lineFollowRate = 0.0f;
-            arg0->lineFollowResponse = 0.0f;
+    if (camera->savedMovementMode[1] == 0x40) {
+        if (camera->zoneSubtype == 0xF) {
+            camera->lineFollowRate = 0.0f;
+            camera->lineFollowResponse = 0.0f;
         }
-        arg0->actorExtension->aimState = 0;
-        arg0->aiming = 0;
-        arg0->aimTimeouts = 0x3C;
+        camera->actorExtension->aimState = 0;
+        camera->aiming = 0;
+        camera->aimTimeouts = 0x3C;
     } else {
-        arg0->aimTimeouts = 0x3C;
-        arg0->aiming = 3;
+        camera->aimTimeouts = 0x3C;
+        camera->aiming = 3;
     }
-    arg0->targetDistance = 200.0f;
-    arg0->targetHeight = 100.0f;
-    arg0->angleOffsetPreset = (s32)turn->angleOffsetPreset;
+    camera->targetDistance = 200.0f;
+    camera->targetHeight = 100.0f;
+    camera->angleOffsetPreset = (s32)turn->angleOffsetPreset;
     turn->field4C = 0;
-    arg0->targetVerticalOffset = 0.0f;
-    arg0->targetFocusSideOffset = 0.0f;
-    arg0->targetSideOffset = 0.0f;
-    actor_fade(arg0->actor, 2, 0xFF, 0x20,
-                  arg0->viewIndex);
-    if (arg0->aimOnTarget != 0) {
-        sight_remove(arg0);
-        arg0->aimOnTarget = 0;
+    camera->targetVerticalOffset = 0.0f;
+    camera->targetFocusSideOffset = 0.0f;
+    camera->targetSideOffset = 0.0f;
+    actor_fade(camera->actor, 2, 0xFF, 0x20,
+                  camera->viewIndex);
+    if (camera->aimOnTarget != 0) {
+        sight_remove(camera);
+        camera->aimOnTarget = 0;
     }
 }

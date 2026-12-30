@@ -17,7 +17,7 @@ typedef struct {
     f32 eye_z;
 } Game14EE80Bounds;
 
-void camera_update_overview(Game14EE80Bounds *arg0) {
+void camera_update_overview(Game14EE80Bounds *camera) {
     s32 i;
     f32 x;
     f32 z;
@@ -55,9 +55,9 @@ void camera_update_overview(Game14EE80Bounds *arg0) {
     }
     center_z = (min_z + max_z) * 0.5f;
     sum_y /= (f32)gPlayerCountWithBots;
-    arg0->target_x = max_x;
-    arg0->target_y = sum_y + 150.0f;
-    arg0->target_z = center_z;
+    camera->target_x = max_x;
+    camera->target_y = sum_y + 150.0f;
+    camera->target_z = center_z;
     extent = 0.0f;
     for (i = 0; i < gPlayerCountWithBots; i++) {
         x_extent = (gActors[i].x_position - max_x) * 0.5f;
@@ -79,9 +79,9 @@ void camera_update_overview(Game14EE80Bounds *arg0) {
         extent = 300.0;
     }
     extent += 100.0f;
-    arg0->eye_x = arg0->target_x + (2.0f * extent);
-    arg0->eye_y = arg0->target_y + (extent * 0.5f);
-    arg0->eye_z = arg0->target_z;
+    camera->eye_x = camera->target_x + (2.0f * extent);
+    camera->eye_y = camera->target_y + (extent * 0.5f);
+    camera->eye_z = camera->target_z;
 }
 typedef struct {
     u8 pad_0[0x37C];
@@ -96,10 +96,10 @@ typedef struct {
 
 void math_spring_angle_to_target(void *, f32, void *, f32, f32, f32);
 
-void camera_turn_to_yaw(Game14EE80State *arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4) {
-    math_spring_angle_to_target(&arg0->field_37C, arg1, &arg0->field_8C0, arg3,
-                  arg4, arg0->field_7B4);
-    arg0->field_39C = arg0->field_37C * 0.017453292f;
+void camera_turn_to_yaw(Game14EE80State *camera, f32 targetYaw, s32 arg2, f32 distanceGain, f32 velocityGain) {
+    math_spring_angle_to_target(&camera->field_37C, targetYaw, &camera->field_8C0, distanceGain,
+                  velocityGain, camera->field_7B4);
+    camera->field_39C = camera->field_37C * 0.017453292f;
 }
 void func_15121C64(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }

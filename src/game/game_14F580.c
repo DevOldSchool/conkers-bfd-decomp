@@ -11,15 +11,15 @@ void camera_move_follow(Camera *);
 
 void camera_move_follow_current_yaw(Camera *camera) {
     f32 vector[3];
-    f32 temp_fv0;
+    f32 yaw;
 
     if (!(camera->controller->button & 4)) {
         vector_subtract((u8 *)&camera->position, (u8 *)&camera->lookAt, vector);
         vector[0] += camera->previousLookAt.x - camera->lookAt.x;
         vector[2] += camera->previousLookAt.z - camera->lookAt.z;
-        temp_fv0 = vector_get_yaw_degrees(&vector[0]);
-        camera->yaw = temp_fv0;
-        camera->yawRadians = temp_fv0 * 0.017453292f;
+        yaw = vector_get_yaw_degrees(&vector[0]);
+        camera->yaw = yaw;
+        camera->yawRadians = yaw * 0.017453292f;
     }
     camera_move_follow(camera);
 }

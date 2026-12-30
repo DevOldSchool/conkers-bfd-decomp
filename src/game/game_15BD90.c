@@ -585,95 +585,95 @@ void camera_apply_zone(Game15BD90Actor *actor) {
     }
 }
 
-void camera_apply_zone_flags(Game15BD90Actor *arg0, s32 arg1) {
-    switch (arg1) {
+void camera_apply_zone_flags(Game15BD90Actor *camera, s32 action) {
+    switch (action) {
     case 1:
-        camera_save_mode(arg0, arg0->mode, 0, 0, CAMERA_SLOT_ZONE_FLAGS);
+        camera_save_mode(camera, camera->mode, 0, 0, CAMERA_SLOT_ZONE_FLAGS);
         break;
     case 2:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags &= ~8;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags &= ~8;
         break;
     case 3:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags |= 0x10000000;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags |= 0x10000000;
         break;
     case 8:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags |= 0x80;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags |= 0x80;
         break;
     case 9:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags &= ~8;
-        arg0->flags |= 0x80;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags &= ~8;
+        camera->flags |= 0x80;
         break;
     case 11:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags |= 0x4000;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags |= 0x4000;
         break;
     case 12:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags |= 0x8000;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags |= 0x8000;
         break;
     case 13:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags |= 0x20000;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags |= 0x20000;
         break;
     case 16:
-        camera_save_mode(arg0, 8, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera_save_mode(camera, 8, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         break;
     case 14:
-        camera_save_mode(arg0, 2, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera_save_mode(camera, 2, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         break;
     case 18:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags |= 0x100000;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags |= 0x100000;
         break;
     case 19:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags |= 0x400000;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags |= 0x400000;
         break;
     case 21:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->targetVerticalOffset = 0.0f;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->targetVerticalOffset = 0.0f;
         break;
     case 22:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags |= 0x800;
-        arg0->targetVerticalOffset = -30.0f;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags |= 0x800;
+        camera->targetVerticalOffset = -30.0f;
         break;
     case 25:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags |= 0x40;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags |= 0x40;
         break;
     case 23:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags |= 0x01000000;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags |= 0x01000000;
         break;
     case 24:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags |= 0x80000000;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags |= 0x80000000;
         break;
     case 26:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags |= 0x10;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags |= 0x10;
         break;
     case 27:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags |= 0x20;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags |= 0x20;
         break;
     case 28:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags |= 0x10;
-        arg0->flags &= ~8;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags |= 0x10;
+        camera->flags &= ~8;
         break;
     case 29:
-        camera_save_mode(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
-        arg0->flags |= 0x01000010;
-        arg0->flags &= ~8;
+        camera_save_mode(camera, camera->mode, 0, camera->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
+        camera->flags |= 0x01000010;
+        camera->flags &= ~8;
         break;
     case 30:
-        camera_place_on_actor((Camera *)arg0, arg0->target);
+        camera_place_on_actor((Camera *)camera, camera->target);
         break;
     }
 }

@@ -11,19 +11,19 @@ f32 cosf(f32);
 
 void camera_update_close_view(Camera *state) {
     s16 angle;
-    Actor *temp_v0;
-    s32 var_a1;
+    Actor *player;
+    s32 playerIndex;
 
-    var_a1 = 0;
+    playerIndex = 0;
     if (state->viewIndex == 3) {
-        var_a1 = 1;
+        playerIndex = 1;
     }
-    temp_v0 = &gActors[var_a1];
-    state->lookAt.x = temp_v0->x_position;
-    state->lookAt.y = temp_v0->y_position + 150.0f;
-    state->lookAt.z = temp_v0->z_position;
-    angle = -temp_v0->unk2E4.h[0];
-    angle += temp_v0->yaw * 10.0f;
+    player = &gActors[playerIndex];
+    state->lookAt.x = player->x_position;
+    state->lookAt.y = player->y_position + 150.0f;
+    state->lookAt.z = player->z_position;
+    angle = -player->unk2E4.h[0];
+    angle += player->yaw * 10.0f;
     state->position.x = state->lookAt.x - sinf(((f32)angle * 3.1415927f) / 1800.0f) * 60.0f;
     state->position.y = state->lookAt.y;
     state->position.z = state->lookAt.z - (cosf(((f32)angle * 3.1415927f) / 1800.0f) * 60.0f);
