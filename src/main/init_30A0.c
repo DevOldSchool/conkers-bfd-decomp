@@ -7,8 +7,8 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_system_wrapper_boundaries.md
  */
 
-s32 func_80022DC0(void);
-void func_80022DE0(s32);
+u32 func_80022DC0(void);
+void func_80022DE0(u32);
 void osStartThread(OSThread *);
 void osSetThreadPri(OSThread *, s32);
 void __osPiCreateAccessQueue(void);
@@ -21,7 +21,7 @@ OSPiHandle *__osPiTable = 0;
 
 void osCreatePiManager(s32 pri, OSMesgQueue *cmdQ,
                        void **cmdBuf, s32 cmdMsgCnt) {
-    s32 savedMask;
+    u32 savedMask;
     s32 oldPri;
     s32 myPri;
 

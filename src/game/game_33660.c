@@ -6,8 +6,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_next_compact_units.md
  */
 
-void func_10023790(OSMesgQueue *, void *, s32);
-void func_100237C0(s32, OSMesgQueue *, s32);
+void func_10023790(OSMesgQueue *, OSMesg *, s32);
+void func_100237C0(OSEvent, OSMesgQueue *, OSMesg);
 void serial_after_pad_setup_noop(void);
 
 void serial_init(void) {

@@ -990,14 +990,14 @@ s32 level_xor_pi_word(s32 word) {
 
 s32 asset_load_relocated(u32 *, s32, s32 *, s32, ...);
 void func_150AD770(void);
-void func_151EF040(s32, s32 *);
+s32 func_151EF040(u32, u32 *);
 
 void level_load_header(s32 level) {
     Game2DF70SceneRecord *sp3C;
     s32 sp38;
     u32 sp34;
     struct {
-        s32 value;
+        u32 value;
         s32 pad;
     } sp2CState;
     u8 lookupCount;

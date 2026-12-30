@@ -392,11 +392,11 @@ s32 sound_is_playing(u16 handle) {
     }
     return 0;
 }
-s32 func_80022DC0(void);
-void func_80022DE0(s32);
+u32 func_80022DC0(void);
+void func_80022DE0(u32);
 
 s32 sound_handle_has_no_decay(u16 id) {
-    s32 savedMask;
+    u32 savedMask;
     SoundHandleEntry *entry;
     struct sndstate *state;
     s32 handle;

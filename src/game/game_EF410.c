@@ -910,11 +910,11 @@ void actor_update_spinning_projectile(Actor *actor) {
         actor_remove((u8 *)actor, 1);
     }
 }
-s32 projectile_offset_pi_address(s32 address) {
+u32 projectile_offset_pi_address(u32 address) {
     return address + 0xEDCBA988;
 }
 void memory_free(void *);
-void func_151EF040(s32, s32 *);
+s32 func_151EF040(u32, u32 *);
 void particle_sprite_scatter_upward(s32, s32, s32, s32, f32, u8, s32);
 void model_fragment_scatter(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
 void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
@@ -922,8 +922,8 @@ void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s
                              s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 
 void projectile_emit_impact(Actor *actor) {
-    s32 check;
-    void (*readCode)(s32, s32 *);
+    u32 check;
+    s32 (*readCode)(u32, u32 *);
     u32 *code;
     LightSettings light;
     s32 position[3];

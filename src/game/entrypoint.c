@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_medium_single_function_units.md
  */
 
-void func_10023790(OSMesgQueue *, void *, s32);
+void func_10023790(OSMesgQueue *, OSMesg *, s32);
 void scheduler_init(void *);
 void scheduler_notify_game(void);
 void audio_init(void);

@@ -39,7 +39,7 @@ u32 osAiGetStatus(void);
 s32 osSetTimer(void *, u64, u64, OSMesgQueue *, void *);
 u32 osSpTaskYielded(OSTask *);
 void osSpTaskYield(void);
-void func_80024BC0(OSMesgQueue *);
+s32 func_80024BC0(OSMesgQueue *);
 
 void scheduler_thread(void *arg0) {
     void *message;

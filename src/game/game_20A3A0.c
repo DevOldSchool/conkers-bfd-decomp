@@ -26,7 +26,7 @@ s32 eeprom_write_start(OSMesgQueue *arg0, u8 arg1, s32 arg2, s32 arg3) {
     value = __ull_div(value, 1000000ULL);
     return osSetTimer(&__osEepromTimer, value, 0ULL, &__osEepromTimerQ, &__osEepromTimerMsg);
 }
-s32 func_10023440(u8 *, s32, s32);
+s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
 s32 osEepromWrite(OSMesgQueue *, u8, u8 *);
 
 s32 eeprom_write_poll(s32 arg0) {

@@ -8,6 +8,6 @@
 s32 osRecvMesg(OSMesgQueue *, OSMesg *, s32);
 s32 osSendMesg(OSMesgQueue *, OSMesg, s32);
 void osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32);
-void func_800237C0(s32, OSMesgQueue *, OSMesg);
+void func_800237C0(OSEvent, OSMesgQueue *, OSMesg);
 
 #endif

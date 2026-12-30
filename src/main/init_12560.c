@@ -19,12 +19,12 @@ s32 func_85043BB8(Mp3TextTransport *, s32 *, s32);
 void voice_queue_text(s32 arg0, u8 *text, s32 length) {
     func_85043BB8(&gVoiceTextTransport, (s32 *)text, length);
 }
-void mp3_init_playback(s32);
+void mp3_init_playback(ALHeap *);
 void func_85043A00(Mp3TextTransport *, s32, s32);
 void func_851F3C1C(void (*)(s32, u8 *, s32));
 void voice_queue_text_runtime(s32, u8 *, s32);
 
-void voice_init(s32 arg0) {
+void voice_init(ALHeap *arg0) {
     mp3_init_playback(arg0);
     func_85043A00(&gVoiceTextTransport, (s32)gVoiceTextBuffer, 0x40);
     func_851F3C1C(voice_queue_text_runtime);

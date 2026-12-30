@@ -93,7 +93,7 @@ AudioEffectParameters gAudioEffectParameters = { {
     },
 } };
 
-void voice_init(s32);
+void voice_init(ALHeap *);
 void *alHeapDBAlloc(u8 *, s32, ALHeap *, s32, s32);
 void func_80018DA0(void *, AudioDriverConfig *);
 void osStartThread(OSThread *);
@@ -128,7 +128,7 @@ void audio_create_manager(AudioDriverConfig *c, s32 pri, AudioDeviceConfig *amc)
     u32 i;
     f32 fsize;
 
-    voice_init((s32)&gAudioHeap);
+    voice_init(&gAudioHeap);
     c->dma = audio_dma_new_runtime;
     c->outputRate = osAiSetFrequency(amc->frequency);
     c->fetch = audio_bank_fetch_new_runtime;

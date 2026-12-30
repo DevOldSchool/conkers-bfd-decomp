@@ -18,8 +18,8 @@ void __osTimerServicesInit(void);
 void __osViInit(void);
 s32 osGetThreadPri(OSThread *);
 void osSetThreadPri(OSThread *, s32);
-s32 func_80022DC0(void);
-void func_80022DE0(s32);
+u32 func_80022DC0(void);
+void func_80022DE0(u32);
 void osStartThread(OSThread *);
 void viMgrMain_runtime(void *);
 OSDevMgr __osViDevMgr = { 0 };
@@ -30,7 +30,7 @@ static OSIoMesg viRetraceMsg;
 static OSIoMesg viCounterMsg;
 
 void osCreateViManager(s32 pri) {
-    s32 savedMask;
+    u32 savedMask;
     s32 oldPri;
     s32 myPri;
 

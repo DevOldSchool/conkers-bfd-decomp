@@ -24,8 +24,8 @@ void paging_allocate_pool(s32);
 void paging_mark_pool_free(void);
 void paging_invalidate_tlb_range(s32, s32);
 void osInvalICache(void *, s32);
-s32 func_80022DC0(void);
-void func_80022DE0(s32);
+u32 func_80022DC0(void);
+void func_80022DE0(u32);
 void osStopThread(OSThread *);
 
 void clear_bootstrap_region(void) {
@@ -45,7 +45,7 @@ void clear_bootstrap_region(void) {
 }
 
 void paging_reset_for_level(void) {
-    s32 savedMask;
+    u32 savedMask;
 
     savedMask = func_80022DC0();
     paging_invalidate_tlb_range(2, 0x1F);
@@ -60,7 +60,7 @@ void boot_stop_main_thread(void) {
 }
 
 void paging_resize_pool(s32 pageCount) {
-    s32 savedMask;
+    u32 savedMask;
 
     savedMask = func_80022DC0();
     paging_invalidate_tlb_range(2, 0x1F);
