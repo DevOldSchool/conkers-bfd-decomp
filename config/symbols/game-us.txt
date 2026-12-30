@@ -9888,3 +9888,16 @@ gActorFirstCollisionCenterY = 0x800CC3B8;
 gActorHitPositionX = 0x800CC2C0;
 gActorHitPositionY = 0x800CC2C4;
 gActorHitPositionZ = 0x800CC2C8;
+
+// Array offsets and frame buffers. Evidence: docs/evidence/names/array_loops_and_packet_offsets_names.md
+gFirstWatchedFlagsLowWord = 0x800C3A64;
+gWatchedFlagsFromSecondEntry = 0x800C3A68;
+gModelResourceUsersEnd = 0x800DC63A;
+gAmbientLightColorEnd = 0x800DCD23;
+gEmissionPointUsersEnd = 0x800E0964;
+gActor1EmitterElapsedSteps = 0x800DD2A1;
+gActor2EmitterElapsedSteps = 0x800DD2A2;
+gActor3EmitterElapsedSteps = 0x800DD2A3;
+gEepromPifSecondSkipByte = 0x800E0A31;
+gDisplayListBuffer1 = 0x800BE9CC;
+gActorMatrixBuffer1 = 0x800C3E84;

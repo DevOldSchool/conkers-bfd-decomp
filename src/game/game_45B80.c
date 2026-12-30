@@ -106,7 +106,7 @@ s32 game_update_message(void) {
         gPendingFrames--;
         if (gLevelChange != 0 && gPendingFrames == 0) {
             memory_free((s32)gDisplayLists[0]);
-            memory_free((s32)D_800BE9CC);
+            memory_free((s32)gDisplayListBuffer1);
             gDisplayLists[0] = 0;
             return 0;
         }

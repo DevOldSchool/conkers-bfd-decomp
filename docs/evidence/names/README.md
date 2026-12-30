@@ -281,6 +281,7 @@
 | Effect cleanup callbacks and the cutscene text option, waiting for review | [Two callback columns in the effect class table and the option that enables localized text](effect_cleanup_and_cutscene_text_names.md) |
 | Float literals in object physics and effects, waiting for review | [Loads in the ground query, gravity loop, bubbles, lightning and flames](game_float_literals_names.md) |
 | Actor array addresses and hit position, waiting for review | [The last-hit index, one-based lookups and three coordinates used by effects](actor_indices_and_hit_position_names.md) |
+| Array offsets and frame buffers, waiting for review | [The bounds in three loops, EEPROM packet fields and second frame slots](array_loops_and_packet_offsets_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

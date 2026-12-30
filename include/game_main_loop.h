@@ -47,7 +47,7 @@ extern f32 gSmoothedFrameTimeStepInverse;
 extern u8 gFrameBufferIndex;
 extern u16 *gDepthBuffer;
 extern Gfx *gDisplayLists[2];
-extern Gfx *D_800BE9CC;
+extern Gfx *gDisplayListBuffer1;
 extern Gfx *gDisplayListHead;
 extern Gfx *gDisplayListStarts[2];
 extern s32 gFrameTicks;
