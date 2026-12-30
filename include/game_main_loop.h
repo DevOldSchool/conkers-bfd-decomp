@@ -20,7 +20,8 @@ extern u16 *gFrameBuffers[2];
 extern s8 D_8002AC60;
 extern s16 D_8002AC64;
 extern s32 gLastActivity;
-extern s32 D_80043B40[508][2]; /* page table of the TLB fault handler: [0] RAM address of the page or 0, [1] its age, the oldest page goes first; the first boot clear of the main .bss stops here */
+/* Main's first BSS clear stops here. Each page has a RAM address (zero if absent) and an age. */
+extern s32 gGamePageTable[508][2];
 extern s32 gViewLastIndex;
 extern s32 gViewCurrent;
 extern s16 gViewDrawDisabled;

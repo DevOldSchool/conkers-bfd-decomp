@@ -440,7 +440,7 @@ s32 level_update(void) {
     actor_queue_water_reflections();
     level_after_reflection_queue_noop();
     for (index = 0; index < 508; index++) {
-        D_80043B40[index][1]++;
+        gGamePageTable[index][1]++;
     }
     return 1;
 }

@@ -909,3 +909,24 @@ gMusicHarbourDistanceScale = 0x8002C22C;
 gMusicHarbourFadeTopY = 0x8002C230;
 gMusicHarbourHeightScale = 0x8002C234;
 gMusicRockSolidMaxVolume = 0x8002C238;
+
+// Fixed mappings and the page pool. Evidence: docs/evidence/names/tlb_page_pool_names.md
+paging_map_main_and_start = 0x80005AB0; // type:func
+boot_start_idle_thread_runtime = 0x10001050; // type:func
+paging_invalidate_tlb_range = 0x800061F8; // type:func
+paging_handle_tlb_miss = 0x80005C2C; // type:func
+gPagingRejectMiss = 0x8002AAE0;
+gGamePageTable = 0x80043B40;
+gPagingVirtualPageCount = 0x8003BE80;
+gPagingEvictionStartMask = 0x8003BE82;
+paging_allocate_pool = 0x80005B04; // type:func
+paging_mark_pool_free = 0x80005BE0; // type:func
+gPagingFreeBitmap = 0x8003BE70;
+gPagingPoolPhysicalAddress = 0x8003BE74;
+gPagingPoolPageCount = 0x8003BE78;
+gPagingFreeBitmapLastByte = 0x8003BE7C;
+gGameCodeStart = 0x15000000;
+gPagingPackedBuffer = 0x800354F8;
+gPagingRomOffsets = 0x800354FC;
+gPagingSavedStackPointer = 0x80032B18;
+gPagingInflateWorkspace = 0x800340E8;

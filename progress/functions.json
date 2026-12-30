@@ -98120,14 +98120,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "e7ccfcabb369fe60ecf51abce7c12d8af3cb41810a8d4d0bc830bc3848a085f2",
+            "assembly_sha256": "7dbda9e48cfa1a79b13098c71c54b10f84485b083df37c499757de5d751dddf0",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "4009845455f592c3e452157a4ed5c7be73c1b29e6588fc69fdc0dfa931dc7bac",
             "verified_revision": "working-tree"
           },
           "size_bytes": 84,
           "state": "original_asm",
-          "symbol": "func_80005AB0",
+          "symbol": "paging_map_main_and_start",
           "vram": "0x80005AB0"
         }
       },
@@ -98144,14 +98144,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "bca357814658c8d3c42a992b304bac445968d25a5cde7d948088f0b79ce8ddd2",
+            "assembly_sha256": "1fc10cb5bd2e61f75d9950a1696af275490a4be7841ccfe5893d158a39b46616",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "7af930e4b18ebf75f6d73ba7e60376c1fade280643387a06bfe8e37246713522",
             "verified_revision": "working-tree"
           },
           "size_bytes": 220,
           "state": "original_asm",
-          "symbol": "func_80005B04",
+          "symbol": "paging_allocate_pool",
           "vram": "0x80005B04"
         }
       },
@@ -98168,14 +98168,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "8edb37ffe6aafc3add10ca595fcfecbbc82a44dd29b07828eed7bf239c7427ca",
+            "assembly_sha256": "28cb3d3dee098e6e6ac47a040f9ae89238261875a617bd1c1c4f3da6b4f14a6e",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "fb041ca8620d0564873d0763acbed67a65f8b7ccfe4c5e175a7ef71631f12899",
             "verified_revision": "working-tree"
           },
           "size_bytes": 76,
           "state": "original_asm",
-          "symbol": "func_80005BE0",
+          "symbol": "paging_mark_pool_free",
           "vram": "0x80005BE0"
         }
       },
@@ -98192,14 +98192,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "94dcef6ff3438c73ff120635dd77d544836e233519bedeb0d4141682bcc52122",
+            "assembly_sha256": "df7a9015c759ace2dd98819fa298a03e7c1f55e4033d00df95e5bb28858059f1",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "2b3182a83025e61e6ec0bac798683fc13ae348da0ef15f952758208eff3986e7",
             "verified_revision": "working-tree"
           },
           "size_bytes": 1484,
           "state": "original_asm",
-          "symbol": "func_80005C2C",
+          "symbol": "paging_handle_tlb_miss",
           "vram": "0x80005C2C"
         }
       },
@@ -98216,14 +98216,14 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "811b03281b6492b830a9ccdbb0de8d4607ab7f106692015159f96d78c750f8fa",
+            "assembly_sha256": "4d4f3e8d46609be4d4205177ce0c290a3242c3a1417a104a8a6b9f322fabf658",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "e405f82e418a59b413b3b63d1b8fd915410e688883dacfd1f73ac94ec25b9882",
             "verified_revision": "working-tree"
           },
           "size_bytes": 72,
           "state": "original_asm",
-          "symbol": "func_800061F8",
+          "symbol": "paging_invalidate_tlb_range",
           "vram": "0x800061F8"
         }
       },
@@ -98480,7 +98480,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "dd884be60db4e19bd71509cb4e4c8a4956c088219819e9e48f380b5d1e47a17c",
+            "assembly_sha256": "bf27d4c32218eab261a57e308b35a182d0e510d766067b08698b8d8d9f556b5c",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "ba78a6087cf100fa46f4045a57ad85b6536e88184af72914420e3cb9719cb908",
             "verified_revision": "working-tree"
@@ -98648,7 +98648,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "52cb43a14a618bbcea6b5c2123231b396c1968532c5b8c6f73f3792041bbe37e",
+            "assembly_sha256": "5990e88969aa56c69b2ced959b6448b98f4bb2a880d8ca17144216c6958b7f01",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "99c643c8698f78f90aae3800d4fa030773ff099291c01f0e5d18fbec662042e2",
             "verified_revision": "working-tree"

@@ -8,7 +8,7 @@
 
 #if PROFILE_US
 #define clear_bootstrap_region paging_clear_table
-#define bootstrap_region D_80043B40
+#define bootstrap_region gGamePageTable
 #else
 #define clear_bootstrap_region func_800014B0
 #define bootstrap_region D_80043ED0
@@ -20,9 +20,9 @@ extern s32 bootstrap_region[508][2];
 #endif
 void paging_clear_table(void);
 void memory_free(s32);
-void func_80005B04(s32);
-void func_80005BE0(void);
-void func_800061F8(s32, s32);
+void paging_allocate_pool(s32);
+void paging_mark_pool_free(void);
+void paging_invalidate_tlb_range(s32, s32);
 void osInvalICache(void *, s32);
 s32 func_80022DC0(void);
 void func_80022DE0(s32);
@@ -48,9 +48,9 @@ void paging_reset_for_level(void) {
     s32 savedMask;
 
     savedMask = func_80022DC0();
-    func_800061F8(2, 0x1F);
+    paging_invalidate_tlb_range(2, 0x1F);
     paging_clear_table();
-    func_80005BE0();
+    paging_mark_pool_free();
     osInvalICache(&gMainRuntimeTextEnd, 0x80400000 - (s32)&gMainRuntimeTextEnd);
     func_80022DE0(savedMask);
 }
@@ -63,15 +63,15 @@ void paging_resize_pool(s32 pageCount) {
     s32 savedMask;
 
     savedMask = func_80022DC0();
-    func_800061F8(2, 0x1F);
-    if (D_8003BE74 != 0) {
-        memory_free(D_8003BE74 | 0x80000000);
+    paging_invalidate_tlb_range(2, 0x1F);
+    if (gPagingPoolPhysicalAddress != 0) {
+        memory_free(gPagingPoolPhysicalAddress | 0x80000000);
     }
-    if (D_8003BE70 != 0) {
-        memory_free(D_8003BE70 | 0x80000000);
+    if (gPagingFreeBitmap != 0) {
+        memory_free(gPagingFreeBitmap | 0x80000000);
     }
-    func_80005B04(pageCount);
+    paging_allocate_pool(pageCount);
     paging_clear_table();
-    func_80005BE0();
+    paging_mark_pool_free();
     func_80022DE0(savedMask);
 }

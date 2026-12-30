@@ -44,7 +44,7 @@ void actor_create_wound_spray(Game1C1150Event *arg0, u8 arg1, u8 arg2, s32 group
         }
         if (sum != 0xA3C35D52) {
             // RULE-EXCEPTION: reuse, p holds the checksum cursor then the tamper target; the reference keeps both in $v1 and spills the target to p's home (0x15193D48 sw $v1,0x38($sp)); a separate dst local scores 144, reusing end or sum instead scores 86 / 58
-            p = (u32)D_80043B40[(osGetCount() & 0xFF) * 4];
+            p = (u32)gGamePageTable[(osGetCount() & 0xFF) * 4];
             *(s32 *)p = osGetCount() & 0x3FFFF7;
         }
     }

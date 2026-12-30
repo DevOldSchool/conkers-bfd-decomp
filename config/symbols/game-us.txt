@@ -10012,3 +10012,6 @@ vertex_wave_after_tilt_sin = 0x150A7624; // type:label
 vertex_wave_after_direction_cos = 0x150A763C; // type:label
 vertex_wave_after_direction_sin = 0x150A7654; // type:label
 ledge_test_triangle = 0x150AC480; // type:label
+
+// Page table shared with main. Evidence: docs/evidence/names/tlb_page_pool_names.md
+gGamePageTable = 0x80043B40;

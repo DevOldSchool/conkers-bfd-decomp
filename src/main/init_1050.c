@@ -9,7 +9,7 @@
 
 #if PROFILE_US
 #define queue_start bzero
-#define configure_task func_800061F8
+#define configure_task paging_invalidate_tlb_range
 #define reset_task osInitialize
 #define set_interrupt_mask __osSetSR
 #define get_interrupt_mask __osGetSR
@@ -19,7 +19,7 @@
 #define bss_start gIdleThreadStack
 #define task_stack gMainThreadStack
 #define task_queue gIdleThread
-#define queue_end D_80043B40
+#define queue_end gGamePageTable
 #else
 #define queue_start func_80022A10
 #define configure_task func_800064E8
@@ -40,7 +40,7 @@
  * placed_object_interpolate_morph_frames reads it. */
 RomRange gGameArchiveRanges[2] = { { (s32)&D_42450, (s32)&D_19EA88 } };
 /* Set by the pre-NMI thread and by GAME; read by the TLB code and the pre-NMI thread. */
-u8 D_8002AAE0 = 0;
+u8 gPagingRejectMiss = 0;
 u8 gControllersInitialized = 0;
 /* The two framebuffers, allocated below. */
 u16 *gFrameBuffers[2] = { 0, 0 };
@@ -63,8 +63,8 @@ void osInvalDCache(void *, s32);
 void osSetThreadPri(OSThread *, s32);
 void paging_clear_table(void);
 void memory_free(s32);
-void func_80005B04(s32);
-void func_80005BE0(void);
+void paging_allocate_pool(s32);
+void paging_mark_pool_free(void);
 void func_85007830(void);
 void queue_start(void *, s32);
 void reset_task(void);
@@ -137,19 +137,19 @@ void main_thread(s32 argument) {
     rom_read(dataOffset, (void *)packedData, sizeOrCount, 1);
     func_80006240((void *)packedData, gLevelAssetLists, (void *)D_8003809C);
     memory_free(packedData);
-    D_800354F8 = ((s32)&gPagingPackedStorage + 0xF) & ~0xF;
-    pageCount = ((u32)&gGameCodeEnd - (u32)&D_15000000 + 0xFFF) >> 12;
-    D_800354FC = ((s32)&gPagingOffsetStorage + 0xF) & ~0xF;
+    gPagingPackedBuffer = ((s32)&gPagingPackedStorage + 0xF) & ~0xF;
+    pageCount = ((u32)&gGameCodeEnd - (u32)&gGameCodeStart + 0xFFF) >> 12;
+    gPagingRomOffsets = ((s32)&gPagingOffsetStorage + 0xF) & ~0xF;
     sizeOrCount = pageCount + 1;
-    rom_read(offset + 4, (void *)D_800354FC,
+    rom_read(offset + 4, (void *)gPagingRomOffsets,
                   ((((pageCount + 2) << 2) + 0xF) | 0xF) ^ 0xF, 1);
     for (i = 0; i < sizeOrCount; i++) {
-        ((s32 *)D_800354FC)[i] =
-            (((s32 *)D_800354FC)[i] ^ 0x8039CCCA) + offset;
+        ((s32 *)gPagingRomOffsets)[i] =
+            (((s32 *)gPagingRomOffsets)[i] ^ 0x8039CCCA) + offset;
     }
-    D_8003BE74 = 0;
-    func_80005B04(0xEB);
+    gPagingPoolPhysicalAddress = 0;
+    paging_allocate_pool(0xEB);
     paging_clear_table();
-    func_80005BE0();
+    paging_mark_pool_free();
     func_85007830();
 }

@@ -100,7 +100,7 @@ void reset_thread(void *argument) {
     audio_stop_thread();
     resetTime = osGetTime();
     __osViInit();
-    D_8002AAE0 = 1;
+    gPagingRejectMiss = 1;
     osSetThreadPri(0, 11);
     if (gControllersInitialized != 0) {
         if (gControllerReadReady == 0) {

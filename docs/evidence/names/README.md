@@ -296,6 +296,7 @@
 | Fixed and scaled effect presets, waiting for review | [Two copies of the fixed call, the two-axis version and the empty receiver](effect_preset_calls_names.md) |
 | Wave and collision return points, waiting for review | [The six trigonometric results, the all-triangles path and the ledge test](wave_and_collision_entries_names.md) |
 | Print formatting, waiting for review | [Padding, field flags and floating-point notation](printf_table_names.md) |
+| Fixed mappings and the page pool, waiting for review | [TLB entry points, packed pages, the free bitmap and miss handling](tlb_page_pool_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
