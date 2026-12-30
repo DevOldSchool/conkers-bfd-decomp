@@ -930,3 +930,23 @@ gPagingPackedBuffer = 0x800354F8;
 gPagingRomOffsets = 0x800354FC;
 gPagingSavedStackPointer = 0x80032B18;
 gPagingInflateWorkspace = 0x800340E8;
+
+// Inflater blocks and decode tables. Evidence: docs/evidence/names/main_inflate_names.md
+inflate_unpack_stream = 0x8000625C; // type:func
+inflate_read_blocks = 0x8000632C; // type:func
+inflate_read_block = 0x80006380; // type:func
+inflate_copy_stored_block = 0x80006828; // type:func
+inflate_read_fixed_block = 0x8000692C; // type:func
+inflate_read_dynamic_block = 0x80006424; // type:func
+inflate_decode_symbols = 0x80006E00; // type:func
+inflate_build_decode_table = 0x8000696C; // type:func
+inflate_build_fixed_tables = 0x8000709C; // type:func
+gInflateFixedTables = 0x8003BE90;
+gInflateFixedLiteralLengthTable = 0x8003BE94;
+gInflateFixedDistanceTable = 0x8003C858;
+gInflateLowBitMasks = 0x8002C0C0;
+gInflateCodeLengthOrder = 0x8002C15C;
+gInflateLengthBases = 0x8002C0E2;
+gInflateLengthExtraBits = 0x8002C16F;
+gInflateDistanceBases = 0x8002C120;
+gInflateDistanceExtraBits = 0x8002C18E;

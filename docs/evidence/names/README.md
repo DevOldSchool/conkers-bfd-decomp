@@ -297,6 +297,7 @@
 | Wave and collision return points, waiting for review | [The six trigonometric results, the all-triangles path and the ledge test](wave_and_collision_entries_names.md) |
 | Print formatting, waiting for review | [Padding, field flags and floating-point notation](printf_table_names.md) |
 | Fixed mappings and the page pool, waiting for review | [TLB entry points, packed pages, the free bitmap and miss handling](tlb_page_pool_names.md) |
+| Inflater blocks and decode tables, waiting for review | [The main inflater, DEFLATE blocks and lookup tables](main_inflate_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

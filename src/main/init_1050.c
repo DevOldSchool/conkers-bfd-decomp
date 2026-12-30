@@ -57,7 +57,7 @@ void rom_init(void);
 void rom_read(u32, void *, u32, s32);
 void reset_init(void);
 s32 func_80006240(const void *, void *, void *);
-void func_8000709C(void);
+void inflate_build_fixed_tables(void);
 void osInvalICache(void *, s32);
 void osInvalDCache(void *, s32);
 void osSetThreadPri(OSThread *, s32);
@@ -123,7 +123,7 @@ void main_thread(s32 argument) {
     memory_clear_expansion_flag();
     memory_set_limits();
     memory_init();
-    func_8000709C();
+    inflate_build_fixed_tables();
     framebufferSize = 0x1ECC0;
     gFrameBuffers[0] = (u16 *)memory_alloc_block(framebufferSize, 0xFF, 3, 1, 0);
     gFrameBuffers[1] = (u16 *)memory_alloc_block(framebufferSize, 0xFF, 3, 1, 0);
