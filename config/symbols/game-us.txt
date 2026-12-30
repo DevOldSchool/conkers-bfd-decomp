@@ -9982,3 +9982,12 @@ gSkyHarbourColumn3Row4Id = 0x1653;
 gSkyHarbourColumn3Row5Id = 0x1654;
 gSkyHarbourReturnFirstId = 0x1673;
 gHudLayoutMeasureWidth = 0x800CBD6F;
+
+// ROM offsets and physical matrix addresses. Evidence: docs/evidence/names/rom_and_physical_addresses_names.md
+gGraphicsMicrocodeRomBase = 0x2D4B0;
+gSpawnDefaultPrefixRomStart = 0x1A33F0;
+gSpawnMatchPrefixRomStart = 0x1A34E0;
+gFlatAssetRomStart = 0x1A37E0;
+gAssetDirectoryRomStart = 0xAB1950;
+gMatrixIdentityPhysical = 0x89470;
+gActorModelIdentityPhysical = 0xC3E98;

@@ -119,21 +119,23 @@ void microcode_load(void) {
     if (index == gGraphicsLoadedMicrocodeIndex && adjustment == gGraphicsLoadedMicrocodeOffset) {
         return;
     }
-    rom_read(gGraphicsMicrocodeRanges[index].textStart + (s32)D_2D4B0, (s32)gGraphicsPrimaryText,
+    rom_read(gGraphicsMicrocodeRanges[index].textStart + (s32)gGraphicsMicrocodeRomBase, (s32)gGraphicsPrimaryText,
              gGraphicsMicrocodeRanges[index].textEnd - gGraphicsMicrocodeRanges[index].textStart, 1);
     gGraphicsPrimaryData = (gGraphicsMicrocodeRanges[index].textEnd -
                             gGraphicsMicrocodeRanges[index].textStart) + gGraphicsPrimaryText;
-    rom_read(gGraphicsMicrocodeRanges[index].dataStart + (s32)D_2D4B0, (s32)gGraphicsPrimaryData,
+    rom_read(gGraphicsMicrocodeRanges[index].dataStart + (s32)gGraphicsMicrocodeRomBase, (s32)gGraphicsPrimaryData,
              gGraphicsMicrocodeRanges[index].dataEnd - gGraphicsMicrocodeRanges[index].dataStart, 1);
     gGraphicsLoadedMicrocodeIndex = index;
     alternateIndex = index + adjustment;
     gGraphicsLoadedMicrocodeOffset = adjustment;
-    rom_read(gGraphicsMicrocodeRanges[alternateIndex].textStart + (s32)D_2D4B0, (s32)gGraphicsAlternateText,
+    rom_read(gGraphicsMicrocodeRanges[alternateIndex].textStart + (s32)gGraphicsMicrocodeRomBase,
+             (s32)gGraphicsAlternateText,
              gGraphicsMicrocodeRanges[alternateIndex].textEnd - gGraphicsMicrocodeRanges[alternateIndex].textStart,
              1);
     gGraphicsAlternateData = (gGraphicsMicrocodeRanges[alternateIndex].textEnd -
                             gGraphicsMicrocodeRanges[alternateIndex].textStart) + gGraphicsAlternateText;
-    rom_read(gGraphicsMicrocodeRanges[alternateIndex].dataStart + (s32)D_2D4B0, (s32)gGraphicsAlternateData,
+    rom_read(gGraphicsMicrocodeRanges[alternateIndex].dataStart + (s32)gGraphicsMicrocodeRomBase,
+             (s32)gGraphicsAlternateData,
              gGraphicsMicrocodeRanges[alternateIndex].dataEnd - gGraphicsMicrocodeRanges[alternateIndex].dataStart,
              1);
 }
@@ -2593,7 +2595,7 @@ void cutscene_update_actors(void) {
 /*
  * This unit's .data section from 0x80084070 to 0x800840F8: the last
  * overlay index and adjustment microcode_load loaded, and the ROM ranges it loads
- * for each index (offsets from D_2D4B0).
+ * for each index (offsets from gGraphicsMicrocodeRomBase).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 s8 gGraphicsLoadedMicrocodeIndex = -1;

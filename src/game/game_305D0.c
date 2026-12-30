@@ -126,7 +126,7 @@ void flat_assets_reset(void) {
     gFlatAssetScanRestricted = 1;
 }
 /*
- * Stored size of each of the 0x1E52 assets at D_1A37E0, in order. They are
+ * Stored size of each of the 0x1E52 assets at gFlatAssetRomStart, in order. They are
  * packed without padding, so summing sizes gives an asset's ROM address.
  * Evidence: docs/evidence/data-layout/game_rodata_tables.md
  */
@@ -632,7 +632,7 @@ void flat_assets_read_sizes(void) {
     s32 header;
 
     buffer = memory_alloc(0x10, 1, 2, 0);
-    romAddress = (u32)&D_1A37E0;
+    romAddress = (u32)&gFlatAssetRomStart;
     for (i = 0; i < 0x1E52; i++) {
         compressedSize = gFlatAssetSizes[i];
         if (romAddress & 1) {

@@ -112,7 +112,7 @@ u8 *asset_find_rom_address(s32 *sizeOut, s32 depth, ...) {
     s32 storedSize;
 
     storedSize = 1;
-    address = D_AB1950;
+    address = gAssetDirectoryRomStart;
     va_start(cursor, depth);
     for (; depth != 0; depth--) {
         component = va_arg(cursor, s32);
@@ -142,7 +142,7 @@ s32 asset_read_directory_slice_by_path(u8 *directory, s32 count, s32 buffer, u32
     storedSize = 1;
     result = 0;
     if (directory == 0) {
-        directory = D_AB1950;
+        directory = gAssetDirectoryRomStart;
     }
     va_start(cursor, depth);
     for (; depth > 1; depth--) {
@@ -267,7 +267,7 @@ s32 asset_load(u32 *sizeOut, s32 depth, ...) {
         size = sizeOut;
     }
     *size = 1;
-    address = D_AB1950;
+    address = gAssetDirectoryRomStart;
     va_start(cursor, depth);
     if (depth != 0) {
         do {
@@ -302,7 +302,7 @@ s32 asset_load_relocated(u32 *sizeOut, s32 entryCount, s32 *countOut, s32 depth,
         size = sizeOut;
     }
     *size = 1;
-    address = D_AB1950;
+    address = gAssetDirectoryRomStart;
     va_start(cursor, depth);
     if (depth != 0) {
         do {
@@ -338,7 +338,7 @@ s32 asset_load_path(s32 *dataOut, s32 depth, ...) {
     s32 sizeFlags;
 
     size = 1;
-    address = D_AB1950;
+    address = gAssetDirectoryRomStart;
     va_start(cursor, depth);
     for (; depth != 0; depth--) {
         index = va_arg(cursor, s32);
@@ -366,7 +366,7 @@ s32 asset_load_path_into(s32 destination, s32 limit, s32 depth, ...) {
     s32 sizeFlags;
 
     result = 1;
-    address = D_AB1950;
+    address = gAssetDirectoryRomStart;
     va_start(cursor, depth);
     for (; depth != 0; depth--) {
         index = va_arg(cursor, s32);
@@ -391,7 +391,7 @@ s32 asset_get_path_load_size(s32 depth, ...) {
     s32 *data;
 
     result = 1;
-    address = D_AB1950;
+    address = gAssetDirectoryRomStart;
     va_start(cursor, depth);
     for (; depth != 0; depth--) {
         index = va_arg(cursor, s32);

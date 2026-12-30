@@ -356,7 +356,7 @@ void *shadow_draw_actor_to_texture(ShadowCommand *gdl, s32 actorIndex, s32 slot,
     { ShadowCommand *command = gdl++; command->w0 = 0xDB0E0000; command->w1 = gShadowPerspectiveNorm[slot]; }
     { ShadowCommand *command = gdl++; command->w0 = 0xDC080008; command->w1 = (u32)gShadowTextureViewport; }
     { ShadowCommand *command = gdl++; command->w0 = 0xDA380007; command->w1 = (u32)(gShadowProjectionMatrices + (slot << 7) + (gFrameBufferIndex << 6)); }
-    { ShadowCommand *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)&D_89470; }
+    { ShadowCommand *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)&gMatrixIdentityPhysical; }
     bounds[0] = bounds[1] = bounds[2] = 0;
     gdl = actor_draw_model(gdl, actorIndex, viewport, gActors[actorIndex].jointMatrices,
                            actor_get_view_opacity(&gActors[actorIndex], viewport), bounds, 3, 1);

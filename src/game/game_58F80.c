@@ -637,7 +637,7 @@ void *actor_draw_model(Game58F80Command *dl, s32 arg1, void *viewport, s32 arg3,
                 }
             } else {
                 guMtxIdent(gActorModelIdentityMatrix);
-                { Game58F80Command *g = dl++; g->first = 0xDA380003; g->second = (u32)D_C3E98; }
+                { Game58F80Command *g = dl++; g->first = 0xDA380003; g->second = (u32)gActorModelIdentityPhysical; }
                 { Game58F80Command *g = dl++; g->first = 0xDE000000; g->second = (u32)gModelDisplayLists[model][i]; }
             }
         }
@@ -1794,7 +1794,7 @@ set3:
  */
 Gfx gActorDrawSetupDL[] = {
     gsDPPipeSync(),
-    gsSPMatrix(&D_89470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentityPhysical, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPSetGeometryMode(G_SHADE | G_LIGHTING | G_SHADING_SMOOTH | 0x00400000),
     gsSPClearGeometryMode(G_FOG | G_LOD),
     gsDPSetConvert(0, 0, 0, 0, 0, 255),

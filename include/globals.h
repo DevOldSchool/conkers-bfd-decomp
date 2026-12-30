@@ -35,7 +35,7 @@
 #include <PR/sptask.h>
 #include <PR/libaudio.h>
 
-extern Mtx D_89470; /* physical address of gMatrixIdentity */
+extern Mtx gMatrixIdentityPhysical; /* physical address of gMatrixIdentity */
 extern OSContPad gDebuggerPads[4];
 extern OSThread *gDebuggerThread;
 extern u8 gDebuggerFormatSpaces[33];
@@ -909,12 +909,12 @@ extern u8 gSkyHarbourColumn3Row4Id[];
 extern u8 gSkyHarbourColumn3Row5Id[];
 extern u8 gSkyHarbourReturnFirstId[];
 extern u8 D_19EA88;
-extern u8 D_1A33F0[];
-extern u8 D_1A34E0[];
-extern u8 D_1A37E0[];
+extern u8 gSpawnDefaultPrefixRomStart[];
+extern u8 gSpawnMatchPrefixRomStart[];
+extern u8 gFlatAssetRomStart[];
 extern u8 gScrollRightTextureId[];
 extern u8 gScrollWrongTextureId[];
-extern u8 D_2D4B0[];
+extern u8 gGraphicsMicrocodeRomBase[];
 extern u8 D_42450;
 extern u8 gPauseScoreEyesClosedId[];
 extern u8 gPauseScoreEyesOpenId[];
@@ -3149,8 +3149,8 @@ extern u8 gScrollingOverlayTextureId[];
 extern u32 D_A4800000;
 extern u32 D_A4800004;
 extern u32 D_A4800010;
-extern u8 D_AB1950[];
-extern u8 D_C3E98[];
+extern u8 gAssetDirectoryRomStart[];
+extern u8 gActorModelIdentityPhysical[];
 extern u8 gMatchMapTextureId[];
 extern u8 gMatchAlternateMapTextureId[];
 extern u8 gPlayerOutSkullId;

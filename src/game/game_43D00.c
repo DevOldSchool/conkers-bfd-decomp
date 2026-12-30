@@ -73,12 +73,12 @@ void spawns_load_level(s32 level) {
     case LEVEL_WMP_VOLCANO_RACE:
     case LEVEL_WMP_TUNNELS:
     case LEVEL_WMP_RAPTOR:
-        start = (s32)D_1A34E0;
-        end = (s32)D_1A37E0;
+        start = (s32)gSpawnMatchPrefixRomStart;
+        end = (s32)gFlatAssetRomStart;
         break;
     default:
-        start = (s32)D_1A33F0;
-        end = (s32)D_1A34E0;
+        start = (s32)gSpawnDefaultPrefixRomStart;
+        end = (s32)gSpawnMatchPrefixRomStart;
         break;
     }
     size = end - start;

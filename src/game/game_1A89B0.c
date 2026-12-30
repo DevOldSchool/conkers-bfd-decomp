@@ -713,7 +713,7 @@ GroundSpriteChoice gGroundSpriteVariantChoices[5][8] = {
 };
 
 Gfx gGroundSpriteSetupDL[] = {
-    gsSPMatrix(&D_89470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentityPhysical, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsDPPipeSync(),
     gsSPClearGeometryMode(0xFFFF),
     gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_LOD),
