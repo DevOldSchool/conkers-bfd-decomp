@@ -94767,7 +94767,7 @@
           },
           "size_bytes": 208,
           "state": "matched",
-          "symbol": "func_800037F0",
+          "symbol": "osCreateThread",
           "vram": "0x800037F0"
         }
       },

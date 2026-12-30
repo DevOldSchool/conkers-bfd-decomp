@@ -9,8 +9,8 @@
 s32 func_80022DC0(void);
 void func_80022DE0(s32);
 
-void func_800037F0(OSThread *t, s32 id, void (*entry)(void *),
-                   void *arg, void *sp, s32 p) {
+void osCreateThread(OSThread *t, s32 id, void (*entry)(void *),
+                    void *arg, void *sp, s32 p) {
     s32 saveMask;
 
     t->id = id;

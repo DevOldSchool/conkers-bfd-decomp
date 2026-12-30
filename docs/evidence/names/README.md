@@ -305,6 +305,7 @@
 | Debugger pages and formatting routines, waiting for review | [Page callbacks, drawing, controller reads and formatted output](debugger_page_callbacks_names.md) |
 | Debugger calls to the SDK, waiting for review | [Debugger cache operations, SI transfers, clock reads and formatter calls](debugger_sdk_calls_names.md) |
 | Effect event keys, waiting for review | [The fifth argument of effect_create and the byte carried into child effects](effect_event_keys_names.md) |
+| Thread creation at boot and device startup, waiting for review | [The SDK constructor, runtime thread entries and queue setup](boot_thread_creation_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -742,7 +743,6 @@ name, because those structs use `flags` for another member. In `func_1515FBC4`,
 | `0x800237C0` | `func_800237C0` | `osSetEventMesg` | a unit declares it with another type than the SDK header |
 | `0x80024BC0` | `func_80024BC0` | `osContStartReadData` | a unit declares it with another type than the SDK header |
 | `0x100237C0` | `func_100237C0` | `osSetEventMesg` | a unit declares it with another type than the SDK header |
-| `0x800037F0` | `func_800037F0` | `osCreateThread` | a unit declares it with another type than the SDK header |
 | `0x10026530` | `func_10026530` | `sqrtf` | `game_71820.c` also uses the compiler's own `sqrtf` |
 | `0x80003C40` | `func_80003C40` | our `memory_alloc` | original assembly in `init_5AB0` calls it; GAME uses the name for `0x10003C40` |
 

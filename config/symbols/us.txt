@@ -1044,3 +1044,6 @@ ldiv_runtime = 0x10023060; // type:func
 __ull_rem_runtime = 0x1002682C; // type:func
 __ull_div_runtime = 0x10026868; // type:func
 lldiv_runtime = 0x10022F60; // type:func
+
+// Thread creation at boot and device startup. Evidence: docs/evidence/names/boot_thread_creation_names.md
+osCreateThread = 0x800037F0; // type:func

@@ -98,7 +98,6 @@ void *alHeapDBAlloc(u8 *, s32, ALHeap *, s32, s32);
 void func_80018DA0(void *, AudioDriverConfig *);
 void osStartThread(OSThread *);
 s32 osAiSetFrequency(u32);
-void func_800037F0(OSThread *, s32, void (*)(void *), void *, void *, s32);
 void audio_thread_runtime(void *);
 ALDMAproc audio_dma_new_runtime(void *);
 ConkerBankFetch audio_bank_fetch_new_runtime(void);
@@ -194,7 +193,7 @@ void audio_create_manager(AudioDriverConfig *c, s32 pri, AudioDeviceConfig *amc)
     osCreateMesgQueue(&gAudioQueue, gAudioMessages, 8);
     osCreateMesgQueue(&gAudioDmaQueue, gAudioDmaMessages, 0x20);
     osCreateMesgQueue(&gAudioBankQueue, gAudioBankMessages, 0x28);
-    func_800037F0((OSThread *)gAudioThread, 4, audio_thread_runtime, 0, &gAudioBankState, pri);
+    osCreateThread((OSThread *)gAudioThread, 4, audio_thread_runtime, 0, &gAudioBankState, pri);
     gAudioStarted = 1;
     osStartThread((OSThread *)gAudioThread);
 }

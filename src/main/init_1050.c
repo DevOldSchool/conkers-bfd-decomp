@@ -14,7 +14,6 @@
 #define set_interrupt_mask __osSetSR
 #define get_interrupt_mask __osGetSR
 #define enable_interrupts __osSetFpcCsr
-#define queue_message func_800037F0
 #define start_task osStartThread
 #define bss_start gIdleThreadStack
 #define task_stack gMainThreadStack
@@ -27,7 +26,7 @@
 #define set_interrupt_mask func_80022D50
 #define get_interrupt_mask func_80022D60
 #define enable_interrupts func_80022D70
-#define queue_message func_80003880
+#define osCreateThread func_80003880
 #define start_task func_80022D80
 #define bss_start D_8002D810
 #define task_stack D_8002DC10
@@ -48,7 +47,9 @@ u16 *gFrameBuffers[2] = { 0, 0 };
 /* The runtime aliases of the two thread entries take the pointer installed in a0. */
 void idle_thread_runtime(void *);
 void main_thread_runtime(void *);
-void queue_message(OSThread *, s32, void (*)(void *), void *, void *, s32);
+#if !PROFILE_US
+void osCreateThread(OSThread *, s32, void (*)(void *), void *, void *, s32);
+#endif
 void configure_task(s32, s32);
 void osCreateViManager(s32);
 void memory_clear_expansion_flag(void);
@@ -89,13 +90,13 @@ void boot_start_idle_thread(void) {
     reset_task();
     set_interrupt_mask(get_interrupt_mask() | 0x20000000 | 0x04000000);
     enable_interrupts(0x01000000);
-    queue_message(&task_queue, 1, &idle_thread_runtime, 0, task_stack, 5);
+    osCreateThread(&task_queue, 1, &idle_thread_runtime, 0, task_stack, 5);
     start_task(&task_queue);
 }
 
 void idle_thread(void *argument) {
     rom_init();
-    queue_message(&gMainThread, 3, &main_thread_runtime, argument, &task_queue, 10);
+    osCreateThread(&gMainThread, 3, &main_thread_runtime, argument, &task_queue, 10);
     if ((gShuttingDown == 0) && (osCicId == 0x17D9)) {
         start_task(&gMainThread);
     }
