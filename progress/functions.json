@@ -5325,7 +5325,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_1512D380",
+          "symbol": "camera_mode_400000_noop",
           "vram": "0x1512D380"
         }
       },
@@ -12027,7 +12027,7 @@
           },
           "size_bytes": 28,
           "state": "matched",
-          "symbol": "func_151422F8",
+          "symbol": "tuning_define_default",
           "vram": "0x151422F8"
         }
       },
@@ -40377,7 +40377,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_150238D0",
+          "symbol": "cutscene_after_path_measure_noop",
           "vram": "0x150238D0"
         }
       },
@@ -54057,7 +54057,7 @@
           },
           "size_bytes": 24,
           "state": "matched",
-          "symbol": "func_1512D368",
+          "symbol": "camera_view_matrix_noop",
           "vram": "0x1512D368"
         }
       },
@@ -57225,7 +57225,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_1517A394",
+          "symbol": "tumbling_strip_pass_display_list",
           "vram": "0x1517A394"
         }
       },
@@ -86715,7 +86715,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_1512C200",
+          "symbol": "camera_before_swim_mode_noop",
           "vram": "0x1512C200"
         }
       },
@@ -86751,7 +86751,7 @@
           },
           "size_bytes": 20,
           "state": "matched",
-          "symbol": "func_1512C47C",
+          "symbol": "camera_distance_timer_stub",
           "vram": "0x1512C47C"
         }
       },
@@ -87975,7 +87975,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_150F9788",
+          "symbol": "damage_stages_before_free_noop",
           "vram": "0x150F9788"
         }
       },

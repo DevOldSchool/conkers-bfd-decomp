@@ -539,8 +539,8 @@ s32 tuning_value_midpoint(s32 arg0, void *name, s32 lower, s32 upper, void *file
 s32 tuning_value_get(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, void *arg5, s32 arg6) {
     return arg4;
 }
-s32 func_151422F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    return arg4;
+s32 tuning_define_default(s32 arg0, s32 label, s32 lower, s32 upper, s32 defaultValue) {
+    return defaultValue;
 }
 
 /* One joint matrix, in the RSP's fixed-point layout (integer halves, then fractions) or as floats. */

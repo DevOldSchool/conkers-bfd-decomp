@@ -9906,3 +9906,13 @@ gActorMatrixBuffer1 = 0x800C3E84;
 
 // Bot state shared with event scripts. Evidence: docs/evidence/names/bot_script_state_names.md
 gBotAimTickThresholds = 0x800872F0;
+
+// Camera modes, effect cleanup and tuning defaults. Evidence: docs/evidence/names/camera_effect_entry_points_names.md
+camera_before_swim_mode_noop = 0x1512C200; // type:func
+camera_distance_timer_stub = 0x1512C47C; // type:func
+camera_mode_400000_noop = 0x1512D380; // type:func
+camera_view_matrix_noop = 0x1512D368; // type:func
+damage_stages_before_free_noop = 0x150F9788; // type:func
+cutscene_after_path_measure_noop = 0x150238D0; // type:func
+tumbling_strip_pass_display_list = 0x1517A394; // type:func
+tuning_define_default = 0x151422F8; // type:func

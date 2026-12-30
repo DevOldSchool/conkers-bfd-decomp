@@ -22,17 +22,17 @@ void damage_stages_finish_pair(u8 pairIndex) {
     message.selector = gDamageStageSelectorPairs[pairIndex].second;
     timed_effect_send_event((void *)(s32)&message, 0x42);
 }
-void func_150F9788(u8 *arg0) {
+void damage_stages_before_free_noop(u8 *timer) {
 
 }
 
 void damage_stages_free_later(void *timer) {
-    func_150F9788(timer);
+    damage_stages_before_free_noop(timer);
     timed_effect_free_later(timer);
 }
 
 void damage_stages_free(void *timer) {
-    func_150F9788(timer);
+    damage_stages_before_free_noop(timer);
     timed_effect_free(timer);
 }
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);

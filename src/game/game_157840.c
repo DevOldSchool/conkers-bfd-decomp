@@ -907,7 +907,7 @@ void camera_ease_control_yaw(Camera *arg0) {
     arg0->controlYaw =
         arg0->controlYaw + (temp_fv0 * arg0->controlYawFraction);
 }
-void func_1512C200(s32 arg0) {
+void camera_before_swim_mode_noop(s32 camera) {
 
 }
 typedef union GameC20CVector {
@@ -992,6 +992,6 @@ void camera_apply_keep_out(GameC20CActor *arg0) {
     arg0->pending = 0;
 }
 
-s32 func_1512C47C(s32 arg0) {
+s32 camera_distance_timer_stub(s32 cameraAddress) {
     return 1;
 }

@@ -317,7 +317,7 @@ void cutscene_move_track_actors(s32);
 void cutscene_enable_track_objects(s32);
 void cutscene_prepare_track_actors(s32);
 void cutscene_transform_paths(s32);
-void func_150238D0(void);
+void cutscene_after_path_measure_noop(void);
 void cutscene_run_events(s32, s32);
 typedef struct CutsceneCurve {
     f32 length;
@@ -432,7 +432,7 @@ void cutscene_start(s32 level, s32 sceneIndex, s32 owner, s32 setupIndex, s32 se
     for (i = 0; i < gCutsceneTrackCount[owner]; i++) {
         cutscene_measure_path(i, owner);
     }
-    func_150238D0();
+    cutscene_after_path_measure_noop();
     gCutsceneState[owner] = 1;
     gCutsceneActorsOnly = 1;
     cutscene_clear_spawned_actors(owner);

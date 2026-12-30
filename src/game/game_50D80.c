@@ -18,7 +18,7 @@
  */
 /* CONKER_COMPILE_WITH: -Olimit 2000 */
 
-void func_150238D0(void) {
+void cutscene_after_path_measure_noop(void) {
 
 }
 typedef struct CutsceneSoundFade {

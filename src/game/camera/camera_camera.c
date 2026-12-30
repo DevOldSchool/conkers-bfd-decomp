@@ -57,7 +57,7 @@ s32 camera_run_exclusive_mode(Camera *);
 void camera_before_aim_mode_noop(s32);
 void camera_update_obstacle_scan(void *);
 void camera_ease_control_yaw(void *);
-void func_1512C200(s32);
+void camera_before_swim_mode_noop(s32);
 void camera_run_level_update(void *, void *);
 
 void camera_update_angle_offsets(void *, void *, void *);
@@ -141,7 +141,7 @@ void camera_update(Camera *arg0) {
             camera_apply_zone(arg0);
         }
         camera_update_zoom(arg0);
-        func_1512C200((s32)arg0);
+        camera_before_swim_mode_noop((s32)arg0);
         camera_update_swim_mode(arg0);
         camera_run_movement_mode(arg0);
         if (arg0->snapUpdates) {
@@ -2068,7 +2068,7 @@ void camera_update_sway(Camera *);
 void camera_update_special_flags(Camera *);
 void camera_update_close_view(u8 *);
 void camera_update_overview(u8 *);
-void func_1512D380(s32);
+void camera_mode_400000_noop(s32);
 s32 camera_update_first_person(Camera *);
 
 s32 camera_run_exclusive_mode(Camera *camera) {
@@ -2102,7 +2102,7 @@ s32 camera_run_exclusive_mode(Camera *camera) {
         return 1;
     }
     if (movementMode & 0x400000) {
-        func_1512D380((s32)camera);
+        camera_mode_400000_noop((s32)camera);
         camera_update_special_flags(camera);
         camera_finish_update(camera);
         return 1;

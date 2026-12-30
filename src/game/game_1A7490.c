@@ -118,8 +118,8 @@ void tumbling_strip_update(TumblingStripEffect *effect) {
     }
     effect_destroy(effect);
 }
-s32 func_1517A394(s32 arg0) {
-    return arg0;
+s32 tumbling_strip_pass_display_list(s32 gdl) {
+    return gdl;
 }
 s32 view_point_outside_frustum(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
 s32 tumbling_strip_load_frame(s32, s32);
@@ -251,7 +251,7 @@ void tumbling_strip_update_landing(TumblingStripEffect *effect) {
 s32 tumbling_strip_draw_setup(s32 gdl, s32 kind, s32 arg2, s32 arg3) {
     gTumblingStripLastAlpha = -1;
     if ((kind == 0xC) || (kind == 0x59)) {
-        gdl = func_1517A394(gdl);
+        gdl = tumbling_strip_pass_display_list(gdl);
     }
     return gdl;
 }
