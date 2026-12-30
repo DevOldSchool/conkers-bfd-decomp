@@ -293,11 +293,13 @@ gMp3DoubleSineRow3Value14 = 0x800B0AA4; // size:0x4 can_reference:False
 gMp3DoubleSineRow3Value15 = 0x800B0AA8; // size:0x4 can_reference:False
 gMp3DoubleSineRow3Value16 = 0x800B0AAC; // size:0x4 can_reference:False
 gMp3DoubleSineRow3Value17 = 0x800B0AB0; // size:0x4 can_reference:False
-D_800B0C48 = 0x800B0C48; // size:0x4 can_reference:False
+// decoder.c. See docs/evidence/names/game_sdk_literals_names.md.
+gMp3HalfScaleStep = 0x800B0C48; // size:0x4 can_reference:False
 
 // SDK literal extents from native loads: docs/evidence/data-layout/us_sdk_literal_symbols.md.
-D_80098DB0 = 0x80098DB0; // type:f32 size:0x4 can_reference:False
-D_80098DB4 = 0x80098DB4; // type:f32 size:0x4 can_reference:False
+// perspective.c. See docs/evidence/names/game_sdk_literals_names.md.
+gPerspectiveHalfAngleXScale = 0x80098DB0; // type:f32 size:0x4 can_reference:False
+gPerspectiveHalfAngleYScale = 0x80098DB4; // type:f32 size:0x4 can_reference:False
 func_1503EB70 = 0x1503EB70; // type:func size:0x8
 func_1507DB34 = 0x1507DB34; // type:func size:0x8
 func_1507DB3C = 0x1507DB3C; // type:func size:0x8
