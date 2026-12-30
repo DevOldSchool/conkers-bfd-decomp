@@ -874,7 +874,7 @@ void zone_apply_hit_33(s32 actor, s32 arg1) {
 void actor_burst_into_parts(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void actor_hide_body(u8 *);
 void player_die(u8 *, s32);
-s32 math_approximate_distance(s16, s16, s32, s32);
+s32 math_approximate_distance(s32, s32, s32, s32);
 
 void zone_burst_player(Actor *actor, Zone *zone) {
     s32 distance;

@@ -212,13 +212,13 @@ void vector_scale(void *vector, f32 scale, void *result) {
     ((Vec3f *)result)->y = (f32) (((Vec3f *)vector)->y * scale);
     ((Vec3f *)result)->z = (f32) (((Vec3f *)vector)->z * scale);
 }
-f32 vector_magnitude();                                /* extern */
+f32 vector_magnitude(void *);
 
 void vector_normalize_or_zero(void *vector, void *result) {
     f32 length;
     f32 inverseLength;
 
-    length = vector_magnitude();
+    length = vector_magnitude(vector);
     inverseLength = length;
     if (length != 0.0f) {
         inverseLength = 1.0f / length;
