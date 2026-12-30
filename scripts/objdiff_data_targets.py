@@ -69,6 +69,7 @@ import sound_bank_build
 import adpcm_build
 import adpcm_layout
 import asset_receipts
+import linked_aliases
 import normalize_asm
 import objdiff
 import objdiff_targets
@@ -120,6 +121,7 @@ def candidate_provenance(provenance, candidate: bytes) -> dict:
 # (`gsSPMatrix(0x00089470, ...)`), which sources reach through a `D_89470` symbol.
 GAME_RAM_END = 0x80200000
 GAME_ADDRESS_RANGES = [(0x80000000, 0x80800000), (0x10000000, 0x10100000), (0x16000000, 0x16100000)]
+MAIN_RUNTIME_BIAS = 0x70000000
 
 
 def target_config(image: dict, directory: Path, binary: Path, code_start: int, code_end: int,
@@ -133,7 +135,7 @@ def target_config(image: dict, directory: Path, binary: Path, code_start: int, c
     # Main pointers use the established runtime alias. Code reference objects
     # retain their linker addresses; this context only discovers data pointers.
     if overlay == 'main':
-        context_vram -= 0x70000000
+        context_vram -= MAIN_RUNTIME_BIAS
     segments.append({'name': 'context', 'type': 'code', 'start': code_start,
                      'vram': context_vram,
                      'subsegments': [[code_start, 'asm', 'context']]})
@@ -287,18 +289,46 @@ def plain_non_address_words(assembly: str, ranges: list[tuple[int, int]],
     return pattern.sub(row, assembly)
 
 
-def named_game_ram_words(assembly: str, start: int, end: int,
-                         plain: frozenset[int] = frozenset()) -> str:
-    """Spell a plain data word inside GAME data or BSS as ``D_<address>``.
+def reviewed_pointer_names(root: Path, overlay: str, start: int, end: int, *,
+                           functions: bool = False) -> dict[int, str]:
+    """Invert the overlay's reviewed map for exact pointer destinations."""
+    reviewed = linked_aliases.reviewed_names(root, overlay)
+    names = {}
+    for name, address in reviewed.addresses.items():
+        if not start <= address < end or (name in reviewed.functions) != functions:
+            continue
+        if address in names:
+            raise ValueError(f'conflicting {overlay} pointer names at 0x{address:08X}')
+        names[address] = name
+    return names
 
-    Splat only names a pointer word when it already knows a symbol at that
-    address, so pointers into BSS and into the middle of other data stay plain
-    numbers, while the compiled object relocates them against `D_<address>`.
-    A word whose ROM value lies in ``[start, end)`` is an address there; the
-    name carries exactly that value, which `reference_definitions` checks
-    against the ROM before the reference is linked and compared. A row whose
-    buffer offset is in ``plain`` (see `reviewed_plain_words`) stays a number.
+
+def named_main_callbacks(assembly: str, names: dict[int, str]) -> str:
+    """Keep the callback addresses in main-data-us.txt and use their reviewed runtime names."""
+    pattern = re.compile(r'^(\s*/\*\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
+                         r'D_([0-9A-Fa-f]{8})[ \t]*$', re.M)
+
+    def row(match):
+        address = int(match[3], 16)
+        if address not in names:
+            return match[0]
+        if int(match[2], 16) != address:
+            raise ValueError(f'main callback D_{address:08X} differs from the original pointer word')
+        return match[1] + names[address]
+    return pattern.sub(row, assembly)
+
+
+def named_game_ram_words(assembly: str, start: int, end: int,
+                         plain: frozenset[int] = frozenset(), *,
+                         names: dict[int, str] | None = None) -> str:
+    """Name a plain GAME data or BSS pointer by its exact ROM value.
+
+    Splat can leave a pointer numeric even when the symbol file names its
+    destination. Use that name for an exact address, otherwise D_<address>.
+    Reviewed numeric words stay plain. `reference_definitions` checks the
+    original row against the ROM before the reference is linked and compared.
     """
+    names = names or {}
     pattern = re.compile(r'^(\s*/\*\s+([0-9A-Fa-f]+)\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
                          r'0x([0-9A-Fa-f]{8})[ \t]*$', re.M)
 
@@ -307,7 +337,7 @@ def named_game_ram_words(assembly: str, start: int, end: int,
         if (int(match[4], 16) != value or not start <= value < end
                 or int(match[2], 16) in plain):
             return match[0]
-        return f'{match[1]}D_{value:08X}'
+        return match[1] + names.get(value, f'D_{value:08X}')
     return pattern.sub(row, assembly)
 
 
@@ -512,6 +542,11 @@ def prepare_targets(image: dict, rom: bytes, *, overlay: str = 'main',
     declared = declared_data_symbols(symbol_file)
     code_symbols = (registered_game_function_symbols(ROOT, code_start=base, code_size=len(code))
                     if overlay == 'game' else {})
+    if overlay == 'game':
+        ram_names = reviewed_pointer_names(ROOT, overlay, image['vram_start'], GAME_RAM_END)
+    elif overlay == 'main':
+        runtime = base - MAIN_RUNTIME_BIAS
+        callbacks = reviewed_pointer_names(ROOT, overlay, runtime, runtime + len(code), functions=True)
     units, objects, lines = [], [], ['SECTIONS {']
     definitions = {}
     plain_entries = reviewed_plain_words(GAME_PLAIN_WORDS) if overlay == 'game' else {}
@@ -531,7 +566,7 @@ def prepare_targets(image: dict, rom: bytes, *, overlay: str = 'main',
 
             def corrected(text: str, plain: frozenset[int]) -> str:
                 text = plain_non_address_words(text, ranges, plain)
-                text = named_game_ram_words(text, image['vram_start'], GAME_RAM_END, plain)
+                text = named_game_ram_words(text, image['vram_start'], GAME_RAM_END, plain, names=ram_names)
                 return named_game_code_words(text, base, base + len(code), code_symbols, plain)
 
             # The list is checked against the rows as they would stand without
@@ -543,6 +578,8 @@ def prepare_targets(image: dict, rom: bytes, *, overlay: str = 'main',
             named_rows |= rows
             if rows:
                 assembly = corrected(raw, plain_words)
+        elif overlay == 'main':
+            assembly = named_main_callbacks(assembly, callbacks)
         for symbol, value in reference_definitions(assembly, payload, origin=origin,
                                                   code_symbols=code_symbols).items():
             if symbol in definitions and definitions[symbol] != value:

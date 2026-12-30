@@ -211,9 +211,10 @@ were once placed as SDK `syncputchars` data; see the
 [withdrawal](../libraries/libultra_us_data_object_bounds.md#withdrawn-syncputcharso-data-at-0x2b9d0).
 
 Sixteen entries hold a callback. All are functions of this unit, stored at
-the address the image runs them at (`0x1000B638` for `func_8000B638`, and so
-on), so the C names them `D_1000xxxx` as `init_34E0` names its thread entry.
-The manifest lists the 16 words.
+the address the image runs them at. For example, the table points to
+`music_update_cue_and_cavern_runtime` at `0x1000B638` for the function
+`music_update_cue_and_cavern` linked at `0x8000B638`. The manifest lists
+the 16 words by address. See the [runtime callback names](../names/music_sequence_runtime_callbacks_names.md).
 
 **Report reference.** The reference built from the disassembly read this
 range differently from the source: it typed the table's rows as bytes (after
@@ -226,8 +227,11 @@ bytes are unchanged.
   (`0x4`, `0x960`, `0x20`, `0x10`), and the table the type `u32` so that its
   rows are words.
 - `config/relocs/main-data-us.txt` lists the 16 callback words by ROM address
-  and target, spelled `D_1000xxxx` as in the C. Without a row the disassembler
-  names the word `func_1000xxxx`.
+  and target, spelled `D_1000xxxx` as in the manifest. The report uses the
+  function name recorded at that exact runtime address in `config/symbols/us.txt`
+  when the original word agrees. Without a recorded name the address label
+  stays. Without a relocation row the disassembler names the word
+  `func_1000xxxx`.
 
 A single-unit comparison with the pinned objdiff shows 2,464 of 2,464 bytes
 matched. It drops to 0 for each of three damaged cases: the first callback

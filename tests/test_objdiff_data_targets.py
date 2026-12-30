@@ -80,6 +80,26 @@ class DataTargetTests(unittest.TestCase):
                         found[name] = (unit['start'] + offset, size)
             self.assertEqual(found, declared)
 
+    @unittest.skipUnless(os.environ.get('CONKER_ROM_TESTS') == '1' and shutil.which('splat')
+                         and shutil.which('mips-linux-gnu-as'), 'requires owned ROM and toolchain')
+    def test_game_draw_list_pointers_keep_reviewed_names_after_assembly(self):
+        # The address labels link to the same bytes, but cost the entire .data
+        # section its native match. Inspect the relocations before linking.
+        image = targets.data_boundaries.audit(ROOT)['images']['game']
+        with tempfile.TemporaryDirectory(dir=ROOT / 'build', prefix='game-symbol-test-') as tmp:
+            output = Path(tmp)
+            units, proof = targets.prepare_targets(image, (ROOT / 'roms/baserom.us.z64').read_bytes(),
+                                                   overlay='game', output=output)
+            self.assertTrue(proof['matches_original'])
+            unit = next(u for u in units if u['start'] == 0x80089200)
+            data = (output / unit['target_path']).read_bytes()
+            obj = targets.Object32(data)
+            section = obj.sections.index(targets.sections(data, 1)['.data'][0])
+            reviewed = targets.linked_aliases.reviewed_names(ROOT, 'game').addresses
+            for offset in (0x44, 0x48, 0x4C):
+                name = obj.relocation(section, offset, 2)[0]
+                self.assertEqual(reviewed.get(name), 0x800DBED0 + offset - 0x40, name)
+
     def test_declared_padding_is_anonymous_but_keeps_every_byte(self):
         text = (
             '.section .data, "wa"\n'
