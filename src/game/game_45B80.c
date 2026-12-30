@@ -254,13 +254,13 @@ union LevelDisplayCommand *level_draw_second_callback();
 union LevelDisplayCommand *level_draw_first_callback();
 void ground_sprites_draw(s32 *, s32);
 
-s32 view_draw_above_water(s32 arg0, s16 arg1) {
+s32 view_draw_above_water(s32 gdl, s16 view) {
     if (gMultiplayer == 0) {
-        ground_sprites_draw(&arg0, 1);
+        ground_sprites_draw(&gdl, 1);
     }
-    arg0 = effect_draw_layer(arg0, 0, arg1, 0);
-    arg0 = effect_draw_layer(arg0, 0, arg1, 1);
-    return (s32)level_draw_first_callback(arg0, gLevel, arg1);
+    gdl = effect_draw_layer(gdl, 0, view, 0);
+    gdl = effect_draw_layer(gdl, 0, view, 1);
+    return (s32)level_draw_first_callback(gdl, gLevel, view);
 }
 
 s32 view_draw_second_level_pass(s32 gdl, s16 view) {
@@ -279,17 +279,17 @@ void fade_update(s32);
 /* Both callers load a0 before the jal (view_begin_frame: or a0,s0,zero; level_load:
  * or a0,zero,zero) although the definition in game_487D0.c ignores it. */
 void view_prepare_light_direction(s32);
-void view_begin_frame(s16 arg0) {
-    Camera *sp24;
+void view_begin_frame(s16 view) {
+    Camera *camera;
 
-    sp24 = &gCameras[arg0];
+    camera = &gCameras[view];
     gLastActivity = ACTIVITY_MAIN_UPDATE;
-    if ((fade_is_finished(arg0) == 0) && (gPaused == 0)) {
-        fade_update(arg0);
+    if ((fade_is_finished(view) == 0) && (gPaused == 0)) {
+        fade_update(view);
     }
-    view_prepare_light_direction(arg0);
-    D_800D3674 = (sp24->pitch < 0.0f) ? -0x3E8 : 0x1388;
-    player_update_warp(arg0);
+    view_prepare_light_direction(view);
+    gViewValueByPitchSign = (camera->pitch < 0.0f) ? -0x3E8 : 0x1388;
+    player_update_warp(view);
     gLastActivity = 0;
 }
 void frame_update_time_step(void);
@@ -488,7 +488,7 @@ Gfx *actor_draw_queued_models(s32, s32);
 Gfx *motion_trails_draw(Gfx *, s32, s16);
 
 Gfx *view_draw_scene(Gfx *dl, s16 view) {
-    Camera *sp2C = &gCameras[view];
+    Camera *camera = &gCameras[view];
 
     if (gPaused != 0) {
         return dl;
@@ -511,7 +511,7 @@ Gfx *view_draw_scene(Gfx *dl, s16 view) {
     }
     dl = actor_draw_queued_models(actor_draw_all(view_set_scissor(shadow_draw_all(effect_draw_layer(effect_draw_layer((s32)dl, 6, view, 0), 6, view, 1), view), view, 0, 0, 0, 0), 1, view), view);
     { Gfx *command = dl++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }
-    if (sp2C->specialFlags & 1) {
+    if (camera->specialFlags & 1) {
         dl = (Gfx *)view_draw_second_level_pass(
             (s32)placed_object_draw_all((Gfx *)view_draw_above_water((s32)dl, view), 0, view), view);
     } else {
@@ -608,14 +608,14 @@ Gfx *view_draw_front(Gfx *commands, s32 viewport) {
 Gfx *hud_draw_screen(Gfx *);
 Gfx *hud_draw_queued_layouts(Gfx *);
 
-Gfx *screen_draw_hud(Gfx *arg0) {
+Gfx *screen_draw_hud(Gfx *gdl) {
     if (gViewLastIndex != 0) {
         gViewCurrent = gViewLastIndex + 1;
-        { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[gViewCurrent].viewports[0]; }
+        { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[gViewCurrent].viewports[0]; }
     } else {
-        { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews->viewports[0]; }
+        { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews->viewports[0]; }
     }
-    return hud_draw_queued_layouts(hud_draw_screen(view_set_scissor(arg0, 0xFF, 0, 0, 0, 0)));
+    return hud_draw_queued_layouts(hud_draw_screen(view_set_scissor(gdl, 0xFF, 0, 0, 0, 0)));
 }
 void event_counters_update(void);
 

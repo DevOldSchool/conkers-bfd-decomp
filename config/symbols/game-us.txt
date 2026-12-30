@@ -9991,3 +9991,8 @@ gFlatAssetRomStart = 0x1A37E0;
 gAssetDirectoryRomStart = 0xAB1950;
 gMatrixIdentityPhysical = 0x89470;
 gActorModelIdentityPhysical = 0xC3E98;
+
+// Camera values and fog ranges. Evidence: docs/evidence/names/view_and_fog_ranges_names.md
+gFogSecondaryStart = 0x800DD2EE;
+gFogSecondaryEnd = 0x800DD2EA;
+gViewValueByPitchSign = 0x800D3674;

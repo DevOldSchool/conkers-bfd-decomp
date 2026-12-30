@@ -1343,9 +1343,9 @@ typedef struct SceneHeader {
     /* 0x2B */ u8  microcode;  // set of graphics microcode that microcode_load loads from gGraphicsMicrocodeRanges
     SceneMusic music;
     /* 0x3A */ s16 fogStart;  // no fog nearer than this; 0 is the near plane, 1000 the far plane, even steps of 1/distance; presets also hold values over 1000
-    s16 unk_3C;
+    /* 0x3C */ s16 fogSecondaryStart;
     s16 fogEnd;  // same scale as fogStart, full fog from here on; 0 for no fog
-    s16 unk_40;
+    /* 0x40 */ s16 fogSecondaryEnd;
     /* 0x42 */ u8  fogColor[4];  // red, green, blue; nothing reads the fourth byte
     /* 0x46 */ s8  fogPreset;  // entry of gFogPresets (fog color, fog range and both planes), -1 for the values of this header; fog is drawn only if fogEnd of the header is not 0
     u8  unk_47[0x2];
