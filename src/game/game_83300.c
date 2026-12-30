@@ -4508,7 +4508,7 @@ void player_update_context_action(Actor *actor, s32 held, s32 pressed, f32 delay
 }
 
 void sound_set_parameter(u16, s32, s32);
-void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
+void sound_update_position(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 u16 sound_start_at_position(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 u16 sound_start(u16, s32, s32, s32, s32, s32, s32);
 s32 sound_get_id(u16);
@@ -4539,7 +4539,7 @@ void actor_play_sound_on_channel(s32 arg0, Game83300DispatchState *arg1, u16 arg
         }
         if ((sound_get_id(handle) == arg0) & 0x7FFF) {
             if (arg6 & 4) {
-                func_1000F91C(handle, (u16)(arg2 + channel * 50),
+                sound_update_position(handle, (u16)(arg2 + channel * 50),
                               (s16)(arg1->pad_0[0x13F] * 10 + arg3), channel & 0xFF, 0,
                               (s32)*(f32 *)&arg1->pad_0[0x14],
                               (s32)*(f32 *)&arg1->pad_0[0x18],

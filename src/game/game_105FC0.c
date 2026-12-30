@@ -359,7 +359,7 @@ typedef struct AimedStreamHit {
     u8 unk_5A[0xA];
 } AimedStreamHit;
 
-void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
+void sound_update_position(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 f32 math_atan2(f32, f32);
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 s32 actor_take_hit(void *, s32, u16, s32);
@@ -500,7 +500,7 @@ s32 aimed_stream_trace(AimedStreamTrail *trail) {
                         trail->count--;
                     }
                     if (timer->sound != 0) {
-                        func_1000F91C(timer->sound, 0x7FFF, 0, 0, 0, record->position.x, record->position.y,
+                        sound_update_position(timer->sound, 0x7FFF, 0, 0, 0, record->position.x, record->position.y,
                                       record->position.z, 500, 5000);
                     }
                 }

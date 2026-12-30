@@ -32,7 +32,7 @@ void placed_object_bob_and_sway(PlacedObject *object) {
     object->velocityY = object->y - previousHeight;
     object->spinX = result - previousSway;
 }
-void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
+void sound_update_position(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 placed_object_actor_spin_push(s32, s32, s32, Actor *);
 void sound_stop(u16);
@@ -155,7 +155,7 @@ void placed_object_update_spinner(Game143870Spinner *spinner, s32 flags, s32 sou
                                             1000, 6000);
             }
         } else if (velocity > 0.01f) {
-            func_1000F91C(sound, (u16)pitch, amount, 0, -1, spinner->x, spinner->y, spinner->z, 200, 2000);
+            sound_update_position(sound, (u16)pitch, amount, 0, -1, spinner->x, spinner->y, spinner->z, 200, 2000);
         } else {
             sound_stop(sound);
             spinner->sound = 0;

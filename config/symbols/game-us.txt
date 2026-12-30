@@ -10040,3 +10040,7 @@ osSpTaskLoad = 0x10003330; // type:func
 // Power, angles and vectors. Evidence: docs/evidence/names/power_and_vector_math_names.md
 math_exp = 0x1504A2B0; // type:func
 math_natural_log = 0x1504A620; // type:func
+
+// GAME calls into spatial audio. Evidence: docs/evidence/names/game_sound_calls_names.md
+sound_update_position = 0x1000F91C; // type:func
+sound_update_listeners = 0x10011BB8; // type:func

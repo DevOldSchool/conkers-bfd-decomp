@@ -296,7 +296,7 @@ void frame_update_time_step(void);
 void rumble_update(void);
 void controllers_schedule_read(void);
 void actor_matrices_begin_frame(void);
-void func_10011BB8(void);
+void sound_update_listeners(void);
 void sound_update_filter(void);
 void random_set_seed(s32);
 void music_update(f32, f32, f32);
@@ -316,7 +316,7 @@ void game_begin_frame(void) {
     music_update(gCameras->focus.x,
                   gCameras->focus.y,
                   gCameras->focus.z);
-    func_10011BB8();
+    sound_update_listeners();
     if (gMenuScreen == 2) {
         random_set_seed(0x81280783);
     }

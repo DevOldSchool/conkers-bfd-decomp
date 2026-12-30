@@ -54,7 +54,7 @@ s32 swarm_draw_member(s32 gdl, SwarmDrawMember *member, s16 view) {
 void effect_frame_noop(void) {
 
 }
-void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
+void sound_update_position(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 view_test_box(void *, void *, f32, f32, f32, f32, f32, f32);
 f32 sqrtf(f32);
@@ -125,7 +125,7 @@ void swarm_update(SwarmEmitter *emitter) {
         if (handle == 0) {
             emitter->handle = sound_play(0x4A2, 10000, 0, 0, 0, emitter->x, emitter->y, emitter->z, 100, 800);
         } else {
-            func_1000F91C(handle, 10000, 0, 0, 0, emitter->x, emitter->y, emitter->z, 100, 800);
+            sound_update_position(handle, 10000, 0, 0, 0, emitter->x, emitter->y, emitter->z, 100, 800);
         }
     }
     if (emitter->source.pos[2] == -0x8000) {

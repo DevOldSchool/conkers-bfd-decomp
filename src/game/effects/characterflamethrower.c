@@ -1888,7 +1888,7 @@ s32 flame_jet_hit_flock_creatures(CharacterFlamethrowerActor *arg0) {
 void flame_jet_start_sound(void) {
     sound_play_with_pan(0x1AA, 0x7FFF, 0x40, 0, 0);
 }
-void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
+void sound_update_position(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 
 void flame_jet_move_sound(CharacterFlamethrowerActor *actor) {
     CharacterFlamethrowerState *state = actor->state;
@@ -1898,7 +1898,7 @@ void flame_jet_move_sound(CharacterFlamethrowerActor *actor) {
     if (actor->unk2C != 0) {
         sound = state->kind.jet.soundHandle;
         if (sound != 0) {
-            func_1000F91C(sound, 0x7FFF, 0, 0, 0,
+            sound_update_position(sound, 0x7FFF, 0, 0, 0,
                          (s32)points[actor->point_index][0], (s32)points[actor->point_index][1], (s32)points[actor->point_index][2],
                          500, 5000);
         }
@@ -3208,7 +3208,7 @@ void flamethrower_trail_move_sound(CharacterFlamethrowerActor *actor) {
     if (actor->unk2C != 0) {
         sound = state->soundHandle;
         if (sound != 0) {
-            func_1000F91C(sound, 0x7FFF, 0, 0, 0,
+            sound_update_position(sound, 0x7FFF, 0, 0, 0,
                          (s32)points[actor->point_index][0], (s32)points[actor->point_index][1], (s32)points[actor->point_index][2],
                          500, 5000);
         }
