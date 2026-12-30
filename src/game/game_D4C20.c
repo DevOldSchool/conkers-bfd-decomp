@@ -11,4 +11,4 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D4C20/func_150A7770.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D4C20/memory_fill_bytes.s")

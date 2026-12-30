@@ -1360,7 +1360,7 @@ EffectClass gEffectTypes[104] = {
         (EffectPostDrawCallback)triple_strip_restore_identity, NULL, NULL, NULL, 1,
     },
     /* 14 */ {
-        (EffectNodeCallback)upright_sprite_update, NULL, (EffectDrawCallback)func_150A6860, NULL,
+        (EffectNodeCallback)upright_sprite_update, NULL, (EffectDrawCallback)upright_sprite_draw, NULL,
         gUprightSpriteSetupDL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 15 */ {

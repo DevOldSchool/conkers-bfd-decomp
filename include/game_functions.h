@@ -378,7 +378,7 @@ u32 ground_sprite_place_with_sound(s16, u8, s32, s32, u32, s16 **);
 void ground_sprites_place_rising(s16, u8, s32, s32, u32, s16 **);
 void ground_sprites_place_held_frame(s16, u8, s32, s32, u32, s16 **);
 void ground_sprites_place_arcing(s16, u8, s32, s32, u32, s16 **);
-void *func_150A6860(void *, void *, s16);
+void *upright_sprite_draw(void *, void *, s16);
 void upright_sprite_fall_and_stretch(void *);
 void death_drip_burst_grow(struct MovingEffect *);
 void level_the_windmill_update(s32);

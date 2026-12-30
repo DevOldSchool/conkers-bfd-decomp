@@ -147,10 +147,10 @@ void cutscene_create_grayscale_filter(s16 lifetime, u8 eventKey, void *group) {
     descriptor.timer = lifetime;
     colour_framebuffer_create(&descriptor.flags, 0, eventKey, (s32) group);
 }
-void func_150B1DB0(s32 arg0, s32 arg1, s32 arg2);
+void colour_copy_green_to_rgb(s32 arg0, s32 arg1, s32 arg2);
 
 void colour_framebuffer_grayscale_from_green(s32 effect, s32 pixels) {
-    func_150B1DB0(pixels, pixels + 0x1ECC0, pixels);
+    colour_copy_green_to_rgb(pixels, pixels + 0x1ECC0, pixels);
 }
 typedef struct CutscenePuffTimers {
     s16 puff;

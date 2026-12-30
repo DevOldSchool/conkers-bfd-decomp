@@ -12,7 +12,7 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_DF260/func_150B1DB0.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_DF260/colour_copy_green_to_rgb.s")
 
 /*
  * This unit's .rodata section, 0x8009F8D0-0x8009F8E0: the
@@ -23,5 +23,5 @@
  * The linked section is defined in src/game/game_DF260.s. The definitions below
  * are the same bytes; they are kept for the report's C-only data comparison.
  */
-const u64 D_8009F8D0[1] = { 0x07C007C007C007C0ULL };
-const u64 D_8009F8D8[1] = { 0x07C107C107C107C1ULL };
+const u64 gColourGreenMask[1] = { 0x07C007C007C007C0ULL };
+const u64 gColourGreenAlphaMask[1] = { 0x07C107C107C107C1ULL };

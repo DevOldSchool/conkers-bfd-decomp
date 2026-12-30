@@ -12,4 +12,4 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D3D10/func_150A6860.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D3D10/upright_sprite_draw.s")

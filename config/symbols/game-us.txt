@@ -9741,3 +9741,16 @@ event_query_class_12_stub = 0x1509F800; // type:func
 event_command_class_12_syscall = 0x1509F818; // type:func
 event_native_4_class_15_noop = 0x1509DFB4; // type:func
 event_match_command_8_stub = 0x1508C194; // type:func
+
+// Vertex waves, upright sprites and pixel masks. Evidence: docs/evidence/names/vertex_waves_and_pixel_masks_names.md
+vertex_wave_heights_per_vertex = 0x150A6FA0; // type:func
+vertex_wave_heights = 0x150A70C0; // type:func
+vertex_wave_colours = 0x150A71C8; // type:func
+vertex_wave_colours_per_vertex = 0x150A7360; // type:func
+vertex_wave_normals_per_vertex = 0x150A751C; // type:func
+vertex_wave_cosine = 0x150A76F0; // type:func
+upright_sprite_draw = 0x150A6860; // type:func
+colour_copy_green_to_rgb = 0x150B1DB0; // type:func
+gColourGreenMask = 0x8009F8D0;
+gColourGreenAlphaMask = 0x8009F8D8;
+memory_fill_bytes = 0x150A7770; // type:func

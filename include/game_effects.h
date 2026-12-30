@@ -2004,7 +2004,7 @@ typedef struct AnimatedModelTransform {
 
 /*
  * What upright_sprite_create copies behind the link header of a type 0xE effect, one
- * upright textured sprite; func_150A6860 draws it and upright_sprite_update steps it.
+ * upright textured sprite; upright_sprite_draw draws it and upright_sprite_update steps it.
  */
 typedef struct UprightSpritePacket {
     Vtx vertices[2][4];     // by gFrameBufferIndex
