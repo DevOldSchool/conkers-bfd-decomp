@@ -8,7 +8,7 @@
 
 void *actor_find_by_id(u8);
 
-void func_15008A10(void) {
+void debris_reset_targets(void) {
     gConkerActor = actor_find_by_id(1);
     gDebrisLookTarget.x = 0.0f;
     gDebrisLookTarget.y = 0.0f;

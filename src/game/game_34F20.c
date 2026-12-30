@@ -9,7 +9,7 @@
  */
 
 void game_release_stopped_music(void);
-void func_15005270(void);
+void actor_reset_cull_candidates(void);
 void cutscene_clear_pending(void);
 void multiplayer_update_flag(s16, s32);
 void player_state_init(s16, s16);
@@ -24,7 +24,7 @@ void game_start_at_level(s16 viewMode, s16 playerMask, s16 level) {
     gLevel = gNextLevel = level;
     level_reset_entrances(gLevelEntrances[0]);
     cutscene_clear_pending();
-    func_15005270();
+    actor_reset_cull_candidates();
     player_state_init(viewMode, playerMask);
     multiplayer_update_flag(gViewCountsByPlayerState[gPlayerState.viewMode], level);
     player_reset_health_display();
@@ -51,20 +51,20 @@ void actor_reset_joint_chains(void);
 void level_clear_transient_pointers(void);
 void cutscene_init_level(s32);
 void cutscene_start_pending(void);
-void func_15008840(void);
+void ground_fire_sweeps_reset(void);
 void effect_lists_reset(s32);
-void func_15008930(s32);
+void effect_run_reset_callbacks(s32);
 void fades_reset(void);
-void func_15008DD0(void);
+void model_morph_cache_reset(void);
 void flares_init(s32);
 void lights_reset(void);
 void zones_setup_lights(void);
 void ground_sprites_reset(void);
 void model_resources_reset(void);
 void effects_init_level(s32);
-void func_1500E70C(s32);
+void level_reset_beach_event_state(s32);
 void effects_set_detail(void);
-void func_15012780(void);
+void vertex_effects_reset(void);
 void shared_model_reset(void);
 void zones_run_init(void);
 void func_15015910(void);
@@ -80,7 +80,7 @@ void scene_groups_load(s32);
 void hud_reset(void);
 void task_start_level_scripts(void);
 void views_init(s32, s32);
-void func_1501B640(s32);
+void view_prepare_light_direction(s32);
 void controllers_schedule_read(void);
 void rumble_stop_all(void);
 void microcode_load(void);
@@ -175,7 +175,7 @@ void level_load(void) {
     model_resources_reset();
     gFlareBeamCount = 0;
     gJointTrailPairWatch = 0;
-    func_15008840();
+    ground_fire_sweeps_reset();
     gAudioFreeUnusedBanksRequested = 1;
     resource = gLevelEntrances[0];
     slot = respawn_find_checkpoint((s32)&resource);
@@ -210,7 +210,7 @@ void level_load(void) {
     shared_model_reset();
     fades_reset();
     level_texture_orbit_reset();
-    func_15012780();
+    vertex_effects_reset();
     ground_sprites_reset();
     func_15044370();
     player_reset_idle_requests();
@@ -236,7 +236,7 @@ void level_load(void) {
     sound_reset_filters();
     controllers_schedule_read();
     effect_lists_reset(1);
-    func_15008930(1);
+    effect_run_reset_callbacks(1);
     respawn_load_points(gLevel);
     spawns_load_level(gLevel);
     cameras_init_level(gLevel, resource);
@@ -246,7 +246,7 @@ void level_load(void) {
     for (i = 0; i <= gViewLastIndex; i++) {
         camera_set_snap_frames(&gCameras[i], 1);
     }
-    func_1500E70C(gLevel);
+    level_reset_beach_event_state(gLevel);
     zones_load_pillars(gLevel);
     zones_setup_lights();
     sky_init_level(gLevel);
@@ -256,8 +256,8 @@ void level_load(void) {
     effects_init_level(gLevel);
     flares_init(gLevel);
     path_nodes_load((void *)gLevel);
-    func_15008DD0();
-    func_1501B640(0);
+    model_morph_cache_reset();
+    view_prepare_light_direction(0);
     lip_sync_reset();
     gFrameTicks = 2;
     func_15015910();

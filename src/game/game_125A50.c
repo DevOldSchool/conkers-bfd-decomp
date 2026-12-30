@@ -163,7 +163,7 @@ void damage_stages_event(DamageStageEffect *effect, DamageStageEvent *message, u
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *camera_shake_effect_create(u8, u8, void *, u8, s32);
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 f32 random_fraction(void);
 void spark_burst_create(Vec3f *, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
@@ -192,7 +192,7 @@ void damage_stages_advance(DamageStageEffect *effect) {
         if (stages->stage < 7) {
             stages->stageTimer -= gFrameTicks * matches;
             if (stages->stageTimer < 0) {
-                Game205C90EffectParams event;
+                RumbleEffectParams event;
 
                 sound_play((random_u32() % 3U) + 0x2B3, 0x5DC0, 0, 0, -1, stages->objects[stages->stage]->x,
                               stages->objects[stages->stage]->y, stages->objects[stages->stage]->z, 500, 1000);
@@ -211,7 +211,7 @@ void damage_stages_advance(DamageStageEffect *effect) {
         }
         stages->soundTimer -= gFrameTicks * matches;
         if (stages->soundTimer < 0) {
-            Game205C90EffectParams event;
+            RumbleEffectParams event;
 
             event.flags = 1;
             event.timer = (random_u32() % 21U) + 0xA;

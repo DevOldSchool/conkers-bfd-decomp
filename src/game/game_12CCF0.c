@@ -112,10 +112,10 @@ void gun_smoke_get_shotgun_position(Actor *actor, s32 attachment, s32 position) 
     matrix_transform_offsets((s32 *) &offset, &destination,
                   (s32)&actor->jointMatrices[gShotgunJoint], 1);
 }
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
 void shotgun_rumble(Actor *shooter) {
-    Game205C90EffectParams packet;
+    RumbleEffectParams packet;
 
     if (shooter->camera != 0) {
         packet.flags = 1;

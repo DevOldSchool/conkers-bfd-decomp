@@ -8,9 +8,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-void func_150B6450(s32 arg0, s32 arg1, u8 arg2) {
-    if (arg2 == 0x4A) {
-        effect_destroy((u8 *)arg0);
+void electric_arc_chain_destroy_on_4a(s32 chain, s32 arg1, u8 eventId) {
+    if (eventId == 0x4A) {
+        effect_destroy((u8 *)chain);
     }
 }
 

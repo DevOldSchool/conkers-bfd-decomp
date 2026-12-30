@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_units_up_to_64_bytes.md
  */
 
-void func_150089D0(void) {
+void particle_emitter_reset_elapsed_steps(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {

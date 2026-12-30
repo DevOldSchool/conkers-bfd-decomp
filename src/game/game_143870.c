@@ -186,6 +186,6 @@ s32 placed_object_actor_spin_push(s32 centerX, s32 centerZ, s32 arg2, Actor *act
     result = actor->xz_velocity * cosine;
     return (s32)result;
 }
-void func_15116924(PlacedObject *arg0) {
+void placed_object_update_71_noop(PlacedObject *object) {
 
 }

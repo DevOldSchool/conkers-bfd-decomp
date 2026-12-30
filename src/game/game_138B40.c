@@ -127,7 +127,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
                         &gLevelAmbientLights[viewport][gFrameBufferIndex], &gLevelLightCount, 1, NULL, 0x25, gLevelLights);
     if (skip == 0) {
         if (gLevel != LEVEL_INTRO_CUTSCENE) {
-            if (D_800BEAAA != 0) {
+            if (gLevelTreeDrawEnabled != 0) {
                 gDPPipeSync(gdl++);
                 if (gCollisionTreesReady != 0) {
                     if (gLevel != LEVEL_W1_DINO_ARENA && gLevel != LEVEL_WMP_VOLCANO_RACE && gLevel != LEVEL_W1_VOLCANO_RACE) {
@@ -152,7 +152,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
                 } else {
                     gSPDisplayList(gdl++, gLevelDisplayLists[0]);
                 }
-            } else if (D_800BEAAA != 0) {
+            } else if (gLevelTreeDrawEnabled != 0) {
                 gdl = func_150A50C0(gLevelDisplayLists[0], gdl, gViewMatricesFloat + viewport * 64, 0, 0, 0);
             } else {
                 gSPDisplayList(gdl++, gLevelDisplayLists[0]);
@@ -160,10 +160,10 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
         }
         gdl = lights_write_commands(gdl, (struct Game18A8F0LightOutput *)gLevelLightBuffers[viewport],
                             gLevelLightMax, gLevelLightCount, &gLevelAmbientLights[viewport][gFrameBufferIndex]);
-        if (D_800B0E08 != NULL) {
+        if (gLevelThirdDisplayList != NULL) {
             gDPPipeSync(gdl++);
             gdl = render_set_tint_colors(gdl, 0xFF, 0xFF, viewport);
-            gSPDisplayList(gdl++, D_800B0E08);
+            gSPDisplayList(gdl++, gLevelThirdDisplayList);
         }
     }
     gdl = depth_samples_process(gdl, viewport);

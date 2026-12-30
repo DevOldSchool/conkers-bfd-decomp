@@ -462,7 +462,7 @@ s32 trail_motion_stop_on_hit(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return 1;
 }
 
-typedef struct Game175250PrimaryPacket {
+typedef struct CutsceneTrailParams {
     f32 x;
     f32 y;
     f32 z;
@@ -472,46 +472,46 @@ typedef struct Game175250PrimaryPacket {
     u8 updateCallback3;
     s8 capacity;
     u8 unk_16[2];
-} Game175250PrimaryPacket;
+} CutsceneTrailParams;
 
-void func_15148F1C(u8 texture, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
-                    s32 arg5, s32 arg6, f32 arg7, s16 timer, f32 width,
-                    f32 gravity, u8 arg11) {
-    f32 amount;
-    Game175250PrimaryPacket primary;
-    TrailMotionParams secondary;
-    f32 channel0;
-    f32 channel1;
-    f32 channel2;
-    f32 channel3;
+void cutscene_create_angled_trail(u8 texture, f32 x, f32 y, f32 z, s32 extraCapacity,
+                    s32 yaw, s32 pitch, f32 speed, s16 timer, f32 width,
+                    f32 gravity, u8 eventKey) {
+    f32 horizontalSpeed;
+    CutsceneTrailParams trail;
+    TrailMotionParams motion;
+    f32 pitchCos;
+    f32 pitchSin;
+    f32 yawCos;
+    f32 yawSin;
     TrailRenderParams colors;
 
-    channel0 = effect_cos_byte((u8)arg6);
-    channel1 = effect_cos_byte((u8)(arg6 - 0x40));
-    channel2 = effect_cos_byte((u8)arg5);
-    channel3 = effect_cos_byte((u8)(arg5 - 0x40));
+    pitchCos = effect_cos_byte((u8)pitch);
+    pitchSin = effect_cos_byte((u8)(pitch - 0x40));
+    yawCos = effect_cos_byte((u8)yaw);
+    yawSin = effect_cos_byte((u8)(yaw - 0x40));
 
-    primary.callbackSet = 1;
-    primary.flags = 1;
-    secondary.intensity = 0xFF;
-    secondary.flags = 8;
-    secondary.texture = texture;
+    trail.callbackSet = 1;
+    trail.flags = 1;
+    motion.intensity = 0xFF;
+    motion.flags = 8;
+    motion.texture = texture;
     if (texture == 0xA) {
-        secondary.flags = 0x28;
+        motion.flags = 0x28;
     }
 
-    primary.x = arg1;
-    primary.y = arg2;
-    primary.z = arg3;
-    secondary.width = width;
-    secondary.gravity = gravity;
-    amount = arg7 * channel0;
-    secondary.velocity.x = amount * channel3;
-    secondary.velocity.y = -arg7 * channel1;
-    secondary.alpha = 0xFF;
-    secondary.velocity.z = amount * channel2;
-    primary.capacity = arg4 + 3;
-    primary.timer = timer;
+    trail.x = x;
+    trail.y = y;
+    trail.z = z;
+    motion.width = width;
+    motion.gravity = gravity;
+    horizontalSpeed = speed * pitchCos;
+    motion.velocity.x = horizontalSpeed * yawSin;
+    motion.velocity.y = -speed * pitchSin;
+    motion.alpha = 0xFF;
+    motion.velocity.z = horizontalSpeed * yawCos;
+    trail.capacity = extraCapacity + 3;
+    trail.timer = timer;
 
     colors.renderFlags = 0;
     colors.geometrySet = 1;
@@ -522,8 +522,8 @@ void func_15148F1C(u8 texture, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
     colors.renderFlags3 = 0x20;
     colors.primMode = 0;
     colors.envMode = 9;
-    trail_effect_create_with_motion((TrailEffectParams *)&primary, &secondary, 0, 1, 0, 0, 0, 0, 0, 0, 0,
-                  &colors, 0, arg11, 1);
+    trail_effect_create_with_motion((TrailEffectParams *)&trail, &motion, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+                  &colors, 0, eventKey, 1);
 }
 s32 trail_motion_fade(TrailEffect *arg0) {
     s32 var_v1;

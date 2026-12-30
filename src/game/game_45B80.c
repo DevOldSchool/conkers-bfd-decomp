@@ -278,7 +278,7 @@ s32 fade_is_finished(s32);
 void fade_update(s32);
 /* Both callers load a0 before the jal (view_begin_frame: or a0,s0,zero; level_load:
  * or a0,zero,zero) although the definition in game_487D0.c ignores it. */
-void func_1501B640(s32);
+void view_prepare_light_direction(s32);
 void view_begin_frame(s16 arg0) {
     Camera *sp24;
 
@@ -287,7 +287,7 @@ void view_begin_frame(s16 arg0) {
     if ((fade_is_finished(arg0) == 0) && (gPaused == 0)) {
         fade_update(arg0);
     }
-    func_1501B640(arg0);
+    view_prepare_light_direction(arg0);
     D_800D3674 = (sp24->pitch < 0.0f) ? -0x3E8 : 0x1388;
     player_update_warp(arg0);
     gLastActivity = 0;
@@ -360,7 +360,7 @@ void cutscene_check_end(s32);
 void view_update_leaf(s32);
 void view_multiply_matrices(s32);
 void placed_object_update_visibility(s32);
-void func_1511FC20(s32);
+void frame_buffer_index_noop(s32);
 void motion_trails_update(s32);
 void fog_update_sky_color(s32);
 void cutscene_run_events(s32, s32);
@@ -409,7 +409,7 @@ s32 level_update(void) {
     placed_object_update_visibility(0);
     level_update_scenery(gLevel, 0);
     func_1501C860();
-    func_1511FC20(gFrameBufferIndex);
+    frame_buffer_index_noop(gFrameBufferIndex);
     motion_trails_update(0);
     if (gPaused == 0) {
         effect_call_frame_callbacks();

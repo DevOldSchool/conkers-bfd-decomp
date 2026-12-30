@@ -210,13 +210,13 @@ void event_create_explosion_with_fragments(void) {
     }
 }
 
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
 void tank_factory_explode_target(void *zone, u8 eventKey, s32 group) {
     Vec3f position;
     f32 random;
     f32 halfHeight;
-    Game205C90EffectParams rumble;
+    RumbleEffectParams rumble;
     f32 size;
     u8 index;
 

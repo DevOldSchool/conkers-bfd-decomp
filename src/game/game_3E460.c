@@ -23,5 +23,5 @@ void level_w3_haunted_house_init(void) {
     gHauntedHouseScrollHandles[3] = texture_scroll_add_to_object(placed_object_find_by_id(0xF9),
         gHauntedHouseObjectScrollTexture, 1, -1, 0, 0, 0);
     collision_select_layer(0);
-    D_800D9A40 = (s16 *)spatial_tree_find_leaf(0x1500, 0x700);
+    gHauntedHouseLeafViewMask = (s16 *)spatial_tree_find_leaf(0x1500, 0x700);
 }

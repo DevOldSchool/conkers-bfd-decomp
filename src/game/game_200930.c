@@ -832,38 +832,39 @@ void explosion_shake_views(Vec3f *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4,
         camera_shake_effect_create(arg4, i, (void *)(s32)&data, arg5, group);
     }
 }
-u8 *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+u8 *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
-void explosion_rumble_create(void *arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
-                   s16 arg5, s32 arg6, s32 arg7) {
+void explosion_rumble_create(void *position, f32 fullDistance, f32 falloffDistance, f32 falloffPerUnit,
+                             s16 durationBase,
+                   s16 durationRange, s32 arg6, s32 arg7) {
     struct {
-        Game205C90EffectParams descriptor;
-        Game200930EventPayload payload;
+        RumbleEffectParams descriptor;
+        RumbleDistance payload;
         u32 pad54;
     } locals;
-    u8 *temp_v0;
-    s32 var_s0;
+    u8 *effect;
+    s32 view;
 
-    locals.payload.position = *(Vec3f *)arg0;
-    locals.payload.value1 = arg1;
-    locals.payload.value2 = arg2;
+    locals.payload.position = *(Vec3f *)position;
+    locals.payload.fullDistance = fullDistance;
+    locals.payload.falloffDistance = falloffDistance;
     locals.descriptor.flags = 1;
-    locals.payload.value3 = arg3;
+    locals.payload.falloffPerUnit = falloffPerUnit;
     locals.descriptor.timer =
-        (s16)((random_u32() % (u32)(arg5 + 1)) + arg4);
+        (s16)((random_u32() % (u32)(durationRange + 1)) + durationBase);
     locals.descriptor.strength = 0;
     locals.descriptor.updateCallback = 0;
-    var_s0 = 0;
+    view = 0;
     if ((gViewLastIndex + 1) > 0) {
         do {
-            locals.descriptor.viewMask = 1 << var_s0;
-            locals.payload.index = var_s0;
-            temp_v0 = rumble_effect_create(&locals.descriptor, 0x1C, 0xFF, 0);
-            if (temp_v0 != 0) {
-                memcpy(temp_v0 + 0x18, &locals.payload, 0x1CU);
+            locals.descriptor.viewMask = 1 << view;
+            locals.payload.view = view;
+            effect = rumble_effect_create(&locals.descriptor, 0x1C, 0xFF, 0);
+            if (effect != 0) {
+                memcpy(effect + 0x18, &locals.payload, 0x1CU);
             }
-            var_s0 += 1;
-        } while (gViewLastIndex >= var_s0);
+            view += 1;
+        } while (gViewLastIndex >= view);
     }
 }
 typedef struct {

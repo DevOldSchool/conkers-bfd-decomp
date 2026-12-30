@@ -14,7 +14,7 @@ s32 actor_check_death(u8 *);
 void actor_run_script_movement(u8 *);
 void actor_update_stunned(u8 *, f32);
 void actor_update_physics(Actor *);
-void func_150AFC68(s32, s32, s32, s32, u8, s32);
+void particle_emitter_create_at_actor_joint(s32, s32, s32, s32, u8, s32);
 void actor_approach_target_scale(Actor *);
 void actor_update_scripted_model(u8 *);
 void actor_update_carried(u8 *);
@@ -26,8 +26,8 @@ void actor_update_scripted_movement(Actor *owner) {
     flags = owner->taskAttributes;
     if (flags & 0x80) {
         owner->taskAttributes = flags & ~0x80;
-        func_150AFC68(gDebugActorIndex, 3, 0x3FC, 6, 0xFF, 0);
-        func_150AFC68(gDebugActorIndex, 2, 0x3FC, 6, 0xFF, 0);
+        particle_emitter_create_at_actor_joint(gDebugActorIndex, 3, 0x3FC, 6, 0xFF, 0);
+        particle_emitter_create_at_actor_joint(gDebugActorIndex, 2, 0x3FC, 6, 0xFF, 0);
     }
     if ((gCutsceneState[0] != 1) || ((gCutsceneUpdateAllActors[0] != 0) && (cutscene_controls_actor(owner) == 0))) {
         actor_approach_target_scale(owner);

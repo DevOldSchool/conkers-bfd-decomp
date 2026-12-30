@@ -6,15 +6,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_compact_multi_function_units.md
  */
 
-void effect_lists_reset(s32 arg0) {
+void effect_lists_reset(s32 selector) {
     s32 start = 0;
     s32 end = 104;
     s32 row;
     s32 column;
 
-    if (arg0 == 1) {
+    if (selector == 1) {
         end = 101;
-    } else if (arg0 == 2) {
+    } else if (selector == 2) {
         start = 101;
     }
 
@@ -25,31 +25,31 @@ void effect_lists_reset(s32 arg0) {
     }
 }
 
-typedef void (*Game35D20Callback)(void);
+typedef void (*EffectResetCallback)(void);
 
-void func_15008930(s32 arg0) {
-    Game35D20Callback *sp2C;
-    Game35D20Callback *var_s1;
-    s32 var_s0;
-    s32 var_s2;
+void effect_run_reset_callbacks(s32 selector) {
+    EffectResetCallback *callbacks;
+    EffectResetCallback *callback;
+    s32 index;
+    s32 count;
 
-    if (arg0 == 1) {
-        sp2C = &D_80082BD0;
-        var_s2 = 1;
-    } else if (arg0 == 2) {
-        sp2C = &D_80082BD4;
-        var_s2 = 1;
+    if (selector == 1) {
+        callbacks = &gEffectResetCallback1;
+        count = 1;
+    } else if (selector == 2) {
+        callbacks = &gEffectResetCallback2;
+        count = 1;
     } else {
-        var_s2 = 0;
+        count = 0;
     }
-    var_s0 = 0;
-    if (var_s2 > 0) {
-        var_s1 = sp2C;
+    index = 0;
+    if (count > 0) {
+        callback = callbacks;
         do {
-            (*var_s1)();
-            var_s0 += 1;
-            var_s1 += 1;
-        } while (var_s0 != var_s2);
+            (*callback)();
+            index += 1;
+            callback += 1;
+        } while (index != count);
     }
     gRenderLastTexture = -1;
 }
@@ -58,7 +58,7 @@ void func_15008930(s32 arg0) {
  * This unit's complete .data section, 0x80082BD0-0x80082BD8 plus end-of-object padding to 0x80082BE0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void func_150089D0(void);
+void particle_emitter_reset_elapsed_steps(void);
 
-void (*D_80082BD0)(void) = func_150089D0;
-void (*D_80082BD4)(void) = func_150089D0;
+void (*gEffectResetCallback1)(void) = particle_emitter_reset_elapsed_steps;
+void (*gEffectResetCallback2)(void) = particle_emitter_reset_elapsed_steps;

@@ -7,7 +7,7 @@
  */
 
 void rumble_stop_all(void);
-void func_15016680(void);
+void respawn_clear_points(void);
 
 void level_request_change(s32 request, s32 level, s32 entrance, s32 viewMode, s32 playerMask) {
     rumble_stop_all();
@@ -36,7 +36,7 @@ void level_request_change(s32 request, s32 level, s32 entrance, s32 viewMode, s3
         case 3:
             if (gMultiplayer == 0) {
                 gLevelChange = 4;
-                func_15016680();
+                respawn_clear_points();
             }
             break;
         case 5:

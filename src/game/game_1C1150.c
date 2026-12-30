@@ -242,7 +242,7 @@ void actor_impact_start_bite_blood(u8 *arg0, Game1C1150Event *arg1, s8 *arg2) {
             break;
     }
 }
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
 void actor_impact_blood_burst(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
     Vec3f position;
@@ -265,7 +265,7 @@ void actor_impact_blood_burst(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
         LiquidTrailEmission config;
         LiquidTrailAngles angles;
         u8 scratch[0x24];
-        Game205C90EffectParams event;
+        RumbleEffectParams event;
 
         collision_get_actor_ground(scratch, arg1);
         config.position = position;
@@ -733,10 +733,10 @@ void actor_impact_burst_dead_player(Actor *attacker, Actor *target, s32 action) 
     }
 }
 
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
 void actor_impact_rumble_view_0(s32 attacker, s32 target, s32 action) {
-    Game205C90EffectParams packet;
+    RumbleEffectParams packet;
 
     packet.flags = 1;
     packet.timer = (random_u32() % 11U) + 0x14;

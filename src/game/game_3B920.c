@@ -74,7 +74,7 @@ void effects_init_level(s32 level) {
  */
 void (*gLevelInitCallbacks[])(void) = {
     NULL, level_the_windmill_init, level_w2_boilerroom_init, level_w1_barn_inside_init, level_w1_barn_outside_init, level_w1_bronto_cavern_init, level_w2_outside_molehole_init,
-    func_150106A0, level_w1_dog_fish_init, level_w1_barn_arena_init, level_w2_tank_factory_init, level_w1_cog_land_init, level_w1_dino_arena_init,
+    level_init_7_noop, level_w1_dog_fish_init, level_w1_barn_arena_init, level_w2_tank_factory_init, level_w1_cog_land_init, level_w1_dino_arena_init,
     level_w5_throne_room_init, level_wmp_heist_init, level_w2_harbour_init, level_w2_lifttunnel_init, level_frontend_init, level_w2_warboss_init,
     level_w1_poo_cabin_init, level_w2_canyon_init, level_w1_training_init, level_w2_machinegunnest_init, level_w2_lab_init, level_w1_volcano_race_init,
     level_wmp_volcano_race_init, level_wmp_main_war_init, level_w1_rock_solid_init,

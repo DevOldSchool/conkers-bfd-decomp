@@ -8,7 +8,7 @@
  */
 
 void heavy_footstep_queue_init(void);
-void func_15008A10(void);
+void debris_reset_targets(void);
 void func_15012770(void);
 void bzero(void *, s32);
 
@@ -17,13 +17,13 @@ void level_reset_effect_state(void) {
     s32 j;
 
     heavy_footstep_queue_init();
-    func_15008A10();
+    debris_reset_targets();
     func_15012770();
     for (i = 0; i < 20; i++) {
         gEmissionPointUsers[i] = 0;
     }
     D_800D9921 = 0;
-    D_800D9920 = 0;
+    gEventEffect2Flag = 0;
     for (j = 0; j < 14; j++) {
         D_800D9928[j] = 0;
         D_800D9938[j] = 0;
@@ -48,7 +48,7 @@ void level_reset_effect_state(void) {
     gHauntedHouseScrollHandles = 0;
     gDriftingModelsRequested = 0;
 }
-void func_1500E70C(s32 level) {
+void level_reset_beach_event_state(s32 level) {
     if (level == LEVEL_WMP_BEACH) {
         level_reset_event_zones_and_sound_cooldowns();
     }

@@ -573,7 +573,7 @@ s32 zone_register_tracer_origin(Zone *zone) {
     return 1;
 }
 
-s32 func_1501407C(s32 arg0) {
+s32 zone_reset_type12_effect_3(s32 arg0) {
     D_800D987C = 0;
     return 1;
 }
@@ -629,24 +629,24 @@ s32 zone_create_rising_beam_scatter(Zone *zone) {
                   -10000.0f, 100.0f, -1, 0xFF, 1);
     return 1;
 }
-typedef struct Game4049014210Packet {
-    f32 value;
+typedef struct RedArcEmitterParams {
+    f32 accumulator;
     void *owner;
-    u8 active;
-    u8 pad9[3];
-} Game4049014210Packet;
+    u8 flags;
+    u8 unk_9[3];
+} RedArcEmitterParams;
 
-s32 func_15014220(Zone *zone) {
-    Game4049014210Packet packet;
-    TimedEffect *temp_v0;
+s32 zone_create_red_arc_emitter(Zone *zone) {
+    RedArcEmitterParams packet;
+    TimedEffect *effect;
 
     zone->flags |= 4;
-    packet.active = 1;
+    packet.flags = 1;
     packet.owner = zone;
-    packet.value = 0.0f;
-    temp_v0 = timer_callback_object_create(0x12C, -1, 0x26, -1, 0, 0x24, 0xC, 0xFF, 0);
-    if (temp_v0 != NULL) {
-        memcpy(temp_v0 + 1, &packet, 0xC);
+    packet.accumulator = 0.0f;
+    effect = timer_callback_object_create(0x12C, -1, 0x26, -1, 0, 0x24, 0xC, 0xFF, 0);
+    if (effect != NULL) {
+        memcpy(effect + 1, &packet, 0xC);
     }
     return 1;
 }
@@ -1051,18 +1051,18 @@ s32 zone_create_electric_effect(Zone *arg0) {
     }
     return 1;
 }
-typedef struct Game15354Packet {
+typedef struct ElectricRectangleParams {
     void *owner;
-    s16 index;
-    f32 elapsed;
+    s16 timer;
+    f32 pending;
     Vec3f corners[4];
     Vec3f edges[4];
-    s32 region;
-    s32 zero;
-} Game15354Packet;
+    s32 visibility;
+    s32 sourceActor;
+} ElectricRectangleParams;
 
 void zone_create_electric_rectangle(Zone *zone) {
-    Game15354Packet packet;
+    ElectricRectangleParams packet;
     TimedEffect *result;
     Vec3f origin;
     Vec3f corners[4];
@@ -1070,8 +1070,8 @@ void zone_create_electric_rectangle(Zone *zone) {
     u8 index;
 
     packet.owner = zone;
-    packet.index = -1;
-    packet.elapsed = 0.0f;
+    packet.timer = -1;
+    packet.pending = 0.0f;
     zone->disabled = 1;
     origin.x = zone->x;
     origin.y = zone->y;
@@ -1111,8 +1111,8 @@ void zone_create_electric_rectangle(Zone *zone) {
     packet.edges[3].y = packet.corners[0].y - packet.corners[3].y;
     packet.edges[3].z = packet.corners[0].z - packet.corners[3].z;
     collision_select_layer(0);
-    packet.region = spatial_tree_find_leaf(zone->x, zone->z);
-    packet.zero = 0;
+    packet.visibility = spatial_tree_find_leaf(zone->x, zone->z);
+    packet.sourceActor = 0;
     result = timer_callback_object_create(300, -1, 0x3D, -1, 0, 0x2E, sizeof(packet), 0xFF, 0);
     if (result != NULL) {
         memcpy(result + 1, &packet, sizeof(packet));
@@ -1199,7 +1199,7 @@ s32 (*gZoneType3Callbacks[])(Zone *) = {
     (ZoneSubtypeCallback)zone_register_weighted_area, (ZoneSubtypeCallback)zone_create_green_vapor_emitter, NULL, NULL,
     (ZoneSubtypeCallback)zone_create_life_pickup, zone_create_flame, NULL,
     (ZoneSubtypeCallback)zone_register_tracer_origin, (ZoneSubtypeCallback)zone_create_ground_beam_emitter,
-    (ZoneSubtypeCallback)func_15014220, (ZoneSubtypeCallback)zone_register_event_27,
+    (ZoneSubtypeCallback)zone_create_red_arc_emitter, (ZoneSubtypeCallback)zone_register_event_27,
     (ZoneSubtypeCallback)zone_create_electric_danger, NULL,
      (ZoneSubtypeCallback)spray_emitter_create_across_diameter,
 };
@@ -1209,7 +1209,7 @@ ZoneBobbingSpawner gZoneBobbingSpawners[] = {
     (ZoneBobbingSpawner)zone_spawn_from_fourteen_models, (ZoneBobbingSpawner)zone_spawn_red_bobbing_sprites,
 };
 s32 (*gZoneType12EffectCallbacks[])(Zone *) = {
-    (ZoneSubtypeCallback)zone_store_flamethrower_zone, NULL, NULL, (ZoneSubtypeCallback)func_1501407C,
+    (ZoneSubtypeCallback)zone_store_flamethrower_zone, NULL, NULL, (ZoneSubtypeCallback)zone_reset_type12_effect_3,
     zone_create_flame_column, (ZoneSubtypeCallback)zone_create_electric_effect, NULL, NULL,
     (ZoneSubtypeCallback)zone_create_electric_effect, (ZoneSubtypeCallback)zone_create_damage_stages, NULL, NULL,
 };

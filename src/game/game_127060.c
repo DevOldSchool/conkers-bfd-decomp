@@ -40,7 +40,7 @@ typedef struct MillionModelPosition {
 } MillionModelPosition;
 
 void *memcpy(void *, const void *, u32);
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
@@ -223,7 +223,7 @@ void twin_jets_create_timed(Actor *owner, u8 eventKey, s32 group) {
         }
     }
     {
-        Game205C90EffectParams event;
+        RumbleEffectParams event;
 
         event.flags = 1;
         event.timer = 0x46;

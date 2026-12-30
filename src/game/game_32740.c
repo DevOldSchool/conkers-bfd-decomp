@@ -31,7 +31,7 @@ void cameras_init_level(s32 resource, s32 mode) {
     for (index = 0; index <= (u32)gViewLastIndex; index++) {
         Camera *view = &gCameras[index];
 
-        D_800BE2B0[index] = (u16 *)memory_alloc(gScreenWidth * 2, 1, 2, 0);
+        gCameraRowDepths[index] = (u16 *)memory_alloc(gScreenWidth * 2, 1, 2, 0);
         camera_init(view, index, resource, mode);
         gCameraSnapFrames[index] = 0;
     }
@@ -122,7 +122,7 @@ void camera_init(Camera *view, u32 index, s16 resource, s32 mode) {
     state->savedPosition = state->position;
     state->cameraRadius = 50.0f;
     state->pitchOverride = 999.0f;
-    state->rowDepths = D_800BE2B0[state->viewIndex];
+    state->rowDepths = gCameraRowDepths[state->viewIndex];
     gCameraIgnoredSceneEnds = 0;
     gCutsceneIsGeneric = 0;
     gCameraSceneFirstPersonView[state->viewIndex] = 0;

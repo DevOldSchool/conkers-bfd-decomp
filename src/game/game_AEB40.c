@@ -254,7 +254,7 @@ void actor_apply_shot_part_damage(Actor *actor, u16 priority, u8 distant) {
 }
 void actor_shot_part_hit_noop(f32, f32, f32, s32);
 void actor_dispatch_projectile_effect(void *, s32, s32);
-void func_150D728C(void *, void *, f32 *, u8, s32);
+void explosion_create_with_particle_streams(void *, void *, f32 *, u8, s32);
 s32 tank_factory_test_shot_segment(Vec3f *, f32 *, void *);
 void shot_create_surface_impact(void *, f32 *, void *, s32, u8, s32);
 void vector_to_yaw_pitch(void *, f32 *, f32 *);
@@ -265,7 +265,7 @@ void actor_play_voice_sound(s32, void *);
 void actor_play_sound(s32, void *);
 void actor_create_head_burst(void *, u8, s32);
 void actor_create_hit_effects(void *, void *, void *, void *, u8, s32);
-void func_150D7120(void *, u8, s32);
+void explosion_create_with_particle_spread(void *, u8, s32);
 s32 actor_take_hit(void *, s32, u16, s32);
 
 s32 shot_apply_hit(Actor *shooter, ShotRayHit *shot, u32 attackIndex) {
@@ -309,7 +309,7 @@ s32 shot_apply_hit(Actor *shooter, ShotRayHit *shot, u32 attackIndex) {
             break;
         case 13:
             effect = -1;
-            func_150D728C(shot->surface, &shot->hit, &shot->end.x, 0xFF, 1);
+            explosion_create_with_particle_streams(shot->surface, &shot->hit, &shot->end.x, 0xFF, 1);
             break;
         case 5:
             if (gLevel == LEVEL_W2_TANK_FACTORY) {
@@ -431,7 +431,7 @@ s32 shot_apply_hit(Actor *shooter, ShotRayHit *shot, u32 attackIndex) {
         actor_create_hit_effects(shot->actor, &shot->hit, &shot->point, &shot->end, 0xFF, 1);
     }
     if (D_80099AD1 == &D_80099AC4[attackIndex]) {
-        func_150D7120(&shot->hit, 0xFF, 1);
+        explosion_create_with_particle_spread(&shot->hit, 0xFF, 1);
     }
     if (alive == 0) {
         actor_take_hit(actor, attackMove | 0x80000, (yaw - 90.0f) * 182.04445f, shooter - gActors);
@@ -687,7 +687,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
             actor->removeBelowY = actor->y_position - 500.0f;
         }
         if (actor->noShoveFlags & 0x800000) {
-            D_800C67F0 = 1;
+            gActorCullCandidateSeen = 1;
         }
         actor->zoneSetId = spawnRecord->zoneSetId;
         actor->drawFlags = spawnRecord->drawFlags;

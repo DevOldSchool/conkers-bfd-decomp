@@ -13,11 +13,11 @@ f32 random_fraction(void);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
 void placed_object_transform_points(void *, Vec3f *, Vec3f *, s32);
 
-void func_1518CD20(void *arg0, u8 arg1, s32 group) {
+void lift_emit_semicircle_sprites(void *lift, u8 eventKey, s32 group) {
     u8 *result;
     SpriteEffectParams spawn;
-    Vec3f *points;
-    Vec3f *transformed;
+    Vec3f *localPoints;
+    Vec3f *worldPoints;
     s32 flags;
     f32 extra;
     s16 count;
@@ -28,25 +28,26 @@ void func_1518CD20(void *arg0, u8 arg1, s32 group) {
 
     count = remaining = random_u32() % 11U + 25;
     if (count > 0) {
-        points = memory_alloc_block((count + 1) * sizeof(Vec3f), 3, 1, 0, 1);
-        transformed = memory_alloc_block((count + 1) * sizeof(Vec3f), 3, 1, 0, 1);
-        if (points == NULL || transformed == NULL) {
+        localPoints = memory_alloc_block((count + 1) * sizeof(Vec3f), 3, 1, 0, 1);
+        worldPoints = memory_alloc_block((count + 1) * sizeof(Vec3f), 3, 1, 0, 1);
+        if (localPoints == NULL || worldPoints == NULL) {
             return;
         }
         i = 0;
         if (count > 0) {
             do {
-                math_polar_to_xz(random_fraction() * 3.1415927f + 3.1415927f, 114.0f, &points[i].x, &points[i].z);
-                points[i].x += 111.0f;
-                points[i].y = -90.0f;
+                math_polar_to_xz(random_fraction() * 3.1415927f + 3.1415927f, 114.0f, &localPoints[i].x,
+                                 &localPoints[i].z);
+                localPoints[i].x += 111.0f;
+                localPoints[i].y = -90.0f;
                 i++;
             } while (i < count);
             i = 0;
         }
-        points[count].x = 111.0f;
-        points[count].y = -90.0f;
-        points[count].z = 0.0f;
-        placed_object_transform_points(arg0, points, transformed, count + 1);
+        localPoints[count].x = 111.0f;
+        localPoints[count].y = -90.0f;
+        localPoints[count].z = 0.0f;
+        placed_object_transform_points(lift, localPoints, worldPoints, count + 1);
         spawn.texture = 0x6C;
         spawn.modes = 0x5103;
         spawn.geometrySet = 0x200005;
@@ -96,13 +97,13 @@ void func_1518CD20(void *arg0, u8 arg1, s32 group) {
             spawn.resizeTime = spawn.timer = random_u32() % 26U + 25;
             spawn.halfHeight = random_fraction() * 105.0f + 150.0f;
             spawn.halfWidth = spawn.halfHeight;
-            spawn.position = transformed[i];
-            spawn.velocity.x = (transformed[i].x - transformed[count].x) * speed;
-            spawn.velocity.y = (transformed[i].y - transformed[count].y) * speed;
-            spawn.velocity.z = (transformed[i].z - transformed[count].z) * speed;
+            spawn.position = worldPoints[i];
+            spawn.velocity.x = (worldPoints[i].x - worldPoints[count].x) * speed;
+            spawn.velocity.y = (worldPoints[i].y - worldPoints[count].y) * speed;
+            spawn.velocity.z = (worldPoints[i].z - worldPoints[count].z) * speed;
             spawn.gravity = (random_fraction() * 880.0f + 13.0f) * 0.001f;
             spawn.alpha = random_u32() % 176U + 80;
-            result = sprite_effect_create_with_ground(&spawn, 1, 0, 4, arg1, group);
+            result = sprite_effect_create_with_ground(&spawn, 1, 0, 4, eventKey, group);
             if (result != NULL) {
                 memcpy(result + 0xA8, &extra, 4);
             }

@@ -2347,7 +2347,7 @@ s32 flamethrower_trail_update_points(CharacterFlamethrowerActor *arg0) {
 }
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 vector_get_perpendiculars(f32 *, Vec3f *, Vec3f *);
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
 s32 flamethrower_trail_update_emit(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
@@ -2596,7 +2596,7 @@ s32 flamethrower_trail_update_emit(CharacterFlamethrowerActor *arg0) {
     if ((state->flags150 & 8) && identity->camera != NULL) {
         state->unk_152 -= gFrameTicks;
         if (state->unk_152 < 0) {
-            Game205C90EffectParams event;
+            RumbleEffectParams event;
 
             event.flags = 1;
             event.timer = random_u32() % 21U + 20;

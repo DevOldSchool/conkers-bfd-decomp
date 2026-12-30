@@ -545,7 +545,7 @@ s32 collision_get_level_height(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
 SpatialNode *spatial_tree_find_leaf(s32, s32);
 s32 spatial_tree_leaf_index(SpatialNode *);
 void visibility_decode_row(s32);
-void func_150F33F8(s32);
+void haunted_house_update_leaf_visibility(s32);
 
 void view_update_leaf(s32 view) {
     SpatialNode *node;
@@ -567,7 +567,7 @@ void view_update_leaf(s32 view) {
         visibility_decode_row(view);
     }
     if (gLevel == LEVEL_W3_HAUNTED_HOUSE) {
-        func_150F33F8(view);
+        haunted_house_update_leaf_visibility(view);
     }
 }
 SpatialNode *spatial_tree_find_leaf(s32 x, s32 z) {

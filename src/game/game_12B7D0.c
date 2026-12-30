@@ -133,10 +133,10 @@ void gun_get_joint_position(void *, f32 *, f32 *, u8, f32);
 void gun_smoke_get_position_2(s32 actor, s32 attachment, s32 position) {
     gun_get_joint_position((void *) actor, (f32 *) position, (f32 *) &gGunSlot2MuzzleOffset, gGunSlot2Joint, 0.0f);
 }
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
 void gun_slot_2_rumble(Actor *shooter) {
-    Game205C90EffectParams packet;
+    RumbleEffectParams packet;
 
     if (shooter->camera != 0) {
         packet.flags = 1;

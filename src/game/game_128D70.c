@@ -349,12 +349,12 @@ void actor_gunfire_create(Actor *gun, Actor *rider, u8 skipRider, u8 animationId
         }
     }
 }
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
 void actor_gunfire_update(TimedEffect *effect) {
     Actor *gun;
     GunfireState *fire;
-    Game205C90EffectParams event;
+    RumbleEffectParams event;
     ActorExtension *riderExtension;
 
     gun = *(Actor **)(effect + 1);

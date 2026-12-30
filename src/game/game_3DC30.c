@@ -7,12 +7,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_next_compact_units.md
  */
 
-void func_15177410(u8, u8, s16, s16, s16, f32, u16, f32, s8, s8, u8, u8, u8, u8, u8, u8);
+void vertex_effect_create(u8, u8, s16, s16, s16, f32, u16, f32, s8, s8, u8, u8, u8, u8, u8, u8);
 
 void level_w2_warboss_init(void) {
-    func_15177410(1, 0xFF, 0, 0x6C, 0, 0.0f, 0x3A98, 80.0f,
+    vertex_effect_create(1, 0xFF, 0, 0x6C, 0, 0.0f, 0x3A98, 80.0f,
                   0x4D, 0xF, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F);
-    func_15177410(0, 0xFF, 0x19E4, 0x6C, 0, 0.0f, 0x3A98, 80.0f,
+    vertex_effect_create(0, 0xFF, 0x19E4, 0x6C, 0, 0.0f, 0x3A98, 80.0f,
                   0x4D, 0xF, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F);
 }
 typedef struct Game3DC30Packet {
@@ -31,7 +31,7 @@ void level_w2_canyon_init(void) {
     CanyonBeamRequest request;
     struct37 *emitter;
 
-    func_15177410(0x10, 0xE9, -437, 0x463, -0xCBF, 90.0f, 15000, 36.0f, 0x4D, 15, 127, 127, 127, 127, 127, 127);
+    vertex_effect_create(0x10, 0xE9, -437, 0x463, -0xCBF, 90.0f, 15000, 36.0f, 0x4D, 15, 127, 127, 127, 127, 127, 127);
     {
         void (*callback)(s32, s32, s32) = canyon_handle_rocket_impact;
 

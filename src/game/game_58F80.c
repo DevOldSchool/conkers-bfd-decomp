@@ -122,7 +122,7 @@ void actor_prepare_for_draw(Actor *actor, s32 actorIndex) {
     actor_blend_morph_vertices(actor->morph, actor->morphDuration, actorIndex);
 }
 void bzero(void *, s32);
-void func_1503F964(void);
+void actor_advance_cull_candidate(void);
 void actor_prepare_for_draw(Actor *, s32);
 void actor_update_platform_riders(void);
 void actor_save_platform_matrices(Actor *);
@@ -141,7 +141,7 @@ void actor_prepare_all_for_draw(void) {
     s32 count;
     s32 maximum;
 
-    func_1503F964();
+    actor_advance_cull_candidate();
     gActorMatricesFixed = 0;
     maximum = 0;
     gActorPlatformMask = 0;

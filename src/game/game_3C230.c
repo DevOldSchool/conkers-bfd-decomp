@@ -7,11 +7,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_compact_multi_function_units.md
  */
 
-void func_15177410(u8, u8, s16, s16, s16, f32, u16, f32, s8, s8, u8, u8, u8, u8, u8, u8);
+void vertex_effect_create(u8, u8, s16, s16, s16, f32, u16, f32, s8, s8, u8, u8, u8, u8, u8, u8);
 void barn_arena_create_sparking_walls(void);
 
 void level_w1_barn_arena_init(void) {
-    func_15177410(1, 0xD8, -0xDAC, 0, 0x4BB, 0.0f, 0x3A98, 30.0f,
+    vertex_effect_create(1, 0xD8, -0xDAC, 0, 0x4BB, 0.0f, 0x3A98, 30.0f,
                   0x4D, 0xF, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F);
     barn_arena_create_sparking_walls();
 }

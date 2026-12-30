@@ -1441,7 +1441,7 @@ void actor_event_two_ground_puffs(void) {
 void particle_emitter_create_ground_single(s32, s32, u8, s32);
 void particle_emitter_create_ground_pair(s32, s32, s32, s32, u8, s32);
 void radial_spikes_create(f32, f32, f32, s32, s32, s32, f32, f32);
-void func_150AFDB0(void);
+void actor_destroy_group_zero_particle_emitters(void);
 void actor_fire_joint_2_or_3_tracers(s32);
 void actor_create_large_square_effect(void);
 void actor_create_small_square_effect(void);
@@ -1500,7 +1500,7 @@ void actor_event_ground_effect(void) {
         particle_emitter_create_ground_pair(gDebugActorIndex, 18, 12, 0, 0xFF, 0);
         return;
     case 13:
-        func_150AFDB0();
+        actor_destroy_group_zero_particle_emitters();
         break;
     }
 }
@@ -2850,10 +2850,10 @@ void actor_callback_start_gunfire(s32 arg0) {
     actor_gunfire_create(gActorCurrent, 0, 1, gActorCurrent->animationId.ub[1]);
 }
 void gun_slot_5_fire(u8 *, s32, s32);
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
 void actor_callback_fire_gun_slot_5(s32 arg0) {
-    Game205C90EffectParams packet;
+    RumbleEffectParams packet;
 
     gun_slot_5_fire((u8 *)gActorCurrent, 0xFF, 1);
     if (gActorCurrent->camera != 0) {
@@ -2870,7 +2870,7 @@ void actor_gun_fire_bullet(u8 *, s32, s32);
 void actor_gun_fire_slow_bullet(u8 *, s32, s32);
 
 void actor_callback_fire_carried_gun(s32 arg0) {
-    Game205C90EffectParams packet;
+    RumbleEffectParams packet;
 
     if (player_get_matrix_physics() != 0) {
         actor_gun_fire_slow_bullet((u8 *)gActorCurrent, 0xFF, 1);
@@ -4546,7 +4546,7 @@ ActorEventCallback *gActorEventCallbacks[] = {
     actor_event_set_turn_animation_set, actor_animation_shared_noop, actor_event_finish_climb_up,
         actor_event_set_gravity_tenths,
     actor_event_set_carried_script, actor_event_drop_carried, actor_event_allow_restart, actor_animation_shared_noop,
-    func_15155F3C, actor_event_set_child_flag, actor_event_set_player_has_hit, actor_event_set_immune,
+    action_marker_actor_event, actor_event_set_child_flag, actor_event_set_player_has_hit, actor_event_set_immune,
     actor_event_ground_puff, actor_event_mark_near_players, actor_event_copy_script_argument,
         actor_event_set_break_stun,
     actor_event_set_xz_velocity, actor_event_set_work_word_2, actor_event_set_hit_rule_set, actor_event_set_turn_steps,

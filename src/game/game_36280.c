@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_units_up_to_64_bytes.md
  */
 
-void func_15008DD0(void) {
+void model_morph_cache_reset(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {

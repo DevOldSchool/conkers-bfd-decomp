@@ -20,7 +20,7 @@ typedef struct JointImpactPoint {
 void camera_shake(Camera *, s32, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void arc_run_vertical_callback(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
 /* The point actor_create_joint_25_impact passes to matrix_transform_offset, which reads three floats.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
@@ -29,7 +29,7 @@ static const f32 sJoint25ImpactOffset[3] = { 58.0f, -30.0f, 0.0f };
 
 void actor_create_joint_25_impact(Actor *actor, u8 eventKey) {
     JointImpactPoint position;
-    Game205C90EffectParams packet;
+    RumbleEffectParams packet;
 
     if (actor != 0 && actor->jointMatrices != NULL) {
         camera_shake(&gCameras[gPlayerViewLastIndex], 6, 1);

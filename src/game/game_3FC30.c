@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_small_units_3D6F0_3FC30.md
  */
 
-void func_15012780(void) {
+void vertex_effects_reset(void) {
     s32 i;
 
     gVertexEffectCount = 0;

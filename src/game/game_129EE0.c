@@ -23,12 +23,12 @@ const s16 gActorStrikeBeamColors[4][5] = {
 
 void *camera_shake_effect_create(u8, u8, void *, u8, s32);
 void event_27_emit_zone_burst(u8);
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
 void event_27_create_effects(void) {
     s32 index;
-    Game205C90EffectParams spawn;
+    RumbleEffectParams spawn;
 
     event_27_emit_zone_burst(0);
     event_27_emit_zone_burst(1);

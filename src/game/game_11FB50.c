@@ -9,7 +9,7 @@
 
 s32 event_script_query(s32, s32, s32, ...);
 void camera_apply_distance_preset(u8 *);
-void func_150F2994(s32, s32);
+void level_w3_haunted_house_set_zones_disabled(s32, s32);
 
 void level_w3_haunted_house_camera_update(Camera *actor) {
     Actor *state;
@@ -17,7 +17,7 @@ void level_w3_haunted_house_camera_update(Camera *actor) {
 
     state = actor->actor;
     if (state->unk102 != 0 && state->stunned == 0) {
-        func_150F2994((s32)actor, 1);
+        level_w3_haunted_house_set_zones_disabled((s32)actor, 1);
         if (actor->movementMode != 0x100 && actor->zoneCommandApplied == 0) {
             if (camera_save_mode(actor, 0x80, 0, 0, CAMERA_SLOT_TRANSPORT) != 0) {
                 actor->availableModes |= 0x300400;
@@ -39,7 +39,7 @@ void level_w3_haunted_house_camera_update(Camera *actor) {
     } else {
         state->opacity = 0xFF;
         if (actor->actorContext == 0x3B) {
-            func_150F2994((s32)actor, 1);
+            level_w3_haunted_house_set_zones_disabled((s32)actor, 1);
             if (actor->movementMode != 0x100 && actor->zoneCommandApplied == 0) {
                 if (camera_save_mode(actor, 8, 0, 0, CAMERA_SLOT_TRANSPORT) != 0) {
                     actor->availableModes |= 0x300000;
@@ -62,7 +62,7 @@ void level_w3_haunted_house_camera_update(Camera *actor) {
                 actor->distancePreset = 2;
                 camera_apply_distance_preset((u8 *)actor);
             }
-            func_150F2994((s32)actor, 0);
+            level_w3_haunted_house_set_zones_disabled((s32)actor, 0);
         }
     }
     if (event_script_query(1, 0x405A, 6, 0x9000) != 0) {
@@ -83,23 +83,23 @@ void level_w3_haunted_house_camera_update(Camera *actor) {
 }
 s32 event_script_command(s32, s32, s32, ...);
 
-void func_150F2994(s32 arg0, s32 arg1) {
+void level_w3_haunted_house_set_zones_disabled(s32 camera, s32 disabled) {
     register s32 index;
     register s32 limit;
-    register s32 saved_arg1;
+    register s32 zoneCommand;
 
-    saved_arg1 = arg1;
+    zoneCommand = disabled;
     index = 0;
     limit = 0xE;
     do {
-        event_script_command(0, index + 0x4016, saved_arg1);
+        event_script_command(0, index + 0x4016, zoneCommand);
         index += 1;
     } while (index != limit);
-    event_script_command(0, 0x405D, saved_arg1);
-    event_script_command(0, 0x405F, saved_arg1);
+    event_script_command(0, 0x405D, zoneCommand);
+    event_script_command(0, 0x405F, zoneCommand);
     if (gTaskDoneBits[TASK_ZOMBIE_FEST >> 3] & (1 << (TASK_ZOMBIE_FEST & 7))) {
-        event_script_command(0, 0x4063, saved_arg1);
-        event_script_command(0, 0x4064, saved_arg1);
-        event_script_command(0, 0x4065, saved_arg1);
+        event_script_command(0, 0x4063, zoneCommand);
+        event_script_command(0, 0x4064, zoneCommand);
+        event_script_command(0, 0x4065, zoneCommand);
     }
 }

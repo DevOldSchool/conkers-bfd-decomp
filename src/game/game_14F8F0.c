@@ -24,7 +24,7 @@ f32 sqrtf(f32);
 f32 gSwimCameraPitch = 0.0f;
 /* Unreferenced by native code: one zero word between the pitch and the offset. */
 u32 D_800894C4[1] = { 0 };
-Vec3f D_800894C8 = { 0.0f, 0.0f, 0.0f };
+Vec3f gSwimCameraInitialOffset = { 0.0f, 0.0f, 0.0f };
 
 void camera_move_swim(Camera *arg0) {
     Vec3f offset;
@@ -34,7 +34,7 @@ void camera_move_swim(Camera *arg0) {
     f32 sinYaw;
     f32 cosYaw;
 
-    offset = D_800894C8;
+    offset = gSwimCameraInitialOffset;
     yaw = (arg0->actor->yaw + 90.0f) * 0.017453292f;
     camera_update_floor(arg0);
     if (!(arg0->specialFlags & 1) && arg0->actor->unk102 == 0) {

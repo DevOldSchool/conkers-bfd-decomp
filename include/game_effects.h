@@ -794,7 +794,7 @@ typedef struct ModelListBurst {
 } ModelListBurst;         // size 0x44
 
 /* Argument of rumble_effect_create, copied into the type 0x3F effect of game_205C90.c from `flags` on. */
-typedef struct Game205C90EffectParams {
+typedef struct RumbleEffectParams {
     u8 flags;               // bit 0: count the timer down
     u8 unk_01;
     s16 timer;
@@ -802,7 +802,7 @@ typedef struct Game205C90EffectParams {
     u8 viewMask;            // one bit per view
     s8 updateCallback;      // row of gRumbleEffectUpdateCallbacks, -1 for none
     u8 unk_07;
-} Game205C90EffectParams;   // size 8
+} RumbleEffectParams;   // size 8
 
 /* How types 0x21, 0x2E, 0x30, 0x32 and 0x46 begin, as far as effect_control_active needs it. */
 typedef struct UpdatedEffect {
@@ -1965,14 +1965,14 @@ typedef struct UndersideBeamState {
 } UndersideBeamState;
 
 /* Payload of an effect of type 0x3F: explosion_rumble_create copies it behind the effect, rumble_effect_update_distance reads it. */
-typedef struct Game200930EventPayload {
+typedef struct RumbleDistance {
     Vec3f position;
-    f32 value1;             // full strength up to this distance
-    f32 value2;             // nothing from value1 + value2 on
-    f32 value3;             // strength lost per unit of distance in between
-    u8 index;               // view whose position is compared
-    u8 pad19[3];
-} Game200930EventPayload;   // size 0x1C
+    f32 fullDistance;       // full strength up to this distance
+    f32 falloffDistance;    // nothing from fullDistance + falloffDistance on
+    f32 falloffPerUnit;     // strength lost per unit of distance in between
+    u8 view;                // view whose position is compared
+    u8 unk_19[3];
+} RumbleDistance;   // size 0x1C
 
 /* Argument of ground_sprite_emitter_create. */
 typedef struct GroundSpriteEmitterParams {

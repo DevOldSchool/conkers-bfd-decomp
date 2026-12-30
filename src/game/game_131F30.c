@@ -8,39 +8,39 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-typedef struct Game131F30Choices {
+typedef struct TunnelsFlameIds {
     u8 bytes[9];
-} Game131F30Choices;
+} TunnelsFlameIds;
 
 typedef struct BulletFragmentModel { s32 value; } BulletFragmentModel;
 
 typedef struct BulletFragmentScale { f32 value; } BulletFragmentScale;
 
-/* Three nine-entry choice lists for placed objects 0xF9, 0xF8 and 0xF7 (func_15104A80), then the one model id and scale of bullet_end_hole_and_fragments.
+/* Three nine-entry choice lists for placed objects 0xF9, 0xF8 and 0xF7 (tunnels_switch_send_event), then the one model id and scale of bullet_end_hole_and_fragments.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game131F30Choices D_800A2380 = { { 0, 1, 2, 3, 4, 5, 15, 16, 17 } };
-const Game131F30Choices D_800A238C = { { 6, 7, 8, 24, 25, 26, 18, 19, 20 } };
-const Game131F30Choices D_800A2398 = { { 9, 10, 11, 12, 13, 14, 21, 22, 23 } };
+const TunnelsFlameIds gTunnelsFlameIdsF9 = { { 0, 1, 2, 3, 4, 5, 15, 16, 17 } };
+const TunnelsFlameIds gTunnelsFlameIdsF8 = { { 6, 7, 8, 24, 25, 26, 18, 19, 20 } };
+const TunnelsFlameIds gTunnelsFlameIdsF7 = { { 9, 10, 11, 12, 13, 14, 21, 22, 23 } };
 const BulletFragmentModel gBulletImpactFragmentModel = { 133 };
 const BulletFragmentScale gBulletImpactFragmentScale = { 0.1f };
 
-typedef struct Game131F30Request {
+typedef struct TunnelsSwitchEvent {
     s32 count;
-    Game131F30Choices *choices;
+    TunnelsFlameIds *choices;
     void *selected;
-} Game131F30Request;
+} TunnelsSwitchEvent;
 
-void func_15104A80(PlacedObject *arg0) {
+void tunnels_switch_send_event(PlacedObject *object) {
     Actor *selected;
     s32 mask;
     s32 index;
 
     selected = NULL;
     {
-        s32 player = arg0 - gPlacedObjects;
+        s32 objectIndex = object - gPlacedObjects;
 
-        mask = gPlacedObjectContactMasks[player];
+        mask = gPlacedObjectContactMasks[objectIndex];
 
         if (mask != 0) {
             for (index = 0; index < 0x19 && selected == NULL; index++) {
@@ -50,92 +50,92 @@ void func_15104A80(PlacedObject *arg0) {
             }
         }
     }
-    if ((arg0->objectId == 0xF9) || (arg0->objectId == 0xF8) || (arg0->objectId == 0xF7)) {
-        Game131F30Request request;
+    if ((object->objectId == 0xF9) || (object->objectId == 0xF8) || (object->objectId == 0xF7)) {
+        TunnelsSwitchEvent request;
 
         request.selected = selected;
-        if (arg0->objectId == 0xF9) {
-            Game131F30Choices choicesF9 = D_800A2380;
+        if (object->objectId == 0xF9) {
+            TunnelsFlameIds choicesF9 = gTunnelsFlameIdsF9;
 
             request.count = 9;
             request.choices = &choicesF9;
-        } else if (arg0->objectId == 0xF8) {
-            Game131F30Choices choicesF8 = D_800A238C;
+        } else if (object->objectId == 0xF8) {
+            TunnelsFlameIds choicesF8 = gTunnelsFlameIdsF8;
 
             request.count = 9;
             request.choices = &choicesF8;
-        } else if (arg0->objectId == 0xF7) {
-            Game131F30Choices choicesF7 = D_800A2398;
+        } else if (object->objectId == 0xF7) {
+            TunnelsFlameIds choicesF7 = gTunnelsFlameIdsF7;
 
             request.count = 9;
             request.choices = &choicesF7;
         }
         timed_effect_send_event(&request, 0x35);
-    } else if (arg0->objectId == 0xF6) {
+    } else if (object->objectId == 0xF6) {
         // RULE-EXCEPTION: frame, the reference reserves homes at sp+0x1C..0x20 below single.selected (sp+0x24) that no instruction touches; without this local the frame is 0x60 not 0x68 (score 117); an unused s32[2] also scores 0
-        Game131F30Request single;
+        TunnelsSwitchEvent single;
 
         single.selected = selected;
         timed_effect_send_event(&single.selected, 0x38);
     }
 }
-typedef struct Game104C44Beam {
+typedef struct ElectricRingArc {
     s16 life;
     s8 enabled;
-    u8 pad3;
+    u8 unk_3;
     Vec3f position, axis0, axis1, contact;
     s8 flag;
-    u8 pad35[3];
+    u8 unk_35[3];
     s32 count;
     f32 width, scale;
     s16 lower, upper;
     u8 color[4];
     s8 mode;
-    u8 pad4D[3];
-} Game104C44Beam;
-typedef struct Game104C44State {
+    u8 unk_4D[3];
+} ElectricRingArc;
+typedef struct ElectricRingState {
     void *owner;
     f32 pending;
     s16 timer;
-    u8 padA[2];
+    u8 unk_A[2];
     Vec3f position;
     f32 radius, height, contactHeight;
-    u8 pad24[0x20];
-    s16 *shape;
-} Game104C44State;
-typedef struct Game104C44Pair { f32 x, z; } Game104C44Pair;
+    u8 unk_24[0x20];
+    s16 *visibility;
+} ElectricRingState;
+typedef struct ElectricRingOffset { f32 x, z; } ElectricRingOffset;
 struct Game133190Object;
-struct Game133190Object *electric_arc_create(Game104C44Beam *, s32, u8, s32);
+struct Game133190Object *electric_arc_create(ElectricRingArc *, s32, u8, s32);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 s32 sound_stop_dynamic();
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 f32 random_fraction(void);
 
-typedef struct Game104C44Actor {
+typedef struct ElectricRingEmitter {
     u8 unk_0;
     u8 group;
     u8 unk_2[0xA];
-    u8 unk_C;
+    u8 eventKey;
     u8 unk_D[0x1B];
-    Game104C44State state;
-} Game104C44Actor;
+    ElectricRingState state;
+} ElectricRingEmitter;
 
-void electric_arc_emitter_update(Game104C44Actor *arg0) {
-    Game104C44State *state;
+void electric_arc_emitter_update(ElectricRingEmitter *emitter) {
+    ElectricRingState *state;
 
-    state = &arg0->state;
+    state = &emitter->state;
     if (state->timer >= 0) {
         state->timer -= gFrameTicks;
         if (state->timer < 0) {
             sound_stop_dynamic(D_1000EF40, state->owner, 0);
         }
-        if (view_mask_is_hidden(state->shape) == 0) {
+        if (view_mask_is_hidden(state->visibility) == 0) {
             state->pending += (0.19700001f + random_fraction() * 0.3f) * gFrameTimeStep;
             if (state->pending > 1.0f) {
-                Game104C44Beam beam;
+                ElectricRingArc beam;
                 Vec3f point;
-                Game104C44Pair first;
-                Game104C44Pair second;
+                ElectricRingOffset first;
+                ElectricRingOffset second;
 
                 point.y = state->position.y + state->height;
                 beam.enabled = 1;
@@ -170,7 +170,7 @@ void electric_arc_emitter_update(Game104C44Actor *arg0) {
                         beam.life = random_u32() % 13U + 8;
                         beam.color[3] = random_u32() % 156U + 0x64;
                         beam.count = random_u32() % 3U + 5;
-                        electric_arc_create(&beam, 0, arg0->unk_C, arg0->group);
+                        electric_arc_create(&beam, 0, emitter->eventKey, emitter->group);
                     }
                     state->pending -= 1.0f;
                 } while (state->pending > 1.0f);
@@ -179,93 +179,93 @@ void electric_arc_emitter_update(Game104C44Actor *arg0) {
     }
 }
 
-typedef struct struct205 { u8 pad0[0x14]; u8 unk14; } struct205;
-typedef struct struct206 { struct205 *owner; u16 unk4; u8 pad6[2]; s16 unk8; u8 padA[2]; u8 unkC; u8 padD[0x63]; s32 *unk70; } struct206;
-typedef struct struct207 { u8 pad0[0x28]; struct206 *unk28; } struct207;
+typedef struct ElectricZoneState { u8 unk_0[0x14]; u8 disabled; } ElectricZoneState;
+typedef struct ElectricRingEventState { ElectricZoneState *owner; u16 unk4; u8 unk_6[2]; s16 timer; u8 unk_A[2]; u8 unkC; u8 unk_D[0x63]; s32 *unk70; } ElectricRingEventState;
+typedef struct ElectricRingEventTarget { u8 unk_0[0x28]; ElectricRingEventState *stateStart; } ElectricRingEventTarget;
 
-void electric_arc_emitter_event(struct207 *arg0, s32 arg1, u8 arg2) {
-    struct206 *m = (struct206 *)&arg0->unk28;
-    if ((arg2 == 0x38) && (m->owner->unk14 == 1)) {
-        m->unk8 = 300;
-        sound_stop_dynamic(D_1000EF40, (struct205 *)((s32)m->owner), 0);
+void electric_arc_emitter_event(ElectricRingEventTarget *emitter, s32 arg1, u8 eventId) {
+    ElectricRingEventState *state = (ElectricRingEventState *)&emitter->stateStart;
+    if ((eventId == 0x38) && (state->owner->disabled == 1)) {
+        state->timer = 300;
+        sound_stop_dynamic(D_1000EF40, (ElectricZoneState *)((s32)state->owner), 0);
         sound_start_dynamic(
             0x236,
-            ((s16 *)m->owner)[0],
-            ((s16 *)m->owner)[1],
-            ((s16 *)m->owner)[2],
+            ((s16 *)state->owner)[0],
+            ((s16 *)state->owner)[1],
+            ((s16 *)state->owner)[2],
             0x4000,
             0x5DC,
             0x3E8,
             D_1000EF40,
-            m->owner,
+            state->owner,
             0,
             8,
             0);
     }
 }
-typedef struct Game131F30Burst {
-    f32 scales[5];
-    s16 count;
-    s16 field16;
-    s16 field18;
-    s16 field1A;
-    s16 field1C;
-    s32 field20;
-    s32 field24;
-    u8 color[5];
-} Game131F30Burst;
-typedef struct Game131F30Spark {
-    struct205 *owner;
+typedef struct ElectricRectangleBurst {
+    f32 scaleWidthSpeed[5];
+    s16 spread;
+    s16 jitterBase;
+    s16 jitterRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    s32 countBase;
+    s32 countRange;
+    u8 rgbAndAlpha[5];
+} ElectricRectangleBurst;
+typedef struct ElectricRectangleState {
+    ElectricZoneState *owner;
     s16 timer;
-    u8 pad6[2];
+    u8 unk_6[2];
     f32 pending;
     Vec3f points[4];
     Vec3f spans[4];
-    s16 *shape;
-    s32 unk_70;             // of event 0x38
-} Game131F30Spark;
-s32 electric_arc_chain_create(Vec3f *, Vec3f *, s32, Game131F30Burst *, f32, u8, u8, s32);
+    s16 *visibility;
+    s32 sourceActor;             // of event 0x38
+} ElectricRectangleState;
+s32 electric_arc_chain_create(Vec3f *, Vec3f *, s32, ElectricRectangleBurst *, f32, u8, u8, s32);
 
-void electric_rectangle_update(TimedEffect *arg0) {
-    Game131F30Spark *spark;
-    Game131F30Burst burst;
+void electric_rectangle_update(TimedEffect *effect) {
+    ElectricRectangleState *spark;
+    ElectricRectangleBurst burst;
     Vec3f from;
     Vec3f to;
     u8 first;
     u8 second;
     f32 t;
 
-    spark = (Game131F30Spark *)(arg0 + 1);
+    spark = (ElectricRectangleState *)(effect + 1);
     if (spark->timer < 0) {
-        spark->owner->unk14 = 1;
+        spark->owner->disabled = 1;
         return;
     }
-    spark->owner->unk14 = 0;
+    spark->owner->disabled = 0;
     spark->timer -= gFrameTicks;
     if (spark->timer < 0) {
         timed_effect_send_event(NULL, 0x39);
         timed_effect_send_event(NULL, 0x4B);
     }
-    if (view_mask_is_hidden(spark->shape) == 0) {
+    if (view_mask_is_hidden(spark->visibility) == 0) {
         spark->pending += (0.040000003f + random_fraction() * 0.07f) * gFrameTimeStep;
         if (spark->pending > 1.0f) {
-            burst.scales[0] = 10.0f;
-            burst.scales[1] = 15.0f;
-            burst.scales[2] = 20.0f;
-            burst.scales[3] = 44.0f;
-            burst.scales[4] = 37.0f;
-            burst.count = 100;
-            burst.field16 = 0;
-            burst.field18 = 10;
-            burst.field1A = 1;
-            burst.field1C = 10;
-            burst.field20 = 4;
-            burst.field24 = 2;
-            burst.color[0] = 0x7E;
-            burst.color[1] = 0xF9;
-            burst.color[2] = 0xFF;
-            burst.color[3] = 0x37;
-            burst.color[4] = 0xC8;
+            burst.scaleWidthSpeed[0] = 10.0f;
+            burst.scaleWidthSpeed[1] = 15.0f;
+            burst.scaleWidthSpeed[2] = 20.0f;
+            burst.scaleWidthSpeed[3] = 44.0f;
+            burst.scaleWidthSpeed[4] = 37.0f;
+            burst.spread = 100;
+            burst.jitterBase = 0;
+            burst.jitterRange = 10;
+            burst.lifeBase = 1;
+            burst.lifeRange = 10;
+            burst.countBase = 4;
+            burst.countRange = 2;
+            burst.rgbAndAlpha[0] = 0x7E;
+            burst.rgbAndAlpha[1] = 0xF9;
+            burst.rgbAndAlpha[2] = 0xFF;
+            burst.rgbAndAlpha[3] = 0x37;
+            burst.rgbAndAlpha[4] = 0xC8;
             do {
                 first = random_fraction() * 3.0f;
                 second = random_fraction() * 2 + 1 + first;
@@ -280,25 +280,25 @@ void electric_rectangle_update(TimedEffect *arg0) {
                 to.x = spark->points[second].x + spark->spans[second].x * t;
                 to.y = spark->points[second].y + spark->spans[second].y * t;
                 to.z = spark->points[second].z + spark->spans[second].z * t;
-                electric_arc_chain_create(&from, &to, 3, &burst, 0.32500002f, 2, arg0->unk_0C, arg0->link.group);
+                electric_arc_chain_create(&from, &to, 3, &burst, 0.32500002f, 2, effect->unk_0C, effect->link.group);
                 spark->pending -= 1.0f;
             } while (spark->pending > 1.0f);
         }
     }
 }
 
-void func_1510550C(s32 arg0, s32 arg1, u8 arg2) {
-    if (arg2 == 0x4B) {
-        effect_destroy((u8 *)arg0);
+void electric_arc_chain_destroy_on_4b(s32 chain, s32 arg1, u8 eventId) {
+    if (eventId == 0x4B) {
+        effect_destroy((u8 *)chain);
     }
 }
-void electric_rectangle_event(TimedEffect *arg0, s32 *arg1, u8 arg2) {
-    Game131F30Spark *temp_v0;
+void electric_rectangle_event(TimedEffect *effect, s32 *sourceActor, u8 eventId) {
+    ElectricRectangleState *state;
 
-    temp_v0 = (Game131F30Spark *)(arg0 + 1);
-    if ((arg2 == 0x38) && (temp_v0->owner->unk14 == 1)) {
-        temp_v0->unk_70 = *arg1;
-        temp_v0->timer = 0x12C;
+    state = (ElectricRectangleState *)(effect + 1);
+    if ((eventId == 0x38) && (state->owner->disabled == 1)) {
+        state->sourceActor = *sourceActor;
+        state->timer = 0x12C;
     }
 }
 typedef struct BulletImpactData {
@@ -377,15 +377,15 @@ void bullet_end_hole_and_fragments(BulletImpactEffect *bullet) {
 
 void electric_danger_emit_burst(TimedEffect *);
 
-void electric_danger_event(TimedEffect *arg0, s32 arg1, u8 arg2) {
-    u8 *part = (u8 *)(arg0 + 1);
+void electric_danger_event(TimedEffect *effect, s32 arg1, u8 eventId) {
+    u8 *part = (u8 *)(effect + 1);
 
-    if ((s32)arg2 == 0x38) {
-        electric_danger_emit_burst(arg0);
+    if ((s32)eventId == 0x38) {
+        electric_danger_emit_burst(effect);
         part[0xC] = part[0xC] | 1;
         return;
     }
-    if ((s32)arg2 == 0x39) {
+    if ((s32)eventId == 0x39) {
         part[0xC] = part[0xC] & ~1;
     }
 }
@@ -487,38 +487,38 @@ void electric_danger_update(TimedEffect *arg0) {
                        (f32)shape[2], 0x43FA0000);
     }
 }
-typedef struct Game131F30Effect {
+typedef struct ElectricRectangleLookup {
     EffectLink link;
-    u8 padC[7];
-    u8 unk_13;
-    u8 pad14[0x14];
-    s32 unk_28;
-} Game131F30Effect;
+    u8 unk_C[7];
+    u8 callbackSet;
+    u8 unk_14[0x14];
+    s32 zone;
+} ElectricRectangleLookup;
 
-void *func_15105C24(s32 arg0) {
-    u8 var_v0;
-    u8 var_v1;
-    EffectLink *var_a0;
+void *electric_rectangle_find_by_zone(s32 zone) {
+    u8 typeIndex;
+    u8 group;
+    EffectLink *effect;
     EffectLink *(*table)[104];
 
-    table = gEffectLists; var_v0 = 0; loop_1: var_v1 = 0; loop_2: var_a0 = table[var_v1][gTimedEffectTypes[var_v0]];
-    if (var_a0 != 0) {
+    table = gEffectLists; typeIndex = 0; loop_1: group = 0; loop_2: effect = table[group][gTimedEffectTypes[typeIndex]];
+    if (effect != 0) {
 loop_3:
-        if ((((Game131F30Effect *)var_a0)->unk_13 == 0x2E) &&
-            (arg0 == ((Game131F30Effect *)var_a0)->unk_28)) {
-            return var_a0;
+        if ((((ElectricRectangleLookup *)effect)->callbackSet == 0x2E) &&
+            (zone == ((ElectricRectangleLookup *)effect)->zone)) {
+            return effect;
         }
-        var_a0 = var_a0->next;
-        if (var_a0 == 0) {
+        effect = effect->next;
+        if (effect == 0) {
             goto block_7;
         }
         goto loop_3;
     }
 block_7:
-    var_v1++;
-    if (var_v1 >= 2) {
-        var_v0++;
-        if (var_v0 >= 2) {
+    group++;
+    if (group >= 2) {
+        typeIndex++;
+        if (typeIndex >= 2) {
             return 0;
         }
         goto loop_1;

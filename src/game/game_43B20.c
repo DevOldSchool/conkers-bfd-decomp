@@ -9,7 +9,7 @@
 void player_reset_idle_requests(void) {
     gPlayerIdleRequests = 0;
 }
-void func_15016680(void) {
+void respawn_clear_points(void) {
     gRespawnPoints = NULL;
 }
 

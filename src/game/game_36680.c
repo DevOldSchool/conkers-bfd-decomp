@@ -111,7 +111,8 @@ void zone_setup_light(u32 index) {
             enabled = (gZones[index].unk_18.w >> 31) & 1;
             callback = gZones[index].unk_20 & 0xFFFF;
             duration = (gZones[index].unk_20 >> 16) & 0xFFFF;
-            light = func_1515D5AC(x, y, z, settings, bgr[2], bgr[1], bgr[0], strength, enabled, duration);
+            light = point_light_create_for_zone(x, y, z, settings, bgr[2], bgr[1], bgr[0], strength, enabled,
+                duration);
             if (light != 0 && callback != 0) {
                 zone_light_start_effect(light, callback);
             }
@@ -769,9 +770,9 @@ u32 ground_sprites_place_pattern(s16 pattern, s32 variant, s32 slot, s32 shade, 
             y = centerY;
         }
         nextIndex = ground_sprite_add(nextIndex, slot, shade, (s16)(s32)x, (s32)y, (s32)z,
-                            0x80, ((u8 *)&variant)[3], (s32)D_800BE430 >> slot);
+                            0x80, ((u8 *)&variant)[3], (s32)gGroundSpritePhaseSeedMask >> slot);
     }
-    D_800BE430 ^= 1 << slot;
+    gGroundSpritePhaseSeedMask ^= 1 << slot;
     return nextIndex;
 }
 
@@ -992,4 +993,4 @@ void (*gZoneAmbientEffectCallbacks[])(s32 arg0) = {
     NULL, ambient_light_create_pulse, zone_ambient_start_color_cycle, zone_ambient_start_bright_red_flicker,
     zone_ambient_start_switched_light, zone_ambient_start_dim_red_flicker, NULL, NULL,
 };
-const f32 *gGroundSpritePatterns[] = { D_80095BE0, D_80095BFC, D_80095C28 };
+const f32 *gGroundSpritePatterns[] = { gGroundSpritePattern3, gGroundSpritePattern5, gGroundSpritePattern7 };

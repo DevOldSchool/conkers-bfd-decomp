@@ -1202,7 +1202,7 @@ typedef struct CameraShake {
     /* 0x2C */ f32 amplitude;
     /* 0x30 */ f32 threshold[4];
     /* 0x40 */ f32 rate[4];
-    /* 0x50 */ s32 state;  // 5 when no shake runs; also reached as D_800DC310
+    /* 0x50 */ s32 state;  // 5 when no shake runs; also reached as gCameraShakeStateWords
     /* 0x54 */ Vec3f offset;  // waves 0 to 2, a translation along the view's axes
     /* 0x60 */ f32 roll;  // wave 3, half of it added to the roll
     /* 0x64 */ s32 mode;

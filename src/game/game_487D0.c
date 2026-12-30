@@ -13,28 +13,28 @@ f32 math_angle_difference(f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_1501B320(s32 arg0) {
+void view_update_light_direction(s32 view) {
     f32 x;
-    s8 *dir;
+    s8 *direction;
     f32 angle;
     f32 rate;
     f32 pitch;
     f32 y;
     f32 scale;
-    f32 diff;
+    f32 difference;
     f32 heading;
     s32 sign;
 
     if (gPaused == 0) {
-        if (gCameras[arg0].unk698 != 0) {
+        if (gCameras[view].unk698 != 0) {
             rate = 0.1f;
         } else if (*(s32 *)gCameraSnapFrames != 0) {
             rate = 1.0f;
         } else {
             rate = 0.03f;
         }
-        pitch = gCameras[arg0].pitch;
-        heading = gCameras[arg0].viewYaw;
+        pitch = gCameras[view].pitch;
+        heading = gCameras[view].viewYaw;
         if (pitch < 0.0f) {
             pitch += 360.0f;
         } else if (pitch >= 360.0f) {
@@ -43,38 +43,38 @@ void func_1501B320(s32 arg0) {
         if (pitch > 180.0f) {
             pitch -= 360.0f;
         }
-        diff = pitch - D_800BE6C0[arg0];
-        D_800BE6C0[arg0] += diff * rate;
-        diff = math_angle_difference(D_800BE6D0[arg0], heading);
-        D_800BE6D0[arg0] += rate * diff;
-        if (D_800BE6D0[arg0] < 0.0f) {
-            D_800BE6D0[arg0] += 360.0f;
-        } else if (D_800BE6D0[arg0] >= 360.0f) {
-            D_800BE6D0[arg0] -= 360.0f;
+        difference = pitch - gViewLightPitch[view];
+        gViewLightPitch[view] += difference * rate;
+        difference = math_angle_difference(gViewLightYaw[view], heading);
+        gViewLightYaw[view] += rate * difference;
+        if (gViewLightYaw[view] < 0.0f) {
+            gViewLightYaw[view] += 360.0f;
+        } else if (gViewLightYaw[view] >= 360.0f) {
+            gViewLightYaw[view] -= 360.0f;
         }
-        diff = math_angle_difference(D_800BE6D0[arg0], heading);
-        if (fabsf(diff) > 90.0f) {
-            sign = (diff < 0) ? -1 : 1;
-            D_800BE6D0[arg0] = heading - sign * 90.0f;
+        difference = math_angle_difference(gViewLightYaw[view], heading);
+        if (fabsf(difference) > 90.0f) {
+            sign = (difference < 0) ? -1 : 1;
+            gViewLightYaw[view] = heading - sign * 90.0f;
         }
-        if (D_800BE6D0[arg0] < 0.0f) {
-            D_800BE6D0[arg0] += 360.0f;
-        } else if (D_800BE6D0[arg0] >= 360.0f) {
-            D_800BE6D0[arg0] -= 360.0f;
+        if (gViewLightYaw[view] < 0.0f) {
+            gViewLightYaw[view] += 360.0f;
+        } else if (gViewLightYaw[view] >= 360.0f) {
+            gViewLightYaw[view] -= 360.0f;
         }
-        angle = D_800BE6C0[arg0] * 0.017453292f;
+        angle = gViewLightPitch[view] * 0.017453292f;
         y = -sinf(angle);
         scale = cosf(angle);
-        angle = D_800BE6D0[arg0] * 0.017453292f;
+        angle = gViewLightYaw[view] * 0.017453292f;
         x = sinf(angle) * scale;
         scale = cosf(angle) * scale;
-        dir = gViewLightDirections[arg0];
-        dir[0] = (s8)(x * 127.0f);
-        dir[1] = (s8)(y * 127.0f);
-        dir[2] = (s8)(scale * 127.0f);
+        direction = gViewLightDirections[view];
+        direction[0] = (s8)(x * 127.0f);
+        direction[1] = (s8)(y * 127.0f);
+        direction[2] = (s8)(scale * 127.0f);
     }
 }
 
-void func_1501B640(s32 arg0) {
-    func_1501B320(arg0);
+void view_prepare_light_direction(s32 view) {
+    view_update_light_direction(view);
 }

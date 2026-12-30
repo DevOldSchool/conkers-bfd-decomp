@@ -344,13 +344,13 @@ void sound_play_with_pan(s32, s32, s32, s32, s32);
 void screen_impact_mark_create(void *, f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
 void screen_impact_mark_create_at_edge(f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
 void *camera_shake_effect_create(u8, u8, void *, u8, s32);
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
 void zone_try_screen_impact(s32 slot, s32 eventKey, s32 group) {
     if (random_fraction() < 0.0042f) {
         s32 overlapEvents[2] = { 4, 5 };
         f32 position[2];
-        Game205C90EffectParams rumble;
+        RumbleEffectParams rumble;
         s32 flipS;
         s32 flipOrDuration;
         s32 sFlag;
@@ -571,7 +571,7 @@ typedef struct ScreenImpactCurve {
 void *screen_impact_marks_create(s16 markCount, f32 rate, u8 eventKey, s32 group) {
     TimedEffect *result;
     ScreenImpactCurveHeader header;
-    Game205C90EffectParams rumble;
+    RumbleEffectParams rumble;
     f32 control[4][2];
     f32 w0, w1, w2, w3;
     f32 *samples;
@@ -725,7 +725,7 @@ void particle_spread_create(s16 *, u8, s32);
 void event_create_indexed_explosion(u8 index, u8 eventKey, s32 group) {
     Vec3f position;
     EventExplosionSpread spread;
-    Game205C90EffectParams rumble;
+    RumbleEffectParams rumble;
 
     if (index == 4 || index == 5 || index == 6 || index == 7) {
         position = gEventExplosionPositions[index];
@@ -903,7 +903,7 @@ void distant_blast_debris_create(void);
 
 void distant_blast_create(void) {
     BlastModelTypes modelTypes = { 25, 72 };
-    Game205C90EffectParams rumble;
+    RumbleEffectParams rumble;
     WeightedZone *active;
 
     effect_send_event(&modelTypes, 2, 0, 0x1B);

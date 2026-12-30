@@ -16,11 +16,11 @@ typedef struct Game1E04F0State {
 
 void effect_follow_owner_event(s32, u8, s32, s32, s32);
 
-void func_151B3040(s32 arg0, s32 arg1, u8 arg2) {
-    u8 tmp1;
-    s32 first = arg0 + 0x150;
-    tmp1 = arg2;
+void effect_follow_two_owners(s32 effect, s32 event, u8 eventType) {
+    u8 type;
+    s32 firstOwner = effect + 0x150;
+    type = eventType;
 
-    effect_follow_owner_event(arg1, tmp1, first, arg0 + 0x154, arg0);
-    effect_follow_owner_event(arg1, arg2, first + 0x14, first + 0x18, arg0);
+    effect_follow_owner_event(event, type, firstOwner, effect + 0x154, effect);
+    effect_follow_owner_event(event, eventType, firstOwner + 0x14, firstOwner + 0x18, effect);
 }

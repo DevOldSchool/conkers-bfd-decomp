@@ -437,8 +437,8 @@ Gfx *placed_object_draw_all(Gfx *gdl, s32 arg1, s16 view) {
     gSPSetGeometryMode(gdl++, G_LIGHTING);
     return gdl;
 }
-s32 func_1511FC2C(s32, f32, f32, f32, f32, s32);
-s32 func_1511FC44(s32, f32, f32, f32, s32);
+s32 placed_object_draw_effect_with_param_noop(s32, f32, f32, f32, f32, s32);
+s32 placed_object_draw_effect_noop(s32, f32, f32, f32, s32);
 s32 render_set_tint_colors(s32, s32, s32, s32);
 s32 placed_object_emit_texture_segments(s32, PlacedObject *);
 s32 level_w1_poo_boss_draw(s32);
@@ -469,11 +469,13 @@ s32 placed_object_draw(s32 gdl, PlacedObject *object, s32 matrixAddress, s32 vie
     flags = object->effectFlags;
     if (object->effectFlags != 0) {
         if (flags & 1) {
-            gdl = func_1511FC2C(gdl, object->x, object->y + object->yOffset, object->z, object->angleY, view);
+            gdl = placed_object_draw_effect_with_param_noop(gdl, object->x, object->y + object->yOffset, object->z,
+                object->angleY, view);
         } else if (flags & 0x10) {
-            gdl = func_1511FC2C(gdl, object->x, object->y + object->yOffset, object->z, object->unk_7C.w, view);
+            gdl = placed_object_draw_effect_with_param_noop(gdl, object->x, object->y + object->yOffset, object->z,
+                object->unk_7C.w, view);
         } else if (flags & 0x20) {
-            gdl = func_1511FC44(gdl, object->x, object->y + object->yOffset, object->z, view);
+            gdl = placed_object_draw_effect_noop(gdl, object->x, object->y + object->yOffset, object->z, view);
         }
     }
     { Game13F9D0Command *command = (Game13F9D0Command *)gdl; gdl += 8; command->word0 = 0xE7000000; command->word1 = 0; }

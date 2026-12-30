@@ -53,10 +53,10 @@ void distant_blast_create(void);
 void scrolling_overlay_create(s16);
 void actor_explode_into_fragments(void *, u8, s32);
 
-s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
+s32 event_create_effect(s32 effectId, GameCA630Command *command) {
     s32 result = 0;
 
-    switch (arg0) {
+    switch (effectId) {
     case 51:
         event_explode_zones_76_77(0xFF, 1);
         break;
@@ -67,7 +67,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         zone_drifting_model_emitter_create(0xFF, 1);
         break;
     case 47: {
-        void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
+        void *object = actor_find_by_spawn_index(command->args[0] & 0xFFF);
 
         if (object != NULL) {
             actor_burst_with_smoke_column(object, 0xFF, 1);
@@ -75,7 +75,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
     }
         break;
     case 46: {
-        void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
+        void *object = actor_find_by_spawn_index(command->args[0] & 0xFFF);
 
         if (object != NULL) {
             actor_splash_and_tint_green(object, 0xFF, 1);
@@ -86,7 +86,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         level_disable_zone_25_lights();
         break;
     case 42: {
-        void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
+        void *object = actor_find_by_spawn_index(command->args[0] & 0xFFF);
 
         if (object != NULL) {
             actor_strike_beam_create(object, 0xFF, 1);
@@ -97,10 +97,10 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         patch_mesh_enable_once();
         break;
     case 37:
-        action_marker_show(arg1->args[0] & 0xFFF, 0x78, arg1->args[1]);
+        action_marker_show(command->args[0] & 0xFFF, 0x78, command->args[1]);
         break;
     case 36: {
-        Actor *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
+        Actor *object = actor_find_by_spawn_index(command->args[0] & 0xFFF);
 
         if (object != NULL) {
             actor_attach_effect((s32)aim_marker_create(object), (s32)object, 0x1B);
@@ -116,9 +116,9 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         ground.flags = 0;
         ground.active = 0;
         ground.field20 = NULL;
-        position.x = arg1->args[0];
+        position.x = command->args[0];
         position.y = 20000.0f;
-        position.z = arg1->args[1];
+        position.z = command->args[1];
         if (collision_find_ground(&position, 0, -10000.0f, &ground) != 0) {
             Vec3f direction;
 
@@ -131,13 +131,13 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
     }
         break;
     case 35: {
-        void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
+        void *object = actor_find_by_spawn_index(command->args[0] & 0xFFF);
 
         actor_burst_into_parts(object, 1, 1, 1, 1, 0, 0xFF, 1);
     }
         break;
     case 33: {
-        Actor *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
+        Actor *object = actor_find_by_spawn_index(command->args[0] & 0xFFF);
         Vec3f position;
 
         if (object != NULL) {
@@ -155,54 +155,54 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         void *model;
         const u8 fireVariants[1] = { 0 };
 
-        model = actor_find_by_id(arg1->args[0]);
+        model = actor_find_by_id(command->args[0]);
         // RULE-EXCEPTION: empty test, no branch here in US. The move from $v0 to $a0 at 0x1509D490
         // follows li $t8,1 and precedes six stack argument stores. Without the test
         // the move follows those stores (score 316). The callee itself handles a null owner.
         if (model != NULL) {
         }
-        character_fire_create(model, fireVariants[arg1->args[1]], arg1->args[2], -1, -1, -1, 0, 0, 0xFF, 1);
+        character_fire_create(model, fireVariants[command->args[1]], command->args[2], -1, -1, -1, 0, 0, 0xFF, 1);
     }
         break;
     case 20:
-        placed_object_smoke_emitter_create(arg1->args[0], 0xFF, 1);
+        placed_object_smoke_emitter_create(command->args[0], 0xFF, 1);
         break;
     case 18:
-        liquid_column_send_start(arg1->args[0]);
+        liquid_column_send_start(command->args[0]);
         break;
     case 16:
         music_post_cue(0x10, 0);
         light_effect_send_event(0x16, 0x1F, 0);
         break;
     case 0: {
-        void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
+        void *object = actor_find_by_spawn_index(command->args[0] & 0xFFF);
 
-        actor_electric_shock_create(object, arg1->args[1], 0xFF, 1);
+        actor_electric_shock_create(object, command->args[1], 0xFF, 1);
     }
         break;
     case 1:
-        particle_emitter_create_mirrored_z_pair(arg1->args[0]);
+        particle_emitter_create_mirrored_z_pair(command->args[0]);
         return 1;
     case 2:
-        D_800D9920 = 1;
+        gEventEffect2Flag = 1;
         break;
     case 3:
-        rain_set_mode(arg1->args[0]);
+        rain_set_mode(command->args[0]);
         break;
     case 4:
-        result = ground_fire_sweep_between_points(arg1->args[0], arg1->args[1], arg1->args[2], arg1->args[3],
-                               arg1->args[4], arg1->args[5], arg1->args[6],
-                               arg1->args[7]);
+        result = ground_fire_sweep_between_points(command->args[0], command->args[1], command->args[2], command->args[3],
+                               command->args[4], command->args[5], command->args[6],
+                               command->args[7]);
         if (result != 0) {
             result = (result << 6) | 0xE000 | 4;
         }
         break;
     case 5: {
-        void *object = actor_find_by_spawn_index(arg1->args[3] & 0xFFF);
+        void *object = actor_find_by_spawn_index(command->args[3] & 0xFFF);
 
         if (object != NULL) {
-            result = ground_fire_sweep_toward_actor(arg1->args[0], arg1->args[1], arg1->args[2], (s32)object,
-                                   arg1->args[4], arg1->args[6]);
+            result = ground_fire_sweep_toward_actor(command->args[0], command->args[1], command->args[2], (s32)object,
+                                   command->args[4], command->args[6]);
             if (result != 0) {
                 result = (result << 6) | 0xE000 | 4;
             }
@@ -210,22 +210,22 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
     }
         break;
     case 6:
-        result = ground_fire_sweep_toward_actor_with_sound(arg1->args[0], arg1->args[1], arg1->args[2], arg1->args[3],
-                               arg1->args[4], arg1->args[5], (s32)gActors,
-                               arg1->args[6], arg1->args[7]);
+        result = ground_fire_sweep_toward_actor_with_sound(command->args[0], command->args[1], command->args[2], command->args[3],
+                               command->args[4], command->args[5], (s32)gActors,
+                               command->args[6], command->args[7]);
         if (result != 0) {
             result = (result << 6) | 0xE000 | 4;
         }
         break;
     case 7: {
-        s32 id = arg1->args[0];
+        s32 id = command->args[0];
 
         if (id == 999) {
             Vec3f position;
 
-            position.x = arg1->args[1];
-            position.y = arg1->args[2];
-            position.z = arg1->args[3];
+            position.x = command->args[1];
+            position.y = command->args[2];
+            position.z = command->args[3];
             explosion_with_aftermath_create(&position.x, 0xFF, 1);
         } else {
             event_create_indexed_explosion(id, 0xFF, 1);
@@ -236,17 +236,17 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         distant_blast_create();
         break;
     case 19:
-        scrolling_overlay_create(arg1->args[0]);
+        scrolling_overlay_create(command->args[0]);
         break;
     case 22:
         light_effect_send_event(0x23, 0x27, 0);
         light_effect_send_event(0x24, 0x27, 0);
         break;
     case 23:
-        light_effect_create_green_swing_for_object(arg1->args[0], 0xFF, 1);
+        light_effect_create_green_swing_for_object(command->args[0], 0xFF, 1);
         break;
     case 32: {
-        void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
+        void *object = actor_find_by_spawn_index(command->args[0] & 0xFFF);
 
         actor_explode_into_fragments(object, 0xFF, 1);
     }
@@ -264,21 +264,21 @@ void ground_fire_sweep_stop(s32);
 void event_create_explosion_with_fragments(void);
 void damage_stages_finish_pair(u8);
 
-s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1) {
+s32 event_dispatch_effect_native_4(s32 effectId, s32 *args) {
     Actor *temp_v0;
 
-    switch (arg0) {
+    switch (effectId) {
     case 41:
         event_create_explosion_with_fragments();
         return;
     case 39:
-        damage_stages_finish_pair(arg1[1]);
+        damage_stages_finish_pair(args[1]);
         return;
     case 38:
         light_effect_send_event(0x29, 0x18, 0);
         return;
     case 36:
-        temp_v0 = actor_find_by_spawn_index(arg1[1] & 0xFFF);
+        temp_v0 = actor_find_by_spawn_index(args[1] & 0xFFF);
         if (temp_v0 != 0) {
             aim_marker_request_removal(temp_v0);
         }
@@ -287,21 +287,21 @@ s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1) {
         light_effect_send_event(0x26, 0x18, 0);
         return;
     case 18:
-        liquid_column_send_stop(arg1[1]);
+        liquid_column_send_stop(args[1]);
         return;
     case 2:
-        D_800D9920 = 0;
+        gEventEffect2Flag = 0;
         return;
     case 4:
     case 5:
     case 6:
-        ground_fire_sweep_stop(arg0 >> 6);
+        ground_fire_sweep_stop(effectId >> 6);
         return;
     case 8:
         pipe_stream_stop_all();
         return;
     case 9:
-        temp_v0 = actor_find_by_spawn_index(arg1[1] & 0xFFF);
+        temp_v0 = actor_find_by_spawn_index(args[1] & 0xFFF);
         if (temp_v0 == 0) {
             return 0;
         }
@@ -311,7 +311,7 @@ s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1) {
         dog_fish_destroy_animated_quads();
         return;
     case 19:
-        scrolling_overlay_fade_out(arg1[1]);
+        scrolling_overlay_fade_out(args[1]);
         return;
     case 21:
         light_effect_send_event(0x20, 0x18, 0);

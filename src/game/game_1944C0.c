@@ -1233,7 +1233,7 @@ Gfx *electric_arc_draw(Gfx *, u8 *, s16);
 Gfx *quad_effect_draw(Gfx *, struct QuadDrawState *, s16);
 Gfx *beam_effect_draw(Gfx *, struct BeamDrawState *, s16);
 Gfx *screen_effect_draw(Gfx *, struct ScreenEffect *, s16);
-Gfx *action_marker_draw(Gfx *, struct Game182C30Effect *, s16);
+Gfx *action_marker_draw(Gfx *, struct ActionMarker *, s16);
 Gfx *animated_model_effect_draw(Gfx *, struct AnimatedModelEffectDrawState *, s16);
 Gfx *expanding_quad_draw(Gfx *, u8 *, s32);
 Gfx *tiled_image_effect_draw(Gfx *, struct TiledImageEffect *, s32);

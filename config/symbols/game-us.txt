@@ -353,7 +353,7 @@ gAnimationModelsFor83 = 0x8009D94C; // size:0x2
 // left out. See docs/evidence/data-layout/game_data_files.md.
 gViewCurrent = 0x80082FA4; // size:0x4
 gViewLayoutBaseScaleX = 0x80082FA8; // size:0x14
-D_800895D0 = 0x800895D0; // size:0x5A
+gCameraShakePresets = 0x800895D0; // size:0x5A
 gJointEmitterPoints14And15 = 0x8008E5F0; // size:0x350
 gJointParticleDefinitions = 0x8008E940; // size:0x440
 gJointEmitterConfigs = 0x8008ED80; // size:0x540
@@ -9522,3 +9522,145 @@ gJointDustLeftOffset = 0x8008FAD0;
 gJointDustRightOffset = 0x8008FADC;
 gTransportSprayRates = 0x8009F860;
 gTransportSpraySpreads = 0x8009F868;
+
+// Tunnels switches and electric zones. Evidence: docs/evidence/names/tunnels_electric_zones_names.md
+tunnels_switch_send_event = 0x15104A80; // type:func
+gTunnelsFlameIdsF9 = 0x800A2380;
+gTunnelsFlameIdsF8 = 0x800A238C;
+gTunnelsFlameIdsF7 = 0x800A2398;
+electric_arc_chain_destroy_on_4b = 0x1510550C; // type:func
+electric_rectangle_find_by_zone = 0x15105C24; // type:func
+zone_create_red_arc_emitter = 0x15014220; // type:func
+zone_reset_type12_effect_3 = 0x1501407C; // type:func
+
+// Placed object defaults and motion callbacks. Evidence: docs/evidence/names/placed_object_defaults_names.md
+gPlacedObjectTypeDefaults = 0x800A26C0;
+gPlacedObjectUndersizeCount = 0x800BE2A0;
+gPlacedObjectAutoSizeCount = 0x800BE2A2;
+gPlacedObjectSizeFitCount = 0x800BE2A4;
+placed_object_update_marker = 0x151150B0; // type:func
+placed_object_update_55_noop = 0x1511529C; // type:func
+placed_object_update_71_noop = 0x15116924; // type:func
+placed_object_update_cavern_angle = 0x1511B51C; // type:func
+placed_object_get_flame_base_z = 0x1511CB2C; // type:func
+
+// Level effect resets and scene hooks. Evidence: docs/evidence/names/level_effect_reset_names.md
+ground_fire_sweeps_reset = 0x15008840; // type:func
+effect_run_reset_callbacks = 0x15008930; // type:func
+gEffectResetCallback1 = 0x80082BD0;
+gEffectResetCallback2 = 0x80082BD4;
+particle_emitter_reset_elapsed_steps = 0x150089D0; // type:func
+debris_reset_targets = 0x15008A10; // type:func
+gEventEffect2Flag = 0x800D9920;
+level_init_7_noop = 0x150106A0; // type:func
+level_update_11_noop = 0x150DE320; // type:func
+
+// Zone point lights and ambient selections. Evidence: docs/evidence/names/zone_light_setup_names.md
+point_light_create_for_zone = 0x1515D5AC; // type:func
+zone_check_action_2_selection = 0x1515FB70; // type:func
+
+// Haunted House zone switches. Evidence: docs/evidence/names/haunted_house_zones_names.md
+level_w3_haunted_house_set_zones_disabled = 0x150F2994; // type:func
+
+// Spring initialization and angle queries. Evidence: docs/evidence/names/spring_and_angle_queries_names.md
+gEventSpringInitFlags = 0x800D2FEC;
+event_offset_angle_degrees = 0x150CF040; // type:func
+
+// Level rendering state and view lighting. Evidence: docs/evidence/names/level_render_state_names.md
+actor_reset_cull_candidates = 0x15005270; // type:func
+gActorCullCandidateSeen = 0x800C67F0;
+gActorCullCandidateIndex = 0x800C67F1;
+actor_advance_cull_candidate = 0x1503F964; // type:func
+view_update_light_direction = 0x1501B320; // type:func
+gViewLightPitch = 0x800BE6C0;
+gViewLightYaw = 0x800BE6D0;
+view_prepare_light_direction = 0x1501B640; // type:func
+vertex_effects_reset = 0x15012780; // type:func
+vertex_effect_create = 0x15177410; // type:func
+model_morph_cache_reset = 0x15008DD0; // type:func
+respawn_clear_points = 0x15016680; // type:func
+level_reset_beach_event_state = 0x1500E70C; // type:func
+
+// Actor action markers and rumble distance. Evidence: docs/evidence/names/action_markers_rumble_names.md
+action_marker_actor_event = 0x15155F3C; // type:func
+action_marker_on_cutscene_skip = 0x15155F90; // type:func
+rumble_effect_update_from_position = 0x151D8BE0; // type:func
+gRumbleEffectTypes = 0x800AB300;
+electric_arc_chain_destroy_on_4a = 0x150B6450; // type:func
+
+// Windmill contacts and actor particle emitters. Evidence: docs/evidence/names/windmill_contacts_and_actor_emitters_names.md
+windmill_hit_first_actor_on_contact = 0x150AF200; // type:func
+particle_emitter_create_at_actor_joint = 0x150AFC68; // type:func
+actor_destroy_group_zero_particle_emitters = 0x150AFDB0; // type:func
+gGroupZeroParticleEmitters = 0x800DCE94;
+
+// Actor impact bursts. Evidence: docs/evidence/names/actor_impact_bursts_names.md
+explosion_create_with_particle_spread = 0x150D7120; // type:func
+explosion_create_with_particle_streams = 0x150D728C; // type:func
+actor_kind_35_model_burst = 0x151DCDE0; // type:func
+gActorKind35BurstModels = 0x800AB550;
+gActorKind35BurstScales = 0x800AB554;
+
+// Cutscene spray, trail and tripwire commands. Evidence: docs/evidence/names/cutscene_track_particle_commands_names.md
+cutscene_create_actor_blood_spray = 0x150F6890; // type:func
+cutscene_create_angled_trail = 0x15148F1C; // type:func
+cutscene_clear_tripwire_zone_flags = 0x150F5340; // type:func
+gCutsceneTripwireZoneIndices = 0x800A1AB0;
+
+// Lift sprites, lamp motion and view timer events. Evidence: docs/evidence/names/lift_sprites_and_lamp_motion_names.md
+swinging_beam_lamp_start_ramp = 0x151B9660; // type:func
+lift_emit_semicircle_sprites = 0x1518CD20; // type:func
+actor_view_timer_send_cancel = 0x15100180; // type:func
+
+// Scenery visibility and deformation. Evidence: docs/evidence/names/scenery_visibility_and_deformation_names.md
+haunted_house_update_leaf_visibility = 0x150F33F8; // type:func
+gHauntedHouseLeafViewMask = 0x800D9A40;
+outside_molehole_bullet_hit_object = 0x150EA904; // type:func
+placed_object_restart_deformation = 0x1511A7C0; // type:func
+frame_buffer_index_noop = 0x1511FC20; // type:func
+placed_object_draw_effect_with_param_noop = 0x1511FC2C; // type:func
+placed_object_draw_effect_noop = 0x1511FC44; // type:func
+
+// Actor pair strand anchors. Evidence: docs/evidence/names/actor_pair_strand_names.md
+gPairStrandStartJoint = 0x8008FB80;
+gPairStrandEndJoint = 0x8008FB84;
+gPairStrandStart = 0x800AA400;
+gPairStrandEnd = 0x800AA40C;
+
+// Surface dust handlers. Evidence: docs/evidence/names/surface_dust_handlers_names.md
+actor_get_surface_effect_row = 0x151928B0; // type:func
+gFeetDustHandlers = 0x8008F840;
+gJointDustPairHandlers = 0x8008F850;
+gSurfaceEffectHandlers = 0x8008F860;
+
+// Effect owner pairs. Evidence: docs/evidence/names/effect_owner_pair_names.md
+effect_follow_two_owners = 0x151B3040; // type:func
+
+// Ground sprite placement patterns. Evidence: docs/evidence/names/ground_sprite_patterns_names.md
+gGroundSpritePattern3 = 0x80095BE0;
+gGroundSpritePattern5 = 0x80095BFC;
+gGroundSpritePattern7 = 0x80095C28;
+gGroundSpritePhaseSeedMask = 0x800BE430;
+
+// Event counters and game storage. Evidence: docs/evidence/names/event_view_storage_names.md
+gEventCounters = 0x800D3010;
+gMatchSettingsRecords = 0x800BE2F2;
+gGameQueueMessages = 0x800BEA28;
+gCameraRowDepths = 0x800BE2B0;
+
+// View shake presets and scene camera state. Evidence: docs/evidence/names/camera_shake_and_scene_state_names.md
+gCameraShakeStateWords = 0x800DC310;
+gSwimCameraInitialOffset = 0x800894C8;
+gCameraShotInitialOffset = 0x80089544;
+sBarnCameraSelection = 0x80088710;
+gDinoArenaCameraRestored = 0x80088800;
+gTankFactoryTransportCameraActive = 0x80088A90;
+gHorrorIntroSoundTicks = 0x80088B44;
+
+// Scene model and particle sources. Evidence: docs/evidence/names/scene_model_and_particle_sources_names.md
+gLevelTreeDrawEnabled = 0x800BEAAA;
+gLevelThirdDisplayList = 0x800B0E08;
+gActionMarkerModel = 0x800E03E0;
+gEffectTextureSource50 = 0x8008CB14;
+gGroundBitIntensity = 0x8008F8D0;
+sBloodJointLines = 0x800A9DF0;

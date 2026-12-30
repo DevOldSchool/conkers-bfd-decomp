@@ -87,9 +87,9 @@ void *actor_find_by_id(u8);
 void actor_approach_speed(f32, void *, f32, f32, u8);
 void actor_collide_with_actors(void *, s32);
 void actor_event_play_channel2_to_4000(void);
-void func_150D7120(void *, u8, s32);
+void explosion_create_with_particle_spread(void *, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
-void func_150D728C(void *, void *, f32 *, u8, s32);
+void explosion_create_with_particle_streams(void *, void *, f32 *, u8, s32);
 void race_entry_free_extra(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -446,7 +446,7 @@ void thrown_object_update(Actor *actor) {
         switch (mode) {
         case 13:
             if (flags & 8) {
-                func_150D7120((Vec3f *)&actor->x_position, 0xFF, 1);
+                explosion_create_with_particle_spread((Vec3f *)&actor->x_position, 0xFF, 1);
             } else {
                 Vec3f offset;
 
@@ -454,7 +454,7 @@ void thrown_object_update(Actor *actor) {
                 offset.y = gThrownPreGroundY - actor->old_y_position;
                 offset.z = gThrownPreGroundZ - actor->old_z_position;
                 if (vector_normalize(&offset, &offset, NULL, NULL) != 0) {
-                    func_150D728C(NULL, (Vec3f *)&actor->x_position, &offset, 0xFF, 1);
+                    explosion_create_with_particle_streams(NULL, (Vec3f *)&actor->x_position, &offset, 0xFF, 1);
                 }
             }
             race_entry_free_extra((s32)actor);
@@ -721,7 +721,7 @@ void actor_event_play_channel2_to_1800(void);
 s32 actor_attack_first_sphere_model(s32, f32, f32, void **, s32, s32);
 void camera_shake(Camera *, s32, s32);
 void flame_create_short_lived(Vec3f *, s32, s32);
-void func_151DCDE0(void *, u8, s32);
+void actor_kind_35_model_burst(void *, u8, s32);
 
 void projectile_update_motion_and_hits(Actor *actor) {
     f32 x;
@@ -848,7 +848,7 @@ void projectile_update_motion_and_hits(Actor *actor) {
             position[0] = actor->x_position;
             position[1] = actor->y_position + 20.0f;
             position[2] = actor->z_position;
-            func_151DCDE0(position, 0xFF, 1);
+            actor_kind_35_model_burst(position, 0xFF, 1);
         }
         actor_remove((u8 *)actor, 1);
         return;

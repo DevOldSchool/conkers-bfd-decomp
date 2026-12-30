@@ -259,7 +259,7 @@ void actor_remove(u8 *, s32);
 s32 spawns_try_record(s32, s32);
 s32 spawn_find_index_by_id(u8);
 void *actor_find_by_id(u8);
-void func_1511B51C(void *);
+void placed_object_update_cavern_angle(void *);
 
 /* This object also turns the next object of the list. */
 
@@ -271,7 +271,7 @@ void placed_object_update_cavern_rotation_and_scroll(u8 *object) {
     f32 ratio = 0.0f;
 
     if (gCutsceneState[0] != 1 || gCutsceneIndex[0] == 1) {
-        func_1511B51C(object);
+        placed_object_update_cavern_angle(object);
         if (((PlacedObject *)object)[1].unk_84.p == 0) {
             ((PlacedObject *)object)[1].unk_84.p = texture_scroll_add_to_object((PlacedObject *)object,
                 gSharedTextureIds[8], 1, -1, 0, 0, -8);
@@ -330,8 +330,8 @@ void placed_object_update_cavern_rotation_and_scroll(u8 *object) {
 void scene_group_remove_by_member(u16, u16);
 void *camera_shake_effect_create(u8, u8, void *, u8, s32);
 void fragment_burst_create(f32, f32, f32, u8, s32);
-void func_1518CD20(void *, u8, s32);
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void lift_emit_semicircle_sprites(void *, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 s32 guRandom(void);
 
 /* Move the platform and keep its paired section at the same displacement.
@@ -346,7 +346,7 @@ void placed_object_update_lift(PlacedObject *lift) {
     s32 difference;
     s32 state;
     s32 kind;
-    Game205C90EffectParams pulse;
+    RumbleEffectParams pulse;
 
     speed = 16;
     kind = (lift->settings.w >> 16) & 0xFFFF;
@@ -414,7 +414,7 @@ void placed_object_update_lift(PlacedObject *lift) {
                 if (kind == 0) {
                     speed = ((lift->y - bottom + 16) * speed) / travel;
                     if (lift->unk_84.w == 0) {
-                        func_1518CD20(lift, 255, 0);
+                        lift_emit_semicircle_sprites(lift, 255, 0);
                         lift->unk_84.w = 1;
                     }
                 }
@@ -435,7 +435,7 @@ void placed_object_update_lift(PlacedObject *lift) {
                 lift[1].unk_7C.w |= 0x80000000;
                 lift[1].unk_80.w = 0;
                 if (kind == 4 && state != 3) {
-                    func_1518CD20(lift, 255, 0);
+                    lift_emit_semicircle_sprites(lift, 255, 0);
                 }
                 state = 3;
                 lift->angleX = lift->angleZ = 0.0f;

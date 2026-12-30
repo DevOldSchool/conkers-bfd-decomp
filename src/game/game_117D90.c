@@ -11,9 +11,9 @@ void level_w2_outside_molehole_update(s32 arg0) {
     molehole_update_tracers();
 }
 
-void func_150EA904(void *arg0, s32 arg1) {
-    if (gPlacedObjects[arg1].objectId == 0xE0) {
-        gPlacedObjects[arg1].state = (gPlacedObjects[arg1].state & ~3) | 3;
+void outside_molehole_bullet_hit_object(void *hit, s32 objectIndex) {
+    if (gPlacedObjects[objectIndex].objectId == 0xE0) {
+        gPlacedObjects[objectIndex].state = (gPlacedObjects[objectIndex].state & ~3) | 3;
     }
 }
 

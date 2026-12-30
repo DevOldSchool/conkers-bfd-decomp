@@ -15,7 +15,7 @@
 const u8 gPlacedObjectRotationPairs[17] = { 8, 0, 0, 1, 1, 2, 0, 3, 1, 4, 0, 5, 1, 6, 1, 7, 0 };
 const PlacedGroupPanSounds gPlacedGroupPanSounds = { { 0x2B6, 0x2BD, 0x2BE } };
 
-void func_151150B0(PlacedObject *arg0) {
+void placed_object_update_marker(PlacedObject *object) {
 
 }
 
@@ -67,7 +67,7 @@ void placed_object_spin_x(PlacedObject *object) {
     }
 }
 
-void func_1511529C(PlacedObject *arg0) {
+void placed_object_update_55_noop(PlacedObject *object) {
 
 }
 

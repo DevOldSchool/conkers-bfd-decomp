@@ -8,6 +8,6 @@
 
 void bzero(void *arg0, s32 arg1);
 
-void func_15008840(void) {
+void ground_fire_sweeps_reset(void) {
     bzero(gGroundFireSweeps, 0x20);
 }

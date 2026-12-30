@@ -898,10 +898,10 @@ void rocket_trace_through_water(void *shooter, Vec3f *start, Vec3f *direction, R
     trace->start = *start;
     trace->distance = distance;
 }
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
 void rocket_launch_rumble(Actor *shooter) {
-    Game205C90EffectParams packet;
+    RumbleEffectParams packet;
 
     if (shooter->camera != 0) {
         packet.flags = 1;

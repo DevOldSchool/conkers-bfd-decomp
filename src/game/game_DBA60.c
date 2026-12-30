@@ -158,7 +158,7 @@ void death_drip_expire(DeathDripEmitter *emitter) {
                 particle.env2 = 0;
                 particle.lifetime = 0x64;
                 particle.alpha = 0xFF;
-                particle.source = (void *)D_8008CB14;
+                particle.source = (void *)gEffectTextureSource50;
                 particle.fade = 0;
                 particle.frame = 0;
                 particle.step = 0;

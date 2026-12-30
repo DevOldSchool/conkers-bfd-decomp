@@ -1,0 +1,35 @@
+# Scenery visibility and deformation
+
+[Names and their evidence](README.md)
+
+These US names await review.
+
+[Placed object drawing](../../../src/game/game_13F9D0.c) and [visibility decoding](../../../src/game/game_13BB20.c) identify the view arguments. Two separate level initializers set up the camera test and the hit callback.
+
+## Level paths
+
+Follow the pointer in [game_3E460.c](../../../src/game/game_3E460.c) and [game_120860.c](../../../src/game/game_120860.c). Trace the callback from [game_3DB30.c](../../../src/game/game_3DB30.c) through the [bullet hit path](../../../src/game/game_1EF500.c) to [game_117D90.c](../../../src/game/game_117D90.c).
+
+| Was | Name | Evidence |
+| --- | --- | --- |
+| `func_150F33F8` | `haunted_house_update_leaf_visibility` | The level-specific step follows row decoding. With camera Z below -2100, it sets this view's bit above Y 840 and clears it at or below 840. Otherwise it leaves the decoded value alone. |
+| `D_800D9A40` | `gHauntedHouseLeafViewMask` | After selecting collision layer zero the Haunted House initializer stores the spatial leaf at (0x1500, 0x700). The view update reads and changes one bit of the pointed halfword. |
+| `func_150EA904` | `outside_molehole_bullet_hit_object` | The Outside Molehole initializer installs this as gBulletHitObjectCallback. The shot path passes the contact and an object index. For ID 0xE0 the callback sets the low two state bits to 3. |
+
+## Deformation
+
+In [game_147C70.c](../../../src/game/game_147C70.c) the phase advances by its step times the frame ticks. The amplitude drops on wrap and on crossing 0x81, by a factor of 0.5 below the threshold and 0.8 otherwise. The vertex values approach the current sine target at individual rates. Each random phase selects one of four lanes by its low two bits. The packed lane phases advance by one to four each frame. The low byte at 0x3C supplies scale and the high halfword supplies radius.
+
+| Was | Name | Evidence |
+| --- | --- | --- |
+| `func_1511A7C0` | `placed_object_restart_deformation` | State 3 requests this reset. It clears every vertex displacement, enables the sine wave and sets amplitude 260, damping threshold 100, phase zero and step 7. |
+
+## Empty hooks
+
+[The frame path](../../../src/game/game_45B80.c) and the placed object branches establish the calls into [game_14D0D0.c](../../../src/game/game_14D0D0.c). They do not establish what the hooks once drew.
+
+| Was | Name | Evidence |
+| --- | --- | --- |
+| `func_1511FC20` | `frame_buffer_index_noop` | The frame path supplies gFrameBufferIndex between scenery update and motion trail update. This hook returns immediately. |
+| `func_1511FC2C` | `placed_object_draw_effect_with_param_noop` | Effect flags 1 and 0x10 pass the display list, adjusted position, an extra float and the view. One path uses the Y angle. Both return the same display list. |
+| `func_1511FC44` | `placed_object_draw_effect_noop` | Flag 0x20 passes the display list, adjusted position and view. The function returns the input list unchanged. |

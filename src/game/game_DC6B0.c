@@ -17,17 +17,17 @@ const f32 gModel7FDeathScales[5] = { 0.2f, 0.2f, 0.2f, 0.2f, 0.2f };
 
 s32 actor_take_hit(void *, s32, u16, s32);
 
-void func_150AF200(s32 arg0, s32 arg1) {
-    s32 delta;
+void windmill_hit_first_actor_on_contact(s32 firstObjectId, s32 secondObjectId) {
+    s32 objectIndex;
 
     if (gFirstActorStunned == 0) {
-        delta = (PlacedObject *)placed_object_find_by_id((u8)arg0) - gPlacedObjects;
-        if (gPlacedObjectContactMasks[delta] & 1) {
+        objectIndex = (PlacedObject *)placed_object_find_by_id((u8)firstObjectId) - gPlacedObjects;
+        if (gPlacedObjectContactMasks[objectIndex] & 1) {
             actor_take_hit(gActors, 0x3F, 0x6E00, -1);
             return;
         }
-        delta = (PlacedObject *)placed_object_find_by_id((u8)arg1) - gPlacedObjects;
-        if (gPlacedObjectContactMasks[delta] & 1) {
+        objectIndex = (PlacedObject *)placed_object_find_by_id((u8)secondObjectId) - gPlacedObjects;
+        if (gPlacedObjectContactMasks[objectIndex] & 1) {
             actor_take_hit(gActors, 0x3F, 0xEE00, -1);
         }
     }
@@ -283,16 +283,18 @@ void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s
                              s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                              s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 
-void func_150AFC68(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
+void particle_emitter_create_at_actor_joint(s32 actorIndex, s32 jointIndex, s32 lifetime, s32 radius, u8 eventKey,
+                                            s32 group) {
     particle_emitter_create(1, 0, 0, 0xD, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0, 0xFF, 0, 1, 0, 0,
-                            0, 0, 0xAA, 0xAA, 0xAA, 0xAA, arg2, arg3, 0, arg0, 0xF0, 0x50, 0x50, 1, 4, 0, 1, 0, 0,
-                            0, arg1, 0, (u8) (s32) arg4, group);
+                            0, 0, 0xAA, 0xAA, 0xAA, 0xAA, lifetime, radius, 0, actorIndex, 0xF0, 0x50, 0x50, 1, 4,
+                                0, 1, 0, 0,
+                            0, jointIndex, 0, (u8) (s32) eventKey, group);
 }
 
-void func_150AFDB0(void) {
+void actor_destroy_group_zero_particle_emitters(void) {
     EffectLink *node;
 
-    node = D_800DCE94;
+    node = gGroupZeroParticleEmitters;
     gEffectWalkDepth++;
     while (node != 0) {
         gEffectWalkNext[gEffectWalkDepth] = node->next;
@@ -347,15 +349,15 @@ void actor_fire_joint_2_or_3_tracers(s32 owner) {
     }
 }
 void rain_update(s32);
-void func_150AF200(s32, s32);
+void windmill_hit_first_actor_on_contact(s32, s32);
 
 void level_the_windmill_update(s32 arg0) {
     if (gLevel == LEVEL_THE_WINDMILL) {
         rain_update(0);
-        func_150AF200(0xE2, 0xE1);
+        windmill_hit_first_actor_on_contact(0xE2, 0xE1);
         return;
     }
-    func_150AF200(0xDF, 0xDE);
+    windmill_hit_first_actor_on_contact(0xDF, 0xDE);
 }
 
 typedef struct CutsceneModelTrailTarget {

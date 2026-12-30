@@ -15,7 +15,7 @@ const CanyonBeamTextures gCanyonBeamTextures = { { 190, 191 } };
 const s32 gCanyonLightSelectors[8] = { 23, 24, 26, 25, 27, 28, 30, 29 };
 const s32 gCanyonFlareSelectors[8] = { 2, 3, 5, 4, 6, 7, 9, 8 };
 
-void func_150DE320(s32 arg0) {
+void level_update_11_noop(s32 arg0) {
 
 }
 typedef struct {

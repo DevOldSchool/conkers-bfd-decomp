@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_units_up_to_64_bytes.md
  */
 
-void func_15005270(void) {
-    D_800C67F1 = 0;
-    D_800C67F0 = 0;
+void actor_reset_cull_candidates(void) {
+    gActorCullCandidateIndex = 0;
+    gActorCullCandidateSeen = 0;
 }

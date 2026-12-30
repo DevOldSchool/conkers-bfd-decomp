@@ -15,11 +15,11 @@ typedef struct GameCB3D0Record {
     s32 value;
 } GameCB3D0Record;
 
-void event_init_spring(s32 arg0, GameCB3D0Record *arg1) {
-    if ((arg1->type == 1) && (gEventArgumentCount == 3)) {
-        gEventSpringVelocities[arg1->index] = (f32)arg1->value * 0.000015258789f;
-        gEventSpringValues[arg1->index] = (f32)arg1->value * 0.000015258789f;
-        D_800D2FEC[arg1->index] = 1;
+void event_init_spring(s32 arg0, GameCB3D0Record *record) {
+    if ((record->type == 1) && (gEventArgumentCount == 3)) {
+        gEventSpringVelocities[record->index] = (f32)record->value * 0.000015258789f;
+        gEventSpringValues[record->index] = (f32)record->value * 0.000015258789f;
+        gEventSpringInitFlags[record->index] = 1;
     }
 }
 /* Entry 14 of D_8008845C. It sets no result: the ROM code stores its two arguments to their homes and returns
@@ -180,7 +180,7 @@ typedef struct {
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-f32 func_150CF040(s32, s32);
+f32 event_offset_angle_degrees(s32, s32);
 s8 bot_get_next_player(void);
 s32 bot_get_next_index(void);
 s32 bot_update_sight(s32, s32);
@@ -197,7 +197,7 @@ s16 player_get_team_kills(s32);
 s32 event_query_match_and_spring(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     switch (arg1) {
     case 0:
-        return (s32)func_150CF040(arg2->first, arg2->second);
+        return (s32)event_offset_angle_degrees(arg2->first, arg2->second);
     case 1: {
         s32 dx = arg2->first - arg2->third;
         s32 dz = arg2->second - arg2->fourth;

@@ -55,7 +55,7 @@ void twin_gun_muzzle_flash_create(s32, u8, s32, s16, u8, s32);
 void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void actor_use_round(void *);
 void gun_project_view_aim(void *, void *, void *, void *, void *, void *, void *, void **, void **, void *);
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *,
                     u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 f32 sqrtf(f32);
@@ -152,7 +152,7 @@ void *twin_gun_fire(Actor *owner, u8 hand, u8 aimFromGun, void *attachment, s16 
     gun_project_view_aim(owner, &muzzle, &direction, &pitchAxis, &tiltedAxis, &projectedOrigin, &projectedDirection,
                          &aimOrigin, &aimDirection, &start);
     if (owner->camera != NULL) {
-        Game205C90EffectParams packet;
+        RumbleEffectParams packet;
 
         packet.flags = 1;
         packet.timer = (random_u32() % 11U) + 11;

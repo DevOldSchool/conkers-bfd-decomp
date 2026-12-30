@@ -410,7 +410,7 @@ void actor_enable_tether_lines(void *);
 void actor_disable_tether_lines(void *);
 void texture_swings_set_target(s32);
 void patch_mesh_enable_once(void);
-void func_150F5340(void);
+void cutscene_clear_tripwire_zone_flags(void);
 void cutscene_create_throne_image(s32, s32, s32, s32);
 void zone_drifting_model_emitter_create(u8, s32);
 void level_enable_zone_25_lights(void);
@@ -774,7 +774,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 level_enable_zone_25_lights();
                 break;
             case 14:
-                func_150F5340();
+                cutscene_clear_tripwire_zone_flags();
                 break;
             case 15:
                 zone_drifting_model_emitter_create(0xFF, 1);
@@ -1263,7 +1263,7 @@ void ground_fire_sweep_follow_position(void *, void *, s32, s16);
 s32 cutscene_create_bubble_spray(void *, s16, s32, s32);
 void cutscene_create_bubble_drip(void *, s16, s32, s32);
 void actor_joint_5_smoke_create(void *, s16, u8, s32);
-void func_150F6890(void *, s16, s32, s32);
+void cutscene_create_actor_blood_spray(void *, s16, s32, s32);
 void cutscene_create_slow_bullet(f32 *, s16, u8, s32);
 void cutscene_create_joint_23_flash(void *, u8, s32);
 void cutscene_fire_carried_gun(u8 *, u8, s32);
@@ -1278,7 +1278,7 @@ void * sprite_effect_create_cutscene_flash(void *, f32, u8, s32);
 void * ground_stain_create_growing(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
 void blood_trail_create_with_drops(s32, s32, s32, s16, u8, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void func_15148F1C(u8, f32, f32, f32, s32, s32, s32, f32, s16, f32, f32, u8);
+void cutscene_create_angled_trail(u8, f32, f32, f32, s32, s32, s32, f32, s16, f32, f32, u8);
 s32 attached_effect_kind_includes(s16, s16);
 void animated_effect_create(void *, u8, s32);
 void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
@@ -1313,7 +1313,7 @@ void attached_gun_muzzle_flash_create(s32, s32, s16, u8, s32);
 void muzzle_flash_small_light_create(Vec3f *, u8, s32);
 void sight_flash_zoom_bar(s32);
 void cutscene_create_explosion_flash(f32 *, u8, s32);
-void * rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void * rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 void smoke_vent_create(void *, s16, u8, u8, u8, s32);
 void func_151F2BA8(void);
 void func_151F2BE8(void);
@@ -1794,7 +1794,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     break;
                 case 16:
                     if (trackActor != NULL && delta > 0) {
-                        func_150F6890(trackActor, delta, (u8) sceneIndex, 1);
+                        cutscene_create_actor_blood_spray(trackActor, delta, (u8) sceneIndex, 1);
                     }
                     break;
                 case 17:
@@ -1877,7 +1877,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 }
                 case 26:
                 {
-                    Game205C90EffectParams packet;
+                    RumbleEffectParams packet;
 
                     packet.flags = 1;
                     packet.timer = delta;
@@ -2273,7 +2273,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 break;
             case 17:
             {
-                Game205C90EffectParams packet;
+                RumbleEffectParams packet;
 
                 packet.flags = 1;
                 packet.timer = 0x32;
@@ -2481,7 +2481,8 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             } else {
                 range = 0x64;
             }
-            func_15148F1C(count, trackPosition->x, trackPosition->y, trackPosition->z, speed, yaw, pitch, height,
+            cutscene_create_angled_trail(count, trackPosition->x, trackPosition->y, trackPosition->z, speed, yaw,
+                                         pitch, height,
                           range, width, depth, sceneIndex);
         } else if (command->id == 0x35) {
             s32 kind;
@@ -2628,7 +2629,7 @@ void motion_trail_start_for_object(s32, s32, s32);
 void motion_trail_start(u8 *, s32, s32);
 void motion_trail_remove_actor(s32);
 void action_marker_show(s32, s32, f32);
-void func_15155F90(void);
+void action_marker_on_cutscene_skip(void);
 s32 cutscene_update_sound_fade(CutsceneSoundSource *, s32, u32 *, s32, s32, s32, s16 *);
 s32 cutscene_handle_skip_aware_event(CutsceneEventRecord *event, s32 track, s32 eventIndex, s32 eventTime,
                                      s32 owner, Actor *actor, void *trackObject, f32 *trackPosition,
@@ -2908,7 +2909,7 @@ s32 cutscene_handle_skip_aware_event(CutsceneEventRecord *event, s32 track, s32 
                 action_marker_show(0, time57, 0.0f);
             } else if (skipping != 0) {
                 gDebugActorIndex = 0;
-                func_15155F90();
+                action_marker_on_cutscene_skip();
             }
         }
     } else {

@@ -236,6 +236,26 @@
 | Drifting model motion and emitters, waiting for review | [Orbit, distance fade, positional sound and the model and scale choices](drifting_model_motion_names.md) |
 | Gun and smoke attachment points, waiting for review | [Local coordinates used by the flash, bullet, smoke and arc light](gun_and_smoke_points_names.md) |
 | Smoke, spray and sprite choices, waiting for review | [Particle sources, emission rates and small random tables](emitter_table_names_names.md) |
+| Tunnels switches and electric zones, waiting for review | [Switch contacts, flame selections, arc triggers and hit attribution](tunnels_electric_zones_names.md) |
+| Placed object defaults and motion callbacks, waiting for review | [Type defaults, radius counters, update markers and cavern rotation](placed_object_defaults_names.md) |
+| Level effect resets and scene hooks, waiting for review | [Sweep slots, emitter timing, debris state and empty scene callbacks](level_effect_reset_names.md) |
+| Zone point lights and ambient selections, waiting for review | [Point light creation, color priority and zone action checks](zone_light_setup_names.md) |
+| Haunted House zone switches, waiting for review | [The camera controller issues zone commands on mode changes](haunted_house_zones_names.md) |
+| Spring initialization and angle queries, waiting for review | [Two operations of event class 15](spring_and_angle_queries_names.md) |
+| Level rendering state and view lighting, waiting for review | [Culling candidates, light angles, vertex effects and per-level resets](level_render_state_names.md) |
+| Actor action markers and rumble distance, waiting for review | [Marker state changes, controller strength and arc removal](action_markers_rumble_names.md) |
+| Windmill contacts and actor particle emitters, waiting for review | [Contact directions, joint selection and emitter removal](windmill_contacts_and_actor_emitters_names.md) |
+| Actor impact bursts, waiting for review | [Explosion streams, spreading particles and the kind 0x35 model burst](actor_impact_bursts_names.md) |
+| Cutscene spray, trail and tripwire commands, waiting for review | [Actor blood spray, angled trails and grouped tripwire zones](cutscene_track_particle_commands_names.md) |
+| Lift sprites, lamp motion and view timer events, waiting for review | [Semicircle emission, swing rates and timer cancellation](lift_sprites_and_lamp_motion_names.md) |
+| Scenery visibility and deformation, waiting for review | [Haunted House visibility, bullet hits, vertex oscillation and draw hooks](scenery_visibility_and_deformation_names.md) |
+| Actor pair strand anchors, waiting for review | [The paired strand follows a separate joint on each of two actors.](actor_pair_strand_names.md) |
+| Surface dust handlers, waiting for review | [Actor model and material choose between two dust callbacks](surface_dust_handlers_names.md) |
+| Effect owner pairs, waiting for review | [Two calls to the same owner event handler](effect_owner_pair_names.md) |
+| Ground sprite placement patterns, waiting for review | [Three footprints and the alternating phase bit](ground_sprite_patterns_names.md) |
+| Event counters and game storage, waiting for review | [Ten counters, ten saved match settings and per-view buffers](event_view_storage_names.md) |
+| View shake presets and scene camera state, waiting for review | [Nine shake envelopes and the state carried between camera updates](camera_shake_and_scene_state_names.md) |
+| Scene model and particle sources, waiting for review | [Level geometry, the action marker model and three particle tables](scene_model_and_particle_sources_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

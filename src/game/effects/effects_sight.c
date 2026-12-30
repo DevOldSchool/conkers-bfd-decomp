@@ -637,7 +637,7 @@ s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *scorch_mark_create(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 f32 random_fraction(void);
 void *camera_shake_effect_create(u8, u8, void *, u8, s32);
-void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 s32 actor_take_hit(void *, s32, u16, s32);
 void particle_streams_emit_from_triangle(ParticleSurfaceEmitter *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
@@ -647,7 +647,7 @@ void tripwire_beam_explode(Actor *actor, BeamEffect *effect) {
     ParticleSurfaceEmitter burst;
     s32 position[3];
     LightSettings light;
-    Game205C90EffectParams event;
+    RumbleEffectParams event;
 
     burst.spread = 491.0f;
     burst.config.speedBase = 0.0605f;

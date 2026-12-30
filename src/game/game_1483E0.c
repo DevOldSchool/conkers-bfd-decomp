@@ -199,22 +199,22 @@ void placed_object_update_sliding_door(PlacedObject *object) {
     object->unk_84.f = speed;
 }
 
-typedef struct Game1483E0Rotation {
-    u8 pad0[8];
-    f32 angle;
-    u8 padC[0x30];
-    s32 flags;
-    u8 pad40[0x33];
+typedef struct CavernRotation {
+    u8 unk_0[8];
+    f32 angleZ;
+    u8 unk_C[0x30];
+    s32 settings;
+    u8 unk_40[0x33];
     u8 mode;
-    u8 pad74[8];
+    u8 unk_74[8];
     f32 restitution, acceleration, velocity;
-} Game1483E0Rotation;
+} CavernRotation;
 
 f32 math_angle_difference(f32, f32);
 void level_colors_blend(s32, s32);
 void pulse_track_set_level(s32, f32);
 
-void func_1511B51C(Game1483E0Rotation *arg0) {
+void placed_object_update_cavern_angle(CavernRotation *object) {
     f32 velocity;
     f32 desired;
     f32 angle;
@@ -226,11 +226,11 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
     s32 target;
     f32 fraction;
 
-    target = ((s16 *)&arg0->flags)[1];
-    mode = arg0->mode & 3;
+    target = ((s16 *)&object->settings)[1];
+    mode = object->mode & 3;
     desired = target;
-    angle = arg0->angle;
-    velocity = arg0->velocity;
+    angle = object->angleZ;
+    velocity = object->velocity;
     if (mode == 0 || mode == 1) {
         desired = 0.0f;
     }
@@ -241,11 +241,11 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
     if (angle == desired && velocity == 0.0f) {
         goto updateVelocity;
     } else {
-        restitution = arg0->restitution;
+        restitution = object->restitution;
         if (restitution == 0.0f) {
             restitution = 0.45f;
         }
-        acceleration = arg0->acceleration;
+        acceleration = object->acceleration;
         if (acceleration == 0.0f) {
             acceleration = 0.5f;
         }
@@ -277,13 +277,13 @@ wrapAngle:
     } else if (angle >= 360.0f) {
         angle -= 360.0f;
     }
-    arg0->mode &= ~3;
-    arg0->mode |= mode;
+    object->mode &= ~3;
+    object->mode |= mode;
 updateVelocity:
-    arg0->velocity = velocity;
-    if (gLevelStartKind != 0 || angle != arg0->angle) {
-        arg0->angle = angle;
-        sound = (arg0->flags >> 24) & 0xFF;
+    object->velocity = velocity;
+    if (gLevelStartKind != 0 || angle != object->angleZ) {
+        object->angleZ = angle;
+        sound = (object->settings >> 24) & 0xFF;
         if (sound != 0 && target != 0) {
             fraction = fabsf((angle - (f32)target) / (f32)target);
             pulse_track_set_level(sound - 1, fraction);
@@ -799,53 +799,53 @@ void placed_object_update_group_visibility(PlacedObject *object) {
     object->state |= state;
 }
 
-void func_1511CB2C(s32 arg0, f32 *arg1) {
-    *arg1 = 22000.0f;
+void placed_object_get_flame_base_z(s32 arg0, f32 *baseZ) {
+    *baseZ = 22000.0f;
 }
-typedef struct Game1483E0Vertex {
+typedef struct FlameMeshVertex {
     s16 x, y, z, flag, s, t;
     u8 color[4];
-} Game1483E0Vertex;
+} FlameMeshVertex;
 
-typedef struct Game1483E0FlameState {
+typedef struct FlameMeshState {
     u8 *offsets;
     u16 phase;
     u16 speed;
     f32 amplitude;
     struct CharacterFlamethrowerPanel *panel;
     u8 pulse;
-    u8 pulse_offset;
+    u8 pulseOffset;
     u8 pulsing;
-    u8 speed_offset;
+    u8 speedOffset;
     f32 angle;
     Game1483E0UvPair *coords;
-} Game1483E0FlameState;
+} FlameMeshState;
 
-typedef struct Game1483E0Flame {
-    u8 pad0[0x10];
+typedef struct FlameMeshObject {
+    u8 unk_0[0x10];
     s16 x, y, z;
     u16 count;
-    u8 pad18[8];
-    Game1483E0Vertex *buffers[2];
-    Game1483E0Vertex *source;
-    u8 pad2C[0x46];
+    u8 unk_18[8];
+    FlameMeshVertex *buffers[2];
+    FlameMeshVertex *source;
+    u8 unk_2C[0x46];
     u8 kind;
-    u8 pad73[9];
-    Game1483E0FlameState *state;
-    u8 pad80[0xA];
+    u8 unk_73[9];
+    FlameMeshState *state;
+    u8 unk_80[0xA];
     u8 alpha;
-} Game1483E0Flame;
+} FlameMeshObject;
 
 void *memory_alloc(s32, s32, s32, s32);
 void texture_rotate_coordinates(void *, void *, s32, f32, s32, s32);
 
-void placed_object_update_flame_mesh(Game1483E0Flame *object) {
-    Game1483E0Vertex *dst;
-    Game1483E0Vertex *src;
-    Game1483E0FlameState *state;
+void placed_object_update_flame_mesh(FlameMeshObject *object) {
+    FlameMeshVertex *dst;
+    FlameMeshVertex *src;
+    FlameMeshState *state;
     s32 i;
     f32 scale;
-    f32 base;
+    f32 baseZ;
     f32 sine;
     s32 created;
     f32 weight;
@@ -860,8 +860,8 @@ void placed_object_update_flame_mesh(Game1483E0Flame *object) {
     s32 mode;
     s32 offset;
     f32 rate;
-    s32 wave_s;
-    s32 wave_t;
+    s32 waveS;
+    s32 waveT;
 
     rate = 0.0f;
     if (gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
@@ -870,14 +870,14 @@ void placed_object_update_flame_mesh(Game1483E0Flame *object) {
         mode = 1;
         if (object->kind == 0xFE) {
             rate = 0.453f;
-            wave_s = 0x20;
-            wave_t = 0x20;
+            waveS = 0x20;
+            waveT = 0x20;
         }
     } else {
         return;
     }
-    func_1511CB2C((s32)object, &base);
-    base -= object->z;
+    placed_object_get_flame_base_z((s32)object, &baseZ);
+    baseZ -= object->z;
     if (object->state == NULL) {
         created = 1;
         object->state = memory_alloc(0x1C, 1, 0, 0);
@@ -900,20 +900,20 @@ void placed_object_update_flame_mesh(Game1483E0Flame *object) {
     if (created) {
         if (mode == 0) {
             state->speed = 0x1DA;
-            state->speed_offset = 0x6D;
+            state->speedOffset = 0x6D;
             state->amplitude = 100.0f;
             scale = 0.1f;
         } else {
             scale = 1.0f;
             state->speed = 0x259;
-            state->speed_offset = 0x6D;
+            state->speedOffset = 0x6D;
             state->amplitude = 36.0f;
         }
         state->phase = 0;
         src = object->source;
         dst = object->buffers[gFrameBufferIndex];
         for (i = 0; i < object->count; i++) {
-            weight = base - object->source[i].z;
+            weight = baseZ - object->source[i].z;
             state->offsets[i] = weight * scale;
             dst->x = src->x + object->x;
             dst->z = src->z + object->z;
@@ -925,9 +925,9 @@ void placed_object_update_flame_mesh(Game1483E0Flame *object) {
         if (gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
             if (object->kind != 0xF2) {
                 if (object->kind == 0xF1) {
-                    state->pulse_offset = 0;
+                    state->pulseOffset = 0;
                 } else {
-                    state->pulse_offset = 0x80;
+                    state->pulseOffset = 0x80;
                 }
                 state->pulsing = 1;
             }
@@ -967,7 +967,7 @@ void placed_object_update_flame_mesh(Game1483E0Flame *object) {
     }
     speed = state->speed;
     if (mode == 0) {
-        offset = state->speed_offset;
+        offset = state->speedOffset;
         half = state->speed >> 1;
         sine = (math_cos_byte((state->phase >> 8) + offset) + 1.0f) * 0.5f * half;
         speed = (u16)(half + sine);
@@ -975,11 +975,11 @@ void placed_object_update_flame_mesh(Game1483E0Flame *object) {
     state->phase -= speed * gFrameTicks;
     if (state->pulsing != 0) {
         state->pulse += gFrameTicks * 2;
-        object->alpha = ((math_cos_byte(state->pulse + state->pulse_offset) + 1.0f) * 0.5f * 205.0f + 50.0f);
+        object->alpha = ((math_cos_byte(state->pulse + state->pulseOffset) + 1.0f) * 0.5f * 205.0f + 50.0f);
     }
     if (rate != 0.0f) {
         texture_rotate_coordinates(object->buffers[gFrameBufferIndex], state->coords, object->count, state->angle,
-                                   wave_s, wave_t);
+                                   waveS, waveT);
         state->angle += rate;
         if (state->angle >= 360.0f) {
             state->angle -= 360.0f;
@@ -1177,8 +1177,8 @@ typedef struct Game1483E0Mesh {
     s16 x, y, z;
     u16 count;
     u8 pad18[8];
-    Game1483E0Vertex *buffers[2];
-    Game1483E0Vertex *source;
+    FlameMeshVertex *buffers[2];
+    FlameMeshVertex *source;
     u8 pad2C[0x10];
     s32 flags;
     u8 pad40[0x3C];

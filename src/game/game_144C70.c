@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups_continued.md
  */
 
-void func_15104A80(void *);
+void tunnels_switch_send_event(void *);
 
 void placed_object_update_drop_and_return(PlacedObject *object) {
     s32 step = 0x28;
@@ -31,7 +31,7 @@ void placed_object_update_drop_and_return(PlacedObject *object) {
         step = 0xA;
         boost = 1;
         drop = 6;
-        callback = func_15104A80;
+        callback = tunnels_switch_send_event;
     } else if (object->modelIndex == 4) {
         step = 0xF;
     }

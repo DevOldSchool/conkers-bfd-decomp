@@ -891,7 +891,7 @@ typedef struct {
 
 void sound_stop_dynamic(void *, void *, s32);
 s32 attachment_update_dynamic_sound();
-void func_15100180(void *);
+void actor_view_timer_send_cancel(void *);
 void beam_effect_send_owner_event(void *);
 void trail_effect_send_event(void *, u8);
 void twin_jets_request_removal(void *);
@@ -922,7 +922,7 @@ void attachment_clear_actor_effects(ActorAttachment *attachment) {
         case 0x4C:
             sound_stop_dynamic((void *)&attachment_update_dynamic_sound, attachment, (s32)object);
             if (attachment->type == 0x37) {
-                func_15100180(object);
+                actor_view_timer_send_cancel(object);
             }
             break;
         case 0x49:

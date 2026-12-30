@@ -500,5 +500,5 @@ u8 D_80082BB0[4] = { 0xFF, 0, 0, 0 };
 s8 gSaveRequest = 0;
 /* Unreferenced by native code: one zero word. */
 u8 D_80082BB8[4] = { 0 };
-MatchSettings *gMatchSettings = D_800BE2F2;
+MatchSettings *gMatchSettings = gMatchSettingsRecords;
 u8 gSaveScanning = 0;

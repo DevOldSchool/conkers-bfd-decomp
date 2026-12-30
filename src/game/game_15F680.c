@@ -636,7 +636,7 @@ s32 model_effect_build_scaled_matrix(void *matrix, ModelEffectState *state) {
         state->scaleZ, state->positionX, state->positionY, state->positionZ);
     return 1;
 }
-void func_151B9660(void *);
+void swinging_beam_lamp_start_ramp(void *);
 typedef void (*Game15F680EventCallback)(void *, void *, u8);
 
 void model_effect_call_event(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
@@ -644,7 +644,7 @@ void model_effect_call_event(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 index;
 
     if (arg2 == 0x1B && arg0->modelIndex == 0x22) {
-        func_151B9660(arg0);
+        swinging_beam_lamp_start_ramp(arg0);
     }
     if (arg2 == 0x2D) {
         // RULE-EXCEPTION: copy, a pointer local here puts index at 24(sp) (sw $v0,24($sp)); with arg1 it is at 28(sp)

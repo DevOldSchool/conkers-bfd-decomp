@@ -52,7 +52,7 @@ void level_w2_boilerroom_init(void) {
     s32 i;
 
     D_800D9921 = 0;
-    D_800D9920 = 0;
+    gEventEffect2Flag = 0;
     for (i = 0; i < 14; i++) {
         D_800D9928[i] = 0;
         D_800D9938[i] = 0;

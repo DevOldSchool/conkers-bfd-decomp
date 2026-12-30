@@ -104,7 +104,7 @@ void (*gLevelUpdateCallbacks[])(s32) = {
     level_w1_cog_land_update,
     level_w1_dino_arena_update,
     level_wmp_heist_update,
-    func_150DE320,
+    level_update_11_noop,
     NULL,
     level_frontend_update,
     level_w1_training_update,

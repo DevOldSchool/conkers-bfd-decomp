@@ -1016,6 +1016,6 @@ void (*gElectricArcEventCallbacks[])(void *, s32, u8, s32) = {
 };
 void (*gElectricArcChainEventCallbacks[])(void *, s32, u8) = {
     NULL,
-    (ElectricArcChainEventCallback)func_150B6450,
-    (ElectricArcChainEventCallback)func_1510550C,
+    (ElectricArcChainEventCallback)electric_arc_chain_destroy_on_4a,
+    (ElectricArcChainEventCallback)electric_arc_chain_destroy_on_4b,
 };

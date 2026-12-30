@@ -393,7 +393,7 @@ typedef struct TextBankEntry {
     u32 pad04;
 } TextBankEntry;
 
-/* Vertex distortion of one object, gVertexEffects; func_15177410 allocates it. */
+/* Vertex distortion of one object, gVertexEffects; vertex_effect_create allocates it. */
 typedef struct VertexEffect {
     u8  objectId;
     u8  flags;
@@ -862,7 +862,7 @@ typedef struct ParticleChoices {
     const f32 *scales;
 } ParticleChoices;
 
-/* Defaults of one placed-object type, 0x0C bytes, a row of D_800A26C0: placed_objects_load copies each member into the
+/* Defaults of one placed-object type, 0x0C bytes, a row of gPlacedObjectTypeDefaults: placed_objects_load copies each member into the
  * PlacedObject member of the same name. */
 typedef struct PlacedObjectType {
     u8 hasShadow;

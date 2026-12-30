@@ -32,7 +32,7 @@ void cheat_flags_clear(void);
 void game_main(void) {
     game_clear_bss();
     gCollisionSegmentBases[0] = 0;
-    func_10023790(&gGameQueue, D_800BEA28, 0x10);
+    func_10023790(&gGameQueue, gGameQueueMessages, 0x10);
     gGraphicsDoneMessages[0][0] = 2;
     gGraphicsDoneMessages[1][0] = 2;
     gViewCountPending = 0;
@@ -53,7 +53,7 @@ void game_main(void) {
     gLevelChange = 5;
     gNextViewMode = 0;
     gNextPlayerMask = 1;
-    D_800BEAAA = 1;
+    gLevelTreeDrawEnabled = 1;
     task_move_done_bits();
     while (1) {
         switch (gLevelChange) {

@@ -8,77 +8,77 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_selected_particle_resource_groups.md
  */
 
-void func_15100180(Actor *arg0) {
+void actor_view_timer_send_cancel(Actor *actor) {
     struct {
-        void *sp18;
-        u8 sp1C;
-    } sp;
+        void *target;
+        u8 actorKey;
+    } event;
 
-    sp.sp18 = arg0;
-    sp.sp1C = arg0->unique_id;
-    timed_effect_send_event(&sp, 0x48);
+    event.target = actor;
+    event.actorKey = actor->unique_id;
+    timed_effect_send_event(&event, 0x48);
 }
-typedef struct Game12D630Actor {
-    u8 pad0[0x3B];
+typedef struct ViewTimerActor {
+    u8 unk_0[0x3B];
     u8 uniqueId;
-} Game12D630Actor;
+} ViewTimerActor;
 
 typedef struct {
-    Game12D630Actor *actor;
-    u8 field4;
-    u8 pad5;
-    s16 field6;
-} Game12D630EffectPacket;
+    ViewTimerActor *actor;
+    u8 actorKey;
+    u8 unk_5;
+    s16 timer;
+} ViewTimerParams;
 
 void *memcpy(void *, const void *, u32);
 
-void actor_view_timer_create(Game12D630Actor *actor) {
-    Game12D630EffectPacket packet;
+void actor_view_timer_create(ViewTimerActor *actor) {
+    ViewTimerParams packet;
     u8 *effect;
 
     packet.actor = actor;
-    packet.field4 = actor->uniqueId;
-    packet.field6 = 0;
+    packet.actorKey = actor->uniqueId;
+    packet.timer = 0;
     effect = timer_callback_object_create(0x12C, -1, 0x4E, -1, 0, 0x3B, 8, 0xFF, 1);
     if (effect != 0) {
         memcpy(effect + 0x28, &packet, sizeof(packet));
     }
 }
 void effect_forward_owner_event(s32, u8, s32, s32, s32);
-void actor_view_timer_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_view_timer_event(TimedEffect *effect, EffectEvent *event, u8 code) {
     EffectOwner *owner;
 
-    owner = (EffectOwner *)(arg0 + 1);
-    if (arg2 == 0x48) {
-        if (arg1->subject.address == (s32)owner->actor) {
+    owner = (EffectOwner *)(effect + 1);
+    if (code == 0x48) {
+        if (event->subject.address == (s32)owner->actor) {
             goto hit;
         }
-        if (arg1->unk_04.key == owner->actorKey) {
+        if (event->unk_04.key == owner->actorKey) {
         hit:
-            effect_destroy(arg0);
+            effect_destroy(effect);
         }
     } else {
-        effect_forward_owner_event((s32) arg1, arg2, (s32) &owner->actor, (s32) &owner->actorKey, (s32) arg0);
+        effect_forward_owner_event((s32) event, code, (s32) &owner->actor, (s32) &owner->actorKey, (s32) effect);
     }
 }
 
-typedef struct Game12D630Payload {
+typedef struct ViewTimerState {
     Actor *actor;
     u8 actorKey;            // the actor's unique_id
     s16 timer;              // goes down while the actor has a camera
-} Game12D630Payload;
+} ViewTimerState;
 
-void actor_view_timer_update(TimedEffect *arg0) {
+void actor_view_timer_update(TimedEffect *effect) {
     Actor *actor;
-    Game12D630Payload *temp_v0;
+    ViewTimerState *state;
 
-    temp_v0 = (Game12D630Payload *)(arg0 + 1);
-    actor = temp_v0->actor;
-    if ((actor->interaction_state == 0) || ((actor->id == 0xFF)) || (actor->unique_id != temp_v0->actorKey)) {
-        arg0->timer = -1;
+    state = (ViewTimerState *)(effect + 1);
+    actor = state->actor;
+    if ((actor->interaction_state == 0) || ((actor->id == 0xFF)) || (actor->unique_id != state->actorKey)) {
+        effect->timer = -1;
         return;
     }
     if ((s32)actor->camera != 0) {
-        temp_v0->timer = (s16) (temp_v0->timer - gFrameTicks);
+        state->timer = (s16) (state->timer - gFrameTicks);
     }
 }
