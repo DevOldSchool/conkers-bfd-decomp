@@ -76149,7 +76149,7 @@
           },
           "size_bytes": 232,
           "state": "matched",
-          "symbol": "func_151A0E40",
+          "symbol": "effect_forward_fixed_preset",
           "vram": "0x151A0E40"
         }
       },
@@ -76167,7 +76167,7 @@
           },
           "size_bytes": 232,
           "state": "matched",
-          "symbol": "func_151A0F28",
+          "symbol": "effect_forward_fixed_preset_copy",
           "vram": "0x151A0F28"
         }
       },
@@ -76185,7 +76185,7 @@
           },
           "size_bytes": 444,
           "state": "matched",
-          "symbol": "func_151A1010",
+          "symbol": "effect_forward_scaled_preset",
           "vram": "0x151A1010"
         }
       },
@@ -76203,7 +76203,7 @@
           },
           "size_bytes": 24,
           "state": "matched",
-          "symbol": "func_151A11CC",
+          "symbol": "effect_preset_noop",
           "vram": "0x151A11CC"
         }
       },

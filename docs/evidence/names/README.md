@@ -293,6 +293,7 @@
 | HUD and menu drawing and texture IDs, waiting for review | [Width measurement, display lists and texture IDs in screen and scene draws](runtime_texture_ids_names.md) |
 | ROM offsets and physical matrix addresses, waiting for review | [DMA sources, spawn prefixes, resource banks and RSP matrix commands](rom_and_physical_addresses_names.md) |
 | Camera values and fog ranges, waiting for review | [Camera pitch, display list arguments and the second fog range](view_and_fog_ranges_names.md) |
+| Fixed and scaled effect presets, waiting for review | [Two copies of the fixed call, the two-axis version and the empty receiver](effect_preset_calls_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

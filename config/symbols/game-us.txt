@@ -9996,3 +9996,9 @@ gActorModelIdentityPhysical = 0xC3E98;
 gFogSecondaryStart = 0x800DD2EE;
 gFogSecondaryEnd = 0x800DD2EA;
 gViewValueByPitchSign = 0x800D3674;
+
+// Fixed and scaled effect presets. Evidence: docs/evidence/names/effect_preset_calls_names.md
+effect_forward_fixed_preset = 0x151A0E40; // type:func
+effect_forward_fixed_preset_copy = 0x151A0F28; // type:func
+effect_forward_scaled_preset = 0x151A1010; // type:func
+effect_preset_noop = 0x151A11CC; // type:func
