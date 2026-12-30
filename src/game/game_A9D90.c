@@ -626,7 +626,7 @@ PlayerOutCommand *player_out_draw(PlayerOutCommand *dl, s32 viewIndex) {
     s32 scale;
 
     { PlayerOutCommand *command = dl++; command->first = 0xDE000000; command->second = (u32)gPlayerOutSetupDL; }
-    texture = flat_asset_load((s32)&D_D0F, 0, 3, 0);
+    texture = flat_asset_load((s32)&gPlayerOutSkullId, 0, 3, 0);
     { PlayerOutCommand *command = dl++; command->first = 0xFD180000; command->second = texture; }
     { PlayerOutCommand *command = dl++; command->first = 0xF5180000; command->second = 0x07080200; }
     { PlayerOutCommand *command = dl++; command->first = 0xE6000000; command->second = 0; }

@@ -443,7 +443,7 @@ SkyCommand *sky_draw_face_tiles(SkyCommand *gdl, Vtx **vertices, s32 textureBase
                 texture = colIndex * rows + textureBase + rowIndex;
                 if (gSkyUseHarbourReturnTiles != 0 && gSceneHeader->selection == 1 && faceSlot == 2 && rowIndex >= 4 &&
                     rowIndex < 7 && colIndex >= 2 && colIndex < 4) {
-                    texture = (s32)&D_1673[(colIndex - 2) * 3 + rowIndex - 4];
+                    texture = (s32)&gSkyHarbourReturnFirstId[(colIndex - 2) * 3 + rowIndex - 4];
                 }
                 image = flat_asset_load(texture, NULL, 3, 0);
                 if (gSkyLoadBeyondLimit != 0 && rowIndex >= limit) {

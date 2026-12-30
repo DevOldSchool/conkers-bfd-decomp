@@ -290,6 +290,7 @@
 | Level and controller initialization hooks, waiting for review | [Player masks, controller channels, level loading and per-frame calls](level_and_serial_hooks_names.md) |
 | Level, menu and player input resets, waiting for review | [Width adjustment, text state, idle ticks and Z movement](level_and_title_resets_names.md) |
 | Unread tables and a directional light preset, waiting for review | [Tables identified by their contents, including one exceptional tangent sample](unused_table_values_names.md) |
+| HUD and menu drawing and texture IDs, waiting for review | [Width measurement, display lists and texture IDs in screen and scene draws](runtime_texture_ids_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

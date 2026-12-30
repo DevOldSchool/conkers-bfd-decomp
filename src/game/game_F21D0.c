@@ -81,9 +81,9 @@ void placed_object_scroll_bound_texture(PlacedObject *object) {
         state = initialState;
     }
     if (mode == 0 || mode == 2) {
-        resource = D_2C1;
+        resource = gScrollWrongTextureId;
     } else {
-        resource = D_1C0;
+        resource = gScrollRightTextureId;
     }
     if (mode == 0 || mode == 3) {
         state->speed = 0;

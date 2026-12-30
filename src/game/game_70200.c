@@ -74,7 +74,7 @@ typedef struct HudLayoutAnchor {
     f32 z;
 } HudLayoutAnchor;
 
-/* 0x5C-byte queued layout node; unk_12..unk_15 remain unresolved. */
+/* 0x5C-byte queued layout node; unk_12..unk_14 remain unresolved. */
 typedef struct HudLayoutNode {
     HudLayoutAnchor *attachedObject;
     f32 scale;
@@ -89,7 +89,7 @@ typedef struct HudLayoutNode {
     u8 unk_12;
     u8 unk_13;
     u8 unk_14;
-    u8 unk_15;
+    /* 0x15 */ u8 measureWidth;  // nonzero also measures text without centering
     u8 unk_16[2];
     struct HudLayoutNode *next;
     u8 text[0x40];
@@ -273,7 +273,7 @@ void hud_parse_and_queue_layout(u8 *format, s32 *argumentWords) {
         node->unk_12 = D_800CBD6C;
         node->unk_13 = D_800CBD6D;
         node->unk_14 = D_800CBD6E;
-        node->unk_15 = D_800CBD6F;
+        node->measureWidth = gHudLayoutMeasureWidth;
         gHudLayoutTail = node;
         if (node->kindSelector != 0) {
             node->primaryRed = 0xFF;
@@ -370,7 +370,7 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
                         text->yOrVerticalOffset = projected_y;
                     }
                 }
-                if (text->flagsRaw == 1 || text->unk_15 != 0) {
+                if (text->flagsRaw == 1 || text->measureWidth != 0) {
                     text_measure(text->text, &width, &unused1, &unused2);
                     width = (f32)width * text->scale;
                 }
@@ -447,7 +447,7 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
     D_800CBD6C = 0;
     D_800CBD6D = 0;
     D_800CBD6E = 0;
-    D_800CBD6F = 0x80;
+    gHudLayoutMeasureWidth = 0x80;
     gHudLayoutX = 10;
     gHudLayoutY = 10;
     gHudLayoutScale = 1.0f;

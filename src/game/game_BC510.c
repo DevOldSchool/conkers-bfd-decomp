@@ -813,59 +813,59 @@ Gfx *air_gauge_draw(Gfx *dl) {
 }
 s32 flat_asset_load(s32, s32 *, s32, s32);
 
-Gfx *hud_load_icons(Gfx *arg0, s32 arg1, u8 *arg2) {
+Gfx *hud_load_icons(Gfx *gdl, s32 iconSet, u8 *loaded) {
     s32 address;
 
-    *arg2 = 0;
-    address = flat_asset_load((s32)&D_D16 + arg1, 0, 3, 0);
+    *loaded = 0;
+    address = flat_asset_load((s32)&gHudIconSheetsFirstId + iconSet, 0, 3, 0);
     if (address != 0x80000000) {
-        { Gfx *command = arg0++; command->words.w0 = 0xFD500000; command->words.w1 = address; }
-        { Gfx *command = arg0++; command->words.w0 = 0xF5500000; command->words.w1 = 0x07098260; }
-        { Gfx *command = arg0++; command->words.w0 = 0xE6000000; command->words.w1 = 0; }
-        { Gfx *command = arg0++; command->words.w0 = 0xF3000000; command->words.w1 = 0x073FF000; }
-        { Gfx *command = arg0++; command->words.w0 = 0xE7000000; command->words.w1 = 0; }
-        { Gfx *command = arg0++; command->words.w0 = 0xF5400800; command->words.w1 = 0x00098260; }
-        { Gfx *command = arg0++; command->words.w0 = 0xF2000000; command->words.w1 = 0x000FC0FC; }
-        { Gfx *command = arg0++; command->words.w0 = 0xFD100000; command->words.w1 = address + 0x800; }
-        { Gfx *command = arg0++; command->words.w0 = 0xE6000000; command->words.w1 = 0; }
-        { Gfx *command = arg0++; command->words.w0 = 0xF0000000; command->words.w1 = 0x0603C000; }
-        { Gfx *command = arg0++; command->words.w0 = 0xEF00AC3F; command->words.w1 = 0x00504244; }
-        *arg2 = 1;
+        { Gfx *command = gdl++; command->words.w0 = 0xFD500000; command->words.w1 = address; }
+        { Gfx *command = gdl++; command->words.w0 = 0xF5500000; command->words.w1 = 0x07098260; }
+        { Gfx *command = gdl++; command->words.w0 = 0xE6000000; command->words.w1 = 0; }
+        { Gfx *command = gdl++; command->words.w0 = 0xF3000000; command->words.w1 = 0x073FF000; }
+        { Gfx *command = gdl++; command->words.w0 = 0xE7000000; command->words.w1 = 0; }
+        { Gfx *command = gdl++; command->words.w0 = 0xF5400800; command->words.w1 = 0x00098260; }
+        { Gfx *command = gdl++; command->words.w0 = 0xF2000000; command->words.w1 = 0x000FC0FC; }
+        { Gfx *command = gdl++; command->words.w0 = 0xFD100000; command->words.w1 = address + 0x800; }
+        { Gfx *command = gdl++; command->words.w0 = 0xE6000000; command->words.w1 = 0; }
+        { Gfx *command = gdl++; command->words.w0 = 0xF0000000; command->words.w1 = 0x0603C000; }
+        { Gfx *command = gdl++; command->words.w0 = 0xEF00AC3F; command->words.w1 = 0x00504244; }
+        *loaded = 1;
     }
-    return arg0;
+    return gdl;
 }
 
-void hud_queue_time(s32 arg0, s32 arg1, s32 arg2, s32 flagsRaw) {
+void hud_queue_time(s32 x, s32 y, s32 ticks, s32 flagsRaw) {
     s32 seconds;
     s32 minutes;
     s32 shift;
     s32 hundredths;
     s32 rem;
 
-    if (arg2 >= 0x57030) {
-        arg2 = 0x57030;
+    if (ticks >= 0x57030) {
+        ticks = 0x57030;
     }
-    hundredths = ((arg2 % 60) * 100) / 60;
+    hundredths = ((ticks % 60) * 100) / 60;
     if (hundredths >= 100) {
         hundredths = 99;
     }
-    arg0 -= 8;
-    if (arg2 >= 0) {
-        seconds = arg2 / 60;
+    x -= 8;
+    if (ticks >= 0) {
+        seconds = ticks / 60;
         minutes = seconds / 60;
         if (minutes >= 10) {
             shift = 5;
         } else {
             shift = 0;
         }
-        hud_queue_layout_at(arg0 - shift - 8, arg1, flagsRaw, "%d", minutes);
+        hud_queue_layout_at(x - shift - 8, y, flagsRaw, "%d", minutes);
         rem = seconds % 60;
-        hud_queue_layout_at(arg0, arg1, flagsRaw, ":%02d", rem);
-        hud_queue_layout_at(arg0 + 0x10, arg1, flagsRaw, ":%02d", hundredths);
+        hud_queue_layout_at(x, y, flagsRaw, ":%02d", rem);
+        hud_queue_layout_at(x + 0x10, y, flagsRaw, ":%02d", hundredths);
     } else {
-        hud_queue_layout_at(arg0 - 8, arg1, flagsRaw, "--");
-        hud_queue_layout_at(arg0, arg1, flagsRaw, ": --");
-        hud_queue_layout_at(arg0 + 0x10, arg1, flagsRaw, ": --");
+        hud_queue_layout_at(x - 8, y, flagsRaw, "--");
+        hud_queue_layout_at(x, y, flagsRaw, ": --");
+        hud_queue_layout_at(x + 0x10, y, flagsRaw, ": --");
     }
 }
 
@@ -894,8 +894,8 @@ Gfx *hud_draw_match_players(Gfx *dl) {
     s32 i;
     // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): besides the loop index, j holds the
     // matchItemFlags bits, a model kind and the map texture. The ROM keeps each in $s1 (lbu at 0x150926F0 and 0x15092C18, the
-    // D_CF2/D_CF1 address at 0x1509313C-0x15093154) but does not show which local held it: the bits in offset match as
-    // well. Locals of their own score 8979 (bits), 544 (kind) and 4041 (texture).
+    // map texture ID at 0x1509313C-0x15093154). The bits also match in offset, so the original local is unknown.
+    // Locals of their own score 8979 (bits), 544 (kind) and 4041 (texture).
     s32 j;
     s32 left;
     s32 top;
@@ -950,9 +950,9 @@ Gfx *hud_draw_match_players(Gfx *dl) {
                         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM
                         // shows no test here, so its wording and position are a guess; without it the $a0 copy at
                         // 0x15091BE4 moves after the store of started at 0x15091BEC (score 60).
-                        if (D_D14) {}
+                        if (gMatchDigitSheetId) {}
                         flags.started = 1;
-                        tex = flat_asset_load((s32)D_D14, NULL, 3, 0);
+                        tex = flat_asset_load((s32)gMatchDigitSheetId, NULL, 3, 0);
                         if (tex != 0x80000000) {
                             gDPLoadTextureBlockS(dl++, tex, G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
                             flags.loaded = 1;
@@ -1223,7 +1223,7 @@ Gfx *hud_draw_match_players(Gfx *dl) {
         }
     }
     if (showCross) {
-        tex = flat_asset_load((s32)D_D13, NULL, 3, 0);
+        tex = flat_asset_load((s32)gMatchCrossTextureId, NULL, 3, 0);
         gDPLoadTextureBlockS(dl++, tex, G_IM_FMT_RGBA, G_IM_SIZ_16b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
         gDPPipeSync(dl++);
         gDPSetOtherMode(dl++, 0x2C3F, 0x504244);
@@ -1309,9 +1309,9 @@ Gfx *hud_draw_match_players(Gfx *dl) {
             size = 0x40;
         }
         if (gMatchFlags & 0x40) {
-            j = (s32)D_CF2;
+            j = (s32)gMatchAlternateMapTextureId;
         } else {
-            j = (s32)D_CF1;
+            j = (s32)gMatchMapTextureId;
         }
         tex = flat_asset_load(j, NULL, 3, 0);
         gDPLoadTextureBlockS(dl++, tex, G_IM_FMT_IA, G_IM_SIZ_8b, 64, 64, 0, G_TX_CLAMP, G_TX_CLAMP, 6, 6, G_TX_NOLOD, G_TX_NOLOD);
@@ -1397,7 +1397,7 @@ Gfx *timer_draw(Gfx *dl) {
     digit = 4;
     value = (gTimerDisplayTicks / 30) % 60;
     do {
-        address = flat_asset_load((s32)&D_11AD + value % 10, 0, 3, 0);
+        address = flat_asset_load((s32)&gTimerDigitsFirstId + value % 10, 0, 3, 0);
         if (address == 0x80000000) {
             return dl;
         }
@@ -1458,7 +1458,7 @@ Gfx *radar_draw(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
     range *= gHudScaleX;
     rangeSq *= gHudScaleX;
     size = (gHudScaleX == 1.0f) ? 4 : 6;
-    texture = flat_asset_load((s32)&D_CF2[1], NULL, 3, 0);
+    texture = flat_asset_load((s32)&gMatchAlternateMapTextureId[1], NULL, 3, 0);
     if (texture == (s32)0x80000000) {
         return dl;
     }
