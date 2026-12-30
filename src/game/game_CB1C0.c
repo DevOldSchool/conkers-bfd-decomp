@@ -6,16 +6,16 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-s32 func_1509DD10(s32 arg0) {
+s32 func_1509DD10(s32 arguments) {
     return 1;
 }
-s32 func_1509DD20(s32 arg0) {
+s32 func_1509DD20(s32 arguments) {
     return 1;
 }
-s32 func_1509DD30(s32 arg0) {
+s32 func_1509DD30(s32 arguments) {
     return 1;
 }
-s32 func_1509DD40(s32 arg0) {
+s32 func_1509DD40(s32 arguments) {
     return 1;
 }
 

@@ -271,6 +271,7 @@
 | MP3 decoder, waiting for review | [Huffman selectors, bands, reorder indices and transform constants](mp3_decoder_table_names.md) |
 | Timed actor joint motion and stun scripts, waiting for review | [Joint command parameters and the script queued when a stun ends](actor_joint_timers_and_stun_scripts_names.md) |
 | Visibility rows and shadow receivers, waiting for review | [Row starts, box tests and shadow receiver triangles](visibility_rows_and_shadow_receivers_names.md) |
+| Event script stack and native dispatch, waiting for review | [Instruction widths, interpreter state and class handlers](event_vm_dispatch_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

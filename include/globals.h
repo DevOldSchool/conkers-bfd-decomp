@@ -177,7 +177,7 @@ extern s32 gPlacedObjectBounceTextures[15];
 extern s32 gPlacedObjectLoopTextures[3];
 extern f32 D_800859C8[4];
 extern u8 D_800859D8[8];
-extern s32 (*D_8008845C[15])(s32, s32 *); /* game_data_80088420.c; only game_DAFA0.s reads it */
+extern s32 (*gEventNative4Handlers[15])(s32, s32 *); /* game_data_80088420.c; only game_DAFA0.s reads it */
 extern void (*gDepthSampleColorCallbacks[1])(void *, s32, s32, s32); /* Indexed by depth_samples_process. */
 
 /* The eleven tables of display-list pairs in game_data_80082FA0.c. They stand here, outside the generated
@@ -1073,7 +1073,7 @@ extern s8 gStartingHealth;
 extern s8 gPlayerAppearances[16];
 extern u8 gViewCountsByPlayerState[8];
 extern u8 gTaskCompletionGuard[4];
-extern s32 (*D_80088420[15])(s32, s32 *);
+extern s32 (*gEventNative3Handlers[15])(s32, s32 *);
 extern s32 (*gEventQueryHandlers[15])(s32, s32, s32 *);
 extern s32 (*gEventCommandHandlers[15])(s32, s32, s32 *);
 extern u16 gEventCounterTickIntervals[6];
@@ -2668,7 +2668,7 @@ extern u32 *gShadowTriangleBitmapEnd;
 extern u16 gCollisionFirstObjectList[40];
 extern u8 gCollisionSecondObjectList[];
 extern s32 gEventArgumentCount;
-extern s32 D_800D3858;
+extern s32 gEventInterpreterFrame;
 extern s8 D_800D987C;
 extern u8 gBarnOverlayCommand;
 extern void *gBarnOverlayPulse;

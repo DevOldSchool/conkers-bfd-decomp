@@ -26,7 +26,7 @@ void tasks_init(void) {
     gCameraSceneReturnYaw = 999.0f;
     D_800D2E41 = 0xA;
     D_800D2E42 = 6;
-    D_800D3858 = 0;
+    gEventInterpreterFrame = 0;
     gSavingDisabled = 0;
 }
 void task_start_level_list(s16, s32);

@@ -9726,3 +9726,18 @@ collision_list_objects_at_xz = 0x150A6500; // type:func
 shadow_emit_level_receivers = 0x150A5B90; // type:func
 shadow_emit_placed_receivers = 0x150A5E44; // type:func
 shadow_transform_receiver_vertex = 0x150A613C; // type:func
+
+// Event script stack and native dispatch. Evidence: docs/evidence/names/event_vm_dispatch_names.md
+gEventOperandCountsPlusOne = 0x80087358;
+gEventPushedWordCount = 0x800D3844;
+gEventCallResult = 0x800D3848;
+gEventCallResultAddress = 0x800D384C;
+gEventInterpreterFrame = 0x800D3858;
+gEventScriptStack = 0x800D3860;
+gEventNativeFunctions = 0x800886A4;
+gEventNative3Handlers = 0x80088420;
+gEventNative4Handlers = 0x8008845C;
+event_query_class_12_stub = 0x1509F800; // type:func
+event_command_class_12_syscall = 0x1509F818; // type:func
+event_native_4_class_15_noop = 0x1509DFB4; // type:func
+event_match_command_8_stub = 0x1508C194; // type:func

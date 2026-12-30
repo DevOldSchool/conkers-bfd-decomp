@@ -14,7 +14,7 @@
 /* This unit's .data section, 0x800872A0-0x80087384 plus end-of-object padding
  * to 0x80087390, in address order. The definitions after match_items_update's
  * counter follow that function below. Other units declare gRaceEntries,
- * D_80087358 and gSceneGroupCount extern.
+ * gEventOperandCountsPlusOne and gSceneGroupCount extern.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 RaceEntry *gRaceEntries = NULL;
@@ -2214,7 +2214,7 @@ s32 bot_assign_team_targets(void) {
     }
     return 0;
 }
-s32 func_1508C194(s32 arg0) {
+s32 event_match_command_8_stub(s32 firstArgument) {
     return 0;
 }
 typedef struct GameB4080SightInner {
@@ -3215,7 +3215,7 @@ s32 D_80087344[] = { 0, 0, 0 };
 /* Unreferenced by native code. */
 u8 D_80087350[] = { 0, 2, 4, 6, 8 };
 /* Read by game_DAFA0 (event_script_run). */
-u8 D_80087358[] = {
+u8 gEventOperandCountsPlusOne[] = {
     1, 4, 4, 4, 4, 4, 3, 3,
     3, 4, 4, 4, 4, 4, 3, 2,
     3, 3, 4, 4, 4, 4, 4, 4,

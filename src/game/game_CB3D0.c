@@ -22,9 +22,9 @@ void event_init_spring(s32 arg0, GameCB3D0Record *record) {
         gEventSpringInitFlags[record->index] = 1;
     }
 }
-/* Entry 14 of D_8008845C. It sets no result: the ROM code stores its two arguments to their homes and returns
- * (0x1509DFB4-0x1509DFC0), and the script gets what $v0 held. */
-void func_1509DFB4(s32 arg0, s32 *arg1) {
+/* Entry 14 of gEventNative4Handlers. The ROM code stores its two arguments to their homes and
+ * returns (0x1509DFB4-0x1509DFC0). The script gets whatever was already in $v0. */
+void event_native_4_class_15_noop(s32 descriptor, s32 *arguments) {
 }
 typedef struct GameCB3D0Query {
     s32 pad0[2];
@@ -40,7 +40,7 @@ s32 bot_table_init(void);
 s32 bot_update_enemy_ranking(void);
 s32 bot_table_update(void);
 s32 bot_assign_team_targets(void);
-s32 func_1508C194(s32);
+s32 event_match_command_8_stub(s32);
 s32 bot_aim_at_target(s32, s32, s32, s32, s32, s32);
 s32 match_items_init(void);
 s32 match_items_update(void);
@@ -95,7 +95,7 @@ s32 event_command_match_and_spring(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     case 7:
         return bot_assign_team_targets();
     case 8:
-        return func_1508C194(arg2->first);
+        return event_match_command_8_stub(arg2->first);
     case 9:
         return bot_aim_at_target(arg2->first, arg2->second, arg2->third, arg2->fourth, 0, 0);
     case 10:

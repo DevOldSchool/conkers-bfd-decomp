@@ -22,13 +22,14 @@ The table below groups corresponding slots across all four arrays.
 | 9 | — | — | `event_query_camera` | `event_command_camera` |
 | 10 | — | — | `event_query_music` | `event_command_music` |
 | 11 | `event_create_counter` | — | `event_query_counter` | `event_command_counter` |
-| 12 | — | — | `func_1509F800` | `func_1509F818` |
+| 12 | — | — | `event_query_class_12_stub` | `event_command_class_12_syscall` |
 | 13 | — | — | — | — |
 | 14 | `event_create_effect` | `event_dispatch_effect_native_4` | `event_query_effect` | `event_command_effect` |
-| 15 | `event_init_spring` | `func_1509DFB4` | `event_query_match_and_spring` | `event_command_match_and_spring` |
+| 15 | `event_init_spring` | `event_native_4_class_15_noop` | `event_query_match_and_spring` | `event_command_match_and_spring` |
 
 A dash means a null slot. Class 12 has no identified subject. The class 15
-native 4 stub has no established purpose. These retain address names.
+native 4 stub has no established purpose. The [event interpreter notes](event_vm_dispatch_names.md)
+identify them by table, class and observed behavior.
 The [C entry points](../../../src/game/game_C8950.c) supply the descriptor,
 operation and extra arguments in consecutive words.
 
