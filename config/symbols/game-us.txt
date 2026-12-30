@@ -9903,3 +9903,6 @@ gActor3EmitterElapsedSteps = 0x800DD2A3;
 gEepromPifSecondSkipByte = 0x800E0A31;
 gDisplayListBuffer1 = 0x800BE9CC;
 gActorMatrixBuffer1 = 0x800C3E84;
+
+// Bot state shared with event scripts. Evidence: docs/evidence/names/bot_script_state_names.md
+gBotAimTickThresholds = 0x800872F0;

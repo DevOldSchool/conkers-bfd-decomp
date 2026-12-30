@@ -285,6 +285,7 @@
 | Music player state and camera focus, waiting for review | [The record queue, callback arguments and distance calculations in the Harbour and Rock Solid updates](music_distance_literals_names.md) |
 | Projection angles and decoder scale, waiting for review | [The two projection axes and the multiplier in the decoder initialization loop](game_sdk_literals_names.md) |
 | Decimal formatting, audio parameters and scale factors, waiting for review | [Literal loads and two sound diagnostics in the US main and debugger maps](main_sdk_literals_names.md) |
+| Bot state shared with event scripts, waiting for review | [Script operands, match commands and the skill table in game_B4080.c](bot_script_state_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

@@ -1604,43 +1604,43 @@ typedef struct BotPoint {
 } BotPoint;
 /*
  * State of the computer players in a match, gBotTable points to it. Most arrays of 16 have one element per
- * player and most of 32 one per item; unk_DDC is per team, forcedKinds is also indexed by player, and itemPlaceNodes
+ * player and most of 32 one per item; teamScores is per team, forcedKinds is also indexed by player, and itemPlaceNodes
  * holds the path nodes of the itemPlaceCount places where items appear.
  */
 typedef struct BotTable {
     u8  pad00[4];
     s32 currentPlayer;
     u8  pad08[4];
-    s32 unk_0C;
+    /* 0xC */ s32 aimTickThreshold;  // aimTicks must exceed this for the scripted 0x2000 press
     s32 playerCount;
     s32 activeMask;
     /* 0x18 */ s32 seenInactiveMask;  // one bit per actor without its activeMask bit that had its last update; stays set when the actor gets the activeMask bit back
-    s32 unk_1C[16];
-    s32 unk_5C[16];
+    /* 0x1C */ s32 resetFlags[16];  // cleared every update, set on placement, a hit or a pending reset
+    /* 0x5C */ s32 pendingResets[16];  // the script clears each flag after testing it with resetFlags
     /* 0x9C */ s32 pathGroups[16];  // height group (path_nodes_group_at_height), -1 when not updated
     u8  padDC[0x40];
     /* 0x11C */ s32 targetActors[16];  // actor index, -1 for none
-    s32 unk_15C[16];
-    s32 unk_19C[16];
+    /* 0x15C */ s32 rolesOrRoutes[16];  // team assignment, route number in the beach script
+    /* 0x19C */ s32 aiStates[16];  // the scripts report unknown values with INVALID AI-STATE
     u8  pad1DC[0x40];
     s32 aimTicks[16];
-    s32 unk_25C[16];
+    /* 0x25C */ s32 stateTimers[16];  // ticks remaining, also gates periodic 0x8000 presses in state 3
     /* 0x29C */ s32 fireTimers[16];  // 1/60 s since the current firing interval began, negative while the first shot is delayed
     u8  pad2DC[0x40];
     /* 0x31C */ s32 aimTargetPlusTwo[16];  // actor index plus 2, 0 for none; bot_aim_at_target looks it up as spawnIndex, the same number for players
     /* 0x35C */ s32 deathHandled[16];  // 1 once the death or the drop-out was handled, also set for a newly placed actor; 0 again while the actor has health
     /* 0x39C */ s32 health[16];  // 0 when not updated
     /* 0x3DC */ s32 lastAttacker[16];  // actor index, plus 0x80 in the update after the hit; also 0 before the first hit
-    s32 unk_41C[16];
+    /* 0x41C */ s32 aButtonTimers[16];  // ticks remaining after a scripted 0x8000 press
     s32 chosenTargetCosts[16];
     s32 chosenTargets[16];
     /* 0x4DC */ s32 grenadeCounts[16];
-    s32 unk_51C[16];
+    /* 0x51C */ s32 nearestEnemyDistances[16];  // horizontal distance before weighting, capped at 32000
     /* 0x55C */ s32 exitNodes[16];  // id of a path node outside the BotPoint circle the actor is in, -1 for none
-    s32 unk_59C[16];
+    /* 0x59C */ s32 deathNodes[16];  // path node saved when deathHandled is set, -1 for none
     /* 0x5DC */ s32 enemyRanking[256];  // 16 per actor: actor indexes from the lowest cost, -1 ends the row
     /* 0x9DC */ s32 enemyCosts[256];  // weighted distances in the order of enemyRanking
-    s32 unk_DDC[16];
+    /* 0xDDC */ s32 teamScores[16];  // per team, adjusted on death and by the match script
     u8  padE1C[0x48];
     s32 teams[16];
     /* 0xEA4 */ s32 itemCount;
@@ -1661,7 +1661,7 @@ typedef struct BotTable {
     /* 0x13F4 */ s32 dropY[32];  // 50 units above the owner
     /* 0x1474 */ s32 dropZ[32];
     /* 0x14F4 */ s32 itemPlaceNodes[32];  // id of the path node of each place
-    s32 unk_1574[16];
+    /* 0x1574 */ s32 beachTimers[16];  // starts at 90 seconds in the beach script, displayed in whole seconds
     /* 0x15B4 */ u8  enemyWeights[0x100];  // 16 per actor, factor of the enemy cost in units of 1/255
     /* 0x16B4 */ f32 frameTime;  // gFrameTicks (1/60 s since the last update), but 1 instead of 0
     /* 0x16B8 */ f32 playerCostScale;  // factor on the cost of local players, from the bot level
