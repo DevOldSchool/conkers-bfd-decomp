@@ -12,7 +12,7 @@
 void func_160012B0(s32 position, const u8 *text);
 
 void func_16000000(void) {
-    func_160012B0(0x116, D_160046AC);
+    func_160012B0(0x116, gDebuggerButtonPrompt);
 }
 
 s32 func_16000028(void) {
@@ -31,7 +31,7 @@ void func_16000058(void) {
     s32 position;
 
     func_16001338(0xFF, 0xFF, 0xFF);
-    func_160012B0(0x2C, D_160046D0);
+    func_160012B0(0x2C, gDebuggerMenuTitle);
     position = 0x6C;
     for (i = 0; i < 2; i++) {
         if (i == gDebuggerMenuSelection) {
@@ -49,19 +49,19 @@ void func_16000058(void) {
     }
     if (gDebuggerPcPageValid != 0) {
         if ((((u32 *)gDebuggerThread)[0x120 / 4] == 0x20) && (gDebuggerGameSyscall == 0)) {
-            func_160012B0(position, D_160046DC);
+            func_160012B0(position, gDebuggerContinueLabel);
         } else if (gDebuggerPcPageValid != 0) {
-            func_160012B0(position, D_160046E8);
+            func_160012B0(position, gDebuggerHostDebugLabel);
         }
     } else {
-        func_160012B0(position, D_160046F4);
+        func_160012B0(position, gDebuggerRetryLabel);
     }
     func_16001338(0xFF, 0xFF, 0xFF);
-    func_160012B0(0x263, D_16004700);
+    func_160012B0(0x263, gDebuggerVersionLabel);
     func_16001044(0x26B, 1, 0xA3);
-    func_160012B0(0x283, D_16004708);
-    func_160012B0(0x28B, D_16004710);
-    func_160012B0(0x297, D_1600471C);
+    func_160012B0(0x283, gDebuggerBuildLabel);
+    func_160012B0(0x28B, gDebuggerBuildDateText);
+    func_160012B0(0x297, gDebuggerBuildTimeText);
 }
 
 s32 func_16000224(void) {
@@ -154,9 +154,9 @@ void func_16000424(struct OSThread_s *thread) {
     s32 exception;
 
     func_16001338(0xFF, 0xFF, 0xFF);
-    func_160012B0(0x23, D_16004728);
+    func_160012B0(0x23, gDebuggerPcLabel);
     func_16001044(0x2B, 0, ((u32 *)thread)[0x11C / 4]);
-    func_160012B0(0x43, D_1600472C);
+    func_160012B0(0x43, gDebuggerCauseLabel);
     func_16001044(0x4B, 0, ((u32 *)thread)[0x120 / 4]);
     func_16001338(0x80, 0x80, 0xFF);
     cause = ((u32 *)thread)[0x120 / 4];
@@ -167,14 +167,14 @@ void func_16000424(struct OSThread_s *thread) {
         func_16001044(0x6F, 1, coprocessor);
     }
     func_16001338(0xFF, 0xFF, 0xFF);
-    func_160012B0(0x83, D_16004734);
+    func_160012B0(0x83, gDebuggerStatusLabel);
     func_16001044(0x8B, 0, ((u32 *)thread)[0x118 / 4]);
-    func_160012B0(0xA3, D_16004738);
+    func_160012B0(0xA3, gDebuggerBadAddressLabel);
     func_16001044(0xAB, 0, ((u32 *)thread)[0x124 / 4]);
-    func_160012B0(0xC3, D_16004740);
+    func_160012B0(0xC3, gDebuggerThreadLabel);
     func_16001044(0xCB, 1, ((u32 *)thread)[0x14 / 4]);
     if (gDebuggerGameSyscall != 0) {
-        func_160012B0(0x34, D_16004748);
+        func_160012B0(0x34, gDebuggerLockupLabel);
     }
 }
 void func_16001044(s32 position, s32 mode, u32 value);
@@ -188,7 +188,7 @@ void func_16000590(struct OSThread_s *thread) {
     u32 *words = (u32 *)thread;
 
     bits = words[0x12C / 4];
-    func_160012B0(3, D_160047A4);
+    func_160012B0(3, gDebuggerFpStatusLabel);
     func_16001044(0xA, 0, bits);
     bits >>= 12;
     position = 0x2C;
@@ -207,7 +207,7 @@ void func_16000590(struct OSThread_s *thread) {
         page = 0x10;
     }
     do {
-        func_160012B0(position, D_160047AC);
+        func_160012B0(position, gDebuggerFpRegisterPrefix);
         func_16001044(position + 2, 1, i + page);
         func_16001044(position + 5, 2, words[base + 1]);
         base += 2;
@@ -244,7 +244,7 @@ void func_160006CC(struct OSThread_s *thread) {
 
 void func_1600078C(void) {
     u32 *stack;
-    s32 decimal_position;
+    s32 decimalPosition;
     u32 tag;
     s32 position;
     s32 row;
@@ -253,7 +253,7 @@ void func_1600078C(void) {
 
     stack = (u32 *)(u32)((u64 *)gDebuggerThread)[0xF0 / 8];
     func_16001338(0, 0xFF, 0);
-    func_160012B0(0xB, D_160047B0);
+    func_160012B0(0xB, gDebuggerStackTitle);
     address = stack + gDebuggerStackWordOffset;
     if (!((u32)address & 3) && ((u32)address >= 0x80000000U) &&
         ((u32)address < 0x80800001U)) {
@@ -272,7 +272,7 @@ void func_1600078C(void) {
         row = 0;
         do {
             func_16001044(position, 0, (u32)address);
-            func_160012B0(position + 8, D_160047BC);
+            func_160012B0(position + 8, gDebuggerStackSeparator);
             value = *address;
             tag = (value >> 24) & 0xFF;
             if (tag == 0x80) {
@@ -287,10 +287,10 @@ void func_1600078C(void) {
                 func_16001338(0xFF, 0xFF, 0xFF);
             }
             func_16001044(position + 0xC, 0, value);
-            decimal_position = position + 0x16;
-            func_160012B0(decimal_position, D_160047C0);
+            decimalPosition = position + 0x16;
+            func_160012B0(decimalPosition, gDebuggerStackPadding);
             func_16001338(0xFF, 0xFF, 0xFF);
-            func_16001044(decimal_position, 1, value);
+            func_16001044(decimalPosition, 1, value);
             if (((u32)address >= (u32)gIdleThreadStack) &&
                 ((u32)address < ((u32)gIdleThreadStack + 0x400))) {
                 func_16001338(0x80, 0x80, 0xFF);
@@ -345,24 +345,24 @@ s32 func_16001700(void);
 void func_16001830(OSContPad *data);
 
 s32 func_16000B14(struct OSThread_s *thread) {
-    u32 *context;
+    u32 *savedEntry;
     u32 *frame;
     u32 entryLo;
-    s32 first;
-    s32 state;
+    s32 firstPoll;
+    s32 inputFlags;
     s32 stick;
-    u32 pc;
+    u32 pagePairBase;
     u32 page;
     s32 odd;
-    u32 flags;
-    s32 offset;
+    u32 entryFlags;
+    s32 tlbIndex;
     s32 *entry;
     u32 *saved;
     void (*draw)(void);
     s32 (*input)(void);
 
-    state = 0;
-    first = 1;
+    inputFlags = 0;
+    firstPoll = 1;
     if (gShuttingDown != 0) {
         return 0;
     }
@@ -373,25 +373,25 @@ s32 func_16000B14(struct OSThread_s *thread) {
         return 0;
     }
     func_16003650();
-    context = D_8003C8E8;
-    saved = context;
+    savedEntry = gDebuggerSavedTlbSlot15;
+    saved = savedEntry;
     D_160038AC[15] = saved[0];
     D_1600392C[15] = saved[1];
-    D_160039E8 = saved[2];
-    D_16003A68 = saved[3];
+    gDebuggerEntryHi15 = saved[2];
+    gDebuggerPageMask15 = saved[3];
     if ((((u32 *)thread)[0x11C / 4] & 0xFF000000) != 0x15000000) {
         gDebuggerPcPageValid = 1;
     } else {
         page = ((u32 *)thread)[0x11C / 4] & ~0xFFF;
         odd = page & 0x1000;
-        pc = page & ~0x1000;
-        page = pc;
+        pagePairBase = page & ~0x1000;
+        page = pagePairBase;
         gDebuggerPcPageValid = 0;
-        for (offset = 0; offset < 32; offset++) {
-            if (page == D_160039AC[offset]) {
-                entryLo = odd ? D_1600392C[offset] : D_160038AC[offset];
-                flags = entryLo;
-                if (flags & 2) {
+        for (tlbIndex = 0; tlbIndex < 32; tlbIndex++) {
+            if (page == D_160039AC[tlbIndex]) {
+                entryLo = odd ? D_1600392C[tlbIndex] : D_160038AC[tlbIndex];
+                entryFlags = entryLo;
+                if (entryFlags & 2) {
                     gDebuggerPcPageValid = 1;
                 }
             }
@@ -411,7 +411,7 @@ s32 func_16000B14(struct OSThread_s *thread) {
         *(s8 *)&gDebuggerGameSyscall = 1;
     }
     do {
-        if ((first == 0) && (state & 2)) {
+        if ((firstPoll == 0) && (inputFlags & 2)) {
             func_16001678();
         }
         draw = gDebuggerDrawCallbacks[gDebuggerPage];
@@ -420,11 +420,11 @@ s32 func_16000B14(struct OSThread_s *thread) {
         }
         func_10024F10();
         do {
-            state = 0;
+            inputFlags = 0;
             gDebuggerPreviousHeld = gDebuggerHeld;
             func_16001700();
             func_16001830(gDebuggerPads);
-            if (first != 0) {
+            if (firstPoll != 0) {
                 gDebuggerPreviousHeld = gDebuggerHeld;
             }
             gDebuggerHeld = gDebuggerPads[0].button;
@@ -445,11 +445,11 @@ s32 func_16000B14(struct OSThread_s *thread) {
             gDebuggerPressed = (gDebuggerHeld ^ gDebuggerPreviousHeld) & gDebuggerHeld;
             input = gDebuggerInputCallbacks[gDebuggerPage];
             if (input != 0) {
-                state = input();
+                inputFlags = input();
             }
-        } while (!(state & 5));
-        first = 0;
-    } while (!(state & 4));
+        } while (!(inputFlags & 5));
+        firstPoll = 0;
+    } while (!(inputFlags & 4));
     if (gDebuggerPcPageValid == 0) {
         ((s16 *)thread)[0x10 / 2] = 4;
         ((s16 *)thread)[0x12 / 2] = 0;
@@ -461,9 +461,9 @@ s32 func_16000B14(struct OSThread_s *thread) {
     }
     return 0;
 }
-s32 func_16001B34(u8 *buffer, const u8 *format, ...);
+s32 debugger_sprintf(u8 *buffer, const u8 *format, ...);
 
-void func_16000F8C(s32 position, f32 value) {
+void debugger_draw_float(s32 position, f32 value) {
     f32 copy;
     u8 buffer[44];
     u32 exponent;
@@ -473,10 +473,10 @@ void func_16000F8C(s32 position, f32 value) {
         exponent = (u32)(*(s32 *)&copy & 0x7F800000) >> 23;
         if (((exponent == 0) || (exponent >= 0xFF)) &&
             ((exponent = *(s32 *)&copy * 2) != 0)) {
-            func_160012B0(position, D_160047D0);
+            func_160012B0(position, gDebuggerFloatPlaceholder);
             return;
         }
-        func_16001B34(buffer, D_160047D4, D_160047DC, D_160047E0,
+        debugger_sprintf(buffer, gDebuggerFloatFormat, gDebuggerFloatPrefix1, gDebuggerFloatPrefix2,
                       (f64)value);
         func_160012B0(position, buffer);
     }
@@ -492,7 +492,7 @@ extern DebuggerDecimalPowers gDebuggerDecimalPowers;
 void func_16001044(s32 position, s32 mode, u32 value) {
     s32 index;
     s32 started;
-    s32 decimal_index;
+    s32 decimalIndex;
     s32 digit;
     s32 exponent;
     u8 character;
@@ -528,11 +528,11 @@ void func_16001044(s32 position, s32 mode, u32 value) {
                 value = -value;
             }
             started = 0;
-            for (decimal_index = 9; decimal_index >= 0; decimal_index--) {
-                power = powers.power[decimal_index];
+            for (decimalIndex = 9; decimalIndex >= 0; decimalIndex--) {
+                power = powers.power[decimalIndex];
                 digit = (s32)value / power;
                 value = (s32)value % power;
-                if ((digit > 0) || started || (decimal_index == 0)) {
+                if ((digit > 0) || started || (decimalIndex == 0)) {
                     destination = func_160014F0(destination, digit + '0');
                     started = 1;
                 }
@@ -543,11 +543,11 @@ void func_16001044(s32 position, s32 mode, u32 value) {
             mantissa = value << 9;
             if (((exponent <= 0) || (exponent >= 0xFF)) &&
                 ((exponent != 0) || mantissa)) {
-                func_160012B0(position, D_160047E4);
+                func_160012B0(position, gDebuggerWordFloatPlaceholder);
                 return;
             }
             *(s32 *)&copy = value;
-            func_16001B34(buffer, D_160047E8, D_160047F0, D_160047F4,
+            debugger_sprintf(buffer, gDebuggerWordFloatFormat, gDebuggerWordFloatPrefix1, gDebuggerWordFloatPrefix2,
                           (f64)copy);
             func_160012B0(position, buffer);
             break;
@@ -576,7 +576,7 @@ void func_16001338(u8 red, u8 green, u8 blue) {
                      ((blue & 0xF8) >> 2) | 1;
 }
 
-void func_16001390(s16 left, s16 top, s16 right, s16 bottom) {
+void debugger_fill_rect(s16 left, s16 top, s16 right, s16 bottom) {
     u16 *pixel;
     s32 count;
 
@@ -619,7 +619,7 @@ u8 *func_160014F0(u8 *destination, u8 character) {
     if (code < 0x20) {
         code = 0x20;
     }
-    row = 0, glyph = D_16003CE0 + ((code - 0x20) << 3);
+    row = 0, glyph = gDebuggerGlyphAtlas + ((code - 0x20) << 3);
     for (; row < 8; row++, glyph++) {
         for (column = 0, bits = *glyph; column < 8; column++) {
             value = (bits & 0x80) ? color : 1;
@@ -663,8 +663,8 @@ void func_16001678(void) {
         cursor += 4;
     }
 }
-s32 func_160016F4(s32 arg0) {
-    return arg0;
+s32 func_160016F4(s32 waitValue) {
+    return waitValue;
 }
 void func_160018BC(void);
 s32 func_160019A8(s32 direction, void *buffer);
@@ -672,36 +672,36 @@ u32 func_10024770(void);
 
 s32 func_16001700(void) {
     s32 result;
-    s32 dummy;
-    s32 read_dummy;
-    u32 deadline;
-    u32 read_deadline;
+    s32 writeWait;
+    s32 readWait;
+    u32 writeDeadline;
+    u32 readDeadline;
     u32 *cursor;
     u32 *end;
 
     if (__osContLastCmd != 1) {
         func_160018BC();
         func_160019A8(1, __osContPifRam);
-        dummy = 0;
-        deadline = func_10024770() + 0x30D40;
-        while ((u32)func_10024770() < deadline) {
-            dummy = func_160016F4(dummy);
+        writeWait = 0;
+        writeDeadline = func_10024770() + 0x30D40;
+        while ((u32)func_10024770() < writeDeadline) {
+            writeWait = func_160016F4(writeWait);
         }
-        func_160016F4(dummy);
+        func_160016F4(writeWait);
     }
     cursor = (u32 *)__osContPifRam, end = (u32 *)&__osContLastCmd;
     do {
         *cursor++ = 0xFF;
     } while (cursor < end);
-    D_80042A4C = 0;
+    gControllerPifStatus = 0;
     result = func_160019A8(0, __osContPifRam);
     __osContLastCmd = 1;
-    read_dummy = 0;
-    read_deadline = func_10024770() + 0xC3500;
-    while ((u32)func_10024770() < read_deadline) {
-        read_dummy = func_160016F4(read_dummy);
+    readWait = 0;
+    readDeadline = func_10024770() + 0xC3500;
+    while ((u32)func_10024770() < readDeadline) {
+        readWait = func_160016F4(readWait);
     }
-    func_160016F4(read_dummy);
+    func_160016F4(readWait);
     return result;
 }
 
@@ -795,7 +795,7 @@ s32 func_160019A8(s32 direction, void *buffer) {
 void func_16001A64(void) {
 }
 
-s32 func_16001A6C(f32 value) {
+s32 debugger_float_is_subnormal_or_nonfinite(f32 value) {
     s32 bits = *(s32 *)&value;
     s32 exponent;
 
@@ -818,22 +818,85 @@ void func_16001AB0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
  */
 OSContPad gDebuggerPads[4] = {{0, 0, 0, 0}};
 const u8 *gDebuggerActivityNames[57] = {
-    D_16003FE0, D_16003FE4, D_16003FF4, D_16004000, D_16004010, D_1600401C, D_16004024, D_16004030,
-    D_16004038, D_16004048, D_16004058, D_16004070, D_1600407C, D_1600408C, D_160040A4, D_160040B0,
-    D_160040BC, D_160040D4, D_160040F0, D_1600411C, D_16004154, D_16004170, D_16004190, D_160041B0,
-    D_160041D4, D_160041EC, D_16004218, D_16004244, D_16004274, D_16004298, D_160042C4, D_160042E8,
-    D_16004304, D_1600431C, D_16004330, D_16004340, D_1600434C, D_16004364, D_16004378, D_16004398,
-    D_160043C8, D_160043EC, D_16004410, D_16004428, D_16004440, D_16004454, D_16004474, D_16004494,
-    D_160044B4, D_160044D0, D_160044F0, D_16004514, D_16004534, D_16004554, D_16004570, D_16004588,
-    D_160045A0
+    gDebuggerActivityNoneText,
+    gDebuggerActivityUpdateCharsText,
+    gDebuggerActivityDrawCharsText,
+    gDebuggerActivityUpdateDbObjectsText,
+    gDebuggerActivityDrawDbObjectsText,
+    gDebuggerActivityTaskText,
+    gDebuggerActivityExecuteTaskText,
+    gDebuggerActivityEffectsText,
+    gDebuggerActivityUpdateFrontendText,
+    gDebuggerActivityDrawFrontendText,
+    gDebuggerActivityUpdateMainViewText,
+    gDebuggerActivityGraphicsLockupText,
+    gDebuggerActivityMainCodeLockupText,
+    gDebuggerActivityDeliberateLockupText,
+    gDebuggerActivitySchedulerText,
+    gDebuggerActivityAudioTimerText,
+    gDebuggerActivitySchedulerCpuLockupText,
+    gDebuggerActivityCutsceneBitsFullText,
+    gDebuggerActivityDownloadTooLargeText,
+    gDebuggerActivityCompressedDownloadTooLargeText,
+    gDebuggerActivityDownloadSizeMismatchText,
+    gDebuggerActivityEmptyLevelInfoText,
+    gDebuggerActivityDbObjectSpaceText,
+    gDebuggerActivityVisibleTriangleSpaceText,
+    gDebuggerActivityMoveThingOnObjectText,
+    gDebuggerActivityCharacterHeapFullText,
+    gDebuggerActivityAnimationTableMemoryText,
+    gDebuggerActivityCharacterInfoMemoryText,
+    gDebuggerActivityTooManyLightsText,
+    gDebuggerActivityWrongLightCountText,
+    gDebuggerActivityCharacterDecompressionLimitText,
+    gDebuggerActivityDisplayListStillAllocatedText,
+    gDebuggerActivityHeapExhaustedText,
+    gDebuggerActivityHeapBlockErrorText,
+    gDebuggerActivityHeapSizeErrorText,
+    gDebuggerActivityHeapErrorText,
+    gDebuggerActivityInvalidTextureText,
+    gDebuggerActivityDisplayListFullText,
+    gDebuggerActivitySafetyListFullText,
+    gDebuggerActivitySafetyListCommandLimitText,
+    gDebuggerActivityHitPolygonTriangleSpaceText,
+    gDebuggerActivityHitPolygonTreeSpaceText,
+    gDebuggerActivityHitApdRangeText,
+    gDebuggerActivityHeapLowPriorityLimitText,
+    gDebuggerActivityScStackOverflowText,
+    gDebuggerActivityWetCharacterMatrixRangeText,
+    gDebuggerActivityCharacterNodeMatrixRangeText,
+    gDebuggerActivityCharacterFireMatrixText,
+    gDebuggerActivityAudioCommandListErrorText,
+    gDebuggerActivityAudioCacheDmaPendingText,
+    gDebuggerActivityAudioCacheDmaStartFailedText,
+    gDebuggerActivityEffectStackOverflowText,
+    gDebuggerActivityEffectStackUnderflowText,
+    gDebuggerActivityAudioStackOverflowText,
+    gDebuggerActivityAllocationFreeMismatchText,
+    gDebuggerActivityCharacterEffectCorruptionText,
+    gDebuggerActivityGraphicsListCheckText
 };
 u32 debuggerReserved37EC = 0;
 u8 gDebuggerRegisterDescriptors[85] = {
     118, 48, 10, 118, 49, 12, 97, 48, 14, 97, 49, 16, 97, 50, 18, 97, 51, 20, 116, 48, 22, 116, 49, 24, 116, 50, 26, 116, 51, 28, 116, 52, 30, 116, 53, 32, 116, 54, 34, 116, 55, 36, 116, 56, 54, 116, 57, 56, 115, 48, 38, 115, 49, 40, 115, 50, 42, 115, 51, 44, 115, 52, 46, 115, 53, 48, 115, 54, 50, 115, 55, 52, 115, 56, 62, 115, 112, 60, 103, 112, 58, 114, 97, 64, 0
 };
 const u8 *gDebuggerExceptionNames[16] = {
-    D_160045B8, D_160045C4, D_160045D8, D_160045EC, D_160045FC, D_16004610, D_16004620, D_16004630,
-    D_16004644, D_1600464C, D_16004658, D_16004668, D_1600467C, D_16004690, D_16004698, D_1600469C
+    gDebuggerExceptionInterruptText,
+    gDebuggerExceptionTlbModificationText,
+    gDebuggerExceptionTlbLoadRefillText,
+    gDebuggerExceptionTlbStoreRefillText,
+    gDebuggerExceptionLoadAddressErrorText,
+    gDebuggerExceptionStoreAddressErrorText,
+    gDebuggerExceptionInstructionBusErrorText,
+    gDebuggerExceptionDataBusErrorText,
+    gDebuggerExceptionSyscallText,
+    gDebuggerExceptionBreakpointText,
+    gDebuggerExceptionReservedInstructionText,
+    gDebuggerExceptionCoprocessorUnusableText,
+    gDebuggerExceptionArithmeticOverflowText,
+    gDebuggerExceptionTrapText,
+    gDebuggerExceptionReserved14Text,
+    gDebuggerExceptionFloatingPointText
 };
 u8 gDebuggerFrameBufferIndex = 0;
 u16 gDebuggerColor = 0xFFFF;
@@ -856,12 +919,18 @@ s32 (*gDebuggerInputCallbacks[4])(void) = {func_16000028, func_16000224, func_16
 u32 debuggerReserved3B18 = 0x80500000;
 s8 gDebuggerMenuSelection = 0;
 const u8 *gDebuggerMenuLabels[2] = {
-    D_160046BC, D_160046C8
+    gDebuggerMenuRegistersText,
+    gDebuggerMenuStackText
 };
 s8 gDebuggerRegisterPage = 0;
 u32 debuggerReserved3B2C = 0;
 const u8 *gDebuggerFpCauseNames[6] = {
-    D_16004754, D_16004760, D_1600476C, D_16004778, D_16004784, D_16004790
+    gDebuggerFpCauseInexactText,
+    gDebuggerFpCauseUnderflowText,
+    gDebuggerFpCauseOverflowText,
+    gDebuggerFpCauseDivideByZeroText,
+    gDebuggerFpCauseInvalidOperationText,
+    gDebuggerFpCauseUnimplementedText
 };
 DebuggerLabel gDebuggerRegisterLabelTemplate = {{0, 0, 0x20, 0}};
 s32 gDebuggerStackWordOffset = 0;

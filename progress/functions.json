@@ -98907,7 +98907,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_16001A6C",
+          "symbol": "debugger_float_is_subnormal_or_nonfinite",
           "vram": "0x16001A6C"
         }
       },
@@ -98979,7 +98979,7 @@
           },
           "size_bytes": 88,
           "state": "matched",
-          "symbol": "func_16001B34",
+          "symbol": "debugger_sprintf",
           "vram": "0x16001B34"
         }
       },
@@ -99123,7 +99123,7 @@
           },
           "size_bytes": 184,
           "state": "matched",
-          "symbol": "func_16000F8C",
+          "symbol": "debugger_draw_float",
           "vram": "0x16000F8C"
         }
       },
@@ -99195,7 +99195,7 @@
           },
           "size_bytes": 352,
           "state": "matched",
-          "symbol": "func_16001390",
+          "symbol": "debugger_fill_rect",
           "vram": "0x16001390"
         }
       },

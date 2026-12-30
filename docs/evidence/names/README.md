@@ -256,6 +256,7 @@
 | Event counters and game storage, waiting for review | [Ten counters, ten saved match settings and per-view buffers](event_view_storage_names.md) |
 | View shake presets and scene camera state, waiting for review | [Nine shake envelopes and the state carried between camera updates](camera_shake_and_scene_state_names.md) |
 | Scene model and particle sources, waiting for review | [Level geometry, the action marker model and three particle tables](scene_model_and_particle_sources_names.md) |
+| Debugger text and display helpers, waiting for review | [Indexed messages, glyphs, screen text and formatted output](debugger_labels_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

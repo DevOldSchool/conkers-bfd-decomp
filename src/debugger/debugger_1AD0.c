@@ -47,7 +47,7 @@ void *func_16001B8C(void *dst, const u8 *src, u32 count);
 s32 func_16001BB4(void *(*output)(void *, const u8 *, u32), void *arg,
                  const u8 *format, va_list args);
 
-s32 func_16001B34(u8 *dst, const u8 *format, ...) {
+s32 debugger_sprintf(u8 *dst, const u8 *format, ...) {
     va_list args;
     s32 length;
 
