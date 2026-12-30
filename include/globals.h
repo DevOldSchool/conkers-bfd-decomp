@@ -3116,7 +3116,7 @@ extern u8 gTextBoxHudAlpha;
 extern s8 gMatchTimeLimitMinutes;
 extern s8 gRaceLapLimit;
 extern s8 gSoundOption;
-extern s8 D_800E0BF4;
+extern s8 gCutsceneTextEnabled;
 extern s8 gMenuSlotTeams[];
 extern s16 gRaceBestTimes[];
 extern s32 gRaceTotalTimes[];

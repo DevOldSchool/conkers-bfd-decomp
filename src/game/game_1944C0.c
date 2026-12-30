@@ -1154,36 +1154,36 @@ typedef struct Game1944C0DestroyRecord {
     u8 pad4[0x30];
 } Game1944C0DestroyRecord;
 
-extern Game1944C0DestroyRecord D_8008B4D0[];
-extern Game1944C0DestroyRecord D_8008B4D4[];
+extern Game1944C0DestroyRecord gEffectDestroyCallbacks[];
+extern Game1944C0DestroyRecord gEffectReleaseCallbacks[];
 void effect_leave_walks(EffectLink *);
 
-void effect_destroy(void *arg0) {
+void effect_destroy(void *effect) {
     EffectDestroyCallback callback;
     u8 type;
 
-    effect_leave_walks(arg0);
-    type = *(u8 *)arg0;
+    effect_leave_walks(effect);
+    type = *(u8 *)effect;
     if (type >= 2) {
-        callback = D_8008B4D0[type].callback;
+        callback = gEffectDestroyCallbacks[type].callback;
         if (callback != 0) {
-            callback(arg0);
+            callback(effect);
             return;
         }
-        effect_free_later(arg0);
+        effect_free_later(effect);
     }
 }
 
-void effect_free_now(void *arg0) {
+void effect_free_now(void *effect) {
     EffectDestroyCallback callback;
 
-    effect_leave_walks(arg0);
-    callback = D_8008B4D4[*(u8 *)arg0].callback;
+    effect_leave_walks(effect);
+    callback = gEffectReleaseCallbacks[*(u8 *)effect].callback;
     if (callback != 0) {
-        callback(arg0);
+        callback(effect);
         return;
     }
-    effect_free(arg0);
+    effect_free(effect);
 }
 void effect_free_later(void *arg0) {
     effect_move_to_list(arg0, 1);

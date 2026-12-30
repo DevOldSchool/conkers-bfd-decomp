@@ -9837,3 +9837,8 @@ collision_after_move_direction = 0x150AB5C8; // type:label
 ledge_start_facing_search = 0x150AB60C; // type:label
 push_out_test_triangle = 0x150AB988; // type:label
 push_out_finish_move = 0x150AC2AC; // type:label
+
+// Effect cleanup callbacks and the cutscene text option. Evidence: docs/evidence/names/effect_cleanup_and_cutscene_text_names.md
+gEffectDestroyCallbacks = 0x8008B4D0;
+gEffectReleaseCallbacks = 0x8008B4D4;
+gCutsceneTextEnabled = 0x800E0BF4;

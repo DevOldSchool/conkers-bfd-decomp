@@ -455,7 +455,7 @@ u8 gCutsceneFadeColors[6] = { 0x00, 0x00, 0x00, 0xFF, 0xFF, 0xFF };
 
 s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 eventIndex, s32 eventTime, s32 sceneSlot,
                   Actor *actor, Game50D80Object *object, void *trackPosition, s32 sceneIndex) {
-    if (D_800E0BF4 != 0 && (record->kind == 7 || record->kind == 0xE || record->kind == 0xF ||
+    if (gCutsceneTextEnabled != 0 && (record->kind == 7 || record->kind == 0xE || record->kind == 0xF ||
                             record->kind == 0x10 || record->kind == 0x12)) {
         s32 index;
         TextSlot *message;
