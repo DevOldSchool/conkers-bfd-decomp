@@ -310,6 +310,7 @@
 | Power, angles and vectors, waiting for review | [Fractional powers and the arguments to vector and angle operations](power_and_vector_math_names.md) |
 | GAME calls into spatial audio, waiting for review | [Sound positions and listener updates](game_sound_calls_names.md) |
 | Main calls into GAME, waiting for review | [Entry, video, music and sound calls across the overlay boundary](main_game_calls_names.md) |
+| SDK interrupts, events and controller reads, waiting for review | [Critical sections, event registration and asynchronous reads in main](sdk_interrupts_and_events_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -741,10 +742,6 @@ name, because those structs use `flags` for another member. In `func_1515FBC4`,
 | `0x151EF040` | `func_151EF040` | `osPiReadIo` | a unit declares it with another type than the SDK header |
 | `0x80017A80` | `func_80017A80` | `alCSPGetState` | a unit declares it with another type than the SDK header |
 | `0x80017EC0` | `func_80017EC0` | `alCSPGetTempo` | a unit declares it with another type than the SDK header |
-| `0x80022DC0` | `func_80022DC0` | `__osDisableInt` | a unit declares it with another type than the SDK header |
-| `0x80022DE0` | `func_80022DE0` | `__osRestoreInt` | a unit declares it with another type than the SDK header |
-| `0x800237C0` | `func_800237C0` | `osSetEventMesg` | a unit declares it with another type than the SDK header |
-| `0x80024BC0` | `func_80024BC0` | `osContStartReadData` | a unit declares it with another type than the SDK header |
 | `0x100237C0` | `func_100237C0` | `osSetEventMesg` | a unit declares it with another type than the SDK header |
 | `0x10026530` | `func_10026530` | `sqrtf` | `game_71820.c` also uses the compiler's own `sqrtf` |
 | `0x80003C40` | `func_80003C40` | our `memory_alloc` | original assembly in `init_5AB0` calls it; GAME uses the name for `0x10003C40` |

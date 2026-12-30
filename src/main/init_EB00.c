@@ -392,8 +392,8 @@ s32 sound_is_playing(u16 handle) {
     }
     return 0;
 }
-u32 func_80022DC0(void);
-void func_80022DE0(u32);
+u32 __osDisableInt(void);
+void __osRestoreInt(u32);
 
 s32 sound_handle_has_no_decay(u16 id) {
     u32 savedMask;
@@ -401,16 +401,16 @@ s32 sound_handle_has_no_decay(u16 id) {
     struct sndstate *state;
     s32 handle;
 
-    savedMask = func_80022DC0();
+    savedMask = __osDisableInt();
     handle = id;
     entry = &gSoundHandles[handle & 0xF];
     state = entry->state;
     if ((state != 0) && (entry->id == handle) &&
         (state->flags & 2)) {
-        func_80022DE0(savedMask);
+        __osRestoreInt(savedMask);
         return 1;
     }
-    func_80022DE0(savedMask);
+    __osRestoreInt(savedMask);
     return 0;
 }
 

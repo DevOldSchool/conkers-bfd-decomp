@@ -18,8 +18,8 @@ void __osTimerServicesInit(void);
 void __osViInit(void);
 s32 osGetThreadPri(OSThread *);
 void osSetThreadPri(OSThread *, s32);
-u32 func_80022DC0(void);
-void func_80022DE0(u32);
+u32 __osDisableInt(void);
+void __osRestoreInt(u32);
 void osStartThread(OSThread *);
 void viMgrMain_runtime(void *);
 OSDevMgr __osViDevMgr = { 0 };
@@ -45,15 +45,15 @@ void osCreateViManager(s32 pri) {
     viCounterMsg.hdr.type = 0xE;
     viCounterMsg.hdr.pri = 0;
     viCounterMsg.hdr.retQueue = 0;
-    func_800237C0(7, &viEventQueue, &viRetraceMsg);
-    func_800237C0(3, &viEventQueue, &viCounterMsg);
+    osSetEventMesg(7, &viEventQueue, &viRetraceMsg);
+    osSetEventMesg(3, &viEventQueue, &viCounterMsg);
     oldPri = -1;
     myPri = osGetThreadPri(0);
     if (myPri < pri) {
         oldPri = myPri;
         osSetThreadPri(0, pri);
     }
-    savedMask = func_80022DC0();
+    savedMask = __osDisableInt();
     __osViDevMgr.active = 1;
     __osViDevMgr.thread = &viThread;
     __osViDevMgr.cmdQueue = &viEventQueue;
@@ -65,7 +65,7 @@ void osCreateViManager(s32 pri) {
                   (u8 *)viThreadStack + sizeof(viThreadStack), pri);
     __osViInit();
     osStartThread(&viThread);
-    func_80022DE0(savedMask);
+    __osRestoreInt(savedMask);
     if (oldPri != -1) {
         osSetThreadPri(0, oldPri);
     }

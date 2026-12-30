@@ -59,8 +59,8 @@ void scheduler_init(OSMesgQueue *queue) {
     osCreateMesgQueue(&gSchedulerQueue, sSchedulerMessages, 8);
     video_init();
     osViSetEvent(&gSchedulerQueue, 0, 1);
-    func_800237C0(9, &gSchedulerQueue, (OSMesg)1);
-    func_800237C0(4, &gSchedulerQueue, (OSMesg)2);
+    osSetEventMesg(9, &gSchedulerQueue, (OSMesg)1);
+    osSetEventMesg(4, &gSchedulerQueue, (OSMesg)2);
     osCreateThread(&sSchedulerThread.thread, 0x14, scheduler_thread_runtime, 0, &sSchedulerStack[0x80], 13);
     osStartThread(&sSchedulerThread.thread);
 }
@@ -77,7 +77,7 @@ void scheduler_notify_game(void) {
 
 void reset_init(void) {
     osCreateMesgQueue(&sResetQueue, sResetMessages, 2);
-    func_800237C0(14, &sResetQueue, (OSMesg)5);
+    osSetEventMesg(14, &sResetQueue, (OSMesg)5);
     osCreateThread(&sResetThread.thread, 0x15, reset_thread_runtime, 0, &sResetStack[0x20], 250);
     osStartThread(&sResetThread.thread);
 }

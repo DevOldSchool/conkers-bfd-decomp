@@ -6,8 +6,8 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_system_wrapper_boundaries.md
  */
 
-u32 func_80022DC0(void);
-void func_80022DE0(u32);
+u32 __osDisableInt(void);
+void __osRestoreInt(u32);
 
 void osCreateThread(OSThread *t, s32 id, void (*entry)(void *),
                     void *arg, void *sp, s32 p) {
@@ -27,8 +27,8 @@ void osCreateThread(OSThread *t, s32 id, void (*entry)(void *),
     t->fp = 0;
     t->state = 1;
     t->flags = 0;
-    saveMask = func_80022DC0();
+    saveMask = __osDisableInt();
     t->tlnext = __osActiveQueue;
     __osActiveQueue = t;
-    func_80022DE0(saveMask);
+    __osRestoreInt(saveMask);
 }

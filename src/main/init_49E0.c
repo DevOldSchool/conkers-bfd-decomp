@@ -39,7 +39,7 @@ u32 osAiGetStatus(void);
 s32 osSetTimer(void *, u64, u64, OSMesgQueue *, void *);
 u32 osSpTaskYielded(OSTask *);
 void osSpTaskYield(void);
-s32 func_80024BC0(OSMesgQueue *);
+s32 osContStartReadData(OSMesgQueue *);
 
 void scheduler_thread(void *arg0) {
     void *message;
@@ -136,7 +136,7 @@ void scheduler_thread(void *arg0) {
             break;
         case 6:
             if (gShuttingDown == 0) {
-                func_80024BC0(&gSerialQueue);
+                osContStartReadData(&gSerialQueue);
             }
             break;
         }

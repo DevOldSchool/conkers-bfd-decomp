@@ -1066,3 +1066,9 @@ texture_swings_set_target = 0x850C851C; // type:func
 material_get_kind = 0x8510F8CC; // type:func
 asset_get_path_load_size = 0x8502B9B4; // type:func
 mp3_init_playback = 0x85016170; // type:func
+
+// SDK interrupts, events and controller reads. Evidence: docs/evidence/names/sdk_interrupts_and_events_names.md
+__osDisableInt = 0x80022DC0; // type:func
+__osRestoreInt = 0x80022DE0; // type:func
+osSetEventMesg = 0x800237C0; // type:func
+osContStartReadData = 0x80024BC0; // type:func

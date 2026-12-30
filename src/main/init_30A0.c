@@ -7,8 +7,8 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_system_wrapper_boundaries.md
  */
 
-u32 func_80022DC0(void);
-void func_80022DE0(u32);
+u32 __osDisableInt(void);
+void __osRestoreInt(u32);
 void osStartThread(OSThread *);
 void osSetThreadPri(OSThread *, s32);
 void __osPiCreateAccessQueue(void);
@@ -33,14 +33,14 @@ void osCreatePiManager(s32 pri, OSMesgQueue *cmdQ,
     if (__osPiAccessQueueEnabled == 0) {
         __osPiCreateAccessQueue();
     }
-    func_800237C0(8, &piEventQueue, (void *) 0x22222222);
+    osSetEventMesg(8, &piEventQueue, (void *) 0x22222222);
     oldPri = -1;
     myPri = osGetThreadPri(0);
     if (myPri < pri) {
         oldPri = myPri;
         osSetThreadPri(0, pri);
     }
-    savedMask = func_80022DC0();
+    savedMask = __osDisableInt();
     __osPiDevMgr.active = 1;
     __osPiDevMgr.thread = &piThread;
     __osPiDevMgr.cmdQueue = cmdQ;
@@ -51,7 +51,7 @@ void osCreatePiManager(s32 pri, OSMesgQueue *cmdQ,
     osCreateThread(&piThread, 0, __osDevMgrMain_runtime, &__osPiDevMgr,
                   &piEventQueue, pri);
     osStartThread(&piThread);
-    func_80022DE0(savedMask);
+    __osRestoreInt(savedMask);
     if (oldPri != -1) {
         osSetThreadPri(0, oldPri);
     }
