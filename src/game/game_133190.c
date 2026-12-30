@@ -671,7 +671,7 @@ void electric_arc_chain_update(TimedEffect *timer) {
         beam.color.bytes[3] = random_u32() % (u32)(config->alphaRange + 1) + config->alphaBase;
         beam.mode = 1;
         beam.count = random_u32() % (u32)(config->countRange + 1) + config->countBase;
-        chain->child = electric_arc_create(&beam, 4, timer->unk_0C, timer->link.group);
+        chain->child = electric_arc_create(&beam, 4, timer->eventKey, timer->link.group);
         if (chain->child != NULL) {
             memcpy(chain->child->holder, &owner, 4U);
         }

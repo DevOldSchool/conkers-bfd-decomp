@@ -372,7 +372,7 @@ void actor_gunfire_update(TimedEffect *effect) {
     if (fire->shotCountdown < 0.0f) {
         do {
             actor_gunfire_shoot(gun, fire->side, -fire->shotCountdown, fire->skipRider,
-                           effect->unk_0C, effect->link.group);
+                           effect->eventKey, effect->link.group);
             fire->side ^= 1;
             if (fire->rider != 0) {
                 riderExtension = fire->rider->extension;
@@ -392,7 +392,7 @@ void actor_gunfire_update(TimedEffect *effect) {
             event.viewMask = 1 << fire->viewIndex;
             event.strength = (random_u32() % 6U) + 3;
             event.updateCallback = -1;
-            rumble_effect_create(&event, 0, effect->unk_0C, effect->link.group);
+            rumble_effect_create(&event, 0, effect->eventKey, effect->link.group);
             random_u32();
             fire->rumbleCountdown = 0xFA;
         }

@@ -38,7 +38,8 @@ void green_vapor_emitter_update(TimedEffect *arg0) {
             do {
                 TimedEffect *spawned;
                 zone_random_ground_point(state->shape, &point.x, &point.z, &upper, &point.y);
-                spawned = timer_callback_object_create(random_u32() % 131U + 0x50, -1, 0x5A, -1, 1, 0, 0x10, arg0->unk_0C, arg0->link.group);
+                spawned = timer_callback_object_create(random_u32() % 131U + 0x50, -1, 0x5A, -1,
+                    1, 0, 0x10, arg0->eventKey, arg0->link.group);
                 if (spawned != NULL) {
                     memcpy(spawned + 1, &point, 0x10);
                 }
@@ -111,7 +112,7 @@ void green_vapor_vent_update(TimedEffect *arg0) {
             packet.alpha = random_u32() % 101U + 0x64;
             packet.timer = random_u32() % 51U + 0x50;
             packet.halfWidth = packet.halfHeight = random_fraction() * 80.0f + 92.0f;
-            result = sprite_effect_create_with_ground(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
+            result = sprite_effect_create_with_ground(&packet, 0, NULL, 0x10, arg0->eventKey, arg0->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &extension, 0x10);
             }

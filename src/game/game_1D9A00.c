@@ -24,7 +24,7 @@ s32 surface_splash_trail_hit_water(TrailEffect *trail, s32 arg1, s32 arg2, s32 a
     liquid_ripple_create(liquid_get_level_kind() & 0xFF,
                   motion->width * 7.0f,
                   motion->alpha, triangle, values,
-                  trail->unk_0C, trail->link.group);
+                  trail->eventKey, trail->link.group);
     motion->update = 4;
     return 1;
 }

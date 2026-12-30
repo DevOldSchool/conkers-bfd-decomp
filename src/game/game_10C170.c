@@ -211,11 +211,11 @@ void explosion_aftermath_expire(TimedEffect *effect) {
         foundGround = 1;
     }
     smoke_column_create(foundGround ? &groundPosition : position, (s16)((random_u32() % 62U) + 0x78),
-                  effect->unk_0C, effect->link.group);
+                  effect->eventKey, effect->link.group);
     result = *(foundGround ? &groundPosition : position);
     result.y += 500.0f;
     ground_points_run_callback(&result, result.y - 1000.0f, 250.0f, &hit.height, (random_u32() % 3U) + 3, 1, 0,
-                  effect->unk_0C, effect->link.group);
+                  effect->eventKey, effect->link.group);
 }
 typedef struct GroundFlameParams {
     Vec3f position;

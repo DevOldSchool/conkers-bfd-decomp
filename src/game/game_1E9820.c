@@ -48,5 +48,5 @@ void blood_trail_emit_red_sprite(f32 x, f32 y, f32 z, f32 deltaX, f32 deltaY,
                    (randomScale1 * 124.0f) + 202.0f,
                    (random0 & 0xF) + 0x14, (random1 % 201U) + 0x37,
                    0xF, 0xF, 0, -1, 0xCB, 0, 0,
-                   trail->unk_0C, trail->link.group);
+                   trail->eventKey, trail->link.group);
 }

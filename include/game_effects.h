@@ -31,7 +31,7 @@ typedef struct EffectLights {
 /* Types 0x23 and 0x5F, game_1765E0.c. Runs a callback every frame and another when its timer ends. */
 typedef struct TimedEffect {
     EffectLink link;
-    u8 unk_0C;              // the fifth argument of effect_create; events 0xF and 0x10 end the effects with one value
+    u8 eventKey;            // compared with the key in events 0x0F and 0x10
     u8 flags;               // bit 0: count the timer down
     s16 timer;
     s8 expiredCallback;     // row of gTimedEffectExpiredCallbacks, -1 for none
@@ -78,7 +78,7 @@ typedef struct SweepEffect {
 /* Types 0x22 and 0x4D, game_174BF0.c. A trail of points that follows a position. */
 typedef struct TrailEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     Vec3f position;
     s16 timer;
@@ -163,7 +163,7 @@ typedef struct TrailMotion {
 /* Types 0x1B and 0x4A, game_169510.c. One textured quad that can fade out. */
 typedef struct QuadEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     s32 active;             // bit 0: update and draw
     s32 unk_14;
@@ -199,7 +199,7 @@ typedef struct QuadEffect {
 /* Types 0x1C, 0x49 and 0x56, game_169510.c. A textured quad; its update and vertex callbacks decide what unk_40 and unk_4C mean. */
 typedef struct BeamEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     s32 active;             // bit 0: update and draw
     s32 unk_14;
@@ -259,7 +259,7 @@ typedef struct LightSettings {
  */
 typedef struct LightEffect {
     EffectLink link;
-    u8 unk_0C;              // the fifth argument of effect_create
+    u8 eventKey;            // the fifth argument of effect_create
     u8 unk_0D;
     LightSettings settings;
     struct PointLight *light;
@@ -341,7 +341,7 @@ typedef struct ModelEffect {
 /* Types 0x2B, 0x47 and 0x52, game_15D730.c. A sprite with its own motion. */
 typedef struct SpriteEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     s32 geometrySet;
     s32 geometryClear;
@@ -389,7 +389,7 @@ typedef struct SpriteEffect {
 /* Type 0x2E, game_186080.c and game_1861B0.c. Follows the water, movement and animation state of an actor. */
 typedef struct ActorStateEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     s32 unk_10;
     s32 unk_14;
@@ -442,7 +442,7 @@ typedef struct MeshModel {
  */
 typedef struct MeshEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     MeshEffectParams params;
     MeshModel *model;
@@ -807,7 +807,7 @@ typedef struct RumbleEffectParams {
 /* How types 0x21, 0x2E, 0x30, 0x32 and 0x46 begin, as far as effect_control_active needs it. */
 typedef struct UpdatedEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     s32 flags;              // bit 0: update
 } UpdatedEffect;
@@ -815,7 +815,7 @@ typedef struct UpdatedEffect {
  * follows, Actor.attachedEffects. */
 typedef struct AttachedEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     void *object;           // an effect, or a PointLight for kind 0x18
     struct AttachedEffect *next;
@@ -953,7 +953,7 @@ typedef struct BeamSprayEffect {
 /* Type 0x28, effects/blood.c: blood_drip_create(params, payload size, ...). Drips from a joint of an actor. */
 typedef struct BloodDripEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     s32 unk_10[2];          // by gFrameBufferIndex
     u8 actorKey;            // the actor's unique_id
@@ -979,7 +979,7 @@ typedef struct BloodDripEffect {
 /* Type 0x2A, effects/blood.c: blood_trail_create(params, payload size). Leaves particles behind a point that the caller moves. */
 typedef struct BloodTrailEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     f32 *x;
     f32 *y;
@@ -1149,7 +1149,7 @@ struct ParticleListEffect;
 /* Type 0x3D, game_1FFF60.c: listed_particle_create allocates it. A particle that follows a joint of an actor, in the list of a ParticleListEffect. */
 typedef struct ListedParticleEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     struct Actor *actor;
     u8 actorKey;            // the actor's unique_id
@@ -1172,7 +1172,7 @@ typedef struct ListedParticleEffect {
 /* Type 0x3E, game_1FFF60.c: particle_list_create allocates it. Emits particles on an actor and holds the list of them. */
 typedef struct ParticleListEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     struct Actor *actor;
     u8 actorKey;            // the actor's unique_id
@@ -2031,7 +2031,7 @@ typedef struct UprightSpritePacket {
 /* Type 0xE: what upright_sprite_create makes of the packet. */
 typedef struct DripSpriteEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     UprightSpritePacket packet;
 } DripSpriteEffect;         // size 0xB8

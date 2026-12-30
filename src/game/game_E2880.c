@@ -85,13 +85,14 @@ void actor_electric_shock_update(TimedEffect *arg0) {
         second = random_u32();
         actor_electric_arc_create(owner, (s16)(first & 0xFF), (s16)(second % 101U - 0x3F),
                       (s16)((random_u32() & 0xF) + 0xF), 4, 129.0f,
-                      random_fraction() * 75.0f + 35.0f, 0, 1, color, arg0->unk_0C, arg0->link.group);
+                      random_fraction() * 75.0f + 35.0f, 0, 1, color, arg0->eventKey, arg0->link.group);
         state->first -= 1.0f;
     }
     state->second += (0.209f + random_fraction() * 0.18400002f) * gFrameTimeStep;
     while (state->second > 1.0f) {
         second = random_u32();
-        actor_spark_burst_create(owner, (s16)(second & 0xFF), (s16)(random_u32() % 101U - 0x3F), arg0->unk_0C, arg0->link.group);
+        actor_spark_burst_create(owner, (s16)(second & 0xFF), (s16)(random_u32() % 101U - 0x3F),
+            arg0->eventKey, arg0->link.group);
         state->second -= 1.0f;
     }
 }

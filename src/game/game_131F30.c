@@ -280,7 +280,7 @@ void electric_rectangle_update(TimedEffect *effect) {
                 to.x = spark->points[second].x + spark->spans[second].x * t;
                 to.y = spark->points[second].y + spark->spans[second].y * t;
                 to.z = spark->points[second].z + spark->spans[second].z * t;
-                electric_arc_chain_create(&from, &to, 3, &burst, 0.32500002f, 2, effect->unk_0C, effect->link.group);
+                electric_arc_chain_create(&from, &to, 3, &burst, 0.32500002f, 2, effect->eventKey, effect->link.group);
                 spark->pending -= 1.0f;
             } while (spark->pending > 1.0f);
         }
@@ -470,7 +470,7 @@ void electric_danger_emit_burst(TimedEffect *arg0) {
                               random_fraction() * 20.0f + 30.0f, &motion.velocity);
                 motion.spread = random_fraction() * 1.4860001f + -3.048f;
                 colored_trail_create((TrailEffectParams *)&spawn, NULL, (s32)m, 0,
-                              arg0->unk_0C, arg0->link.group);
+                              arg0->eventKey, arg0->link.group);
                 count -= 1.0f;
             } while (count > 1.0f);
         }

@@ -480,7 +480,7 @@ s32 pipe_trail_hit_ground(TrailEffect *source, s32 arg1, s32 arg2, s32 arg3,
     /* The disabled option flags leave these copied bytes unused. */
     quad_effect_create_on_triangle(&particle, 1, 0, triangle, points[source->tail].position.x, groundY,
                   points[source->tail].position.z, size, size, random_u32() & 0xFF,
-                  (random_u32() & 1) + (random_u32() & 1), 0, source->unk_0C, source->link.group);
+                  (random_u32() & 1) + (random_u32() & 1), 0, source->eventKey, source->link.group);
     {
         TrailEffectParams trail;
         TrailMotionParams motion;
@@ -512,7 +512,7 @@ s32 pipe_trail_hit_ground(TrailEffect *source, s32 arg1, s32 arg2, s32 arg3,
         motion.velocity.y = random_fraction() * 15.0f + 15.0f;
         motion.velocity.z = parent->velocityZ;
         trail_effect_create_with_motion(&trail, &motion, 0, 1, 7, 0, 0, 0, 0, 0, 0, &render, 0,
-                      source->unk_0C, source->link.group);
+                      source->eventKey, source->link.group);
     }
     return 1;
 }

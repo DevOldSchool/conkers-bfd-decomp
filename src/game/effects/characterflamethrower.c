@@ -3658,7 +3658,8 @@ void flamethrower_timer_create_trail(void *arg0) {
     preset.values.field10C = 43.0f;
     preset.values.field110 = -0.25f;
     preset.values.field114 = 0.178f;
-    result = flamethrower_trail_create(8, &preset.setup, ((TimedEffect *)arg0)->unk_0C, ((TimedEffect *)arg0)->link.group);
+    result = flamethrower_trail_create(8, &preset.setup,
+        ((TimedEffect *)arg0)->eventKey, ((TimedEffect *)arg0)->link.group);
     if (result != NULL) {
         state = ((CharacterFlamethrowerActor *)result)->state;
         memcpy(&state->unk158, ((FlamethrowerTimerParams *)((TimedEffect *)arg0 + 1))->animations, 8U);

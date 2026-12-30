@@ -28,7 +28,7 @@ void actor_state_splash_profile_1(ActorStateEffect *effect) {
         position[2] = object->z_position;
         if (collision_find_second_list_ground(position, 0, position[1] - 300.0f, &effect->ground) != 0) {
             position[1] = effect->ground.height;
-            surface_splash_create(position, &effect->ground, 5, effect->unk_0C,
+            surface_splash_create(position, &effect->ground, 5, effect->eventKey,
                           effect->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }

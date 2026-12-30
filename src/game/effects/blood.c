@@ -1485,7 +1485,7 @@ void blood_trail_emit_drop(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     liquid_drop_create(sp6C, sp60, 0, (sp4C * 0.27f) + -0.31f,
                    (sp50 & 0xF) + 0x19, (sp54 % 101U) + 0x9B,
                    (random_float * 119.0f) + 129.0f, 0, 1.0f, 1.0f,
-                   1, 0, 1, 0, arg6->unk_0C,
+                   1, 0, 1, 0, arg6->eventKey,
                    arg6->link.group);
 }
 typedef struct Blood36C3CActor {

@@ -99,7 +99,7 @@ void blood_drip_emit_sparks(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f3
     particle_stream_create_sprite(&position[0], &acceleration[0], &direction[0], 0.986891f,
                                   (alpha_random * 0.23f) + -0.337f, (size_random * 200.0f) + 150.0f,
                                   (random_a % 26U) + 0x28, (random_b % 201U) + 0x37, 0x1E, 0x14, 0, -1, 0x34, 0x35,
-                                  0x34, (s32) arg6->unk_0C, (s32) arg6->link.group);
+                                  0x34, (s32) arg6->eventKey, (s32) arg6->link.group);
 }
 
 f32 sqrtf(f32);

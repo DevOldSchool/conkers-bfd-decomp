@@ -741,7 +741,7 @@ void joint_trail_restart_update(TimedEffect *arg0) {
     if (locals.remove == 0 && locals.link->actor->jointMatrices != 0) {
         locals.remove = 1;
         locals.result = joint_trail_create(locals.link->actor, locals.link->kindOrTicks, arg0->timer,
-                               arg0->flags & 1, arg0->unk_0C, arg0->link.group);
+                               arg0->flags & 1, arg0->eventKey, arg0->link.group);
         if (locals.result != 0) {
             if (attached_effect_find_object(locals.link->actor->attachedEffects, arg0, 0) != 0) {
                 actor_attach_effect(locals.result, (s32)locals.link->actor, 0x10);
@@ -824,7 +824,7 @@ void joint_trail_pair_watch_update(TimedEffect *arg0) {
         if (link->actor->animationId.uh != 0x7C) {
             remove = 1;
             if (link->kindOrTicks > 200) {
-                joint_trail_pair_start(link->actor, 0x12C, arg0->unk_0C, arg0->link.group);
+                joint_trail_pair_start(link->actor, 0x12C, arg0->eventKey, arg0->link.group);
             }
         }
     }

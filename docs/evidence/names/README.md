@@ -304,6 +304,7 @@
 | Actor fragment profiles, turn animation sets and thrown object moves, waiting for review | [US profile selectors, two default turn limits and the throwing move that triggers an explosion](actor_table_elements_names.md) |
 | Debugger pages and formatting routines, waiting for review | [Page callbacks, drawing, controller reads and formatted output](debugger_page_callbacks_names.md) |
 | Debugger calls to the SDK, waiting for review | [Debugger cache operations, SI transfers, clock reads and formatter calls](debugger_sdk_calls_names.md) |
+| Effect event keys, waiting for review | [The fifth argument of effect_create and the byte carried into child effects](effect_event_keys_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

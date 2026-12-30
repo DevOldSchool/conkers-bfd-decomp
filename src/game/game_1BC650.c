@@ -276,7 +276,8 @@ void character_fire_emit(void *parent) {
                         state->record.alpha + random_u32() % (u32)(state->record.alphaRange + 1),
                         &gVectorZero, 0.0f, 1.0f, state->record.tipBlend,
                         0, 0x23, 0, (random_u32() & 1) ? 0x13 : 0x14, 1, 1, 255, 0,
-                        ((CharacterFireEffect *)parent)->list.unk_0C, ((CharacterFireEffect *)parent)->list.link.group);
+                        ((CharacterFireEffect *)parent)->list.eventKey,
+                        ((CharacterFireEffect *)parent)->list.link.group);
                     if (effect != NULL) {
                         motion.actor = source;
                         motion.actorKey = source->unique_id;
@@ -290,7 +291,7 @@ void character_fire_emit(void *parent) {
                         motion.list = parent;
                         motion.effect = (s32)effect;
                         listed_particle_create(&motion, &position, 0,
-                            ((CharacterFireEffect *)parent)->list.unk_0C,
+                            ((CharacterFireEffect *)parent)->list.eventKey,
                             ((CharacterFireEffect *)parent)->list.link.group);
                     }
                 }

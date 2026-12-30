@@ -978,7 +978,7 @@ void ground_track_start_strip(TimedEffect *effect) {
     params.callbackSet = 0x13;
     params.updateCallback3 = 6;
     params.groundMaterial = 0;
-    result = trail_effect_create(&params, (void *)0x20, 0x28, 0, 0x11, 0x12, 0, 0, 0, effect->unk_0C,
+    result = trail_effect_create(&params, (void *)0x20, 0x28, 0, 0x11, 0x12, 0, 0, 0, effect->eventKey,
                                  effect->link.group);
     if (result != 0) {
         memcpy(result->data, &trail.owner, 0x20);

@@ -33,7 +33,7 @@ void actor_state_splash_ground_to_shallow(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 3, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 3, effect->eventKey,
                           effect->link.group);
         }
     }
@@ -59,7 +59,7 @@ void actor_state_splash_ground_to_deep(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 3, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 3, effect->eventKey,
                           effect->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
@@ -85,7 +85,7 @@ void actor_state_splash_air_to_shallow(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 1, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 1, effect->eventKey,
                           effect->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
@@ -117,7 +117,7 @@ void actor_state_splash_air_to_deep(ActorStateEffect *effect) {
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
             surface_splash_create(&position, &effect->ground, 1,
-                          effect->unk_0C,
+                          effect->eventKey,
                           effect->link.group);
             sound_start_at_actor(0, 8, 0x6978, 0, 0, object);
         }
@@ -144,7 +144,7 @@ void actor_state_splash_animation_to_shallow(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 2, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 2, effect->eventKey,
                           effect->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
@@ -170,7 +170,7 @@ void actor_state_splash_animation_to_deep(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 2, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 2, effect->eventKey,
                           effect->link.group);
             sound_start_at_actor(0, 8, 0x6978, 0, 0, object);
         }
@@ -195,7 +195,7 @@ void actor_state_splash_leave_shallow(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 4, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 4, effect->eventKey,
                           effect->link.group);
         }
     }
@@ -217,7 +217,7 @@ void actor_state_splash_leave_deep(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 4, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 4, effect->eventKey,
                           effect->link.group);
         }
     }
@@ -320,7 +320,7 @@ void blood_drip_emit_in_water(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
                    reference, (random_fraction() * 101.0f) + 101.0f,
                    (random_u32() % 31U) + 0x32,
                    (random_u32() % 101U) + 0x64, 1,
-                   arg6->unk_0C, arg6->link.group);
+                   arg6->eventKey, arg6->link.group);
 }
 typedef struct {
     void *link;
@@ -787,7 +787,7 @@ void actor_state_splash_submerge(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 3, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 3, effect->eventKey,
                           effect->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
@@ -1021,7 +1021,7 @@ void actor_state_create_body_drip(ActorStateEffect *effect) {
         if (object->playerIndex != 0xFF) {
             object->extension->bodyDripTicks = 0x1F4;
         }
-        body_drip_create(&event, 0, effect->unk_0C, effect->link.group);
+        body_drip_create(&event, 0, effect->eventKey, effect->link.group);
     }
 }
 void actor_callback_41_42_noop(s32 actor, s32 selector) {

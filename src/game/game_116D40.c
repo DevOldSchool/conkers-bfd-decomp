@@ -139,7 +139,7 @@ void explosion_emitter_update(TimedEffect *arg0) {
                            (s16)(0x40 - (second % 129U)),
                            random_fraction() * 600.0f * 0.01f,
                            &sp74);
-            explosion_burst_create(&sp80, &sp74, value, arg0->unk_0C, arg0->link.group);
+            explosion_burst_create(&sp80, &sp74, value, arg0->eventKey, arg0->link.group);
             state->accumulator -= 1.0f;
         } while (state->accumulator > 1.0f);
     }

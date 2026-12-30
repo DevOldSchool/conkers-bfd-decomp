@@ -274,7 +274,7 @@ s32 actor_trail_hit_ground(TrailEffect *trail, s32 arg1, s32 arg2, s32 arg3, f32
     packet.unk_A1 = 0;
     packet.surfaceY = (s32)height;
     upright_sprite_init_vertices(&packet, 0xFF, 0xFF, 0xFF, 0xFF);
-    upright_sprite_create(&packet, trail->unk_0C, trail->link.group);
+    upright_sprite_create(&packet, trail->eventKey, trail->link.group);
     motion->update = 4;
     return 1;
 }
@@ -303,7 +303,7 @@ s32 actor_trail_hit_water(TrailEffect *trail, s32 arg1, s32 arg2, s32 arg3, f32 
     packet.unk_A1 = 0;
     packet.surfaceY = (s32)height;
     upright_sprite_init_vertices(&packet, 0xFF, 0xFF, 0xFF, 0xFF);
-    upright_sprite_create(&packet, trail->unk_0C, trail->link.group);
+    upright_sprite_create(&packet, trail->eventKey, trail->link.group);
     motion->update = 4;
     {
         u8 kind;
@@ -314,7 +314,7 @@ s32 actor_trail_hit_water(TrailEffect *trail, s32 arg1, s32 arg2, s32 arg3, f32 
         position[2] = points[trail->tail].position.z;
         kind = liquid_get_level_kind();
         liquid_ripple_create(kind, random_fraction() * 40.0f + 100.0f, 0xFF,
-                      arg5, position, trail->unk_0C, trail->link.group);
+                      arg5, position, trail->eventKey, trail->link.group);
     }
     return 1;
 }

@@ -357,7 +357,7 @@ void spark_start_scatter_emitter(TimedEffect *timer) {
     packet.scaleBase = delay->scaleBase;
     packet.scaleRange = delay->scaleRange;
     result = timer_callback_object_create_without_draw_callback(delay->duration, -1, 3, 1, 0,
-                           0x20, timer->unk_0C,
+                           0x20, timer->eventKey,
                            timer->link.group);
     if (result != 0) {
         memcpy(result + 1, &packet, 0x20);
@@ -494,7 +494,7 @@ void spark_start_falling_emitter(TimedEffect *timer) {
     params.fields.ranges[4] = delay->scaleStepBase;
     params.fields.ranges[5] = delay->scaleStepRange;
     result = timer_callback_object_create_without_draw_callback(delay->duration, -1, 4, 1, 0, 0x24,
-                           timer->unk_0C, timer->link.group);
+                           timer->eventKey, timer->link.group);
     if (result != 0) {
         memcpy(result + 1, &params, 0x24);
     }

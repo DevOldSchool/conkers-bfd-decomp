@@ -19,7 +19,7 @@ void matrix_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32);
 /* Type 0xD: three spinning quads. */
 typedef struct TripleStripEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     f32 matrices[3][4][4];
     u8 timer;               // goes down by 1 for each update

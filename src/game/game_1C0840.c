@@ -45,7 +45,7 @@ void drip_emitter_expire(TimedEffect *emitter) {
     packet.flags = 0x4880;
     packet.alpha = 0x80;
     upright_sprite_init_vertices(&packet, 0xFF, 0xFF, 0xFF, 0x80);
-    upright_sprite_create(&packet, emitter->unk_0C, emitter->link.group);
+    upright_sprite_create(&packet, emitter->eventKey, emitter->link.group);
     emitter->timer = (random_u32() & 0x7F) + 0x64;
 }
 void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
@@ -74,7 +74,7 @@ void drip_sprite_update(u8 *drop) {
             position[0] = ((DripSpriteEffect *)drop)->packet.x;
             position[1] = ((DripSpriteEffect *)drop)->packet.unk_96;
             position[2] = ((DripSpriteEffect *)drop)->packet.z;
-            liquid_ripple_create(5, 30.0f, 0xFF, 0, position, ((DripSpriteEffect *)drop)->unk_0C,
+            liquid_ripple_create(5, 30.0f, 0xFF, 0, position, ((DripSpriteEffect *)drop)->eventKey,
                                  ((DripSpriteEffect *)drop)->link.group);
         }
         ((DripSpriteEffect *)drop)->packet.frame = -1;

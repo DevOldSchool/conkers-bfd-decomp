@@ -44,7 +44,7 @@ void blood_trail_emit_sprite(f32 x, f32 y, f32 z, f32 deltaX, f32 deltaY, f32 de
     particle_stream_create_sprite(position, zero, velocity, 1.0f, gravity,
                   ((random1 * 500.0f + 400.0f) * radius),
                   (random2 % 21U) + 15, (random3 % 101U) + 100,
-                  15, 20, 0, -1, 86, 39, 0, trail->unk_0C, trail->link.group);
+                  15, 20, 0, -1, 86, 39, 0, trail->eventKey, trail->link.group);
 }
 
 void moving_spark_begin_fade(u8 *spark) {

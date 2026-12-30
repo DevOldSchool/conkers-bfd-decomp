@@ -270,18 +270,18 @@ s32 effect_draw_layer(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xD9FFFFFF; command->w1 = 1; }
     return arg0;
 }
-typedef struct Game1944C0AllocatedEffect {
+typedef struct EffectAllocation {
     EffectLink link;
-    u8 field_C;
-} Game1944C0AllocatedEffect;
+    u8 eventKey;
+} EffectAllocation;
 
-Game1944C0AllocatedEffect *memory_alloc_block(s32, s32, s32, s32, u8);
+EffectAllocation *memory_alloc_block(s32, s32, s32, s32, u8);
 void effect_link(void *, s32);
 
 void *effect_create(s32 arg0, s32 group, s32 arg2, s32 arg3, u8 arg4, u8 arg5) {
-    Game1944C0AllocatedEffect *effect;
-    Game1944C0AllocatedEffect *sp24;
-    Game1944C0AllocatedEffect *result;
+    EffectAllocation *effect;
+    EffectAllocation *sp24;
+    EffectAllocation *result;
 
     effect = memory_alloc_block(arg2, 1, arg3, 0, arg5);
     result = effect;
@@ -290,7 +290,7 @@ void *effect_create(s32 arg0, s32 group, s32 arg2, s32 arg3, u8 arg4, u8 arg5) {
         sp24 = effect;
         effect_link(result, arg0);
         result = sp24;
-        result->field_C = arg4;
+        result->eventKey = arg4;
     }
     return result;
 }
@@ -1136,7 +1136,7 @@ s32 moving_effect_draw_setup(s32 gdl, s32 arg1, s32 arg2, s32 arg3) {
 }
 void effect_destroy_by_key(void *arg0, u8 *arg1, u8 arg2) {
     if (((arg2 == 0xF) || (arg2 == 0x10)) &&
-        (((TimedEffect *)arg0)->unk_0C == ((EffectEvent *)arg1)->subject.key)) {
+        (((TimedEffect *)arg0)->eventKey == ((EffectEvent *)arg1)->subject.key)) {
         effect_destroy(arg0);
     }
 }

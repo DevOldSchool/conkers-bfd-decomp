@@ -877,7 +877,7 @@ void missile_exhaust_update(TimedEffect *object) {
             packet.intensity = 0xFF;
             packet.updateCallback = -1;
             packet.expiredCallback = -1;
-            sprite_effect_emit(&packet, 0xFF, object->unk_0C, object->link.group);
+            sprite_effect_emit(&packet, 0xFF, object->eventKey, object->link.group);
         }
     }
 }

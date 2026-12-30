@@ -26,7 +26,7 @@ void beam_fan_emitter_update(TimedEffect *effect) {
 
     if (((BeamFanTimer *)(effect + 1))->flags & 1) {
         if ((state->countdown -= gFrameTicks) < 0) {
-            beam_fan_create(state->record, state->matrix, effect->unk_0C, effect->link.group);
+            beam_fan_create(state->record, state->matrix, effect->eventKey, effect->link.group);
             state->countdown = state->baseDelay + (random_u32() % (u32)(state->delayRange + 1));
         }
     }
@@ -151,7 +151,7 @@ void beam_fan_update(TimedEffect *effect) {
                 spark.startRate = (random_fraction() * 80.0f + 50.0f) * 0.001f;
                 spawn.alpha = spark.alphaPerTick * spark.remaining;
                 result = beam_effect_create_with_colors(&spawn, &gBeamDefaultColors, 0, 0x26, 0, 0x1F, 0, 0, 0, 0x30,
-                                       effect->unk_0C, effect->link.group);
+                                       effect->eventKey, effect->link.group);
                 if (result != NULL) {
                     memcpy(result + 1, &spark, 0x30);
                 }
@@ -292,6 +292,6 @@ void beam_fan_emitter_event(TimedEffect *effect, EffectEvent *event, u8 eventId)
     BeamFanTimer *child = (BeamFanTimer *)(effect + 1);
 
     if (eventId == 0x34 && child->key == event->subject.key) {
-        beam_fan_create(child->record, child->matrix, effect->unk_0C, effect->link.group);
+        beam_fan_create(child->record, child->matrix, effect->eventKey, effect->link.group);
     }
 }

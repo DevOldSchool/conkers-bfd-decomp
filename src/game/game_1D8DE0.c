@@ -89,7 +89,7 @@ void actor_liquid_spray_update(TimedEffect *arg0) {
                 liquid_drop_create(position, velocity, state->field_18,
                     random_fraction() * 0.5f + -1.0f, random_u32() % 26U + 0x20,
                     random_u32() % 101U + 0x64, random_fraction() * 34.0f + 52.0f,
-                    1, 1.0f, 1.0f, 1, surface, 1, 0, arg0->unk_0C, arg0->link.group);
+                    1, 1.0f, 1.0f, 1, surface, 1, 0, arg0->eventKey, arg0->link.group);
                 state->field_C -= 1.0f;
             } while (state->field_C > 1.0f);
         }

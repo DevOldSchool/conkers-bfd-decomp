@@ -455,7 +455,7 @@ void bite_blood_update(TimedEffect *effect) {
                             (s32)&list->owner->jointMatrices[sBiteBloodMounts[index].joint]);
                         packet.unk_28 = packet.position;
                         result = beam_effect_create(&packet, 0x11, 0, 0, 0x10, ((random_u32() % 1) ? 1 : 0) | 2,
-                            0x28, effect->unk_0C, effect->link.group);
+                            0x28, effect->eventKey, effect->link.group);
                         head->beam = result;
                         if (result != NULL) {
                             memcpy(result + 1, &motion, sizeof(motion));
@@ -528,10 +528,10 @@ s32 bite_blood_update_falling(BeamEffect *beam) {
                           (motion->baseHeight + motion->heightAmplitude * 0.5f)) * 0.5f;
             if (random_u32() & 1) {
                 liquid_splat_create(motion->liquidKind, effectSize * 1.7f, beam->alpha, beam->ground.points,
-                              effectPosition, 0x64, 0, 1, 0, beam->unk_0C, beam->link.group);
+                              effectPosition, 0x64, 0, 1, 0, beam->eventKey, beam->link.group);
             } else {
                 liquid_splash_sprite_create(motion->liquidKind, effectSize * 0.68f, beam->alpha, effectPosition, 1,
-                              beam->unk_0C, beam->link.group);
+                              beam->eventKey, beam->link.group);
             }
             alive = 0;
         }

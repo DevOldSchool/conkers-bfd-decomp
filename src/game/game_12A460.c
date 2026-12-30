@@ -205,7 +205,7 @@ s32 actor_strike_beam_update(BeamEffect *beam) {
         actor_request_tint(actor, 0xFF, 0, 0, 0xFF, 0, 4);
         state->pendingSparks += (0.091000006f + random_fraction() * 0.07f) * gFrameTimeStep;
         while (state->pendingSparks > 1.0f) {
-            actor_spark_burst_create(actor, random_u32() & 0xFF, random_u32() % 101 - 0x3F, beam->unk_0C,
+            actor_spark_burst_create(actor, random_u32() & 0xFF, random_u32() % 101 - 0x3F, beam->eventKey,
                                      beam->link.group);
             state->pendingSparks -= 1.0f;
         }
@@ -222,17 +222,17 @@ s32 actor_strike_beam_update(BeamEffect *beam) {
                 sound_play(0x69D, 0x7D00, 0, 0, 0, beam->position.x, beam->position.y, beam->position.z, 500, 3000);
             }
             state->impactStarted = 1;
-            explosion_rumble_create(&beam->position, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, beam->unk_0C,
+            explosion_rumble_create(&beam->position, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, beam->eventKey,
                                     beam->link.group);
-            explosion_shake_views(&beam->position, 506.0f, 1013.0f, 0.0009871669f, 5, beam->unk_0C, beam->link.group);
+            explosion_shake_views(&beam->position, 506.0f, 1013.0f, 0.0009871669f, 5, beam->eventKey, beam->link.group);
             if (state->grounded & 1) {
                 groundPosition[0] = beam->position.x;
                 groundPosition[1] = state->hit.height;
                 groundPosition[2] = beam->position.z;
                 scorch_mark_create(random_fraction() * 78.0f + 125.0f, (random_u32() % 76 + 0xB4) & 0xFF,
                                    state->hit.points, groundPosition, random_u32() % 207 + 0x12E, 0, 1, 0, 0, 0,
-                                   beam->unk_0C, 0);
-                smoke_column_create(groundPosition, random_u32() % 80 + 0xF3, beam->unk_0C, beam->link.group);
+                                   beam->eventKey, 0);
+                smoke_column_create(groundPosition, random_u32() % 80 + 0xF3, beam->eventKey, beam->link.group);
             }
         }
     }

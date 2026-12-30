@@ -337,7 +337,7 @@ s32 actor_state_create_mark_8(ActorStateEffect *effect) {
                                  query.x, query.y, query.z,
                                  scale, scale, (u8)(firstRandom & 0xFF),
                                  (u8)(((random_u32() & 1) * 2) + (secondRandom & 1)),
-                                 0x20, effect->unk_0C, effect->link.group);
+                                 0x20, effect->eventKey, effect->link.group);
         result = particle;
         if (particle != 0) {
             memcpy(particle + 1, &state, 0x20);

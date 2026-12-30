@@ -411,7 +411,7 @@ void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, 
 
 void bullet_hit_actor(s32 actor, s32 arg1, BeamEffect *beam, s32 arg3, s32 arg4, s32 arg5) {
     bullet_damage_actor(actor, arg1, arg3, arg4, arg5, ((BulletState *)(beam + 1))->hitFlags,
-                        &((BulletState *)(beam + 1))->path.end, beam->unk_0C, beam->link.group);
+                        &((BulletState *)(beam + 1))->path.end, beam->eventKey, beam->link.group);
 }
 
 s32 bullet_hole_create(f32, u8, void *, void *, s16, u8, u8, s32, u8, s32);
@@ -426,7 +426,7 @@ void bullet_end_hit_world(BeamEffect *arg0) {
     state = (BulletState *)(arg0 + 1);
     bullet_hole_create(random_fraction() * 30.0f + 8.0f, 0xFF, state->path.surface, &state->path.hit,
                  (random_u32() % 46U) + 0x19, 1, 1, state->path.surfaceFlags,
-                 arg0->unk_0C, arg0->link.group);
+                 arg0->eventKey, arg0->link.group);
     if (random_fraction() < 0.25300002f * gEffectViewScale) {
         light.flags = 3;
         light.updateCallback = -1;
@@ -436,7 +436,7 @@ void bullet_end_hit_world(BeamEffect *arg0) {
         coordinates[1] = (s32)state->path.hit.y;
         coordinates[2] = (s32)state->path.hit.z;
         light_effect_create(&light, coordinates, (random_u32() % 9U) + 0xC,
-                     0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0->unk_0C, arg0->link.group);
+                     0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0->eventKey, arg0->link.group);
         {
             ColoredTrailEmission descriptor;
 
@@ -492,7 +492,7 @@ void bullet_end_hit_world(BeamEffect *arg0) {
             descriptor.lengthCallback = 0;
             descriptor.unk_72 = -1;
             descriptor.unk_73 = -1;
-            colored_trail_emit(&descriptor, arg0->unk_0C, arg0->link.group);
+            colored_trail_emit(&descriptor, arg0->eventKey, arg0->link.group);
         }
     }
 }
@@ -793,7 +793,7 @@ void bullet_create_surface_effects(BeamEffect *bullet, f32 quadChance, f32 beamC
         effect.fadeRate = 7;
         quad_effect_create_on_triangle_with_lights(&effect, 0, 0, (s32)state->path.surface,
                       state->path.hit.x, state->path.hit.y, state->path.hit.z,
-                      scale, scale, random_u32() & 0xFF, 0, 0, 0, 0, bullet->unk_0C, bullet->link.group);
+                      scale, scale, random_u32() & 0xFF, 0, 0, 0, 0, bullet->eventKey, bullet->link.group);
     }
     if (random_fraction() < beamChance) {
         BeamEffectParams spawn;
@@ -828,7 +828,7 @@ void bullet_create_surface_effects(BeamEffect *bullet, f32 quadChance, f32 beamC
         spawn.fadeTime = 8;
         spawn.fadeRate = 0x1F;
         beam_effect_create_with_colors(&spawn, (s32)gBeamDefaultColors, 0x22, 0, 0, 0x1C, 2, 0, 0, 0,
-                                       bullet->unk_0C, bullet->link.group);
+                                       bullet->eventKey, bullet->link.group);
     }
     if (random_fraction() < burstChance) {
         BulletImpactBurst burst;
@@ -883,7 +883,7 @@ void bullet_create_surface_effects(BeamEffect *bullet, f32 quadChance, f32 beamC
         burst.unk_63 = 6;
         burst.spawnKind = 1;
         burst.extra = 0.870207f;
-        sprite_effect_emit(&burst, burstMask, bullet->unk_0C, bullet->link.group);
+        sprite_effect_emit(&burst, burstMask, bullet->eventKey, bullet->link.group);
     }
     if (random_fraction() < lightChance) {
         LightSettings light;
@@ -901,7 +901,7 @@ void bullet_create_surface_effects(BeamEffect *bullet, f32 quadChance, f32 beamC
         choice = random_u32() & 1;
         light_effect_create(&light, coordinates, (random_u32() % 6U) + 0xA,
                       colors[choice][0], colors[choice][1], colors[choice][2], 0xFF, 0, 0,
-                      bullet->unk_0C, bullet->link.group);
+                      bullet->eventKey, bullet->link.group);
     }
 }
 

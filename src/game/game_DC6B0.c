@@ -102,7 +102,7 @@ void ground_vapor_update(TimedEffect *effect) {
             packet.alpha = random_u32() % 101U + 0x64;
             packet.timer = random_u32() % 51U + 0x50;
             packet.halfWidth = packet.halfHeight = random_fraction() * 71.0f + 80.0f;
-            result = sprite_effect_create_with_ground(&packet, 0, NULL, 0x10, effect->unk_0C, effect->link.group);
+            result = sprite_effect_create_with_ground(&packet, 0, NULL, 0x10, effect->eventKey, effect->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &extension, 0x10);
             }

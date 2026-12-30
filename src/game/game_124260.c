@@ -90,12 +90,14 @@ void *aim_marker_create(Actor *owner) {
             descriptor.gravity = 0.0f;
             descriptor.resizeRate = 1.0f;
             descriptor.maxSize = 20.0f;
-            target->children[0] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0, result->effect.unk_0C, result->effect.link.group);
+            target->children[0] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0,
+                result->effect.eventKey, result->effect.link.group);
             descriptor.red2 = 255;
             descriptor.green2 = 0;
             descriptor.blue2 = 0;
             descriptor.alpha = 255;
-            target->children[1] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0, result->effect.unk_0C, result->effect.link.group);
+            target->children[1] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0,
+                result->effect.eventKey, result->effect.link.group);
         }
     }
     return result;

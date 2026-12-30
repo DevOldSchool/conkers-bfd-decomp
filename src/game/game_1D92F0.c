@@ -184,10 +184,10 @@ s32 surface_splash_trail_hit_ground(TrailEffect *trail, s32 arg1, s32 arg2, s32 
     if (random_u32() & 1) {
         liquid_splat_create(effect, motion->width * 6.0f, motion->alpha, triangle,
                        position, (random_u32() % 41U) + 0x50, 1, 1, 0,
-                       trail->unk_0C, trail->link.group);
+                       trail->eventKey, trail->link.group);
     } else {
         liquid_splash_sprite_create(effect, motion->width * 1.5f, motion->alpha,
-                       position, 1, trail->unk_0C,
+                       position, 1, trail->eventKey,
                        trail->link.group);
     }
     motion->update = 4;

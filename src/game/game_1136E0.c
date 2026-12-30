@@ -204,7 +204,7 @@ s32 tracer_beam_create_impact_mark(BeamEffect *beam) {
     quad_effect_create_on_triangle(&descriptor.params, 0, 0, (s32)impact->triangleData,
                   impact->target[0], impact->target[1],
                   impact->target[2], 50.0f, 50.0f,
-                  random_u32() & 0xFF, 0, 0, beam->unk_0C, beam->link.group);
+                  random_u32() & 0xFF, 0, 0, beam->eventKey, beam->link.group);
     return 0;
 }
 

@@ -301,7 +301,7 @@ void follow_trail_start(TimedEffect *owner) {
     locals.spawn.groundMaterial = 0;
     result = trail_effect_create(&locals.spawn, (void *)0x20, 0x1C, 0xD,
                            0x10, 0x10, 0, 0, 0,
-                           owner->unk_0C,
+                           owner->eventKey,
                            owner->link.group);
     if (result != 0) {
         source = result->data;

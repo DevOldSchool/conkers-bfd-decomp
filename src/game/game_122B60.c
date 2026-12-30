@@ -260,7 +260,7 @@ void actor_joint_5_smoke_update(TimedEffect *arg0) {
                     flags1 = 0;
                 }
                 packet.flags |= (u32)(flags1 | flags2);
-                result = sprite_effect_create_with_ground(&packet, 1, NULL, 4, arg0->unk_0C, arg0->link.group);
+                result = sprite_effect_create_with_ground(&packet, 1, NULL, 4, arg0->eventKey, arg0->link.group);
                 if (result != NULL) {
                     memcpy(result + 1, &tail, 4);
                 }

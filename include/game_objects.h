@@ -345,7 +345,7 @@ typedef struct ModelExpression {
 /* Type 0x51: the box that text_box_create makes for a TextDescriptor. */
 typedef struct TextBoxEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 textSource;
     u8 drawEnabled;
     u8 initialStyleFlags;

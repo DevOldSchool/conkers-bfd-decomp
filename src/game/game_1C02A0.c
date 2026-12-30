@@ -89,7 +89,7 @@ void actor_side_dust_update(TimedEffect *arg0) {
                 if (random_u32() & 1) {
                     packet.flags |= 0x80;
                 }
-                spawned = sprite_effect_create(&packet, 1, 4, arg0->unk_0C, arg0->link.group);
+                spawned = sprite_effect_create(&packet, 1, 4, arg0->eventKey, arg0->link.group);
                 if (spawned != NULL) {
                     memcpy(spawned + 1, &factor, 4);
                 }

@@ -121,7 +121,7 @@ void actor_feet_dust_update(TimedEffect *arg0) {
             emitter.velocityX = velocity->x * scale;
             emitter.velocityY = velocity->y * scale;
             emitter.velocityZ = velocity->z * scale;
-            result = sprite_effect_create((SpriteEffectParams *)&emitter, 1, 4, arg0->unk_0C, arg0->link.group);
+            result = sprite_effect_create((SpriteEffectParams *)&emitter, 1, 4, arg0->eventKey, arg0->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &extra, 4);
             }
