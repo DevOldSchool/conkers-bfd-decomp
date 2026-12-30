@@ -49,7 +49,8 @@ gDebuggerDecimalScalePowers = 0x16004828; // size:0x48
 gDebuggerNanText = 0x16004870; // size:0x4
 gDebuggerInfinityText = 0x16004874; // size:0x4
 gDebuggerZeroDigit = 0x16004878; // size:0x2
-D_16004950 = 0x16004950; // size:0x8
+// debugger_1AD0.c. See docs/evidence/names/main_sdk_literals_names.md.
+gDebuggerDigitBlockScale = 0x16004950; // size:0x8
 
 // Debugger UI payloads: ROM NUL boundaries and glyph format are documented in
 // docs/evidence/debugger/us_debugger_data_objects.json. Alignment is not payload.
@@ -202,27 +203,36 @@ debuggerReserved3B2C = 0x16003B2C; // size:0x4
 debuggerReserved3C68 = 0x16003C68; // size:0x8
 
 // SDK literal extents from native loads: docs/evidence/data-layout/us_sdk_literal_symbols.md.
-D_8002BF78 = 0x8002BF78; // type:f64 size:0x8 can_reference:False
-D_8002C450 = 0x8002C450; // type:f32 size:0x4 can_reference:False
-D_8002C454 = 0x8002C454; // type:f32 size:0x4 can_reference:False
-D_8002C458 = 0x8002C458; // type:f32 size:0x4 can_reference:False
-D_8002C750 = 0x8002C750; // type:f32 size:0x4 can_reference:False
-D_8002C760 = 0x8002C760; // type:f32 size:0x4 can_reference:False
-D_8002C764 = 0x8002C764; // type:f32 size:0x4 can_reference:False
-D_8002C770 = 0x8002C770; // type:f32 size:0x4 can_reference:False
-D_8002C774 = 0x8002C774; // type:f32 size:0x4 can_reference:False
-D_8002C778 = 0x8002C778; // type:f32 size:0x4 can_reference:False
-D_8002C77C = 0x8002C77C; // type:f32 size:0x4 can_reference:False
-D_8002C780 = 0x8002C780; // type:f32 size:0x4 can_reference:False
-D_8002C784 = 0x8002C784; // type:f32 size:0x4 can_reference:False
-D_8002C788 = 0x8002C788; // type:f32 size:0x4 can_reference:False
-D_8002C790 = 0x8002C790; // type:f32 size:0x4 can_reference:False
-D_8002C820 = 0x8002C820; // type:f32 size:0x4 can_reference:False
-D_8002C830 = 0x8002C830; // type:f32 size:0x4 can_reference:False
-D_8002C834 = 0x8002C834; // type:f32 size:0x4 can_reference:False
-D_8002C838 = 0x8002C838; // type:f32 size:0x4 can_reference:False
-D_8002C840 = 0x8002C840; // type:f64 size:0x8 can_reference:False
-D_8002C848 = 0x8002C848; // type:f32 size:0x4 can_reference:False
+// xldtob.c. See docs/evidence/names/main_sdk_literals_names.md.
+gPrintDigitBlockScale = 0x8002BF78; // type:f64 size:0x8 can_reference:False
+// osc.c. See docs/evidence/names/main_sdk_literals_names.md.
+gOscDepthCentsBase = 0x8002C450; // type:f32 size:0x4 can_reference:False
+gOscTremoloRadiansPerCycle = 0x8002C454; // type:f32 size:0x4 can_reference:False
+gOscVibratoRadiansPerCycle = 0x8002C458; // type:f32 size:0x4 can_reference:False
+// n_synthesizer.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioMicrosecondsPerSecond = 0x8002C750; // type:f32 size:0x4 can_reference:False
+// cents2ratio.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioCentRatioUp = 0x8002C760; // type:f32 size:0x4 can_reference:False
+gAudioCentRatioDown = 0x8002C764; // type:f32 size:0x4 can_reference:False
+// n_drvrNew.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioFilterPi = 0x8002C770; // type:f32 size:0x4 can_reference:False
+gAudioFilterAngleScale = 0x8002C774; // type:f32 size:0x4 can_reference:False
+gAudioSemitoneRatioUp = 0x8002C778; // type:f32 size:0x4 can_reference:False
+gAudioSemitoneRatioDown = 0x8002C77C; // type:f32 size:0x4 can_reference:False
+gAudioFilterCoeff0Base = 0x8002C780; // type:f32 size:0x4 can_reference:False
+gAudioFilterCoeff1Base = 0x8002C784; // type:f32 size:0x4 can_reference:False
+gAudioDelayDepthDivisor = 0x8002C788; // type:f32 size:0x4 can_reference:False
+// n_synfx.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioOutputFilterAmountScale = 0x8002C790; // type:f32 size:0x4 can_reference:False
+// n_auxbus.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioAuxBusGainNumerator = 0x8002C820; // type:f32 size:0x4 can_reference:False
+// n_resample2.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioVoiceGainNumerator = 0x8002C830; // type:f32 size:0x4 can_reference:False
+gAudioVoiceGainFloorTest = 0x8002C834; // type:f32 size:0x4 can_reference:False
+gAudioVoiceGainFloor = 0x8002C838; // type:f32 size:0x4 can_reference:False
+// n_resample.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioResampleRatioLimit = 0x8002C840; // type:f64 size:0x8 can_reference:False
+gAudioResampleClampedRatio = 0x8002C848; // type:f32 size:0x4 can_reference:False
 
 // SDK runtime pointer metadata; docs/evidence/data-layout/us_sdk_pointer_symbols.md
 D_8002AAF0 = 0x8002AAF0; // type:u8 size:0x21 can_reference:False
@@ -236,12 +246,15 @@ __n_cspHighControls = 0x8002BBC4; // size:0x10
 jtbl_8002C460 = 0x8002C460; // type:jtbl size:0x6C
 jtbl_8002C4CC = 0x8002C4CC; // type:jtbl size:0x54
 jtbl_8002C520 = 0x8002C520; // type:jtbl size:0x184
-D_8002C7A0 = 0x8002C7A0; // type:f32 size:0x4 can_reference:False
+// n_reverb.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioDelayMixGainScale = 0x8002C7A0; // type:f32 size:0x4 can_reference:False
 jtbl_8002C7A4 = 0x8002C7A4; // type:jtbl size:0x20
-D_8002C7C4 = 0x8002C7C4; // type:f32 size:0x4 can_reference:False
-D_8002C7C8 = 0x8002C7C8; // type:f32 size:0x4 can_reference:False
+// n_reverb.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioDelayGainToDepthScale = 0x8002C7C4; // type:f32 size:0x4 can_reference:False
+gAudioDelayDepthToGainDivisor = 0x8002C7C8; // type:f32 size:0x4 can_reference:False
 jtbl_8002C7D0 = 0x8002C7D0; // type:jtbl size:0x44
-D_8002C814 = 0x8002C814; // type:f32 size:0x4 can_reference:False
+// n_env.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioEnvelopeFractionScale = 0x8002C814; // type:f32 size:0x4 can_reference:False
 __conker_runtime_cspVolume = 0x10019B50; // type:func
 __conker_runtime_cspPan = 0x10019C28; // type:func
 __conker_runtime_cspPriority = 0x10019CD0; // type:func
@@ -268,8 +281,9 @@ g_SndpFreeStatesHead = 0x8002BA28; // size:0x4
 g_SndPlayer = 0x8002BA2C; // size:0x4
 g_SndpNumPlaying = 0x8002BA30; // type:s16 size:0x2
 __conker_sound_player_storage = 0x80042850; // size:0x58
-D_8002C6B0 = 0x8002C6B0; // type:u8 size:0x2A can_reference:False
-D_8002C6DC = 0x8002C6DC; // type:u8 size:0x2C can_reference:False
+// n_sndplayer.c. See docs/evidence/names/main_sdk_literals_names.md.
+gSoundFreedEarlyFormat = 0x8002C6B0; // type:u8 size:0x2A can_reference:False
+gSoundFreedEarlyMinusTwoFormat = 0x8002C6DC; // type:u8 size:0x2C can_reference:False
 jtbl_8002C708 = 0x8002C708; // type:jtbl size:0x40
 __osTimerList = 0x8002BD70; // size:0x4
 __osBaseTimer = 0x80042990; // size:0x20
