@@ -6723,7 +6723,7 @@
           },
           "size_bytes": 320,
           "state": "matched",
-          "symbol": "func_15016170",
+          "symbol": "mp3_init_playback",
           "vram": "0x15016170"
         }
       },
@@ -86049,7 +86049,7 @@
           },
           "size_bytes": 28,
           "state": "matched",
-          "symbol": "func_1504AEF4",
+          "symbol": "actor_resolve_object_link_stub",
           "vram": "0x1504AEF4"
         }
       },

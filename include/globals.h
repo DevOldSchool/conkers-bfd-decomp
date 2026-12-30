@@ -929,7 +929,7 @@ extern s32 osTvType;
 extern s32 D_80000308;
 extern s32 osResetType;
 extern s32 osCicId;
-extern s16 D_8002BC10[];
+extern s16 n_eqpower[];
 extern u64 osClockRate;
 extern u32 __osPiAccessQueueEnabled;
 extern f32 D_8002C220;

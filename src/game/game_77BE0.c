@@ -272,8 +272,8 @@ void actors_update_late(void) {
         }
     }
 }
-s32 func_1504AEF4(s32 arg0, s32 arg1) {
-    if (arg0 == 0) {
+s32 actor_resolve_object_link_stub(s32 link, s32 indexAddress) {
+    if (link == 0) {
         return 0;
     }
     return 0;
@@ -288,7 +288,7 @@ void actor_update_placed_object_link(PlacedObjectLinkActor *actor, s32 removing,
         selected = actor->objectLink & 0x7FFF;
         type = (actor->objectLink >> 12) & 7;
         if (type == 0) {
-            type = func_1504AEF4(selected, (s32)&index);
+            type = actor_resolve_object_link_stub(selected, (s32)&index);
             if (type != 0) {
                 actor->objectLink = (type << 12) | index;
             }

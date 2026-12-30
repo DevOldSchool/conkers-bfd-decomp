@@ -9690,3 +9690,9 @@ gLevelAmbientSoundTicks = 0x800D98F0;
 gTaskCompletionGuard = 0x80087410;
 gTaskLastOsCount = 0x800D3000;
 gTaskOsCountSnapshot = 0x800D3004;
+
+// MP3 playback setup and actor object links. Evidence: docs/evidence/names/playback_setup_and_actor_link_names.md
+mp3_init_playback = 0x15016170; // type:func
+g_Mp3Vars = 0x800E0D80;
+n_eqpower = 0x8002BC10;
+actor_resolve_object_link_stub = 0x1504AEF4; // type:func

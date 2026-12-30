@@ -266,6 +266,7 @@
 | US video mode records, waiting for review | [Two video modes for the 292 by 216 display](video_mode_records_names.md) |
 | Actor fields and shared ambient sounds, waiting for review | [Four actor aliases and the timer shared by Training and Warboss](first_actor_and_ambient_sound_names.md) |
 | Task completion, count samples and unused strings, waiting for review | [One-shot task completion guard, OS count samples and two literals](task_completion_and_counts_names.md) |
+| MP3 playback setup and actor object links, waiting for review | [Playback buffers and the type-zero object link stub](playback_setup_and_actor_link_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
