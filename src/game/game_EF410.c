@@ -910,8 +910,8 @@ void actor_update_spinning_projectile(Actor *actor) {
         actor_remove((u8 *)actor, 1);
     }
 }
-s32 func_150C3D48(s32 arg0) {
-    return arg0 + 0xEDCBA988;
+s32 projectile_offset_pi_address(s32 address) {
+    return address + 0xEDCBA988;
 }
 void memory_free(void *);
 void func_151EF040(s32, s32 *);
@@ -934,7 +934,7 @@ void projectile_emit_impact(Actor *actor) {
                   0x4B0, 0x200, 0x200, 0x1E, 1, 0, 255, 0);
     check = 0xC23459B8;
     readCode = func_151EF040;
-    readCode(func_150C3D48(0xC23459B8), &check);
+    readCode(projectile_offset_pi_address(0xC23459B8), &check);
     if (check != 0x0330C820) {
         code = (u32 *)memory_free;
         code[0] = 0x03E00008;

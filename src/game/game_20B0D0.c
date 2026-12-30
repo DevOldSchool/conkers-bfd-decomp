@@ -150,7 +150,7 @@ s32 osPiStartDma(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *);
 s32 sound_play_with_pan(s32, s32, s32, s32, s32);
 void hud_set_layout_position(s16, s16);
 s32 fade_covers_all_views(void);
-s32 func_151DDB94(s32);
+s32 menu_invert_dma_offset(s32);
 void game_quit_to_title(void);
 void match_start(void);
 
@@ -352,7 +352,7 @@ void menu_update_in_play(void) {
                     while ((u32)p & 0xF) {
                         p++;
                     }
-                    addr = func_151DDB94(-0xF81);
+                    addr = menu_invert_dma_offset(-0xF81);
                     osWritebackDCache(p, 0x10);
                     osPiStartDma(&gMenuRomRequest, 0, 0, addr, p, 0x10, &gRomBlockingQueues[0]);
                     func_10023440(&gRomBlockingQueues[0], NULL, 1);

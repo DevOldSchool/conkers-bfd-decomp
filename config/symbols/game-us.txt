@@ -9801,3 +9801,11 @@ gLedgeVerticalSlope = 0x8009F6F8;
 gLedgeHangDistanceSquared = 0x8009F6FC;
 gLedgeRadiansToDegrees = 0x8009F700;
 collision_ray_test_triangle = 0x150AD364; // type:func
+
+// Word transforms and a fixed spin loop. Evidence: docs/evidence/names/word_transforms_names.md
+level_xor_pi_word = 0x15002FA0; // type:func
+zone_offset_pi_word = 0x150A1040; // type:func
+projectile_offset_pi_address = 0x150C3D48; // type:func
+menu_invert_dma_offset = 0x151DDB94; // type:func
+task_add_gas_mask_offset = 0x1509C414; // type:func
+delay_spin_fixed_count = 0x1504129C; // type:func

@@ -477,7 +477,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_15002FA0",
+          "symbol": "level_xor_pi_word",
           "vram": "0x15002FA0"
         }
       },
@@ -30153,7 +30153,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_1504129C",
+          "symbol": "delay_spin_fixed_count",
           "vram": "0x1504129C"
         }
       },
@@ -31683,7 +31683,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_1509C414",
+          "symbol": "task_add_gas_mask_offset",
           "vram": "0x1509C414"
         }
       },
@@ -32277,7 +32277,7 @@
           },
           "size_bytes": 20,
           "state": "matched",
-          "symbol": "func_150C3D48",
+          "symbol": "projectile_offset_pi_address",
           "vram": "0x150C3D48"
         }
       },
@@ -46983,7 +46983,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_150A1040",
+          "symbol": "zone_offset_pi_word",
           "vram": "0x150A1040"
         }
       },
@@ -88983,7 +88983,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_151DDB94",
+          "symbol": "menu_invert_dma_offset",
           "vram": "0x151DDB94"
         }
       },

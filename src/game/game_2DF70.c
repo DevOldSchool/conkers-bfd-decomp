@@ -983,8 +983,8 @@ void collision_set_actor_floor_margin(s32 level) {
     gCollisionActorFloorMargin = 50.0f;
 }
 
-s32 func_15002FA0(s32 arg0) {
-    return arg0 ^ 0xF0F0F0F0;
+s32 level_xor_pi_word(s32 word) {
+    return word ^ 0xF0F0F0F0;
 }
 
 s32 asset_load_relocated(u32 *, s32, s32 *, s32, ...);
@@ -1013,8 +1013,8 @@ void level_load_header(s32 level) {
             func_150AD770();
         }
     }
-    func_151EF040(func_15002FA0(0x40F0FAAC), &sp2CState.value);
-    sp2CState.value = func_15002FA0(sp2CState.value);
+    func_151EF040(level_xor_pi_word(0x40F0FAAC), &sp2CState.value);
+    sp2CState.value = level_xor_pi_word(sp2CState.value);
     if (sp2CState.value != -0x184FF0F7) {
         gSceneHeader->lookupCount = (u8)((u32)gSceneHeader->lookupCount >> 1);
     }

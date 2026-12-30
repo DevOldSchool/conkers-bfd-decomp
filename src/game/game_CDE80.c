@@ -136,8 +136,8 @@ void zones_queue_reflections(void) {
         }
     }
 }
-s32 func_150A1040(s32 arg0) {
-    return arg0 + 0x400;
+s32 zone_offset_pi_word(s32 word) {
+    return word + 0x400;
 }
 
 void zone_apply_camera_flags(Camera *camera, Zone **zones, s32 count) {
@@ -433,9 +433,9 @@ void zone_check_actor(Actor *actor) {
                     break;
                 case ZONE_KIND_WARP:
                     __osPiGetAccess();
-                    osPiRawReadIo(func_150A1040(0xB0000054), &word);
+                    osPiRawReadIo(zone_offset_pi_word(0xB0000054), &word);
                     __osPiRelAccess();
-                    if (func_150A1040(word) == 0x01090C2B && gCutsceneState[0] == 0 && actor->health != 0) {
+                    if (zone_offset_pi_word(word) == 0x01090C2B && gCutsceneState[0] == 0 && actor->health != 0) {
                         // RULE-EXCEPTION: block-scoped local; without this block the constant 0xFF is loaded above the
                         // branch at 0x150A1BDC, but the ROM loads it below (0x150A1BE8) and leaves the delay slot at
                         // 0x150A1BF8 empty. The compare below reloads the zone table (0x150A1BC8). The table comes first in the

@@ -436,6 +436,6 @@ void save_update_checkpoint(void) {
         gSavePending = 0;
     }
 }
-s32 func_1509C414(s32 arg0) {
-    return ((gTaskDoneBits[TASK_GAS_MASK >> 3] & (1 << (TASK_GAS_MASK & 7))) << 0xA) + arg0 + 0x1400;
+s32 task_add_gas_mask_offset(s32 value) {
+    return ((gTaskDoneBits[TASK_GAS_MASK >> 3] & (1 << (TASK_GAS_MASK & 7))) << 0xA) + value + 0x1400;
 }
