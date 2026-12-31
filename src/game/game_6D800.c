@@ -353,7 +353,7 @@ void display_list_check(Gfx *start, Gfx *end) {
     gDisplayListCheckSegments[0] = 0;
     display_list_check_commands(start, end, 0);
 }
-void func_150AD770(void);
+void game_raise_syscall(void);
 void exception_raise_syscall_runtime(void);
 s32 display_list_test_vertex_command(u32 *);
 s32 display_list_test_triangle_command(u32 *);
@@ -382,14 +382,14 @@ void display_list_check_commands(Gfx *start, Gfx *end, Gfx *caller) {
                 if (++gDisplayListCheckDepth == 20) {
                     display_list_call_handlers_around(cmd);
                     gLastActivity = 0xC00005B;
-                    func_150AD770();
+                    game_raise_syscall();
                 }
                 if (address > 0x80000000 && address < 0xA0000000 && !(address & 7)) {
                     display_list_check_commands((Gfx *) address, 0, cmd);
                 } else {
                     display_list_call_handlers_around(cmd);
                     gLastActivity = 0xC00005B;
-                    func_150AD770();
+                    game_raise_syscall();
                     gFrameBufferIndex = 1 - gFrameBufferIndex;
                     exception_raise_syscall_runtime();
                     gFrameBufferIndex = 1 - gFrameBufferIndex;
@@ -398,7 +398,7 @@ void display_list_check_commands(Gfx *start, Gfx *end, Gfx *caller) {
                     gDisplayListCheckDepth--;
                 } else {
                     gLastActivity = 0xC00005B;
-                    func_150AD770();
+                    game_raise_syscall();
                     gFrameBufferIndex = 1 - gFrameBufferIndex;
                     exception_raise_syscall_runtime();
                     gFrameBufferIndex = 1 - gFrameBufferIndex;
@@ -501,14 +501,14 @@ void display_list_check_commands(Gfx *start, Gfx *end, Gfx *caller) {
                 break;
             default:
                 gLastActivity = 0xC00005B;
-                func_150AD770();
+                game_raise_syscall();
                 break;
         }
         if (requiresSync && gDisplayListCheckPipeSyncPending) {
             display_list_call_handlers_around(cmd);
             gDisplayListCheckPipeSyncPending = 0;
             gLastActivity = 0xC00005B;
-            func_150AD770();
+            game_raise_syscall();
             gFrameBufferIndex = 1 - gFrameBufferIndex;
             exception_raise_syscall_runtime();
             gFrameBufferIndex = 1 - gFrameBufferIndex;
@@ -517,7 +517,7 @@ void display_list_check_commands(Gfx *start, Gfx *end, Gfx *caller) {
             invalidCommand = 0;
             display_list_call_handlers_around(cmd);
             gLastActivity = 0xC00005B;
-            func_150AD770();
+            game_raise_syscall();
             gFrameBufferIndex = 1 - gFrameBufferIndex;
             exception_raise_syscall_runtime();
             gFrameBufferIndex = 1 - gFrameBufferIndex;

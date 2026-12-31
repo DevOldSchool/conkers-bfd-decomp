@@ -22,12 +22,14 @@ intercepted all 39 non-null class targets and checked the descriptor,
 argument pointer, command where applicable and returned word. Those
 checks cover dispatch, not the behavior of the intercepted functions.
 
-The [four return-one stubs](../../../src/game/game_CB1C0.c) keep
-their address labels. The maintained assembly uses those exact names
-in relocations at native slots 0, 1, 2 and 13. Changing any one of
-the four breaks the native data comparison for this table. The
+The [four return-one stubs](../../../src/game/game_CB1C0.c) have
+distinct addresses even though their instructions agree. The
 [stored event programs](../data-layout/us_event_reconstruction.md)
-pass strings to slots 1 and 2.
+pass strings to slots 1 and 2. There is no evidence of printing in
+the US routines. The maintained assembly keeps the address labels.
+The [data comparison](../../objdiff.md#linked-game-data-image) checks
+the four external words at offsets 0xE4, 0xE8, 0xEC and 0x118 against
+the registered entry addresses.
 
 ## Interpreter state
 
@@ -45,6 +47,10 @@ pass strings to slots 1 and 2.
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `D_800886A4` | `gEventNativeFunctions` | The mode 6 CALL path scales the native index by four and loads a function pointer from this 14-entry array. The native receives a pointer to the pushed words. |
+| `func_1509DD10` | `event_native_0_return_one` | Slot 0 at 0x800886A4. Returns one without reading the pushed words. |
+| `func_1509DD20` | `event_native_1_string_stub` | Slot 1 at 0x800886A8 receives a string pointer in the argument list and returns one. |
+| `func_1509DD30` | `event_native_2_string_stub` | Slot 2 at 0x800886AC has the same argument evidence and its own return-one stub. |
+| `func_1509DD40` | `event_native_13_return_one` | Last slot at 0x800886D8. The body returns one without reading the argument list. |
 | `D_80088420` | `gEventNative3Handlers` | Native 3 calls the selected two-argument handler with the class removed. Entries include actor spawn, sound playback and spring initialization. |
 | `D_8008845C` | `gEventNative4Handlers` | Native 4 uses the same calling convention. Entries include actor removal, sound stop and swarm destruction. |
 

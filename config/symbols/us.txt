@@ -180,6 +180,8 @@ gDebuggerPreviousHeld = 0x16003898; // size:0x4
 gDebuggerThread = 0x1600389C; // size:0x4
 gDebuggerFirstTextRow = 0x160038A0; // size:0x4
 gDebuggerGameSyscall = 0x160038A4; // size:0x1
+// Saved PC in debugger_0000.c. Same instruction as game_raise_syscall in GAME.
+gGameSyscallPc = 0x150AD770;
 gDebuggerFrameWidth = 0x160038A8; // size:0x4
 // TLB register order in src/debugger/tlb.s and docs/evidence/names/debugger_fault_entry_names.md.
 gDebuggerTlbEntryLo0 = 0x160038AC; // size:0x80

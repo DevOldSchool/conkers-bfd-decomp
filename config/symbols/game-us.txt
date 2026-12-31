@@ -651,7 +651,9 @@ D_800888F0 = 0x800888F0; // size:0x10
 D_80088B70 = 0x80088B70; // size:0x10
 // ECTS light settings. Evidence: docs/evidence/names/unused_table_values_names.md
 gDirectionalLightPresetCopies = 0x80088C70; // size:0x20
-D_80089200 = 0x80089200; // size:0x34
+// Aim parameters and draw list alignment. Evidence: docs/evidence/names/placement_render_names.md
+gAimTrackingParams = 0x80089200; // size:0x34
+gPlacedObjectDrawListRefAlignment = 0x80089238; // size:0x8
 D_800895C0 = 0x800895C0; // size:0x10
 D_80099100 = 0x80099100; // size:0x20
 D_80099120 = 0x80099120; // size:0x20
@@ -5339,6 +5341,15 @@ gSceneGroups = 0x800D23C0;
 
 // Placement rendering and scenery. Evidence: docs/evidence/names/placement_render_names.md
 // Placed object transforms and contacts.
+visibility_filter_tri1_commands = 0x150A50C0; // type:func
+game_raise_syscall = 0x150AD770; // type:func
+fog_display_list_passthrough = 0x151733D8; // type:func
+gPlacedObjectVertexFreeDelay = 0x800DBEFC;
+gPlacedObjectSharedMatrix0 = 0x800DBF08;
+gPlacedObjectSharedMatrix1 = 0x800DBF48;
+gCollisionLayerCheckInput0 = 0x800DBF9C;
+gCollisionLayerCheckInput1 = 0x800DBFA0;
+gCollisionLayerCheckInput2 = 0x800DBFA4;
 placed_objects_build_draw_matrices = 0x15113218; // type:func
 placed_objects_update_shadows = 0x15113C88; // type:func
 matrix_translate_local = 0x150442C0; // type:func
@@ -9738,6 +9749,10 @@ gEventCallResultAddress = 0x800D384C;
 gEventInterpreterFrame = 0x800D3858;
 gEventScriptStack = 0x800D3860;
 gEventNativeFunctions = 0x800886A4;
+event_native_0_return_one = 0x1509DD10; // type:func
+event_native_1_string_stub = 0x1509DD20; // type:func
+event_native_2_string_stub = 0x1509DD30; // type:func
+event_native_13_return_one = 0x1509DD40; // type:func
 gEventNative3Handlers = 0x80088420;
 gEventNative4Handlers = 0x8008845C;
 event_query_class_12_stub = 0x1509F800; // type:func

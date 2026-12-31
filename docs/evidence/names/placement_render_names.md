@@ -37,9 +37,10 @@ X, Z, Y order, then adds linear motion. The actor wrapper also
 converts Y spin from degrees to binary angle units.
 
 The aiming routine has no known caller. Its coordinates and arithmetic
-identify the target and sound timer. They do not establish which
-device used the routine or whether the record at 0x80089200 belonged
-to it. That record keeps its address name.
+identify the target and sound timer. The [record and alignment
+checks](../data-layout/game_unread_data.md#aim-tracking-and-the-draw-list-references)
+identify the parameter layout and explain the two zero words in the
+combined C unit. The original device and source boundary remain open.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -51,7 +52,12 @@ to it. That record keeps its address name.
 | `func_15114CC4` | `placed_object_update_sound_position` | Dynamic sound callback. Reads the owner, copies its coordinates to the source and returns zero on the update path. |
 | `func_15114F04` | `placed_object_set_sound_volume_and_pitch` | Calls the dynamic volume and pitch setter with the same callback and owner used by the placed object sound starter. |
 | `func_15114F44` | `collision_check_layer_pointers` | In three levels tests the high nibble and word alignment of all three triangle pointers in each of the first two layers. Marks the last activity on failure. |
+| `D_800DBF9C` | `gCollisionLayerCheckInput0` | The checker saves its first incoming word after walking both layers. The final store is at 0x15115060. |
+| `D_800DBFA0` | `gCollisionLayerCheckInput1` | The same path stores the second input at 0x1511506C. |
+| `D_800DBFA4` | `gCollisionLayerCheckInput2` | The third store at 0x15115074 completes the snapshot. No caller or use establishes coordinates or other units for these words. |
 | `func_15112520` | `aim_track_first_actor` | Steers yaw and pitch toward actor 0 at Y plus 65 within range and angle limits, or toward the configured angles otherwise. No caller establishes the device. |
+| `D_80089200` | `gAimTrackingParams` | The twelve floats and two halfwords fit the same parameters in US, EU, debug and ECTS. No direct reference establishes an active default. |
+| `D_80089238` | `gPlacedObjectDrawListRefAlignment` | Eight zero bytes keep the next pointer table at offset 0x40 in the combined source. Compiling the aiming code alone yields the same bytes without this definition. |
 | `D_800DBEC0` | `gAimFirstActorDistanceSquared` | Sum of three squared deltas used for range and sound tests by the aiming routine. |
 | `D_80089234` | `sAimTurnSoundDelay` | Local static. A large turn arms the sound with −1, then a positive delay counts down by one per call. |
 | `D_80089240` | `gPlacedObjectDrawListRefs` | Four addresses of per-view draw list pointers. Visibility writes indices and depths through these references. |
@@ -62,12 +68,47 @@ to it. That record keeps its address name.
 | `D_80089250` | `gPlacedObjectMatrixBufferRefs` | Two addresses selected by the frame buffer index. Both the draw code and the motion trail sampler dereference them. |
 | `D_800DBEE0` | `gPlacedObjectMatrixBuffer0` | First allocation of 64 bytes per placement. |
 | `D_800DBEE4` | `gPlacedObjectMatrixBuffer1` | Second allocation of 64 bytes per placement. Initialization copies each eligible fixed-point matrix across. |
+| `D_800DBEFC` | `gPlacedObjectVertexFreeDelay` | [Loading](../../../src/game/game_30E90.c) allocates one byte per placement. [Vertex preparation](../../../src/game/game_D0F20.s) sets the indexed byte to three even on a cache hit. The delayed path of `placed_object_free_vertices` decrements a nonzero byte and frees on the next eligible call after zero. The immediate path bypasses it. |
+| `D_800DBF08` | `gPlacedObjectSharedMatrix0` | The initializer calls `matrix_identity` here. Transform source 255 selects this matrix for frame buffer zero. The fixed-point conversion reads the same base plus the frame index times 64. |
+| `D_800DBF48` | `gPlacedObjectSharedMatrix1` | Second identity initialization and the 0x40-byte step in the shared transform branch for the other frame buffer. These are the shared inputs to conversion, distinct from the two output buffer pointers. |
 | `func_15004574` | `placed_object_cache_mesh_pointers` | Caches the command and source vertex pointers for the selected index unless it is 255. |
 | `D_800DBF88` | `gPlacedObjectMeshIndex` | Set to 255 during loading. Used as the placement index for the two cached pointers. |
 | `D_800DBF8C` | `gPlacedObjectCachedCommands` | Receives the commands pointer from the selected placement. |
 | `D_800DBF90` | `gPlacedObjectCachedSourceVertices` | Receives the source vertex pointer from the same placement. |
 | `func_151194D4` | `placed_object_mark_vertex_group` | Walks mesh commands, matches a vertex by XYZ, assigns a group and recursively marks qualifying vertices. |
 | `func_151196D4` | `placed_object_init_vertex_groups` | Seeds groups beyond a distance threshold, then packs a rotation pair selector and angle for the slot 82 vertex updater. |
+
+### Drawing and fault checks
+
+| Was | Name | Evidence |
+| --- | --- | --- |
+| `func_150A50C0` | `visibility_filter_tri1_commands` | Both [level drawing](../../../src/game/game_138B40.c) and placement drawing supply a source list, write cursor and view matrix. [The assembly](../../../src/game/game_D2570.s) loads the vertex offset and two matrix columns, then enters the side-plane and depth tests in `visibility_copy_side_tested_triangles`. Only TRI1 commands take the triangle test. |
+| `func_151733D8` | `fog_display_list_passthrough` | The [fog unit](../../../src/game/game_1A0790.c) returns its first argument unchanged. Level drawing passes 1 and placement drawing passes 0 as the second argument. Neither path advances the cursor in this routine. The unreachable tail remains MATCH-PENDING. |
+| `func_150AD770` | `game_raise_syscall` | The [retained entry](../../../src/game/game_DAC20.s) begins with `syscall 0`. The layer check and other error paths record the last activity before calling it. |
+| `D_150AD770` | `gGameSyscallPc` | [The debugger](../../../src/debugger/debugger_0000.c) compares the saved PC with the same instruction and tests Cause against 0x20. This main-side byte address aliases the GAME function. |
+
+### US instruction checks
+
+With an identity view matrix and a side factor of one, a list containing
+VTX, TRI1, TRI2 and ENDDL kept TRI1 for a triangle inside the view and
+one crossing it. A triangle entirely left, right or behind was dropped.
+All five cases copied TRI2 and returned the cursor just past the last
+written command. Both values of the fog routine's second argument
+preserved the cursor.
+
+A cache hit for placement 1 set just its delay byte to three. Intercepting
+`memory_free` over five passes showed a release on pass one for an ordinary
+object, pass four for that cached object with transform source 3, and pass
+two for a masked object starting at one. The object with flags70 bit 0 set
+cleared its handle without freeing. In the shared matrix branch, source
+255 with the scaled frame register set to zero and four loaded the two
+matrices in order.
+
+Of level values 0 through 255, only 0x12, 0x13 and 0x36 saved the three
+distinct input words. For each of three pointers in both layers, a bad high
+nibble or unaligned pointer set activity 0x0C00005A before the call to
+`game_raise_syscall`. The check intercepted that call before the instruction
+ran. It does not test exception handling.
 
 ## Motion trail history
 

@@ -52,7 +52,7 @@ void fog_init_level(s32 level) {
 // `or $v0,$a0,$zero` in its delay slot, which at -g3 was reproduced only by forms whose final return is unreachable.
 // Other forms (a return inside the `if`, a dead switch or loop, a constant test) also score 0; plain `return arg0;`
 // scores 60.
-Gfx *func_151733D8(Gfx *arg0, s32 arg1) {
+Gfx *fog_display_list_passthrough(Gfx *arg0, s32 arg1) {
     return arg0;
     if (arg1) {
     }

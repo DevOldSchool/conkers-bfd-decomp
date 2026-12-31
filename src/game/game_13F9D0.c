@@ -50,7 +50,7 @@ typedef struct AimTrackingParams {
  * this structure and suit its members, but game_13D350 links here too.
  * Evidence: docs/evidence/data-layout/game_unread_data.md
  */
-AimTrackingParams D_80089200 = {
+AimTrackingParams gAimTrackingParams = {
     0.1f, 0.05f, 15.0f, 90.0f, -90.0f, 30.0f, 40.0f, -20.0f, 20.0f, 145.0f, -10.0f, 1000.0f, 27, 0,
 };
 
@@ -159,8 +159,8 @@ void aim_track_first_actor(AimTrackingState *aim) {
     }
 }
 
-/* Not referenced by native code; the definition only reproduces the bytes. */
-s32 D_80089238[2] = { 0, 0 };
+/* Keeps the draw list references at the next 16-byte boundary in this combined unit. */
+s32 gPlacedObjectDrawListRefAlignment[2] = { 0, 0 };
 
 /* Per-view draw-list pointers and the two per-frame matrix pointers. */
 PlacedDrawEntry **gPlacedObjectDrawListRefs[4] = { &gPlacedObjectDrawLists[0], &gPlacedObjectDrawListView1,
@@ -314,7 +314,7 @@ typedef struct {
     f32 field_3C;
 } Game13F9D0Matrix;
 
-Gfx *func_151733D8(Gfx *, s32);
+Gfx *fog_display_list_passthrough(Gfx *, s32);
 s32 placed_object_draw(s32, PlacedObject *, s32, s32, s32, s32);
 struct Game18A8F0LightOutput;
 Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
@@ -395,7 +395,7 @@ void placed_objects_build_draw_matrices(void) {
                     matrix_to_fixed(&matrix, dest);
                 }
             } else {
-                matrix_to_fixed(&D_800DBF08[gFrameBufferIndex << 6],
+                matrix_to_fixed(&gPlacedObjectSharedMatrix0[gFrameBufferIndex << 6],
                                 (s32)(*gPlacedObjectMatrixBufferRefs[gFrameBufferIndex] +
                                 ((*gPlacedObjectDrawListRefs[view])[i].index << 6)));
             }
@@ -420,7 +420,7 @@ Gfx *placed_object_draw_all(Gfx *gdl, s32 arg1, s16 view) {
     } else {
         flags = 0x10;
     }
-    gdl = func_151733D8(gdl, 0);
+    gdl = fog_display_list_passthrough(gdl, 0);
     gSPClearGeometryMode(gdl++, 0x400000 | G_LOD | G_TEXTURE_GEN_LINEAR | G_TEXTURE_GEN);
     gSPSetGeometryMode(gdl++, G_LIGHTING);
     viewOffset = view * 4;
@@ -442,7 +442,7 @@ s32 placed_object_draw_effect_noop(s32, f32, f32, f32, s32);
 s32 render_set_tint_colors(s32, s32, s32, s32);
 s32 placed_object_emit_texture_segments(s32, PlacedObject *);
 s32 level_w1_poo_boss_draw(s32);
-s32 func_150A50C0(s32, s32, u8 *, s32, s32, s32);
+s32 visibility_filter_tri1_commands(s32, s32, u8 *, s32, s32, s32);
 
 s32 placed_object_draw(s32 gdl, PlacedObject *object, s32 matrixAddress, s32 view, s32 arg4, s32 pass) {
     s32 alpha;
@@ -501,7 +501,7 @@ s32 placed_object_draw(s32 gdl, PlacedObject *object, s32 matrixAddress, s32 vie
         gdl = level_w1_poo_boss_draw(gdl);
     }
     if ((object->flags70 & 2) == 2) {
-        gdl = func_150A50C0((s32)object->commands, gdl, gViewMatricesFloat + (view << 6), 0, 0,
+        gdl = visibility_filter_tri1_commands((s32)object->commands, gdl, gViewMatricesFloat + (view << 6), 0, 0,
                             (s32)object->vertices[gFrameBufferIndex] + 0xFF000000);
     } else {
         { Game13F9D0Command *command = (Game13F9D0Command *)gdl; gdl += 8; command->word0 = 0xDE000000; command->word1 = (u32)object->commands; }
@@ -821,8 +821,8 @@ void placed_object_free_vertices(void) {
                     if (i == 5) {
                     }
                     gPlacedObjectVertices[i] = 0;
-                } else if (D_800DBEFC[i] != 0) {
-                    D_800DBEFC[i]--;
+                } else if (gPlacedObjectVertexFreeDelay[i] != 0) {
+                    gPlacedObjectVertexFreeDelay[i]--;
                 } else {
                     if (i == 5) {
                     }
@@ -926,8 +926,8 @@ extern s32 sound_set_dynamic_volume_and_pitch(s32 (*arg0)(void *, s32, s32 *, s3
 void placed_object_set_sound_volume_and_pitch(s32 owner, s32 volume, s32 cents) {
     sound_set_dynamic_volume_and_pitch(placed_object_update_sound_position, owner, 0, volume, cents);
 }
-/* Call context: func_150AD770: unique active project prototype */
-void func_150AD770(void);
+/* Call context: game_raise_syscall: unique active project prototype */
+void game_raise_syscall(void);
 
 void collision_check_layer_pointers(s32 arg0, s32 arg1, s32 arg2) {
     s32 i;
@@ -943,12 +943,12 @@ void collision_check_layer_pointers(s32 arg0, s32 arg1, s32 arg2) {
                     (((s32)entries[j][2] & 0xF0000000) != 0x80000000) ||
                     ((s32)entries[j][0] & 3) || ((s32)entries[j][1] & 3) || ((s32)entries[j][2] & 3)) {
                     gLastActivity = 0x0C00005A;
-                    func_150AD770();
+                    game_raise_syscall();
                 }
             }
         }
-        D_800DBF9C = arg0;
-        D_800DBFA0 = arg1;
-        D_800DBFA4 = arg2;
+        gCollisionLayerCheckInput0 = arg0;
+        gCollisionLayerCheckInput1 = arg1;
+        gCollisionLayerCheckInput2 = arg2;
     }
 }
