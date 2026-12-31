@@ -45,6 +45,7 @@ import objdiff_targets
 import objdiff_original_asm
 import objdiff_rsp
 import project_state as state
+import split_game_rodata
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / 'build/us/objdiff-report'
@@ -626,7 +627,7 @@ def game_c_only_layout(unit: dict, raw: bytes, manifest: dict, functions: dict,
     if not (ROOT / linked).is_file():
         return None
     digest = objdiff_targets.sha256(ROOT / linked)
-    prefix = Path(unit['source']).stem.removeprefix('game_').lower()
+    prefix = split_game_rodata.section_prefix(Path(unit['source']).stem)
     pieces = {}
     for span in unit['data_ranges']:
         if not linked_game_placement(span, manifest, linked, digest):

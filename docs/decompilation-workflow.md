@@ -428,6 +428,36 @@ boundary documents. A probe variant that includes the directive is compiled with
 
 ## Source-unit boundaries and integration
 
+### Rename reviewed GAME files
+
+Use one transaction for a group of confirmed file names. The command accepts
+top-level US GAME C units and the C inventory files for units implemented
+entirely in maintained assembly. Keep a name descriptive of the full unit.
+The name records our reading of the code unless evidence establishes an
+original filename.
+
+```sh
+./conker rename-source-units --dry-run \
+  --move src/game/<first>.c src/game/<new_first>.c \
+  --move src/game/<second>.c src/game/<new_second>.c
+```
+
+Review the plan, then remove `--dry-run` to apply it. Use fresh snake_case
+basenames. The command refuses duplicate or occupied object names, ambiguous
+maps and conflicting data selectors. It updates the source comments, member
+and unit paths, map, ownership records, type pins and object lists together.
+A maintained assembly sibling moves unchanged. The linker keeps its original
+section names, split offsets and base symbols. A failed validation or progress
+render restores the prior files.
+
+Review active documentation links, header comments and tests that expect
+specific paths. Keep historical evidence intact. Confirm that the same work
+IDs cover the same US ranges, compare native code and data by old and new
+path, and follow [change matched C](#change-matched-c). Include every member
+of each moved unit in the clean batch, including retained assembly.
+
+### Register a boundary
+
 Register a source unit only after independently establishing its original
 object boundary and complete membership. Either name every registered member:
 

@@ -233,6 +233,8 @@ After the raw base split map is available
                        [--replace-unreviewed-source <path>]
       --us-end <offset> --evidence-kind <kind> --evidence-reference <reference>
                                  Register a separately reviewed source/object boundary.
+  rename-source-units [--dry-run] --move <old.c> <new.c> [--move <old.c> <new.c>...]
+                                 Rename reviewed US GAME files together, preserving every boundary.
   withdraw-source-unit --source <path>
                                  Withdraw a raw game boundary while retaining function work.
   split-source-unit --source <path> --new-source <path> --us-split <offset>
@@ -1628,6 +1630,9 @@ case "$command" in
             run_in_container make game-asm GAME_REFERENCE_PROFILE=us >&2
         fi
         python3 "$state_tool" register-source-unit "$@"
+        ;;
+    rename-source-units)
+        python3 "$state_tool" rename-source-units "$@"
         ;;
     withdraw-source-unit)
         [[ $# -eq 2 ]] || die "usage: ./conker withdraw-source-unit --source <path>"
