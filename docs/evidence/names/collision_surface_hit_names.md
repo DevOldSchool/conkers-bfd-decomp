@@ -5,7 +5,7 @@
 These US names await review.
 
 [CollisionSurfaceHit](../../../include/game_collision.h) is the
-0x24-byte result shared by the [ground and ceiling searches](../../../src/game/game_71820.c).
+0x24-byte result shared by the [ground and ceiling searches](../../../src/game/collision_queries_and_triggers.c).
 The result describes a surface even when no placed object owns it.
 
 | Offset | Member | Evidence |

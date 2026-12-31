@@ -1342,6 +1342,14 @@ class GameCOnlyLayoutTests(unittest.TestCase):
                                          '.data': [(0, 4, 0x80083000)], '.text': [(0x10, 0x20, 0x15000040)]})
         self.assertEqual(list(proof), ['build/game-integrated/us/src/game/game_test.o'])
 
+    def test_renamed_split_uses_the_reviewed_section_prefix(self):
+        unit = self.unit([('.rodata.abc_10', 0x800A0040, 12)])
+        with patch.dict(report.split_game_rodata.PREFIXES, {'game_test': 'abc'}):
+            layout, _ = self.layout(unit, self.placed(unit))
+            self.assertEqual(layout.pieces['.rodata'], [(0x10, 12, 0x800A0040)])
+            wrong = self.unit([('.rodata.test_10', 0x800A0040, 12)])
+            self.assertIsNone(self.layout(wrong, self.placed(wrong)))
+
     def test_range_not_linked_from_this_source_or_foreign_split_name_gives_no_layout(self):
         unit = self.unit([('.rodata', 0x800A0000, 8)])
         self.assertIsNone(self.layout(unit, []))

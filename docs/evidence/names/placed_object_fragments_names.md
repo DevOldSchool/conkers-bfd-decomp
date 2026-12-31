@@ -4,9 +4,9 @@
 
 These US names await review.
 
-The [model fragment constructors](../../../src/game/game_19E040.c) supply a
+The [model fragment constructors](../../../src/game/placed_object_breakup.c) supply a
 0x60-byte packet to animated_effect_create_from_state. It copies to 0x90
-in the effect. Compare the [debris update](../../../src/game/game_197120.c)
+in the effect. Compare the [debris update](../../../src/game/fragment_splash_and_bounce.c)
 at that offset. The three values at packet offset 0x48 damp horizontal
 speed, bounce speed and spin. The byte at 0x5A is the shared model ID used
 for release, distinct from the loaded model pointer at 0x40. The preset

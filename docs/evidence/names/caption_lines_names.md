@@ -6,11 +6,11 @@ These US names await review.
 
 ## Creating a caption
 
-The [constructor](../../../src/game/game_FD1D0.c) copies a 0x28-byte
+The [constructor](../../../src/game/captions.c) copies a 0x28-byte
 initializer just after the [timed effect](../../../include/game_effects.h).
 The caption ID at the start of that block is compared with the first
 payload byte of event 0x51. The separate event key is passed to
-[timer_callback_object_create](../../../src/game/game_1765E0.c).
+[timer_callback_object_create](../../../src/game/timed_effects.c).
 A draw callback returning zero sets the timer at effect offset 0x0E
 to -1.
 
@@ -31,7 +31,7 @@ bytes and advances the visible length as the fractional accumulator
 passes one.
 
 The draw and event indices select different tables. The
-[money display](../../../src/game/game_203E20.c) requests draw index 3
-and event index 1. Its [two callbacks](../../../src/game/game_204310.c)
+[money display](../../../src/game/sway_pickup_and_money_effects.c) requests draw index 3
+and event index 1. Its [two callbacks](../../../src/game/money_display.c)
 use the same state pointer. The names describe the selection and
 storage, leaving the callback casts and argument lists unchanged.

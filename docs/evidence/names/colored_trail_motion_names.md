@@ -4,11 +4,11 @@
 
 These US names await review.
 
-[colored_trail_emit](../../../src/game/game_17CAF0.c) expands
+[colored_trail_emit](../../../src/game/particle_spread_and_emission.c) expands
 a 0x74-byte request into a trail header and a 0x3C-byte motion
-packet. [colored_trail_create](../../../src/game/game_1897A0.c)
+packet. [colored_trail_create](../../../src/game/colored_trails.c)
 reserves 0x40 bytes plus any extra payload and copies 0x3C bytes.
-It selects [update, second update and draw slot 8](../../../src/game/game_174BF0.c).
+It selects [update, second update and draw slot 8](../../../src/game/trail_effects.c).
 The callback set is 10.
 
 The motion packet starts with width, a velocity vector and gravity.

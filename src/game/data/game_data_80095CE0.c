@@ -8,9 +8,9 @@
  * ground sprite tables of game_data_80095BE0.c, and fourteen zero bytes follow it up to 0x80095FA0. Zero
  * bytes that reach a 16-byte address are what an object's end looks like, so the table may be an object of
  * its own or, if those bytes are constants that nothing reads, part of the object before it or after it.
- * Candidates: the second original object inside game_36680 that game_data_80095BE0.c describes (this
+ * Candidates: the second original object inside zone_lights_and_ground_sprites that game_data_80095BE0.c describes (this
  * table is read by the same functions), or an object of its own. The unit boundary is not changed here.
- * Read by: game_36680 (ground_sprites_find_textures, ground_sprite_type_init, ground_sprite_add), game_1A89B0.
+ * Read by: zone_lights_and_ground_sprites (ground_sprites_find_textures, ground_sprite_type_init, ground_sprite_add), game_1A89B0.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

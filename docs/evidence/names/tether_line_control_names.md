@@ -4,15 +4,15 @@
 
 These US names await review.
 
-[The actor effect initializer](../../../src/game/game_179F30.c) attaches
+[The actor effect initializer](../../../src/game/actor_start_effects.c) attaches
 a new line as kind 0x15. The [kind record](../../../src/game/data/game_data_800A5E60.c)
 is {0, 0, -1, 22}. Its first element selects `effect_control_active`.
 The third element is -1, so the actor command does not expand the
 requested kind into a group. The control loop visits every matching
-attachment. The [line update and draw paths](../../../src/game/game_F2820.c)
+attachment. The [line update and draw paths](../../../src/game/tether_lines.c)
 both test the same bit before doing any work.
 
-[Script value 0x46](../../../src/game/game_50D80.c) uses the enable
+[Script value 0x46](../../../src/game/cutscene_events.c) uses the enable
 command for a nonzero operand and disable for zero. [Native effect 4,
 case 9](../../../src/game/game_CA630.c) disables the lines on the actor
 found by spawn index.

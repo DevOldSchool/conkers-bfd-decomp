@@ -10,7 +10,7 @@ level supplies a liquid kind, which selects their appearance.
 ## How to identify a liquid callback
 
 The two earlier reviews above left the individual pickers unnamed.
-The zero-based slots of the three [liquid tables](../../../src/game/game_2062D0.c)
+The zero-based slots of the three [liquid tables](../../../src/game/liquid_effects.c)
 give each function a role independent of its return value. The drop and
 splat constructors write the result to a texture field. The mist
 constructor passes its packet to a function that writes two RGB triples.
@@ -24,16 +24,16 @@ the substances depicted.
   in slot order. Each word list stores one texture ID per word and the
   picker reads byte 3, the low byte on the target. The four drop textures
   of kind 12 instead occupy four consecutive bytes.
-- The [level default](../../../src/game/game_3FBD0.c) reaches
-  `gLevelLiquidKind` through [level setup](../../../src/game/game_3B920.c).
+- The [level default](../../../src/game/level_default_liquid.c) reaches
+  `gLevelLiquidKind` through [level setup](../../../src/game/level_effect_setup.c).
   In Bull Paddock, `liquid_get_level_kind` returns 10 when the
   zone test for actor 0 and index `0x1C` returns zero.
 
 ## How to follow an actor transition
 
-The [constructor](../../../src/game/game_186080.c) starts the state
-at (2, 2, 2, 3, 0). The [classifiers](../../../src/game/game_1865D0.c)
-and [update](../../../src/game/game_1861B0.c) give the five fields
+The [constructor](../../../src/game/actor_state_effect_create.c) starts the state
+at (2, 2, 2, 3, 0). The [classifiers](../../../src/game/actor_water_state_and_bubbles.c)
+and [update](../../../src/game/actor_state_effect_update.c) give the five fields
 below. Each field contributes one bit at its base plus its value.
 
 | Base | Field | Values after an update |
@@ -62,8 +62,8 @@ keeps its address name.
 ## Level and shared liquid data
 
 The global arrays below are distinct from the shorter private lists
-referenced by the individual pickers. The [body drip](../../../src/game/game_1BDC20.c)
-and [bite blood](../../../src/game/game_1DD500.c) updates share one
+referenced by the individual pickers. The [body drip](../../../src/game/body_drips.c)
+and [bite blood](../../../src/game/bite_blood_and_splatter.c) updates share one
 beam texture table. Its recorded size remains 13 bytes.
 
 | Was | Name | Evidence |
@@ -156,7 +156,7 @@ even when the ranges are identical.
 The profile selector applies its tests in order. An actor ID case
 wins over a matching draw type, which in turn wins over the initial
 multiplayer and unique ID checks. The user of the wildcard query in
-[game_AC030](../../../src/game/game_AC030.c) tests (0, 0, −1, −1, −1).
+[player_idle](../../../src/game/player_idle.c) tests (0, 0, −1, −1, −1).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -180,11 +180,11 @@ multiplayer and unique ID checks. The user of the wildcard query in
 
 ## Water entry and exit
 
-The [water callbacks](../../../src/game/game_1D6E80.c) probe the
+The [water callbacks](../../../src/game/actor_splashes_and_wakes.c) probe the
 second collision list before creating a splash. Entry names refer to
 the previous contact and the new depth. The separate [body drip
-event](../../../src/game/game_1D92B0.c) sends an actor pointer and key.
-The [profile 1 handler](../../../src/game/game_1DBB60.c) uses the same
+event](../../../src/game/body_drip_stop.c) sends an actor pointer and key.
+The [profile 1 handler](../../../src/game/actor_splash_profile_1.c) uses the same
 splash kind on four transitions.
 
 | Was | Name | Evidence |
@@ -210,12 +210,12 @@ splash kind on four transitions.
 
 ## Bubbles, blood drips and surface marks
 
-Follow the [quad](../../../src/game/game_169510.c),
+Follow the [quad](../../../src/game/quad_and_beam_effects.c),
 [blood drip](../../../src/game/effects/blood.c) and
-[sprite](../../../src/game/game_15D730.c) dispatch tables. Numbers
+[sprite](../../../src/game/sprite_effects.c) dispatch tables. Numbers
 on marks are quad update slots. Numbers on drip handlers identify
-emitters. Profile 3 uses [mark 8 and emitter 4](../../../src/game/game_F3270.c).
-The parallel [mark 9 and emitter 5](../../../src/game/game_F3BA0.c)
+emitters. Profile 3 uses [mark 8 and emitter 4](../../../src/game/actor_mark_8_and_drips_4.c).
+The parallel [mark 9 and emitter 5](../../../src/game/actor_mark_9_and_drips_5.c)
 occupy state callback slots 19 and 20. None of the five rows selects
 these last two slots. Their names describe their definitions and
 bindings, without assuming a live caller.
@@ -271,13 +271,13 @@ each quad. The request byte is at offset 4, the target speed at
 ## Surface splash bursts
 
 The [six selections](../../../src/game/data/game_data_800A9020.c)
-drive [two bursts and a ripple](../../../src/game/game_1D92F0.c).
+drive [two bursts and a ripple](../../../src/game/surface_splash_trails.c).
 Kind 4 has −1 in the first four columns but retains index 0 in
 the last column. Leaving water can therefore create a ripple even
 when neither burst runs. Kind 5 selects row 4 of both bursts. Trace
-[arc slots 11 and 12](../../../src/game/game_1797A0.c) to the trail
-and [drop emitter](../../../src/game/game_1D9A00.c). The trail can
-enable [hit callbacks](../../../src/game/game_175250.c) 6 and 2.
+[arc slots 11 and 12](../../../src/game/arc_point_callbacks.c) to the trail
+and [drop emitter](../../../src/game/splash_drops_and_beam_scale.c). The trail can
+enable [hit callbacks](../../../src/game/trail_motion.c) 6 and 2.
 
 The shared selection fields now describe the trail range and style,
 drop range and style, and ripple index. The five one-byte fields

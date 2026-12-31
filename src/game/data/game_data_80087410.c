@@ -4,13 +4,13 @@
 /*
  * Data-only source file: US GAME .data 0x80087410-0x80087428 (24 bytes, placed with the eight zero
  * bytes up to 0x80087430).
- * Original file unknown. The bytes stand between the two display lists of game_C2350's placed .data, which
- * end on this 16-byte address, and game_C9EC0's descriptor table at 0x80087430. No function static or local
+ * Original file unknown. The bytes stand between the two display lists of sprite_drawing's placed .data, which
+ * end on this 16-byte address, and chapter_tasks's descriptor table at 0x80087430. No function static or local
  * initializer ties them to a unit.
- * Candidates: game_C2350, if its object goes on after the display lists; game_C3E20, game_C4DC0,
- * game_C8950 or game_C98F0, which link after it and refer to none of this; game_C9EC0, if its object
- * starts before its table. game_CCD00, the one reader, links after game_C9EC0 and cannot own the bytes.
- * Read by: game_CCD00 (task_command; the second byte only).
+ * Candidates: sprite_drawing, if its object goes on after the display lists; camera_point_views, game_C4DC0,
+ * task_scripts or event_cutscene, which link after it and refer to none of this; chapter_tasks, if its object
+ * starts before its table. event_task, the one reader, links after chapter_tasks and cannot own the bytes.
+ * Read by: event_task (task_command; the second byte only).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

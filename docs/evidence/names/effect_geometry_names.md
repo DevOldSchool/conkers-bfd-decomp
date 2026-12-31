@@ -16,7 +16,7 @@ of 0xFF is common among the callers.
 
 ## Expanding quads
 
-In [game_193430.c](../../../src/game/game_193430.c), mode 2 turns
+In [expanding_quads.c](../../../src/game/expanding_quads.c), mode 2 turns
 Y and Z by the first angle, then X and Z by the second. Both
 constructors save byte 0x94. Its purpose remains unclear.
 
@@ -38,7 +38,7 @@ constructors save byte 0x94. Its purpose remains unclear.
 
 ## Three transformed strips
 
-Compare the [three transforms and the vertex list](../../../src/game/game_193E50.c).
+Compare the [three transforms and the vertex list](../../../src/game/triple_strips.c).
 The matrices are prepared at creation. The draw callback scrolls
 texture coordinates as the timer runs down.
 
@@ -56,7 +56,7 @@ texture coordinates as the timer runs down.
 
 ## Tiled images
 
-The [creator](../../../src/game/game_196DB0.c) copies an opaque payload.
+The [creator](../../../src/game/tiled_image_effect.c) copies an opaque payload.
 The [draw view](../../../include/game_effects.h) names its fields.
 It shares the animated effect update table and wraps the frame at
 the frame count shifted left eight bits.
@@ -70,7 +70,7 @@ the frame count shifted left eight bits.
 
 ## Surface decals
 
-The [two paths](../../../src/game/game_19F150.c) use the same
+The [two paths](../../../src/game/ground_decals.c) use the same
 animation state. The triangle path selects a square coordinate
 table by texture width. The flat path reads width and height
 separately. Check the 5 fractional bits of the vertex texture
@@ -93,7 +93,7 @@ coordinates before interpreting the corner values as pixels.
 
 ## Radial spikes
 
-The [spike array](../../../src/game/game_1B4A90.c) takes 0x780 bytes,
+The [spike array](../../../src/game/radial_spikes.c) takes 0x780 bytes,
 twelve records at a stride of 0xA0. The drawing loop advances both
 a byte offset and an index. Each child has a matrix per frame buffer.
 The [unit data map](../data-layout/game_unit_data.md) places the
@@ -112,18 +112,18 @@ local conversion factor immediately after the four vertices.
 
 ## Tumbling strips
 
-The [falling and rising paths](../../../src/game/game_1A7490.c)
+The [falling and rising paths](../../../src/game/tumbling_strips.c)
 use opposite signs for vertical motion. The first subtracts speedY
 and the second adds it. In the drawing path the low nibble of
 viewMasks records views that have seen the strip. For type 8 the
 high nibble records later rejections in those views. The
-[point test](../../../src/game/game_138390.c) uses the supplied
+[point test](../../../src/game/view_frustum_test.c) uses the supplied
 matrix and near and far planes.
 
 The [texture definitions](../../../src/game/data/game_data_80090150.c)
-give the frame counts. The [level caller](../../../src/game/game_F4D20.c)
+give the frame counts. The [level caller](../../../src/game/cog_land_gears.c)
 converts a random fraction to a frame number. The
-[flock caller](../../../src/game/game_1B0740.c) chooses a frame
+[flock caller](../../../src/game/creature_flock_models.c) chooses a frame
 for each strip it scatters.
 
 | Was | Name | Evidence |
@@ -149,8 +149,8 @@ for each strip it scatters.
 
 ## Flat quad callbacks
 
-Compare the [update](../../../src/game/game_188F90.c) with
-[the draw path](../../../src/game/game_1890A0.c). The last byte passed
+Compare the [update](../../../src/game/flat_quad_update.c) with
+[the draw path](../../../src/game/flat_quad_and_actor_velocity.c). The last byte passed
 to texture_animate_frame selects such actions as clamping a frame
 or reversing the step at a boundary. The [colour helpers](../../../src/game/game_16EE20.c)
 can select a channel from either input or multiply by the scale.
@@ -168,7 +168,7 @@ live handler in this build.
 
 ## Scrolling view overlay
 
-The [two rectangle commands](../../../src/game/game_1FFB70.c) run
+The [two rectangle commands](../../../src/game/scrolling_overlay.c) run
 from zero to 0x500 by 0x3C0 in quarter pixels. That is 320 by 240
 pixels. The texture steps are 0x400 and 0x200. For the list address
 start at 0x800DCE50, skip 104 four-byte heads for group zero,
@@ -184,9 +184,9 @@ then another 60 heads.
 
 ## Impact camera and motion trail
 
-Follow the [impact check](../../../src/game/game_1C1150.c) into
-[the camera change](../../../src/game/game_131620.c) and
-[framebuffer blending](../../../src/game/game_203340.c). The
+Follow the [impact check](../../../src/game/actor_impact_effects.c) into
+[the camera change](../../../src/game/impact_camera_effect.c) and
+[framebuffer blending](../../../src/game/framebuffer_motion_blur.c). The
 camera update requests mode 2 with alpha 210, then scales that
 alpha back to zero. The trail setter skips the Windmill without
 expanded memory.

@@ -5,6 +5,7 @@
 | Read this for | Page |
 | --- | --- |
 | Names from the SDK and from ROM strings, and how the others were found | this page |
+| Current GAME files, their previous stems and call sites | [GAME source file names](game_source_files.md) |
 | Functions and globals named from what the code does | [Function names](function_names.md) |
 | Functions that belong to one level | [Level functions](level_functions.md) |
 | Functions and globals of the engine systems, waiting for review | [System names](system_names.md) |
@@ -219,7 +220,7 @@
 | Framebuffer squares, waiting for review | [Solid and outlined markers and their different buffer writes](framebuffer_marks_names.md) |
 | Level vertex colors and palette blending, waiting for review | [RGB copies, display-list environment colors and per-group interpolation](level_color_groups_names.md) |
 | Frame timing and pause display, waiting for review | [Step accumulation, ten-sample smoothing and view draw suppression](frame_step_history_names.md) |
-| Fixed 8 by 12 font, waiting for review | [Glyph lookup, texture setup, text and rectangle commands in game_6E770](fixed_font_names.md) |
+| Fixed 8 by 12 font, waiting for review | [Glyph lookup, texture setup, text and rectangle commands in font8x12](fixed_font_names.md) |
 | Camera packet aliases and view timers, waiting for review | [Camera snap counters, cutscene placement and Molehole object alpha](camera_settings_names.md) |
 | Actor expression morphs and lip sync, waiting for review | [Blink timers, lip sync modes, vertex morphs and cache lifetimes](actor_morphs_names.md) |
 | Actor model drawing and tint parameters, waiting for review | [Render state lists, visibility hook and the mode-dependent tint fields](actor_tint_names.md) |
@@ -228,7 +229,7 @@
 | Free camera control, waiting for review | [Per-view movement, strafe, roll and pitch from the controller](free_camera_control_names.md) |
 | Flame jet presets and trail clipping, waiting for review | [Point updates, joint and callback selectors, effect groups and zones](flame_jet_presets_names.md) |
 | Gunfire joints and aim planes, waiting for review | [Muzzle offsets, first-person aim planes and shot timing](gunfire_offsets_names.md) |
-| Scattered shots and the active actor test, waiting for review | [Aim ray, muzzle joints, flash offsets and the model set in game_119370](scattered_shots_names.md) |
+| Scattered shots and the active actor test, waiting for review | [Aim ray, muzzle joints, flash offsets and the model set in scattered_bullet](scattered_shots_names.md) |
 | Explosion pieces and aftermath, waiting for review | [Fifteen model offsets, spin components, launch speeds and debris parameters](explosion_aftermath_names.md) |
 | Actor fuse path and glow, waiting for review | [Glow textures, pulse amplitudes and the two sets of fuse joints](actor_fuse_path_names.md) |
 | Wall contact spray and falling beam callbacks, waiting for review | [Actor wall marks, surface emission and beam gravity and fading](wall_spray_names.md) |
@@ -286,7 +287,7 @@
 | Music player state and camera focus, waiting for review | [The record queue, callback arguments and distance calculations in the Harbour and Rock Solid updates](music_distance_literals_names.md) |
 | Projection angles and decoder scale, waiting for review | [The two projection axes and the multiplier in the decoder initialization loop](game_sdk_literals_names.md) |
 | Decimal formatting, audio parameters and scale factors, waiting for review | [Literal loads and two sound diagnostics in the US main and debugger maps](main_sdk_literals_names.md) |
-| Bot state shared with event scripts, waiting for review | [Script operands, match commands and the skill table in game_B4080.c](bot_script_state_names.md) |
+| Bot state shared with event scripts, waiting for review | [Script operands, match commands and the skill table in path_racing_and_bots.c](bot_script_state_names.md) |
 | Camera modes, effect cleanup and tuning defaults, waiting for review | [The camera update and view calls, three effect and cutscene hooks, and the default for a named define](camera_effect_entry_points_names.md) |
 | Level and controller initialization hooks, waiting for review | [Player masks, controller channels, level loading and per-frame calls](level_and_serial_hooks_names.md) |
 | Level, menu and player input resets, waiting for review | [Width adjustment, text and task state, idle ticks and Z movement](level_and_title_resets_names.md) |
@@ -612,7 +613,7 @@ against instructions of paired functions where one uses the member.
 
 ## Parameters and locals of SDK functions
 
-The functions in `game_20A990.c`, `init_2DB0.c`, `init_2E50.c`, `init_30A0.c`,
+The functions in `eeprom_write_and_demo_input.c`, `init_2DB0.c`, `init_2E50.c`, `init_30A0.c`,
 `init_3220.c`, `init_34E0.c` and `init_37F0.c` that are copies of SDK functions
 now use the parameter and local names of the same functions in
 `lib/ultralib/src/` (43 names, one file static and one member).
@@ -696,7 +697,7 @@ and its members carry the names of the effect's members. The one difference is
 | - | `model_effect_emit_from_surface` | `SurfaceModelBurst` | each member is used as `rand * range + base` |
 | - | `model_effect_emit_each` | `ModelListBurst` | each member is used as `rand % (range + 1) + base` |
 
-The [model constructor](../../../src/game/game_15F680.c) passes
+The [model constructor](../../../src/game/model_effects.c) passes
 `ModelEffectParams.modelIndex` to `model_resource_load_by_lookup_selector`
 when loading a model. The packet copy puts that index in `ModelEffect.modelIndex`.
 See [model effects](game_flow_names.md) and [quad effects](effect_names.md)
@@ -710,27 +711,27 @@ shows how an abbreviated packet lines up with the shared type.
 | Struct | Unit | Size | Why it stays |
 | --- | --- | --- | --- |
 | `CharacterFlamethrowerJetSpawn` | `effects/characterflamethrower.c` | 0x18 of 0x1C | the full size changes the stack frame |
-| `ElectricTrailSpawn` | `game_131F30.c` | 0x18 of 0x1C | the same |
-| `ColoredTrailSpawnPrefix` | `game_17CAF0.c` | 0x18 of 0x1C | the same |
-| `CutsceneTrailParams` | `game_175250.c` | 0x18 of 0x1C | the same |
+| `ElectricTrailSpawn` | `electric_danger_zones.c` | 0x18 of 0x1C | the same |
+| `ColoredTrailSpawnPrefix` | `particle_spread_and_emission.c` | 0x18 of 0x1C | the same |
+| `CutsceneTrailParams` | `trail_motion.c` | 0x18 of 0x1C | the same |
 | `CharacterFlamethrowerSparkPacket` | `effects/characterflamethrower.c` | 0x4C of 0x58 | the same |
-| `ShotgunSparkPrefix` | `game_12CCF0.c` | 0x68 of 0x70 | the same |
-| `FeetDustSpritePrefix` | `game_1BFDD0.c` | 0x64 of 0x70 | the same |
-| `HeavyFootstepDustParams` | `game_E8090.c` | 0x64 of 0x70 | the same |
-| `SwingingBeamLampModelPrefix` | `game_1E6260.c` | 0x78 of 0x7C | the same |
-| `LifePickupModelPrefix` | `game_1EC390.c` | 0x78 of 0x7C | the same |
-| `ShotModelParams` | `game_200930.c` | 0x78 of 0x7C | the same |
-| `RockGroundModelParams` | `game_EEE70.c` | 0x78 of 0x7C | the same |
-| `JointParticleBeamParams` | `game_1BA670.c` | 0x58 | the shared type changes the stack frame |
-| `MuzzleFlashBeamParams` | `game_12FDD0.c` | 0x58 | `width` and `height` are copied as one struct |
-| `FadingBeamInit` | `game_FA360.c` | 0x58 | `width` and `height` are copied as one struct |
-| `SparkingWallSprite` | `game_183640.c` | 0x70 | `halfWidth` and `halfHeight` are copied as one struct |
-| `ScreenImpactRectangle` | `game_113D60.c` | 0x58 | `x` and `y` are copied as one struct |
-| `CutsceneMarkerParticleParams` | `game_FC9E0.c` | 0x58 | `x` and `y` are copied as one struct |
-| `TracerMarkDescriptor` | `game_1136E0.c` | 0x30 | the shared type and 8 more bytes that the frame needs |
-| `ZoneExplosionFragment` | `game_E8C10.c` | 0x80 | the shared type and 4 more bytes that the frame needs |
-| `StompFragmentPacket` | `game_F5D80.c` | 0x80 | the same |
-| `BugaGroundModelParams` | `game_F8590.c` | 0x80 | the same |
+| `ShotgunSparkPrefix` | `shotgun.c` | 0x68 of 0x70 | the same |
+| `FeetDustSpritePrefix` | `actor_feet_and_side_dust.c` | 0x64 of 0x70 | the same |
+| `HeavyFootstepDustParams` | `heavy_footstep.c` | 0x64 of 0x70 | the same |
+| `SwingingBeamLampModelPrefix` | `swinging_beam_lamp.c` | 0x78 of 0x7C | the same |
+| `LifePickupModelPrefix` | `life_pickup_and_lives_display.c` | 0x78 of 0x7C | the same |
+| `ShotModelParams` | `gunfire_and_explosion_effects.c` | 0x78 of 0x7C | the same |
+| `RockGroundModelParams` | `rock_ground_effects.c` | 0x78 of 0x7C | the same |
+| `JointParticleBeamParams` | `joint_emitter_presets.c` | 0x58 | the shared type changes the stack frame |
+| `MuzzleFlashBeamParams` | `bullet_hole_and_muzzle_flash.c` | 0x58 | `width` and `height` are copied as one struct |
+| `FadingBeamInit` | `fading_beam_and_arena_particles.c` | 0x58 | `width` and `height` are copied as one struct |
+| `SparkingWallSprite` | `line_effects_and_sparking_walls.c` | 0x70 | `halfWidth` and `halfHeight` are copied as one struct |
+| `ScreenImpactRectangle` | `tracer_streams_and_blasts.c` | 0x58 | `x` and `y` are copied as one struct |
+| `CutsceneMarkerParticleParams` | `poo_boss_and_cutscene_markers.c` | 0x58 | `x` and `y` are copied as one struct |
+| `TracerMarkDescriptor` | `tracer_beam_vertices_and_impact.c` | 0x30 | the shared type and 8 more bytes that the frame needs |
+| `ZoneExplosionFragment` | `shed_pieces_and_edge_trails.c` | 0x80 | the shared type and 4 more bytes that the frame needs |
+| `StompFragmentPacket` | `impact_ring_and_stomp.c` | 0x80 | the same |
+| `BugaGroundModelParams` | `buga_ground_effects.c` | 0x80 | the same |
 
 The constructor reads the full size, so the short structs cannot be what the
 source had. They mark functions whose locals are not the original ones yet: five
@@ -745,18 +746,18 @@ take a `void *` for the packet.
 | Packet type | Units |
 | --- | --- |
 | `SpriteEffectParams` | `game_1CE2F0.c`, `game_1E37D0.c` |
-| `ModelEffectParams` | `effects/blood.c`, `game_1E73B0.c` |
+| `ModelEffectParams` | `effects/blood.c`, `vehicle_and_projectile_effects.c` |
 | `BeamEffectParams` | `effects/blood.c` |
 | `QuadEffectParams` | `effects/blood.c`, `game_16EE20.c` |
 | `ScreenEffectParams` | `effects/blood.c` |
-| `TrailEffectParams` | `game_1B9210.c`, `game_1CC440.c`, `game_1E37D0.c`, `game_1E73B0.c` |
+| `TrailEffectParams` | `game_1B9210.c`, `game_1CC440.c`, `game_1E37D0.c`, `vehicle_and_projectile_effects.c` |
 | `TrailMotionParams`, `TrailRenderParams` | `game_1B9210.c` |
 | `MovingEffectParams` | `game_1CE2F0.c` |
 | `RumbleEffectParams` | `game_16EE20.c` |
-| `RandomModelBurst` | `effects/blood.c`, `game_1E73B0.c` |
+| `RandomModelBurst` | `effects/blood.c`, `vehicle_and_projectile_effects.c` |
 | `ColoredTrailEmission` | `game_1CE2F0.c` |
 | `LiquidTrailEmission`, `LiquidTrailAngles` | `effects/blood.c`, `game_16EE20.c`, `game_1DC150.c` |
-| `SurfaceModelBurst` | `game_1E73B0.c` |
+| `SurfaceModelBurst` | `vehicle_and_projectile_effects.c` |
 | `ModelListBurst` | `effects/blood.c` |
 
 In [the spark packets](../../../src/game/game_1CE2F0.c), both

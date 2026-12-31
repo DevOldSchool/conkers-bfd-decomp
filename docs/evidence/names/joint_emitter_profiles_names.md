@@ -5,7 +5,7 @@
 These US names await review.
 
 Follow joint_emitter_create_preset through
-[the class 0x21 update](../../../src/game/game_1BA670.c).
+[the class 0x21 update](../../../src/game/joint_emitter_presets.c).
 Its 12-byte creation record starts at the actor pointer in
 [JointEmitterEffect](../../../include/game_effects.h). The
 byte after the actor pointer is the actor key. The last three
@@ -20,11 +20,11 @@ both the number considered and the number allowed to be active.
 The accumulator gains the rate when a slot is free. The update
 enters the creation loop above one and can continue at exactly
 one. A released particle gets the definition's four callback
-bytes via [beam_effect_set_callbacks](../../../src/game/game_169510.c),
+bytes via [beam_effect_set_callbacks](../../../src/game/quad_and_beam_effects.c),
 a new timer and flag 1. Those four bytes select update, second
 update, expiry and vertex routines.
 
-[Setup callback 0](../../../src/game/game_1BB950.c)
+[Setup callback 0](../../../src/game/joint_emitter_release_and_smoke.c)
 initialises the flip byte. Callback 1 can set bit zero without
 initialising the byte. Its caller passes a local with no initial
 value. The named parameter describes its use by the texture
@@ -39,14 +39,14 @@ string. The last two arguments are unused in the callee.
 The event sender copies a single kind, 33, before calling
 effect_send_event.
 
-In [the motion callbacks](../../../src/game/game_1BBFC0.c)
+In [the motion callbacks](../../../src/game/joint_particle_segments.c)
 the three floats at payload offset 0x3C act as vertical
 acceleration, horizontal drag and fractional shrink. The
 following fields give the fade threshold and alpha multiplier,
 the blend from the first endpoint toward the second and the
 swing multiplier for vertex callback 5.
 
-[Second update 9](../../../src/game/game_1BC650.c)
+[Second update 9](../../../src/game/character_fire.c)
 samples the first height interval three times out of four
 and the interval above the pivot otherwise. Second update 12
 uses the first interval only. The width and height endpoints
@@ -113,7 +113,7 @@ selection. Six rows are stored per profile. The update does
 not check that the representation index is within this range.
 
 The preset numbers below come from the constructor switch.
-The [control function](../../../src/game/game_179F30.c)
+The [control function](../../../src/game/actor_start_effects.c)
 can also change a live profile.
 
 | Was | Name | Evidence |

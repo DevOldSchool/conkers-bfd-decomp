@@ -26,17 +26,17 @@ delay slot. This offset describes the debug layout only.
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `func_1512C200` | `camera_before_swim_mode_noop` | The [camera update](../../../src/game/camera/camera_camera.c) passes the camera after updating zoom and before checking swim mode. |
-| `func_1512C47C` | `camera_distance_timer_stub` | The [US stub](../../../src/game/game_157840.c) returns 1 and has no known US caller. In the debug build, the distance update calls the same stub with the camera when its byte timer reaches zero. |
+| `func_1512C47C` | `camera_distance_timer_stub` | The [US stub](../../../src/game/camera_obstacle_scan.c) returns 1 and has no known US caller. In the debug build, the distance update calls the same stub with the camera when its byte timer reaches zero. |
 | `func_1512D380` | `camera_mode_400000_noop` | The 0x400000 arm of `camera_run_exclusive_mode` calls this with the camera before updating the special flags and finishing the update. |
-| `func_1512D368` | `camera_view_matrix_noop` | Both calls are in [camera_build_view_matrix](../../../src/game/game_159940.c). One follows the stretch for mode bit 0x80000. The other precedes the final rotation check. |
+| `func_1512D368` | `camera_view_matrix_noop` | Both calls are in [camera_build_view_matrix](../../../src/game/camera_view_animation.c). One follows the stretch for mode bit 0x80000. The other precedes the final rotation check. |
 
 ## Effects and cutscenes
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_150F9788` | `damage_stages_before_free_noop` | Both [damage stage cleanup paths](../../../src/game/game_126BD0.c) pass their timer here before forwarding it to immediate or deferred cleanup. |
-| `func_150238D0` | `cutscene_after_path_measure_noop` | In [cutscene_start](../../../src/game/game_49D30.c) the empty call follows the loop over `cutscene_measure_path` and precedes the change of cutscene state to 1. |
-| `func_1517A394` | `tumbling_strip_pass_display_list` | [tumbling_strip_draw_setup](../../../src/game/game_1A7490.c) passes the display list through this function for kinds 0x0C and 0x59. The return value is the unchanged list. |
+| `func_150F9788` | `damage_stages_before_free_noop` | Both [damage stage cleanup paths](../../../src/game/damage_release_and_cutscene_gun.c) pass their timer here before forwarding it to immediate or deferred cleanup. |
+| `func_150238D0` | `cutscene_after_path_measure_noop` | In [cutscene_start](../../../src/game/cutscene_tracks.c) the empty call follows the loop over `cutscene_measure_path` and precedes the change of cutscene state to 1. |
+| `func_1517A394` | `tumbling_strip_pass_display_list` | [tumbling_strip_draw_setup](../../../src/game/tumbling_strips.c) passes the display list through this function for kinds 0x0C and 0x59. The return value is the unchanged list. |
 
 ## Tuning defaults
 

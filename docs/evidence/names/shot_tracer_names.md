@@ -13,7 +13,7 @@ numbers and callback slots below are from the
 
 ## Tracer strip and emitter
 
-In [game_10EF60.c](../../../src/game/game_10EF60.c) movement
+In [shot_tracer.c](../../../src/game/shot_tracer.c) movement
 multiplies +0xA8 by gFrameTicks. The next float is checked for
 zero before a target-distance comparison. The draw uses +0xBC
 and +0xC0 as half-width and strip length. It adds and
@@ -24,8 +24,8 @@ update halves all three components of the direction.
 Attach mode transforms two triples through a joint. It starts the
 pulse timer at minus the idle time. On crossing that limit the timer
 returns to the active time. A separate byte controls which pulses
-can emit a travelling shot. The [actor callbacks](../../../src/game/game_981E0.c)
-and [joint pair](../../../src/game/game_DC6B0.c) provide the offsets.
+can emit a travelling shot. The [actor callbacks](../../../src/game/actor_animation_events.c)
+and [joint pair](../../../src/game/windmill_and_cutscene_effects.c) provide the offsets.
 The animation check compares +0xE0 with the owner's animation ID
 and accepts -1 for no restriction.
 
@@ -49,9 +49,9 @@ and accepts -1 for no restriction.
 
 ## Passing fire near the camera
 
-[Outside Molehole](../../../src/game/game_117D90.c) calls the
-[tracer update](../../../src/game/game_112F90.c). The
-[ground sampler](../../../src/game/game_111670.c) uses the same
+[Outside Molehole](../../../src/game/level_update_outside_molehole.c) calls the
+[tracer update](../../../src/game/molehole_tracers.c). The
+[ground sampler](../../../src/game/camera_shot_impacts.c) uses the same
 intensity. These names describe the enabled branch. The code here
 does not establish when the switch is set in play.
 
@@ -73,17 +73,17 @@ does not establish when the switch is set in play.
 
 The [command dispatcher](../../../src/game/game_CA630.c) decodes
 the handle with a right shift of six before passing it to the
-[lookup or stop function](../../../src/game/game_1104D0.c). When
+[lookup or stop function](../../../src/game/ground_fire_sweep.c). When
 there is no free slot a new object still gets index zero and is
 returned without being put in the table. Handle 1 is therefore
 ambiguous in that case. The position query checks the table.
 The stop function walks the lists.
 
-In [bullet_create](../../../src/game/game_1EF500.c), argument 20
+In [bullet_create](../../../src/game/bullet_motion_and_hits.c), argument 20
 is the end callback and argument 21 is the hit flag word at +0xA4
 of the payload. The sweep sends index 1 for the first successful
 bullet in an update without a tracking position, otherwise 2.
-[bullet_damage_actor](../../../src/game/game_200930.c) adds flags
+[bullet_damage_actor](../../../src/game/gunfire_and_explosion_effects.c) adds flags
 to that word for actor_take_hit.
 
 | Was | Name | Evidence |
@@ -104,17 +104,17 @@ to that word for actor_take_hit.
 
 ## Surface effects
 
-In [game_111A00.c](../../../src/game/game_111A00.c) the first
+In [shot_impact_particles.c](../../../src/game/shot_impact_particles.c) the first
 material field selects the upright sprite and the second selects
 the decal. Strength scales the decal size and indexes a pair of
 sprite dimensions. The upright update uses indices 0x90 and 0x98
 in the effect for age and frame. These are 0x80 and 0x88 in the
 packet after the link and key.
 
-The [triangle calculation](../../../src/game/game_76710.c) stores
+The [triangle calculation](../../../src/game/collision_triangle_bounds.c) stores
 the plane at 0x800CC210 through 0x800CC21C. The Y calculation in
-[game_36680.c](../../../src/game/game_36680.c) also uses all four
-coefficients. The [ground callback](../../../src/game/game_15F680.c)
+[zone_lights_and_ground_sprites.c](../../../src/game/zone_lights_and_ground_sprites.c) also uses all four
+coefficients. The [ground callback](../../../src/game/model_effects.c)
 uses the normal to reflect the velocity.
 
 | Was | Name | Evidence |
@@ -136,14 +136,14 @@ uses the normal to reflect the velocity.
 
 ## Bullet end callbacks
 
-The [table of six callbacks](../../../src/game/game_1EF500.c) starts
+The [table of six callbacks](../../../src/game/bullet_motion_and_hits.c) starts
 with bullet_end_hit_world. The next two are in
-[game_1114C0.c](../../../src/game/game_1114C0.c). For the other
-three see [game_119370.c](../../../src/game/game_119370.c),
-[game_128D70.c](../../../src/game/game_128D70.c) and
-[game_131F30.c](../../../src/game/game_131F30.c). The two words
+[bullet_end_and_beam_growth.c](../../../src/game/bullet_end_and_beam_growth.c). For the other
+three see [scattered_bullet.c](../../../src/game/scattered_bullet.c),
+[actor_gunfire.c](../../../src/game/actor_gunfire.c) and
+[electric_danger_zones.c](../../../src/game/electric_danger_zones.c). The two words
 passed as one-element lists supply the model index and the scale
-multiplier in [model_effect_emit_from_surface](../../../src/game/game_17CAF0.c).
+multiplier in [model_effect_emit_from_surface](../../../src/game/particle_spread_and_emission.c).
 The surface effect routine can also suppress probabilities according
 to the surface. The figures here describe its input arguments.
 The burst packet at +0x1C has seven colour bytes followed by
@@ -168,7 +168,7 @@ sprite_effect_emit, which assigns it to the packet viewMask.
 
 ## Actor hit spheres and ray tests
 
-Follow the [model lookup](../../../src/game/game_AE1D0.c)
+Follow the [model lookup](../../../src/game/actor_hit_spheres.c)
 into the pointer and count tables, in pointer order. The names of
 the models follow the enumerations in
 [blood.c](../../../src/game/effects/blood.c) and
@@ -176,7 +176,7 @@ the models follow the enumerations in
 Set 11 serves several different models. Set 9 has no identified
 model in this table.
 
-[shot_cast_ray](../../../src/game/game_AEB40.c) writes type 1 for
+[shot_cast_ray](../../../src/game/actor_spawning_and_shots.c) writes type 1 for
 the world, 2 for the ellipsoid and 3 for the joint test. For type
 3 it stores the joint at +0x56, priority at +0x58 and sphere index
 at +0x5A. The joint test keeps the first hit and replaces it only
@@ -221,7 +221,7 @@ Both shot_cast_ray and shot_get_excluded_actors test the return
 value before considering an actor. The excluded actor bit mask
 and the callback index are separate inputs. The two active-actor
 predicates above describe only their own conditions. They are
-absent from this table. The [bullet event](../../../src/game/game_1F1F60.c)
+absent from this table. The [bullet event](../../../src/game/bullet_trace.c)
 instead compares the stored owner by address.
 
 | Was | Name | Evidence |

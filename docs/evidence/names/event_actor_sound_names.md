@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[Sound mode 4](../../../src/game/game_CC4A0.c) passes a sample, a
+[Sound mode 4](../../../src/game/event_sound.c) passes a sample, a
 12-bit spawn index, variant count, cooldown slot and paired flag.
-[The starter](../../../src/game/game_130CB0.c) checks the selected
+[The starter](../../../src/game/actor_event_sounds.c) checks the selected
 slot before resolving the spawn. It rejects an absent actor or a busy
 primary channel. Sample 0x58D bypasses the cooldown check alone.
 
@@ -25,7 +25,7 @@ The [actor](../../../include/types.h) has two 16-bit handles at
 0x8C and 0x8E. `sound_play_at_actor` and
 `sound_play_at_actor_channel2` store their results in those respective
 fields of the sound owner's view. The camera callback stops the old
-first handle before replacing it. [The surface sound event](../../../src/game/game_981E0.c)
+first handle before replacing it. [The surface sound event](../../../src/game/actor_animation_events.c)
 checks the second one's sound ID before using channel 2. Projectile
 creation also copies an attachment sound there when transferring its
 dynamic owner. The attachment word itself has other uses.
@@ -41,12 +41,12 @@ dynamic owner. The attachment word itself has other uses.
 
 ## Level entry points
 
-The [initialization table](../../../src/game/game_3B920.c) and
-[update table](../../../src/game/game_1A1E50.c) retain these rows,
+The [initialization table](../../../src/game/level_effect_setup.c) and
+[update table](../../../src/game/level_scenery_callbacks.c) retain these rows,
 although none of the 67 [US scene headers](level_functions.md) selects
 them. The names describe the operations in
-[the initializer](../../../src/game/game_3F120.c) and
-[the update](../../../src/game/game_12A460.c) without assigning a level.
+[the initializer](../../../src/game/level_init_beach_and_volcano_race.c) and
+[the update](../../../src/game/sound_cooldowns_and_strike_beam.c) without assigning a level.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

@@ -4,40 +4,40 @@
 
 These US names await review.
 
-[Cutscene command 0x1B](../../../src/game/game_50D80.c), mode 0,
-takes two paths to [smoke_vent_create](../../../src/game/game_209B50.c).
+[Cutscene command 0x1B](../../../src/game/cutscene_events.c), mode 0,
+takes two paths to [smoke_vent_create](../../../src/game/smoke_vent_emitter.c).
 Value 3 enables both the initial burst and the three-entry color
 choice. Value 4 disables both. The creator keeps the switches
 separate. It passes the scene index as the event key.
 
 ## Timed vapor and smoke
 
-[Timed callback slots](../../../src/game/game_1765E0.c) 91 and 32
-update the vent and [ground vapor](../../../src/game/game_DC6B0.c).
+[Timed callback slots](../../../src/game/timed_effects.c) 91 and 32
+update the vent and [ground vapor](../../../src/game/windmill_and_cutscene_effects.c).
 Each emits while its counter is strictly greater than one.
 Both use sprite update 22. Follow SpriteSway through
-[sprite_apply_horizontal_sway](../../../src/game/game_15D730.c)
+[sprite_apply_horizontal_sway](../../../src/game/sprite_effects.c)
 to offset X and Z. The float at 0x0C damps velocity.
-[The ground sampler](../../../src/game/game_1FC830.c) starts
+[The ground sampler](../../../src/game/joint_strands_and_ground_tracks.c) starts
 at the top of the zone and tests down to its base.
 
 ## Drop burst layout
 
 The first eight bytes give yaw and pitch bases and ranges.
-[liquid_drop_emit](../../../src/game/game_17CAF0.c) receives the
+[liquid_drop_emit](../../../src/game/particle_spread_and_emission.c) receives the
 rest at the position, with the count at offset 12 relative to
 that position. At 0x18 and 0x1C relative to the start of the
 burst the floats give the length of the initial velocity.
 The floats at 0x24 and 0x28 set the fourth argument of
-[liquid_drop_create](../../../src/game/game_2062D0.c), gravity.
+[liquid_drop_create](../../../src/game/liquid_effects.c), gravity.
 The tests at 0x3C and 0x44 control landing checks and bounce.
 Byte 0x40 enables wobble. Byte 0x38 is written by the emitters
 but has no read in this path.
 
 Compare the vent with the two wound sprays, the
-[health pickup](../../../src/game/game_203E20.c),
-[joint 5](../../../src/game/game_127060.c) and both
-[cutscene spray sites](../../../src/game/game_EF410.c).
+[health pickup](../../../src/game/sway_pickup_and_money_effects.c),
+[joint 5](../../../src/game/twin_jets_zone_lights_and_million_display.c) and both
+[cutscene spray sites](../../../src/game/cutscene_sprays_and_projectile_effects.c).
 The joint 5 declaration puts the angles in an array. Its old
 field numbers counted from the position.
 

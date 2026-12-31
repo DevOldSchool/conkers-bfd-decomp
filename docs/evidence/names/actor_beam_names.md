@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[The preset creator](../../../src/game/game_12F400.c) passes the
+[The preset creator](../../../src/game/actor_beam_presets.c) passes the
 [two vectors and byte](../../../src/game/data/game_data_800A21A0.c)
-to [the actor beam constructor](../../../src/game/game_12DAB0.c).
+to [the actor beam constructor](../../../src/game/actor_beam_create.c).
 The byte previously called a style selects a joint.
 The next byte gets the actor index. The byte at 0x22 comes from
 the camera at actor offset 0x318. Its offset 0x23D within
@@ -15,14 +15,14 @@ An owner without a camera supplies 255.
 
 ## Presets and beam motion
 
-[The first beam update](../../../src/game/game_12E540.c) takes
+[The first beam update](../../../src/game/actor_beam_vertices_and_release.c) takes
 a shot path when flag 2 is set. For path type zero it projects
 2000 units along the direction and clears the hit indication
 used by the surface, end sprite and light. The beam, starting
 sprite and flare still have a segment. A missed collision ray
 on the other path hides the whole beam.
 
-The [beam tables](../../../src/game/game_169510.c) select two
+The [beam tables](../../../src/game/quad_and_beam_effects.c) select two
 vertex builders. For the main strip, the float at 0x58 starts
 at -32768 and is wrapped into signed halfword range. It sets S
 at the first endpoint. The other endpoint adds length times
@@ -39,8 +39,8 @@ a rate modulated by the phase at 0x50.
 
 ## Visibility
 
-Compare the two [sprite draw tests](../../../src/game/game_15D730.c)
-with [flare visibility](../../../src/game/game_16DC80.c).
+Compare the two [sprite draw tests](../../../src/game/sprite_effects.c)
+with [flare visibility](../../../src/game/flare_beams.c).
 The first-person check reads the extension at actor offset 0x31C
 and the byte at 0x197. A missing owner also hides the effect in
 the matching view.

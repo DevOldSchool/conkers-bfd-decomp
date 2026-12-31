@@ -2,6 +2,11 @@
 
 [Evidence index](../README.md) · [Documentation](../../README.md)
 
+The [GAME source file names](../names/game_source_files.md) map earlier
+object stems to current sources. For example, a recorded `game_981E0.o`
+belongs to the unit now built as `actor_animation_events.o`. Check current
+section selectors in [the linker script](../../../config/game/us-rodata.ld).
+
 Jump tables, literal pools and private storage have their own proof requirements. These records support placement and extent claims; they do not by themselves prove a C match or an original source boundary. See [reviewed initialized data](../../main-private-data.md) for the manifest contract.
 
 ## Records

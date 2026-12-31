@@ -155,7 +155,7 @@ literals and the constructor pool, so they now use `1000000.0f`, `1000000.0f`
 and `0.2f`. Each still probes at `CURRENT (0)`; a `lui`/`lwc1` pair is the same
 for a literal and an external. The two adjacent `1000000.0f` words are separate
 per-function literals, which is why the value appears twice. The eight externs
-`D_80099D8C` through `D_80099DA8` are no longer declared in `game_981E0.c`, and
+`D_80099D8C` through `D_80099DA8` are no longer declared in `actor_animation_events.c`, and
 no other source refers to them.
 
 ### Complete object

@@ -6,13 +6,13 @@ These US names await review.
 
 [Action 42](../../../src/game/game_CA630.c) resolves a spawn index
 from the low twelve bits and passes the actor to
-[the beam initializer](../../../src/game/game_12A460.c). It requires
+[the beam initializer](../../../src/game/sound_cooldowns_and_strike_beam.c). It requires
 full opacity, samples the ground and applies hit 0x39. It sets red to
 255 and green and blue to zero, height to 1500 and width to zero.
 It creates a flickering light and, if ground was found, a separate
 glow five units above it. No level or specific weapon is assumed.
 
-[The beam tables](../../../src/game/game_169510.c) connect the 0x5C
+[The beam tables](../../../src/game/quad_and_beam_effects.c) connect the 0x5C
 bytes following the beam to its callbacks. The flags include 0x400000.
 Set 11 selects event slot 9 and release slot 11 in both release tables.
 
@@ -27,7 +27,7 @@ shake and optional ground effects share the same latch. The next
 byte records whether the initial ground query succeeded. The beam
 can still finish after an event has cleared the owner.
 
-[The color table](../../../src/game/game_129EE0.c) ends immediately
+[The color table](../../../src/game/event_27_zone_burst.c) ends immediately
 before the first float of this unit. `beam_effect_create_with_colors`
 passes the table to `quad_set_vertex_colors`.
 
@@ -40,7 +40,7 @@ passes the table to `quad_set_vertex_colors`.
 
 ## Drawing and release
 
-[The vertex and cleanup routines](../../../src/game/game_12B050.c)
+[The vertex and cleanup routines](../../../src/game/strike_beam_vertices_and_release.c)
 read another view of the same payload. The floats at 0x14 and 0x18
 are derived from two phase angles advancing in opposite directions.
 The pointers at 0x24 and 0x28 receive the light and the optional

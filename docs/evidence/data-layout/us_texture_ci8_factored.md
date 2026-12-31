@@ -144,9 +144,9 @@ words, `research/scan_neighbours.txt`). For 3512:
   arithmetic, so no base constant just below the ID was found either. The
   nearest constants are five `li` of 3500 (`0x15018748`, `0x151185BC`,
   `0x15118610`, `0x1511C230`, `0x1511C31C`); in the C sources they read as a
-  store to the global `D_8002AC64` (`src/game/game_45B80.c:45`) and the
+  store to the global `D_8002AC64` ([`gSchedulerLockupCountdown`](../../../src/game/game_main_loop.c#L46)) and the
   second half of the sound-range argument pair `0x5DC, 0xDAC`
-  (`src/game/game_144C70.c:442`, `game_1483E0.c:590`), not as resource
+  ([`placed_object_play_sound`](../../../src/game/placed_object_doors_and_vertices.c#L442-L451), [`sound_play`](../../../src/game/placed_object_mesh_and_sway.c#L596-L609)), not as resource
   bases.
 - Boot segment (ROM `0x1000..0x42450`): no immediate equals 3512.
 - GAME data: no halfword at an even offset equals 3512 outside the size

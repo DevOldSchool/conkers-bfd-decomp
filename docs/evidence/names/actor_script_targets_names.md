@@ -19,7 +19,7 @@ These US names await review.
 
 ## Actor fields
 
-The byte at 0x222 is the script target index, distinct from the signed target at 0x129. `actor_script_target_random_actor` writes it and the distance, animation and state checks use it to select an actor. `actor_script_set_state` writes the byte at 0x251 compared by `actor_script_skip_by_state`. The signed byte at 0x221 is the step added to the path point index. `actor_script_set_path_direction` can reverse its sign. [Thrown objects](../../../src/game/game_80B80.c) reuse that byte as an actor slot with -1 for none.
+The byte at 0x222 is the script target index, distinct from the signed target at 0x129. `actor_script_target_random_actor` writes it and the distance, animation and state checks use it to select an actor. `actor_script_set_state` writes the byte at 0x251 compared by `actor_script_skip_by_state`. The signed byte at 0x221 is the step added to the path point index. `actor_script_set_path_direction` can reverse its sign. [Thrown objects](../../../src/game/actor_death_and_projectiles.c) reuse that byte as an actor slot with -1 for none.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

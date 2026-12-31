@@ -6,12 +6,12 @@ These US names await review.
 
 [Event selector 7](../../../src/game/game_CA630.c) tests the full
 argument for 999, which uses a position supplied by the event.
-Otherwise it passes the low byte to [the indexed explosion](../../../src/game/game_113D60.c).
+Otherwise it passes the low byte to [the indexed explosion](../../../src/game/tracer_streams_and_blasts.c).
 Only values 4 to 7 read a position. The light and particle spread
 share the same point 200 units above it. Rumble is requested separately
 for view mask 1, group 0.
 
-[The spread reader](../../../src/game/game_17CAF0.c) treats the address
+[The spread reader](../../../src/game/particle_spread_and_emission.c) treats the address
 of the first halfword as a `ParticleAngleSpread`. All 0x5C bytes
 of the local layout agree, including the position at 0x10, damping
 at 0x40 and callback index at 0x58. The yaw can cover all 256 byte
@@ -28,7 +28,7 @@ angles and the stream count ranges from 10 to 15.
 
 Timer 40 accumulates a fractional emission count at payload
 offset 0x0C after the column's XYZ position. Each sprite uses
-texture 0x6C. [Sprite update](../../../src/game/game_15D730.c) passes
+texture 0x6C. [Sprite update](../../../src/game/sprite_effects.c) passes
 the sprite and its previous position to the selected routine.
 
 The first two payload bytes at sprite offset 0xA8 start at zero.

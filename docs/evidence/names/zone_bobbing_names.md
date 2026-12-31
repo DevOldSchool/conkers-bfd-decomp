@@ -4,14 +4,14 @@
 
 These US names await review.
 
-The [zone dispatch tables](../../../src/game/game_40490.c)
+The [zone dispatch tables](../../../src/game/zone_effect_setup.c)
 select by kind, then by subtype. The bobbing branch reads a
-third index. Each [spawner](../../../src/game/game_39750.c)
+third index. Each [spawner](../../../src/game/zone_model_and_sprite_spawns.c)
 multiplies the [volume](../../../src/game/game_16EE20.c)
 by the density and a constant. The loop runs while the result
 is strictly above 1. At an exact integer of 2 it tries once.
 
-The [sampler](../../../src/game/game_357F0.c) reads the low
+The [sampler](../../../src/game/zone_sampling.c) reads the low
 two bits of [kindAndShape](../../../include/types.h). A cylinder
 and a box use the base and the base plus the height. A sphere
 uses the centre plus or minus the radius, independent of the
@@ -36,7 +36,7 @@ and uses the height on both sides of the centre.
 
 ## Motion
 
-The [four updates](../../../src/game/game_1E5FF0.c) all
+The [four updates](../../../src/game/effect_bob_and_spin.c) all
 wrap a phase after evaluating the sine. For the models in the
 zone table and for the sprites, the three velocity components
 store phase, middle Y and phase speed. Gravity stores amplitude.
@@ -44,7 +44,7 @@ The animated model slot uses separate storage. Its inclusion
 here follows the motion calculation, without assuming any of
 the six spawners creates an animated model.
 
-The [wobble helper](../../../src/game/game_2062D0.c) reads
+The [wobble helper](../../../src/game/liquid_effects.c) reads
 the sprite payload as a size, two angles, their two steps and
 two amplitudes. It also tests a flag at 0x19. The two zone
 spawners copy 0x1C bytes but do not set the last word in
@@ -59,7 +59,7 @@ their local payload. The names leave that word unspecified.
 
 ## Other zone callbacks
 
-The same [dispatch unit](../../../src/game/game_40490.c)
+The same [dispatch unit](../../../src/game/zone_effect_setup.c)
 contains the subtype wrappers and the weighted list insertion.
 The table for type 12 subtype 9 uses the index directly.
 

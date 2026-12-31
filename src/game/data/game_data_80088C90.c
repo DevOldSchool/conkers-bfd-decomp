@@ -5,13 +5,13 @@
 /*
  * Data-only source file: US GAME .data 0x80088C90-0x800890BC (1,068 bytes, placed with the four zero
  * bytes up to 0x800890C0).
- * Original file unknown. The table stands between the placed .data of game_1368C0, which ends at
- * 0x80088C70, and that of game_13AE20, which starts at 0x800890C0. Twelve units link there and could
- * have defined it: those two and game_137D20, game_137DE0, game_137ED0, game_138390, game_138520,
- * game_138B40, game_139410, game_139FC0, game_13AAE0 and game_13ABD0. None of them reads it and none of
+ * Original file unknown. The table stands between the placed .data of line_emitters_and_twin_smoke, which ends at
+ * 0x80088C70, and that of ground_shadows, which starts at 0x800890C0. Twelve units link there and could
+ * have defined it: those two and line_and_smoke_events, cutscene_frontend_image, frontend_clock, view_frustum_test, view_projection,
+ * level_draw, level_texture_orbit, game_139FC0, game_13AAE0 and game_13ABD0. None of them reads it and none of
  * the ten between has placed .data. The one-end rule of 2026-12-12 gives the range to neither neighbour.
- * Read by: game_30E90 (placed_objects_load indexes it with the handler id of a level placement record) and
- * game_CBDB0 (event_command_placed_object, case 10, indexes it with a script argument). Both link far earlier and
+ * Read by: placed_object_loading (placed_objects_load indexes it with the handler id of a level placement record) and
+ * event_placed_object (event_command_placed_object, case 10, indexes it with a script argument). Both link far earlier and
  * cannot own it. Neither tests the index against a count.
  * Count: 89 by fit. 87 elements are proven: the largest handler id in the ROM's placement records is 86
  * (727 records of the 54 bank-0B lists and 511 bank-0C child records; 69 different ids). Elements 87 and

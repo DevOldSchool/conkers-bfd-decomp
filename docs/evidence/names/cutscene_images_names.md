@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Cutscene event 0x5C](../../../src/game/game_50D80.c)
+[Cutscene event 0x5C](../../../src/game/cutscene_events.c)
 pairs the initial record with records 1, 2 and 3 for the same
 image. These give the end, end of fade-in and start of fade-out.
 The caller supplies the two fades and the remaining hold.
@@ -13,16 +13,16 @@ A second path calls the throne image builder directly.
 
 ## Cutscene event 0x5C
 
-[The throne builder](../../../src/game/game_1228D0.c)
-and [the front end builder](../../../src/game/game_137DE0.c)
+[The throne builder](../../../src/game/cutscene_throne_image.c)
+and [the front end builder](../../../src/game/cutscene_frontend_image.c)
 pack fade-in and hold into one word and fade-out and total
-into the next. [The constructor](../../../src/game/game_196DB0.c)
+into the next. [The constructor](../../../src/game/tiled_image_effect.c)
 copies 0x3C bytes to offset 0x10. The four halfwords start
 at 0x18 and the countdown at 0x24. The value 10000 in
 the third private word has no observed role in this fade.
 Both builders leave the blend byte unwritten.
 
-[The callbacks](../../../src/game/game_122A40.c)
+[The callbacks](../../../src/game/throne_room_image_fade.c)
 run before the timer decrements. When the time left
 exceeds hold plus fade-out, alpha is the elapsed fraction
 of fade-in times 255. It stays at 255 until fade-out,
@@ -37,11 +37,11 @@ then takes the remaining fraction of fade-out times 255.
 
 ## Menu and cutscene image sources
 
-[The menu draws](../../../src/game/game_215960.c)
+[The menu draws](../../../src/game/menu_and_hud_draw.c)
 use the grids directly. See also the
 [descriptor and resource ranges](../data-layout/us_unreferenced_grid_artwork.md).
 
-[The tiled draw](../../../src/game/game_C2350.c)
+[The tiled draw](../../../src/game/sprite_drawing.c)
 establishes the distinction between scale and dimensions.
 It divides 4194304 by the factors at 0x38 and 0x3A
 for the texture steps. It divides the pixel dimensions

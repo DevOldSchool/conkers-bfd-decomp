@@ -4,10 +4,10 @@
 
 These US names await review.
 
-The [swinging lamp constructor](../../../src/game/game_1E6260.c)
+The [swinging lamp constructor](../../../src/game/swinging_beam_lamp.c)
 makes a model, a light on the existing point light and a
 flare. Model update 9 stores the swing angle in the first
-word after the model. [Matrix slot 4 and light update 7](../../../src/game/game_1E67C0.c)
+word after the model. [Matrix slot 4 and light update 7](../../../src/game/swinging_beam_lamp_matrix.c)
 read that same word for rotation around Z.
 
 ## Swinging lamp
@@ -18,7 +18,7 @@ and extends another 500. The reciprocal removes the site
 scale from the extension.
 
 The model parameters here span 0x78 bytes. As in other
-shorter views, [model_effect_create_with_params](../../../src/game/game_15F680.c)
+shorter views, [model_effect_create_with_params](../../../src/game/model_effects.c)
 copies 0x7C. The caller also leaves the draw callback
 byte unassigned. These original behaviors are unchanged.
 
@@ -30,7 +30,7 @@ byte unassigned. These original behaviors are unchanged.
 
 ## Projectile light
 
-[The projectile](../../../src/game/game_1E73B0.c)
+[The projectile](../../../src/game/vehicle_and_projectile_effects.c)
 passes its three coordinates to light_effect_create_at_pointers.
 [Light update 14](../../../src/game/effects/light.c) follows
 those pointers and calls the update selected at offset 12
@@ -43,7 +43,7 @@ its table entry is null.
 
 ## Smoke
 
-[The mirrored smoke pair](../../../src/game/game_1E9A30.c)
+[The mirrored smoke pair](../../../src/game/projectile_trails_and_twin_jets.c)
 passes the address of the actor key, four bytes into the
 local, to blood_spray_create. The two X coordinates
 change sign between calls. Each spray uses joint 1,
@@ -51,7 +51,7 @@ cycle and shape 4 and power 3. A halfword after each
 spray counts ticks for the power calculation.
 
 The emitted sprite stores drag followed by four unused
-bytes and an owner record. [The event handler](../../../src/game/game_1EB6C0.c)
+bytes and an owner record. [The event handler](../../../src/game/twin_jet_sparks_and_glow.c)
 reads the same owner at payload offset 8. The position
 test uses the actor ID, while the event uses the saved
 unique ID.

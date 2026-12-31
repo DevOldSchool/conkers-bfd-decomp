@@ -6,21 +6,21 @@ These US names await review.
 
 The [four native tables](../../../src/game/data/game_data_80088420.c)
 have fifteen slots each. Follow the class bits in the
-[script interpreter](../../../src/game/game_DAFA0.s) and the
-[C dispatchers](../../../src/game/game_C8950.c). A native receives the
+[script interpreter](../../../src/game/event_script_interpreter.s) and the
+[C dispatchers](../../../src/game/task_scripts.c). A native receives the
 descriptor without its class. The full argument block still starts
 with the descriptor word. Queries and commands also receive the
 selector from the second word, followed by a pointer to that block.
 
 ## Swarms
 
-For class 8, the [creation handler](../../../src/game/game_CB1C0.c) reads
+For class 8, the [creation handler](../../../src/game/event_swarm.c) reads
 the low bytes of words 1 and 2 as the count and swarm ID. The next three
 words give the starting coordinates. Word 6 is passed to an unused
 parameter, so its meaning remains open. Word 7 controls sound in
-[swarm_create](../../../src/game/game_1A5440.c).
+[swarm_create](../../../src/game/swarm_members.c).
 
-The [targeting routines](../../../src/game/game_1A5C00.c) distinguish
+The [targeting routines](../../../src/game/swarm_control.c) distinguish
 a pointer to an actor position from packed coordinates.
 
 | Operation | Word 2 | Word 3 | Words 4 and 5 |
@@ -34,14 +34,14 @@ The movement call instead reads the whole word at 0xC.
 
 ## Other classes
 
-- Class 10 passes the [music command](../../../src/game/game_CBBE0.c)
+- Class 10 passes the [music command](../../../src/game/event_music.c)
   up to three more words. The last is optional for channel volume and
   marker jumps. A five-word argument count supplies it.
 - Class 14 [effect commands](../../../src/game/game_CA630.c) use word 2
   for the preset or index. Request 0x1D with command 5 converts word 3 to
   a float and packs the index and three color bytes after it. The flame
   jet stop path uses the low twelve bits of word 1 as a spawn index.
-- Class 15 [spring initialization](../../../src/game/game_CB3D0.c)
+- Class 15 [spring initialization](../../../src/game/event_match_and_spring.c)
   tests word 1 for type 1 and uses the index and fixed-point value in
   words 2 and 3. The query multiplies the stored float by 65536.
   Other commands reuse the words for match and race operations.

@@ -5,9 +5,9 @@
  * Data-only source file: US GAME .data 0x80084300-0x80084350 (80 bytes).
  * Original file unknown. The five vertices start and end on a 16-byte
  * address, after the pointer list of game_data_80097B70.c and before the
- * .data of game_63A20; whether they are one object with that list is not
+ * .data of slingshot_bands; whether they are one object with that list is not
  * shown.
- * Read by: game_32200 (it puts their address in gSlingshotBandVertexSets[0]).
+ * Read by: slingshot_band_init (it puts their address in gSlingshotBandVertexSets[0]).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

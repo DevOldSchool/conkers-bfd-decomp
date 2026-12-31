@@ -4,12 +4,12 @@
 
 These US names await review.
 
-The [timed and sprite handlers](../../../src/game/game_135780.c)
+The [timed and sprite handlers](../../../src/game/red_arc_emitter.c)
 connect three callbacks to the image in inline texture slot 116.
-[Timed effect](../../../src/game/game_1765E0.c) tick 38 uses the
+[Timed effect](../../../src/game/timed_effects.c) tick 38 uses the
 state at offset 0x28. Event 36 changes bit zero of the byte eight
 bytes into that state. For the child,
-[sprite update](../../../src/game/game_15D730.c) 24 selects a frame.
+[sprite update](../../../src/game/sprite_effects.c) 24 selects a frame.
 The child has flag 0x8000 and draw slot 3 suppresses drawing while
 the blink is in its middle interval. If a step from this interval
 lands exactly at zero, the draw callback stays at 3. Overshooting
@@ -31,7 +31,7 @@ Each array below belongs to a numbered row in
 The [texture key](../../../src/game/game_16EE20.c) in the default
 case reads that row's ID table by frame. For slot 57 see the direct
 use in [game_1CC440.c](../../../src/game/game_1CC440.c). The two
-[slow bullet updates](../../../src/game/game_124920.c) pass slot
+[slow bullet updates](../../../src/game/slow_bullet.c) pass slot
 122 to the beam renderer.
 
 For visual names, follow the runtime IDs through the

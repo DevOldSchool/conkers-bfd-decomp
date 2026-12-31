@@ -28,7 +28,7 @@ typedef struct EffectLights {
     s32 mask;
 } EffectLights;
 
-/* Types 0x23 and 0x5F, game_1765E0.c. Runs a callback every frame and another when its timer ends. */
+/* Types 0x23 and 0x5F, timed_effects.c. Runs a callback every frame and another when its timer ends. */
 typedef struct TimedEffect {
     EffectLink link;
     u8 eventKey;            // compared with the key in events 0x0F and 0x10
@@ -49,7 +49,7 @@ typedef struct GroundVaporState {
 } GroundVaporState;           // size 0x10
 
 /*
- * Type 0x27, game_1104D0.c. A point that moves to a target; shots fly from
+ * Type 0x27, ground_fire_sweep.c. A point that moves to a target; shots fly from
  * source to the ground under the path of the point. gGroundFireSweeps holds up to
  * eight of these, and scripts name one by its index plus 1.
  */
@@ -75,7 +75,7 @@ typedef struct SweepEffect {
     s16 timer;              // time left, in 1/60 s; -0x63 for no limit
 } SweepEffect;              // size 0x80
 
-/* Types 0x22 and 0x4D, game_174BF0.c. A trail of points that follows a position. */
+/* Types 0x22 and 0x4D, trail_effects.c. A trail of points that follows a position. */
 typedef struct TrailEffect {
     EffectLink link;
     u8 eventKey;
@@ -125,7 +125,7 @@ typedef struct TrailMotionPoint {
 } TrailMotionPoint;
 
 /*
- * Payload of the trails that trail_effect_create_with_motion makes and game_175250.c moves and draws. The caller's own data, if any,
+ * Payload of the trails that trail_effect_create_with_motion makes and trail_motion.c moves and draws. The caller's own data, if any,
  * follows at `motion + 1`. The callbacks receive the TrailEffect; 0 stands for none.
  */
 typedef struct TrailMotion {
@@ -160,7 +160,7 @@ typedef struct TrailMotion {
     u8 unk_46[2];
 } TrailMotion;              // size 0x48
 
-/* Types 0x1B and 0x4A, game_169510.c. One textured quad that can fade out. */
+/* Types 0x1B and 0x4A, quad_and_beam_effects.c. One textured quad that can fade out. */
 typedef struct QuadEffect {
     EffectLink link;
     u8 eventKey;
@@ -196,7 +196,7 @@ typedef struct QuadEffect {
     Vec3f unk_A4;           // where effect_draw_lights takes the light for
 } QuadEffect;               // size 0xB0
 
-/* Types 0x1C, 0x49 and 0x56, game_169510.c. A textured quad; its update and vertex callbacks decide what unk_40 and unk_4C mean. */
+/* Types 0x1C, 0x49 and 0x56, quad_and_beam_effects.c. A textured quad; its update and vertex callbacks decide what unk_40 and unk_4C mean. */
 typedef struct BeamEffect {
     EffectLink link;
     u8 eventKey;
@@ -284,7 +284,7 @@ typedef struct LightFlicker {
     f32 range;
 } LightFlicker;
 
-/* Types 0x19 and 0x48, game_15F680.c. A model with its own motion. */
+/* Types 0x19 and 0x48, model_effects.c. A model with its own motion. */
 typedef struct ModelEffect {
     EffectLink link;
     u8 eventKey;
@@ -338,7 +338,7 @@ typedef struct ModelEffect {
     u8 unk_16C[4];
 } ModelEffect;              // size 0x170
 
-/* Types 0x2B, 0x47 and 0x52, game_15D730.c. A sprite with its own motion. */
+/* Types 0x2B, 0x47 and 0x52, sprite_effects.c. A sprite with its own motion. */
 typedef struct SpriteEffect {
     EffectLink link;
     u8 eventKey;
@@ -386,7 +386,7 @@ typedef struct SpriteEffect {
     u8 unk_A4[4];
 } SpriteEffect;             // size 0xA8
 
-/* Type 0x2E, game_186080.c and game_1861B0.c. Follows the water, movement and animation state of an actor. */
+/* Type 0x2E, actor_state_effect_create.c and actor_state_effect_update.c. Follows the water, movement and animation state of an actor. */
 typedef struct ActorStateEffect {
     EffectLink link;
     u8 eventKey;
@@ -437,7 +437,7 @@ typedef struct MeshModel {
 } MeshModel;
 
 /*
- * Types 0x38 and 0x54, game_168A90.c. A model with its own copies of the vertices, two per view. Those copies come
+ * Types 0x38 and 0x54, mesh_effects.c. A model with its own copies of the vertices, two per view. Those copies come
  * right after this structure, so the payload is `verticesSize` bytes behind `effect + 1`.
  */
 typedef struct MeshEffect {
@@ -716,7 +716,7 @@ typedef struct LiquidTrailAngles {
 } LiquidTrailAngles;
 
 /*
- * What the emitters of game_17CAF0.c are given. Each pair of members gives a value for every particle:
+ * What the emitters of particle_spread_and_emission.c are given. Each pair of members gives a value for every particle:
  * `rand % (range + 1) + base`, or `rand * range + base` in model_effect_emit_from_surface.
  */
 
@@ -793,7 +793,7 @@ typedef struct ModelListBurst {
     u8 groundCallback;
 } ModelListBurst;         // size 0x44
 
-/* Argument of rumble_effect_create, copied into the type 0x3F effect of game_205C90.c from `flags` on. */
+/* Argument of rumble_effect_create, copied into the type 0x3F effect of rumble_effects.c from `flags` on. */
 typedef struct RumbleEffectParams {
     u8 flags;               // bit 0: count the timer down
     u8 unk_01;
@@ -811,7 +811,7 @@ typedef struct UpdatedEffect {
     u8 unk_0D[3];
     s32 flags;              // bit 0: update
 } UpdatedEffect;
-/* Type 0x24, game_179F30.c: attached_effect_create makes it and actor_attach_effect puts it in the list of the actor that `object`
+/* Type 0x24, actor_start_effects.c: attached_effect_create makes it and actor_attach_effect puts it in the list of the actor that `object`
  * follows, Actor.attachedEffects. */
 typedef struct AttachedEffect {
     EffectLink link;
@@ -878,7 +878,7 @@ typedef struct HoltenRopeEffect {
     HoltenRopeLink link;
 } HoltenRopeEffect;
 
-/* game_1D5FD0.c: scatter_effect_create makes it and copies its argument to the first 0x28 bytes of `scatter`. Its tick calls
+/* scatter_effect.c: scatter_effect_create makes it and copies its argument to the first 0x28 bytes of `scatter`. Its tick calls
  * emitCallback for random points of a circle, or of the trigger zone `owner`. */
 typedef struct ScatterState {
     u8 flags;               // 1: emits, 2: in the zone, 4: only while `node` is in view, 8: no floor test
@@ -930,7 +930,7 @@ typedef struct FlareBeamState {
     s8 visibleCallback;             // row of gFlareBeamVisibleCallbacks, -1 for none
 } FlareBeamState;
 
-/* game_16DC80.c: flare_beam_effect_create makes it from a BeamEffect. */
+/* flare_beams.c: flare_beam_effect_create makes it from a BeamEffect. */
 typedef struct FlareBeamEffect {
     BeamEffect beam;
     FlareBeamState flare;
@@ -1033,7 +1033,7 @@ typedef struct BloodSprayEffect {
     u8 unk_7C[4];
 } BloodSprayEffect;         // size 0x80
 
-/* Types 0x36, 0x4C and 0x5B, game_1844C0.c: animated_model_effect_create allocates it. An animated model. */
+/* Types 0x36, 0x4C and 0x5B, model_animation_effects.c: animated_model_effect_create allocates it. An animated model. */
 typedef struct AnimatedModelEffect {
     EffectLink link;
     u8 eventKey;
@@ -1116,7 +1116,7 @@ typedef struct FlatQuadEffect {
     u8 vertices[0x40];
 } FlatQuadEffect;           // read up to 0x90
 
-/* Type 0x21, game_1BA670.c: joint_emitter_create allocates it. Emits particles from the joints of an actor. */
+/* Type 0x21, joint_emitter_presets.c: joint_emitter_create allocates it. Emits particles from the joints of an actor. */
 typedef struct JointEmitterEffect {
     EffectLink link;
     u8 eventKey;              // the fifth argument of effect_create
@@ -1140,13 +1140,13 @@ typedef struct JointEmitterEffect {
     f32 scale;
     Vec3f position;
     u8 unk_44[4];
-    u8 slots[0x960];        // 100 slots, see JointEmitterSlot of game_1BA670.c
+    u8 slots[0x960];        // 100 slots, see JointEmitterSlot of joint_emitter_presets.c
     u8 unk_9A8[0x44];
 } JointEmitterEffect;       // size 0x9EC
 
 struct ParticleListEffect;
 
-/* Type 0x3D, game_1FFF60.c: listed_particle_create allocates it. A particle that follows a joint of an actor, in the list of a ParticleListEffect. */
+/* Type 0x3D, particle_lists.c: listed_particle_create allocates it. A particle that follows a joint of an actor, in the list of a ParticleListEffect. */
 typedef struct ListedParticleEffect {
     EffectLink link;
     u8 eventKey;
@@ -1169,7 +1169,7 @@ typedef struct ListedParticleEffect {
     struct ListedParticleEffect *prev;
 } ListedParticleEffect;     // size 0x48
 
-/* Type 0x3E, game_1FFF60.c: particle_list_create allocates it. Emits particles on an actor and holds the list of them. */
+/* Type 0x3E, particle_lists.c: particle_list_create allocates it. Emits particles on an actor and holds the list of them. */
 typedef struct ParticleListEffect {
     EffectLink link;
     u8 eventKey;
@@ -1218,7 +1218,7 @@ typedef struct EffectEvent {
     u8 unk_0A[2];
 } EffectEvent;
 
-/* Emitter data of src/game/game_1BDC20.c: gBodyDripEmitters holds four emitters, each with a table of joint-relative
+/* Emitter data of src/game/body_drips.c: gBodyDripEmitters holds four emitters, each with a table of joint-relative
  * points, and gBodyDripShapes the two delay shapes. The data is in src/game/data/game_data_8008FA70.c. */
 typedef struct BodyDripSize {
     f32 width;
@@ -1366,7 +1366,7 @@ typedef struct Model25DeathPieces {
 } Model25DeathPieces;
 
 /* Each gCharacterFireSettings entry takes 0x50 bytes. The constructor copies
- * the selected record to offset 0x34 of the effect in game_1BC650. */
+ * the selected record to offset 0x34 of the effect in character_fire. */
 typedef struct CharacterFireSettings {
     f32 rate;           // character_fire_update: counter += (rate + random * rateRange) * gFrameTimeStep
     f32 rateRange;
@@ -1479,7 +1479,7 @@ typedef struct JointEmitterEventKind {
     s32 value;
 } JointEmitterEventKind;
 
-/* gFlameEmitterTemplates: an emitter template of zone_create_flame_emitter (game_40490), 0x38 bytes; the level object's word 0x18 picks one. */
+/* gFlameEmitterTemplates: an emitter template of zone_create_flame_emitter (zone_effect_setup), 0x38 bytes; the level object's word 0x18 picks one. */
 typedef struct FlameEmitterTemplate {
     f32 density;
     f32 scaleRanges[4];
@@ -1621,7 +1621,7 @@ typedef struct TrackRingValues {
     f32 *alpha;             // 0 to 255
 } TrackRingValues;
 
-/* The bursts of twin_jets_create_timed (game_127060) and twin_jets_create (game_1E9A30): a timed effect that lists two
+/* The bursts of twin_jets_create_timed (twin_jets_zone_lights_and_million_display) and twin_jets_create (projectile_trails_and_twin_jets): a timed effect that lists two
  * flickering beams and two flares, and what each of those keeps. */
 typedef struct TwinJetState {
     void *owner;
@@ -1891,7 +1891,7 @@ typedef struct FlamethrowerTimerParams {
     s32 animations[2];      // animationId of the actor while the effect lasts
 } FlamethrowerTimerParams;
 
-/* Type 0x32, game_1890A0.c: actor_velocity_effect_create allocates it, attached to its actor as kind 0x16. Measures how the actor moves. */
+/* Type 0x32, flat_quad_and_actor_velocity.c: actor_velocity_effect_create allocates it, attached to its actor as kind 0x16. Measures how the actor moves. */
 typedef struct ActorVelocityEffect {
     EffectLink link;
     u8 unk_C[4];

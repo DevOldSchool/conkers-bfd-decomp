@@ -1,6 +1,6 @@
 # US sound-event selector table
 
-`func_1511DD98` in `game_1483E0.c` matches its complete 468-byte raw
+`func_1511DD98` in `placed_object_mesh_and_sway.c` matches its complete 468-byte raw
 instruction span and preserves the reviewed source-unit layout. It chooses
 sound events from an unsigned halfword selector and the actor type. The
 source cases were reconstructed manually from the checksum-validated owned

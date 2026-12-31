@@ -8,11 +8,11 @@ The integer units differ between the tables.
 
 ## Angles and interpolation
 
-In [game_75A90.c](../../../src/game/game_75A90.c), take the input at each
+In [fixed_inverse_trig.c](../../../src/game/fixed_inverse_trig.c), take the input at each
 sample, including the repeated endpoints of the three ranges. All 130
 entries differ by less than one unit from `acos(input / 32768) × 65536 / π`.
-The wrappers in [game_75810.c](../../../src/game/game_75810.c) scale their
-inputs by 32767. The [other table](../../../src/game/game_75C90.c) stores
+The wrappers in [clamped_inverse_trig.c](../../../src/game/clamped_inverse_trig.c) scale their
+inputs by 32767. The [other table](../../../src/game/asin_lookup.c) stores
 `floor(asin(i / 256) × 131072 / π)` for all 256 indices.
 
 The [Rare library evidence](../libraries/libultrare_us_math_helpers.md)
@@ -35,13 +35,13 @@ helper to the same address that the decoder uses for gain.
 | `func_15048864` | `math_asin_byte` | Shifts the table sample by ten bits to give a byte angle, complementing negative results against 255. |
 | `func_150488C8` | `math_asin_interpolated` | Blends successive samples, using 65535 for the final upper endpoint, and converts to signed radians. |
 | `func_15048AD0` | `math_angle_difference_int` | Integer counterpart to math_angle_difference. Wraps the difference once in degrees, with a tie at −180. |
-| `func_150498A4` | `math_catmull_rom_with_derivative` | Same cubic as math_catmull_rom. Writes 3at² + 2bt + c through the final pointer. The path code in game_B4080.c obtains both position and tangent this way. |
+| `func_150498A4` | `math_catmull_rom_with_derivative` | Same cubic as math_catmull_rom. Writes 3at² + 2bt + c through the final pointer. The path code in path_racing_and_bots.c obtains both position and tangent this way. |
 | `func_1504A400` | `math_pow` | Repeated multiplication or division for integer powers and exp(log(base) × exponent) otherwise. The MP3 decoder calls this address for gain. |
 | `func_1504A5E0` | `math_tan` | Divides the sine by the cosine of the same argument. |
 
 ## Rational arcsine
 
-The [rational approximation](../../../src/game/game_75FC0.c) uses one
+The [rational approximation](../../../src/game/vector_math.c) uses one
 coefficient pair for small inputs and the middle range, then a different
 pair near the endpoints. The signs of the offsets follow the sign bit.
 
@@ -63,7 +63,7 @@ pair near the endpoints. The signs of the offsets follow the sign bit.
 
 The [rotation blend](../../../src/game/game_64120.c) converts two matrices
 to quaternions, aligns their signs, interpolates and converts the result
-back to a matrix. The [conversion and blend](../../../src/game/game_770F0.c)
+back to a matrix. The [conversion and blend](../../../src/game/quaternion_math.c)
 use the scalar at index 0.
 
 The [scale constructor](../../../src/game/game_D5160.c) still has its
@@ -76,9 +76,9 @@ Their declarations still differ from the SDK prototypes.
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `func_15043D90` | `matrix_scale_rotate_translate_fixed` | Scales each row of the rotation by its axis factor and sets the translation before converting to fixed point. |
-| `func_15043F6C` | `matrix_scale_rotate_translate` | Calls the rotation and scale helper used with placement angles and scales in game_5D2C0.c, then writes the translation and last column. |
-| `func_150440A0` | `matrix_look_at_transform` | Builds side, up and backward rows by normalising vectors and cross products. Stores the eye position directly in row three, as seen for bones in game_68C70.c. |
-| `func_15049440` | `matrix_depth_in_bounds` | Transforms a point, tests depth and X/Y extents against the supplied bounds, then returns integer depth or zero. The actor scan in game_10EA20.c consumes the result. |
+| `func_15043F6C` | `matrix_scale_rotate_translate` | Calls the rotation and scale helper used with placement angles and scales in actor_attachments.c, then writes the translation and last column. |
+| `func_150440A0` | `matrix_look_at_transform` | Builds side, up and backward rows by normalising vectors and cross products. Stores the eye position directly in row three, as seen for bones in actor_joint_chains.c. |
+| `func_15049440` | `matrix_depth_in_bounds` | Transforms a point, tests depth and X/Y extents against the supplied bounds, then returns integer depth or zero. The actor scan in shot_first_hit.c consumes the result. |
 | `func_150499A0` | `matrix_invert_affine` | Divides cofactors by the 3×3 determinant, then multiplies the negated translation by that inverse. |
 | `func_15049C40` | `quaternion_align_sign` | Negates all four components of the second quaternion when the dot product is negative. |
 | `D_80085FF0` | `gQuaternionNextAxis` | The 1, 2, 0 cycle selects the other axes after the largest diagonal element is chosen. |
@@ -89,7 +89,7 @@ Their declarations still differ from the SDK prototypes.
 
 ## Trigger volumes
 
-The [trigger update](../../../src/game/game_71820.c) dispatches through
+The [trigger update](../../../src/game/collision_queries_and_triggers.c) dispatches through
 `gTriggerVolumeTests` and `gTriggerVolumeActions`. The suffixes on the hit
 callbacks identify the move index passed to
 [`actor_take_hit`](../../../src/game/game_83300.c). The index in the
@@ -109,12 +109,12 @@ action table is a separate number.
 
 ## Vertical surface queries
 
-In [game_71820.c](../../../src/game/game_71820.c), a search scans candidate
+In [collision_queries_and_triggers.c](../../../src/game/collision_queries_and_triggers.c), a search scans candidate
 surfaces. A find wrapper first tries the cached triangle. Return 0 from the
 cached test means the search must run, 1 means the triangle covers the
 point but its height is outside the interval, and 2 means a hit.
 
-The [placed object query](../../../src/game/game_D36C0.s) fills two index
+The [placed object query](../../../src/game/view_box_and_visibility.s) fills two index
 lists. Objects with both kind bits clear go to the first list. The second
 uses `KIND_SECOND_LIST`. The list scans consume counts already collected
 by the caller. The skip argument is zero or one plus the object index.

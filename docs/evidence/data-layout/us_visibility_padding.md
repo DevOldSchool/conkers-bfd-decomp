@@ -25,7 +25,7 @@ With these entries and the existing bank-index family, every byte of bank 05
 
 A row of a visibility bitstream is `stride` Huffman-coded flag bytes, with
 `stride = align16(ceil(node_count / 8))` (`func_150025FC`,
-`src/game/game_2DF70.c:749`). Decoding all 19 populated streams with the
+[`visibility_load_level`](../../../src/game/level_geometry.c#L751)). Decoding all 19 populated streams with the
 geometry-derived dimensions gives:
 
 | | Rows | Applied bytes/row `ceil(n/8)` | Skipped bytes/row | Non-zero skipped bytes |
@@ -81,20 +81,20 @@ It decodes exactly `ceil(N / 8)` symbols per row, `N` being the number of nodes
 on that list.
 
 **The list has `node_count` nodes.** `func_15001B10`
-(`src/game/game_2DF70.c:443`) allocates every node, counts it in
-`D_800B0DCC` and clears both links. `func_15001DE0` (`:544`) sets the child link
+([`collision_tree_add_node`](../../../src/game/level_geometry.c#L445)) allocates every node, counts it in
+`D_800B0DCC` and clears both links. `func_15001DE0` ([`collision_tree_split`](../../../src/game/level_geometry.c#L544)) sets the child link
 of an interior node and the sibling links of its first three children.
-`func_15002560` (`:721`) threads each last child to its parent's successor and
+`func_15002560` ([`collision_tree_link`](../../../src/game/level_geometry.c#L721)) threads each last child to its parent's successor and
 leaves the final node's link zero. The list is thus one preorder pass over all
-nodes. `func_15001BC8` (`:475`) stores that same counter into `D_800DBE2A`, the
+nodes. `func_15001BC8` ([`collision_tree_build`](../../../src/game/level_geometry.c#L475)) stores that same counter into `D_800DBE2A`, the
 value the stride is computed from, and stores the root in `D_800DBE08[0]`, which
-`func_150A49F4` (`asm/nonmatchings/game_D0F20/func_150A44F0.s`, `0x150A4A4C`)
+[`func_150A49F4`](../../../src/game/collision_surfaces.s#L1474) (`asm/nonmatchings/game_D0F20/func_150A44F0.s`, `0x150A4A4C`)
 copies to `D_800DBE48`.
 
 **No other reader.** The GAME code contains one `jal func_150A6760`
 (`0x1510FCE8`, in `func_1510FC34`, `src/game/game_13BB20.c:539`) and one
 `jal func_1510FC34` (`0x15019240`, in `func_15019130`,
-`src/game/game_45B80.c:410–444`, directly after `func_1510F800(0)`). A scan of
+[`view_update_leaf`](../../../src/game/game_main_loop.c#L403), directly after `func_1510F800(0)`). A scan of
 the GAME code and of the uncompressed main segment for `lui 0x800C` followed by
 a load, store or address with low half `0xE5D0` finds only the store in
 `func_150183D0`, the clearing store in `func_150025FC` (`0x1500269C`) and the

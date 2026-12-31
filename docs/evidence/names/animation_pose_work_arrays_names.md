@@ -4,16 +4,16 @@
 
 These US names await review.
 
-The [animation assembly](../../../src/game/game_D5650.s) unpacks the pose
+The [animation assembly](../../../src/game/animation_joint_matrices.s) unpacks the pose
 and builds the matrices in one call. Several entries share registers or a
 stack frame. The names reflect paths within this call, including its
 branch for a model without animation.
 
 The state starts at `0x80088540`. The separate declarations in
-[game_D5650.c](../../../src/game/game_D5650.c) mirror the assembly
+[animation_joint_matrices.c](../../../src/game/animation_joint_matrices.c) mirror the assembly
 definitions for data comparisons. The names preserve those declarations
 and the maintained assembly keeps its original labels. The
-[actor update](../../../src/game/game_58F80.c) reads three of the words
+[actor update](../../../src/game/actor_draw_and_pose.c) reads three of the words
 after the call.
 
 Each handler record has a callback followed by a word that selects
@@ -67,11 +67,11 @@ retained span and the unit's full 8,912 bytes in the native report.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_150A9B0C` | `matrix_set_scaled_rotation` | [The transform helper](../../../src/game/game_71240.c) supplies three angles followed by three scales. This entry rotates in X, Z, Y order and scales the three rows. It writes only the upper left three by three elements. |
+| `func_150A9B0C` | `matrix_set_scaled_rotation` | [The transform helper](../../../src/game/matrix_transforms.c) supplies three angles followed by three scales. This entry rotates in X, Z, Y order and scales the three rows. It writes only the upper left three by three elements. |
 | `D_8009F6D0` | `gMatrixScaledRotationRadiansPerDegree` | The scaled rotation multiplies each angle by this float before the sine and cosine calls. |
-| `D_8009F6B0` | `gMatrixFixedRotationRadiansPerDegree` | The [fixed-point rotation](../../../src/game/game_D52A0.s) loads its own copy of π/180. |
-| `D_8009F6C0` | `gMatrixRotationRadiansPerDegree` | The [float rotation](../../../src/game/game_D5500.s) multiplies its degree inputs by the copy at this address. |
-| `func_150A7A14` | `matrix_transform_point_finish_w` | [The four-component transform](../../../src/game/game_D4E10.s) puts this address in $ra before entering matrix_transform_point. This continuation stores the fourth component and returns through $t9. |
-| `func_150A7C10` | `matrix_scale_fixed` | The [scaling routine](../../../src/game/game_D50C0.s) writes the three scales and a final one on the diagonal. The signed integer halves and fractional halves occupy separate 32-byte blocks. |
+| `D_8009F6B0` | `gMatrixFixedRotationRadiansPerDegree` | The [fixed-point rotation](../../../src/game/matrix_rotate_fixed.s) loads its own copy of π/180. |
+| `D_8009F6C0` | `gMatrixRotationRadiansPerDegree` | The [float rotation](../../../src/game/matrix_rotate.s) multiplies its degree inputs by the copy at this address. |
+| `func_150A7A14` | `matrix_transform_point_finish_w` | [The four-component transform](../../../src/game/matrix_points_and_multiply.s) puts this address in $ra before entering matrix_transform_point. This continuation stores the fourth component and returns through $t9. |
+| `func_150A7C10` | `matrix_scale_fixed` | The [scaling routine](../../../src/game/matrix_scale_fixed.s) writes the three scales and a final one on the diagonal. The signed integer halves and fractional halves occupy separate 32-byte blocks. |
 | `D_150A9C3C` | `gAnimationSineZero` | The last word inside the scaled rotation span is zero. Both pose paths index the 513-entry table from this address. The first nonzero entry follows at the [code and data boundary](../boundaries/game/mapping/game_reconciled_text_data_tail_aa470.md). |
 | `D_150A9C40` | `gAnimationSineTail` | The next 512 four-byte floats supply entries 1 through 512. The assembly indexes them from the preceding zero, with no separate instruction referring to the tail. The following format strings stay outside the array. |

@@ -4,15 +4,15 @@
 
 These US names await review.
 
-[Level setup](../../../src/game/game_34F20.c) calls
-[flares_init](../../../src/game/game_36600.c). A nonzero lighting
+[Level setup](../../../src/game/level_start.c) calls
+[flares_init](../../../src/game/flare_init.c). A nonzero lighting
 switch and a position from the scene header enable the initial
 kind 0 node with flags 3. Bit 1 selects level projection and
 bit 2 also drives the white overlay. The adjacent byte
 [gFlareInitResetByte](empty_entries_and_reset_state.md) clears even
 when the scene disables flares. No reader establishes its purpose.
 
-[Flare beam cleanup](../../../src/game/game_16DC80.c) releases
+[Flare beam cleanup](../../../src/game/flare_beams.c) releases
 the attached node at offset 0x154 before the callback selected
 at 0x168. These match offsets 0x44 and 0x58 relative to the
 0x110-byte BeamEffect.
@@ -40,7 +40,7 @@ They do not imply a change on every level.
 
 ## Projection and drawing
 
-[flares_draw](../../../src/game/game_1AB530.c) treats
+[flares_draw](../../../src/game/flare_sprites.c) treats
 encoded depth 0xFFFC as clear for the level node. Other nodes
 use the shared [depth ranges](../../../src/game/data/game_data_80089630.c)
 and compare projected depth minus decoded depth with 30.

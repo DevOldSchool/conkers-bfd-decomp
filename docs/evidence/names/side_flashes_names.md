@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[actor_callback_start_glow_of_actor_18](../../../src/game/game_981E0.c)
+[actor_callback_start_glow_of_actor_18](../../../src/game/actor_animation_events.c)
 looks up unique ID 0x12. It starts a glow, a mist trail and an
-actor light. The [constructors](../../../src/game/game_11D830.c)
+actor light. The [constructors](../../../src/game/lightning_beam_and_actor_glow.c)
 use distinct callback tables. The stop function sends event
 0x43 to the sprite and timed effect lists. The light's handler
 also tests for 0x43. The stop function itself does not call
@@ -14,11 +14,11 @@ the light dispatcher.
 
 ## Glow and mist
 
-The [sprite dispatcher](../../../src/game/game_15D730.c)
+The [sprite dispatcher](../../../src/game/sprite_effects.c)
 selects gun_smoke_sprite_update for index 32. It reads
-the [sway data](../../../src/game/game_200930.c) after
+the [sway data](../../../src/game/gunfire_and_explosion_effects.c) after
 SpriteEffect. The same layout appears at index 22 in
-[game_DC6B0](../../../src/game/game_DC6B0.c). The first
+[windmill_and_cutscene_effects](../../../src/game/windmill_and_cutscene_effects.c). The first
 four bytes hold X and Z phases and their steps. The next
 two floats multiply cosine values to form horizontal
 offsets. The final float damps velocity.
@@ -36,11 +36,11 @@ Actor 18 requests index 1 and callback set 0x15.
 
 ## Two sides and four flash positions
 
-The [actor event](../../../src/game/game_981E0.c) chooses
-a random side and row for mode 0x10. The [cutscene player](../../../src/game/game_50D80.c)
+The [actor event](../../../src/game/actor_animation_events.c) chooses
+a random side and row for mode 0x10. The [cutscene player](../../../src/game/cutscene_events.c)
 passes a variant and value directly. The simpler side bullet
 path has its own table and its caller checks hiddenParts
-bits 0x10 and 8. The [offset arrays](../../../src/game/game_11C2B0.c)
+bits 0x10 and 8. The [offset arrays](../../../src/game/lightning_beam.c)
 are separate even where they list identical joints.
 
 | Was | Name | Evidence |

@@ -4,11 +4,11 @@
 /*
  * Data-only source file: US GAME .rodata 0x800A26C0-0x800A2C18 (1,368 bytes).
  * Original file unknown. The table stands after the last literal of
- * game_137ED0 (0x800A26B8) and ends eight zero bytes before the first literal
- * of game_138520 (0x800A2C20); its only reader, game_30E90, links far earlier.
- * Candidates: game_138390, the unit linked between those two, which has no
+ * frontend_clock (0x800A26B8) and ends eight zero bytes before the first literal
+ * of view_projection (0x800A2C20); its only reader, placed_object_loading, links far earlier.
+ * Candidates: view_frustum_test, the unit linked between those two, which has no
  * .rodata of its own and does not read the table; or an object of its own.
- * Read by: game_30E90 (placed_objects_load).
+ * Read by: placed_object_loading (placed_objects_load).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

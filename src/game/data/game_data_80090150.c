@@ -9,10 +9,10 @@
  * gTextureSources of 207 records that the effect code indexes with a texture
  * number, and four ResolvedTexture records.
  * Original file unknown. The block stands directly after the placed .data of
- * game_215960, whose last object ends at 0x80090148 and is followed by two
+ * menu_and_hud_draw, whose last object ends at 0x80090148 and is followed by two
  * zero words, and before the 16 zero bytes at 0x80091960, which are where the
  * .data of controller.o falls in link order. Two readings fit:
- * - It is the rest of game_215960's .data. Then the two zero words at
+ * - It is the rest of menu_and_hud_draw's .data. Then the two zero words at
  *   0x80090148 are variables that nothing reads, not padding.
  * - It is one or several objects that hold only data. Such an object can
  *   begin at any 16-byte address inside the block at which an object starts
@@ -21,7 +21,7 @@
  * zero byte in it is padding between objects. The file is one file because the range is one
  * run, not because one object is proven.
  * Read by: 74 units, named in the comments below (73 name a symbol of the
- * block; game_1478C0 reaches it through a pointer of its own table). game_215960 takes the
+ * block; placed_object_texture_animation reaches it through a pointer of its own table). menu_and_hud_draw takes the
  * addresses of six records (gBootTopImage to gEndPictureIntensityImage) and reads nothing else
  * of the block; an address taken that way looks the same for a global of the
  * same file and for one of another.
@@ -61,25 +61,25 @@ s32 gLevelAssetList3[11] = {
 };
 
 /* The frame table of gTextureSources[113]. A record whose image word is an address has such a table, one texture
- * id for each frame: texture_source_resolve of game_C2350 reads table[frame >> 8]. Every u32 array of this file is a
+ * id for each frame: texture_source_resolve of sprite_drawing reads table[frame >> 8]. Every u32 array of this file is a
  * frame table. One that a gTextureSources entry points at has the entry's index beside it; the others stand
  * before their records. */
 u32 gFlameTexture113Ids[5] = { 0x909, 0x90B, 0x90C, 0x90D, 0x90E };
 
-/* In game_10B7D0, placed_object_bind_rotating_texture_pairs uses state->kind to select a row
+/* In canyon_rocket_and_objects, placed_object_bind_rotating_texture_pairs uses state->kind to select a row
  * and passes both IDs to flat_asset_load. Two rows fit up to gCutsceneBoneTextureIds. The index is unchecked. */
 s32 gPlacedObjectTexturePairs[2][2] = { { 0x692, 0x693 }, { 0x694, 0x695 } };
 
-/* Texture ids that cutscene_handle_control_event of game_50D80 indexes with a byte of its record and stores in a bone's
+/* Texture ids that cutscene_handle_control_event of cutscene_events indexes with a byte of its record and stores in a bone's
  * textures. Count by fit: five words reach gAttachment8DBelow100Texture, and the index comes from data. */
 s32 gCutsceneBoneTextureIds[5] = { 0x1063, 0x1065, 0x1064, 0x1066, 0x1C0C };
 
-/* Two texture ids that attachment_apply_actor_effects of game_5D2C0 stores in textures[0]. */
+/* Two texture ids that attachment_apply_actor_effects of actor_attachments stores in textures[0]. */
 s32 gAttachment8DBelow100Texture = 0x1C0D;
 s32 gAttachment8DAtLeast100Texture = 0x1C0E;
 
 /* Both gDinoArenaTextureTables and gVolcanoRaceTextureTables point at these two lists.
- * The readers in game_F5800 and game_104AE0 use indices 0 to 4. */
+ * The readers in dino_arena_texture_swings and multiplayer_volcano_race use indices 0 to 4. */
 s32 gArenaRaceTextureFrames0[5] = { 0x125E, 0x1260, 0x1262, 0x1264, 0x1266 };
 s32 gArenaRaceTextureFrames1[5] = { 0x1259, 0x125A, 0x125B, 0x125C, 0x125D };
 
@@ -96,13 +96,13 @@ s32 gUnusedSlantedEyeTexture = 0x797; /* not read */
 s32 gAirGaugeBelow480Texture = 0xE41;
 s32 gAirGaugeAtLeast480Texture = 0xE49;
 
-/* The texture ids of nine frames: attachment_update_texture_frame of game_122B60 indexes them with a frame it computes as 0 to
+/* The texture ids of nine frames: attachment_update_texture_frame of attachment_tiles_smoke_and_beam indexes them with a frame it computes as 0 to
  * 8. */
 s32 gAttachmentTextureFrames[9] = { 0xCB2, 0xCB3, 0xCB4, 0xCB5, 0xCB6, 0xCB7, 0xCB8, 0xCB9, 0xCBA };
 
-/* One object of 29 texture ids. game_3D5C0, game_105760 and game_1AC2F0 load its address and read at offsets
- * up to 0x70. game_3C3D0, game_3C6C0, game_EC420, game_5D2C0, game_1483E0, game_3D2E0, game_3D6F0,
- * game_3F120, game_3BA70 and game_3D780 read single elements. Elements 0, 18, 22, 23 and 24 are not read. */
+/* One object of 29 texture ids. level_init_poo_cabin, boiler_room_and_attachment_tiles and fades_flashes_and_wipes load its address and read at offsets
+ * up to 0x70. level_init_bronto_cavern, level_init_bronto_throat, bronto_cavern_and_impact_debris, actor_attachments, placed_object_mesh_and_sway, level_init_dino_arena, level_init_volcano_race,
+ * level_init_beach_and_volcano_race, level_effect_defaults and level_init_poo_boss_and_u_bend read single elements. Elements 0, 18, 22, 23 and 24 are not read. */
 s32 gSharedTextureIds[29] = {
     0xF59, 0x7B0, 0x1141, 0x113E, 0x113F, 0x1140, 0x548, 0x547, 0x102D, 0xA54,
     0xA55, 0xA56, 0x7A4, 0x7A5, 0xECF, 0xED0, 0x730, 0x14B, 0x14C, 0x154,
@@ -112,7 +112,7 @@ s32 gSharedTextureIds[29] = {
 /* Not read: one texture id between the last element of gSharedTextureIds and gHauntedHouseObjectScrollTexture. */
 s32 gUnusedBrownSurfaceTexture = 0xD07;
 
-/* The scroll setup in game_3E460, game_3E5A0 and game_3BA70 passes these IDs
+/* The scroll setup in level_init_haunted_house, level_init_haunted_outhouse and level_effect_defaults passes these IDs
  * to texture_scroll_add or texture_scroll_add_to_object. */
 s32 gHauntedHouseObjectScrollTexture = 0x3FC;
 s32 gHauntedHouseMainScrollTexture = 0x1A8;
@@ -120,10 +120,10 @@ s32 gHauntedOuthouseVerticalTexture = 0x182;
 s32 gHauntedOuthouseHorizontalTexture = 0x127;
 s32 gBeeCavernScrollTexture = 0xB09;
 
-/* One object of 13 texture ids. level_wmp_heist_draw of game_12D7F0 reads elements 0 to 4 and level_w2_harbour_draw of
- * game_10D080 elements 8 to 12, both from the object's address. Elements 5 to 7 are a list of
+/* One object of 13 texture ids. level_wmp_heist_draw of multiplayer_heist reads elements 0 to 4 and level_w2_harbour_draw of
+ * harbour_draw_and_yaw elements 8 to 12, both from the object's address. Elements 5 to 7 are a list of
  * gPlacedObjectTextureSequences,
- * the table game_1478C0 reads. */
+ * the table placed_object_texture_animation reads. */
 s32 gLevelSegmentTextureIds[13] = {
     0x60B, 0x60C, 0x60D, 0x16C, 0xC7D, 0x102, 0x103, 0x104, 0x766, 0x767,
     0x768, 0x769, 0x76A,
@@ -143,10 +143,10 @@ TextureSource gEffectBrownFragmentBurstTexture = { { (u32)gEffectBrownFragmentBu
 TextureSource gUnusedAirBubbleTexture = { { 0x4B2 }, 1, 0, 32, 32, 5, 2 };
 TextureSource gUnusedChestnutTexture = { { 0x619 }, 1, 0, 32, 32, 0, 2 };
 
-/* A resolved texture that flare_draw_sprites of game_1AB530 passes to texture_load_resolved. */
+/* A resolved texture that flare_draw_sprites of flare_sprites passes to texture_load_resolved. */
 ResolvedTexture gLensFlareTexture = { 0xBB5, 64, 64, 4, 1, 0, 0 };
 
-/* Drawn by slingshot_draw_bands of game_63A20. */
+/* Drawn by slingshot_draw_bands of slingshot_bands. */
 u32 gSlingshotBandTextureIds[1] = { 0x50D };
 TextureSource gSlingshotBandTexture = { { (u32)gSlingshotBandTextureIds }, 1, 0, 32, 16, 0, 2 };
 
@@ -189,7 +189,7 @@ TextureSource gEffectBrownChipTexture = { { 0x4BD }, 1, 0, 16, 16, 5, 2 };
 u32 gPuffTextureIds[1] = { 0x721 };
 TextureSource gPuffTexture = { { (u32)gPuffTextureIds }, 1, 0, 32, 32, 3, 1 };
 
-/* gTripleStripTexture is the record triple_strip_draw_setup of game_193E50 selects. The five after it are drawn by game_197F20,
+/* gTripleStripTexture is the record triple_strip_draw_setup of triple_strips selects. The five after it are drawn by game_197F20,
  * which also reads the width and height of gSpeechBubbleTextures and gSpeechTailTexture. gSpeechBubbleTextures is a table of one: six of
  * the 13 reads of its width and height give the ROM's code only as elements of an array, and the other
  * seven do so as well. gSpeechTailTexture gives the ROM's code only as a single record. */
@@ -217,7 +217,7 @@ TextureSource gEffectBlackSpriteMaskTexture = { { 0x3F4 }, 1, 0, 64, 64, 3, 1 };
 u32 gEffectChestnutSpriteTextureIds[1] = { 0x619 };
 TextureSource gEffectChestnutSpriteTexture = { { (u32)gEffectChestnutSpriteTextureIds }, 1, 0, 32, 32, 0, 2 };
 
-/* Drawn by tumbling_strip_load_frame of game_1A7490. */
+/* Drawn by tumbling_strip_load_frame of tumbling_strips. */
 u32 gTumblingStripTextureIds[2] = { 0xBAE, 0xBAC };
 TextureSource gTumblingStripTexture = { { (u32)gTumblingStripTextureIds }, 2, 0, 32, 44, 2, 1 };
 
@@ -487,11 +487,11 @@ extern u32 gPaleRubbleMarkTextureIds[1];
 extern u32 gJointFlareTextureIds[1];
 extern u32 gTripwireFlareTextureIds[1];
 
-/* Texture records by texture number. game_10A350, game_15D730, game_15F680, game_169510, game_16EE20,
- * game_182140, game_1890A0, game_1CE2F0, game_1D9F10 and game_1FA770 index the table with a number from
- * their data; game_1CA420, game_1D0840, game_1E37D0, game_1E9A30, game_204660, game_133190, game_1D4E00,
- * game_F2820, game_1DFE00, effects/holtenrope, game_1CC440, game_1897A0, game_F5D80, game_1E26F0,
- * effects/characterflamethrower, game_100810, game_1FC830, game_E1280, game_105FC0 and game_1FEA80 take one
+/* Texture records by texture number. liquid_stream_draw, sprite_effects, model_effects, quad_and_beam_effects, game_16EE20,
+ * game_182140, flat_quad_and_actor_velocity, game_1CE2F0, climb_rope_and_rider and liquid_column index the table with a number from
+ * their data; joint_trails, missile_smoke_and_exhaust, game_1E37D0, projectile_trails_and_twin_jets, follow_trails, electric_arcs, lightning_bolts,
+ * tether_lines, rein_line_draw_and_events, effects/holtenrope, game_1CC440, colored_trails, impact_ring_and_stomp, actor_pair_strand,
+ * effects/characterflamethrower, attachment_trail, joint_strands_and_ground_tracks, pipe_stream, aimed_stream and ground_track_strips take one
  * entry with a constant number, 188 at most. Count by fit: 207 records reach gEffectMode3Texture, and entries 189 to
  * 206 are reached by no constant number. Entry 55 holds a texture id in place of a table; entry 94 has no
  * image and 22 frames. */
@@ -720,7 +720,7 @@ u32 gLiquidTexture17Ids[1] = { 0x1C5E }; /* [17] */
 u32 gFlameTexture19Ids[5] = { 0x8FF, 0x900, 0x901, 0x902, 0x903 }; /* [19] */
 u32 gFlameTexture20Ids[5] = { 0x904, 0x905, 0x906, 0x907, 0x908 }; /* [20] */
 
-/* Texture ids that texture_get_image of game_16EE20 and trail_motion_draw of game_175250 index with a number from
+/* Texture ids that texture_get_image of game_16EE20 and trail_motion_draw of trail_motion index with a number from
  * effect data. Count by fit: 16 words reach gTrailMotionTexture. */
 s32 gTrailMotionTextureIds[16] = {
     0x1C02, 0x7A3, 0x401, 0x105D, 0xE40, 0x186, 0x1C5F, 0xD3B, 0xB0A, 0xFD8,
@@ -737,7 +737,7 @@ u32 gCutsceneRingTextureIds[5] = { 0x101E, 0x101F, 0x1020, 0x1021, 0x1022 }; /* 
 u32 gRubbleMarkTextureIds[1] = { 0x364 }; /* [6] */
 u32 gPaleRubbleMarkTextureIds[1] = { 0xE11 }; /* [7] */
 
-/* The font icons: 20 records with their frame tables, read by text_draw of game_6EA90. The first nine
+/* The font icons: 20 records with their frame tables, read by text_draw of text_layout_and_draw. The first nine
  * have a frames member of 0 and are drawn with frame 0. gTextIconB2, gTextIconB4, gTextIconB3 and gTextIconB5
  * say three frames, but the reader asks for frame (gTextIconPhase >> 8) & 3, so their tables have four words. */
 u32 gTextIconA8Ids[1] = { 0x874 };
@@ -781,17 +781,17 @@ TextureSource gTextIconBA = { { (u32)gTextIconBAIds }, 1, 0, 32, 16, 0, 2 };
 u32 gTextIconBBIds[2] = { 0x67B, 0x67C };
 TextureSource gTextIconBB = { { (u32)gTextIconBBIds }, 2, 0, 16, 16, 0, 2 };
 
-/* Texture ids that ground_shadow_draw of game_13AE20 indexes with a byte of its object. Count by fit: three words
+/* Texture ids that ground_shadow_draw of ground_shadows indexes with a byte of its object. Count by fit: three words
  * reach gPlacedObjectBounceTextures. */
 s32 gGroundShadowTextureIds[3] = { 0x11A9, 0x1062, 0x443 };
 
-/* A list of 15 texture ids, named by 21 records of gPlacedObjectTextureSequences, the table game_1478C0 reads. */
+/* A list of 15 texture ids, named by 21 records of gPlacedObjectTextureSequences, the table placed_object_texture_animation reads. */
 s32 gPlacedObjectBounceTextures[15] = {
     0x1C14, 0x1C1B, 0x1C1C, 0x1C1D, 0x1C1E, 0x1C1F, 0x1C20, 0x1C21, 0x1C22, 0x1C15,
     0x1C16, 0x1C17, 0x1C18, 0x1C19, 0x1C1A,
 };
 
-/* A texture id that level_dino_arena_init_texture_orbit of game_3D2E0 and game_139410 pass on. */
+/* A texture id that level_dino_arena_init_texture_orbit of level_init_dino_arena and level_texture_orbit pass on. */
 s32 gDinoArenaOrbitTextureId = 0x14C;
 
 /* Not read: the seven ids that follow gDinoArenaOrbitTextureId in number. */
@@ -804,8 +804,8 @@ s32 gPlacedObjectLoopTextures[3] = { 0xFF, 0x100, 0x101 };
 u32 gJointFlareTextureIds[1] = { 0xE20 }; /* [3] */
 u32 gTripwireFlareTextureIds[1] = { 0xE21 }; /* [21] */
 
-/* Six records of the score display: menu_draw_boot_logos, menu_draw_demo and menu_draw_end_picture of game_215960 pass their
- * addresses to image_draw_blocks. game_137DE0 stores gBootTopImage in an effect descriptor and game_1228D0
+/* Six records of the score display: menu_draw_boot_logos, menu_draw_demo and menu_draw_end_picture of menu_and_hud_draw pass their
+ * addresses to image_draw_blocks. cutscene_frontend_image stores gBootTopImage in an effect descriptor and cutscene_throne_image
  * gBootMainImage. */
 TextureSource gBootTopImage = { { 0x6DB }, 1, 0, 32, 32, 0, 3 };
 TextureSource gBootMainImage = { { 0x96C }, 1, 0, 32, 32, 0, 3 };
@@ -815,8 +815,8 @@ TextureSource gEndPictureColorImage = { { 0x9CA }, 1, 0, 32, 32, 0, 3 };
 TextureSource gEndPictureIntensityImage = { { 0x9B2 }, 1, 0, 32, 32, 4, 1 };
 
 /* Named by gEffectTextureSources, except gAirBubbleBurstTexture, which air_bubbles_draw of game_BC510 draws.
- * game_111A00 and game_1CDEC0 also store gShotImpactKind17Texture and gShotImpactSharedTexture
- * in particle descriptors, and game_111A00 gShotImpactDefaultTexture. */
+ * shot_impact_particles and ground_bits_ring also store gShotImpactKind17Texture and gShotImpactSharedTexture
+ * in particle descriptors, and shot_impact_particles gShotImpactDefaultTexture. */
 TextureSource gEffectRedCrosshairTexture = { { 0x1101 }, 1, 0, 32, 32, 0, 3 };
 TextureSource gAirBubbleBurstTexture = { { 0x4B5 }, 1, 0, 32, 32, 5, 2 };
 TextureSource gEffectWideSilhouetteTexture = { { 0x443 }, 1, 0, 64, 64, 4, 1 };
@@ -832,7 +832,7 @@ TextureSource gEffectBluePointedMarkTexture = { { 0x4C3 }, 1, 0, 16, 32, 5, 2 };
 TextureSource gEffectBrownStarMarkTexture = { { 0x4C5 }, 1, 0, 32, 32, 5, 2 };
 TextureSource gEffectSoftDiscTexture = { { 0x11A9 }, 1, 0, 64, 64, 4, 1 };
 
-/* Seven records that game_E4070 stores in effect descriptors. */
+/* Seven records that barn_overlay stores in effect descriptors. */
 TextureSource gBarnOverlayTopImage = { { 0x1154 }, 1, 0, 64, 64, 3, 1 };
 TextureSource gBarnOverlayPanelImage = { { 0x1190 }, 1, 0, 64, 64, 3, 1 };
 TextureSource gBarnOverlayScrollImage = { { 0x1195 }, 1, 0, 64, 64, 4, 0 };
@@ -841,7 +841,7 @@ TextureSource gBarnOverlayRowImage = { { 0x1192 }, 1, 0, 64, 16, 4, 0 };
 TextureSource gBarnOverlayBannerImage = { { 0x1153 }, 1, 0, 128, 16, 4, 0 };
 TextureSource gCutsceneMarkerImage = { { 0x1197 }, 1, 0, 16, 16, 4, 0 };
 
-/* Three records that cutscene_create_throne_image of game_1228D0 stores in an effect descriptor. */
+/* Three records that cutscene_create_throne_image of cutscene_throne_image stores in an effect descriptor. */
 TextureSource gThroneImage1 = { { 0x9E2 }, 1, 0, 32, 64, 0, 2 };
 TextureSource gThroneImageDefault = { { 0xA08 }, 1, 0, 32, 64, 0, 2 };
 TextureSource gThroneImage2 = { { 0xA1A }, 1, 0, 32, 64, 0, 2 };

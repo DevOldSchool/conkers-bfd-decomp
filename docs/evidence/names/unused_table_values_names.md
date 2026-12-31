@@ -27,7 +27,7 @@ For example, the negative-x, positive-y row holds 0x8001 and 0x4000.
 The first gives 180 degrees minus the angle to the x axis. The second
 gives 90 degrees plus the angle to the y axis. Both yield 135 degrees
 on the diagonal. This describes the values, with no known code that
-reads the table. [US math_atan2](../../../src/game/game_75950.c)
+reads the table. [US math_atan2](../../../src/game/math_atan2.c)
 computes its angle with an arccosine.
 
 | Was | Name | Evidence |
@@ -49,7 +49,7 @@ computes its angle with an arccosine.
 
 ## Mirrored points
 
-The [US table](../../../src/game/game_1F3780.c) has ten vectors. Each
+The [US table](../../../src/game/twin_gun.c) has ten vectors. Each
 pair has equal Y and Z components and opposite X components. This
 [part of the twin gun unit](../data-layout/game_rodata_tables.md)
 begins with two matrix offsets and five pairs of attachment points.
@@ -59,7 +59,7 @@ The ECTS build has the first 128 bytes at 0x80090940. None of the
 ten vectors that follow in US occur in its GAME data. The name
 describes the arrangement of the vectors. Their use is unknown.
 
-The [lightning unit](../../../src/game/game_11C2B0.c) has three
+The [lightning unit](../../../src/game/lightning_beam.c) has three
 consecutive pairs, followed by the joint and visibility bytes.
 The same 80 bytes occur just once in each GAME data image,
 at 0x800A15F0 in US, 0x8007A660 in debug and 0x800883C0 in ECTS.
@@ -67,7 +67,7 @@ In each build the firing routine and beam update take their
 offsets from the first pair. The bolt update takes them from the
 third. The middle pair spans 300 units instead of 156.
 
-The [actor callbacks](../../../src/game/game_981E0.c) at indices
+The [actor callbacks](../../../src/game/actor_animation_events.c) at indices
 0x3E and 0x3F fire from slot 0 or 1. The next two send a stop
 event. They do not fire from the wider pair. No use of that
 pair is known.
@@ -102,7 +102,7 @@ reader in ECTS. The purpose of keeping two copies in US is unknown.
 
 ## Burn the Bats task lists
 
-Both [lists](../../../src/game/game_C9EC0.c) contain one task
+Both [lists](../../../src/game/chapter_tasks.c) contain one task
 and a terminator. The task number changes with the build.
 
 | Build | First list | Second list | Only task |

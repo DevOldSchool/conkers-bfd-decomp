@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Game startup](../../../src/game/game_34F20.c) calls two helpers in [game_2D540.c](../../../src/game/game_2D540.c). The second helper is also used by [views_init](../../../src/game/game_476D0.c).
+[Game startup](../../../src/game/level_start.c) calls two helpers in [level_music_and_views.c](../../../src/game/level_music_and_views.c). The second helper is also used by [views_init](../../../src/game/view_render_setup.c).
 
 ## Level setup
 

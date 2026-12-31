@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [action unit](../../../src/game/game_90840.c) ties together the
+The [action unit](../../../src/game/player_aim_and_actions.c) ties together the
 attachment sets, actor extension, input and animation. Its local extension
 view has the same offsets as [ActorExtension](../../../include/types.h).
 In particular, 0x72 is the exclusion timer, 0x7A and 0x7B are the zone
@@ -33,9 +33,9 @@ select equipment by action. The sound lists are also described in
 
 ## Aiming and throws
 
-The [projectile callback](../../../src/game/game_97F90.c) at
+The [projectile callback](../../../src/game/projectile_effect_dispatch.c) at
 index 11 consumes the actor, position and one-based actor index.
-The [impact path](../../../src/game/game_1C1150.c) checks the throw
+The [impact path](../../../src/game/actor_impact_effects.c) checks the throw
 stage after a player death. The view launcher uses the same 0x13C,
 0x16C and 0x170 offsets as the shared view origin, yaw and pitch.
 

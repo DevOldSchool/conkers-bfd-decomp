@@ -41,6 +41,13 @@ class ProjectStateTests(unittest.TestCase):
         self.assertEqual(result["active_regions"], ["us"])
         self.assertEqual(result["future_regions"], ["eu"])
         self.assertEqual(result["known_functions"], len(functions))
+        files = result["naming"]["files"]
+        units = project_state.load_json(project_state.SOURCE_UNITS_FILE)["source_units"]
+        self.assertEqual(files["total"], sum(
+            "us" in unit["regions"] and unit["source"].startswith("src/game/") for unit in units
+        ))
+        self.assertIn(f"| GAME files | {files['named']:,} | {files['total']:,} |",
+                      project_state.render_markdown(result))
         self.assertEqual(
             result["target_matched"],
             sum(project_state.is_complete(entry) for entry in functions),
@@ -3178,6 +3185,194 @@ class GameInventoryTests(unittest.TestCase):
         text = (self.root / path).read_text(encoding="utf-8")
         self.assertIn(old, text)
         (self.root / path).write_text(text.replace(old, new), encoding="utf-8")
+
+    def prepare_rename(self) -> list[tuple[str, str]]:
+        first, second = self.prepare_mergeable_units("c", "c")
+        overlays = project_state.load_json(project_state.OVERLAYS_FILE)
+        overlays["overlays"]["game"]["vram"] = "0x15000000"
+        project_state.write_json(project_state.OVERLAYS_FILE, overlays)
+        functions = project_state.load_json(project_state.FUNCTIONS_FILE)
+        functions["functions"][0]["regions"]["eu"] = {
+            "vram": "0x15001000", "symbol": "regional_alias", "state": "raw_asm"}
+        project_state.write_json(project_state.FUNCTIONS_FILE, functions)
+        (self.root / "scripts").mkdir()
+        (self.root / "config/data").mkdir()
+        (self.root / "config/data/us.json").write_text(json.dumps({"owners": {"game": [
+            {"address": "0x800A0000", "section": ".rodata.abc_0", "owner": {"sources": [first]}},
+            {"address": "0x800A0100", "section": ".data", "owner": {"sources": [second]}},
+        ]}}, indent=2) + "\n")
+        (self.root / "config/game/us-rodata.ld").write_text(
+            "    .game_rodata_abc_0 0x800A0000 (INFO) : SUBALIGN(4) { *first.o(.rodata.abc_0) }\n"
+            "    .game_rodata_second_data 0x800A0100 (INFO) : SUBALIGN(4)\n    {\n        *second.o(.data)\n    }\n"
+            'ASSERT(SIZEOF(.game_rodata_abc_0) == 0x4,\n       "first literal")\n'
+            "__game_rodata_abc_0_base = ADDR(.game_rodata_abc_0);\n")
+        (self.root / "scripts/split_game_rodata.py").write_text(
+            "SPLITS = {\n    ('first', 'abc'): (0x10, [(0, 4)]),\n}\n")
+        (self.root / "Makefile").write_text(
+            "GAME_SPLIT_RODATA_OBJS := first.o other.o\nGAME_MAINTAINED_ASM := another\n")
+        (self.root / "config/game/us-defined-globals.json").write_text(
+            '{"globals": [{"units": ["first", "second"]}], "static_storage": [{"unit": "first"}]}\n')
+        (self.root / "config/type-audit-pinned.json").write_text(
+            '{\n  "pinned": [\n    {"unit": "src/game/first.c", "subject": "x", "declared": "s32"},\n'
+            '    {"unit": "src/game/second.c", "subject": "y", "declared": "s32"}\n  ]\n}\n')
+        (self.root / "config/matching-mechanisms.json").write_text('{"evidence": ["src/game/first.c"]}\n')
+        (self.root / "scripts/game_element_names.py").write_text("TABLES = {'x': ('src/game/first.c',)}\n")
+        (self.root / "scripts/objdiff_data_targets.py").write_text("OWNERS = {'src/game/second.c'}\n")
+        return [(first, "src/game/view_matrix.c"), (second, "src/game/actor_sounds.c")]
+
+    def run_rename(self, pairs: list[tuple[str, str]], *, dry_run: bool = False) -> None:
+        with redirect_stdout(io.StringIO()):
+            project_state.rename_source_units(SimpleNamespace(move=pairs, dry_run=dry_run))
+
+    def test_rename_preserves_identity_order_contents_and_split_bases(self) -> None:
+        moves = self.prepare_rename()
+        before = self.merge_snapshot()
+        self.run_rename(moves, dry_run=True)
+        self.assertEqual(before, self.merge_snapshot())
+        self.run_rename(moves)
+        project_state.validate_project()
+        for old, new in moves:
+            self.assertFalse((self.root / old).exists())
+            self.assertEqual(before[self.root / old].replace(old.encode(), new.encode()), (self.root / new).read_bytes())
+        for path in (project_state.SOURCE_UNITS_FILE, project_state.FUNCTIONS_FILE):
+            expected = json.loads(before[path])
+            for record in expected.get("functions", expected.get("source_units")):
+                record["source"] = dict(moves)[record["source"]]
+            self.assertEqual(expected, project_state.load_json(path))
+        self.assertIn("[0x0, c, game/view_matrix]", (self.root / "config/game/us.yaml").read_text())
+        self.assertIn("[0x10, c, game/actor_sounds]", (self.root / "config/game/us.yaml").read_text())
+        script = (self.root / "config/game/us-rodata.ld").read_text()
+        self.assertIn("\"view_matrix literal\"", script)
+        self.assertIn("*view_matrix.o(.rodata.abc_0)", script)
+        self.assertIn("*actor_sounds.o(.data)", script)
+        self.assertIn("__game_rodata_abc_0_base = ADDR(.game_rodata_abc_0);", script)
+        self.assertIn("('view_matrix', 'abc'): (0x10, [(0, 4)])", (self.root / "scripts/split_game_rodata.py").read_text())
+        self.assertIn("view_matrix.o other.o", (self.root / "Makefile").read_text())
+        owners = project_state.load_json(self.root / "config/data/us.json")["owners"]["game"]
+        self.assertEqual([["src/game/view_matrix.c"], ["src/game/actor_sounds.c"]], [r["owner"]["sources"] for r in owners])
+        globals_data = project_state.load_json(self.root / "config/game/us-defined-globals.json")
+        self.assertEqual(["actor_sounds", "view_matrix"], globals_data["globals"][0]["units"])
+        self.assertEqual("view_matrix", globals_data["static_storage"][0]["unit"])
+        pins = project_state.load_json(self.root / "config/type-audit-pinned.json")["pinned"]
+        self.assertEqual(["src/game/actor_sounds.c", "src/game/view_matrix.c"], [p["unit"] for p in pins])
+        self.assertIn("src/game/view_matrix.c", (self.root / "scripts/game_element_names.py").read_text())
+        self.assertIn("src/game/actor_sounds.c", (self.root / "scripts/objdiff_data_targets.py").read_text())
+        self.assertTrue(project_state.SUMMARY_FILE.exists())
+
+    def test_rename_rejects_duplicate_stems_paths_and_stale_inputs(self) -> None:
+        first, second = self.prepare_rename()
+        (self.root / "src/game/effects").mkdir()
+        (self.root / "src/game/effects/Light.c").write_text("/* other unit */\n")
+        build = self.root / "build/game-integrated/us/src/game"
+        build.mkdir(parents=True)
+        (build / "stale.o").write_bytes(b"old")
+        before = self.merge_snapshot()
+        for pairs in ([first, first], [first, (second[0], first[1])], [(first[0], second[0])],
+                      [("src/game/unknown.c", first[1])], [(first[0], "src/game/../bad.c")],
+                      [(first[0], "src/game/light.c")], [(first[0], "src/game/stale.c")],
+                      [(first[0], "src/game/view_second.c")]):
+            with self.subTest(pairs=pairs), self.assertRaises(project_state.ProjectStateError):
+                self.run_rename(pairs)
+            self.assertEqual(before, self.merge_snapshot())
+
+    def test_rename_rejects_inconsistent_metadata_before_writing(self) -> None:
+        moves = self.prepare_rename()
+        for path, old, new in (
+            ("config/game/us.yaml", "[0x10, c", "[0x0, c"),
+            ("config/game/us.yaml", "[0x20, asm]", "[0x20, c, game/first]"),
+            ("config/game/us-rodata.ld", "first.o", "absent.o"),
+            ("scripts/game_element_names.py", "src/game/first.c", "src/game/view_matrix.c"),
+            ("config/data/us.json", "0x800A0100", "0x800A0104"),
+            ("scripts/split_game_rodata.py", "'abc'", "'def'"),
+            ("Makefile", "first.o", "wrong.o"),
+            ("src/game/first.c", "unit: src/game/first.c", "unit: src/game/missing.c"),
+            ("progress/functions.json", "0x15000010", "0x15000020"),
+        ):
+            original = (self.root / path).read_text()
+            self.replace_in(path, old, new)
+            before = self.merge_snapshot()
+            with self.subTest(path=path, new=new), self.assertRaises(project_state.ProjectStateError):
+                self.run_rename(moves)
+            self.assertEqual(before, self.merge_snapshot())
+            (self.root / path).write_text(original)
+
+    def test_rename_rejects_symlinks_and_stale_pins(self) -> None:
+        moves = self.prepare_rename()
+        original = self.root / moves[0][0]
+        original.rename(original.with_suffix(".backup"))
+        original.symlink_to(original.with_suffix(".backup"))
+        with self.assertRaisesRegex(project_state.ProjectStateError, "symlink"):
+            self.run_rename(moves)
+        self.assertTrue(original.is_symlink())
+        original.unlink()
+        original.with_suffix(".backup").rename(original)
+        self.replace_in("config/type-audit-pinned.json", moves[0][0], moves[0][1])
+        with self.assertRaisesRegex(project_state.ProjectStateError, "stale destination"):
+            self.run_rename(moves)
+
+    def test_rename_rolls_back_both_moves_inventories_and_partial_render(self) -> None:
+        moves = self.prepare_rename()
+        project_state.SUMMARY_FILE.parent.mkdir(parents=True)
+        project_state.SUMMARY_FILE.write_bytes(b"prior progress")
+        before = self.merge_snapshot()
+
+        def fail(_functions):
+            self.assertFalse((self.root / moves[0][0]).exists())
+            self.assertTrue((self.root / moves[1][1]).is_file())
+            project_state.SUMMARY_FILE.write_bytes(b"partial render")
+            project_state.DOCUMENT_FILE.write_bytes(b"new file")
+            raise RuntimeError("interrupted render")
+
+        with patch.object(project_state, "render_progress", side_effect=fail):
+            with self.assertRaisesRegex(RuntimeError, "interrupted render"):
+                self.run_rename(moves)
+        self.assertEqual(before, self.merge_snapshot())
+
+    def test_rename_keeps_maintained_assembly_bytes_and_evidence(self) -> None:
+        moves = self.prepare_rename()
+        old, new = moves[1]
+        functions = project_state.load_json(project_state.FUNCTIONS_FILE)
+        entry = functions["functions"][1]
+        entry["original_asm"] = {"reason": "custom ABI", "reference": self.MERGE_EVIDENCE,
+                                 "recorded_revision": "working-tree"}
+        entry["regions"]["us"].update(state="original_asm", evidence={
+            "rom_sha1": "a" * 40, "span_sha256": "b" * 64, "assembly_sha256": "c" * 64,
+            "verified_revision": "working-tree"})
+        project_state.write_json(project_state.FUNCTIONS_FILE, functions)
+        self.edit_unit(old, integration="mixed", regions={"us": {"state": "raw_asm", "start": "0x10", "end": "0x20"}})
+        self.replace_in("Makefile", "ASM := another", "ASM := second another")
+        self.replace_in(old, self.MERGE_BODIES["second"], "/* src/game/second.s */\n"
+                        + project_state.global_asm_pragma(old, "func_15000010") + "\n")
+        body = b"/* historical src/game/second.s */\n"
+        (self.root / old).with_suffix(".s").write_bytes(body)
+        game_map = self.root / "config/game/us.yaml"
+        owner = "      - [0x10, c, game/second]\n"
+        tail = ("      # second.o links the whole .text\n"
+                "      - {start: 0x18, type: .data, name: game/second, "
+                "linker_section_order: .text, linker_section: .text}\n")
+        original = game_map.read_text()
+        for wrong in ("", tail * 2, tail.replace("0x18", "0x14"), tail.replace("game/second", "game/first"),
+                      tail.replace("linker_section: .text", "linker_section: .data")):
+            game_map.write_text(original.replace(owner, owner + wrong))
+            before = self.merge_snapshot()
+            with self.subTest(tail=wrong), self.assertRaises(project_state.ProjectStateError):
+                self.run_rename(moves)
+            self.assertEqual(before, self.merge_snapshot())
+        game_map.write_text(original.replace(owner, owner + tail))
+        self.run_rename(moves)
+        self.assertIn((owner + tail).replace("second", "actor_sounds"), game_map.read_text())
+        self.assertEqual(body, (self.root / new).with_suffix(".s").read_bytes())
+        self.assertFalse((self.root / old).with_suffix(".s").exists())
+        self.assertIn(project_state.global_asm_pragma(new, "func_15000010"), (self.root / new).read_text())
+        self.assertIn("ASM := actor_sounds another", (self.root / "Makefile").read_text())
+        self.assertEqual({**entry, "source": new}, project_state.load_json(project_state.FUNCTIONS_FILE)["functions"][1])
+
+    def test_rename_cli_accepts_multiple_moves(self) -> None:
+        with patch.object(sys, "argv", ["project_state.py", "rename-source-units", "--move", "a", "b",
+                                        "--move", "c", "d", "--dry-run"]):
+            args = project_state.parse_args()
+        self.assertEqual([["a", "b"], ["c", "d"]], args.move)
+        self.assertTrue(args.dry_run)
 
     def test_merge_source_units_reopens_completed_units_around_a_deferred_member(self) -> None:
         sources = self.prepare_mergeable_units("c", "c", "mixed")

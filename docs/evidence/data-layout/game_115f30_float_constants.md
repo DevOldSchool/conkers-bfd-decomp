@@ -20,7 +20,7 @@ which hold `3F785879 40C90FDB 4568F000 47C34580 3727C5AC 43EB8000 C49B4000 3C23D
 (the spin rate), `6.2831855f` (loaded once for both random angles), `3727.0f`, `99979.0f`, `0.00001f`, `471.0f`,
 `-1242.0f` and `0.01f`. `59.0f`, `80.0f` and `20.0f` are built with `lui`. With extern symbols the candidate scored
 CURRENT 6055; with the literals, the descriptor's `flags58` typed `u32` and the `func_15130374` prototype taking
-`void *` as its definition in `game_15D730.c` does, the function is `CURRENT (0)`. Its words directly follow the
+`void *` as its definition in `sprite_effects.c` does, the function is `CURRENT (0)`. Its words directly follow the
 `func_150E8B1C` pool in source order.
 
 `func_150E9178` accumulates a spawn budget, walks a weighted region list and spawns a sprite at a sampled

@@ -4,9 +4,9 @@
 
 These US names await review.
 
-Two [placed object](../../../src/game/game_1483E0.c) and
-[actor action](../../../src/game/game_90840.c) paths lead to
-[the stream](../../../src/game/game_109220.c). The delayed path
+Two [placed object](../../../src/game/placed_object_mesh_and_sway.c) and
+[actor action](../../../src/game/player_aim_and_actions.c) paths lead to
+[the stream](../../../src/game/liquid_stream_update.c). The delayed path
 begins on a boiler lift. The direct path sets a pull target using
 zone 12 in Rock Solid and zone 2 otherwise. It selects stream 5
 and 0 respectively. The names refer to the callers and motion.
@@ -14,7 +14,7 @@ They leave the identity of the liquid open.
 
 ## Falling stream
 
-[The constructor and dispatcher](../../../src/game/game_174BF0.c)
+[The constructor and dispatcher](../../../src/game/trail_effects.c)
 allocate a 0xA0-byte trail header, its data block and the point array.
 The header is a [TrailEffect](../../../include/game_effects.h).
 Offsets +0x2F through +0x31 select the two updates and the draw.
@@ -23,14 +23,14 @@ The lights begin at +0x34, followed by the light position at +0x54,
 a ground record at +0x60 and view buffers at +0x84.
 
 The stream's first update reads +0x2D as the oldest point and +0x2E
-as the next insertion point. [The emission loop](../../../src/game/game_10A350.c)
+as the next insertion point. [The emission loop](../../../src/game/liquid_stream_draw.c)
 writes the latter and advances the former when the buffer fills.
 Both files view +0x94 as an array of 0x18-byte samples and +0x98 as
 the state pointer. Each sample ends with vertical speed, width, alpha
 and a texture coordinate. The draw shifts that byte left six places.
 It takes the axis order from state +0x60.
 
-[The lift timer](../../../src/game/game_10B380.c) chooses the XZ signs
+[The lift timer](../../../src/game/boiler_lift_stream.c) chooses the XZ signs
 in object ID order as (+, -), (-, -), (+, +), (-, +). Magnitudes are
 650 and the initial Y is 736. Actor 6 must be present. Animation 6
 sets the impact height to 498, otherwise it is -37. For the two pull
@@ -56,13 +56,13 @@ readers do not distinguish their roles.
 
 ## Trail hits and marks
 
-The [trail table](../../../src/game/game_175250.c) separates ground
+The [trail table](../../../src/game/trail_motion.c) separates ground
 hits from the ordinary and secondary updates. Both hit routines read
 the last ground argument as the triangle and the previous argument as
 the height. The two pairs of IDs are entries in
 [gTextureSources](../../../src/game/data/game_data_80090150.c).
 The impact trails in liquid_stream_update call
-[liquid_trail_create](../../../src/game/game_2062D0.c), whose own
+[liquid_trail_create](../../../src/game/liquid_effects.c), whose own
 ground hit is slot 7. The shared quad fade is independent of that
 selection.
 
@@ -78,14 +78,14 @@ selection.
 
 ## Cutscene jet
 
-The [jet path](../../../src/game/game_108E90.c) uses two different
-emission layouts. In [motion_trail_emit](../../../src/game/game_17CAF0.c)
+The [jet path](../../../src/game/cutscene_flame_jet.c) uses two different
+emission layouts. In [motion_trail_emit](../../../src/game/particle_spread_and_emission.c)
 the halfwords at +0x30 through +0x36 choose capacity and lifetime.
 In moving_effect_emit they set the two scale ranges. The earlier
 pair at +0x24 and +0x26 in the latter supplies gravity. The byte
 at +0x28 goes into the moving callback, +0x29 into the flags and
 the word at +0x38 into the source pointer.
-The [command handler](../../../src/game/game_50D80.c) reduces
+The [command handler](../../../src/game/cutscene_events.c) reduces
 modes of two or greater to one.
 
 | Was | Name | Evidence |
@@ -96,15 +96,15 @@ modes of two or greater to one.
 
 ## Drips and trail fades
 
-The [death drip path](../../../src/game/game_DBA60.c) starts five
+The [death drip path](../../../src/game/windmill_camera_and_death_drips.c) starts five
 timed effects. Their payloads keep the owner, its current unique ID
 and the attachment point. Expiry emits 12 to 20 trails followed
 by one growing sprite. The word used for the latter is at offset
 0xC8 in [gEffectTextureSources](../../../src/game/game_1944C0.c).
 The existing word alias remains intact.
 
-The [trail burst](../../../src/game/game_DC360.c) selects a different
-fade rate. The [quad updates](../../../src/game/game_169510.c) at
+The [trail burst](../../../src/game/trail_ring_burst.c) selects a different
+fade rate. The [quad updates](../../../src/game/quad_and_beam_effects.c) at
 slots 4 and 5 operate on the same timer and alpha offsets.
 Upright sprites can also use the moving callback table. The name
 of slot 10 follows its casts and operations, without assuming

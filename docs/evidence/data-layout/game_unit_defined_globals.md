@@ -12,16 +12,16 @@ through a single `lui $at`:
 
 | Function | Unit | Shared `lui` | Stores through it |
 | --- | --- | --- | --- |
-| `func_151DD970` | `game_20AE20` | `0x151DD988` | `D_800E0BE2`, `D_800E0BE1`, `D_800E0BE0` at `0x151DD9A4`–`0x151DD9AC` |
+| `func_151DD970` | `options_and_menu_dma` | `0x151DD988` | `D_800E0BE2`, `D_800E0BE1`, `D_800E0BE0` at `0x151DD9A4`–`0x151DD9AC` |
 | `func_151E50C8` | `game_20B0D0` | `0x151E50E8` | `D_800E0BE2`, `D_800E0BE1`, `D_800E0BE0` at `0x151E5104`–`0x151E510C` |
 | `func_151E81EC` | `game_20B0D0` | `0x151E81EC`, `0x151E81F8` | `D_800E0BA4`/`D_800E0BA0`, then `D_800E0BA8`/`D_800E0BAC` |
 | `func_15007778` | `game_33990` | `0x150077FC` | `D_800BE3DB` down to `D_800BE3D8` at `0x15007810`–`0x1500781C` |
-| `func_15020EC4` | `game_49D30` | `0x150212EC`, `0x15021380` | `D_800C3620`, `D_800C3624` at `0x150212F0`, `0x15021324` and at `0x15021390`, `0x150213C4` |
+| `func_15020EC4` | `cutscene_tracks` | `0x150212EC`, `0x15021380` | `D_800C3620`, `D_800C3624` at `0x150212F0`, `0x15021324` and at `0x15021390`, `0x150213C4` |
 | `func_1503A830` | `game_64120` | `0x1503A850`, `0x1503ADA0` | `D_800C3FE8`, `D_800C3FEC` at `0x1503A860`, `0x1503A870` and at `0x1503ADA4`, `0x1503ADAC` |
-| `func_1509BE40` | `game_C8950` | `0x1509BE8C` | `D_800D2F60`, `D_800D2F64` at `0x1509BEA0`, `0x1509BEB0` |
-| `func_1509BFB0` | `game_C8950` | `0x1509BFFC` | `D_800D2F60`, `D_800D2F64` at `0x1509C010`, `0x1509C020` |
-| `func_150A00F0` | `game_CD5A0` | `0x150A0128` | `D_800D3020`, `D_800D3024` |
-| `barn_overlay_start` | `game_E4070` | `0x150B6CF0` | `gBarnOverlayImages`, `D_800D989C` at `0x150B6D04`, `0x150B6D08` |
+| `func_1509BE40` | `task_scripts` | `0x1509BE8C` | `D_800D2F60`, `D_800D2F64` at `0x1509BEA0`, `0x1509BEB0` |
+| `func_1509BFB0` | `task_scripts` | `0x1509BFFC` | `D_800D2F60`, `D_800D2F64` at `0x1509C010`, `0x1509C020` |
+| `func_150A00F0` | `event_counters` | `0x150A0128` | `D_800D3020`, `D_800D3024` |
+| `barn_overlay_start` | `barn_overlay` | `0x150B6CF0` | `gBarnOverlayImages`, `D_800D989C` at `0x150B6D04`, `0x150B6D08` |
 
 ## What the compiler does
 
@@ -46,8 +46,8 @@ definition. Units that do need statics are reviewed separately; see
 
 ## More than one defining unit
 
-`D_800E0BE0` needs the definition in two units, `game_20AE20` and
-`game_20B0D0`. `game_20AE20` ends with an alignment word after
+`D_800E0BE0` needs the definition in two units, `options_and_menu_dma` and
+`game_20B0D0`. `options_and_menu_dma` ends with an alignment word after
 `func_151DDB94` (12 bytes for an 8-byte body), so it is an object of its own.
 Each object therefore carried its own `.bss` copy
 of the array, as a header that defines the global would produce, and the
@@ -164,10 +164,10 @@ the reviewed address and compares the complete unit with the ROM.
 
 | Unit | `.bss` | Globals | Statics | Gap |
 | --- | --- | --- | --- | --- |
-| `game_45B80` | `0x800BE5E0`, `0x34` bytes | `D_800BE5E0` (`u8`) | `func_15019F20`: `history` (`f32[10]`) at `0x800BE5E8`, `accumulated` (`u32`) at `0x800BE610` | 7 bytes at `0x800BE5E1` |
-| `game_157840` | `0x800DC1F0`, `0x10` bytes | `gCameraTargetScreenX`, `gCameraTargetScreenY`, `gCameraTargetDepth` (`f32`) | `func_1512AD54`: `height_offset` (`f32`) at `0x800DC1FC` | none |
+| `game_main_loop` | `0x800BE5E0`, `0x34` bytes | `D_800BE5E0` (`u8`) | `func_15019F20`: `history` (`f32[10]`) at `0x800BE5E8`, `accumulated` (`u32`) at `0x800BE610` | 7 bytes at `0x800BE5E1` |
+| `camera_obstacle_scan` | `0x800DC1F0`, `0x10` bytes | `gCameraTargetScreenX`, `gCameraTargetScreenY`, `gCameraTargetDepth` (`f32`) | `func_1512AD54`: `height_offset` (`f32`) at `0x800DC1FC` | none |
 
-`game_157840` needs the three globals defined in the unit as well: alone, the
+`camera_obstacle_scan` needs the three globals defined in the unit as well: alone, the
 static sits at offset 0 and would link at `0x800DC1F0`. That object also scores
 `CURRENT (0)` in asm-differ, and the linked proof rejects it. The references
 behind each entry are [below](#entries-with-statics).
@@ -187,15 +187,15 @@ by the next directly referenced label.
 | Global | Size | Type | Units | Extent evidence |
 | --- | ---: | --- | --- | --- |
 | `D_800BE3D8` | 4 | `s8[4]` | `game_33990` | `func_15007778` stores `-1` to four bytes; `D_800BE3DC` (`s16`) follows. |
-| `D_800BE5E0` | 1 | `u8` | `game_45B80` | `func_150186D0` and `func_15019F20` access it with `sb`/`lbu` only; see [below](#entries-with-statics). |
-| `D_800C3600` | 56 | `CameraPacket` | `game_49D30` | `func_15020EC4` fills the record from offset 0 to the float at 0x34 and passes its address to `func_1512D560`; `D_800C3638` is the next referenced label. |
+| `D_800BE5E0` | 1 | `u8` | `game_main_loop` | `func_150186D0` and `func_15019F20` access it with `sb`/`lbu` only; see [below](#entries-with-statics). |
+| `D_800C3600` | 56 | `CameraPacket` | `cutscene_tracks` | `func_15020EC4` fills the record from offset 0 to the float at 0x34 and passes its address to `func_1512D560`; `D_800C3638` is the next referenced label. |
 | `D_800C3FE8` | 12 | `f32[3]` | `game_64120` | `func_1503A830` copies three floats into it from `D_800C3FD0` and passes its address to `func_150379DC`, which fills three floats; `D_800C3FF4` (`s16`) is the next referenced label. |
-| `D_800D2F60` | 80 | `s32[20]` | `game_C8950` | `func_1509BE40` and `func_1509BFB0` store a descriptor, a first argument and `count` further words; `D_800D2FB0` is the next referenced label. |
-| `D_800D3010` | 120 | `GameCD5A0Record[10]` | `game_CD5A0` | `func_150A00F0` clears ten 12-byte records up to `D_800D3088`; `func_150A019C` loops over the same ten. |
-| `gBarnOverlayImages` | 40 | `void *[10]` | `game_E4070` | `barn_overlay_start` clears ten words and `barn_overlay_clear` walks them; both stop at `D_800D98C0`. The unit's other functions index slots 0 to 9. |
-| `gCameraTargetScreenX`, `gCameraTargetScreenY`, `gCameraTargetDepth` | 4 each | `f32` | `game_157840` | `func_1512AD54` passes the three addresses to `view_project_to_viewport` as `f32 *` outputs (`0x1512AD84`, `0x1512ADEC`, `0x1512ADE4`) and reads each back with `lwc1`. |
+| `D_800D2F60` | 80 | `s32[20]` | `task_scripts` | `func_1509BE40` and `func_1509BFB0` store a descriptor, a first argument and `count` further words; `D_800D2FB0` is the next referenced label. |
+| `D_800D3010` | 120 | `GameCD5A0Record[10]` | `event_counters` | `func_150A00F0` clears ten 12-byte records up to `D_800D3088`; `func_150A019C` loops over the same ten. |
+| `gBarnOverlayImages` | 40 | `void *[10]` | `barn_overlay` | `barn_overlay_start` clears ten words and `barn_overlay_clear` walks them; both stop at `D_800D98C0`. The unit's other functions index slots 0 to 9. |
+| `gCameraTargetScreenX`, `gCameraTargetScreenY`, `gCameraTargetDepth` | 4 each | `f32` | `camera_obstacle_scan` | `func_1512AD54` passes the three addresses to `view_project_to_viewport` as `f32 *` outputs (`0x1512AD84`, `0x1512ADEC`, `0x1512ADE4`) and reads each back with `lwc1`. |
 | `D_800E0BA0` | 16 | `struct127 *[4]` | `game_20B0D0` | `func_151E81EC` clears four words; `D_800E0BB0` is the next referenced label. |
-| `D_800E0BE0` | 23 | `s8[23]` | `game_20AE20`, `game_20B0D0` | Both copy loops move 23 bytes from `D_8008FE54` (limit `D_8008FE6B`); `func_151DD9E4` range-checks indices 0 to 22. The next referenced label is `D_800E0BFC`. |
+| `D_800E0BE0` | 23 | `s8[23]` | `options_and_menu_dma`, `game_20B0D0` | Both copy loops move 23 bytes from `D_8008FE54` (limit `D_8008FE6B`); `func_151DD9E4` range-checks indices 0 to 22. The next referenced label is `D_800E0BFC`. |
 
 ## Entries with statics
 
@@ -203,7 +203,7 @@ Every address the US code forms with a `lui` and a 16-bit displacement (also
 through one `addiu`), and every word of the GAME data and of the three code
 images, was searched for the ranges below.
 
-`game_45B80`, `0x800BE5E0`-`0x800BE613`. Apart from the `u8` at the start only
+`game_main_loop`, `0x800BE5E0`-`0x800BE613`. Apart from the `u8` at the start only
 `func_15019F20` refers to any of these bytes, and no data word points there.
 
 | Object | Address | References |
@@ -227,7 +227,7 @@ images, was searched for the ranges below.
   defining them here does not reproduce their addresses, so they stay `extern`
   and the section is trimmed to 0x34 bytes.
 
-`game_157840`, `0x800DC1F0`-`0x800DC1FF`. Only `func_1512AD54` refers to any
+`camera_obstacle_scan`, `0x800DC1F0`-`0x800DC1FF`. Only `func_1512AD54` refers to any
 of the 16 bytes, and no data word points there.
 
 | Object | Address | References |

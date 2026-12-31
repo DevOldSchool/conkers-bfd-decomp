@@ -10,9 +10,9 @@
 // Route and checks: docs/objdiff.md. The words of the data-only files are also
 // listed in docs/evidence/data-layout/game_data_files.md.
 
-// gTaskTable[117].packed_id of game_C9EC0's resource descriptors: an s32 of
+// gTaskTable[117].packed_id of chapter_tasks's resource descriptors: an s32 of
 // flag bits and a number, as in every other row (func_1509CA78 returns it and
-// func_1509CA98 of game_C9EC0 masks it with 0x1FFFFFFF).
+// func_1509CA98 of chapter_tasks masks it with 0x1FFFFFFF).
 rom:0x1FF368 vram:0x80087D58 value:0x8000000D reloc:MIPS_NONE symbol:D_8000000D
 
 // gDefaultMoves[4].action of the default move set and its three padding bytes
@@ -21,7 +21,7 @@ rom:0x1FF368 vram:0x80087D58 value:0x8000000D reloc:MIPS_NONE symbol:D_8000000D
 rom:0x2120A8 vram:0x8009AA98 value:0x15000000 reloc:MIPS_NONE symbol:music_init
 
 // D_800A92A0[35].joint and D_800A95E0[35].joint with their three padding bytes
-// (Game1BDC20Point; body_drip_update of game_1BDC20 loads the byte with lbu).
+// (Game1BDC20Point; body_drip_update of body_drips loads the byte with lbu).
 rom:0x220AEC vram:0x800A94DC value:0x15000000 reloc:MIPS_NONE symbol:music_init
 rom:0x220E2C vram:0x800A981C value:0x15000000 reloc:MIPS_NONE symbol:music_init
 
@@ -36,7 +36,7 @@ rom:0x206EB0 vram:0x8008F8A0 value:0x15161700 reloc:MIPS_NONE symbol:func_151617
 // way.
 rom:0x20759C vram:0x8008FF8C value:0x15161718 reloc:MIPS_NONE symbol:func_15161718
 
-// D_80098874 of game_6A3D0: u8[3] holding the model numbers 21, 24 and 30, and
+// D_80098874 of model_resources: u8[3] holding the model numbers 21, 24 and 30, and
 // one padding byte; func_1503D510 and func_1503D5F0 read the list as bytes
 // through D_80084410. The value lies in the GAME code in the same way.
 rom:0x20FE84 vram:0x80098874 value:0x15181E00 reloc:MIPS_NONE symbol:func_15181E00

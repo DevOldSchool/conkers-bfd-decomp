@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The class tables](../../../src/game/data/game_data_80088420.c) select event_init_spring and event_query_match_and_spring at index 14. [Query 0](../../../src/game/game_CB3D0.c) sends the first two arguments to [the angle routine](../../../src/game/game_FC4F0.c) and truncates the degrees to an integer. Query 1 uses the same two arguments as the first X and Z pair in a distance calculation.
+[The class tables](../../../src/game/data/game_data_80088420.c) select event_init_spring and event_query_match_and_spring at index 14. [Query 0](../../../src/game/event_match_and_spring.c) sends the first two arguments to [the angle routine](../../../src/game/event_angle_offset.c) and truncates the degrees to an integer. Query 1 uses the same two arguments as the first X and Z pair in a distance calculation.
 
 The name of the byte array describes its write during initialization. Its later use and the reason for the angle origin at (-1, 44) are unknown.
 

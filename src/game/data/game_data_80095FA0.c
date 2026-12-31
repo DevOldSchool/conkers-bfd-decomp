@@ -4,11 +4,11 @@
 /*
  * Data-only source file: US GAME .rodata 0x80095FA0-0x800960F0 (336 bytes).
  * Original file unknown. The table starts on a 16-byte address after the fourteen zero bytes that follow the
- * ground sprite textures (game_data_80095CE0.c) and ends where the placed .rodata of game_39750 starts. Its
- * only reader, game_40490, links about 45 units later and has its own .rodata elsewhere.
- * Candidates: game_39690, the one unit linked between game_36680 and game_39750, which reads none of it; the
- * later part of game_36680; or an object of its own.
- * Read by: game_40490 (zone_create_flame_emitter).
+ * ground sprite textures (game_data_80095CE0.c) and ends where the placed .rodata of zone_model_and_sprite_spawns starts. Its
+ * only reader, zone_effect_setup, links about 45 units later and has its own .rodata elsewhere.
+ * Candidates: flock_reset, the one unit linked between zone_lights_and_ground_sprites and zone_model_and_sprite_spawns, which reads none of it; the
+ * later part of zone_lights_and_ground_sprites; or an object of its own.
+ * Read by: zone_effect_setup (zone_create_flame_emitter).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

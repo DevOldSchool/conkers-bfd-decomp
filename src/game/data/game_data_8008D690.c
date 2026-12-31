@@ -4,12 +4,12 @@
 /*
  * Data-only source file: US GAME .data 0x8008D690-0x8008F840 (8,624 bytes).
  * Original file unknown (maintainer ruling of 2026-12-24, for this block
- * only). The block stands 16 bytes after the .data of game_1BC650 and ends
- * where the .data of game_1BFCB0 starts; its reader, game_1BA670, links
+ * only). The block stands 16 bytes after the .data of character_fire and ends
+ * where the .data of actor_surface_effect starts; its reader, joint_emitter_presets, links
  * before both and defines only the 16 pointers that lead here.
- * Candidates: a unit linked from game_1BC650 to game_1BFCB0, or an object of
+ * Candidates: a unit linked from character_fire to actor_surface_effect, or an object of
  * its own; no unit in that stretch refers to the block.
- * Read by: game_1BA670 (joint_emitter_update), through its table gJointEmitterProfiles. No
+ * Read by: joint_emitter_presets (joint_emitter_update), through its table gJointEmitterProfiles. No
  * code addresses the block directly, and the only words outside it that
  * point into it are those 16 pointers.
  * Limits of the evidence:
@@ -623,7 +623,7 @@ JointEmitterAnimationGroup gJointEmitterGroups6[1] = {
     { 1, { 0, 0 }, gJointEmitterAnimations6 },
 };
 
-/* The 16 records that gJointEmitterProfiles of game_1BA670 points at. */
+/* The 16 records that gJointEmitterProfiles of joint_emitter_presets points at. */
 JointEmitterProfile gJointEmitterProfile0 = { gJointEmitterRows0, 0, 0, NULL };
 JointEmitterProfile gJointEmitterProfile1 = { gJointEmitterRows1, 3, 0, gJointEmitterSharedGroups };
 JointEmitterProfile gJointEmitterProfile7 = { gJointEmitterRows7, 3, 0, gJointEmitterSharedGroups };

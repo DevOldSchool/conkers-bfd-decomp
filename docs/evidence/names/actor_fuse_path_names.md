@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[actor_fuse_effect_create](../../../src/game/game_F15D0.c) sets attachment ID 0x54 and flag 1 for model 0x34. The update selects the four-part path when that flag is set and otherwise uses the three-part actor path. At a ratio of one the index is clamped to the final segment before the fraction is calculated. Both paths feed the child position. Separate accumulators spend one unit per spark burst or liquid drop.
+[actor_fuse_effect_create](../../../src/game/actor_fuse_effect.c) sets attachment ID 0x54 and flag 1 for model 0x34. The update selects the four-part path when that flag is set and otherwise uses the three-part actor path. At a ratio of one the index is clamped to the final segment before the fraction is calculated. Both paths feed the child position. Separate accumulators spend one unit per spark burst or liquid drop.
 
-The glow takes sprite update slot 0x26. [sprite_effect_pulse_size](../../../src/game/game_15D730.c) reads the 16 bytes copied after the sprite. The phases and rates precede the base size at 4, the width amplitude at 8 and the height amplitude at 0xC.
+The glow takes sprite update slot 0x26. [sprite_effect_pulse_size](../../../src/game/sprite_effects.c) reads the 16 bytes copied after the sprite. The phases and rates precede the base size at 4, the width amplitude at 8 and the height amplitude at 0xC.
 
 ## Child glow
 

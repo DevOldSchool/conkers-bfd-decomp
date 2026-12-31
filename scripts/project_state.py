@@ -1291,7 +1291,7 @@ def summary(functions: list[dict[str, Any]]) -> dict[str, Any]:
         ),
         "complete_source_units": complete_units,
         "code_bytes": bytes_result,
-        "naming": naming_progress.naming(ROOT, functions),
+        "naming": naming_progress.naming(ROOT, functions, source_units),
         "overlays": overlays,
         "regions": per_region,
     }
@@ -1386,6 +1386,7 @@ def render_markdown(result: dict[str, Any]) -> str:
                     *((f"Functions: {OVERLAYS[overlay]}", counts)
                       for overlay, counts in naming["functions"]["overlays"].items()),
                     ("Globals", naming["globals"]),
+                    ("GAME files", naming["files"]),
                 )
             ),
             "",
@@ -3886,6 +3887,114 @@ def merge_map_entries(
     return merged
 
 
+def rename_source_units(args: argparse.Namespace) -> None:
+    """Move reviewed GAME units together without altering integration or evidence."""
+    try:
+        apply_source_renames(args.move, dry_run=args.dry_run)
+    except (OSError, ValueError) as error:
+        raise ProjectStateError(str(error)) from error
+
+
+def apply_source_renames(pairs: list[tuple[str, str]], *, dry_run: bool) -> None:
+    import source_unit_rename as rename
+
+    _, functions = validate_project()
+    unit_data = load_json(SOURCE_UNITS_FILE)
+    units = {unit["source"]: unit for unit in unit_data["source_units"]}
+    moves = rename.check_moves(ROOT, pairs, set(units))
+    by_id = {entry["symbol"]: entry for entry in functions}
+    segments = mapped_subsegments("us", "game")
+    overlays = load_json(OVERLAYS_FILE)
+    origin = int(overlays["overlays"]["game"]["vram"], 0)
+    _, code_end = validate_code_ranges(overlays)["game"]["us"]
+    maintained: set[str] = set()
+    text_tails: dict[str, int] = {}
+    edits: dict[Path, bytes | None] = {}
+    affected = []
+    for old, new in moves.items():
+        unit = units[old]
+        if set(unit["regions"]) != {"us"} or unit["integration"] not in {"c", "mixed"}:
+            raise ProjectStateError(f"expected a reviewed integrated US GAME unit: {old}")
+        start, end = (int(unit["regions"]["us"][key], 0) for key in ("start", "end"))
+        mapped = old.removeprefix("src/").removesuffix(".c")
+        if ([row for row in segments if row[2] == mapped or start <= row[0] < end] != [(start, "c", mapped)]
+                or end > code_end or any(name == new[4:-2] for _, _, name in segments)):
+            raise ProjectStateError(f"ambiguous or stale US map for {old}")
+        members = [by_id[name] for name in unit["functions"]]
+        owned = [entry for entry in functions if entry["source"] == old]
+        addresses = [int(entry["regions"]["us"]["vram"], 0) - origin for entry in members]
+        if (Counter(unit["functions"]) != Counter(entry["symbol"] for entry in owned)
+                or any(entry["overlay"] != "game" for entry in members)
+                or addresses != sorted(set(addresses)) or addresses[0] != start or addresses[-1] >= end):
+            raise ProjectStateError(f"inconsistent member inventory or range for {old}")
+        for entry, address, limit in zip(members, addresses, [*addresses[1:], end]):
+            stop = address + entry["regions"]["us"].get("size_bytes", 0)
+            if stop > limit:
+                raise ProjectStateError(f"member exceeds its span in {old}: {entry['symbol']}")
+            # Maintained routines must cover the unit up to its end or the
+            # start of its reviewed .text data tail, with no internal gaps.
+            if unit["integration"] == "mixed" and stop < limit:
+                if limit != end or stop <= address or stop % 4:
+                    raise ProjectStateError(f"gap in maintained assembly: {old}")
+                text_tails[mapped] = stop
+        path = ROOT / old
+        assembly = []
+        if unit["integration"] == "mixed":
+            if any(entry["regions"]["us"]["state"] != "original_asm" for entry in members):
+                raise ProjectStateError(f"cannot move unfinished or partially mixed unit: {old}")
+            maintained.add(path.stem)
+            assembly = [entry["regions"]["us"]["symbol"] for entry in members]
+            edits[(ROOT / new).with_suffix(".s")] = path.with_suffix(".s").read_bytes()
+            edits[path.with_suffix(".s")] = None
+        elif path.with_suffix(".s").exists():
+            raise ProjectStateError(f"unexpected assembly sibling for {old}")
+        text = path.read_bytes().decode("utf-8")
+        reference = unit["boundary_evidence"]["us"]["reference"]
+        edits[ROOT / new] = rename.source_text(text, old, new, reference, assembly).encode("utf-8")
+        edits[path] = None
+        unit["source"] = new
+        affected.extend(unit["functions"])
+
+    inputs = rename.build_inputs(
+        ROOT, moves, maintained, text_tails, game_placement_pattern(None, r"\.(?:rodata[\w.]*|data)"))
+    edits.update({path: text.encode("utf-8") for path, text in inputs.items()})
+    function_data = load_json(FUNCTIONS_FILE)
+    for entry in function_data["functions"]:
+        if entry.get("source") in moves:
+            entry["source"] = moves[entry["source"]]
+
+    paths = [*edits, FUNCTIONS_FILE, SOURCE_UNITS_FILE, SUMMARY_FILE, DOCUMENT_FILE]
+    for path in paths:
+        if path.resolve() != ROOT.resolve() / path.relative_to(ROOT):
+            raise ProjectStateError(f"refusing symlinked rename path: {path}")
+    if not dry_run:
+        snapshots = {path: path.read_bytes() if path.exists() else None for path in paths}
+        try:
+            for path, content in edits.items():
+                if content is None:
+                    path.unlink()
+                else:
+                    path.write_bytes(content)
+            write_json(FUNCTIONS_FILE, function_data)
+            write_json(SOURCE_UNITS_FILE, unit_data)
+            _, updated = validate_project()
+            render_progress(updated)
+        except BaseException:
+            for path, snapshot in snapshots.items():
+                if snapshot is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    path.write_bytes(snapshot)
+            raise
+
+    for old, new in moves.items():
+        print(f"{old} -> {new} ({len(units[old]['functions'])} members)")
+    action = "Would rename" if dry_run else "Renamed"
+    print(f"{action} {len(moves)} GAME units ({len(affected)} members). "
+          "Review documentation, header comments and test fixtures. Recheck C members with diff, "
+          "then verify-batch all members.")
+
+
 def merge_source_units(args: argparse.Namespace) -> None:
     """Merge adjacent reviewed units proven to be one original object.
 
@@ -4903,6 +5012,9 @@ def parse_args() -> argparse.Namespace:
         action="append",
         help="replace a contained legacy raw source-unit record that has no reviewed boundary evidence",
     )
+    rename_parser = subparsers.add_parser("rename-source-units")
+    rename_parser.add_argument("--move", nargs=2, action="append", required=True, metavar=("OLD", "NEW"))
+    rename_parser.add_argument("--dry-run", action="store_true")
     withdraw_unit_parser = subparsers.add_parser("withdraw-source-unit")
     withdraw_unit_parser.add_argument("--source", required=True)
     split_unit_parser = subparsers.add_parser("split-source-unit")
@@ -5017,6 +5129,8 @@ def main() -> int:
             record_region_size(args)
         elif args.command == "register-source-unit":
             register_source_unit(args)
+        elif args.command == "rename-source-units":
+            rename_source_units(args)
         elif args.command == "withdraw-source-unit":
             withdraw_source_unit(args)
         elif args.command == "split-source-unit":

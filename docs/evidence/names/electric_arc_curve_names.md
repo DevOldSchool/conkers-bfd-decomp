@@ -4,7 +4,7 @@
 
 These US names await review.
 
-Check [the electric arc source](../../../src/game/game_133190.c)
+Check [the electric arc source](../../../src/game/electric_arcs.c)
 from electric_arc_create through electric_arc_release. An
 arc instance carries both a curve and the state needed to
 keep its start attached.

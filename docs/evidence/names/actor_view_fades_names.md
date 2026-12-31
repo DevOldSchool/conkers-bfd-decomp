@@ -16,7 +16,7 @@ at 15, bit i selects fading out in view i. Bit i + 4 makes the
 next change immediate. Mode 10 sets this high bit. The view update
 steps by 50 or jumps to the target on a camera snap. The getter
 multiplies by the actor opacity and shifts by eight except that
-255 times 255 gives 255. The [draw code](../../../src/game/game_58F80.c)
+255 times 255 gives 255. The [draw code](../../../src/game/actor_draw_and_pose.c)
 also copies view flags from a parent.
 
 | Was | Name | Evidence |
@@ -48,8 +48,8 @@ Both names describe this use only.
 
 See the two calls from the
 [player](../../../src/game/game_79F10.c) and
-[object](../../../src/game/game_FBBF0.c) code and the
-[fire implementation](../../../src/game/game_1C1150.c).
+[object](../../../src/game/rideable_actor.c) code and the
+[fire implementation](../../../src/game/actor_impact_effects.c).
 The target must have an extension with byte 0x1AC clear.
 The caller passes 1 for damage.
 

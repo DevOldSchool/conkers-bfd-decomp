@@ -5,13 +5,13 @@
  * Data-only source file: US GAME .rodata 0x800A9020-0x800A9268 (584 bytes, placed with the eight zero
  * bytes up to 0x800A9270).
  * Original file unknown. The six tables are one object's whole .rodata: they start on a 16-byte address where
- * the literals of game_1D8DE0 end, and eight zero bytes after the last one reach the 16-byte address where
- * the placed .rodata of game_1D9F10 starts. The tables of the two readers interleave, and both index the
+ * the literals of actor_liquid_spray end, and eight zero bytes after the last one reach the 16-byte address where
+ * the placed .rodata of climb_rope_and_rider starts. The tables of the two readers interleave, and both index the
  * first one, so they are not two objects' tables one after the other.
- * Candidates: game_1D92F0 and game_1D9A00 as one original object; either of the two, with the other
- * reading its tables as externs; or game_1D92B0, which links before them and reads none of it. Neither
+ * Candidates: surface_splash_trails and splash_drops_and_beam_scale as one original object; either of the two, with the other
+ * reading its tables as externs; or body_drip_stop, which links before them and reads none of it. Neither
  * reader has literals of its own.
- * Read by: game_1D92F0 (surface_splash_create, surface_splash_emit_trail), game_1D9A00 (surface_splash_emit_drop).
+ * Read by: surface_splash_trails (surface_splash_create, surface_splash_emit_trail), splash_drops_and_beam_scale (surface_splash_emit_drop).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
@@ -40,7 +40,7 @@ const SurfaceSplashTrailStyle gSurfaceSplashTrailStyles[5] = {
 /* The second burst of each kind. */
 const SurfaceSplashRange gSurfaceSplashDropRanges[5] = { { 10.0f, 10, 0 }, { 10.0f, 15, 10 }, { 10.0f, 15, 5 },
     { 10.0f, 15, 5 }, { 5.0f, 15, 10 } };
-/* The emitter of the second burst (surface_splash_emit_drop of game_1D9A00). The first four bytes of a row, 0, 10, 0
+/* The emitter of the second burst (surface_splash_emit_drop of splash_drops_and_beam_scale). The first four bytes of a row, 0, 10, 0
  * and 25 in every row, are not read. */
 const SurfaceSplashDropStyle gSurfaceSplashDropStyles[5] = {
     { { 0, 10, 0, 25 }, -63, 50, 5.19f, 9.849999f, 40, 30, 100, 155, { 0 }, 49.0f, 105.5f, -1.0780001f,

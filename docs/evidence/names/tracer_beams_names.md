@@ -4,14 +4,14 @@
 
 These US names await review.
 
-[The stream](../../../src/game/game_113D60.c) builds a direction of
-length five and passes it to [the constructor](../../../src/game/game_113480.c).
-[The beam allocator](../../../src/game/game_169510.c) copies the 0x58-byte
+[The stream](../../../src/game/tracer_streams_and_blasts.c) builds a direction of
+length five and passes it to [the constructor](../../../src/game/tracer_beam_create.c).
+[The beam allocator](../../../src/game/quad_and_beam_effects.c) copies the 0x58-byte
 packet at offset 0x18. It puts the 0x30-byte impact record after
 the 0x110-byte beam. Its two update indices are 15 and 21, its expiry
 index is zero and its vertex index is 15.
 
-[The first update](../../../src/game/game_1136E0.c) uses the vector
+[The first update](../../../src/game/tracer_beam_vertices_and_impact.c) uses the vector
 at 0x40 for movement and the float at 0x50 as the speed scale.
 The vertex callback uses that same vector to extend the strip
 backwards. It multiplies by the length parameter at 0x30 without
@@ -28,7 +28,7 @@ normalising the vector.
 
 ## Surface crossing
 
-[`collision_cast_ray`](../../../src/game/game_D9E70.c) at 0x150AC9C0
+[`collision_cast_ray`](../../../src/game/collision_raycast.c) at 0x150AC9C0
 stores the triangle pointer at the destination of argument 6. From
 0x150AD200 it takes argument 7 and copies three XYZ triples of signed
 halfwords. Here that starts at payload offset 0x14 and spans the

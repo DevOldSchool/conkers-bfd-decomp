@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[The camera update](../../../src/game/game_11FB50.c) supplies 1 for the two special cases and 0 on the restore path. The helper ignores its first argument.
+[The camera update](../../../src/game/camera_update_haunted_house.c) supplies 1 for the two special cases and 0 on the restore path. The helper ignores its first argument.
 
-[The event dispatcher](../../../src/game/game_C8950.c) subtracts one from the descriptor's high nibble to select a [command handler](../../../src/game/data/game_data_80088420.c). Descriptors starting with 0x4 use slot 3. [The zone handler](../../../src/game/game_CD860.c) passes commands 0 and 1 to zone_set_disabled with the same value. The low twelve bits select the zone.
+[The event dispatcher](../../../src/game/task_scripts.c) subtracts one from the descriptor's high nibble to select a [command handler](../../../src/game/data/game_data_80088420.c). Descriptors starting with 0x4 use slot 3. [The zone handler](../../../src/game/event_zone.c) passes commands 0 and 1 to zone_set_disabled with the same value. The low twelve bits select the zone.
 
 ## Zone commands
 

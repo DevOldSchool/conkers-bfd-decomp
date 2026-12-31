@@ -2,7 +2,7 @@
 
 [Names and their evidence](README.md) · [Handler table boundaries](../boundaries/game/families/game_raw_descriptor_callback_families.md)
 
-These US names await review. The [interpreter](../../../src/game/game_DAFA0.s)
+These US names await review. The [interpreter](../../../src/game/event_script_interpreter.s)
 uses bits 12–15 of the descriptor to select a class. For nonzero classes
 the [handler tables](../../../src/game/data/game_data_80088420.c) use the
 class minus one as the index. Native functions 3 and 4 receive a descriptor
@@ -30,14 +30,14 @@ The table below groups corresponding slots across all four arrays.
 A dash means a null slot. Class 12 has no identified subject. The class 15
 native 4 stub has no established purpose. The [event interpreter notes](event_vm_dispatch_names.md)
 identify them by table, class and observed behavior.
-The [C entry points](../../../src/game/game_C8950.c) supply the descriptor,
+The [C entry points](../../../src/game/task_scripts.c) supply the descriptor,
 operation and extra arguments in consecutive words.
 
 ## Zone tests and warps
 
-The [actor check](../../../src/game/game_CDE80.c) treats zero as a hit,
+The [actor check](../../../src/game/zone_triggers.c) treats zero as a hit,
 including a plane crossing. The script query and the stationary point
-wrapper convert hits to one. The [bounds builder](../../../src/game/game_44C40.c)
+wrapper convert hits to one. The [bounds builder](../../../src/game/task_and_zone_setup.c)
 splits the always-tested mask from volumes that can share an overlap mask.
 A cached bound narrows the search. The hit mask records its result.
 
@@ -101,7 +101,7 @@ A cached bound narrows the search. The hit mask records its result.
 | `func_1509E730` | `event_command_music` | Class 10 changes tunes, volume and channel volume, jumps to markers and pauses playback. |
 | `func_1509E8A0` | `event_query_music` | Class 10 reads the successor and synchronization state of a tune. |
 | `func_1509D180` | `event_create_effect` | Class 14 branches to effect constructors, including the drifting model emitter. |
-| `func_1509D780` | `event_dispatch_effect_native_4` | Class 14 of native function 4 branches by effect type and sends several distinct light events. Case 41 triggers camera shake, smoke and sparks in game_1188E0.c. |
+| `func_1509D780` | `event_dispatch_effect_native_4` | Class 14 of native function 4 branches by effect type and sends several distinct light events. Case 41 triggers camera shake, smoke and sparks in tank_factory_shot_tests.c. |
 | `func_1509D8FC` | `event_command_effect` | Class 14 commands include stopping a flame jet, sending beam events and disabling point lights. |
 | `func_1509DBBC` | `event_query_effect` | Class 14 scans effect lists and tests animated model effect types. |
 | `func_1509DFC4` | `event_command_match_and_spring` | Class 15 covers the match timer, bot tables, match items, HUD operations and both linear and angular springs. |
@@ -142,7 +142,7 @@ A cached bound narrows the search. The hit mask records its result.
 
 ## Task scripts and dependencies
 
-The [dependency walker](../../../src/game/game_C9EC0.c) handles prerequisites
+The [dependency walker](../../../src/game/chapter_tasks.c) handles prerequisites
 recursively. Related tasks use a separate repeated sweep. The small
 wrapper at `0x1509CC94` retains its address name because the C declaration
 does not establish how the caller's task ID reaches the recursive walk.

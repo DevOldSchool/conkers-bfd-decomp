@@ -8,9 +8,9 @@ These US names await review.
 callers share texture slot 39 in
 [gTextureSources](../../../src/game/data/game_data_80090150.c).
 They do not all use the same callback table. The slot numbers below
-refer to the [timer](../../../src/game/game_1765E0.c),
+refer to the [timer](../../../src/game/timed_effects.c),
 [moving](../../../src/game/game_1944C0.c) or
-[sprite](../../../src/game/game_15D730.c) tables as indicated.
+[sprite](../../../src/game/sprite_effects.c) tables as indicated.
 
 ## Timed spark emitters
 
@@ -42,8 +42,8 @@ the limit is set to -9999.
 
 ## Spark fade thresholds
 
-The [moving](../../../src/game/game_1D4AC0.c) and
-[sprite](../../../src/game/game_1D0840.c) callbacks use the same
+The [moving](../../../src/game/trail_sparks_and_debris_expiry.c) and
+[sprite](../../../src/game/missile_smoke_and_exhaust.c) callbacks use the same
 [six halfwords](../../../include/game_effects.h). The moving
 payload follows 0x50 bytes and the sprite payload follows 0xA8.
 The size change is a signed increment times elapsed ticks. The
@@ -58,7 +58,7 @@ alpha and colour values come directly from the remaining timer.
 
 ## Particle streams
 
-[The spread and cone paths](../../../src/game/game_17CAF0.c)
+[The spread and cone paths](../../../src/game/particle_spread_and_emission.c)
 pass the ranges in [ParticleSpreadConfig](../../../include/game_objects.h)
 or its angle-based extension. The additional eight bytes in the
 latter are a base and range for each angle. The spherical routine
@@ -69,7 +69,7 @@ For particle i in a stream of n the intended speed factor is
 1 - i/n and the size is the starting size plus i/n of the growth.
 The implementation accumulates this fraction in single precision.
 The first burst uses a smaller maximum capacity and lifetime than
-[the second](../../../src/game/game_1D0600.c). Their lifetime ranges
+[the second](../../../src/game/particle_stream_burst.c). Their lifetime ranges
 overlap. Both use the sprite position plus its offset when bit
 0x1000 is set. The threshold and step for intensity are independent
 of the usual sprite alpha fade.
@@ -93,10 +93,10 @@ of the usual sprite alpha fade.
 
 [The blood trail](../../../src/game/effects/blood.c) supplies a
 position, three frame deltas and the trail pointer. Both the
-[black sprite](../../../src/game/game_1E58B0.c) and the
-[red sprite](../../../src/game/game_1E9820.c) add a multiple of
+[black sprite](../../../src/game/rocket_ribbon_and_smoke.c) and the
+[red sprite](../../../src/game/blood_trail_red_sprite.c) add a multiple of
 the negative displacement per time step to a random velocity.
-The [owner check](../../../src/game/game_1E9A30.c) uses the first
+The [owner check](../../../src/game/projectile_trails_and_twin_jets.c) uses the first
 word of the extra area for an actor pointer.
 
 | Was | Name | Evidence |

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The camera](../../../src/game/game_157840.c) chooses a screen row from the projection of its look-at point. With mode bit 8 set and a valid row, [level_draw](../../../src/game/game_138B40.c) can copy it into the camera's own buffer. This copy spans the screen width.
+[The camera](../../../src/game/camera_obstacle_scan.c) chooses a screen row from the projection of its look-at point. With mode bit 8 set and a valid row, [level_draw](../../../src/game/level_draw.c) can copy it into the camera's own buffer. This copy spans the screen width.
 
 The point sampler runs only for view zero. Its first loop consumes slots tagged with the current framebuffer index plus one. It takes the first depth pixel, decodes it with gDepthEncodings and compares it with the stored projection. The absolute difference must be less than 300 for the colour to be accepted. Its second loop changes state 3 to the framebuffer tag, puts 0xFFFF in the first depth cell and only issues a copy for coordinates inside the view.
 

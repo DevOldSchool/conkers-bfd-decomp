@@ -4,11 +4,11 @@
 
 These US names await review.
 
-The [Cog Land initializer](../../../src/game/game_3CE80.c) copies the current lighting after making the ropes and placing the emitters. Each copy widens a byte to a float. These names describe the source and time of the copies. No direct C reader establishes a later use.
+The [Cog Land initializer](../../../src/game/level_init_cog_land.c) copies the current lighting after making the ropes and placing the emitters. Each copy widens a byte to a float. These names describe the source and time of the copies. No direct C reader establishes a later use.
 
-Timer expiry callback 1 reads the [drip payload](../../../src/game/game_1C0840.c) immediately after the 0x28-byte timer. The emitter has three signed coordinates, an impact height and a mode. Mode 1 requests a ripple on impact, while mode 2 also makes the falling sprite but skips the ripple. A height of -10000 overrides the mode and places the impact 200 units below the start.
+Timer expiry callback 1 reads the [drip payload](../../../src/game/drip_sprites.c) immediately after the 0x28-byte timer. The emitter has three signed coordinates, an impact height and a mode. Mode 1 requests a ripple on impact, while mode 2 also makes the falling sprite but skips the ripple. A height of -10000 overrides the mode and places the impact 200 units below the start.
 
-The scene header's initializer is row 11. Its level update is [row 8](../../../src/game/game_F4D20.c), which reads the camera position for the current view. The camera update is a separate callback.
+The scene header's initializer is row 11. Its level update is [row 8](../../../src/game/cog_land_gears.c), which reads the camera position for the current view. The camera update is a separate callback.
 The upper music region tests integer camera coordinates. Y must be at least 2301 and horizontal distance from (-2418, 1775) must be strictly below 1200. Only a change of region sends the transition calls. The strip emitter uses the same center with a radius of 900 and requires Y below 1583.
 
 ## Cog Land
@@ -27,7 +27,7 @@ The upper music region tests integer camera coordinates. Y must be at least 2301
 
 ## Tile origins
 
-[Poo Boss](../../../src/game/game_FC9E0.c) and [U Bend](../../../src/game/game_FE340.c) use level update rows 20 and 19. The draw function emits two G_SETTILESIZE commands. The SDK's gDPSetTileSize puts upper left S and T in the first word of command 0xF2. The tile numbers in the second words are 0 and 1. The [level draw](../../../src/game/game_138B40.c) calls this for Poo Boss. The [placed object draw](../../../src/game/game_13F9D0.c) calls it when effect flag 0x200 is set.
+[Poo Boss](../../../src/game/poo_boss_and_cutscene_markers.c) and [U Bend](../../../src/game/u_bend_and_split_spray.c) use level update rows 20 and 19. The draw function emits two G_SETTILESIZE commands. The SDK's gDPSetTileSize puts upper left S and T in the first word of command 0xF2. The tile numbers in the second words are 0 and 1. The [level draw](../../../src/game/level_draw.c) calls this for Poo Boss. The [placed object draw](../../../src/game/game_13F9D0.c) calls it when effect flag 0x200 is set.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

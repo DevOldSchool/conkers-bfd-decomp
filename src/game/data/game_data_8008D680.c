@@ -5,14 +5,14 @@
 /*
  * Data-only source file: US GAME .data 0x8008D680-0x8008D68C (12 bytes, placed with the zero word up
  * to 0x8008D690).
- * Original file unknown. The two tables fill one 16-byte block between the placed .data of game_1BC650,
+ * Original file unknown. The two tables fill one 16-byte block between the placed .data of character_fire,
  * which ends at 0x8008D680 with gCharacterFireUpdateCallbacks, and the point records of
- * game_data_8008D690.c. game_1BC650's end was put there as the nearest 16-byte address, not by content.
- * Candidates: the object that holds game_1BC650's .data (one original object with game_1BA670 and
- * game_1BB950, see game_data_800A7460.c), of which this block would be the tail; or an object that holds
- * game_1BDA00, of which it would be the whole .data. No code padding separates the units from game_1BA670
- * to game_1BDB90, so the code does not decide. The unit boundaries are not changed here.
- * Read by: game_1BC650 (gCharacterFireExpiredCallbacks), game_1BDA00 (gCharacterFireEventCallbacks).
+ * game_data_8008D690.c. character_fire's end was put there as the nearest 16-byte address, not by content.
+ * Candidates: the object that holds character_fire's .data (one original object with joint_emitter_presets and
+ * joint_emitter_release_and_smoke, see game_data_800A7460.c), of which this block would be the tail; or an object that holds
+ * character_fire_damage, of which it would be the whole .data. No code padding separates the units from joint_emitter_presets
+ * to fire_source_and_emitter_stop, so the code does not decide. The unit boundaries are not changed here.
+ * Read by: character_fire (gCharacterFireExpiredCallbacks), character_fire_damage (gCharacterFireEventCallbacks).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

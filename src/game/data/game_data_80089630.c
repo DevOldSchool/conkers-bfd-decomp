@@ -4,12 +4,12 @@
 /*
  * Data-only source file: US GAME .data 0x80089630-0x80089670 (64 bytes).
  * Original file unknown. The table stands after the camera shake presets and
- * directly before the .data of game_15D6E0; none of its four readers has
+ * directly before the .data of level_camera_updates; none of its four readers has
  * .data next to it.
- * Candidates: a unit linked from game_157840 to game_15D6E0 without .data of
+ * Candidates: a unit linked from camera_obstacle_scan to level_camera_updates without .data of
  * its own, or an object of its own.
- * Read by: game_157840 (camera_scan_depth), game_16DC80 (flare_beam_build_vertices),
- * game_1A11B0 (depth_samples_process) and game_1AB530 (flare_project_and_decode_depth).
+ * Read by: camera_obstacle_scan (camera_scan_depth), flare_beams (flare_beam_build_vertices),
+ * depth_samples (depth_samples_process) and flare_sprites (flare_project_and_decode_depth).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

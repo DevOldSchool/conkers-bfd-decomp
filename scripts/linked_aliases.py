@@ -923,7 +923,7 @@ def game_rodata_split_placements(root: Path, source: str,
     script = path.read_text()
     if re.search(r"\*" + re.escape(stem) + r"\.o\(\.rodata\)", script):
         return None
-    prefix = stem.removeprefix("game_").lower()
+    prefix = split_game_rodata.section_prefix(stem)
     placements = []
     for item in layout[1]:
         offset, size = item[0], item[1]
@@ -1186,7 +1186,7 @@ def prepare_game(root: Path, source: str, candidate: Path, reference: Path, asse
         linked_path.write_bytes(split_bytes)
         linked_object = Object32(split_bytes)
         placements = {section: (address, 4) for section, address, _, _ in split}
-        prefix = Path(source).stem.removeprefix("game_").lower()
+        prefix = split_game_rodata.section_prefix(Path(source).stem)
         current_symbols = dict(current_symbols)
         for _, address, _, offset in split:
             name = f"__game_rodata_{prefix}_{offset:x}_base"

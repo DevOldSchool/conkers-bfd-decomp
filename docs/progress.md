@@ -69,9 +69,10 @@ slightly from objdiff's byte counts; see
 
 ## Naming counts
 
-The same output lists how many US functions and globals have a name. It is a count of
-names, not of matched code or of names that were reviewed. `python3
-scripts/naming_progress.py` prints it alone. It reads tracked files only.
+The same output lists the naming counts for US functions, globals and GAME
+source files. These counts track descriptive names independently of byte
+matching and review status. Run `python3 scripts/naming_progress.py` to see
+just these counts. It reads tracked files only.
 
 - **Functions:** every entry of `progress/functions.json`. One is named when its US
   symbol is not `func_` and an address. SDK functions count as named, because they
@@ -82,6 +83,13 @@ scripts/naming_progress.py` prints it alone. It reads tracked files only.
   other files still use an address alias. Function addresses and compiler jump
   tables (`jtbl_`) are excluded. Some `D_` names point inside a larger object,
   so this total falls when objects are merged.
+- **GAME files** count each US source unit under `src/game/` in
+  [the source inventory](../progress/source_units.json) once, including
+  subdirectories. A filename of the form `game_<hex address>.c` is unnamed.
+  A unit with a maintained assembly file still counts once. Unregistered
+  data files and headers are outside this count. The
+  [GAME filename index](evidence/names/game_source_files.md) maps earlier
+  address names to current files.
 
 Struct members, types and locals are not counted. Percentages are rounded down.
 
@@ -98,8 +106,8 @@ awarding any names.
 - A local numeric `.equ` with the same value as its address spelling
   supplies a constant in that assembly file. Exported names, symbolic
   expressions and references in other files still count. The eight additional
-  constants are the [display-list increments](../src/game/game_128970.s)
-  `20000008` and `20000040`, the [uncached base and store offsets](../src/game/game_D3D10.s)
+  constants are the [display-list increments](../src/game/sky_visible_points.s)
+  `20000008` and `20000040`, the [uncached base and store offsets](../src/game/upright_sprite_draw.s)
   `A0000000`, `A0000010`, `A0000020` and `A0000030`, and the two cache loop
   limits. [Page writeback](../src/main/init_5AB0.s) ends at the last data cache
   line (`80000FF0`). [Fault handling](../src/main/init_71D0.s) uses
@@ -111,7 +119,7 @@ awarding any names.
   `8002D810`, `8002DC10`, `80031C10` and `80043ED0`. US uses
   `gIdleThreadStack`, `gMainThreadStack`, `gIdleThread` and `gGamePageTable`.
 
-The README badges show both totals. The **Naming badges** workflow counts again after
+The README shows all three percentages. The **Naming badges** workflow counts again after
 each push to main and puts the result on the `badges` branch, so no pull request has to
 update a number. See [continuous integration](ci.md#naming-badges).
 

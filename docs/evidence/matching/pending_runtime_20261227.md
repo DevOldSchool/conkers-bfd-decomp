@@ -8,7 +8,7 @@ attempts. No ruling changed.
 
 ## Two branches that survived in US
 
-In [camera_move_aim](../../../src/game/game_14D110.c)
+In [camera_move_aim](../../../src/game/camera_aim.c)
 (`func_15120158`), the US code calls
 `math_angle_difference` at 0x15120524, takes the absolute value at
 0x15120534 and compares it to 0.01 at 0x1512053C. The branch-likely at
@@ -20,7 +20,7 @@ The other arm sets two fields and jumps from 0x15120564 to 0x1512124C,
 the same destination reached from 0x151206B0. A label at the end of the
 mode 1 arm skips the distance check and spring updates. IDO threads that
 jump through the enclosing join, as it does for the local exits in
-[15191980 and 15191A84](../../../src/game/game_1BDC20.c).
+[15191980 and 15191A84](../../../src/game/body_drips.c).
 This preserves the actual empty comparison under the December 17 ruling
 and removes the invented `&& FALSE`. The first probe with this local
 exit matched all 4,920 bytes.
@@ -35,7 +35,7 @@ function pending.
 
 ## Light fade
 
-In [func_150C73E0](../../../src/game/game_F4890.c), the random arm reloads
+In [func_150C73E0](../../../src/game/attachment_light_brightness.c), the random arm reloads
 the attachment countdown after `random_u32`. The next arm subtracts 60
 at 0x150C74BC and divides by 240. The earlier C had a local copy of the
 countdown and an empty test on the resulting fraction.
@@ -49,7 +49,7 @@ matters. The ROM loads this constant into `$f2` at 0x150C7518, while
 
 ## Sound key
 
-[func_151BB0E0](../../../src/game/game_1E73B0.c) reads the packed key at
+[func_151BB0E0](../../../src/game/vehicle_and_projectile_effects.c) reads the packed key at
 0x151BB118. Bits 0–6 hold the previous motion state, bit 7 the direction
 of the volume change, bits 8–15 the level and bits 16–27 the timer.
 The function packs the updated fields back into the key before it returns.

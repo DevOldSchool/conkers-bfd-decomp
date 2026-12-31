@@ -20,7 +20,7 @@ families' unexplained bytes.
 
 ## Native ownership
 
-`1503D774` (`src/game/game_6A3D0.c`) is the only loader. It returns early
+`1503D774` (`src/game/model_resources.c`) is the only loader. It returns early
 when `D_800D1C90[model]` is set, then calls `1502B6BC` at `1503D7C8` with
 relocation count 2 (`1503D7A0`), path depth 2 (`1503D7C0`), bank `0x11`
 (`1503D7B8`) and the model index. `1502B6BC` walks the indexed table at
@@ -54,8 +54,8 @@ from the checksum-validated ROM).
 | `04`, `05` | u8 | `lbu` `15083A68`, `15083A74`; also `150844D8`, `150844E0`, `1506BF9C`, `1506BFAC` | model-list count and `D_80086CAC` list selector |
 | `06` | s16 | `lh` `1508386C`, `15026400` | converted to float, actor `C8` |
 | `08..0D` | u8 × 6 | `lbu 8(base)` `1502F0D8`, `lbu 10(base)` `1502F130` | two three-byte blink rows; base is `defaults + 3*channel (+ blink code)` |
-| `0E` | u16 | `lhu` `1502E5FC`, `1503574C`, `15080E68`, `1508126C`, `15083C60`, main `800110A8` | converted to float and scaled; `radius` in `src/game/game_AE1D0.c` |
-| `10` | s16 | `lh` `1502E63C`, `15035768`, `1506260C`, `15080E8C`, `15081230` | converted to float and scaled; `height` in `src/game/game_AE1D0.c` |
+| `0E` | u16 | `lhu` `1502E5FC`, `1503574C`, `15080E68`, `1508126C`, `15083C60`, main `800110A8` | converted to float and scaled; `radius` in `src/game/actor_hit_spheres.c` |
+| `10` | s16 | `lh` `1502E63C`, `15035768`, `1506260C`, `15080E8C`, `15081230` | converted to float and scaled; `height` in `src/game/actor_hit_spheres.c` |
 | `12` | u8 | `lbu` `15083A48`, `15083894` | copied to actor byte `05` |
 | `14` | s16 | `lh` `15060C2C` | float, times actor scale `150` (`15060BE0`) |
 | `17` | u8 | `lbu` `150573B4`, `15057824`, `15076A2C` | multiplied by three in `15056B08` |
@@ -65,7 +65,7 @@ from the checksum-validated ROM).
 | `20`, `22`, `24` | s16 | `lh` `15062C18`, `15062C3C`, `15062C60` | scaled by actor `14C`/`150` (`15062BDC`) |
 | `26` | u8 | `lbu` `1503A100` | 64-byte matrix slot index |
 | `27` | u8 | `lbu` `15060C30` | 64-byte matrix slot index |
-| `28` | u8 | `lbu` `1505347C`, `15053634` | `flags` in `src/game/game_808E0.c` |
+| `28` | u8 | `lbu` `1505347C`, `15053634` | `flags` in `src/game/actor_death.c` |
 | `29` | u8 | `lbu` `15083AA4`, `1502DD14`, `1502DD44` | `D_80084230` selector, counted from 1 (0 for none) |
 | `2A` | u16 | `lhu` `150839F0` | default for actor halfword `10` |
 | `2C..2F` | s8 × 4 | `lb` `1503B3C0`, `1503B3C4`, `1503B46C`, `1503B468` | converted to float factors (`1503A830`) |
@@ -84,7 +84,7 @@ The blink rows need one remark. `1502F01C` loops over two channels
 (`1502F0A8`, `slti 0xA` on the `lbu` code). The second load uses displacement
 10 with no code, that is, the third byte of the row. Stride three and two
 channels define the six row bytes `08..0D`, the matched C view
-`u8 choices[2][3]` (`src/game/game_58F80.c`). The indexed load
+`u8 choices[2][3]` (`src/game/actor_draw_and_pose.c`). The indexed load
 (`lbu 8(t3)` at `1502F0D8`, address `defaults + 3*channel + code`) is bounded
 only by the code being below ten, so it can address `defaults+08..+14`: channel
 0 reaches `08..11` and channel 1 `0B..14`. That reach includes the zero lane

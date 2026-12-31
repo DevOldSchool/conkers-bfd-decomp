@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [creator](../../../src/game/game_1E26F0.c) selects draw slot 1 and event set 0x15. The [two tables](../../../src/game/game_1765E0.c) point to the strand draw and event routines. The creator forwards the event key to the fifth argument of effect_create.
+The [creator](../../../src/game/actor_pair_strand.c) selects draw slot 1 and event set 0x15. The [two tables](../../../src/game/timed_effects.c) point to the strand draw and event routines. The creator forwards the event key to the fifth argument of effect_create.
 
 The renderer checks each stored key against its actor's unique_id. Event 0x2D swaps both the actor and its key. The offset and joint index stay with the start or end of the strand. The renderer subtracts start from end and advances by a tenth of that vector for each of ten quads.
 

@@ -4,21 +4,21 @@
 
 These US names await review.
 
-[sky_init_level](../../../src/game/game_2DF70.c) interprets
+[sky_init_level](../../../src/game/level_geometry.c) interprets
 the scene header. The mode selects a drawing function and the
 selection identifies the tiled backdrop within mode 4.
-[sky_draw_view](../../../src/game/game_13D350.c) supplies
+[sky_draw_view](../../../src/game/sky_render.c) supplies
 the camera position, pitch, yaw, roll and the draw limit for the
 current view. The handlers consume different subsets of those
 arguments.
 
 ## Backdrop modes
 
-[Mode 1](../../../src/game/game_126F60.c) calls the
-[point renderer](../../../src/game/game_128970.s) last.
+[Mode 1](../../../src/game/sky_points.c) calls the
+[point renderer](../../../src/game/sky_visible_points.s) last.
 Its C return type stays void. Mode 2 reads a different
 interpretation of the same pointer in
-[game_FECC0](../../../src/game/game_FECC0.c). The address
+[sky_gradient](../../../src/game/sky_gradient.c). The address
 label D_800DBE80 remains in use by the point assembly.
 
 | Was | Name | Evidence |

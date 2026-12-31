@@ -5,13 +5,13 @@
  * Data-only source file: US GAME .rodata 0x800A08F0-0x800A0990 (160 bytes).
  * Original file unknown. Three units read tables for the six rotating lights. The unused colour pairs
  * have no known reader. The tables start on a 16-byte address after the twelve zero bytes that end the object of
- * game_FEFF0's literal, and end on the 16-byte address where the placed .rodata of game_FFBA0 starts, with
+ * red_flicker_and_rock_solid_camera's literal, and end on the 16-byte address where the placed .rodata of beam_fan starts, with
  * no zero bytes between.
- * Candidates: game_FF0E0, which links first after game_FEFF0, has no literals and reads the first table;
- * an object that holds game_FF0E0 with game_FF5C0 or game_FF900, which link after it without .rodata;
- * game_FFBA0, whose own table and literals follow; or an object of its own. game_40490 and game_CA630
+ * Candidates: rotating_lights, which links first after red_flicker_and_rock_solid_camera, has no literals and reads the first table;
+ * an object that holds rotating_lights with strobe_light_effect or ambient_color_cycle, which link after it without .rodata;
+ * beam_fan, whose own table and literals follow; or an object of its own. zone_effect_setup and game_CA630
  * link far earlier and cannot own any of it.
- * game_FF0E0 reads gRotatingLightDirections. game_40490 reads gRotatingLightColors.
+ * rotating_lights reads gRotatingLightDirections. zone_effect_setup reads gRotatingLightColors.
  * game_CA630 reads gRotatingLightPresets.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
@@ -25,7 +25,7 @@ const f32 gRotatingLightDirections[6][3] = {
     { 0.0f, 0.0f, 10.0f },
     { 0.0f, 0.0f, -10.0f },
 };
-/* The colours of the six lights, which zone_create_rotating_lights of game_40490 gives the lights it creates for the effect. */
+/* The colours of the six lights, which zone_create_rotating_lights of zone_effect_setup gives the lights it creates for the effect. */
 const u8 gRotatingLightColors[6][3] = {
     { 255, 0, 0 }, { 255, 0, 0 },
     { 0, 255, 0 }, { 0, 255, 0 },

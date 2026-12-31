@@ -10,7 +10,7 @@ The source number is the index of a 12-byte record.
 [render_load_texture](../../../src/game/game_16EE20.c) looks up
 a cache key using the high 16 bits of the frame. It passes
 the frame shifted by eight to
-[texture_source_load_with_offset](../../../src/game/game_C2350.c).
+[texture_source_load_with_offset](../../../src/game/sprite_drawing.c).
 The resolver shifts by eight again for indirect images.
 The ordinary texture_source_load path supplies the frame
 directly to the resolver.
@@ -24,11 +24,11 @@ writes back the old owner key.
 ## Sprite frames
 
 Follow the packet through
-[sprite drawing](../../../src/game/game_15D730.c) or
+[sprite drawing](../../../src/game/sprite_effects.c) or
 [screen drawing](../../../src/game/game_182140.c).
 Two other index spaces matter here. Upright sprite vertices
 use [gEffectTextureSources](../../../src/game/game_1944C0.c).
-The [motion trail](../../../src/game/game_175250.c) uses
+The [motion trail](../../../src/game/trail_motion.c) uses
 gTrailMotionTextureIds through mode 2. Equal numbers on
 those paths do not identify these frames.
 
@@ -43,7 +43,7 @@ those paths do not identify these frames.
 
 ## Ground marks and beams
 
-[The two draw paths](../../../src/game/game_169510.c) use the
+[The two draw paths](../../../src/game/quad_and_beam_effects.c) use the
 quad texture and the beam descriptor texture respectively.
 Both skip 255.
 

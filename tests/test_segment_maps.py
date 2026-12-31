@@ -634,7 +634,7 @@ class SegmentMapTests(unittest.TestCase):
         ranges = {a: (b, kind, name) for (a, kind, name), (b, _, _) in zip(entries, entries[1:])}
         self.assertEqual((0x1F8870, "lib", "libultrare, main, .text"), ranges[0x1F7F60])
         self.assertEqual((0x1F7F60, "lib", "libultrare, decoder, .text"), ranges[0x1F3DE0])
-        self.assertEqual((0x4A5E0, "c", "game/game_778B0"), ranges[0x4A400])
+        self.assertEqual((0x4A5E0, "c", "game/math_pow"), ranges[0x4A400])
         self.assertEqual((0x1F9BF0, "lib", "libultrare, lib_46650, .text"), ranges[0x1F8CF0])
         from scripts.prepare_game_reference import raw_reference_map
         profile = yaml.safe_load(raw_reference_map((ROOT / "config/game/us.yaml").read_text()))
@@ -683,11 +683,11 @@ class SegmentMapTests(unittest.TestCase):
     def test_named_us_splits_keep_identity_after_source_integration(self) -> None:
         entries = segment_subsegments(ROOT / "config" / "game" / "us.yaml", "game")
         names = {offset: name for offset, _, name in entries if name is not None}
-        self.assertEqual("game/game_3BFD0", names[0xEB20])
-        self.assertEqual("game/game_1765E0", names[0x149130])
-        self.assertEqual("game/game_1A6300", names[0x178E50])
-        self.assertEqual("game/game_1BFC70", names[0x1927C0])
-        self.assertIn((0x149130, "c", "game/game_1765E0"), entries)
+        self.assertEqual("game/level_init_barn_inside", names[0xEB20])
+        self.assertEqual("game/timed_effects", names[0x149130])
+        self.assertEqual("game/scene_camera_threshold", names[0x178E50])
+        self.assertEqual("game/puff_restart", names[0x1927C0])
+        self.assertIn((0x149130, "c", "game/timed_effects"), entries)
 
         from scripts.prepare_game_reference import raw_reference_map
         profile = yaml.safe_load(raw_reference_map((ROOT / "config/game/us.yaml").read_text()))

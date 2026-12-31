@@ -149,7 +149,8 @@ guaranteed to refresh it.
 
 The **Naming badges** workflow runs on main pushes, or by hand from main. It runs
 `scripts/naming_progress.py` and replaces the `badges` branch with one commit that holds
-the two small JSON files the README badges read through shields.io. Its job has
+the three JSON files for functions, globals and GAME files. The README badges
+read them through shields.io. The publishing job has
 `contents: write`, the only workflow job that does, because it pushes that branch. It
 uses no ROM, no secret beyond the run's own token and no pull request code. Do not add a
 pull request trigger to it. The badges can lag main by a few minutes of caching.

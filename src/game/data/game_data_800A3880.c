@@ -4,12 +4,12 @@
 /*
  * Data-only source file: US GAME .rodata 0x800A3880-0x800A3C24 (932 bytes).
  * Original file unknown. The table stands after the last literal of
- * game_15F680 (0x800A3874) and before the first constant of effects/blood
+ * model_effects (0x800A3874) and before the first constant of effects/blood
  * (0x800A3C30), with zero bytes up to a 16-byte boundary on both sides, so it
- * is not part of game_15F680's object as that unit stands.
+ * is not part of model_effects's object as that unit stands.
  * Candidates: an object of its own between those two in link order, or a
- * second object holding game_15F680's later functions, which the table opens.
- * Read by: game_15F680 (model_resource_load_by_lookup_selector).
+ * second object holding model_effects's later functions, which the table opens.
+ * Read by: model_effects (model_resource_load_by_lookup_selector).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

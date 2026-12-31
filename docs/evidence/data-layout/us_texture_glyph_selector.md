@@ -30,7 +30,7 @@ frame index into `s1`:
 | `0xB1` | `lhu s1, 0(s7); sra t, s1, 8; div t, 10; mfhi s1` | `(phase >> 8) % 10`: 0..9 |
 
 `s7` is `&D_800CBD4E` (`0x15041958:0x1504195C`). `func_151749F8`
-(`src/game/game_1A1E50.c`) adds `D_800BE9E4 << 6` to that unsigned
+(`src/game/level_scenery_callbacks.c`) adds `D_800BE9E4 << 6` to that unsigned
 halfword on every update, so every value of bits 8 and 9 recurs.
 
 After the join at `0x15041E9C` the renderer passes `a1 = s2`
@@ -41,7 +41,7 @@ After the join at `0x15041E9C` the renderer passes `a1 = s2`
 above. Between the join and the call the only write to either register is
 `or s1, a2, zero` at `0x15041FCC`, after `a2` has been formed, and no
 instruction writes `s2`; the descriptor and frame chosen by the arm are the
-ones passed. The matched source in `src/game/game_C2350.c` shows what the
+ones passed. The matched source in `src/game/sprite_drawing.c` shows what the
 callee does with them:
 
 - `func_15095060` copies the descriptor into the upload record. For a pointer

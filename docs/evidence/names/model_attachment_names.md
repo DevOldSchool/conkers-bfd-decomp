@@ -9,17 +9,17 @@ and animation of its own.
 
 ## Reading the tables
 
-- [actor_detach_parts](../../../src/game/game_6B320.c) converts an actor
+- [actor_detach_parts](../../../src/game/detached_parts.c) converts an actor
   pointer to an array index. A group of −1 selects both full mask words.
   For a specific group the two masks come from the table for that kind.
   The three parent tables have 27, 31 and 45 entries in kind order.
   The names keep the kind numbers because the actor identities are
   unconfirmed.
-- [attachment_update_all](../../../src/game/game_5D2C0.c) looks up an
+- [attachment_update_all](../../../src/game/actor_attachments.c) looks up an
   actor by ID. It updates parents before children. Slot zero in the
   callback table is null. Each other entry takes an attachment and
   an actor. A nonzero result tells the update loop to destroy the node.
-- [attached_model_create](../../../src/game/game_6C960.c) passes addresses
+- [attached_model_create](../../../src/game/attached_models.c) passes addresses
   for joints and joint count to the same model loader used by rigid
   attachments. The matrix buffers belong to the animated model.
 - [The texture tables](../../../src/game/data/game_data_80090150.c) include
@@ -28,7 +28,7 @@ and animation of its own.
 
 ## Detached part motion
 
-The three [callback arrays](../../../src/game/game_6B320.c) select a
+The three [callback arrays](../../../src/game/detached_parts.c) select a
 launcher, a start handler and an update handler by kind. The first two
 kinds share an update handler. The mask and timer labels inside
 `gDetachedParts` are existing views into the first 16-byte slot. Each
@@ -70,13 +70,13 @@ subsequent actor advances by a full slot.
 
 ## Attachment lifetime and transforms
 
-The [list operations](../../../src/game/game_5D2C0.c) distinguish an
+The [list operations](../../../src/game/actor_attachments.c) distinguish an
 actor’s unique ID, an attachment ID and an occurrence among matching
 nodes. The ID lookup tries the supplied actor first and can fall back
 to another actor. Indexed removal checks the actor ID on every match.
 The matrix resolver follows the parent chain. The model buffers
-and animation state are in [game_6C960.c](../../../src/game/game_6C960.c).
-The assembly comment in `game_D5650.s` refers to the matrix builder by
+and animation state are in [attached_models.c](../../../src/game/attached_models.c).
+The assembly comment in `animation_joint_matrices.s` refers to the matrix builder by
 its stable ID `func_1503F4B0`.
 
 | Was | Name | Evidence |
@@ -104,16 +104,16 @@ its stable ID `func_1503F4B0`.
 | `func_1503F62C` | `attached_model_create` | Allocates an AttachedModel, acquires the shared joint data and allocates two matrix buffers at 64 bytes per joint. |
 | `func_1503F7B8` | `attached_model_release` | Retags both matrix buffers and frees the model record. |
 | `D_800841C0` | `gAttachmentCallbacks` | Table indexed by the node callback byte. The update removes the node if the selected callback returns nonzero. |
-| `D_80090274` | `gAttachmentTextureFrames` | Nine texture IDs indexed by the animation-frame callback in game_122B60.c. |
+| `D_80090274` | `gAttachmentTextureFrames` | Nine texture IDs indexed by the animation-frame callback in attachment_tiles_smoke_and_beam.c. |
 | `D_80090298` | `gSharedTextureIds` | Shared 29-entry table used by attachments and scrolling level textures. Its size is preserved in the symbol map. |
 
 ## Attachment callbacks
 
-The rows follow the order of [gAttachmentCallbacks](../../../src/game/game_5D2C0.c).
+The rows follow the order of [gAttachmentCallbacks](../../../src/game/actor_attachments.c).
 The tile callbacks use the SDK’s `G_SETTILESIZE` command, opcode `0xF2`
-(signed byte −14 in `PR/gbi.h`). See the [texture](../../../src/game/game_105760.c),
-[frame](../../../src/game/game_122B60.c), [light](../../../src/game/game_F4890.c),
-[sprite](../../../src/game/game_F5BE0.c) and [timer](../../../src/game/game_10D280.c)
+(signed byte −14 in `PR/gbi.h`). See the [texture](../../../src/game/boiler_room_and_attachment_tiles.c),
+[frame](../../../src/game/attachment_tiles_smoke_and_beam.c), [light](../../../src/game/attachment_light_brightness.c),
+[sprite](../../../src/game/attachment_throw_sprite.c) and [timer](../../../src/game/timed_tile_and_electrified_actor.c)
 callbacks outside the main unit.
 
 | Was | Name | Evidence |
@@ -133,7 +133,7 @@ callbacks outside the main unit.
 | `func_150334B8` | `attachment_scroll_tile` | Slot 13 steps and wraps the coordinates in a tile-size command. |
 | `func_1503378C` | `attachment_check_allowed_animation` | Slot 14 retains type 0x11 for six specific animations and requests removal otherwise. |
 | `func_150337E4` | `attachment_toggle_texture` | Slot 15 alternates indices 25 and 26 every 16 ticks. |
-| `func_15033838` | `attachment_update_beam` | Slot 16 starts and stops a beam at animation-dependent times via the preset and actor event helpers in game_12F400.c. |
+| `func_15033838` | `attachment_update_beam` | Slot 16 starts and stops a beam at animation-dependent times via the preset and actor event helpers in actor_beam_presets.c. |
 | `func_150339C8` | `attachment_scroll_tile_and_update_sound` | Slot 17 runs the tile scroller, then starts or stops a dynamic sound according to the time divisor. |
 | `func_15033AD8` | `attachment_update_fuse_sound` | Slot 18 adds a bot danger area in multiplayer and starts sound 0x513 after a delay. The sound callback checks grenadeFuse. |
 | `func_150D83D8` | `attachment_ramp_tile_offset` | Slot 19 responds to animations 0x18D and 0x18E by ramping an offset up and down, updating the texture and tile command. |
@@ -145,8 +145,8 @@ callbacks outside the main unit.
 
 ## Beam presets
 
-Slot 16 calls the [preset and event helpers](../../../src/game/game_12F400.c).
-The [beam constructor](../../../src/game/game_12DAB0.c) copies the values
+Slot 16 calls the [preset and event helpers](../../../src/game/actor_beam_presets.c).
+The [beam constructor](../../../src/game/actor_beam_create.c) copies the values
 from the [three tables](../../../src/game/data/game_data_800A21A0.c).
 The two vector arrays each occupy 84 bytes. The symbol map keeps the
 seven-byte extent of the joint table.

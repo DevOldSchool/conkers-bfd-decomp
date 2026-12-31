@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Impact callbacks](../../../src/game/game_1C1150.c)
+[Impact callbacks](../../../src/game/actor_impact_effects.c)
 can affect both actors. The paired mist sprays belong to the
 first actor. The second may receive a joint drip and trails.
 The [blood update](../../../src/game/effects/blood.c) computes
@@ -12,17 +12,17 @@ displacement from the current point back to the previous point.
 The drop helpers negate it before scaling, with no division by
 the frame duration.
 
-The [liquid constructors](../../../src/game/game_2062D0.c) treat
+The [liquid constructors](../../../src/game/liquid_effects.c) treat
 a drop's kind as a texture selector. The other selector chooses
 update 0x21 or 0x22. The drop timer includes 18 extra ticks when
 given the positive lifetime inputs here.
 
 ## Impact and spray
 
-The [paired spray](../../../src/game/game_F44D0.c) and
-[impact drip](../../../src/game/game_1DBC60.c) both store
+The [paired spray](../../../src/game/mist_sprays.c) and
+[impact drip](../../../src/game/actor_impact_drip.c) both store
 300 when passed duration zero and leave timing disabled.
-The [drip emitter](../../../src/game/game_1DBD40.c) skips
+The [drip emitter](../../../src/game/impact_drip_trail.c) skips
 draws below 0.15, emits a trail below 0.25 after that and
 otherwise emits a drop. Its yaw and pitch terms use
 [the cosine table](../../../src/game/game_16EE20.c).
@@ -39,8 +39,8 @@ Subtracting a quarter turn gives the sine.
 
 ## Profile variant and bite
 
-The [profile](../../../src/game/game_1E2180.c) and
-[bite](../../../src/game/game_1DC720.c) constructors send
+The [profile](../../../src/game/profile_drips.c) and
+[bite](../../../src/game/bite_drips.c) constructors send
 event 0x16, which compares the event argument itself to the
 stored actor. In contrast, event 0x11 checks callback set 5 and
 matches either the actor pointer in the message or the key byte.
@@ -56,10 +56,10 @@ matches either the actor pointer in the message or the key byte.
 
 ## Grab
 
-[The grab callback](../../../src/game/game_981E0.c)
+[The grab callback](../../../src/game/actor_animation_events.c)
 checks the actor at gDebugActorIndex and the target through
-[the ID pair test](../../../src/game/game_1E3050.c).
-[The joint 2 constructor](../../../src/game/game_1E2490.c)
+[the ID pair test](../../../src/game/grab_drip_request.c).
+[The joint 2 constructor](../../../src/game/grab_drips.c)
 uses the same offset as the profile emitter, but the drop kind
 is fixed at zero and the 300-tick field does not count down.
 

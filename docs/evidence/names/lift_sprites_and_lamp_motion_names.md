@@ -4,11 +4,11 @@
 
 These US names await review.
 
-The [lamp creator and swing update](../../../src/game/game_1E6260.c), [lift control](../../../src/game/game_EC420.c) and [attachment event sender](../../../src/game/game_5D2C0.c) independently identify three effect paths.
+The [lamp creator and swing update](../../../src/game/swinging_beam_lamp.c), [lift control](../../../src/game/bronto_cavern_and_impact_debris.c) and [attachment event sender](../../../src/game/actor_attachments.c) independently identify three effect paths.
 
 ## Model and sprite motion
 
-[The event dispatcher](../../../src/game/game_15F680.c) and [lamp rate setter](../../../src/game/game_1E6B10.c) agree on the model. [The sprite helper](../../../src/game/game_1BA1D0.c) adds the reference center at index count, separate from the emitted sprites.
+[The event dispatcher](../../../src/game/model_effects.c) and [lamp rate setter](../../../src/game/swinging_beam_lamp_ramp.c) agree on the model. [The sprite helper](../../../src/game/lift_sprite_semicircle.c) adds the reference center at index count, separate from the emitted sprites.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ The [lamp creator and swing update](../../../src/game/game_1E6260.c), [lift cont
 
 ## Actor view timer
 
-[Creation, cancellation and update](../../../src/game/game_12D630.c) agree on the eight-byte block after the timed effect. The pointer and byte key precede a signed countdown at offset six. The update decrements it only while the actor has a camera.
+[Creation, cancellation and update](../../../src/game/actor_view_timer.c) agree on the eight-byte block after the timed effect. The pointer and byte key precede a signed countdown at offset six. The update decrements it only while the actor has a camera.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Player idle playback](../../../src/game/game_AC030.c) has three
+[Player idle playback](../../../src/game/player_idle.c) has three
 levels of indexing. A candidate set holds sequence numbers. A
 sequence holds frame indices and ends in zero. A frame holds an
 animation ID and its playback settings. For example, set 7 selects
@@ -24,19 +24,19 @@ Sequences 17 and 18 enter history together.
 The [actor declarations](../../../include/types.h) give a stride
 of 0x32C and the model ID at offset 4. Thus 0x800B85A4 plus
 100 strides is 0x800CC2D4. Compare the other lookup in
-[game_90840.c](../../../src/game/game_90840.c).
+[player_aim_and_actions.c](../../../src/game/player_aim_and_actions.c).
 
 At offset 0x58 of the player extension, the idle state begins
 with a mode, a one-byte playback delay and an elapsed tick count.
 The separate signed timer at 0x66 is set to 500 before
-[body_drip_create](../../../src/game/game_1D6E80.c). Expiry or
+[body_drip_create](../../../src/game/actor_splashes_and_wakes.c). Expiry or
 the long idle path sends event 13. The two actor bytes at 0x139
 and 0x13A supply a sequence and the number of updates it may
 override normal selection. The selector checks the sequence is
 below 33.
 
 Follow the request byte from
-[setup](../../../src/game/game_43B20.c) and
+[setup](../../../src/game/respawn_points_and_idle_reset.c) and
 [command 0x69](../../../src/game/game_C4DC0.c).
 The look check adds a candidate in phase 2 once its count reaches
 four. It compares squared distance strictly against 1,000,000.

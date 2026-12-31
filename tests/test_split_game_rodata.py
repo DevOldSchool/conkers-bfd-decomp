@@ -70,6 +70,12 @@ def resolve(after, bases):
 
 
 class SplitRodataTests(unittest.TestCase):
+    def test_renamed_split_keeps_sections_and_base_symbols(self):
+        layout = (32, [(0, 8, 0, 4), (8, 8, 8, 12)])
+        with patch.dict(splitter.LAYOUTS, {'game_before': layout, 'after': layout}), \
+                patch.dict(splitter.PREFIXES, {'after': 'before'}):
+            self.assertEqual(splitter.split(fixture(), 'game_before'), splitter.split(fixture(), 'after'))
+
     def run_split(self, data):
         with patch.dict(splitter.LAYOUTS, {'game_test': (32, [(0, 8, 0, 4), (8, 8, 8, 12)])}):
             return splitter.split(data, 'game_test')

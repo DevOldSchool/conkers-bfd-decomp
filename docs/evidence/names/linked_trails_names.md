@@ -4,11 +4,11 @@
 
 These US names await review.
 
-The [projectile effect table](../../../src/game/game_97F90.c)
+The [projectile effect table](../../../src/game/projectile_effect_dispatch.c)
 reaches two [different trails](../../../src/game/game_1E37D0.c).
 Slot 8 launches the sprite and the actor trail separately. Slot 12
 uses a trail that creates its own sprite and updates its position.
-The [trail dispatcher](../../../src/game/game_174BF0.c)
+The [trail dispatcher](../../../src/game/trail_effects.c)
 distinguishes the three update slots from the draw and event slots.
 
 ## The actor trail
@@ -38,9 +38,9 @@ distinguishes the three update slots from the draw and event slots.
 
 ## Scene command 0x1A
 
-[Scene playback](../../../src/game/game_50D80.c) takes the start
+[Scene playback](../../../src/game/cutscene_events.c) takes the start
 from the path and the destination from the track state, adding
-the track height to Y. In mode 1 the [launch](../../../src/game/game_DC6B0.c)
+the track height to Y. In mode 1 the [launch](../../../src/game/windmill_and_cutscene_effects.c)
 normalizes this vector and gives the model a 300 tick timer.
 The packet appended to the model holds the trail pointer, while
 the data copied into the trail points back to the model.
@@ -54,7 +54,7 @@ the data copied into the trail points back to the model.
 
 ## Releasing the sprite
 
-The [free callbacks](../../../src/game/game_1E5820.c)
+The [free callbacks](../../../src/game/linked_trail_release.c)
 read the sprite pointer at offset zero. The other end of this
 link uses the model release path above only for selector 1.
 
@@ -66,9 +66,9 @@ link uses the model release path above only for selector 1.
 
 ## The projectile with a light
 
-[Creation](../../../src/game/game_1E73B0.c) allocates 40 points of
+[Creation](../../../src/game/vehicle_and_projectile_effects.c) allocates 40 points of
 0x14 bytes each. It copies 0x24 bytes of state into a 0x28 byte
-payload. [The callbacks](../../../src/game/game_1E9A30.c) use the same
+payload. [The callbacks](../../../src/game/projectile_trails_and_twin_jets.c) use the same
 actor, key, position and four floats in that order. Here and in
 the ten point version, one accumulator controls insertion and
 another controls the first texture coordinate. Only the latter
@@ -91,13 +91,13 @@ coordinate pointers with update 14 and event set 31.
 
 ## The wavy ribbon
 
-The [creator](../../../src/game/game_1FBED0.c) picks a length from
+The [creator](../../../src/game/beam_height_and_trail_creation.c) picks a length from
 400 to 800 and a starting phase over one turn. Each point is
-0x28 bytes. The [sampler](../../../src/game/game_1FC0C0.c)
+0x28 bytes. The [sampler](../../../src/game/ribbon_trail_sample.c)
 writes distance at 0xC, clears 0x14, and stores a scaled offset and
 unit normal at 0x18 and 0x20. The
-[third update](../../../src/game/game_1FC5D0.c) writes the signed
-displacement at 0x14. The [draw routine](../../../src/game/game_1FC830.c)
+[third update](../../../src/game/ribbon_trail_wave.c) writes the signed
+displacement at 0x14. The [draw routine](../../../src/game/joint_strands_and_ground_tracks.c)
 reads it back. In all three views of the ring, 0x2D is the oldest
 point and 0x2E is the next free slot.
 

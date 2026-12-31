@@ -26,7 +26,7 @@ the order IDO emits the three functions' literals, and only these three
 functions reference them. The preceding words (`0x800A8CE0..0x800A8CEF`) are
 read by already-compiled siblings through extern symbols. The three words after
 the pool (`0x800A8D04..0x800A8D0F`) are zero, which is the object's end padding,
-and the next constant, at `0x800A8D10`, belongs to `game_1CDEC0.c`.
+and the next constant, at `0x800A8D10`, belongs to `ground_bits_ring.c`.
 
 The generated `game_1CC440.o` has 0x14 bytes of `.rodata` literals, padded to
 0x20, with no data relocations. `config/game/us-rodata.ld` maps it as an INFO

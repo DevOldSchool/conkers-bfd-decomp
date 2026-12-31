@@ -4,22 +4,22 @@
 /*
  * Data-only source file: US GAME .data 0x80088420-0x80088528 (264 bytes, placed with the eight zero bytes up
  * to 0x80088530).
- * Original file unknown. The tables stand between game_C9EC0's descriptor table, which ends at 0x80088420,
- * and game_D5650's placed .data at 0x80088540. Neither reader of the four handler tables links here.
- * Candidates for the handler tables, if game_C9EC0 defines the descriptor table (ruling of 2026-12-23,
- * neither end proven) and game_CD5A0 the two u16 tables (not shown): the eleven units that link from the
- * one to the other, game_C9EC0, game_CA630, game_CB1C0, game_CB3D0, game_CBAF0, game_CBBE0, game_CBDB0, game_CC4A0,
- * game_CCCB0, game_CCD00 and game_CD5A0. The handlers themselves are functions of fourteen units, from
- * game_C3E20 to game_CD860.
- * The two u16 tables at the end are read by game_CD5A0 alone, which does link here, but the one-end rule
+ * Original file unknown. The tables stand between chapter_tasks's descriptor table, which ends at 0x80088420,
+ * and animation_joint_matrices's placed .data at 0x80088540. Neither reader of the four handler tables links here.
+ * Candidates for the handler tables, if chapter_tasks defines the descriptor table (ruling of 2026-12-23,
+ * neither end proven) and event_counters the two u16 tables (not shown): the eleven units that link from the
+ * one to the other, chapter_tasks, game_CA630, event_swarm, event_match_and_spring, event_voice, event_music, event_placed_object, event_sound,
+ * event_class_12, event_task and event_counters. The handlers themselves are functions of fourteen units, from
+ * camera_point_views to event_zone.
+ * The two u16 tables at the end are read by event_counters alone, which does link here, but the one-end rule
  * of 2026-12-12 does not give it the range: neither end is fixed. Its start depends on who owns the handler
  * tables, which end on the 16-byte address where the first u16 table starts, with no padding to show a
  * boundary; and after the second table come eight zero bytes and, at 0x80088530, a string that nothing
  * reads, so the end could be 0x80088530 or 0x80088540.
- * Read by: game_DAFA0 (maintained assembly, all four handler tables: native script functions 3 to 6),
- * game_C8950 (event_script_query calls gEventQueryHandlers and event_script_command calls gEventCommandHandlers), game_CD5A0 (event_counters_update,
+ * Read by: event_script_interpreter (maintained assembly, all four handler tables: native script functions 3 to 6),
+ * task_scripts (event_script_query calls gEventQueryHandlers and event_script_command calls gEventCommandHandlers), event_counters (event_counters_update,
  * the two u16 tables).
- * Counts: 15 entries in each handler table; the index is bits 12-15 of a descriptor less one (game_DAFA0
+ * Counts: 15 entries in each handler table; the index is bits 12-15 of a descriptor less one (event_script_interpreter
  * does not call class 0; the two C callers do not test for it). Six entries in each u16 table by fit: the index is a 4-bit field with no bound in the
  * reader, the first table has six entries up to the address of the second, and the second is written with
  * six like it; its last entry and the eight zero bytes after it could as well be more zero entries.
@@ -85,7 +85,7 @@ s32 event_command_class_12_syscall(s32 arg0, s32 arg1, s32 *arg2);
 s32 event_command_effect(s32 effectId, s32 command, EffectCommandArgs *args);
 s32 event_command_match_and_spring(s32 descriptor, u32 command, MatchAndSpringArgs *args);
 
-/* The handlers of the script's native functions 3 and 4, by descriptor class 1 to 15. game_DAFA0 calls an
+/* The handlers of the script's native functions 3 and 4, by descriptor class 1 to 15. event_script_interpreter calls an
  * entry with the descriptor without its class and the address of the script's argument words, and gives the
  * result back to the script. No C code calls these two tables. */
 s32 (*gEventNative3Handlers[15])(s32, s32 *) = {
@@ -124,7 +124,7 @@ s32 (*gEventNative4Handlers[15])(s32, s32 *) = {
 };
 
 /* The handlers of native functions 5 and 6: the descriptor without its class, a command and the address of
- * the argument words. event_script_query and event_script_command of game_C8950 pass gEventScriptArguments for the
+ * the argument words. event_script_query and event_script_command of task_scripts pass gEventScriptArguments for the
  * argument words. */
 s32 (*gEventQueryHandlers[15])(s32, s32, s32 *) = {
     event_query_cutscene,
@@ -161,7 +161,7 @@ s32 (*gEventCommandHandlers[15])(s32, s32, s32 *) = {
     (s32 (*)(s32, s32, s32 *))event_command_match_and_spring,
 };
 
-/* By the kind of a counter of game_CD5A0 (event_counters_update): the time, in the units of gFrameTicks, after which
+/* By the kind of a counter of event_counters (event_counters_update): the time, in the units of gFrameTicks, after which
  * the counter goes up by one, and the count at which it starts again from zero, 0 for never. 20864 is
  * 0x5180. */
 u16 gEventCounterTickIntervals[6] = { 2, 6, 60, 3600, 20864, 0 };

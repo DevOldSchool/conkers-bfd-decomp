@@ -24,7 +24,7 @@ right by two. With bit 0x1000 set, all selected fields must
 match. Without it, any selected field suffices. With none
 selected those modes give the last entry and no entry respectively.
 
-[Damage stage creation](../../../src/game/game_3F1F0.c)
+[Damage stage creation](../../../src/game/level_init_war.c)
 passes 0x11A0 with kind 3, subtype 0x15 and the stage index
 at 0x18. A hit supplies X, Z and the half width. A miss leaves
 the zeroed centre and sets the radius to 10.
@@ -66,8 +66,8 @@ It then passes absolute X with that height as radius and
 its reciprocal as the index scale. The helper assumes the
 caller supplies a coordinate in range.
 
-The [dim](../../../src/game/game_FE850.c) and
-[bright](../../../src/game/game_FEFF0.c) red updates
+The [dim](../../../src/game/split_half_and_raptor_nest.c) and
+[bright](../../../src/game/red_flicker_and_rock_solid_camera.c) red updates
 use a timer, target and current component. When the timer
 goes below zero, three low-bit combinations choose the
 low interval and one chooses the high interval. The frame

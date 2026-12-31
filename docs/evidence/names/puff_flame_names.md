@@ -4,10 +4,10 @@
 
 These US names await review.
 
-The [puff constructor](../../../src/game/game_1B9F30.c) is the common
-destination of three paths. A [rock dust point](../../../src/game/game_EEE70.c),
-a [falling fragment](../../../src/game/game_1B81D0.c) and a
-[flame expiry](../../../src/game/game_176A00.c) each pass a pointer to
+The [puff constructor](../../../src/game/moving_puff.c) is the common
+destination of three paths. A [rock dust point](../../../src/game/rock_ground_effects.c),
+a [falling fragment](../../../src/game/falling_fragments.c) and a
+[flame expiry](../../../src/game/flame_effects.c) each pass a pointer to
 the same layout. The position mode is 1 in these calls. The other path
 copies the split coordinates at +0xC through +0x14 instead.
 The names describe the calls and the data they consume. They do not
@@ -20,16 +20,16 @@ then X, Z and Y speed, gravity and lifetime. The next ten bytes
 are two RGB colours, brightness, alpha, fade and end flags. Those
 nine halfwords and ten bytes are still arrays in RockDustPuff.
 The rock path chooses callback 0 of
-[the arc table](../../../src/game/game_1797A0.c) and sets the last
+[the arc table](../../../src/game/arc_point_callbacks.c) and sets the last
 byte to 1. Its halfword at +0x26 is the initial lifetime of 600.
 
 The update tests the lifetime after moving the scales. The table
 has a no-argument function pointer type and the entry is cast.
-The [restart routine](../../../src/game/game_1BFC70.c) itself expects
+The [restart routine](../../../src/game/puff_restart.c) itself expects
 a pointer. The names follow the fields accessed and the address
 in the table, without assuming the cast establishes the call ABI.
 
-[Ground puffs](../../../src/game/game_1A1B40.c) use a different
+[Ground puffs](../../../src/game/actor_ground_puff.c) use a different
 update and read two whole words at +0x14 and +0x18. The
 [moving draw](../../../src/game/game_1944C0.c) compares source
 pointers after the branch that uses the supplied environment
@@ -53,11 +53,11 @@ used by beams and quads.
 
 ## Falling fragments
 
-[Cutscene commands](../../../src/game/game_50D80.c) 0x27 and 2 both
+[Cutscene commands](../../../src/game/cutscene_events.c) 0x27 and 2 both
 use the mode for the number of iterations and the value for the
 maximum horizontal spread and vertical half-range. The second
 passes model 0x1E. The unused argument between the model and
-event key stays unnamed. The [burst](../../../src/game/game_1B8B60.c)
+event key stays unnamed. The [burst](../../../src/game/fragment_burst.c)
 uses upward motion immediately, without the four extra bytes
 that hold the ground height after a 0x170-byte model effect.
 
@@ -72,18 +72,18 @@ that hold the ground height after a 0x170-byte model effect.
 
 ## Flame motion
 
-[flame_create](../../../src/game/game_176A00.c) copies a 0x50-byte
+[flame_create](../../../src/game/flame_effects.c) copies a 0x50-byte
 motion block after the beam. The caller packet is only 0x48 bytes.
 Its first five floats after the position bound width and height,
 with the fifth giving an occasional higher target. The two
 halfwords at +0x20 and +0x22 bound frame speed. The timer is at
 +0x24. The last four floats specify acceleration, the ceiling and
-two rates. Compare the [circle](../../../src/game/game_177B50.c),
-[disc](../../../src/game/game_EF410.c),
-[ground](../../../src/game/game_10C170.c) and
-[zone](../../../src/game/game_40490.c) constructors.
+two rates. Compare the [circle](../../../src/game/flame_lava_and_rising_beams.c),
+[disc](../../../src/game/cutscene_sprays_and_projectile_effects.c),
+[ground](../../../src/game/explosion_aftermath.c) and
+[zone](../../../src/game/zone_effect_setup.c) constructors.
 
-The [beam tables](../../../src/game/game_169510.c) separate vertex,
+The [beam tables](../../../src/game/quad_and_beam_effects.c) separate vertex,
 expiry and update indices. Below five ticks, growth and flicker
 select the final secondary update stored at motion offset +0x48
 and clear the countdown bit. The two paths set the timer to
@@ -106,7 +106,7 @@ and clear the countdown bit. The two paths set the timer to
 ## Emitter cleanup and ground glow
 
 zone_create_flame_emitter copies a 0x70-byte payload after the
-timed effect. The [update](../../../src/game/game_1D2B10.c) adds
+timed effect. The [update](../../../src/game/flame_emitter_and_column.c) adds
 density times area times the frame step to the pending count.
 The area is four times the product of the half extents for a box
 or pi times squared radius for the round shapes. The pairs for
@@ -126,14 +126,14 @@ and ranges. The optional cue 0x4D handle at +0x44 is read as
 
 ## Flame column
 
-A [zone](../../../src/game/game_40490.c) starts disabled, with
+A [zone](../../../src/game/zone_effect_setup.c) starts disabled, with
 a timed trigger in callback set 0x2C. Event 0x35 checks a list
 of IDs and starts a column at an eligible zone. It stores the
 source actor from the message at +0x10 of the trigger payload.
-[The hit path](../../../src/game/game_1D3FC0.c) reads the same
+[The hit path](../../../src/game/flame_column_release_and_trigger.c) reads the same
 word at +0x38 of the timed effect and subtracts the actor base.
 
-The beam uses cleanup set 10. The [column update and cleanup](../../../src/game/game_1D3AB0.c)
+The beam uses cleanup set 10. The [column update and cleanup](../../../src/game/flame_column_update.c)
 read the extra 0x1C bytes after the 0x110-byte beam. The vertex
 builder reads texture start, length and alpha at +0x114, +0x11C
 and +0x126. The light pointer is at +0x120 and the danger flag

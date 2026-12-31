@@ -5,8 +5,8 @@
 These US names await review.
 
 Start with the [actor state table](../../../src/game/game_77BE0.c).
-The [flight handler](../../../src/game/game_7FC10.c)
-and [transport handler](../../../src/game/game_104AE0.c)
+The [flight handler](../../../src/game/actor_flight_motion.c)
+and [transport handler](../../../src/game/multiplayer_volcano_race.c)
 share movement and item state with the player.
 
 ## Airborne updates
@@ -14,7 +14,7 @@ share movement and item state with the player.
 The sign of the turn can change the roll correction when
 byte 0x226 is 0xFF. The flight update saves moveAngle
 before running the script and physics and passes the saved
-value to the roll helper. The [second caller](../../../src/game/game_DE5A0.c)
+value to the roll helper. The [second caller](../../../src/game/actor_special_movement.c)
 also preserves the original angle.
 
 | Was | Name | Evidence |
@@ -25,10 +25,10 @@ also preserves the original angle.
 
 ## Transport
 
-Check the [catch and launch helpers](../../../src/game/game_803A0.c)
+Check the [catch and launch helpers](../../../src/game/actor_catch_and_launch.c)
 against the [release path](../../../src/game/game_83300.c)
-and the [scripted movement call](../../../src/game/game_7FA40.c)
-into the [model cases](../../../src/game/game_80B80.c).
+and the [scripted movement call](../../../src/game/actor_scripted_movement.c)
+into the [model cases](../../../src/game/actor_death_and_projectiles.c).
 The catch stores the owner index plus 100 in carriedActor.
 For interaction state 32, model 0x48 with attachment 0x7A
 uses a parent link in the opposite direction. The catch
@@ -45,12 +45,12 @@ caller tests a result. The name makes no return guarantee.
 
 ## Race items
 
-The [item update](../../../src/game/game_B4080.c) writes the
+The [item update](../../../src/game/path_racing_and_bots.c) writes the
 current flags to [extension](../../../include/types.h) byte
 0x128 and the charge to the halfword at 0x12C. The values
 600, 1800 and 3 go with flags 1, 0x80 and 0x10.
 [Speed and immunity](../../../src/game/game_11A680.c) use
-frame ticks. The [hit branch](../../../src/game/game_981E0.c)
+frame ticks. The [hit branch](../../../src/game/actor_animation_events.c)
 decrements by one. The [HUD](../../../src/game/game_BC510.c)
 scales the same value for the bars.
 

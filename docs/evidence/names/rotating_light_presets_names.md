@@ -4,13 +4,13 @@
 
 These US names await review.
 
-[Zone type 22](../../../src/game/game_40490.c) allocates six light
+[Zone type 22](../../../src/game/zone_effect_setup.c) allocates six light
 effects at one point. The timer gets a 0x48-byte record with the
 position at 0, three angles at 0x0C, three angular velocities at
 0x18 and six child pointers at 0x24. The last fields are the range
 factor at 0x3C, zone pointer at 0x40 and enable bit at 0x44.
 
-[Timed effect 46](../../../src/game/game_FF0E0.c) adds each angular
+[Timed effect 46](../../../src/game/rotating_lights.c) adds each angular
 velocity times the time step to the corresponding angle. Each
 rotated vector goes to a ray test. A hit places the child at the
 returned XYZ and scales the range by the fourth float returned.
@@ -35,8 +35,8 @@ Its intended use is unknown. See [the data review](../data-layout/game_data_file
 ## Paired switches
 
 [Effect actions 49 and 44](../../../src/game/game_CA630.c) call
-[these switches](../../../src/game/game_127060.c). The first also
-runs from [script action 13](../../../src/game/game_50D80.c).
+[these switches](../../../src/game/twin_jets_zone_lights_and_million_display.c). The first also
+runs from [script action 13](../../../src/game/cutscene_events.c).
 Timer event slot 41 applies 0x30 and 0x31 only on pointer equality
 with the source zone. Slot 65 sets the ambient pulse to tick 30
 on 0x4D and clears the tick on 0x4C. The two switches change

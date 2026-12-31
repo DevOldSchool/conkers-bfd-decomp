@@ -15,7 +15,7 @@
  * members, so its object was linked after them: an object of its own, or a
  * library member that has not been identified. No main object refers to the
  * list, so no main unit can be shown to be its owner.
- * Read by: GAME display_list_write_header (game_476D0), which writes a display-list call
+ * Read by: GAME display_list_write_header (view_render_setup), which writes a display-list call
  * to this address; no other code takes it.
  * Evidence: docs/evidence/data-layout/main_unit_data.md
  */

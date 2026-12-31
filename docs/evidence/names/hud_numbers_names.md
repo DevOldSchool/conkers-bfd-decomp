@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The number loop](../../../src/game/game_215960.c)
+[The number loop](../../../src/game/menu_and_hud_draw.c)
 limits its input to 0 through 9999999. It divides by
 successive powers of ten from the largest down and keeps
 the remainder. It skips leading zeros except for the final
@@ -39,8 +39,8 @@ The HUD number loop uses the direct table.
 
 Both frame and page bytes stay function-local, as in
 [the data layout evidence](../data-layout/game_unit_data.md).
-[Scene setup](../../../src/game/game_49D30.c) initializes
-the score adjustment to -1. In [the cutscene handler](../../../src/game/game_50D80.c)
+[Scene setup](../../../src/game/cutscene_tracks.c) initializes
+the score adjustment to -1. In [the cutscene handler](../../../src/game/cutscene_events.c)
 value 0x83 copies the field at 6. A zero adjustment makes
 the displayed amount zero and 32000 makes it one million.
 
@@ -52,7 +52,7 @@ the displayed amount zero and 32000 makes it one million.
 
 ## UI model
 
-[The attached model constructor](../../../src/game/game_6C960.c)
+[The attached model constructor](../../../src/game/attached_models.c)
 returns vertices through its fifth parameter. The draw
 code uses them for segment 1. The byte after the part
 count counts down for the pause score model. It resets

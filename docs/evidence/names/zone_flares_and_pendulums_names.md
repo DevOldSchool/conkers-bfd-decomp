@@ -4,14 +4,14 @@
 
 These US names await review.
 
-The [zone initializer](../../../src/game/game_40490.c)
+The [zone initializer](../../../src/game/zone_effect_setup.c)
 puts type 17 in the flare constructor. It marks the zone
 with flag 4. The high byte of the word at 0x18 selects
 both the texture index and rendering mode. The remaining
 bytes give blue, green and red in descending order.
 The word at 0x1C selects the behavior.
 
-The [flare callback](../../../src/game/game_16DC80.c)
+The [flare callback](../../../src/game/flare_beams.c)
 and [light callback](../../../src/game/effects/light.c)
 read the same 24-byte layout. Both use the position saved
 at creation and the object's current X and Z angles.
@@ -44,7 +44,7 @@ attachment. The latter two also copy their payload to
 
 ## Pendulum lights
 
-[The zone light table](../../../src/game/game_36680.c)
+[The zone light table](../../../src/game/zone_lights_and_ground_sprites.c)
 assigns both groups to light update slot 23. This path
 scales the angles before rotation. The local attachment
 stores the offset as a float. The light update passes

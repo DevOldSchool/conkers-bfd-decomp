@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Sprite creation](../../../src/game/game_15D730.c) copies 0x70
+[Sprite creation](../../../src/game/sprite_effects.c) copies 0x70
 bytes from the [parameter record](../../../include/game_effects.h)
 to offset 0x10. The mode bytes at 0x60 and 0x61 arrive at 0x70
 and 0x71. Both the update and draw records agree on the sizes,
@@ -33,12 +33,12 @@ the size change applies. Flag 0x800 chooses multiplication once
 per tick. Otherwise resizeRate times the number of ticks is added.
 Flags 0x80000 and 0x100000 restrict which dimensions change.
 
-Slot 38 and [the other pulse](../../../src/game/game_1BF090.c)
+Slot 38 and [the other pulse](../../../src/game/actor_liquid_stream.c)
 share the phase helper. Their first eight payload bytes have
 different layouts. Both subtract a quarter turn before taking
 the cosine and use separate horizontal and vertical amplitudes.
 
-[The cutscene commands](../../../src/game/game_50D80.c) use
+[The cutscene commands](../../../src/game/cutscene_events.c) use
 two offsets from the first matrix in case 18 and a choice of
 eight joints in case 19. The fade reads the old elapsed time
 for the size and alpha, increments it by the frame step and

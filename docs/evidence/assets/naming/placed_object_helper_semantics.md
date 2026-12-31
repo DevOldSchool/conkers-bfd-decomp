@@ -1,6 +1,6 @@
 # Placed-object helper semantics
 
-Eight existing matched helpers in `game_13F9D0.c`, `game_30E90.c` and
+Eight existing matched helpers in `game_13F9D0.c`, `placed_object_loading.c` and
 `game_13ABD0.c` receive descriptive roles and local names without type, ABI,
 layout or operation changes. [Shared provenance](model_name_confidence_review.md)
 retains the complete original-ROM spans; original reference splits are
@@ -32,7 +32,7 @@ Placement floats `+20/+24/+28` populate object `+2C/+30/+34` at
 `150A7CB0`, which stores them on the scale-matrix diagonal at `+0/+14/+28`;
 `15114990` combines the matrices. The fields are `f32` `scaleX/scaleY/scaleZ`,
 matching the `(void *, f32, f32, f32)` prototype of `150A7CB0` used by
-`game_44C40.c` and `game_6B320.c`; float arguments after a pointer travel in
+`task_and_zone_setup.c` and `detached_parts.c`; float arguments after a pointer travel in
 `a1..a3`, so the instructions are unchanged. The local is `scaleMatrix`.
 
 Only the same `Game13F9D0MotionArgs` member spellings are propagated to the

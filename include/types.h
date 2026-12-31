@@ -1489,7 +1489,7 @@ typedef struct DetachedPartSlot {
     DetachedPart *parts;
     u32 mask[2];        // the parts to detach, one bit per bone
     s16 timer;
-    u8  kind;           // row of the part tables in game_6B320.c
+    u8  kind;           // row of the part tables in detached_parts.c
     u8  state;          // 0 is off, 1 moving, 2 requested (stays 2 until the actor has its matrices)
 } DetachedPartSlot;
 

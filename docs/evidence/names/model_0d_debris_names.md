@@ -4,16 +4,16 @@
 
 These US names await review.
 
-[The actor death path](../../../src/game/game_E4FF0.c)
+[The actor death path](../../../src/game/model_0d_death_burst.c)
 for model 0x0D requests model effect index 0 with ground and
 wall slots set to 1. Follow those slots in the
-[model effect tables](../../../src/game/game_15F680.c).
+[model effect tables](../../../src/game/model_effects.c).
 The names use the actor's model index. The flying debris uses
 a different index into the effect resources.
 
 ## Debris motion
 
-[The collision records](../../../src/game/game_E5E90.c) overlay
+[The collision records](../../../src/game/model_0d_debris_hits.c) overlay
 [ModelEffect](../../../include/game_effects.h). The word
 at 0x140 holds the magnitude of velocity. The ground callback
 receives the previous XYZ, height and triangle. The wall one
@@ -23,7 +23,7 @@ component.
 
 The final ground stage transforms a point 200 units ahead
 of the model and adds its position. From then on the three
-floats at 0x20 supply the target. The [tracking update](../../../src/game/game_E6A10.c)
+floats at 0x20 supply the target. The [tracking update](../../../src/game/beam_quad_and_debris_callbacks.c)
 compares squared distance with the squared ground offset plus
 2500. A speed above 15 and a random bit allow a new launch.
 The launch clears the target and switches back to matrix slot 0.
@@ -45,7 +45,7 @@ different declarations.
 
 ## Sounds
 
-[Scene setup](../../../src/game/game_35EC0.c) resets the
+[Scene setup](../../../src/game/debris_and_fade_reset.c) resets the
 target and finds actor 1. The collision sounds sit beside
 the two actor pointers and target in [the shared data](../../../src/game/data/game_data_80088720.c).
 Sound 105 is stored with the tracking code.
@@ -58,7 +58,7 @@ Sound 105 is stored with the tracking code.
 
 ## Beam and quad callbacks
 
-Check the [beam and quad tables](../../../src/game/game_169510.c).
+Check the [beam and quad tables](../../../src/game/quad_and_beam_effects.c).
 The timer is at 0x1C in both effects. The short fade record
 uses signed bytes at the offsets of the two unsigned alphas.
 

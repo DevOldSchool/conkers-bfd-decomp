@@ -1,6 +1,6 @@
 # US game_CC4A0 sound-command switch table
 
-`func_1509EFF0`, the first member of `game_CC4A0.c`, dispatches a sound command on the
+`func_1509EFF0`, the first member of `event_sound.c`, dispatches a sound command on the
 kind word at `+0x4` of its record. Kinds 0 to 4 go through a five-entry table at
 `0x8009F480` (raw HI16/LO16 sites at `0x1509F040` and `0x1509F048`; unit `.text` offsets
 `0x50`/`0x58`), and any other kind returns 0. The checksum-validated US game-data

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [bolt unit](../../../src/game/game_1D4E00.c) stores
+The [bolt unit](../../../src/game/lightning_bolts.c) stores
 one descriptor at 0x10. It copies 80 bytes and allocates
 24 bytes per point plus caller data. Each point has three
 subdivision coordinates followed by three world coordinates.

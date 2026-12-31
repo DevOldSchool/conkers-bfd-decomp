@@ -17,13 +17,13 @@ actor_burst_into_parts passes the whole list or shortens the
 count by two. player_burst_on_ground advances the pointer by
 two and shortens the count by two, keeping a different subset.
 The average of horizontal and vertical actor scale supplies
-the size base. [The emission loop](../../../src/game/game_17CAF0.c)
+the size base. [The emission loop](../../../src/game/particle_spread_and_emission.c)
 multiplies it by the selected scale.
 
 The callback byte at 0x40 becomes groundCallback when the
 chance test succeeds. It selects slot 12 for the spider, 13 for
 rock models, 10 for profile 18 and 11 for the rest.
-[Draw slot 1](../../../src/game/game_15F680.c) reads profile 1's
+[Draw slot 1](../../../src/game/model_effects.c) reads profile 1's
 texture number, segment 6 and minimum user count of 3 after
 the event counter. The counter starts at four. These fields
 are only initialized for that draw slot.
@@ -70,13 +70,13 @@ broadcasts this event after its call to the emission loop.
 
 [Event 32](../../../src/game/game_CA630.c) and
 [player transport handling](../../../src/game/game_79F10.c)
-call the [explosion routine](../../../src/game/game_1028F0.c).
+call the [explosion routine](../../../src/game/ground_spray_and_fragments.c).
 The sound, shake, rumble and body hide precede the joint matrix
 and visibility tests. With the first three models, a visible
 burst requests one more model than the profile count.
 
 The independent spread initializer in this unit has no known
-caller. Compare [explosion_init_particles](../../../src/game/game_1ED0F0.c)
+caller. Compare [explosion_init_particles](../../../src/game/rockets_and_explosions.c)
 for the count and callback layout. Its name describes the
 writes only and leaves the event unknown.
 

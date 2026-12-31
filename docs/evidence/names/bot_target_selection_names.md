@@ -4,8 +4,8 @@
 
 These US names await review.
 
-The [match commands](../../../src/game/game_CB3D0.c) call the
-[bot and item updates](../../../src/game/game_B4080.c). See
+The [match commands](../../../src/game/event_match_and_spring.c) call the
+[bot and item updates](../../../src/game/path_racing_and_bots.c). See
 [BotTable](../../../include/types.h) for the per-player arrays.
 
 ## Target choice
@@ -47,12 +47,12 @@ bot_aim_at_target and bot_update_fire together.
 
 ## Script input
 
-The [dispatcher](../../../src/game/game_C8950.c) uses
+The [dispatcher](../../../src/game/task_scripts.c) uses
 descriptor bits 12 through 15 minus one. The [table](../../../src/game/data/game_data_80088420.c)
 maps 2 to [event_command_actor](../../../src/game/game_C4DC0.c).
 This handler resolves a spawn index before interpreting the
 command. Check extension offsets 0x8C and 0x8F against
-ActorExtension. See the [three-parameter call](../../../src/game/game_A9D90.c)
+ActorExtension. See the [three-parameter call](../../../src/game/player_death_and_respawn.c)
 before race placement.
 
 | Was | Name | Evidence |

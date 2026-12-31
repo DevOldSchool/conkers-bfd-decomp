@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [actor dispatch](../../../src/game/game_77BE0.c) calls these [updates](../../../src/game/game_DE5A0.c) by interaction_state. The names describe behavior shared by a state and leave the character or level open.
+The [actor dispatch](../../../src/game/game_77BE0.c) calls these [updates](../../../src/game/actor_special_movement.c) by interaction_state. The names describe behavior shared by a state and leave the character or level open.
 
 ## Height and movement
 

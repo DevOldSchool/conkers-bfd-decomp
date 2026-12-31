@@ -4,15 +4,15 @@
 /*
  * Data-only source file: US GAME .rodata 0x800A21A0-0x800A224F (175 bytes,
  * placed with its one alignment byte).
- * Original file unknown. The tables follow the literals of game_12CCF0 (which
+ * Original file unknown. The tables follow the literals of shotgun (which
  * end at 0x800A219C) and stand directly before the first literal of
- * game_12DAB0 (0x800A2250); their only reader, game_12F400, has its own
- * literals after those of game_12DAB0 and game_12E540.
- * Candidates: game_12D630, game_12D7E0 and game_12D7F0, linked between
- * game_12CCF0 and game_12DAB0 without .rodata of their own, and game_12DAB0,
+ * actor_beam_create (0x800A2250); their only reader, actor_beam_presets, has its own
+ * literals after those of actor_beam_create and actor_beam_vertices_and_release.
+ * Candidates: actor_view_timer, camera_update_heist and multiplayer_heist, linked between
+ * shotgun and actor_beam_create without .rodata of their own, and actor_beam_create,
  * whose beam_effect_create_for_actor receives the rows; none of them refers to the tables.
  * An object of its own at that place is as possible.
- * Read by: game_12F400 (beam_effect_create_preset).
+ * Read by: actor_beam_presets (beam_effect_create_preset).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

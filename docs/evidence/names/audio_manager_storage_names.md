@@ -14,7 +14,7 @@ These US names await review.
 | `D_8002AE54` | `gAudioEffectParameters` | Copied into a local AudioEffectParameters whose two rows supply params[0] and params[1] to driver initialization. |
 | `D_8002C960` | `aspMainDataStart` | The task's ucode_data points at the start of asp_data in the [US profile](../../../config/profiles/us.yaml). The SDK's ucode.h declares the aspMain data symbol. |
 | `D_8003E380` | `gAudioDriverGlobalsPtr` | Receives the same address as the first argument to n_alInit. |
-| `D_8003E384` | `gAudioFreeUnusedBanksRequested` | [Level setup](../../../src/game/game_34F20.c) sets this flag. audio_bank_finish_reads calls audio_bank_free_unused and clears it. |
+| `D_8003E384` | `gAudioFreeUnusedBanksRequested` | [Level setup](../../../src/game/level_start.c) sets this flag. audio_bank_finish_reads calls audio_bank_free_unused and clears it. |
 | `D_8003E388` | `gAudioSlots` | The AudioWorkSlots view stores the command buffers and task pointers. audio_make_frame indexes the initial Acmd pointers directly. |
 | `D_8003E640` | `gAudioDriverGlobals` | The linked n_alInit and n_alClose both receive this storage for the driver globals. |
 | `D_80040F90` | `gAudioBufferSampleCapacity` | Frame samples plus 0x54. Each of the three sample buffers allocates four bytes times this count. |

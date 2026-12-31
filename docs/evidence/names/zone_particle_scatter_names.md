@@ -4,13 +4,13 @@
 
 These US names await review.
 
-[The zone tables](../../../src/game/game_40490.c)
+[The zone tables](../../../src/game/zone_effect_setup.c)
 have two routes to scatter effects. Type 3 subtype 4 chooses a
 callback with the word at zone offset 0x18. Type 18 takes its
 preset from the low byte of the next word. Its options preserve
 the low five bits of the first word with bit 1 inverted.
 
-[The common creation path](../../../src/game/game_1D5FD0.c)
+[The common creation path](../../../src/game/scatter_effect.c)
 copies 0x28 bytes to start the scatter state. The rate is
 multiplied by area. For a circle this is the square of the
 radius times pi. The zone path calls zone_get_area.
@@ -18,13 +18,13 @@ The accumulator must exceed one for a sample.
 
 ## Scatter zones
 
-The [event handler](../../../src/game/game_1D6570.c)
+The [event handler](../../../src/game/scatter_quads_and_beams.c)
 is reached only for event mode 1. The callback index for a
 ground quad zone is also its event key. This key is stored
 after the scatter state and is distinct from the event key
 of the underlying timed effect.
 
-[Ground lookup](../../../src/game/game_71820.c) writes a
+[Ground lookup](../../../src/game/collision_queries_and_triggers.c) writes a
 [hit record](../../../include/game_collision.h) starting
 at effect offset 0x54. The triangle coordinates begin at 0x58.
 The update sets its unavailable byte on a miss or a skipped
@@ -51,7 +51,7 @@ in place of a random 0x13 or 0x14. Bit 0x10 clears bit 2 in
 the options passed to the beam constructor.
 
 Circle scatters use the supplied position, lower Y and radius.
-The two [scene calls](../../../src/game/game_50D80.c)
+The two [scene calls](../../../src/game/cutscene_events.c)
 use options 5 and preset 1. A zone supplies the owner and
 its own area and bounds instead.
 
@@ -68,7 +68,7 @@ Read the eight 0x2C-byte arrays and the nine pointers in
 [the data unit](../../../src/game/data/game_data_8008F980.c).
 The lifetime and alpha ranges are inclusive. The initial
 phase uses movement callback 33, second update 35 and expiry 2.
-[The expiry routine](../../../src/game/game_179400.c)
+[The expiry routine](../../../src/game/rising_beam_motion.c)
 loads the extra acceleration and timer, starts fading and
 selects second update 36.
 

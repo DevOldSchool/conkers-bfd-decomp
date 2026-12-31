@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [flare beam unit](../../../src/game/game_16DC80.c)
+The [flare beam unit](../../../src/game/flare_beams.c)
 uses a signed visibility selector at 0x169. Minus one
 bypasses the test. When the test succeeds, bit 1 of the
 beam flags must also be set before the start is projected.
@@ -15,7 +15,7 @@ The beam constructor sets its own callback set to 3.
 
 [The effect command handler](../../../src/game/game_CA630.c)
 sends 0x53 and 0x54 for subcommands 2 and 3 of 0x32.
-[The canyon path](../../../src/game/game_10C090.c)
+[The canyon path](../../../src/game/canyon_lights.c)
 instead uses the two-type list to remove matching effects
 with event 0x22.
 
@@ -38,7 +38,7 @@ of the beam's alpha bytes shifted right by eight.
 ## Color stages
 
 Command 0x1F with subcommand 5 sends the value byte
-through beam event 0x36. [All three handlers](../../../src/game/game_1048D0.c)
+through beam event 0x36. [All three handlers](../../../src/game/flare_beam_stages.c)
 ignore other events. The stage names describe when each
 slot first enables its beam. They make no assumption
 about a particular level.

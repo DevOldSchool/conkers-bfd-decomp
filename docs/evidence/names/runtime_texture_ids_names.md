@@ -12,9 +12,9 @@ less than the ID. The names refer to the runtime IDs.
 
 Use the [runtime texture catalog](../../../scripts/texture_catalog.py)
 to look up a resource and check its stored and decoded bytes. The
-[menu draws](../../../src/game/game_215960.c) also supply the tile
+[menu draws](../../../src/game/menu_and_hud_draw.c) also supply the tile
 counts and the sequence for the larger images. The numbers on the
-sky tiles use the [draw loop's](../../../src/game/game_13D350.c)
+sky tiles use the [draw loop's](../../../src/game/sky_render.c)
 zero-based indices. Scene selection 1 puts face 2 at 0x162B with
 twelve tiles per column. Pausing in the Harbour keeps exactly the
 six positions where the return trip can replace those tiles.
@@ -23,9 +23,9 @@ six positions where the return trip can replace those tiles.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_1C0` | `gScrollRightTextureId` | In mode 1 or 3 the [sign](../../../src/game/game_F21D0.c) selects the 64 by 32 texture spelling RIGHT. |
+| `D_1C0` | `gScrollRightTextureId` | In mode 1 or 3 the [sign](../../../src/game/spin_wave_and_dog_fish_quads.c) selects the 64 by 32 texture spelling RIGHT. |
 | `D_2C1` | `gScrollWrongTextureId` | The mode 0 and 2 choice spells WRONG. The pair are the same size and use CI8. |
-| `D_507` | `gPauseScoreEyesClosedId` | The [pause score model](../../../src/game/game_215960.c) substitutes the closed eyelids when fewer than seven ticks remain on the blink timer. |
+| `D_507` | `gPauseScoreEyesClosedId` | The [pause score model](../../../src/game/menu_and_hud_draw.c) substitutes the closed eyelids when fewer than seven ticks remain on the blink timer. |
 | `D_508` | `gPauseScoreEyesOpenId` | The other branch loads the open eyes into the same segment. |
 
 ## Pause menu
@@ -60,10 +60,10 @@ six positions where the return trip can replace those tiles.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_A48` | `gScrollingOverlayTextureId` | The [overlay draw](../../../src/game/game_1FFB70.c) loads this 64 by 64 intensity and alpha texture before scrolling. |
+| `D_A48` | `gScrollingOverlayTextureId` | The [overlay draw](../../../src/game/scrolling_overlay.c) loads this 64 by 64 intensity and alpha texture before scrolling. |
 | `D_CF1` | `gMatchMapTextureId` | The 64 by 64 [map](../../../src/game/game_BC510.c) when match flag 0x40 is clear. |
 | `D_CF2` | `gMatchAlternateMapTextureId` | With flag 0x40 the map load takes this ID. The radar uses the following resource. |
-| `D_D0F` | `gPlayerOutSkullId` | The texture loaded by [player_out_draw](../../../src/game/game_A9D90.c) shows a skull. |
+| `D_D0F` | `gPlayerOutSkullId` | The texture loaded by [player_out_draw](../../../src/game/player_death_and_respawn.c) shows a skull. |
 | `D_D10` | `gTeamScoreIconsFirstId` | `hud_draw_team_scores` selects among this texture and the following two for the score icons. |
 | `D_D13` | `gMatchCrossTextureId` | The `showCross` branch in `hud_draw_match_players` loads this 32 by 32 RGBA16 texture. |
 | `D_D14` | `gMatchDigitSheetId` | The match HUD loads this sheet of digits and draws subrectangles from it in the score rows. |
@@ -88,7 +88,7 @@ flags are zero. A flag value of 1 also requests the width and is
 the only test that shifts x by half of it. The three preceding
 bytes have no identified consumer.
 
-In [the HUD and menu callbacks](../../../src/game/game_215960.c)
+In [the HUD and menu callbacks](../../../src/game/menu_and_hud_draw.c)
 the first argument advances past each display list command. The
 credits and title intro callbacks return it unchanged as an integer.
 The results screen and join menu pass zero for the pause layout.
@@ -103,4 +103,4 @@ its output byte only after writing the texture commands.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800CBD6F` | `gHudLayoutMeasureWidth` | [hud_parse_and_queue_layout](../../../src/game/game_70200.c) copies the byte to offset 0x15 of each node. After drawing, `hud_draw_queued_layouts` restores the default of 0x80. |
+| `D_800CBD6F` | `gHudLayoutMeasureWidth` | [hud_parse_and_queue_layout](../../../src/game/hud_layouts_and_ring_buffer.c) copies the byte to offset 0x15 of each node. After drawing, `hud_draw_queued_layouts` restores the default of 0x80. |

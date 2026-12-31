@@ -759,7 +759,7 @@ read and write them.
 
 The code tells what these do only in part, so they keep their address names:
 
-- in `game_981E0.c`, the handlers that are empty and those that set `unk100`, `unk1CB`,
+- in `actor_animation_events.c`, the handlers that are empty and those that set `unk100`, `unk1CB`,
   `unk1FF`, `unk200` or `unk2F8`;
 - the script commands that set `unk238`, `unk101` or `unk2F8`;
 - the empty handlers of `gDisplayListCheckCallbacks`;

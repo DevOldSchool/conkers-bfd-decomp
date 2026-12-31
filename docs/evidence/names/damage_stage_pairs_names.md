@@ -4,14 +4,14 @@
 
 These US names await review.
 
-[The zone initializer](../../../src/game/game_3F1F0.c) gets a
+[The zone initializer](../../../src/game/level_init_war.c) gets a
 selector from the zone word at 0x1C. It uses one column of the
 [eight rows of object IDs](../../../src/game/data/game_data_800A1C00.c).
 It records the zone pointer at payload offset 0, selector at 4,
 stage at 8 and object pointers at 0x0C. Selector values from 4
 upwards reverse the sign of the emission angles.
 
-[Timed event slot 56](../../../src/game/game_125A50.c) checks two
+[Timed event slot 56](../../../src/game/impact_sparks_and_damage_stages.c) checks two
 different fields. For event 0x3F, [zone action 9](../../../src/game/game_18A8F0.c)
 sends the zone pointer. On equality the stage timer runs down according
 to the number of actors with model 0x98, animation 0x1EB and byte
@@ -20,7 +20,7 @@ to the number of actors with model 0x98, animation 0x1EB and byte
 ## Forcing the final stage
 
 [Native effect 4, case 39](../../../src/game/game_CA630.c) passes a
-byte to [the pair sender](../../../src/game/game_126BD0.c). The four
+byte to [the pair sender](../../../src/game/damage_release_and_cutscene_gun.c). The four
 rows fill the gap between the ID grid and the next vector. The sender
 itself has no bounds test.
 

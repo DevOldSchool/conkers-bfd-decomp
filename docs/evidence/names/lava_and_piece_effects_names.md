@@ -4,13 +4,13 @@
 
 These US names await review.
 
-[Actor impact slots](../../../src/game/game_981E0.c) 21 and 35
-lead to [the two dispatchers](../../../src/game/game_1C1150.c).
-The [thrown pieces](../../../src/game/game_DDB60.c) use the
+[Actor impact slots](../../../src/game/actor_animation_events.c) 21 and 35
+lead to [the two dispatchers](../../../src/game/actor_impact_effects.c).
+The [thrown pieces](../../../src/game/actor_thrown_pieces.c) use the
 model index at offset 4 of the impact target. Only 0x3E and
 0xA6 pass the caller's test.
 
-[The lava routine](../../../src/game/game_177B50.c) is also used
+[The lava routine](../../../src/game/flame_lava_and_rising_beams.c) is also used
 by [the flame jet script](../../../src/game/game_A28B0.c)
 with the current actor's X and Z and a fixed height of -390.
 
@@ -31,14 +31,14 @@ a list of size multipliers. Each call passes a count of one.
 ## Lava burst
 
 Compare the local trail packet with MotionTrailEmission in
-[motion_trail_emit](../../../src/game/game_17CAF0.c).
+[motion_trail_emit](../../../src/game/particle_spread_and_emission.c).
 Offsets 0x38, 0x39 and 0x54 supply texture, flags and intensity.
 The earlier local names suggested color channels.
 The two halfwords at 0x30 and 0x32 control point capacity.
 
-The [motion table](../../../src/game/game_175250.c) takes slot
+The [motion table](../../../src/game/trail_motion.c) takes slot
 12 from the second callback word. The
-[ground beam](../../../src/game/game_169510.c) takes update
+[ground beam](../../../src/game/quad_and_beam_effects.c) takes update
 18 and second update 29 directly. Its texture is source 56.
 
 | Was | Name | Evidence |

@@ -10,8 +10,8 @@ a spawn index. Action 51 takes no actor and uses zones 76 and 77.
 
 ## Actor burst
 
-[The actor path](../../../src/game/game_1355D0.c)
-passes one model and one scale to [model_effect_emit](../../../src/game/game_17CAF0.c).
+[The actor path](../../../src/game/actor_smoke_column_burst.c)
+passes one model and one scale to [model_effect_emit](../../../src/game/particle_spread_and_emission.c).
 The count is 15 plus a draw from 0 to 8. The radius is 40.
 
 | Was | Name | Evidence |
@@ -22,9 +22,9 @@ The count is 15 plus a draw from 0 to 8. The radius is 40.
 
 ## Zone explosion
 
-[The zone path](../../../src/game/game_E8C10.c) attempts 13 to 21
+[The zone path](../../../src/game/shed_pieces_and_edge_trails.c) attempts 13 to 21
 model effects and 17 to 25 smoke sprites. Model 1 uses update 8
-and ground selector 0. Texture 0x6C uses [sprite update 16](../../../src/game/game_15D730.c).
+and ground selector 0. Texture 0x6C uses [sprite update 16](../../../src/game/sprite_effects.c).
 The float written at sprite offset 0xA8 is the velocity damping factor.
 
 | Was | Name | Evidence |
@@ -34,7 +34,7 @@ The float written at sprite offset 0xA8 is the velocity damping factor.
 ## Ground response
 
 The pieces shed by actor model 0x20 use model resource 1 with
-[ground selector 2](../../../src/game/game_15F680.c). The callback
+[ground selector 2](../../../src/game/model_effects.c). The callback
 receives the previous XYZ followed by the ground height. Its decision
 uses the current vertical speed. At exactly -2 it still bounces.
 

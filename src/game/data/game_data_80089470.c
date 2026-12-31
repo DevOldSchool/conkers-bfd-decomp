@@ -7,15 +7,15 @@
  * Original file unknown. The identity matrix and the counter stand between the tables of
  * game_data_80089320.c, which end at 0x8008946C, and the placed .data of game_14F8F0 at 0x800894C0. Both
  * start on 16-byte addresses, so each could start an object, and none of the units linked between
- * game_142560 and game_14F8F0 reads either.
- * Candidates: the original object mapped as game_142560 to game_14C3F0, whose scroll records end four bytes
- * before the matrix (the alignment of a matrix after them); or one of game_14CE30, game_14D0D0, game_14D110,
- * game_14EE80, game_14F0B0, game_14F130, game_14F580 and game_14F620, which link after it. The two may be
+ * placed_object_spin_and_drop and game_14F8F0 reads either.
+ * Candidates: the original object mapped as placed_object_spin_and_drop to placed_object_follow_and_sink, whose scroll records end four bytes
+ * before the matrix (the alignment of a matrix after them); or one of placed_object_door_groups, framebuffer_and_draw_hooks, camera_aim,
+ * camera_overview, game_14F0B0, camera_behind_actor, camera_follow_and_face and game_14F620, which link after it. The two may be
  * objects of different files.
- * Read by: 15 units for the matrix (game_3F670 copies it; game_45B80, game_63A20, game_F4B20, game_FECC0,
- * game_138B40, game_13AE20, game_13D350, game_13F9D0, game_1844C0, game_193E50, game_1944C0, game_1A1E50,
- * game_1B5CC0 and game_215960 use its address, most of them in display lists), camera/camera (it counts
- * gCameraFrameCount up), game_32740 (it clears gCameraFrameCount).
+ * Read by: 15 units for the matrix (spark_light_model copies it; game_main_loop, slingshot_bands, spark_alpha_and_model_identity, sky_gradient,
+ * level_draw, ground_shadows, sky_render, game_13F9D0, model_animation_effects, triple_strips, game_1944C0, level_scenery_callbacks,
+ * motion_trails and menu_and_hud_draw use its address, most of them in display lists), camera/camera (it counts
+ * gCameraFrameCount up), camera_setup (it clears gCameraFrameCount).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
@@ -26,5 +26,5 @@ Mtx gMatrixIdentity = { {
     { 0x00000000, 0x00000000, 0x00000000, 0x00000000 },
     { 0x00000000, 0x00000000, 0x00000000, 0x00000000 },
 } };
-/* A frame counter: camera/camera adds one to it, and game_32740 clears it. */
+/* A frame counter: camera/camera adds one to it, and camera_setup clears it. */
 s32 gCameraFrameCount = 0;

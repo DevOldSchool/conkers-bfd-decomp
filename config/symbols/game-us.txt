@@ -319,8 +319,8 @@ model_effect_sway_rotation_xz = 0x150AE2A0; // type:func size:0xBC
 // docs/evidence/boundaries/game/mapping/game_unreferenced_return_stub_splits.md.
 level_before_ground_effects_noop = 0x15008BE0; // type:func size:0x8
 effect_frame_noop = 0x151787A4; // type:func size:0x8
-// game_C9EC0's resource descriptor table is one object of 204 twenty-byte records
-// (src/game/game_C9EC0.c). The code also addresses fields of its first record
+// chapter_tasks's resource descriptor table is one object of 204 twenty-byte records
+// (src/game/chapter_tasks.c). The code also addresses fields of its first record
 // directly; without the size the reference splits the table at those addresses.
 // See docs/evidence/data-layout/game_unit_data.md (ruling of 2026-12-23).
 gTaskTable = 0x80087430; // size:0xFF0
@@ -331,20 +331,20 @@ gTaskTable = 0x80087430; // size:0xFF0
 // See docs/evidence/data-layout/game_blood_fragment_profiles.md.
 gFragmentProfiles = 0x800A3FD8; // size:0x140
 
-// Byte tables of game_981E0 (src/game/game_981E0.c): two hold elements
+// Byte tables of actor_animation_events (src/game/actor_animation_events.c): two hold elements
 // that the code also names by their own addresses, and padding follows the
 // first and the last. See docs/evidence/data-layout/game_981e0_front_tables.md.
 gAnimationEventFilterIds = 0x80099A30; // size:0x9
 gTurnAnimationSets = 0x80099A3C; // size:0x78
 gThrownObjectMoves = 0x80099AC4; // size:0x13
 
-// Two tables of game_142560 that game_1483E0 reads (src/game/game_142560.c):
+// Two tables of placed_object_spin_and_drop that placed_object_mesh_and_sway reads (src/game/placed_object_spin_and_drop.c):
 // the code also names the second byte of the first, and padding follows both.
 // See docs/evidence/data-layout/game_142560_float_constants.md.
 gPlacedObjectRotationPairs = 0x800A2F70; // size:0x11
 gPlacedGroupPanSounds = 0x800A2F84; // size:0x6
 
-// Two data-only files and the odd-sized model groups of game_B21B0; padding
+// Two data-only files and the odd-sized model groups of actor_animation_model; padding
 // follows each. See docs/evidence/data-layout/game_data_files.md and
 // game_b21b0_jump_table.md.
 // The last one, gAnimationModelGroupSizes (7 bytes), has no size here: it reaches the end of its
@@ -387,7 +387,7 @@ gBeamPresetJoints = 0x800A2248; // size:0x7
 
 // The joint remap lists of the data-only file game_data_80097B70.c (51 byte
 // arrays of odd size, padding after each left out) and their pointer list,
-// which no code names by its own address: actor_build_joint_matrices of game_58F80 indexes
+// which no code names by its own address: actor_build_joint_matrices of actor_draw_and_pose indexes
 // it from the word before it. The sizes are those of the definitions. See
 // docs/evidence/data-layout/game_data_files.md.
 gJointHandlerLists = 0x80084230; // size:0xCC
@@ -508,11 +508,11 @@ gUnusedBrownSurfaceTexture = 0x8009030C; // size:0x4
 gLevelSegmentTextureIds = 0x80090324; // size:0x34
 gUnusedAirBubbleTexture = 0x80090394; // size:0xC
 gUnusedChestnutTexture = 0x800903A0; // size:0xC
-// game_981E0's last switch table. game_75E60's code builds the address
+// actor_animation_events's last switch table. byte_angles's code builds the address
 // 0x8009A020 inside it (as D_8009A220 - 0x200, see config/relocs/game-us.txt),
 // and without a size the disassembly cuts the table there.
 jtbl_80099F68 = 0x80099F68; // type:jtbl size:0x12C
-// game_80B80's second switch table. game_83300's code builds the address
+// actor_death_and_projectiles's second switch table. game_83300's code builds the address
 // 0x800993F8, its last word (the base of gModel92AnimationDurations for an index that starts
 // at 20), and without a size the disassembly cuts the table there.
 jtbl_800993C0 = 0x800993C0; // type:jtbl size:0x3C
@@ -4415,7 +4415,7 @@ gDisplayListCheckTextureImage = 0x800848B0;
 gDisplayListCheckPipeSyncPending = 0x800C68A0;
 gDisplayListCheckDepth = 0x800C68A1;
 
-// Shadow projection and receivers: game_1B1600.c, game_D3040.s and zone_check_actor.
+// Shadow projection and receivers: projected_shadows.c, shadow_receivers.s and zone_check_actor.
 // Evidence: docs/evidence/names/display_list_shadow_names.md
 shadow_prepare_projection = 0x15184368; // type:func
 shadow_get_caster_distance_and_extents = 0x15184DF0; // type:func
@@ -4481,7 +4481,7 @@ shadow_intersect_zero_y = 0x15185C6C; // type:func
 shadow_is_nonpositive_y = 0x15185D5C; // type:func
 
 // Event script tables, zones and tasks. Evidence: docs/evidence/names/event_zone_task_names.md
-// Zone tests and warps: game_CDE80.c, game_44C40.c and game_1A0100.c.
+// Zone tests and warps: zone_triggers.c, task_and_zone_setup.c and player_warps.c.
 zone_compute_bounds = 0x15017FA4; // type:func
 zone_cache_rotation = 0x150A0D14; // type:func
 zone_apply_camera_flags = 0x150A104C; // type:func
@@ -4513,7 +4513,7 @@ player_clear_pending_warp = 0x15172CA8; // type:func
 player_update_warp = 0x15172D80; // type:func
 player_request_warp = 0x15172E7C; // type:func
 gPlayerWarpLevels = 0x800DD2B0;
-// Event dispatch: game_data_80088420.c and the descriptor dispatcher in game_DAFA0.s.
+// Event dispatch: game_data_80088420.c and the descriptor dispatcher in event_script_interpreter.s.
 event_spawn_actor = 0x15097910; // type:func
 event_remove_actor = 0x150979CC; // type:func
 event_command_actor = 0x15097A8C; // type:func
@@ -4548,7 +4548,7 @@ swarm_draw_member = 0x15178750; // type:func
 gSwarmEmitterHead = 0x800DCF38;
 swarm_distance_to_actor = 0x15178C9C; // type:func
 swarm_destroy_by_id = 0x15178E14; // type:func
-// Script sounds: game_CC4A0.c.
+// Script sounds: event_sound.c.
 event_sound_play_masked_variant = 0x1509F354; // type:func
 event_sound_play_object_variant = 0x1509F47C; // type:func
 event_sound_play_zone_variant = 0x1509F4E8; // type:func
@@ -4558,7 +4558,7 @@ event_sound_stop_on_actor = 0x1509F660; // type:func
 event_sound_play_panned = 0x1509F6B0; // type:func
 event_sound_play_at_actor_position = 0x1509F6E8; // type:func
 event_sound_update_at_actor = 0x1509F77C; // type:func
-// Script counters: game_CD5A0.c and game_data_80088420.c.
+// Script counters: event_counters.c and game_data_80088420.c.
 event_counters_reset = 0x150A00F0; // type:func
 event_counters_update = 0x150A019C; // type:func
 event_create_counter = 0x150A0264; // type:func
@@ -4566,7 +4566,7 @@ event_command_counter = 0x150A02D0; // type:func
 event_query_counter = 0x150A0374; // type:func
 gEventCounterTickIntervals = 0x80088510;
 gEventCounterModuli = 0x8008851C; // size:0xC
-// Task scripts and dependencies: game_C8950.c and game_C9EC0.c.
+// Task scripts and dependencies: task_scripts.c and chapter_tasks.c.
 task_get_script_bss = 0x1509B570; // type:func
 event_script_unlink = 0x1509B764; // type:func
 event_script_allocate_with_bss = 0x1509B950; // type:func
@@ -4578,7 +4578,7 @@ task_complete_related = 0x1509CCF4; // type:func
 task_propagate_related_completion = 0x1509CDDC; // type:func
 task_complete_list = 0x1509CE64; // type:func
 gChapterTaskResources = 0x800D2FB0;
-// Task list: game_6CEA0.c.
+// Task list: task_list.c.
 task_list_read_stick = 0x1503F9F0; // type:func
 task_list_reset_motion = 0x1503FB08; // type:func
 task_list_update_and_draw = 0x1503FB40; // type:func
@@ -4593,7 +4593,7 @@ gTaskListResettingText = 0x80098930;
 gTaskListDot = 0x80098944;
 gTaskListResetPrompt = 0x80098948;
 gTaskListScrollOffsetY = 0x800C6850;
-// Script springs: game_CB3D0.c and game_76A60.c.
+// Script springs: event_match_and_spring.c and math_springs.c.
 event_init_spring = 0x1509DF20; // type:func
 gEventSpringValues = 0x800D2FD8;
 gEventSpringVelocities = 0x800D2FC0;
@@ -10098,7 +10098,7 @@ gEventHalfwordByteCounts = 0x80087350;
 gSceneGroupCountAlignment = 0x80087378;
 gDebrisDisplayListAlignment = 0x8008AE58;
 
-// Reset stores and layout copies. game_D0F20.s keeps its address labels.
+// Reset stores and layout copies. collision_surfaces.s keeps its address labels.
 // Evidence: docs/evidence/names/empty_entries_and_reset_state.md
 gActorDrawPrepResetByte = 0x800C3E70;
 gHudLayoutExtraByte0 = 0x800CBD6C;
@@ -10123,7 +10123,7 @@ gFlareInitResetByte = 0x800DDD61;
 gMenuTitleAndLevelResetByte = 0x800E0A8C;
 gMatchHudInactiveResetHalfword = 0x800E0C78;
 
-// text_reset_level_state in game_42DC0.c and tasks_init in game_44C40.c.
+// text_reset_level_state in text_level_reset.c and tasks_init in task_and_zone_setup.c.
 // See docs/evidence/names/level_and_title_resets_names.md.
 gTextLevelResetByte = 0x800CBD4C;
 gTaskInitByte0 = 0x800D2E41;

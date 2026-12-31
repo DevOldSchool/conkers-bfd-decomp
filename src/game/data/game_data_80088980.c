@@ -4,13 +4,13 @@
 /*
  * Data-only source file: US GAME .data 0x80088980-0x80088989 (9 bytes, placed with the zero bytes up
  * to 0x80088990).
- * Original file unknown. The three variables fill one 16-byte block between the placed .data of game_10C170
- * and of game_10ED10, and are interleaved by reader: a flag of game_10D7B0, three bytes of game_10CD70, a
- * byte of game_10D7B0. Two objects in link order would not interleave, so the bytes show the units from
- * game_10CD70 to game_10D7B0 as one original object.
- * Candidates: that one object (game_10CD70, game_10D080, game_10D280 and game_10D7B0 as mapped; no code
+ * Original file unknown. The three variables fill one 16-byte block between the placed .data of explosion_aftermath
+ * and of camera_update_outside_molehole, and are interleaved by reader: a flag of patch_drips_fade_and_flash, three bytes of level_update_harbour, a
+ * byte of patch_drips_fade_and_flash. Two objects in link order would not interleave, so the bytes show the units from
+ * level_update_harbour to patch_drips_fade_and_flash as one original object.
+ * Candidates: that one object (level_update_harbour, harbour_draw_and_yaw, timed_tile_and_electrified_actor and patch_drips_fade_and_flash as mapped; no code
  * padding separates them). The unit boundaries are not changed here.
- * Read by: game_10D7B0 (gPatchMeshStarted, gCutsceneFlashJoint), game_10CD70 (gHarbourTextureZones), game_3BA70 and game_3D9A0 (they
+ * Read by: patch_drips_fade_and_flash (gPatchMeshStarted, gCutsceneFlashJoint), level_update_harbour (gHarbourTextureZones), level_effect_defaults and level_init_harbour_and_boiler_room (they
  * clear gPatchMeshStarted).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */

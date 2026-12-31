@@ -4,15 +4,15 @@
 /*
  * Data-only source file: US GAME .rodata 0x800A7460-0x800A7B14 (1,716 bytes).
  * Original file unknown. These are the constants of the "fire on a character" effect. They follow the
- * literals of game_1BA1D0, which end at 0x800A7460, a 16-byte address, and stand directly before the switch
- * table of game_1BA670 (0x800A7B14), which does not start on a 16-byte address; that unit's literal and the
- * literals of game_1BB950 and game_1BC650 follow without a gap up to 0x800A8008. An object writes its
+ * literals of lift_sprite_semicircle, which end at 0x800A7460, a 16-byte address, and stand directly before the switch
+ * table of joint_emitter_presets (0x800A7B14), which does not start on a 16-byte address; that unit's literal and the
+ * literals of joint_emitter_release_and_smoke and character_fire follow without a gap up to 0x800A8008. An object writes its
  * constants and strings before its literals and switch tables, so the bytes show one original object mapped
- * as the units game_1BA670, game_1BB950, game_1BBFC0 and game_1BC650, of which this is the constant part.
- * No present unit can hold it alone: game_1BA670, whose placed data follows, reads none of it.
+ * as the units joint_emitter_presets, joint_emitter_release_and_smoke, joint_particle_segments and character_fire, of which this is the constant part.
+ * No present unit can hold it alone: joint_emitter_presets, whose placed data follows, reads none of it.
  * Candidates: that one object. The unit boundaries are not changed here.
- * Read by: game_1BB950 (the two names), game_1BC650 (everything else; the records through its gCharacterFireRows),
- * game_50D80 (the byte lists that character_fire_get_variants returns).
+ * Read by: joint_emitter_release_and_smoke (the two names), character_fire (everything else; the records through its gCharacterFireRows),
+ * cutscene_events (the byte lists that character_fire_get_variants returns).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

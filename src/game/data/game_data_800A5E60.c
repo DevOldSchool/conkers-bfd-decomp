@@ -4,16 +4,16 @@
 /*
  * Data-only source file: US GAME .rodata 0x800A5E60-0x800A5FD4 (372 bytes, placed
  * with the twelve zero bytes up to 0x800A5FE0).
- * Original file unknown. The tables follow the literals of game_179F30, which
- * end at 0x800A5E60, and stand before the first table of game_17CAF0, which
+ * Original file unknown. The tables follow the literals of actor_start_effects, which
+ * end at 0x800A5E60, and stand before the first table of particle_spread_and_emission, which
  * starts at 0x800A5FE0; the twelve zero bytes mark an object end between the
  * two. The two units are adjacent in link order.
- * Candidate: an object of its own that holds only data. Not game_179F30: its
+ * Candidate: an object of its own that holds only data. Not actor_start_effects: its
  * last function loads the literal directly before the block, and an object's
- * tables stand before its literals. Not game_17CAF0: its own data starts
+ * tables stand before its literals. Not particle_spread_and_emission: its own data starts
  * after the object end.
- * Read by: game_179F30 (actor_create_start_effects directly and through gActorStartEffectsByLevel; the
- * records through gAttachedEffectKinds), game_50D80 (the records, through gAttachedEffectKinds).
+ * Read by: actor_start_effects (actor_create_start_effects directly and through gActorStartEffectsByLevel; the
+ * records through gAttachedEffectKinds), cutscene_events (the records, through gAttachedEffectKinds).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

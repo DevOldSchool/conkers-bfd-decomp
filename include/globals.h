@@ -182,7 +182,7 @@ extern s32 gPlacedObjectBounceTextures[15];
 extern s32 gPlacedObjectLoopTextures[3];
 extern f32 gTextUnitScales[4];
 extern u8 D_800859D8[8];
-extern s32 (*gEventNative4Handlers[15])(s32, s32 *); /* game_data_80088420.c; only game_DAFA0.s reads it */
+extern s32 (*gEventNative4Handlers[15])(s32, s32 *); /* game_data_80088420.c; only event_script_interpreter.s reads it */
 extern void (*gDepthSampleColorCallbacks[1])(void *, s32, s32, s32); /* Indexed by depth_samples_process. */
 
 /* The eleven tables of display-list pairs in game_data_80082FA0.c. They stand here, outside the generated
@@ -354,7 +354,7 @@ extern void (*gLightEffectPointersEventCallbacks[])(LightEffect *, EffectEvent *
 extern void (*gLightEffectJointEventCallbacks[])(LightEffect *, EffectEvent *, u8);
 extern void (*gLightEffectRayEventCallbacks[])(LightEffect *, EffectEvent *, u8);
 
-/* src/game/game_108320.c */
+/* src/game/cutscene_rings.c */
 extern f32 gJointRingOrigins[][3];
 extern f32 gJointRingTargets[][3];
 extern s32 gJointRingJoints[];
@@ -367,68 +367,68 @@ extern u8 gJointRingAlphaSteps[];
 extern f32 gJointRingWidthRates[];
 extern f32 gJointRingHeightRates[];
 
-/* src/game/game_1136E0.c */
+/* src/game/tracer_beam_vertices_and_impact.c */
 extern s32 (*gTracerImpactCallbacks[])(void *);
 
-/* src/game/game_118670.c */
+/* src/game/camera_update_tank_factory.c */
 extern s32 gTankFactoryTransportCameraActive;
 
-/* src/game/game_122650.c */
+/* src/game/horror_intro_drift_requests.c */
 extern u8 gDriftingModelsRequested;
 
-/* src/game/game_126BD0.c */
+/* src/game/damage_release_and_cutscene_gun.c */
 extern u8 gSceneFlashJoint;
 
-/* src/game/game_127060.c */
+/* src/game/twin_jets_zone_lights_and_million_display.c */
 extern u8 gZoneDriftingModelEmitterStarted;
 
-/* src/game/game_12B7D0.c */
+/* src/game/gun_slot_2.c */
 extern u8 gSmallCasingJoint;
 
-/* src/game/game_12BD10.c */
+/* src/game/gun_slot_5.c */
 extern u8 gGunSlot5Joint;
 
-/* src/game/game_12CCF0.c */
+/* src/game/shotgun.c */
 extern u8 gShotgunJoint;
 
-/* src/game/game_133190.c */
+/* src/game/electric_arcs.c */
 extern s32 (*gElectricArcUpdateCallbacks[])(void *, u8 *);
 extern void (*gElectricArcReleaseCallbacks[])(void *);
 extern void (*gElectricArcEventCallbacks[])(void *, s32, u8, s32);
 extern void (*gElectricArcChainEventCallbacks[])(void *, s32, u8);
 
-/* src/game/game_1368C0.c */
+/* src/game/line_emitters_and_twin_smoke.c */
 extern void (*gLineEmitterPostCallbacks[])(void *);
 extern void (*gLineEmitterEmitCallbacks[])(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *);
 
-/* src/game/game_121A20.c */
+/* src/game/drifting_models.c */
 extern ParticleChoices gDriftingModelChoices[];
 
-/* src/game/game_13D350.c */
+/* src/game/sky_render.c */
 extern s32 *gSkyFaceBases[];
 
 /* src/game/game_13F9D0.c */
 extern PlacedDrawEntry **gPlacedObjectDrawListRefs[4];
 extern u8 **gPlacedObjectMatrixBufferRefs[];
 
-/* src/game/game_156160.c */
+/* src/game/camera_commands.c */
 extern s32 gCameraIgnoredSceneEnds;
 extern s32 gCameraSceneFirstPersonView[];
 extern s32 gCameraSceneAimState[];
 extern s16 gCameraPointCount;
 
-/* src/game/game_1570E0.c */
+/* src/game/camera_free_and_menu.c */
 extern f32 gFreeCameraVerticalSpeed[];
 extern f32 gFreeCameraStrafeRollSpeed[];
 extern f32 gFreeCameraPitchSpeed[];
 
-/* src/game/game_15D730.c */
+/* src/game/sprite_effects.c */
 extern void (*gSpriteEffectFreeLaterCallbacks[])(void);
 extern void (*gSpriteEffectFreeCallbacks[])(void);
 extern s32 (*gSpriteEffectLandingCallbacks[])();
 extern void (*gSpriteEffectEventCallbacks[])(void *, s32, u8);
 
-/* src/game/game_15F680.c */
+/* src/game/model_effects.c */
 extern s32 (*gModelEffectGroundCallbacks[])(void *, f32, f32, f32, f32, void *);
 extern s32 (*gModelEffectSecondListCallbacks[])(void *, f32, f32, f32, f32);
 extern s32 (*gModelEffectWallCallbacks[])(void *, void *, f32, f32, f32);
@@ -437,13 +437,13 @@ extern void (*gModelEffectFreeLaterCallbacks[])(void);
 extern void (*gModelEffectFreeCallbacks[])(void);
 extern void (*gModelEffectEventCallbacks[])(void *, void *, u8);
 
-/* src/game/game_168A90.c */
+/* src/game/mesh_effects.c */
 extern s32 (*gMeshEffectUpdateCallbacks[])(void);
 extern s32 (*gMeshEffectDrawCallbacks[])(void *, s16);
 extern void (*gMeshEffectFreeLaterCallbacks[])(void *);
 extern void (*gMeshEffectFreeCallbacks[])(void *);
 
-/* src/game/game_169510.c */
+/* src/game/quad_and_beam_effects.c */
 extern s32 (*gQuadEffectUpdateCallbacks[])(u8 *);
 extern s32 (*gQuadEffectExpiredCallbacks[])(u8 *);
 extern s32 (*gBeamEffectUpdateCallbacks[])(void *);
@@ -456,11 +456,11 @@ extern void (*gBeamEffectFreeCallbacks[])(void);
 extern void (*gQuadEffectEventCallbacks)(s32, s32, u8);
 extern void (*gBeamEffectEventCallbacks[])(void *, s32, u8);
 
-/* src/game/game_16DC80.c */
+/* src/game/flare_beams.c */
 extern s32 (*gFlareBeamVisibleCallbacks[])(void *, s16);
 extern void (*gFlareBeamEventCallbacks[])(u8 *, u8 *, u8);
 
-/* src/game/game_174BF0.c */
+/* src/game/trail_effects.c */
 extern s32 (*gTrailEffectUpdateCallbacks[])(TrailEffect *, s32);
 extern s32 (*gTrailEffectUpdateCallbacks2[])(TrailEffect *, s32);
 extern s32 (*gTrailEffectUpdateCallbacks3[])(TrailEffect *, s32);
@@ -469,22 +469,22 @@ extern void (*gTrailEffectFreeLaterCallbacks[])(void);
 extern void (*gTrailEffectFreeCallbacks[])(void);
 extern void (*gTrailEffectEventCallbacks[])(TrailEffect *, s32, u8);
 
-/* src/game/game_175250.c */
+/* src/game/trail_motion.c */
 extern s32 (*gTrailMotionUpdateCallbacks[])();
 extern s32 (*gTrailMotionUpdateCallbacks2[])();
 extern s32 (*gTrailMotionEndCallbacks[])();
 extern s32 (*gTrailMotionHitCallbacks[])(void *, f32, f32, f32, f32, void *);
 extern s32 (*gTrailMotionWaterHitCallbacks[])(void *, f32, f32, f32, f32, void *);
 
-/* src/game/game_1765E0.c */
+/* src/game/timed_effects.c */
 extern void (*gTimedEffectFreeLaterCallbacks[])(void);
 extern void (*gTimedEffectFreeCallbacks[])(void);
 extern void (*gTimedEffectEventCallbacks[])(void *, void *, u8);
 
-/* src/game/game_1797A0.c */
+/* src/game/arc_point_callbacks.c */
 extern s32 (*gArcPointCallbacks[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, s32, s32);
 
-/* src/game/game_179F30.c */
+/* src/game/actor_start_effects.c */
 extern void (*gActorStartEffectCallbacks[])(void *);
 extern void (*gAttachedEffectDestroyCallbacks[])(s32);
 extern s32 (*gAttachedEffectControlCallbacks[])(s32, s32, s32);
@@ -495,14 +495,14 @@ extern const s16 (*gAttachedEffectKinds[28])[4]; /* control, destroy, child, sib
 extern s32 (*gScreenEffectUpdateCallbacks[])(u8 *, s8);
 extern void (*gScreenEffectEventCallbacks[])(void *, s32, u8);
 
-/* src/game/game_185560.c */
+/* src/game/display_list_effects.c */
 extern s32 (*gDisplayListEffectUpdateCallbacks[])(void *);
 
-/* src/game/game_1861B0.c */
+/* src/game/actor_state_effect_update.c */
 extern void (*gActorStateEffectCallbacks[])(ActorStateEffect *);
 extern s8 *gActorStateEffectProfiles[];
 
-/* src/game/game_1897A0.c */
+/* src/game/colored_trails.c */
 extern s32 (*gColoredTrailPointCallbacks[])(void *);
 extern s32 (*gColoredTrailLengthCallbacks[])(void *, void *);
 
@@ -510,7 +510,7 @@ extern s32 (*gColoredTrailLengthCallbacks[])(void *, void *);
 extern void (*gZoneActionHandlers[])(void *, void *);
 extern void (*gZoneAmbientHandlers[])(void);
 
-/* src/game/game_191C30.c */
+/* src/game/camera_shake_effect.c */
 extern s32 (*gCameraShakeEffectUpdateCallbacks[])(u8 *);
 extern f32 (*gCameraShakeEffectScaleCallbacks[])(u8 *);
 
@@ -520,7 +520,7 @@ extern void (*gAnimatedEffectUpdateCallbacks[])(void);
 extern TextureSource *gEffectTextureSources[];
 extern void (*gEffectFrameCallbacks[])(void);
 
-/* src/game/game_1A1E50.c */
+/* src/game/level_scenery_callbacks.c */
 extern u8 gStoryRadarEnabled;
 extern void (*gLevelUpdateCallbacks[])(s32);
 
@@ -530,80 +530,80 @@ extern s32 gGroundSpriteSortAxis;
 extern GroundSpriteCreator gGroundSpriteMethods[6];
 extern GroundSpriteChoice gGroundSpriteVariantChoices[5][8];
 
-/* src/game/game_1AB530.c */
+/* src/game/flare_sprites.c */
 extern f32 *gLevelFlarePositions[];
 
-/* src/game/game_1AC2F0.c */
+/* src/game/fades_flashes_and_wipes.c */
 extern u8 gScreenFlashColorPairs[][6];
 
-/* src/game/game_1AFC80.c */
+/* src/game/wave_surface_motion.c */
 extern WaveSurfacePreset gWaveSurfacePresets[];
 
-/* src/game/game_1B0740.c */
+/* src/game/creature_flock_models.c */
 extern FlyerPreset gCreatureFlockPresets[11];
 extern FlyerPreset gCreatureFlockUpPresets[3];
 extern u8 *gCreatureFlockWingIndices[];
 
-/* src/game/game_1B1600.c */
+/* src/game/projected_shadows.c */
 extern s32 gShadowVertexBudget;
 extern s8 gShadowBoxCorners[8][3];
 
-/* src/game/game_1B5CC0.c */
+/* src/game/motion_trails.c */
 extern void (*gMotionTrailSampleCallbacks[])(MotionTrail *);
 extern void (*gMotionTrailReleaseCallbacks[])(MotionTrail *);
 extern void *(*gMotionTrailDrawCallbacks[])(void *, void *, s16);
 
-/* src/game/game_1B74A0.c */
+/* src/game/flare_beam_joint_attachment.c */
 extern s32 (*gFlareBeamVisibilityTests[])(void *, u8 *);
 
-/* src/game/game_1B7870.c */
+/* src/game/display_list_debris.c */
 extern s32 gDebrisListIndices[];
 extern s32 gDebrisAltListIndices[];
 
-/* src/game/game_1B7EC0.c */
+/* src/game/effect_queue.c */
 extern void (*gEffectQueueReleaseCallbacks[])(s32);
 
-/* src/game/game_1B9F30.c */
+/* src/game/moving_puff.c */
 extern void (*gPuffEndCallbacks[])(void);
 
-/* src/game/game_1BA670.c */
+/* src/game/joint_emitter_presets.c */
 extern void (*gJointParticleSetupCallbacks[])(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
 
-/* src/game/game_1BC650.c */
+/* src/game/character_fire.c */
 extern s32 (*gCharacterFireUpdateCallbacks[])(void *);
 
-/* src/game/game_1CDEC0.c */
+/* src/game/ground_bits_ring.c */
 extern u8 gGroundBitIntensity[];
 
 /* src/game/game_1CE2F0.c */
 extern void (*gParticleStreamBurstCallbacks[])(SpriteEffect *);
 
-/* src/game/game_1D2480.c */
+/* src/game/framebuffer_pulse.c */
 extern void (*gFramebufferPulseEventCallbacks[])(void *, s32, u8);
 
-/* src/game/game_1D4E00.c */
+/* src/game/lightning_bolts.c */
 extern void (*gLightningBoltFreeLaterCallbacks[])(s32);
 extern void (*gLightningBoltFreeCallbacks[])(s32);
 extern void (*gLightningBoltEventCallbacks[])(void *, s32, u8);
 
-/* src/game/game_1DEF60.c */
+/* src/game/joint_dust_pair.c */
 extern Vec3f gJointDustLeftOffset;
 extern Vec3f gJointDustRightOffset;
 
-/* src/game/game_1E26F0.c */
+/* src/game/actor_pair_strand.c */
 extern u8 gPairStrandStartJoint;
 extern u8 gPairStrandEndJoint;
 
 /* src/game/game_1E37D0.c */
 extern void (*gLinkedTrailEventCallbacks[])(void *, s32, u8);
 
-/* src/game/game_1EF500.c */
+/* src/game/bullet_motion_and_hits.c */
 extern void (*gBulletEndCallbacks[])(s32);
 
-/* src/game/game_1FC830.c */
+/* src/game/joint_strands_and_ground_tracks.c */
 extern s32 (*gGroundTrackPointCallbacks[])(void *, Vec3f *);
 
-/* src/game/game_1FFF60.c */
+/* src/game/particle_lists.c */
 extern s32 (*gListedParticleUpdateCallbacks[])(void *, void *);
 extern void (*gListedParticleEndCallbacks[])(void *, void *);
 extern s32 (*gParticleListUpdateCallbacks[])(void *);
@@ -613,19 +613,19 @@ extern void (*gParticleListExpiredCallbacks[])(void *);
 extern void (*gParticleListFreeCallbacks[])(s32);
 extern void (*gParticleListEventCallbacks[])(void *, void *, u8);
 
-/* src/game/game_200930.c */
+/* src/game/gunfire_and_explosion_effects.c */
 extern s32 gGunAimOffsets[];
 extern u8 *gGunAimJoints[];
 
-/* src/game/game_204660.c */
+/* src/game/follow_trails.c */
 extern s32 (*gFollowTrailUpdateCallbacks[])(void *);
 extern void (*gFollowTrailEventCallbacks[])(void *, s32, u8);
 extern s32 (*gFollowTrailChecks[])(void *);
 
-/* src/game/game_205C90.c */
+/* src/game/rumble_effects.c */
 extern void (*gRumbleEffectUpdateCallbacks[])(void *);
 
-/* src/game/game_2062D0.c */
+/* src/game/liquid_effects.c */
 extern s32 (*gLiquidDropTextureCallbacks[])(void);
 extern s32 (*gLiquidSplatTextureCallbacks[])(void);
 extern void (*gLiquidMistColorCallbacks[])(void *);
@@ -646,59 +646,59 @@ extern s8 gSaveRequest;
 extern MatchSettings *gMatchSettings;
 extern u8 gSaveScanning;
 
-/* src/game/game_35D20.c */
+/* src/game/effect_reset_callbacks.c */
 extern void (*gEffectResetCallback1)(void);
 extern void (*gEffectResetCallback2)(void);
 
-/* src/game/game_36680.c */
+/* src/game/zone_lights_and_ground_sprites.c */
 extern const f32 *gGroundSpritePatterns[];
 
-/* src/game/game_3B920.c */
+/* src/game/level_effect_setup.c */
 extern void (*gLevelInitCallbacks[])(void);
 
-/* src/game/game_40490.c */
+/* src/game/zone_effect_setup.c */
 extern void (*gZoneInitCallbacks[])(Zone *, void *);
 extern s32 (*gZoneType12Callbacks[])(Zone *);
 extern s32 (*gZoneType3Callbacks[])(Zone *);
 extern s32 (*gZoneType12EffectCallbacks[])(Zone *);
 extern void (*gElectricZoneMakers[])(void);
 
-/* src/game/game_48B10.c */
+/* src/game/actor_vertex_colors.c */
 extern const ColorRgb *gVertexColorRamps[];
 
-/* src/game/game_48FD0.c */
+/* src/game/controller_rumble_and_saves.c */
 extern u8 gPlayerPads[4];
 extern u8 gEepromProbeResult;
 
-/* src/game/game_49D30.c */
+/* src/game/cutscene_tracks.c */
 extern s8 gGraphicsLoadedMicrocodeIndex;
 extern s8 gGraphicsLoadedMicrocodeOffset;
 extern CameraPacket gCutsceneCameraPacket;
 
-/* src/game/game_50D80.c */
+/* src/game/cutscene_events.c */
 extern u8 gCutsceneFadeColors[];
 
 /* src/game/game_64120.c */
 extern u8 gActorLookMotionJoints[];
 
-/* src/game/game_6A3D0.c */
+/* src/game/model_resources.c */
 extern const u8 *gModelRouteGroups[];
 
-/* src/game/game_6B320.c */
+/* src/game/detached_parts.c */
 extern void (*gDetachedPartLaunchers[])(void *, s32);
 extern void (*gDetachedPartsStartHandlers[])(s32);
 extern void (*gDetachedPartsUpdateHandlers[])(s32);
 extern s8 *gDetachedPartParents[];
 extern u8 *gDetachedPartHideMaps[];
 
-/* src/game/game_6EA90.c */
+/* src/game/text_layout_and_draw.c */
 extern GlyphBitmap *gGlyphBitmaps[];
 extern u8 *gGlyphMetrics[];
 
-/* src/game/game_97F90.c */
+/* src/game/projectile_effect_dispatch.c */
 extern void (*gProjectileEffectCallbacks[])(void *, s32);
 
-/* src/game/game_981E0.c */
+/* src/game/actor_animation_events.c */
 extern void (*gActorCallbacks[])(s32);
 extern void (*gAnimationEndCallbacks[])(void);
 extern void (*gActorImpactCallbacks[])(void *, void *, u8 *);
@@ -706,15 +706,15 @@ extern void (*gActorImpactCallbacks[])(void *, void *, u8 *);
 /* src/game/game_A28B0.c */
 extern void (*gActorScriptCommands[])(void);
 
-/* src/game/game_AC030.c */
+/* src/game/player_idle.c */
 extern const u8 *gPlayerIdleSequences[];
 extern const u8 *gPlayerIdleCandidateSets[];
 
-/* src/game/game_AEB40.c */
+/* src/game/actor_spawning_and_shots.c */
 extern s32 (*gShotFilterCallbacks[5])(Actor *, void *, s32);
 extern u8 *gActorRepresentationModelLists[];
 
-/* src/game/game_B21B0.c */
+/* src/game/actor_animation_model.c */
 extern const u8 *gAnimationModelGroups[7];
 
 /* src/game/game_B3020.c */
@@ -723,7 +723,7 @@ extern s16 gPathNodeHeaderHalfword;
 extern u8 D_80087298;
 extern u8 gPathNodeSearchHint;
 
-/* src/game/game_B4080.c */
+/* src/game/path_racing_and_bots.c */
 extern RaceEntry *gRaceEntries;
 extern s32 gSceneGroupCount;
 
@@ -733,50 +733,50 @@ extern u8 gWeaponIconHeights[];
 extern u8 gLivesDigitColumns[];
 extern u8 gLivesDigitRows[];
 
-/* src/game/game_E8090.c */
+/* src/game/heavy_footstep.c */
 extern void *gHeavyFootstepQueue;
 
-/* src/game/game_F2820.c */
+/* src/game/tether_lines.c */
 extern s32 (*gTetherLineUpdateCallbacks[])(u8 *);
 extern void (*gTetherLineFreeLaterCallbacks[])(void *);
 extern void (*gTetherLineFreeCallbacks[])(void *);
 extern void (*gTetherLineEventCallbacks[])(void *, void *, u8);
 
-/* src/game/game_F3270.c */
+/* src/game/actor_mark_8_and_drips_4.c */
 extern Vec3f gActorStateMark8Anchor;
 
-/* src/game/game_F52B0.c */
+/* src/game/camera_update_dino_arena.c */
 extern s32 gDinoArenaCameraRestored;
 
-/* src/game/game_F5800.c */
+/* src/game/dino_arena_texture_swings.c */
 extern s32 *gDinoArenaTextureTables[2];
 
-/* src/game/game_F5D80.c */
+/* src/game/impact_ring_and_stomp.c */
 extern void (*gImpactRingEmitCallbacks[])(void *, f32 *, u8, f32, f32);
 extern s32 (*gImpactRingCheckCallbacks[])(void *);
 extern void (*gImpactRingUpdateCallbacks[])(void *, f32);
 
-/* src/game/game_FA360.c */
+/* src/game/fading_beam_and_arena_particles.c */
 extern s32 gDinoArenaParticleTimer;
 
-/* src/game/game_FC9E0.c */
+/* src/game/poo_boss_and_cutscene_markers.c */
 extern s32 gLevelTile0ScrollS;
 extern s32 gLevelTile0ScrollT;
 extern s32 gLevelTile1ScrollS;
 extern s32 gLevelTile1ScrollT;
 
-/* src/game/game_215960.c */
+/* src/game/menu_and_hud_draw.c */
 extern TextureSource gHudImage;
 extern s32 gMatchRuleImages[];
 extern TextureSource gSaveSlotImage;
 
-/* src/game/game_D5650.c */
+/* src/game/animation_joint_matrices.c */
 extern s64 **gAnimationMatrixCursorAddress;
 extern s32 gAnimationRootTravel1024;
 extern s32 gAnimationClipTravel;
 extern s32 gAnimationFirstSlotYaw;
 
-/* src/game/game_DAE50.c */
+/* src/game/random_and_approximate_length.c */
 extern s64 gRandomState;
 
 /* data not yet owned by a C unit */
@@ -1397,7 +1397,7 @@ extern const u16 gAction56SoundAnimations[4];
 extern const u16 gAction27SoundAnimations[3];
 extern const u8 gAnimationEventFilterIds[9];
 extern const u8 gTurnAnimationSets[12][10];
-extern const u8 gTurnSet0MiddleLimit; /* gTurnAnimationSets[0][2], named on its own (see src/game/game_981E0.c) */
+extern const u8 gTurnSet0MiddleLimit; /* gTurnAnimationSets[0][2], named on its own (see src/game/actor_animation_events.c) */
 extern const u8 gTurnSet0UpperLimit; /* gTurnAnimationSets[0][7] */
 extern const u8 gDrunkWalkAnimations[8];
 extern const u8 gHangoverWalkAnimations[8];

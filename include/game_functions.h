@@ -692,7 +692,7 @@ s32 drifting_models_take_request(void);
 void electric_arc_chain_destroy_on_4a(s32, s32, u8);
 void electric_arc_chain_destroy_on_4b(s32, s32, u8);
 struct SkyGradientCommand *sky_draw_gradient(struct SkyGradientCommand *, s32, s32, s32, f32, s32, f32);
-/* Scene callbacks in game_32F10's table gLevelCameraInitCallbacks. */
+/* Scene callbacks in level_camera_callbacks's table gLevelCameraInitCallbacks. */
 void level_w1_cog_land_camera_init(struct CogLandCamera *);
 void level_the_windmill_camera_init(s32);
 void level_w1_dog_fish_camera_init(s32);
@@ -719,7 +719,7 @@ void level_wmp_raptor_camera_init(Camera *);
 void level_w1_inside_safe_camera_init(struct SafeAndNurseryCamera *);
 void level_w1_dog_fish_nursery_part1_camera_init(struct SafeAndNurseryCamera *);
 void camera_init_presets_0_and_2(struct Presets0And2Camera *);
-/* Scene initializers in game_3B920's table gLevelInitCallbacks. */
+/* Scene initializers in level_effect_setup's table gLevelInitCallbacks. */
 void level_w1_training_init(void);
 void level_the_windmill_init(void);
 void level_w1_bee_cavern_init(void);
@@ -757,7 +757,7 @@ void level_reset_event_zones_and_sound_cooldowns(void);
 void level_wmp_beach_init(void);
 void level_wmp_volcano_race_init(void);
 void level_wmp_main_war_init(void);
-/* Callbacks of other units in game_40490's object-type tables. */
+/* Callbacks of other units in zone_effect_setup's object-type tables. */
 s32 spray_emitter_create_across_diameter(struct SpraySource *);
 void zone_spawn_from_nine_models(void *, f32);
 void zone_spawn_dark_bobbing_sprites(Zone *, f32);
@@ -770,7 +770,7 @@ s32 zone_create_green_vapor_emitter(Zone *);
 s32 zone_create_damage_stages(void *);
 s32 zone_dispatch_scatter(struct ScatterZone *);
 s32 zone_create_tripwire_beam(Zone *);
-/* Node callbacks of other units in game_5D2C0's table gAttachmentCallbacks. */
+/* Node callbacks of other units in actor_attachments's table gAttachmentCallbacks. */
 s32 attachment_update_light_brightness(struct ActorAttachment *, Actor *);
 s32 attachment_throw_sprite(struct ActorAttachment *, Actor *);
 s32 attachment_update_texture_and_tile(struct ActorAttachment *, Actor *);
@@ -803,7 +803,7 @@ void bullet_end_impact_except_owner_view(struct BeamEffect *);
 void bullet_end_hole_and_fragments(struct BulletImpactEffect *);
 /* Game RNG. The raw callee overwrites $a0 at 0x150ADA20 and takes no input.
  * Most callers pass nothing, but some matched callers pass a value, and
- * player_idle_selection_threshold (game_AC030.c) matches only with it, so this
+ * player_idle_selection_threshold (player_idle.c) matches only with it, so this
  * declaration is deliberately unprototyped to fit that call contract. A (void)
  * prototype was rejected: docs/evidence/matching/rng_shared_prototype.md.
  */

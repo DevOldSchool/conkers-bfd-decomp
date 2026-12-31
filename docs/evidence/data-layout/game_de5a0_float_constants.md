@@ -15,7 +15,7 @@ per-use literal emission for this function.
 With extern symbols the best candidate reached CURRENT (1862). The literals,
 the raw local order, a single height/limit variable, and the `u8 *, s32, f32,
 f32, f32, f32, s32` callee prototype for `func_1505E650` (its third and fourth
-arguments are passed from FPU registers, as in `game_120950.c`) reproduce the
+arguments are passed from FPU registers, as in `flying_carrier.c`) reproduce the
 raw function (CURRENT 0). The generated `build/us/src/game/game_DE5A0.o` has the
 32-byte `.rodata`
 `44898000448340003f33333344898000445480003db851ec3d3851ec00000000`: the seven

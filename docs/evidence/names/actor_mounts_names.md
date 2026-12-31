@@ -4,11 +4,11 @@
 
 These US names await review.
 
-[Actor dispatch](../../../src/game/game_77BE0.c) calls one of 43 callbacks by interaction_state. The names identify what each callback does. The [spawn loader](../../../src/game/game_43D00.c) can override a record's initial state, including state 21 for two player appearances.
+[Actor dispatch](../../../src/game/game_77BE0.c) calls one of 43 callbacks by interaction_state. The names identify what each callback does. The [spawn loader](../../../src/game/spawn_data.c) can override a record's initial state, including state 21 for two player appearances.
 
 ## Mounts
 
-[State 31](../../../src/game/game_FBBF0.c) distinguishes kind 0x21 from the other column. In US level spawn data, the bull paddock uses 0x21 and the dinosaur arena uses 0x53. [State 36](../../../src/game/game_EB020.c) uses a different pair of scripts for kind 0x23. Its view angles at extension offsets 0x16C and 0x170 match ActorExtension. The rideable's flag at 0x1AC is onFire and guards actor_burn_touching_players.
+[State 31](../../../src/game/rideable_actor.c) distinguishes kind 0x21 from the other column. In US level spawn data, the bull paddock uses 0x21 and the dinosaur arena uses 0x53. [State 36](../../../src/game/actor_aim_mount.c) uses a different pair of scripts for kind 0x23. Its view angles at extension offsets 0x16C and 0x170 match ActorExtension. The rideable's flag at 0x1AC is onFire and guards actor_burn_touching_players.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ These US names await review.
 
 ## Flight and pushing
 
-[Flight](../../../src/game/game_120950.c) and [push response](../../../src/game/game_10E090.c) take different inputs. [player_update](../../../src/game/game_79F10.c) sets the pushed actor's byte at 0x87 and uses the stored X and Z movement at offsets 0xBC and 0x148. Other states reuse these fields.
+[Flight](../../../src/game/flying_carrier.c) and [push response](../../../src/game/actor_pushed_movement.c) take different inputs. [player_update](../../../src/game/game_79F10.c) sets the pushed actor's byte at 0x87 and uses the stored X and Z movement at offsets 0xBC and 0x148. Other states reuse these fields.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ These US names await review.
 
 ## Empty updates
 
-The empty functions in [game_80B80.c](../../../src/game/game_80B80.c) and [game_7F710.c](../../../src/game/game_7F710.c) are distinct table entries. The names say nothing about whether a level reaches either slot.
+The empty functions in [actor_death_and_projectiles.c](../../../src/game/actor_death_and_projectiles.c) and [player_lift_and_actor_motion.c](../../../src/game/player_lift_and_actor_motion.c) are distinct table entries. The names say nothing about whether a level reaches either slot.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

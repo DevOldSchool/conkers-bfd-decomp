@@ -52,5 +52,5 @@ extern read of the caller `func_151D9FC0`, which now passes the decay factor as 
 `void *func_151DA08C(u8, f32, f32, u8, s16, s32, f32 *, s32, s32)`.
 
 The recorded blocker (the shared `func_1513D668` prototype returning `void`) is resolved:
-`include/game_functions.h` and the `game_169510.c` definition now return `void *`, so the
+`include/game_functions.h` and the `quad_and_beam_effects.c` definition now return `void *`, so the
 body consumes the returned pointer without a shared-dependency change.

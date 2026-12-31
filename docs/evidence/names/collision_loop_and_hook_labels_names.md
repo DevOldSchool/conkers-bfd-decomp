@@ -17,7 +17,7 @@ original global labels in the two assembly files.
 
 ## Triangle loops
 
-In [the surface tests](../../../src/game/game_D0F20.s), each caller
+In [the surface tests](../../../src/game/collision_surfaces.s), each caller
 saves its outer return address in $f15 and constructs a new $ra for
 the shared triangle test. The code reached on return distinguishes
 the four ways of choosing the next triangle.
@@ -30,7 +30,7 @@ the four ways of choosing the next triangle.
 
 ## Push-out and ledge hooks
 
-[The collision routines](../../../src/game/game_D86A0.s) share a stack
+[The collision routines](../../../src/game/actor_triangle_push_and_ledge.s) share a stack
 frame layout. The push-out entry at 0x150AB1F0 and the ledge search at
 0x150AC3E4 supply different setup, start, triangle and finish addresses.
 The common path jumps through those slots.

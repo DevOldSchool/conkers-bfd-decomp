@@ -27,7 +27,7 @@ decoded size.
 
 ## Raw block 1D: flat-texture ID table
 
-`func_151EEBE8` (`src/game/game_215960.c`, a matched C function) is the only
+`func_151EEBE8` (`src/game/menu_and_hud_draw.c`, a matched C function) is the only
 loader of bank index `0x1D`. At `0x151EEF1C..0x151EEF20` it calls
 `func_1502B7F0(&table, 1, 0x1D)`: one index, so the outer record itself is
 the file. That record has flag nibble 8 (final record, not compressed), so
@@ -64,10 +64,10 @@ flat stream whose decoded size (5,632 or 8,064 bytes) covers at least one
 
 ## Bank 0D: backdrop tile formats
 
-`func_15000AD0` (`src/game/game_2DF70.c`, matched) handles scene header
+`func_15000AD0` (`src/game/level_geometry.c`, matched) handles scene header
 backdrop mode 4: it loads `[0x0D, selection]` into `D_800DBE80`
 (`0x15000BE4`) and preloads 360 (`0x168`) tile textures
-`*D_800891BC[selection] + i`. `func_1511172C` (`src/game/game_13D350.c`,
+`*D_800891BC[selection] + i`. `func_1511172C` (`src/game/sky_render.c`,
 `0x15111834`) reloads it when the selection changes. Each of the seven entries
 decodes to exactly 360 bytes.
 

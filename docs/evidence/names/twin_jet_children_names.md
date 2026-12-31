@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[The attachment switch](../../../src/game/game_5D2C0.c)
+[The attachment switch](../../../src/game/actor_attachments.c)
 starts twin jets for 0x3D and requests their removal on
-detach. [The timed version](../../../src/game/game_127060.c)
+detach. [The timed version](../../../src/game/twin_jets_zone_lights_and_million_display.c)
 has different endpoints and an extra light. Both versions
 keep a pair of spark pointers and a pair of glow pointers
 after the 0x28-byte timer. They transform four points with
@@ -14,7 +14,7 @@ joint 1 and store the same two lines in both pairs.
 
 ## Twin jets
 
-In [the untimed pair](../../../src/game/game_1E9A30.c)
+In [the untimed pair](../../../src/game/projectile_trails_and_twin_jets.c)
 controller button 0x8000 selects scale targets 6 and 21
 and glow size 1.5 instead of 3, 8 and 1. The timed update
 sets 6, 15 and 1.3060001 until fewer than ten ticks remain.
@@ -35,9 +35,9 @@ Then it sets all three targets to zero.
 
 ## Spark beam
 
-[The spark callbacks](../../../src/game/game_1EB6C0.c)
+[The spark callbacks](../../../src/game/twin_jet_sparks_and_glow.c)
 handle both twin jets and the underside beam.
-[The beam dispatcher](../../../src/game/game_169510.c)
+[The beam dispatcher](../../../src/game/quad_and_beam_effects.c)
 maps callback sets 8 and 9 to events 6 and 7. The ribbon
 builder multiplies width by one scale and the end vector
 by height times the other scale.
@@ -54,7 +54,7 @@ by height times the other scale.
 ## Glow
 
 Both constructors pass 0x78 to [the flare
-constructor](../../../src/game/game_16DC80.c). It copies
+constructor](../../../src/game/flare_beams.c). It copies
 that many bytes from a local shape declared as 0x5C bytes.
 The caller then copies the 0x18-byte glow at offset 0x170.
 The original declarations and copy lengths are retained.
@@ -72,12 +72,12 @@ fields in the shape.
 
 ## Underside beam
 
-[The single beam](../../../src/game/game_3E890.c)
+[The single beam](../../../src/game/level_init_throne_room.c)
 uses the same motion settings and vertex and update slots.
-[Its controller](../../../src/game/game_122B60.c)
+[Its controller](../../../src/game/attachment_tiles_smoke_and_beam.c)
 sets the scale targets to 4 and 8. The child has no
 index in this constructor. Its [unlink
-callback](../../../src/game/game_1238B0.c) writes just
+callback](../../../src/game/underside_beam_unlink.c) writes just
 the first pointer after the actor and key.
 
 | Was | Name | Evidence |

@@ -260,14 +260,14 @@ Removing an address alias must preserve any actual value snapshot across calls.
 In `func_15107924`, the three-coordinate copy survives a helper that can change
 those coordinates; replacing the copy with fresh loads would erase the change
 detection. The retained source in
-[game_133190.c](../../../src/game/game_133190.c) distinguishes that real snapshot
+[electric_arcs.c](../../../src/game/electric_arcs.c) distinguishes that real snapshot
 from recomputable addresses. Required fresh loads must likewise remain fresh.
 
 A gap between aggregate homes can belong to another genuine local rather than
 missing packet bytes. In `func_150D8B88`, placing the existing returned-object
 declaration between the spawn descriptor and copied payload accounted for the
 observed gap without adding storage or changing expressions. The retained
-[game_105FC0.c](../../../src/game/game_105FC0.c) shows that layout. This supports
+[aimed_stream.c](../../../src/game/aimed_stream.c) shows that layout. This supports
 one prediction from debug homes and raw accesses, not arbitrary declaration
 permutations. Check the predicted home changes and the complete instruction
 difference independently; recovering homes alone does not prove frame size,

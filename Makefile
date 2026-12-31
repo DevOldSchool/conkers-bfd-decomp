@@ -226,7 +226,7 @@ GAME_DEFINED_GLOBAL_OBJS := $(shell python3 scripts/game_defined_globals.py --li
 # Objects whose whole .rodata has a reviewed placement; the compile step trims
 # that section to its asserted size with 4-byte alignment (scripts/trim_game_rodata.py).
 GAME_TRIM_RODATA_OBJS := $(shell python3 scripts/trim_game_rodata.py --list)
-GAME_SPLIT_RODATA_OBJS := game_B4080.o game_11D830.o game_16EE20.o game_981E0.o effects_sight.o game_127060.o game_10D7B0.o game_AEB40.o game_14BC30.o game_FE850.o game_18A8F0.o game_14EE80.o game_13F9D0.o game_3F820.o game_14F8F0.o game_E8C10.o game_14F580.o game_B2220.o game_EF410.o effects_sfx_w1_bee_cavern.o
+GAME_SPLIT_RODATA_OBJS := path_racing_and_bots.o lightning_beam_and_actor_glow.o game_16EE20.o actor_animation_events.o effects_sight.o twin_jets_zone_lights_and_million_display.o patch_drips_fade_and_flash.o actor_spawning_and_shots.o placed_object_sound_and_slide.o split_half_and_raptor_nest.o game_18A8F0.o camera_overview.o game_13F9D0.o projection_footsteps_and_sparks.o game_14F8F0.o shed_pieces_and_edge_trails.o camera_follow_and_face.o respawn_points_and_stats.o cutscene_sprays_and_projectile_effects.o effects_sfx_w1_bee_cavern.o
 GAME_LIB_OBJECTS := $(addprefix lib/ultralib/build/G/libultra_rom/src/,\
 	gu/random.o gu/ortho.o gu/normalize.o gu/mtxcatl.o gu/mtxcatf.o gu/sqrtf.o \
 	gu/mtxutil.o \
@@ -1165,7 +1165,7 @@ $(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.elf: $(GAME_INTEGRATED_BU
 # Maintained assembly source for reviewed original-assembly units of the GAME.
 # The unit's map entry and object name are unchanged; only this object is
 # assembled from src/game/<unit>.s instead of compiled from the C scaffold.
-GAME_MAINTAINED_ASM := game_128970 game_45880 game_D0F20 game_D2570 game_D3040 game_D36C0 game_D3D10 game_D4450 game_D4C20 game_D4C40 game_D4E10 game_D5030 game_D5070 game_D50C0 game_D51B0 game_D5250 game_D52A0 game_D5500 game_D5650 game_D7920 game_D7980 game_D86A0 game_D9E70 game_DAC20 game_DAC30 game_DAD60 game_DADB0 game_DAE10 game_DAE50 game_DAFA0 game_DF260
+GAME_MAINTAINED_ASM := sky_visible_points visibility_row_index collision_surfaces visibility_triangle_filter shadow_receivers view_box_and_visibility upright_sprite_draw vertex_waves memory_fill_bytes matrix_to_fixed matrix_points_and_multiply matrix_identity_fixed matrix_identity matrix_scale_fixed matrix_translate_fixed matrix_translate matrix_rotate_fixed matrix_rotate animation_joint_matrices collision_box_face_outcode collision_box_and_triangle_tests actor_triangle_push_and_ledge collision_raycast game_raise_syscall math_sin_cos vector_cross vector_dot_and_magnitude approximate_distance random_and_approximate_length event_script_interpreter grayscale_from_green
 GAME_MAINTAINED_ASM_OBJS := $(patsubst %,$(GAME_INTEGRATED_BUILD_DIR)/src/game/%.o,$(GAME_MAINTAINED_ASM))
 $(GAME_INTEGRATED_BOOTSTRAP_SYMBOLS): $(GAME_MAINTAINED_ASM:%=src/game/%.s)
 $(GAME_MAINTAINED_ASM_OBJS): $(GAME_INTEGRATED_BUILD_DIR)/src/game/%.o: src/game/%.s include/macro.inc Makefile

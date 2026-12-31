@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Count the US functions and globals that have a name in place of their address.
+"""Count US functions, globals and GAME files with descriptive names.
 
 Everything comes from tracked files, so this needs no ROM and no build. SDK names
 count as names: the figure says how much of the code reads by name, not how much
@@ -20,6 +20,7 @@ SOURCE_ROOTS = ("src", "include")
 SOURCE_SUFFIXES = {".c", ".h", ".s"}
 
 FUNCTION_PLACEHOLDER = re.compile(r"func_[0-9A-Fa-f]{8}")
+GAME_FILE_PLACEHOLDER = re.compile(r"game_[0-9A-Fa-f]+\.c")
 # `var` followed by an address: the unnamed data of the MP3 library.
 GLOBAL_PLACEHOLDER = re.compile(r"(?:D_|B_|var)[0-9A-Fa-f]{8}")
 JUMP_TABLE = re.compile(r"jtbl_[0-9A-Fa-f]{8}")  # made by the compiler: nothing to name
@@ -49,7 +50,11 @@ RCP_REGISTERS = {
     0xA4800018: "SI_STATUS_REG",
 }
 
-BADGES = {"functions": "US Functions Named", "globals": "US Globals Named"}
+BADGES = {
+    "functions": "US Functions Named",
+    "globals": "US Globals Named",
+    "files": "US GAME Files Named",
+}
 
 
 def tally(named: int, total: int) -> dict[str, int]:
@@ -151,9 +156,27 @@ def count_globals(root: Path, function_addresses: set[int]) -> dict[str, int]:
     return tally(len(named - excluded), len((named | unnamed) - excluded))
 
 
-def naming(root: Path, functions: list[dict[str, Any]]) -> dict[str, Any]:
+def count_game_files(source_units: Iterable[dict[str, Any]]) -> dict[str, int]:
+    """Count each registered US GAME path once, including units backed by assembly."""
+    files = {
+        Path(unit["source"]) for unit in source_units
+        if "us" in unit["regions"] and unit["source"].startswith("src/game/")
+    }
+    named = sum(not GAME_FILE_PLACEHOLDER.fullmatch(path.name) for path in files)
+    return tally(named, len(files))
+
+
+def naming(root: Path, functions: list[dict[str, Any]],
+           source_units: Iterable[dict[str, Any]] | None = None) -> dict[str, Any]:
+    if source_units is None:
+        inventory = root / "progress/source_units.json"
+        source_units = json.loads(inventory.read_text(encoding="utf-8"))["source_units"]
     addresses = {int(entry["regions"]["us"]["vram"], 16) for entry in functions}
-    return {"functions": count_functions(functions), "globals": count_globals(root, addresses)}
+    return {
+        "functions": count_functions(functions),
+        "globals": count_globals(root, addresses),
+        "files": count_game_files(source_units),
+    }
 
 
 def share(counts: dict[str, int]) -> str:

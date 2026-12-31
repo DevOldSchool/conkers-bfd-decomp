@@ -8,7 +8,7 @@ after its separately credited 40-byte outer directory.
 
 ## Native evidence
 
-`func_1509CF28` (`src/game/game_C9EC0.c`, matched) loads one chapter with
+`func_1509CF28` (`src/game/chapter_tasks.c`, matched) loads one chapter with
 `func_1502B6BC(0, 0, &count, 3, 8, 0, chapter)`: depth three, bank 8, child 0,
 chapter index (`0x1509CF3C..0x1509CF60`). `func_1502B6BC` decompresses the
 selected entry through `func_1502B350` and calls `func_1502B4A8` with a zero

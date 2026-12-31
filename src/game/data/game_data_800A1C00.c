@@ -4,19 +4,19 @@
 /*
  * Data-only source file: US GAME .rodata 0x800A1C00-0x800A1C60 (96 bytes).
  * Original file unknown. The tables start on a 16-byte address after the eight zero bytes that end
- * game_124920's object and stand directly before the literals of game_125A50 (0x800A1C60-0x800A1CBC), which
+ * slow_bullet's object and stand directly before the literals of impact_sparks_and_damage_stages (0x800A1C60-0x800A1CBC), which
  * reads none of them. An object writes its tables before its literals, so they fit the head of the object
- * that holds game_125A50's literals; game_126BD0, which reads three of them, links directly after that unit
+ * that holds impact_sparks_and_damage_stages's literals; damage_release_and_cutscene_gun, which reads three of them, links directly after that unit
  * and has no literals, so that object would hold both units. The literals start on a 16-byte address,
  * however, so the bytes also allow an object of tables only that ends at 0x800A1C60.
- * Candidates: one original object mapped as game_125A50 and game_126BD0 (possibly with game_126ED0 and
- * game_126F60, which link after them without .rodata); or an object of its own. game_3F1F0 links far
+ * Candidates: one original object mapped as impact_sparks_and_damage_stages and damage_release_and_cutscene_gun (possibly with camera_update_end_arena and
+ * sky_points, which link after them without .rodata); or an object of its own. level_init_war links far
  * earlier and cannot own the table it reads.
- * Read by: game_3F1F0 (gDamageStageObjectIds), game_126BD0 (the rest).
+ * Read by: level_init_war (gDamageStageObjectIds), damage_release_and_cutscene_gun (the rest).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Object ids: zone_create_damage_stages of game_3F1F0 takes one column, named by a byte of a level object, in a loop over
+/* Object ids: zone_create_damage_stages of level_init_war takes one column, named by a byte of a level object, in a loop over
  * the eight rows. The reader does not bound the column; eight are what fits before the next table. */
 const u8 gDamageStageObjectIds[8][8] = {
     { 253, 251, 249, 247, 245, 243, 241, 239 },

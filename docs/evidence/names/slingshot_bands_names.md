@@ -4,19 +4,19 @@
 
 These US names await review.
 
-[player_dispatch_context_action](../../../src/game/game_90840.c)
+[player_dispatch_context_action](../../../src/game/player_aim_and_actions.c)
 selects the first two rows of `gHeldItemActionAnimations` for actions
 2 and 19. They share the draw, aim and put-away animations 0x138,
 0x3E and 0x139. Their fire animations are 0x3D and 0xD9.
-[attachment_check_allowed_animation](../../../src/game/game_5D2C0.c)
+[attachment_check_allowed_animation](../../../src/game/actor_attachments.c)
 groups those five with 0x41 when excluding attachment 0x11.
 
 The slingshot identification combines those animation phases and
 the shape of the moving geometry. To check in play, follow actor
 zero as the slingshot is drawn and fired. Watch the animation ID
 and vertex zero through frames 7 and 21 of the release.
-[actor_draw_all](../../../src/game/game_58F80.c) calls the
-[band renderer](../../../src/game/game_63A20.c) for actor zero.
+[actor_draw_all](../../../src/game/actor_draw_and_pose.c) calls the
+[band renderer](../../../src/game/slingshot_bands.c) for actor zero.
 It requires one of the two actions and attachment 8. That attachment
 supplies the color. The four fork vertices use matrix 4 and the
 common end moves between the midpoint of the fork and an offset on
@@ -51,7 +51,7 @@ The hand supplies color to the separate band geometry.
 
 ## Overlapping addresses
 
-Compare the stores in [game_32200.c](../../../src/game/game_32200.c)
+Compare the stores in [slingshot_band_init.c](../../../src/game/slingshot_band_init.c)
 with the signed halfword loads and stores in the updater. These
 views of memory overlap. The renderer returns before writing a
 position for any positive actor index. The extra pointers are not

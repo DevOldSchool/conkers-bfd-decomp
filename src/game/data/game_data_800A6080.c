@@ -3,12 +3,12 @@
 
 /*
  * Data-only source file: US GAME .rodata 0x800A6080-0x800A6200 (384 bytes).
- * Original file unknown. The vertices follow the one literal of game_185560
+ * Original file unknown. The vertices follow the one literal of display_list_effects
  * (0x800A6070) after twelve zero bytes and run without a gap into data that
- * game_1861B0 reads (0x800A6200).
- * Candidates: game_186080 or game_1861B0, the units linked next, neither of
+ * actor_state_effect_update reads (0x800A6200).
+ * Candidates: actor_state_effect_create or actor_state_effect_update, the units linked next, neither of
  * which refers to them; or an object of its own.
- * Read by: no code. The five display lists of game_185560 (gDebrisBipyramidDL to
+ * Read by: no code. The five display lists of display_list_effects (gDebrisBipyramidDL to
  * gDebrisAltTetrahedronDL, which display_list_effect_draw submits) load them with gsSPVertex.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */

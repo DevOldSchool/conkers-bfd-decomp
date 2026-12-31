@@ -4,7 +4,7 @@
 
 These US names await review.
 
-See [frame submission and loading](../../../src/game/game_49D30.c),
+See [frame submission and loading](../../../src/game/cutscene_tracks.c),
 [audio task setup](../../../src/main/init_8F90.c) and
 [memory limits](../../../src/main/init_3930.c).
 
@@ -38,9 +38,9 @@ buffer index when the caller requests a swap. The scheduler in
 
 ## Graphics microcode
 
-In [game_45B80.c](../../../src/game/game_45B80.c), the data address
+In [game_main_loop.c](../../../src/game/game_main_loop.c), the data address
 precedes the 0xDD command when switching to the primary pair.
-[Level drawing](../../../src/game/game_138B40.c) sets and clears the
+[Level drawing](../../../src/game/level_draw.c) sets and clears the
 selection flag. The [unit data record](../data-layout/game_unit_data.md)
 fixes the extent of the table. An adjustment of zero loads both
 buffers from the same record.

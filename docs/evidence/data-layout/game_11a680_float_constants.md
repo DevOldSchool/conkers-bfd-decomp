@@ -46,5 +46,5 @@ constants in ROM order, with no padding and no data relocations. The next ROM
 word, `0x800A15F0` (`C29C0000`, `-78.0f`), is outside the claim.
 `config/game/us-rodata.ld` maps the pool as an INFO section at `0x800A1590` and
 asserts the 0x60 extent; `config/data/us.json` records the owner. The range
-starts where the `game_1199D0.c` pool ends. No reference assembly, compiler flag
+starts where the `green_vapor_and_actor_tint.c` pool ends. No reference assembly, compiler flag
 or verifier change is involved.

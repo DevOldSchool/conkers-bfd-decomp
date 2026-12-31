@@ -148,7 +148,7 @@ typedef struct SparkSoundIds {
 } SparkSoundIds;
 
 /* Light presets, two fixed offsets and the ten IDs used by spark_play_sound.
- * character_fire_create_light in game_1BC650 reads the three 24-entry tables.
+ * character_fire_create_light in character_fire reads the three 24-entry tables.
  * They stand below light_effect_update_tuned_range because its two strings come first in the ROM.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */

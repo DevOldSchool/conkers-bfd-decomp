@@ -4,7 +4,7 @@
 
 These US names await review.
 
-See [the tables and callers](../../../src/game/game_981E0.c).
+See [the tables and callers](../../../src/game/actor_animation_events.c).
 All offsets below are local to a joint. The transformed
 positions depend on the current actor.
 
@@ -24,7 +24,7 @@ adds flag 0x8000 and requests an actor extension.
 ## Muzzle flashes
 
 Check the third and fourth arguments of
-[muzzle_flash_create](../../../src/game/game_12FDD0.c).
+[muzzle_flash_create](../../../src/game/bullet_hole_and_muzzle_flash.c).
 All three callbacks require joint matrices and at least one
 of the low four view bits clear. The first point goes through
 a matrix transform in the caller. Both original points go

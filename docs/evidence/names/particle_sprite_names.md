@@ -69,7 +69,7 @@ field in one profile can carry an opacity step in another.
 
 ## Emitter requests
 
-The cutscene route is in [game_50D80.c](../../../src/game/game_50D80.c).
+The cutscene route is in [cutscene_events.c](../../../src/game/cutscene_events.c).
 These names describe the requests. A request can fail to allocate.
 The impact pair retains the existing uninitialized read on the path
 that takes a pointer to the actor position. Only the second request
@@ -90,12 +90,12 @@ has an unambiguous kind on that path.
 | `D_8008CC0C` | `gParticleSquareColors` | The square scatter routine supplies a selected row as red, green and blue. |
 | `func_15170500` | `particle_sprite_create_ground_scatter` | The ground sprite pass supplies a point above the selected sprite. Creates a moving particle or an emitter with texture index 0x2A and random drag. |
 | `func_151709B4` | `particle_sprite_scatter_upward` | Samples the upper hemisphere and applies a speed to create falling particles with texture index 0x2F. |
-| `D_800CC2D4` | `gFirstActorModelId` | The offset of Actor.id from gActors. Indexed with the 0x32C-byte actor stride here, in game_61950 and in the actor script comparison. |
+| `D_800CC2D4` | `gFirstActorModelId` | The offset of Actor.id from gActors. Indexed with the 0x32C-byte actor stride here, in actor_joint_adjustments and in the actor script comparison. |
 | `D_800CC34A` | `gFirstActorFacingAngle` | The facingAngle halfword at gActors plus 0x7A. The ground scatter reads it directly and actor scripts read it with the actor stride. |
 
 ## Texture upload and projection
 
-The [texture loader](../../../src/game/game_C2350.c) resolves the
+The [texture loader](../../../src/game/sprite_drawing.c) resolves the
 image before emitting the load and render tiles. Its callers in
 [game_16EE20.c](../../../src/game/game_16EE20.c) distinguish the
 tile offsets from the flags that control wrapping. Compare the
@@ -135,7 +135,7 @@ shared scratch values run from the horizontal scale through the height.
 Follow the reset in effect_draw_layer, the comparisons before
 gDPSetEnvColor and gDPSetPrimColor in
 [game_16EE20.c](../../../src/game/game_16EE20.c) and the reads in
-[the upright sprite renderer](../../../src/game/game_D3D10.s).
+[the upright sprite renderer](../../../src/game/upright_sprite_draw.s).
 That routine reads some cache words as halfwords. Their declarations
 and its original address operands are unchanged. The cached image
 and frame can be shared by several draws in one class.
@@ -143,12 +143,12 @@ and frame can be shared by several draws in one class.
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `D_8008CA4C` | `gEffectTextureSources` | An array of TextureSource pointers indexed by effect descriptors. The sprite code reads dimensions, frame tables and image IDs through these entries. |
-| `D_8008CA64` | `gEffectTextureSource6` | The pointer 24 bytes into gEffectTextureSources, read directly as the resource in game_1A5440. |
+| `D_8008CA64` | `gEffectTextureSource6` | The pointer 24 bytes into gEffectTextureSources, read directly as the resource in swarm_members. |
 | `D_800DD1B0` | `gRenderLastTexture` | Compared with the resolved texture key before loading and updated after the load. Cleared to −1 at the start of an effect class. |
 | `D_800DD1B4` | `gEffectLastImage` | In the textured quad path a changed image or frame requires a load. The shadow path compares the same word to the shadow texture. |
-| `D_800DD1B8` | `gEffectLastFrame` | The paired frame key for the texture comparison and load in game_19F150. |
+| `D_800DD1B8` | `gEffectLastFrame` | The paired frame key for the texture comparison and load in ground_decals. |
 | `D_800DD1BC` | `gEffectBlendMode` | The particle path selects a mode by format. The textured quad path keeps cycle and combine choices in separate nibbles. |
-| `D_800DD1BE` | `gEffectCombineMode` | The beam path and game_D3D10 compare a mode number before changing the color combiner. |
+| `D_800DD1BE` | `gEffectCombineMode` | The beam path and upright_sprite_draw compare a mode number before changing the color combiner. |
 | `D_800DD1C0` | `gRenderPrimRed` | Cached red of gDPSetPrimColor. The effect draw loop resets the color cache for each class. |
 | `D_800DD1C2` | `gRenderPrimGreen` | Cached primitive green. |
 | `D_800DD1C4` | `gRenderPrimBlue` | Cached primitive blue. |
@@ -170,7 +170,7 @@ and frame can be shared by several draws in one class.
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `func_1516865C` | `upright_sprite_init_vertices` | Uses texture width and height to build the vertex texture coordinates and fills the vertex colors in the creation packet. |
-| `func_15168800` | `upright_sprite_create` | Allocates type 0x0E and copies the packet after the effect header. The draw callback in game_D3D10 builds the upright quad. |
+| `func_15168800` | `upright_sprite_create` | Allocates type 0x0E and copies the packet after the effect header. The draw callback in upright_sprite_draw builds the upright quad. |
 | `func_15168870` | `upright_sprite_update` | First callback of type 0x0E. Reads the descriptor's frame count and dispatches through the moving effect callbacks. |
 | `func_15168A2C` | `effect_move_to_first_list` | The first callback of class 1 calls effect_move_to_list with list 0. |
 | `func_15168B44` | `moving_effect_fade_after_delay` | The low halfword counts down calls before the high halfword becomes the alpha decrement. Clears lifetime when the fade ends. |

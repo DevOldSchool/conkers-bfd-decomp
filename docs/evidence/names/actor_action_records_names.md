@@ -24,7 +24,7 @@ The [actor](../../../include/types.h) has two counters.
   actor can also use the value divided by 100 as a height offset.
 - At 0x10F `actionFramesLeft` starts at the record's frame count in
   phase zero. Physics subtracts `gFrameSteps` unless there is a carrier.
-  [actor_check_death](../../../src/game/game_808E0.c) checks it for zero.
+  [actor_check_death](../../../src/game/actor_death.c) checks it for zero.
 
 ## Receiving a hit
 
@@ -37,7 +37,7 @@ and gravity.
 
 A hit copies the reaction byte at 0x20 to `hitReactionParam`.
 `actor_update_stunned` uses a tenth of it to approach zero speed.
-[Impact handler 13](../../../src/game/game_981E0.c) uses the same byte
+[Impact handler 13](../../../src/game/actor_animation_events.c) uses the same byte
 as the attacker's script key. The immunity override comes from the
 attacking move at 0x22. When bit 7 is set its low six bits replace
 the victim's immunity count.
