@@ -635,16 +635,23 @@ scored 9.6%:
   address>`, where the linked address is the registered address of the
   routine the offset lies in plus the offset into it. An entry outside the
   unit's registered code is refused.
+- For an external callback the assembly keeps `.word func_<address>`.
+  When splat emits the reviewed US function name, the data target uses
+  its stable inventory ID for this relocation. `game_assembly_callbacks`
+  requires a single owner listed in `GAME_ASSEMBLY_DATA`, a GAME function
+  with that US name, a matching `type:func` record and the exact start
+  address in the original word. The normal row, span and linked-image
+  checks still apply. Expressions with addends and tables compiled from
+  C keep their existing spelling. The target reads no candidate object.
 
-Nothing is read from the reference, and the source file and the linker input
-are not changed. The copy is used only when all of this holds: the candidate is
-the file the integrated link took (the manifest of the linked image names that
-object with that hash for the unit's range); the verifier re-derives every
-change from the assembled object and finds no other; and the placed bytes of
-the copy, with each `func_<address>` resolved to the address in its name,
-equal the linked image that `link_game_data.py` compared with the ROM. That
-last check is what stops a wrong entry: an entry at another label than the
-ROM's has a name the image contradicts. It covers every relocated word of the
+The candidate copy reads nothing from the reference and leaves the source
+file and linker input unchanged. The linked image manifest must identify
+the candidate object by path and hash for the unit's range. The verifier
+re-derives every change from the assembled object and rejects any other
+change. It resolves each `func_<address>` to the address in its name and
+requires the placed bytes to equal the image that `link_game_data.py`
+compared with the ROM. This detects a pointer to a different label even
+when the routines have identical code. It covers every relocated word of the
 tables, including the pointers to routines of other units, and the one plain
 word. If a step fails the unit keeps the assembled object as its candidate and
 `comparison_copy_errors` in `validation.json` gives the reason. Compiled
