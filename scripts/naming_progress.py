@@ -24,8 +24,30 @@ FUNCTION_PLACEHOLDER = re.compile(r"func_[0-9A-Fa-f]{8}")
 GLOBAL_PLACEHOLDER = re.compile(r"(?:D_|B_|var)[0-9A-Fa-f]{8}")
 JUMP_TABLE = re.compile(r"jtbl_[0-9A-Fa-f]{8}")  # made by the compiler: nothing to name
 SYMBOL = re.compile(r"^(\w+)\s*=\s*0x([0-9A-Fa-f]+)\s*;(.*)$", re.M)
-SOURCE_PLACEHOLDER = re.compile(r"\b[DB]_([0-9A-Fa-f]{8})\b")
+SOURCE_PLACEHOLDER = re.compile(r"\b[DB]_[0-9A-Fa-f]{8}\b")
 COMMENT_OR_STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|/\*.*?\*/|//[^\n]*', re.S)
+ABSOLUTE = re.compile(r"^[ \t]*\.equ[ \t]+([DB]_[0-9A-Fa-f]{8})[ \t]*,[ \t]*"
+                      r"(0[xX][0-9A-Fa-f]+|[1-9][0-9]*|0)[ \t]*$", re.M)
+EXPORTED = re.compile(r"^[ \t]*\.(?:globl|global|weak)[ \t]+(.+)$", re.M)
+CONDITIONAL = re.compile(r"\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)")
+
+# PHYS_TO_K1 of the registers in PR/rcp.h. The badge checkout has no SDK
+# submodule. See docs/evidence/names/hardware_init_and_registers_names.md.
+# KSEG1 also maps RAM, so the segment alone cannot identify a register.
+RCP_REGISTERS = {
+    0xA4040010: "SP_STATUS_REG",
+    0xA4300000: "MI_MODE_REG",
+    0xA4300008: "MI_INTR_REG",
+    0xA430000C: "MI_INTR_MASK_REG",
+    0xA4400010: "VI_CURRENT_REG",
+    0xA450000C: "AI_STATUS_REG",
+    0xA4600000: "PI_DRAM_ADDR_REG",
+    0xA4600010: "PI_STATUS_REG",
+    0xA4800000: "SI_DRAM_ADDR_REG",
+    0xA4800004: "SI_PIF_ADDR_RD64B_REG",
+    0xA4800010: "SI_PIF_ADDR_WR64B_REG",
+    0xA4800018: "SI_STATUS_REG",
+}
 
 BADGES = {"functions": "US Functions Named", "globals": "US Globals Named"}
 
@@ -44,6 +66,65 @@ def count_functions(functions: Iterable[dict[str, Any]]) -> dict[str, Any]:
         **tally(sum(c["named"] for c in overlays.values()), sum(c["total"] for c in overlays.values())),
         "overlays": overlays,
     }
+
+
+def us_condition(directive: str, expression: str) -> bool | None:
+    """Resolve only the profile switches set by compile_c.py. Keep unknown arms possible."""
+    if directive == "else":
+        return True
+    text = expression.strip()
+    if text in ("0", "1"):
+        return text == "1"
+    negate = directive == "ifndef" or text.startswith("!")
+    text = re.sub(r"^!?\s*(?:defined\b\s*)?", "", text)
+    if text.startswith("(") and text.endswith(")"):
+        text = text[1:-1].strip()
+    if text not in ("PROFILE_US", "PROFILE_EU"):
+        return None
+    return (text == "PROFILE_US") != negate
+
+
+def us_source(text: str) -> Iterable[str]:
+    """Yield active lines, including macro bodies that may contain the only address spelling."""
+    # For each #if, remember whether the parent was active and whether
+    # another arm can still be taken. An unknown condition allows both.
+    stack: list[tuple[bool, bool]] = []
+    active = True
+    for line in text.splitlines():
+        match = CONDITIONAL.match(line)
+        if not match:
+            if active:
+                yield line
+            continue
+        directive, expression = match.groups()
+        if directive == "endif":
+            active, _ = stack.pop()
+            continue
+        if directive in ("elif", "else"):
+            parent, possible = stack.pop()
+        else:
+            parent = possible = active
+        condition = us_condition(directive, expression)
+        stack.append((parent, possible and condition is not True))
+        active = possible and condition is not False
+
+
+def source_addresses(path: Path) -> set[int]:
+    text = COMMENT_OR_STRING.sub(" ", path.read_text(encoding="utf-8", errors="replace"))
+    if not SOURCE_PLACEHOLDER.search(text):
+        return set()
+    if path.suffix == ".s":
+        # A local numeric .equ folds into its instructions. Do not remove
+        # a linker alias, or a reference to the same address in another file.
+        text = re.sub(r"#[^\n]*", "", text)
+        constants = {name for name, value in ABSOLUTE.findall(text)
+                     if int(name[2:], 16) == int(value, 0)}
+        for exports in EXPORTED.findall(text):
+            constants.difference_update(SOURCE_PLACEHOLDER.findall(exports))
+        labels = set(SOURCE_PLACEHOLDER.findall(text)) - constants
+    else:
+        labels = {name for line in us_source(text) for name in SOURCE_PLACEHOLDER.findall(line)}
+    return {int(name[2:], 16) for name in labels}
 
 
 def count_globals(root: Path, function_addresses: set[int]) -> dict[str, int]:
@@ -65,10 +146,9 @@ def count_globals(root: Path, function_addresses: set[int]) -> dict[str, int]:
     for directory in SOURCE_ROOTS:
         for path in sorted((root / directory).rglob("*")):
             if path.suffix in SOURCE_SUFFIXES and path.is_file():
-                text = COMMENT_OR_STRING.sub(" ", path.read_text(encoding="utf-8", errors="replace"))
-                unnamed.update(int(address, 16) for address in SOURCE_PLACEHOLDER.findall(text))
-    named -= code
-    return tally(len(named), len(named | (unnamed - code)))
+                unnamed.update(source_addresses(path))
+    excluded = code | RCP_REGISTERS.keys()
+    return tally(len(named - excluded), len((named | unnamed) - excluded))
 
 
 def naming(root: Path, functions: list[dict[str, Any]]) -> dict[str, Any]:

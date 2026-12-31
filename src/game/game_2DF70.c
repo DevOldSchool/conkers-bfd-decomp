@@ -989,7 +989,7 @@ s32 level_xor_pi_word(s32 word) {
 }
 
 s32 asset_load_relocated(u32 *, s32, s32 *, s32, ...);
-void func_150AD770(void);
+void game_raise_syscall(void);
 s32 osPiReadIo(u32, u32 *);
 
 void level_load_header(s32 level) {
@@ -1007,11 +1007,11 @@ void level_load_header(s32 level) {
         gSceneHeader = sp3C->header;
         if (sp34 == 0) {
             gLastActivity = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_EMPTY_LEVEL_INFO;
-            func_150AD770();
+            game_raise_syscall();
         }
         if (gSceneHeader == 0) {
             gLastActivity = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_EMPTY_LEVEL_INFO;
-            func_150AD770();
+            game_raise_syscall();
         }
     }
     osPiReadIo(level_xor_pi_word(0x40F0FAAC), &sp2CState.value);

@@ -82,7 +82,7 @@ class DataTargetTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('CONKER_ROM_TESTS') == '1' and shutil.which('splat')
                          and shutil.which('mips-linux-gnu-as'), 'requires owned ROM and toolchain')
-    def test_game_draw_list_pointers_keep_reviewed_names_after_assembly(self):
+    def test_game_pointer_names_follow_the_source_of_the_table(self):
         # The address labels link to the same bytes, but cost the entire .data
         # section its native match. Inspect the relocations before linking.
         image = targets.data_boundaries.audit(ROOT)['images']['game']
@@ -99,6 +99,16 @@ class DataTargetTests(unittest.TestCase):
             for offset in (0x44, 0x48, 0x4C):
                 name = obj.relocation(section, offset, 2)[0]
                 self.assertEqual(reviewed.get(name), 0x800DBED0 + offset - 0x40, name)
+
+            # The four external words of gEventNativeFunctions are written
+            # in maintained assembly using the stable bootstrap spelling.
+            unit = next(u for u in units if u['start'] == 0x800885C0)
+            data = (output / unit['target_path']).read_bytes()
+            obj = targets.Object32(data)
+            section = obj.sections.index(targets.sections(data, 1)['.data'][0])
+            for slot, address in ((0, 0x1509DD10), (1, 0x1509DD20), (2, 0x1509DD30), (13, 0x1509DD40)):
+                offset = 0x800886A4 - unit['start'] + 4 * slot
+                self.assertEqual(obj.relocation(section, offset, 2)[0], f'func_{address:08X}')
 
     def test_declared_padding_is_anonymous_but_keeps_every_byte(self):
         text = (

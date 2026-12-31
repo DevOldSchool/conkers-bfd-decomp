@@ -151,7 +151,7 @@ only.
 | `game_13AE20` (partial) | `0x800890C0`-`0x80089120` | 96 | one unreferenced display list |
 | `game_13BB20` | `0x80089120`-`0x80089130` | 4 | `u8[4]` flags |
 | `game_13D350` (partial) | `0x80089130`-`0x80089200` | 206 (208) | `s32[7][5]` id table, its seven row pointers, five view callbacks, `func_15111AF4`'s five local array initializers |
-| `game_13F9D0` | `0x80089200`-`0x80089260` | 88 | a camera record that nothing reads (the owner is strong, not proven), `func_15112520`'s static `s16` sound delay, two unreferenced zero words, four per-view draw-list pointers and two per-frame matrix pointers |
+| `game_13F9D0` | `0x80089200`-`0x80089260` | 88 | an unread aiming record of uncertain original ownership, `func_15112520`'s static `s16` sound delay, two zero words for alignment in the combined unit, four per-view draw-list pointers and two per-frame matrix pointers |
 | `game_143DE0` (partial) | `0x80089260`-`0x80089320` | 192 | sixteen rows of six `s16`: the sounds of each sound set |
 | `game_14F8F0` (partial) | `0x800894C0`-`0x800894E0` | 20 | `f32` pitch, an unreferenced zero word, `Vec3f` offset |
 | `camera/camera_camera` | `0x800894E0`-`0x800894F0` | 12 | `u16[2][3]` ids |
@@ -276,12 +276,12 @@ function-scope static (`lh`/`sh` in the reference; the static scores 0, the
 `extern` form 3545), so the object starts at or before `0x80089230`, the
 nearest boundary. The words at `0x80089230`
 (`0x001B0000`) and `0x80089238`-`0x8008923F` (zero) are not referenced by native
-code; their variable boundaries are not known and the C definitions only
-reproduce the bytes (IDO places each object on a 4-byte boundary, so the
-pointer table cannot start at `0x80089238`). The twelve unreferenced `f32` values at
+code. The [separate compilation check](game_unread_data.md#aim-tracking-and-the-draw-list-references)
+reproduces the zeros by section alignment. The original variable boundaries
+remain open. The twelve unreferenced `f32` values at
 `0x80089200`-`0x8008922F` stayed outside under the nearest-boundary rule until
 2026-12-24. Together with the two half-words at `0x80089230` they have the shape of one
-`Game13F9D0CameraParams` record (twelve `f32`, then `u16` sound 27 and delay 0),
+`AimTrackingParams` record (twelve `f32`, then `u16` sound 27 and delay 0),
 so the extent started inside an object. The unit now defines the whole record.
 That it is this unit's is strong, not proven, since no code or data word refers
 to it ([unread data](game_unread_data.md)). `game_1B5CC0` reads `0x80089240` and

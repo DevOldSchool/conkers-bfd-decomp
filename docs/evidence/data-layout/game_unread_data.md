@@ -29,7 +29,7 @@ that is computed from another object. "Not read" means no more than that.
 | `0x8009A324`-`0x8009A42C` | 264 | `game_data_8009A220.c` | neither end is a 16-byte address and there is no padding, so no object starts or ends there | the object: proven. Its source file is unknown |
 | `0x800A51D0`-`0x800A51F8` | 40 | `game_16DC80` | runs into the unit's literal at `0x800A51F8`, not a 16-byte address. A copy of `gBeamDefaultColors` | proven |
 | `0x800A6C80`-`0x800A6C94` | 20 | `game_193430` | runs into the unit's literal at `0x800A6C94`, not a 16-byte address | proven for the last 4 bytes, strong for the first 16 |
-| `0x80089200`-`0x80089230` | 48 | `game_13F9D0` | with the two half-words behind it, exactly the unit's `Game13F9D0CameraParams`, with fitting values | strong; `game_13D350` also links there |
+| `0x80089200`-`0x80089230` | 48 | `game_13F9D0` | together with the two following halfwords, one [aim tracking record](#aim-tracking-and-the-draw-list-references) | strong, though `game_13D350` also links there |
 | `0x80091960`, `0x80091980`, `0x800ABB10` | 48 | `controller.o`, `siacs.o`, `libm_vals.o` | see below | proven |
 | `0x80091A20`-`0x80091A30` | 16 | `main.o` of the MP3 decoder | the ECTS copy is the call count of a function inside that object ([record](../libraries/libultrare_us_mp3_stream_reconstruction.md#data-section-the-call-count-2026-12-25)) | very strong: from ECTS and by elimination, no US instruction shows it |
 
@@ -39,6 +39,41 @@ of the second table, 2.1071 where the formula gives 2.2107.
 
 The last byte of `game_193430`'s 17 is no variable of its own: IDO puts a scalar
 `const u8` in `.data`, not in `.rodata`. The unit defines one array of 17.
+
+### Aim tracking and the draw list references
+
+The 52 bytes at US `0x80089200` occur once in each GAME data image checked,
+at EU `0x800895A0`, debug `0x80062400` and ECTS `0x8006FDA0`. In all four
+builds the same twelve floats and two halfwords precede the sound timer,
+zeros and six references to consecutive pointer slots. The two speeds,
+turn limit, paired yaw and pitch limits and margins, rest angles, range,
+sound and delay fit the loads in [`aim_track_first_actor`](../../../src/game/game_13F9D0.c)
+in order. A search for direct address pairs and pointer words found
+the timer and reference arrays in use, but no reader of the record or
+the intervening zeros. `gAimTrackingParams` describes the record. The
+routine reads a parameter pointer from its argument, so neither its
+caller nor its choice of this record follows from that layout.
+
+The two zero words at `0x80089238` have a specific role in the current
+combined source. Omit their definition on a scratch copy and compile
+with the US flags. The first draw list reference moves from offset
+`0x40` to `0x38`. Compile the aiming routine with its record and local
+timer alone, and the remaining code with the pointer tables alone.
+Without either zero word in the source, the first object's `.data`
+ends with zeros up to `0x80089240` and the second starts there.
+
+The independent whole-object check in `scripts/source_unit_split_check.py`
+matches both pieces against the US image, including alignment.
+
+| Section | First start | First size | Second start | Second size |
+| --- | --- | --- | --- | --- |
+| `.text` | `0x15112520` | `0x560` | `0x15112A80` | `0x2630` |
+| `.data` | `0x80089200` | `0x40` | `0x80089240` | `0x20` |
+| `.rodata` | `0x800A2F50` | `0x10` | `0x800A2F60` | `0x10` |
+
+This explains `gPlacedObjectDrawListRefAlignment` in the reconstruction.
+It does not establish an original two-element variable or select a unique
+[object boundary](../boundaries/game/game_object_seams.md#seams-not-registered).
 
 ### Library copies
 

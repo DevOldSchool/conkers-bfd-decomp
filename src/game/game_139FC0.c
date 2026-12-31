@@ -286,7 +286,7 @@ u8 *flat_asset_rom_address(s32 resourceIndex) {
     }
     return romAddress;
 }
-void func_150AD770(void);
+void game_raise_syscall(void);
 
 /* With bit 0x40 set, the destination holds the packed buffer and its byte offset
  * until the decoder overwrites them. flat_asset_release_immediate frees the same first word. */
@@ -310,7 +310,7 @@ void flat_asset_release_unused(void) {
         gFlatAssetScanLast = -1;
         if (start < 0 || end >= 0x1E53) {
             gLastActivity = 0x0C000046;
-            func_150AD770();
+            game_raise_syscall();
         }
         gFlatAssetReleaseIndex = -1;
         for (index = start; index <= end; index++) {

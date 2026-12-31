@@ -294,7 +294,7 @@ void placed_objects_load(s32 level, s32 arg1) {
     gPlacedObjectMatrixBuffer0 = memory_alloc(gPlacedObjectCount * 0x40, 1, 2, 0);
     gPlacedObjectMatrixBuffer1 = memory_alloc(gPlacedObjectCount * 0x40, 1, 2, 0);
     gPlacedObjectVertices = memory_alloc(gPlacedObjectCount * 4, 1, 0, 0);
-    D_800DBEFC = memory_alloc(gPlacedObjectCount, 1, 0, 0);
+    gPlacedObjectVertexFreeDelay = memory_alloc(gPlacedObjectCount, 1, 0, 0);
     for (index = 0; index < 4; index++) {
         gPlacedObjectDrawLists[index] = memory_alloc(gPlacedObjectCount * 4, 1, 0, 0);
     }
@@ -343,8 +343,8 @@ void placed_objects_init(s32 level) {
     s32 other;
 
     placed_object_reset_vertex_cache_slots();
-    matrix_identity(D_800DBF08);
-    matrix_identity(D_800DBF48);
+    matrix_identity(gPlacedObjectSharedMatrix0);
+    matrix_identity(gPlacedObjectSharedMatrix1);
     for (index = 0; index < gPlacedObjectCount; index++) {
         object = &gPlacedObjects[index];
         if (object->update == NULL ||
@@ -435,7 +435,7 @@ void placed_object_reset_vertex_cache_slots(void) {
 
     for (objectIndex = 0; objectIndex < gPlacedObjectCount; objectIndex++) {
         gPlacedObjectVertices[objectIndex] = 0;
-        D_800DBEFC[objectIndex] = 0;
+        gPlacedObjectVertexFreeDelay[objectIndex] = 0;
     }
 }
 

@@ -62,7 +62,7 @@ void view_update_scale(s32 view) {
 
 void view_update_tint(s32);
 Gfx *render_set_tint_colors(Gfx *, s32, s32, s32);
-Gfx *func_151733D8(Gfx *, s32);
+Gfx *fog_display_list_passthrough(Gfx *, s32);
 Gfx *level_w1_dino_arena_draw(Gfx *);
 Gfx *level_wmp_heist_draw(Gfx *);
 Gfx *level_w2_harbour_draw(Gfx *);
@@ -73,7 +73,7 @@ struct Game18A8F0LightOutput;
 Gfx *lights_draw_nearest(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightOutput *, s32,
                    Ambient *, u8 *, s32, u8 *, s32, PointLight **);
 Gfx *visibility_filter_level_list(Gfx *, Gfx *, u8 *, s32, s32, s32);
-Gfx *func_150A50C0(Gfx *, Gfx *, u8 *, s32, s32, s32);
+Gfx *visibility_filter_tri1_commands(Gfx *, Gfx *, u8 *, s32, s32, s32);
 Gfx *camera_copy_depth_row(Gfx *, Camera *);
 Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
 Gfx *depth_samples_process(Gfx *, s32);
@@ -96,7 +96,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
     gSPLight(gdl++, &gViewLookAt[gFrameBufferIndex].l[1], 1);
     view_update_tint(viewport);
     gdl = render_set_tint_colors(gdl, 0xFF, 0xFF, viewport);
-    gdl = func_151733D8(gdl, 1);
+    gdl = fog_display_list_passthrough(gdl, 1);
     gSPMatrix(gdl++, &gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
     if (skip == 0) {
         switch (gLevel) {
@@ -139,7 +139,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
                     if (gLevelSecondaryDisplayList != NULL) {
                         gDPPipeSync(gdl++);
                         gdl = render_set_tint_colors(gdl, 0xFF, 0xFF, viewport);
-                        gdl = func_151733D8(gdl, 1);
+                        gdl = fog_display_list_passthrough(gdl, 1);
                         if (gLevel == LEVEL_W1_POO_BOSS) {
                             gdl = level_w1_poo_boss_draw(gdl);
                         }
@@ -154,7 +154,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
                     gSPDisplayList(gdl++, gLevelDisplayLists[0]);
                 }
             } else if (gLevelTreeDrawEnabled != 0) {
-                gdl = func_150A50C0(gLevelDisplayLists[0], gdl, gViewMatricesFloat + viewport * 64, 0, 0, 0);
+                gdl = visibility_filter_tri1_commands(gLevelDisplayLists[0], gdl, gViewMatricesFloat + viewport * 64, 0, 0, 0);
             } else {
                 gSPDisplayList(gdl++, gLevelDisplayLists[0]);
             }

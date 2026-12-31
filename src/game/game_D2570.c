@@ -13,7 +13,7 @@
 
 extern void func_150A5174(void);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D2570/func_150A50C0.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D2570/visibility_filter_tri1_commands.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D2570/visibility_copy_side_tested_triangles.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D2570/visibility_filter_level_list.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D2570/visibility_copy_marked_triangles.s")

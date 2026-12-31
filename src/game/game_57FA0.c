@@ -161,7 +161,7 @@ s32 asset_read_directory_slice_by_path(u8 *directory, s32 count, s32 buffer, u32
 }
 void memory_free(s32);
 s32 func_10006240(const void *, void *, void *);
-void func_150AD770(void);
+void game_raise_syscall(void);
 s32 memory_alloc(s32, s32, s32, s32);
 
 s32 asset_read_into(u8 *source, s32 destination, s32 sizeFlags, s32 limit) {
@@ -186,7 +186,7 @@ s32 asset_read_into(u8 *source, s32 destination, s32 sizeFlags, s32 limit) {
         expectedSize = *(s32 *)buffer & 0x7FFFFFFF;
         if ((size = func_10006240((void *)buffer, (void *)destination, (void *)D_8003809C)) != expectedSize) {
             gLastActivity = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_DOWNLOAD_SIZE_MISMATCH;
-            func_150AD770();
+            game_raise_syscall();
         }
         memory_free(buffer);
     } else {

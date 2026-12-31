@@ -305,7 +305,7 @@ def reviewed_pointer_names(root: Path, overlay: str, start: int, end: int, *,
 
 def named_main_callbacks(assembly: str, names: dict[int, str]) -> str:
     """Keep the callback addresses in main-data-us.txt and use their reviewed runtime names."""
-    pattern = re.compile(r'^(\s*/\*\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
+    pattern = re.compile(r'^([ \t]*/\*\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/[ \t]*\.word[ \t]+)'
                          r'D_([0-9A-Fa-f]{8})[ \t]*$', re.M)
 
     def row(match):
@@ -386,6 +386,41 @@ def registered_game_function_symbols(root: Path, *, code_start: int,
             raise ValueError('conflicting registered function extents')
         result[name] = (address, extent)
     return result
+
+
+def game_assembly_callbacks(assembly: str, root: Path,
+                            code_symbols: dict[str, tuple[int, int]]) -> str:
+    """Use bootstrap function IDs for exact callbacks in assembly-owned tables.
+
+    Splat emits the reviewed US name after a rename. Maintained assembly
+    continues to link by address. Derive the alias from the inventory and
+    symbol map alone, then check the original word before using that ID.
+    """
+    functions = project_state.load_json(root / 'progress/functions.json')['functions']
+    reviewed = linked_aliases.reviewed_names(root, 'game', functions)
+    aliases = {}
+    for entry in functions:
+        identifier = entry['symbol']
+        if entry.get('overlay') != 'game' or identifier not in code_symbols:
+            continue
+        name = entry['regions']['us']['symbol']
+        address, _ = code_symbols[identifier]
+        if (name in reviewed.functions and reviewed.addresses[name] == address
+                and identifier == f'func_{address:08X}' and identifier not in reviewed.refused):
+            aliases[name] = identifier
+
+    pattern = re.compile(r'^(\s*/\*\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
+                         r'([A-Za-z_.$][\w.$]*)[ \t]*$', re.M)
+
+    def row(match):
+        identifier = aliases.get(match[3])
+        if identifier is None:
+            return match[0]
+        if int(match[2], 16) != code_symbols[identifier][0]:
+            raise ValueError(f'GAME callback {match[3]} differs from the original pointer word')
+        return match[1] + identifier
+
+    return pattern.sub(row, assembly)
 
 
 def reference_definitions(assembly: str, rom: bytes, *, origin: int = 0x80000000,
@@ -578,6 +613,9 @@ def prepare_targets(image: dict, rom: bytes, *, overlay: str = 'main',
             named_rows |= rows
             if rows:
                 assembly = corrected(raw, plain_words)
+            sources = (span.get('owner') or {}).get('sources', [])
+            if span['kind'] == 'external_payload' and len(sources) == 1 and sources[0] in GAME_ASSEMBLY_DATA:
+                assembly = game_assembly_callbacks(assembly, ROOT, code_symbols)
         elif overlay == 'main':
             assembly = named_main_callbacks(assembly, callbacks)
         for symbol, value in reference_definitions(assembly, payload, origin=origin,

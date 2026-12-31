@@ -8,9 +8,9 @@
 s32 event_query_class_12_stub(s32 descriptor, s32 query, s32 *arguments) {
     return 0;
 }
-void func_150AD770(void);
+void game_raise_syscall(void);
 
 s32 event_command_class_12_syscall(s32 descriptor, s32 command, s32 *arguments) {
-    func_150AD770();
+    game_raise_syscall();
     return 0;
 }

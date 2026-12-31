@@ -407,7 +407,7 @@ s32 debugger_run_fault_ui(struct OSThread_s *thread) {
     gDebuggerThread = thread;
     gDebuggerGameSyscall = 0;
     if ((((s32 *)thread)[0x120 / 4] == 0x20) &&
-        ((u32)D_150AD770 == ((u32 *)thread)[0x11C / 4])) {
+        ((u32)gGameSyscallPc == ((u32 *)thread)[0x11C / 4])) {
         *(s8 *)&gDebuggerGameSyscall = 1;
     }
     do {
