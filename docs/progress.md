@@ -76,13 +76,40 @@ scripts/naming_progress.py` prints it alone. It reads tracked files only.
 - **Functions:** every entry of `progress/functions.json`. One is named when its US
   symbol is not `func_` and an address. SDK functions count as named, because they
   have the SDK's names.
-- **Globals:** every data address with a symbol in `config/symbols/us.txt` or
-  `config/symbols/game-us.txt`, or with a `D_` or `B_` name in the code of `src/` or
-  `include/`. One is named when a symbol file gives that address a real name.
-  Compiler jump tables (`jtbl_`) are left out. Some `D_` names point inside a larger
-  object, so this total falls when objects are merged.
+- **Globals** count distinct US data addresses in `config/symbols/us.txt` and
+  `config/symbols/game-us.txt`, plus `D_` and `B_` references in `src/` and
+  `include/`. One descriptive name in a symbol file names the address even if
+  other files still use an address alias. Function addresses and compiler jump
+  tables (`jtbl_`) are excluded. Some `D_` names point inside a larger object,
+  so this total falls when objects are merged.
 
 Struct members, types and locals are not counted. Percentages are rounded down.
+
+### Which references count as US data
+
+The following checks removed 24 addresses from the global total without
+awarding any names.
+
+- The 12 [RCP registers](evidence/names/hardware_init_and_registers_names.md#absolute-device-addresses)
+  are hardware operands. The test checks each address against the SDK's
+  `PHYS_TO_K1` and register definitions when the submodule is present. Other
+  KSEG1 addresses can refer to RAM. Adding device names to the symbol files
+  would turn instruction immediates into relocations in SDK references.
+- A local numeric `.equ` with the same value as its address spelling
+  supplies a constant in that assembly file. Exported names, symbolic
+  expressions and references in other files still count. The eight additional
+  constants are the [display-list increments](../src/game/game_128970.s)
+  `20000008` and `20000040`, the [uncached base and store offsets](../src/game/game_D3D10.s)
+  `A0000000`, `A0000010`, `A0000020` and `A0000030`, and the two cache loop
+  limits. [Page writeback](../src/main/init_5AB0.s) ends at the last data cache
+  line (`80000FF0`). [Fault handling](../src/main/init_71D0.s) uses
+  `80004000` as the instruction cache sweep bound.
+- The US compiler defines `PROFILE_US` and leaves `PROFILE_EU` undefined.
+  Count active C and header lines, including macro bodies. Keep both possible
+  branches for unknown conditions. In [startup](../src/main/init_1050.c)
+  and [paging setup](../src/main/init_1420.c), only the other profile uses
+  `8002D810`, `8002DC10`, `80031C10` and `80043ED0`. US uses
+  `gIdleThreadStack`, `gMainThreadStack`, `gIdleThread` and `gGamePageTable`.
 
 The README badges show both totals. The **Naming badges** workflow counts again after
 each push to main and puts the result on the `badges` branch, so no pull request has to
