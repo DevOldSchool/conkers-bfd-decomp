@@ -164,7 +164,7 @@ s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *render_set_other_mode(void *, s32, s32, u8 *);
 void *sprite_draw_projected(void *, ParticleSpriteDrawParams *);
 
-ParticleSpriteCommand *particle_sprite_draw(ParticleSpriteCommand *gdl, ParticleSprite *particle, s32 arg2) {
+ParticleSpriteCommand *particle_sprite_draw(ParticleSpriteCommand *gdl, ParticleSprite *particle, s32 view) {
     ParticleSpriteDrawParams sprite;
     TextureSource *resources[2];
     s32 sync;
@@ -316,7 +316,7 @@ typedef union ParticleSpriteVelocity {
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void particle_emitter_random_direction(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3);
 
-void particle_emitter_update(void *arg0) {
+void particle_emitter_update(void *effect) {
     ParticleSpriteEmitter *emitter;
     s32 i;
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x17C that no instruction touches; without this local the frame is 0x180 not 0x188 (score 474)
@@ -369,7 +369,7 @@ void particle_emitter_update(void *arg0) {
     s32 alternate;
     s32 counter;
 
-    emitter = arg0;
+    emitter = effect;
     if (emitter->type == 0x11) {
         alternate = 0;
     } else {
@@ -1058,7 +1058,7 @@ typedef struct ParticleSquarePalette {
     u8 value[3][3];
 } ParticleSquarePalette;
 
-extern ParticleSquareValues D_8008CBF4;
+extern ParticleSquareValues gParticleSquareUnusedValues;
 extern ParticleSquareValues gParticleSquareSizeRanges;
 extern ParticleSquarePalette gParticleSquareColors;
 
@@ -1089,7 +1089,8 @@ void particle_sprite_scatter_on_square(f32 (*vertices)[3], f32 arg1, f32 arg2, s
     u32 rnd;
     u32 rnd0;
     s32 count;
-    ParticleSquareValues base = D_8008CBF4; // The ROM copies this table too (0x15170130-0x1517015C) and never reads it.
+    // The ROM also copies these three values (0x15170130-0x1517015C) and never reads the copy.
+    ParticleSquareValues base = gParticleSquareUnusedValues;
     ParticleSquareValues range = gParticleSquareSizeRanges;
     ParticleSquarePalette colors = gParticleSquareColors;
 
@@ -1301,6 +1302,6 @@ ParticleSpriteProfileTable gParticleSpriteVelocityFactors = { { 250, 250, 235, 2
 ParticleSpriteProfileTable gParticleSpriteGrowthRates = { { 16, 7, 7, 7, 20, 8, 40, 40, 40, 20, 20 } };
 ParticleSpriteProfileTable gParticleSpriteAlphaLimits = { { 255, 255, 255, 255, 190, 170, 120, 200, 60, 120, 200 } };
 ParticleSpriteProfileTable gParticleSpriteFadeRates = { { 8, 2, 10, 1, 8, 10, 255, 10, 2, 255, 10 } };
-ParticleSquareValues D_8008CBF4 = { { 143.0f, 30.0f, 30.0f } };
+ParticleSquareValues gParticleSquareUnusedValues = { { 143.0f, 30.0f, 30.0f } };
 ParticleSquareValues gParticleSquareSizeRanges = { { 571.0f, 130.0f, 130.0f } };
 ParticleSquarePalette gParticleSquareColors = { { { 134, 106, 60 }, { 200, 190, 180 }, { 255, 210, 128 } } };

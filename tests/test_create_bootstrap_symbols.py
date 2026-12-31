@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,6 +17,36 @@ SPEC.loader.exec_module(bootstrap_symbols)
 
 
 class BootstrapSymbolsTests(unittest.TestCase):
+    def test_main_bootstrap_keeps_the_labels_used_by_maintained_assembly(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            (root / "scripts").mkdir()
+            generator = Path("scripts/create_bootstrap_symbols.py")
+            (root / generator).write_bytes((ROOT / generator).read_bytes())
+            (root / "config/symbols").mkdir(parents=True)
+            (root / "config/symbols/us.txt").write_text("gPagePool = 0x8003BE74;\n")
+            (root / "asm/us").mkdir(parents=True)
+            (root / "asm/us/5AB0.s").write_text("lw $t0, %lo(gPagePool)($t0)\n")
+
+            # Only the maintained files still mention these address labels.
+            labels = {"main/init_5AB0": "8003BE74", "main/init_6240": "8003BE90",
+                      "main/init_71D0": "80042910", "debugger/tlb": "160038AC"}
+            for unit, address in labels.items():
+                source = root / f"src/{unit}.s"
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_text(f"lui $t0, %hi(D_{address})\n")
+            (root / "src/main/init_8120.s").touch()
+
+            output = "build/us/bootstrap-symbols.ld"
+            result = subprocess.run(["make", "-f", str(ROOT / "Makefile"), "PROFILE=us",
+                                     f"NON_ROM_GOALS={output}", output],
+                                    cwd=root, capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stderr)
+            script = (root / output).read_text()
+            self.assertIn("PROVIDE(gPagePool = 0x8003BE74);", script)
+            for address in labels.values():
+                self.assertIn(f"PROVIDE(D_{address} = 0x{address});", script)
+
     def test_collects_explicit_completed_sources_alongside_assembly_directory(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)

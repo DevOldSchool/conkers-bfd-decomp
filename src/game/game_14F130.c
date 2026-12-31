@@ -68,7 +68,7 @@ void camera_update_height(void *);
 void camera_update_distance(void *);
 void camera_update_floor(void *);
 
-void camera_move_behind_actor(Game14F130Camera *arg0, f32 arg1) {
+void camera_move_behind_actor(Game14F130Camera *camera, f32 yawOffset) {
     f32 angle;
     f32 speed;
     f32 limit;
@@ -76,52 +76,56 @@ void camera_move_behind_actor(Game14F130Camera *arg0, f32 arg1) {
     s32 active;
     Vec3i position;
 
-    active = (arg0->flags5F0 & 0x10) != 0;
+    active = (camera->flags5F0 & 0x10) != 0;
     if (active != 0) {
-        active = (*arg0->controls & 0x10) != 0;
+        active = (*camera->controls & 0x10) != 0;
     }
-    if (active == 0 && (gMultiplayer != 0 || (mode = arg0->mode) == 9 || mode == 0x3B) && arg0->target->enabled != 0) {
+    if (active == 0 && (gMultiplayer != 0 || (mode = camera->mode) == 9 || mode == 0x3B) &&
+        camera->target->enabled != 0) {
         if (gMultiplayer != 0) {
-            arg0->targetSpeed = 5.0f;
-            arg0->targetLimit = 8.0f;
-            math_spring_to_target(&arg0->speed, 5.0f, &arg0->speedVelocity, 1.0f, 2.0f, arg0->delta);
-            math_spring_to_target(&arg0->limit, arg0->targetLimit, &arg0->limitVelocity, 1.0f, 2.0f, arg0->delta);
-            math_spring_angle_to_target(&arg0->yaw, arg0->actor->yaw - 180.0f, &arg0->yawVelocity, arg0->speed, arg0->limit, arg0->delta);
+            camera->targetSpeed = 5.0f;
+            camera->targetLimit = 8.0f;
+            math_spring_to_target(&camera->speed, 5.0f, &camera->speedVelocity, 1.0f, 2.0f, camera->delta);
+            math_spring_to_target(&camera->limit, camera->targetLimit, &camera->limitVelocity,
+                                  1.0f, 2.0f, camera->delta);
+            math_spring_angle_to_target(&camera->yaw, camera->actor->yaw - 180.0f, &camera->yawVelocity, camera->speed,
+                                        camera->limit, camera->delta);
         } else {
-            math_spring_angle_to_target(&arg0->yaw, arg0->actor->yaw - 180.0f, &arg0->yawVelocity, 5.0f, 8.0f, arg0->delta);
+            math_spring_angle_to_target(&camera->yaw, camera->actor->yaw - 180.0f, &camera->yawVelocity,
+                                        5.0f, 8.0f, camera->delta);
         }
-        arg0->yawRadians = arg0->yaw * 0.017453292f;
-    } else if (arg0->locked == 0) {
-        angle = ((arg0->actor->yaw + (f32) (u32) arg0->actor->angle * 0.0054931640625f) - 180.0f) - arg1;
-        if (active != 0 && arg0->mode != 0x1C) {
-            angle -= (f32) (arg0->actor->rotation >> 16) * 0.02f;
+        camera->yawRadians = camera->yaw * 0.017453292f;
+    } else if (camera->locked == 0) {
+        angle = ((camera->actor->yaw + (f32) (u32) camera->actor->angle * 0.0054931640625f) - 180.0f) - yawOffset;
+        if (active != 0 && camera->mode != 0x1C) {
+            angle -= (f32) (camera->actor->rotation >> 16) * 0.02f;
         }
-        mode = arg0->mode;
+        mode = camera->mode;
         if (mode == 9 || mode == 0x38 || mode == 0x39 || mode == 0x37 || mode == 0x3B || mode == 0x12) {
-            angle -= (f32) arg0->target->angle * 0.0054931640625f;
+            angle -= (f32) camera->target->angle * 0.0054931640625f;
         }
         math_wrap_degrees_in_place(&angle);
-        if (arg0->instant != 0) {
-            if (arg0->target->yaw != 999.0f) {
-                arg0->yaw = arg0->target->yaw;
-                position = arg0->target->position;
-                arg0->position = position;
-                arg0->previousPosition = position;
-                arg0->target->yaw = 999.0f;
+        if (camera->instant != 0) {
+            if (camera->target->yaw != 999.0f) {
+                camera->yaw = camera->target->yaw;
+                position = camera->target->position;
+                camera->position = position;
+                camera->previousPosition = position;
+                camera->target->yaw = 999.0f;
             } else {
-                arg0->yaw = angle;
+                camera->yaw = angle;
             }
-            arg0->yawVelocity = 0.0f;
+            camera->yawVelocity = 0.0f;
         } else {
-            if (active != 0 || arg0->fast != 0) {
+            if (active != 0 || camera->fast != 0) {
                 speed = 4.0f;
                 limit = 6.0f;
             } else {
-                mode = arg0->mode;
+                mode = camera->mode;
                 if ((mode == 9 && gMultiplayer != 0) || mode == 0x38 || mode == 0x39 || mode == 0x37 || mode == 0x3B || mode == 0x12) {
                     speed = 2.0f;
                     limit = 6.0f;
-                } else if (arg0->flags84 & 0x200000) {
+                } else if (camera->flags84 & 0x200000) {
                     speed = 1.0f;
                     limit = 2.8f;
                 } else {
@@ -130,12 +134,12 @@ void camera_move_behind_actor(Game14F130Camera *arg0, f32 arg1) {
                 }
             }
             if (gFrameTimeDivisor == 0) {
-                math_spring_angle_to_target(&arg0->yaw, angle, &arg0->yawVelocity, speed, limit, arg0->delta);
+                math_spring_angle_to_target(&camera->yaw, angle, &camera->yawVelocity, speed, limit, camera->delta);
             }
         }
-        arg0->yawRadians = arg0->yaw * 0.017453292f;
+        camera->yawRadians = camera->yaw * 0.017453292f;
     }
-    camera_update_floor(arg0);
-    camera_update_distance(arg0);
-    camera_update_height(arg0);
+    camera_update_floor(camera);
+    camera_update_distance(camera);
+    camera_update_height(camera);
 }

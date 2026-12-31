@@ -9,7 +9,7 @@
 
 void heavy_footstep_queue_init(void);
 void debris_reset_targets(void);
-void func_15012770(void);
+void level_effect_reset_noop(void);
 void bzero(void *, s32);
 
 void level_reset_effect_state(void) {
@@ -18,7 +18,7 @@ void level_reset_effect_state(void) {
 
     heavy_footstep_queue_init();
     debris_reset_targets();
-    func_15012770();
+    level_effect_reset_noop();
     for (i = 0; i < 20; i++) {
         gEmissionPointUsers[i] = 0;
     }

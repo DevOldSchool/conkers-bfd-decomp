@@ -9,9 +9,9 @@
 void bzero(void *arg0, s32 arg1);
 
 /* Call context: bzero: unique active declaration in the allowed source */
-/* Call context: func_1501748C: unique active declaration in the allowed source */
+/* Call context: player_init_mask_noop: unique active declaration in the allowed source */
 /* Call context: player_set_stat: unique active project prototype */
-void func_1501748C(s16);
+void player_init_mask_noop(s16);
 void player_set_stat(s16, s16, s32);
 
 void player_state_init(s16 viewMode, s16 playerMask) {
@@ -30,33 +30,33 @@ void player_state_init(s16 viewMode, s16 playerMask) {
                 player_set_stat(i, 9, gStartingScore);
             }
         }
-        func_1501748C(playerMask);
+        player_init_mask_noop(playerMask);
     }
     gPlayerMask = playerMask;
     gLevelChangeAirUsedTicks = 0;
 }
-void func_1501748C(s16 arg0) {
+void player_init_mask_noop(s16 playerMask) {
 
 }
 void player_state_reset(void) {
     bzero(&gPlayerState, 0x20C);
 }
 
-typedef struct Game447B0Record {
-    u16 unk0;
+typedef struct SceneGroupLoadRecord {
+    u16 unk_0;
     u16 count;
-    s32 unk4;
+    s32 unk_4;
     u16 entries[8];
-} Game447B0Record;
+} SceneGroupLoadRecord;
 
 void scene_groups_rebase_objects(s32 objectBase) {
     s32 i;
     s32 j;
 
     for (i = 0; i < gSceneGroupCount; i++) {
-        for (j = 0; j < ((Game447B0Record *)gSceneGroups)[i].count; j++) {
-            if ((((Game447B0Record *)gSceneGroups)[i].entries[j] >> 12) == 2) {
-                ((Game447B0Record *)gSceneGroups)[i].entries[j] += objectBase;
+        for (j = 0; j < ((SceneGroupLoadRecord *)gSceneGroups)[i].count; j++) {
+            if ((((SceneGroupLoadRecord *)gSceneGroups)[i].entries[j] >> 12) == 2) {
+                ((SceneGroupLoadRecord *)gSceneGroups)[i].entries[j] += objectBase;
             }
         }
     }

@@ -167,7 +167,7 @@ void blood_trail_emit_black_sprite(f32 x, f32 y, f32 z, f32 deltaX, f32 deltaY,
                    (randomScale1 * 55.0f) + 75.0f,
                    (random0 % 26U) + 0x19, (random1 % 101U) + 0x64,
                    0xA, 0x19, 0, -1, 0, 0, 0,
-                   trail->unk_0C, trail->link.group);
+                   trail->eventKey, trail->link.group);
 }
 struct SpriteGroundCopy;
 

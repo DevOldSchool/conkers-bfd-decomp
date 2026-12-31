@@ -354,14 +354,14 @@ s32 liquid_drop_land(SpriteEffect *sprite, Vec3f *previousPosition) {
                 motion = (LiquidDropMotion *)(sprite + 1);
                 if (sprite->ground.active == 3) {
                     liquid_splash_create(motion->kind, motion->waterScale * average,
-                        sprite->alpha, (s32)sprite->ground.points, &point.x, sprite->unk_0C, sprite->link.group);
+                        sprite->alpha, (s32)sprite->ground.points, &point.x, sprite->eventKey, sprite->link.group);
                 } else if (random_u32() & 1) {
                     liquid_splat_create(motion->kind, average * 0.09f * motion->groundScale,
-                        sprite->alpha, (s32)sprite->ground.points, &point.x, 0x64, 0, 1, 0, sprite->unk_0C,
+                        sprite->alpha, (s32)sprite->ground.points, &point.x, 0x64, 0, 1, 0, sprite->eventKey,
                                         sprite->link.group);
                 } else {
                     liquid_splash_sprite_create(motion->kind, average * 0.025f * motion->groundScale,
-                        sprite->alpha, &point.x, 1, sprite->unk_0C, sprite->link.group);
+                        sprite->alpha, &point.x, 1, sprite->eventKey, sprite->link.group);
                 }
             }
         }
@@ -554,7 +554,7 @@ void liquid_splat_update_drip(TimedEffect *effect) {
                        (random_u32() % 41U) + 0x23,
                        (s32)drip->alpha, drip->size, 0,
                        1.0f, 1.0f, (s32)drip->lit, 0, 1, 0,
-                       (s32)effect->unk_0C, (s32)effect->link.group);
+                       (s32)effect->eventKey, (s32)effect->link.group);
         drip->timer =
             (s16)((random_u32() % 111U) + 0x1E);
     }
@@ -696,7 +696,7 @@ s32 liquid_splash_flat_update(BeamEffect *beam) {
                 liquid_mist_create(motion->kind, &position.x, &velocity.x, average * 471.0f,
                               ((speed * 154.0f) + 10106.0f) * 0.0001f,
                               1.0f, ((random_fraction() * 25.0f) + -50.0f) * 0.001f,
-                              lifetime, 0x9B, lifetime, 0xFF / lifetime, 1, beam->unk_0C, beam->link.group);
+                              lifetime, 0x9B, lifetime, 0xFF / lifetime, 1, beam->eventKey, beam->link.group);
                 motion->mistPhase -= 1.0f;
             } while (motion->mistPhase > 1.0f);
         }
@@ -825,10 +825,10 @@ s32 liquid_trail_hit_ground(TrailEffect *trail, s32 oldX, s32 oldY, s32 oldZ, f3
     if (random & 1) {
         liquid_splat_create(extension->kind, payload->motion.width * 3.0f * extension->groundScale,
                        payload->motion.alpha, triangle, position, 0x64, 0, 1, 0,
-                       trail->unk_0C, trail->link.group);
+                       trail->eventKey, trail->link.group);
     } else {
         liquid_splash_sprite_create(extension->kind, payload->motion.width * 1.1f * extension->groundScale,
-                       payload->motion.alpha, position, 1, trail->unk_0C, trail->link.group);
+                       payload->motion.alpha, position, 1, trail->eventKey, trail->link.group);
     }
     payload->motion.update = 4;
     return 1;
@@ -848,7 +848,7 @@ s32 liquid_trail_hit_water(TrailEffect *trail, s32 oldX, s32 oldY, s32 oldZ, f32
     position[2] = points[trail->tail].position.z;
     liquid_splash_create(payload->extension.kind, payload->motion.width * 11.0f * payload->extension.waterScale,
                          payload->motion.alpha, triangle, position,
-                    trail->unk_0C, trail->link.group);
+                    trail->eventKey, trail->link.group);
     payload->motion.update = 4;
     return 1;
 }

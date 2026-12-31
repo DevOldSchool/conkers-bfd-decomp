@@ -33,7 +33,7 @@ void actor_state_splash_ground_to_shallow(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 3, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 3, effect->eventKey,
                           effect->link.group);
         }
     }
@@ -59,7 +59,7 @@ void actor_state_splash_ground_to_deep(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 3, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 3, effect->eventKey,
                           effect->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
@@ -85,7 +85,7 @@ void actor_state_splash_air_to_shallow(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 1, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 1, effect->eventKey,
                           effect->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
@@ -99,7 +99,7 @@ typedef struct ActorSurfaceEffects {
     u8 *submergedDrips;
 } ActorSurfaceEffects;
 
-void actor_state_create_drip_on_ground_flag(Actor *, Game71820Hit *);
+void actor_state_create_drip_on_ground_flag(Actor *, CollisionSurfaceHit *);
 
 void actor_state_splash_air_to_deep(ActorStateEffect *effect) {
     Actor *object;
@@ -117,7 +117,7 @@ void actor_state_splash_air_to_deep(ActorStateEffect *effect) {
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
             surface_splash_create(&position, &effect->ground, 1,
-                          effect->unk_0C,
+                          effect->eventKey,
                           effect->link.group);
             sound_start_at_actor(0, 8, 0x6978, 0, 0, object);
         }
@@ -144,13 +144,13 @@ void actor_state_splash_animation_to_shallow(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 2, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 2, effect->eventKey,
                           effect->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
     }
 }
-void actor_state_create_drip_on_ground_flag(Actor *, Game71820Hit *);
+void actor_state_create_drip_on_ground_flag(Actor *, CollisionSurfaceHit *);
 
 void actor_state_splash_animation_to_deep(ActorStateEffect *effect) {
     Actor *object;
@@ -170,7 +170,7 @@ void actor_state_splash_animation_to_deep(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 2, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 2, effect->eventKey,
                           effect->link.group);
             sound_start_at_actor(0, 8, 0x6978, 0, 0, object);
         }
@@ -195,7 +195,7 @@ void actor_state_splash_leave_shallow(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 4, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 4, effect->eventKey,
                           effect->link.group);
         }
     }
@@ -217,7 +217,7 @@ void actor_state_splash_leave_deep(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 4, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 4, effect->eventKey,
                           effect->link.group);
         }
     }
@@ -257,7 +257,7 @@ void actor_state_start_wake_on_motion(ActorStateEffect *effect) {
     wake_trails_start(effect);
 }
 
-void actor_state_create_drip_on_ground_flag(Actor *actor, Game71820Hit *ground) {
+void actor_state_create_drip_on_ground_flag(Actor *actor, CollisionSurfaceHit *ground) {
     struct {
         s32 field00;
         s32 field04;
@@ -320,7 +320,7 @@ void blood_drip_emit_in_water(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
                    reference, (random_fraction() * 101.0f) + 101.0f,
                    (random_u32() % 31U) + 0x32,
                    (random_u32() % 101U) + 0x64, 1,
-                   arg6->unk_0C, arg6->link.group);
+                   arg6->eventKey, arg6->link.group);
 }
 typedef struct {
     void *link;
@@ -403,10 +403,10 @@ void *actor_create_neck_blood_spray(Actor *arg0, ActorStateEffect *effect) {
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 guRandom(void);
 
-s32 blood_spray_update_with_sound(void *arg0) {
+s32 blood_spray_update_with_sound(void *effect) {
     register BloodSprayEffect *object;
 
-    object = arg0;
+    object = effect;
     ((Game1D6E80SpawnLocals *)(object + 1))->angle = 0;
     if (random_u32() & 1) {
         sound_play(0xA, 0x55F0,
@@ -535,20 +535,20 @@ void actor_state_request_submerged_effects(ActorStateEffect *stateEffect) {
     }
 }
 
-void blood_spray_free_later_owned(BloodSprayEffect *arg0) {
-    ActorSurfaceEffects *temp_v0;
+void blood_spray_free_later_owned(BloodSprayEffect *effect) {
+    ActorSurfaceEffects *surfaceEffects;
 
-    temp_v0 = (ActorSurfaceEffects *)(*(ActorStateEffect **)(arg0 + 1) + 1);
-    temp_v0->neckSpray = 0;
-    blood_spray_free_later(arg0);
+    surfaceEffects = (ActorSurfaceEffects *)(*(ActorStateEffect **)(effect + 1) + 1);
+    surfaceEffects->neckSpray = 0;
+    blood_spray_free_later(effect);
 }
 
-void blood_spray_free_owned(BloodSprayEffect *arg0) {
-    ActorSurfaceEffects *temp_v0;
+void blood_spray_free_owned(BloodSprayEffect *effect) {
+    ActorSurfaceEffects *surfaceEffects;
 
-    temp_v0 = (ActorSurfaceEffects *)(*(ActorStateEffect **)(arg0 + 1) + 1);
-    temp_v0->neckSpray = 0;
-    blood_spray_free(arg0);
+    surfaceEffects = (ActorSurfaceEffects *)(*(ActorStateEffect **)(effect + 1) + 1);
+    surfaceEffects->neckSpray = 0;
+    blood_spray_free(effect);
 }
 s32 blood_spray_check_active(BloodSprayEffect *arg0) {
     s32 var_v1;
@@ -787,7 +787,7 @@ void actor_state_splash_submerge(ActorStateEffect *effect) {
         position.z = object->z_position;
         if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             position.y = effect->ground.height;
-            surface_splash_create(&position, &effect->ground, 3, effect->unk_0C,
+            surface_splash_create(&position, &effect->ground, 3, effect->eventKey,
                           effect->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
@@ -1021,7 +1021,7 @@ void actor_state_create_body_drip(ActorStateEffect *effect) {
         if (object->playerIndex != 0xFF) {
             object->extension->bodyDripTicks = 0x1F4;
         }
-        body_drip_create(&event, 0, effect->unk_0C, effect->link.group);
+        body_drip_create(&event, 0, effect->eventKey, effect->link.group);
     }
 }
 void actor_callback_41_42_noop(s32 actor, s32 selector) {

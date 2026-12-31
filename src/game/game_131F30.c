@@ -183,7 +183,7 @@ typedef struct ElectricZoneState { u8 unk_0[0x14]; u8 disabled; } ElectricZoneSt
 typedef struct ElectricRingEventState { ElectricZoneState *owner; u16 unk4; u8 unk_6[2]; s16 timer; u8 unk_A[2]; u8 unkC; u8 unk_D[0x63]; s32 *unk70; } ElectricRingEventState;
 typedef struct ElectricRingEventTarget { u8 unk_0[0x28]; ElectricRingEventState *stateStart; } ElectricRingEventTarget;
 
-void electric_arc_emitter_event(ElectricRingEventTarget *emitter, s32 arg1, u8 eventId) {
+void electric_arc_emitter_event(ElectricRingEventTarget *emitter, s32 payload, u8 eventId) {
     ElectricRingEventState *state = (ElectricRingEventState *)&emitter->stateStart;
     if ((eventId == 0x38) && (state->owner->disabled == 1)) {
         state->timer = 300;
@@ -280,7 +280,7 @@ void electric_rectangle_update(TimedEffect *effect) {
                 to.x = spark->points[second].x + spark->spans[second].x * t;
                 to.y = spark->points[second].y + spark->spans[second].y * t;
                 to.z = spark->points[second].z + spark->spans[second].z * t;
-                electric_arc_chain_create(&from, &to, 3, &burst, 0.32500002f, 2, effect->unk_0C, effect->link.group);
+                electric_arc_chain_create(&from, &to, 3, &burst, 0.32500002f, 2, effect->eventKey, effect->link.group);
                 spark->pending -= 1.0f;
             } while (spark->pending > 1.0f);
         }
@@ -318,7 +318,7 @@ typedef struct BulletImpactEffect {
 s32 bullet_hole_create(f32, s32, void *, void *, s16, u8, u8, s32, u8, s32);
 f32 random_fraction(void);
 void spark_burst_create(void *, u8, s32);
-void model_effect_emit_from_surface(Game151D6CConfig *, BulletFragmentModel *, BulletFragmentScale *, u32, u8, s32);
+void model_effect_emit_from_surface(SurfaceModelBurst *, BulletFragmentModel *, BulletFragmentScale *, u32, u8, s32);
 
 void bullet_end_hole_and_fragments(BulletImpactEffect *bullet) {
     BulletImpactData *part;
@@ -326,7 +326,7 @@ void bullet_end_hole_and_fragments(BulletImpactEffect *bullet) {
     struct {
         BulletFragmentScale factor;
         BulletFragmentModel model;
-        Game151D6CConfig descriptor;
+        SurfaceModelBurst descriptor;
     } work;
     u32 lifetime;
     u32 random;
@@ -377,7 +377,7 @@ void bullet_end_hole_and_fragments(BulletImpactEffect *bullet) {
 
 void electric_danger_emit_burst(TimedEffect *);
 
-void electric_danger_event(TimedEffect *effect, s32 arg1, u8 eventId) {
+void electric_danger_event(TimedEffect *effect, s32 payload, u8 eventId) {
     u8 *part = (u8 *)(effect + 1);
 
     if ((s32)eventId == 0x38) {
@@ -389,88 +389,88 @@ void electric_danger_event(TimedEffect *effect, s32 arg1, u8 eventId) {
         part[0xC] = part[0xC] & ~1;
     }
 }
-typedef struct Game131F30Handle {
-    s16 *shape;
-    f32 scale;
-    s16 *visibility;
+typedef struct ElectricDangerState {
+    s16 *zone;
+    f32 area;
+    s16 *leaf;
     u8 flags;
-} Game131F30Handle;
+} ElectricDangerState;
 
-typedef struct Game131F30Spawn {
+typedef struct ElectricTrailSpawn {
     Vec3f position;
     s16 timer, flags;
     s32 callbackSet;
     s8 updateCallback3, capacity;
-} Game131F30Spawn;
+} ElectricTrailSpawn;
 
-typedef struct Game131F30Motion {
-    f32 size;
+typedef struct ElectricTrailMotion {
+    f32 width;
     Vec3f velocity;
-    f32 spread;
-    u8 field14, field15, field16, field17, field18, field19, field1A;
-    u8 field1B, field1C, field1D, field1E, field1F, field20, field21;
-    s32 flags, mode;
-    s16 duration, period, repeat;
-    u8 field32;
-    f32 scale;
-    s8 field38, field39;
-} Game131F30Motion;
+    f32 gravity;
+    u8 flags, primMode, envMode, secondRed, secondGreen, secondBlue, alpha;
+    u8 red, green, blue, colorAlpha, intensity, renderMode, combineMode;
+    s32 geometrySet, geometryClear;
+    s16 fadeOutStart, fadeOutRate, widthDecayStart;
+    u8 widthDecayPaused;
+    f32 widthDecayFactor;
+    s8 pointCallback, lengthCallback;
+} ElectricTrailMotion;
 
 void zone_random_ground_point(void *, f32 *, f32 *, f32 *, f32 *);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *colored_trail_create(TrailEffectParams *, void *, s32, s32, u8, s32);
 
-void electric_danger_emit_burst(TimedEffect *arg0) {
+void electric_danger_emit_burst(TimedEffect *effect) {
     f32 count;
-    Game131F30Handle *handle;
-    Game131F30Motion *m;
-    Game131F30Spawn spawn;
-    Game131F30Motion motion;
+    ElectricDangerState *handle;
+    ElectricTrailMotion *motionPtr;
+    ElectricTrailSpawn spawn;
+    ElectricTrailMotion motion;
     f32 upper;
     f32 lower;
 
-    if (view_mask_is_hidden(((Game131F30Handle *)(arg0 + 1))->visibility) == 0) {
-        handle = (Game131F30Handle *)(arg0 + 1);
-        count = (random_fraction() * 0.0013f + 0.0018999999f) * handle->scale;
+    if (view_mask_is_hidden(((ElectricDangerState *)(effect + 1))->leaf) == 0) {
+        handle = (ElectricDangerState *)(effect + 1);
+        count = (random_fraction() * 0.0013f + 0.0018999999f) * handle->area;
         if (count > 1.0f) {
             spawn.flags = 0x15;
             spawn.callbackSet = 0xA;
             spawn.updateCallback3 = -1;
-            motion.field14 = 4;
-            motion.field15 = 2;
-            motion.field16 = 3;
-            motion.field17 = 0x61;
-            motion.field18 = 0xF2;
-            motion.field19 = 0xFF;
-            motion.field1B = 0xFF;
-            motion.field1C = 0xFF;
-            motion.field1D = 0xFF;
-            motion.field1E = 0xFF;
-            motion.field1F = 0xFF;
-            motion.field20 = 3;
-            motion.field21 = 0x24;
-            motion.flags = 0x200005;
-            motion.mode = 0x60600;
-            motion.duration = 0x14;
-            motion.period = 0xC;
-            motion.repeat = 1;
-            motion.field32 = 0;
-            motion.scale = 1.0f;
-            motion.field38 = -1;
-            motion.field39 = 0;
-            spawn.position.y = handle->shape[1];
-            m = &motion;
+            motion.flags = 4;
+            motion.primMode = 2;
+            motion.envMode = 3;
+            motion.secondRed = 0x61;
+            motion.secondGreen = 0xF2;
+            motion.secondBlue = 0xFF;
+            motion.red = 0xFF;
+            motion.green = 0xFF;
+            motion.blue = 0xFF;
+            motion.colorAlpha = 0xFF;
+            motion.intensity = 0xFF;
+            motion.renderMode = 3;
+            motion.combineMode = 0x24;
+            motion.geometrySet = 0x200005;
+            motion.geometryClear = 0x60600;
+            motion.fadeOutStart = 0x14;
+            motion.fadeOutRate = 0xC;
+            motion.widthDecayStart = 1;
+            motion.widthDecayPaused = 0;
+            motion.widthDecayFactor = 1.0f;
+            motion.pointCallback = -1;
+            motion.lengthCallback = 0;
+            spawn.position.y = handle->zone[1];
+            motionPtr = &motion;
             do {
-                motion.field1A = random_u32() % 101U + 0x9B;
+                motion.alpha = random_u32() % 101U + 0x9B;
                 spawn.capacity = (random_u32() & 3) + 3;
-                zone_random_ground_point(handle->shape, &spawn.position.x, &spawn.position.z, &upper, &lower);
+                zone_random_ground_point(handle->zone, &spawn.position.x, &spawn.position.z, &upper, &lower);
                 spawn.timer = random_u32() % 31U + 0x1E;
-                motion.size = random_fraction() * 10.13f + 7.3999996f;
+                motion.width = random_fraction() * 10.13f + 7.3999996f;
                 math_spherical_to_vector(random_u32() & 0xFF, random_u32() % 22U - 0x36,
                               random_fraction() * 20.0f + 30.0f, &motion.velocity);
-                motion.spread = random_fraction() * 1.4860001f + -3.048f;
-                colored_trail_create((TrailEffectParams *)&spawn, NULL, (s32)m, 0,
-                              arg0->unk_0C, arg0->link.group);
+                motion.gravity = random_fraction() * 1.4860001f + -3.048f;
+                colored_trail_create((TrailEffectParams *)&spawn, NULL, (s32)motionPtr, 0,
+                              effect->eventKey, effect->link.group);
                 count -= 1.0f;
             } while (count > 1.0f);
         }
@@ -478,13 +478,13 @@ void electric_danger_emit_burst(TimedEffect *arg0) {
 }
 void bot_add_danger_area(f32, f32, f32, s32);
 
-void electric_danger_update(TimedEffect *arg0) {
-    s16 *shape;
+void electric_danger_update(TimedEffect *effect) {
+    s16 *zone;
 
-    if (((Game131F30Handle *)(arg0 + 1))->flags & 1) {
-        shape = ((Game131F30Handle *)(arg0 + 1))->shape;
-        bot_add_danger_area((f32)shape[0], (f32)shape[1],
-                       (f32)shape[2], 0x43FA0000);
+    if (((ElectricDangerState *)(effect + 1))->flags & 1) {
+        zone = ((ElectricDangerState *)(effect + 1))->zone;
+        bot_add_danger_area((f32)zone[0], (f32)zone[1],
+                       (f32)zone[2], 0x43FA0000);
     }
 }
 typedef struct ElectricRectangleLookup {

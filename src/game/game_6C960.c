@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
  */
 
-void animation_start(Actor *, AnimationRoute *, struct197 *, s32, s32, s32, s32,
+void animation_start(Actor *, AnimationRoute *, AnimationPlayback *, s32, s32, s32, s32,
                    f32, f32, f32, f32, s32);
 
 void *memory_alloc(s32, s32, s32, s32);
@@ -51,9 +51,9 @@ void attached_model_build_matrices(AttachedModel *model) {
 }
 
 void attached_model_start_animation(AttachedModel *model, s32 forceRestart, s32 animationId, f32 animationSpeed,
-                                    f32 blendDuration, s32 arg5) {
+                                    f32 blendDuration, s32 stopAtEnd) {
     animation_start(0, 0, &model->animation, 0, forceRestart, animationId, model->animationSet, animationSpeed,
-                    blendDuration, 0.0f, 0.0f, arg5);
+                    blendDuration, 0.0f, 0.0f, stopAtEnd);
 }
 void bzero(void *, s32);
 s32 shared_model_acquire(s32, void *, void *, void **, void *, s32, s32);

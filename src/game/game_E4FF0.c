@@ -336,9 +336,9 @@ void actor_death_model_0d_create_sprite(Vec3f *center, f32 *height, f32 *radius,
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 
-s32 arc_point_model_0d_sprite(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
-                  s32 arg5, s32 arg6, s32 arg7, s32 heading, s32 arg9,
-                  s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 eventKey) {
+s32 arc_point_model_0d_sprite(s32 arcMode, s32 pointIndex, f32 x, f32 y, f32 z,
+                  s32 originXBits, s32 originYBits, s32 originZBits, s32 heading, s32 baseAngle,
+                  s32 radiusBits, s32 userParam, s32 userValueBits, s32 userData, s32 eventKey) {
     f32 damping;
     s16 angle;
     SpriteEffectParams descriptor;

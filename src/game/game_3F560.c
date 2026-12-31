@@ -24,8 +24,8 @@ typedef struct BodyDripStart {
 
 void *memcpy(void *, const void *, u32);
 
-void zone_ambient_start_switched_light(s32 arg0) {
-    u8 *temp_v0;
+void zone_ambient_start_switched_light(s32 slot) {
+    u8 *effect;
     f32 values[8];
 
     values[0] = 50.0f;
@@ -36,9 +36,9 @@ void zone_ambient_start_switched_light(s32 arg0) {
     values[5] = 50.0f;
     values[6] = 0.0f;
     values[7] = 0.0761f;
-    temp_v0 = timer_callback_object_create(0x12C, -1, 0x1E, -1, 0, 0x41, 0x20, 0xFF, 1);
-    if (temp_v0 != 0) {
-        memcpy(temp_v0 + 0x28, values, 0x20);
+    effect = timer_callback_object_create(0x12C, -1, 0x1E, -1, 0, 0x41, 0x20, 0xFF, 1);
+    if (effect != 0) {
+        memcpy(effect + 0x28, values, 0x20);
     }
 }
 

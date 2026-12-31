@@ -13,10 +13,10 @@
  */
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/view_test_box_current.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/func_150A6354.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/view_test_box_current_return.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/view_test_box.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/func_150A6500.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/collision_list_objects_at_xz.s")
 typedef struct GameD36C0CodeEntry {
     u16 byte_offset;
     s16 bit_index;
@@ -39,4 +39,4 @@ typedef struct GameD36C0TreeNode {
  * The linked section is defined in src/game/game_D36C0.s. The definition below
  * is the same bytes; it is kept for the report's C-only data comparison.
  */
-const f32 D_8009F6A0[1] = { 0.70710677f };
+const f32 gViewBoxExtentScale[1] = { 0.70710677f };

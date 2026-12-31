@@ -67,9 +67,6 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | `Game131F30Spark.unk_70` | `game_131F30.c` | What the value sent with event 0x38 means (`func_15105548`) |
 | `Game1AC2F0Tint`, "drawn in this view only" | `game_1AC2F0.c` | Fits the comparison in `func_15182768`; maker not traced |
 | `Game1BC650CreatePacket.zero` | `include/game_effects.h` | The accumulator, not a zero; the older name stays for now |
-| `struct197.unk_30`, `unk_34`, `unk_38`, `unk_39` | `include/types.h` | `func_1502D824` suggests track buffers and their second-frame offsets; elsewhere they are only cleared |
-| `struct197.unk_0` as a function | `include/types.h` | Comes from the table `D_8008630C`; no call through the member |
-| `struct197.unk_20` | `include/types.h` | Meaning |
 | `struct126.unk_5A`, `struct127.unk_1DC` | `include/types.h` | Only stored to; sign and meaning |
 | `Game83300Move.side` | `include/game_objects.h` | Stored into `gravity` at both uses, so the older name is wrong |
 | `Game1EF500TrailExt.accel`, `drift` | `game_1EF500.c` | The tail of the shot and the value it moves towards; the older names say something else |
@@ -119,4 +116,4 @@ prove that they are the same object.
   the callback tables of `include/globals.h`.
 - `Game6A3D0Resource` and `ModelRouteHeader`: the 0x10 bytes before a
   model's `AnimationRoute` table.
-- `Game58F80Anim`: a view of `struct197`.
+- [AnimationFrameTracks and AnimationPlayback](../names/animation_playback_names.md) share a layout. The reader indexes current and previous values in pairs. The playback prefix and the full record still differ on the end callback signature.

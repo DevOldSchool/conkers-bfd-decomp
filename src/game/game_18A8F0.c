@@ -101,7 +101,7 @@ void point_lights_reset_views(void) {
         } while (light != 0);
     }
 }
-void func_1515D6C8(void) {
+void level_after_reflection_queue_noop(void) {
 
 }
 void view_update_light_scales(s32);
@@ -613,14 +613,14 @@ void view_update_light_scales(s32 arg0) {
     light_scale_set_fixed(1.0f / matrix_get_fixed_element(arg0, 0xA), 2);
     light_scale_set_integer(-matrix_get_fixed_element(arg0, 0xE), 3);
 }
-f32 matrix_get_fixed_element(s32 arg0, s32 arg1) {
+f32 matrix_get_fixed_element(s32 matrix, s32 index) {
     s32 value;
-    s16 *temp_v1;
+    s16 *halfword;
 
-    temp_v1 = (s16 *)arg0 + arg1;
-    value = *temp_v1;
-    temp_v1 = temp_v1 + 0x10;
-    value = *(u16 *)temp_v1 | (value * 0x10000);
+    halfword = (s16 *)matrix + index;
+    value = *halfword;
+    halfword = halfword + 0x10;
+    value = *(u16 *)halfword | (value * 0x10000);
     return (f32)value * 0.000015258789f;
 }
 
@@ -874,7 +874,7 @@ void zone_apply_hit_33(s32 actor, s32 arg1) {
 void actor_burst_into_parts(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void actor_hide_body(u8 *);
 void player_die(u8 *, s32);
-s32 math_approximate_distance(s16, s16, s32, s32);
+s32 math_approximate_distance(s32, s32, s32, s32);
 
 void zone_burst_player(Actor *actor, Zone *zone) {
     s32 distance;

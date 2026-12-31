@@ -13,10 +13,11 @@ __osSiAccessQueueEnabled = 0x8002BE20; // size:0x4
 osViModePalLan1 = 0x8002BE30; // size:0x50
 osViModeMpalLan1 = 0x8002BE80; // size:0x50
 osViModeNtscLan1 = 0x8002BED0; // size:0x50
-D_8002BF20 = 0x8002BF20; // size:0x48
-D_8002BF68 = 0x8002BF68; // size:0x4
-D_8002BF6C = 0x8002BF6C; // size:0x4
-D_8002BF70 = 0x8002BF70; // size:0x2
+// Formatter arrays in xprintf.c and xldtob.c. See docs/evidence/names/printf_table_names.md.
+pows = 0x8002BF20; // size:0x48
+gPrintNanText = 0x8002BF68; // size:0x4
+gPrintInfinityText = 0x8002BF6C; // size:0x4
+gPrintZeroText = 0x8002BF70; // size:0x2
 __conkerIntOffTable = 0x8002C1B0; // size:0x20
 __conkerIntTable = 0x8002C1D0; // size:0x24
 __libm_qnan_f = 0x8002C920; // size:0x4
@@ -49,7 +50,8 @@ gDebuggerDecimalScalePowers = 0x16004828; // size:0x48
 gDebuggerNanText = 0x16004870; // size:0x4
 gDebuggerInfinityText = 0x16004874; // size:0x4
 gDebuggerZeroDigit = 0x16004878; // size:0x2
-D_16004950 = 0x16004950; // size:0x8
+// debugger_1AD0.c. See docs/evidence/names/main_sdk_literals_names.md.
+gDebuggerDigitBlockScale = 0x16004950; // size:0x8
 
 // Debugger UI payloads: ROM NUL boundaries and glyph format are documented in
 // docs/evidence/debugger/us_debugger_data_objects.json. Alignment is not payload.
@@ -179,10 +181,11 @@ gDebuggerThread = 0x1600389C; // size:0x4
 gDebuggerFirstTextRow = 0x160038A0; // size:0x4
 gDebuggerGameSyscall = 0x160038A4; // size:0x1
 gDebuggerFrameWidth = 0x160038A8; // size:0x4
-D_160038AC = 0x160038AC; // size:0x80
-D_1600392C = 0x1600392C; // size:0x80
-D_160039AC = 0x160039AC; // size:0x80
-D_16003A2C = 0x16003A2C; // size:0x80
+// TLB register order in src/debugger/tlb.s and docs/evidence/names/debugger_fault_entry_names.md.
+gDebuggerTlbEntryLo0 = 0x160038AC; // size:0x80
+gDebuggerTlbEntryLo1 = 0x1600392C; // size:0x80
+gDebuggerTlbEntryHi = 0x160039AC; // size:0x80
+gDebuggerTlbPageMask = 0x16003A2C; // size:0x80
 gDebuggerPcPageValid = 0x16003AF0; // size:0x4
 gDebuggerPage = 0x16003AF4; // size:0x1
 gDebuggerDrawCallbacks = 0x16003AF8; // size:0x10
@@ -202,46 +205,60 @@ debuggerReserved3B2C = 0x16003B2C; // size:0x4
 debuggerReserved3C68 = 0x16003C68; // size:0x8
 
 // SDK literal extents from native loads: docs/evidence/data-layout/us_sdk_literal_symbols.md.
-D_8002BF78 = 0x8002BF78; // type:f64 size:0x8 can_reference:False
-D_8002C450 = 0x8002C450; // type:f32 size:0x4 can_reference:False
-D_8002C454 = 0x8002C454; // type:f32 size:0x4 can_reference:False
-D_8002C458 = 0x8002C458; // type:f32 size:0x4 can_reference:False
-D_8002C750 = 0x8002C750; // type:f32 size:0x4 can_reference:False
-D_8002C760 = 0x8002C760; // type:f32 size:0x4 can_reference:False
-D_8002C764 = 0x8002C764; // type:f32 size:0x4 can_reference:False
-D_8002C770 = 0x8002C770; // type:f32 size:0x4 can_reference:False
-D_8002C774 = 0x8002C774; // type:f32 size:0x4 can_reference:False
-D_8002C778 = 0x8002C778; // type:f32 size:0x4 can_reference:False
-D_8002C77C = 0x8002C77C; // type:f32 size:0x4 can_reference:False
-D_8002C780 = 0x8002C780; // type:f32 size:0x4 can_reference:False
-D_8002C784 = 0x8002C784; // type:f32 size:0x4 can_reference:False
-D_8002C788 = 0x8002C788; // type:f32 size:0x4 can_reference:False
-D_8002C790 = 0x8002C790; // type:f32 size:0x4 can_reference:False
-D_8002C820 = 0x8002C820; // type:f32 size:0x4 can_reference:False
-D_8002C830 = 0x8002C830; // type:f32 size:0x4 can_reference:False
-D_8002C834 = 0x8002C834; // type:f32 size:0x4 can_reference:False
-D_8002C838 = 0x8002C838; // type:f32 size:0x4 can_reference:False
-D_8002C840 = 0x8002C840; // type:f64 size:0x8 can_reference:False
-D_8002C848 = 0x8002C848; // type:f32 size:0x4 can_reference:False
+// xldtob.c. See docs/evidence/names/main_sdk_literals_names.md.
+gPrintDigitBlockScale = 0x8002BF78; // type:f64 size:0x8 can_reference:False
+// osc.c. See docs/evidence/names/main_sdk_literals_names.md.
+gOscDepthCentsBase = 0x8002C450; // type:f32 size:0x4 can_reference:False
+gOscTremoloRadiansPerCycle = 0x8002C454; // type:f32 size:0x4 can_reference:False
+gOscVibratoRadiansPerCycle = 0x8002C458; // type:f32 size:0x4 can_reference:False
+// n_synthesizer.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioMicrosecondsPerSecond = 0x8002C750; // type:f32 size:0x4 can_reference:False
+// cents2ratio.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioCentRatioUp = 0x8002C760; // type:f32 size:0x4 can_reference:False
+gAudioCentRatioDown = 0x8002C764; // type:f32 size:0x4 can_reference:False
+// n_drvrNew.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioFilterPi = 0x8002C770; // type:f32 size:0x4 can_reference:False
+gAudioFilterAngleScale = 0x8002C774; // type:f32 size:0x4 can_reference:False
+gAudioSemitoneRatioUp = 0x8002C778; // type:f32 size:0x4 can_reference:False
+gAudioSemitoneRatioDown = 0x8002C77C; // type:f32 size:0x4 can_reference:False
+gAudioFilterCoeff0Base = 0x8002C780; // type:f32 size:0x4 can_reference:False
+gAudioFilterCoeff1Base = 0x8002C784; // type:f32 size:0x4 can_reference:False
+gAudioDelayDepthDivisor = 0x8002C788; // type:f32 size:0x4 can_reference:False
+// n_synfx.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioOutputFilterAmountScale = 0x8002C790; // type:f32 size:0x4 can_reference:False
+// n_auxbus.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioAuxBusGainNumerator = 0x8002C820; // type:f32 size:0x4 can_reference:False
+// n_resample2.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioVoiceGainNumerator = 0x8002C830; // type:f32 size:0x4 can_reference:False
+gAudioVoiceGainFloorTest = 0x8002C834; // type:f32 size:0x4 can_reference:False
+gAudioVoiceGainFloor = 0x8002C838; // type:f32 size:0x4 can_reference:False
+// n_resample.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioResampleRatioLimit = 0x8002C840; // type:f64 size:0x8 can_reference:False
+gAudioResampleClampedRatio = 0x8002C848; // type:f32 size:0x4 can_reference:False
 
 // SDK runtime pointer metadata; docs/evidence/data-layout/us_sdk_pointer_symbols.md
-D_8002AAF0 = 0x8002AAF0; // type:u8 size:0x21 can_reference:False
-D_8002AB14 = 0x8002AB14; // type:u8 size:0x21 can_reference:False
-D_8002BF80 = 0x8002BF80; // type:u8 size:0x4 can_reference:False
-D_8002BF84 = 0x8002BF84; // type:u8 size:0x6 can_reference:False
-D_8002BF8C = 0x8002BF8C; // type:u32 size:0x18 can_reference:False
+// Formatter arrays in xprintf.c and xldtob.c. See docs/evidence/names/printf_table_names.md.
+spaces = 0x8002AAF0; // type:u8 size:0x21 can_reference:False
+zeroes = 0x8002AB14; // type:u8 size:0x21 can_reference:False
+// Formatter arrays in xprintf.c and xldtob.c. See docs/evidence/names/printf_table_names.md.
+gPrintQualifiers = 0x8002BF80; // type:u8 size:0x4 can_reference:False
+fchar = 0x8002BF84; // type:u8 size:0x6 can_reference:False
+fbit = 0x8002BF8C; // type:u32 size:0x18 can_reference:False
 jtbl_8002BFA4 = 0x8002BFA4; // type:jtbl size:0xD0
 __n_cspControls = 0x8002BA50; // size:0x174
 __n_cspHighControls = 0x8002BBC4; // size:0x10
 jtbl_8002C460 = 0x8002C460; // type:jtbl size:0x6C
 jtbl_8002C4CC = 0x8002C4CC; // type:jtbl size:0x54
 jtbl_8002C520 = 0x8002C520; // type:jtbl size:0x184
-D_8002C7A0 = 0x8002C7A0; // type:f32 size:0x4 can_reference:False
+// n_reverb.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioDelayMixGainScale = 0x8002C7A0; // type:f32 size:0x4 can_reference:False
 jtbl_8002C7A4 = 0x8002C7A4; // type:jtbl size:0x20
-D_8002C7C4 = 0x8002C7C4; // type:f32 size:0x4 can_reference:False
-D_8002C7C8 = 0x8002C7C8; // type:f32 size:0x4 can_reference:False
+// n_reverb.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioDelayGainToDepthScale = 0x8002C7C4; // type:f32 size:0x4 can_reference:False
+gAudioDelayDepthToGainDivisor = 0x8002C7C8; // type:f32 size:0x4 can_reference:False
 jtbl_8002C7D0 = 0x8002C7D0; // type:jtbl size:0x44
-D_8002C814 = 0x8002C814; // type:f32 size:0x4 can_reference:False
+// n_env.c. See docs/evidence/names/main_sdk_literals_names.md.
+gAudioEnvelopeFractionScale = 0x8002C814; // type:f32 size:0x4 can_reference:False
 __conker_runtime_cspVolume = 0x10019B50; // type:func
 __conker_runtime_cspPan = 0x10019C28; // type:func
 __conker_runtime_cspPriority = 0x10019CD0; // type:func
@@ -268,8 +285,9 @@ g_SndpFreeStatesHead = 0x8002BA28; // size:0x4
 g_SndPlayer = 0x8002BA2C; // size:0x4
 g_SndpNumPlaying = 0x8002BA30; // type:s16 size:0x2
 __conker_sound_player_storage = 0x80042850; // size:0x58
-D_8002C6B0 = 0x8002C6B0; // type:u8 size:0x2A can_reference:False
-D_8002C6DC = 0x8002C6DC; // type:u8 size:0x2C can_reference:False
+// n_sndplayer.c. See docs/evidence/names/main_sdk_literals_names.md.
+gSoundFreedEarlyFormat = 0x8002C6B0; // type:u8 size:0x2A can_reference:False
+gSoundFreedEarlyMinusTwoFormat = 0x8002C6DC; // type:u8 size:0x2C can_reference:False
 jtbl_8002C708 = 0x8002C708; // type:jtbl size:0x40
 __osTimerList = 0x8002BD70; // size:0x4
 __osBaseTimer = 0x80042990; // size:0x20
@@ -283,7 +301,7 @@ __osFaultedThread = 0x8002BE04; // size:0x4
 // epilogues, so splat ends the function at its first `jr ra`. The SDK member's
 // whole 0x18-byte body is one function; no code or data references 0x80017A88.
 // See docs/evidence/libraries/libultra_us_audio_object_bounds.md.
-func_80017A80 = 0x80017A80; // type:func size:0x18
+alCSPGetState = 0x80017A80; // type:func size:0x18
 gViewSetupDL = 0x8002C930; // size:0x28
 
 // Names from the SDK headers in lib/ultralib/include and the sources in
@@ -883,3 +901,192 @@ gTmpTaskYieldData = 0x80036B98;
 // US video mode records. Evidence: docs/evidence/names/video_mode_records_names.md
 gVideoModeNtsc = 0x8002AB90;
 gVideoModeMpal = 0x8002ABE0;
+
+// Music player state and camera focus. Evidence: docs/evidence/names/music_distance_literals_names.md
+gMusicHarbourCenterZ = 0x8002C220;
+gMusicHarbourRadiusSquared = 0x8002C224;
+gMusicHarbourRadius = 0x8002C228;
+gMusicHarbourDistanceScale = 0x8002C22C;
+gMusicHarbourFadeTopY = 0x8002C230;
+gMusicHarbourHeightScale = 0x8002C234;
+gMusicRockSolidMaxVolume = 0x8002C238;
+
+// Fixed mappings and the page pool. Evidence: docs/evidence/names/tlb_page_pool_names.md
+paging_map_main_and_start = 0x80005AB0; // type:func
+boot_start_idle_thread_runtime = 0x10001050; // type:func
+paging_invalidate_tlb_range = 0x800061F8; // type:func
+paging_handle_tlb_miss = 0x80005C2C; // type:func
+gPagingRejectMiss = 0x8002AAE0;
+gGamePageTable = 0x80043B40;
+gPagingVirtualPageCount = 0x8003BE80;
+gPagingEvictionStartMask = 0x8003BE82;
+paging_allocate_pool = 0x80005B04; // type:func
+paging_mark_pool_free = 0x80005BE0; // type:func
+gPagingFreeBitmap = 0x8003BE70;
+gPagingPoolPhysicalAddress = 0x8003BE74;
+gPagingPoolPageCount = 0x8003BE78;
+gPagingFreeBitmapLastByte = 0x8003BE7C;
+gGameCodeStart = 0x15000000;
+gPagingPackedBuffer = 0x800354F8;
+gPagingRomOffsets = 0x800354FC;
+gPagingSavedStackPointer = 0x80032B18;
+gPagingInflateWorkspace = 0x800340E8;
+
+// Inflater blocks and decode tables. Evidence: docs/evidence/names/main_inflate_names.md
+inflate_unpack_stream = 0x8000625C; // type:func
+inflate_read_blocks = 0x8000632C; // type:func
+inflate_read_block = 0x80006380; // type:func
+inflate_copy_stored_block = 0x80006828; // type:func
+inflate_read_fixed_block = 0x8000692C; // type:func
+inflate_read_dynamic_block = 0x80006424; // type:func
+inflate_decode_symbols = 0x80006E00; // type:func
+inflate_build_decode_table = 0x8000696C; // type:func
+inflate_build_fixed_tables = 0x8000709C; // type:func
+gInflateFixedTables = 0x8003BE90;
+gInflateFixedLiteralLengthTable = 0x8003BE94;
+gInflateFixedDistanceTable = 0x8003C858;
+gInflateLowBitMasks = 0x8002C0C0;
+gInflateCodeLengthOrder = 0x8002C15C;
+gInflateLengthBases = 0x8002C0E2;
+gInflateLengthExtraBits = 0x8002C16F;
+gInflateDistanceBases = 0x8002C120;
+gInflateDistanceExtraBits = 0x8002C18E;
+
+// US exception dispatch and fault display. Evidence: docs/evidence/names/exception_and_fault_display_names.md
+__osExceptionPreamble = 0x100071D0; // type:func
+__osExceptionPreamble_cached = 0x800071D0; // type:func
+__osException = 0x100071E0; // type:func
+exception_handle_fault = 0x8000777C; // type:func
+__osEnqueueThread = 0x800079D8; // type:func
+__osPopThread = 0x80007A24; // type:func
+__osDispatchThread = 0x80007A38; // type:func
+osMapTLBRdb = 0x80008120; // type:func
+__osThreadSave = 0x80037E40;
+__osEventStateTab = 0x80042910;
+__osHwIntTable = 0x8002AC70;
+__osRcpImTable = 0x8002C850;
+exception_raise_syscall = 0x80007DA0; // type:func
+fault_display_and_start_debugger = 0x80007DAC; // type:func
+gFaultSavedStackPointer = 0x8003C8FC;
+gFaultReturnAddress = 0x8003C8F8;
+exception_prepend_running_runtime = 0x10007760;
+gDebuggerStackTop = 0x16005958;
+gFaultDisplayPosition = 0x8002AE34;
+fault_set_display_cursor_runtime = 0x10007C04; // type:func
+fault_draw_hex_word = 0x80007C74; // type:func
+gFaultGlyphRows = 0x8002AC84;
+gFaultExitText = 0x8002ADEC;
+gFaultCheckingText = 0x8002ADF6;
+gFaultDmaStartText = 0x8002ADFF;
+gFaultDmaCompleteText = 0x8002AE06;
+gFaultDmaFailedText = 0x8002AE0D;
+gFaultTlbReadyText = 0x8002AE18;
+gFaultSkipDebuggerText = 0x8002AE1F;
+gGameArchiveRomStart = 0x42450;
+gDebuggerRomStart = 0x19EA88;
+gDebuggerRomEnd = 0x1A33E8;
+
+// Hardware initialization and reset handling. Evidence: docs/evidence/names/hardware_init_and_registers_names.md
+hardware_init_register = 0x800038E0; // type:func
+gHardwareInitRegister = 0x80038070;
+gHardwareInitValue = 0x80038074;
+hardware_probe_stub = 0x8000390C; // type:func
+gSchedulerLockupCountdownPaused = 0x8002AC60;
+gSchedulerLockupCountdown = 0x8002AC64;
+gSchedulerPreNmiMessage = 0x8003A5C8;
+
+// Debugger entry and TLB snapshot. Evidence: docs/evidence/names/debugger_fault_entry_names.md
+debugger_run_fault_ui = 0x16000B14; // type:func
+debugger_capture_tlb = 0x16003650; // type:func
+
+// Debugger pages and formatting routines. Evidence: docs/evidence/names/debugger_page_callbacks_names.md
+debugger_draw_intro = 0x16000000; // type:func
+debugger_input_intro = 0x16000028; // type:func
+debugger_draw_menu = 0x16000058; // type:func
+debugger_input_menu = 0x16000224; // type:func
+debugger_draw_registers = 0x16000314; // type:func
+debugger_input_registers = 0x16000384; // type:func
+debugger_draw_stack = 0x1600078C; // type:func
+debugger_input_stack = 0x16000A5C; // type:func
+debugger_draw_exception = 0x16000424; // type:func
+debugger_draw_fp_registers = 0x16000590; // type:func
+debugger_draw_cpu_registers = 0x160006CC; // type:func
+debugger_draw_word = 0x16001044; // type:func
+debugger_draw_text = 0x160012B0; // type:func
+debugger_set_color = 0x16001338; // type:func
+debugger_draw_glyph = 0x160014F0; // type:func
+debugger_text_address = 0x1600160C; // type:func
+debugger_clear_framebuffer = 0x16001678; // type:func
+debugger_keep_wait_value = 0x160016F4; // type:func
+debugger_poll_controllers = 0x16001700; // type:func
+debugger_unpack_controllers = 0x16001830; // type:func
+debugger_pack_controller_read = 0x160018BC; // type:func
+debugger_si_busy = 0x16001984; // type:func
+debugger_start_si_dma = 0x160019A8; // type:func
+debugger_memcpy = 0x16001AD0; // type:func
+debugger_strlen = 0x16001B00; // type:func
+debugger_append_bytes = 0x16001B8C; // type:func
+debugger_format_output = 0x16001BB4; // type:func
+debugger_format_field = 0x160021FC; // type:func
+debugger_format_float = 0x1600288C; // type:func
+debugger_unscale_double = 0x16002D2C; // type:func
+debugger_format_decimal = 0x16002DE4; // type:func
+debugger_format_integer = 0x160033A8; // type:func
+
+// Debugger calls to the SDK. Evidence: docs/evidence/names/debugger_sdk_calls_names.md
+osWritebackDCacheAll_runtime = 0x10024F10; // type:func
+osGetCount_runtime = 0x10024770; // type:func
+osWritebackDCache_runtime = 0x10023D20; // type:func
+osVirtualToPhysical_runtime = 0x100233C0; // type:func
+osInvalDCache_runtime = 0x10022D10; // type:func
+strchr_runtime = 0x10022F14; // type:func
+ldiv_runtime = 0x10023060; // type:func
+__ull_rem_runtime = 0x1002682C; // type:func
+__ull_div_runtime = 0x10026868; // type:func
+lldiv_runtime = 0x10022F60; // type:func
+
+// Thread creation at boot and device startup. Evidence: docs/evidence/names/boot_thread_creation_names.md
+osCreateThread = 0x800037F0; // type:func
+
+// Game image base. See SDK os_system.h and docs/evidence/names/rom_base_and_task_entry_names.md.
+osRomBase = 0x80000308;
+
+// Main calls into GAME. Evidence: docs/evidence/names/main_game_calls_names.md
+random_u32_main = 0x850ADA20; // type:func
+vector_dot = 0x850AD900; // type:func
+vector_magnitude = 0x850AD930; // type:func
+math_approximate_distance = 0x850AD960; // type:func
+math_approximate_length = 0x850AD9A0; // type:func
+game_main = 0x85007830; // type:func
+views_set_layouts_main = 0x85015FBC; // type:func
+hud_init_layouts = 0x85042D50; // type:func
+colour_framebuffer_run_effects = 0x8515FDA0; // type:func
+rain_set_mode = 0x85178EFC; // type:func
+texture_swings_set_target = 0x850C851C; // type:func
+material_get_kind = 0x8510F8CC; // type:func
+asset_get_path_load_size = 0x8502B9B4; // type:func
+mp3_init_playback = 0x85016170; // type:func
+
+// SDK interrupts, events and controller reads. Evidence: docs/evidence/names/sdk_interrupts_and_events_names.md
+__osDisableInt = 0x80022DC0; // type:func
+__osRestoreInt = 0x80022DE0; // type:func
+osSetEventMesg = 0x800237C0; // type:func
+osContStartReadData = 0x80024BC0; // type:func
+
+// Audio calls into GAME. Evidence: docs/evidence/names/sound_asset_and_game_calls_names.md
+ring_buffer_init = 0x85043A00; // type:func
+ring_buffer_write = 0x85043BB8; // type:func
+ring_buffer_read = 0x85043CA4; // type:func
+asset_find_rom_address = 0x8502B020; // type:func
+asset_load_path_into = 0x8502B8E0; // type:func
+zone_test_actor_by_index = 0x850A29C8; // type:func
+actor_set_timed_expression = 0x8507E7E4; // type:func
+vector_scale = 0x85049148; // type:func
+spawn_find_index_by_id = 0x85083E0C; // type:func
+
+// Audio calls into GAME trigonometry. Evidence: docs/evidence/names/audio_trigonometry_calls_names.md
+sinf_game = 0x85047D60; // type:func
+math_asin_lookup_main = 0x850487E0; // type:func
+
+// Sequence player readers. Evidence: docs/evidence/names/sequence_player_readers_names.md
+alCSPGetTempo = 0x80017EC0; // type:func

@@ -317,7 +317,7 @@ void drip_sprite_place_quad_on_frame_minus_one(DripSpriteEffect *sprite) {
             (f32) (sprite->packet.unk_96 + 2),
             (f32) sprite->packet.z, ((f32) sprite->packet.halfWidth), ((f32) sprite->packet.halfWidth),
             angleBits & 0xFF, ((highBitSource & 1) * 2) + (lowBitSource & 1),
-            3, 0xFF, 0, sprite->unk_0C, sprite->link.group);
+            3, 0xFF, 0, sprite->eventKey, sprite->link.group);
     }
 }
 

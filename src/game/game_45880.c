@@ -13,7 +13,7 @@
  */
 
 void *memory_alloc(s32, s32, s32, s32);
-void func_15018500(void);
+void visibility_build_decode_tree(void);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_45880/func_150183D0.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_45880/func_15018500.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_45880/visibility_index_rows.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_45880/visibility_build_decode_tree.s")

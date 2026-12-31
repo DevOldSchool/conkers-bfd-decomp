@@ -7,8 +7,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-void collision_get_actor_ground(Game71820Hit *, void *);
-s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
+void collision_get_actor_ground(CollisionSurfaceHit *, void *);
+s32 collision_find_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);
 f32 random_fraction(void);
 void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
 // The fourth argument is the address of hit.points. The definition in game_2062D0.c takes s32 and casts it back
@@ -18,7 +18,7 @@ void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 void *ground_stain_create_growing(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
 
 void actor_create_ground_splatter(Actor *arg0, u8 arg1, s32 group) {
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
     LiquidTrailEmission params;
     LiquidTrailAngles angles;
     s32 count;

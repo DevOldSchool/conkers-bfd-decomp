@@ -25,6 +25,6 @@ void options_reset_invalid(void) {
         }
     }
 }
-s32 func_151DDB94(s32 arg0) {
-    return ~arg0;
+s32 menu_invert_dma_offset(s32 offset) {
+    return ~offset;
 }

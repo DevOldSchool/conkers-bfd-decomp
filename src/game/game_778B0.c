@@ -5,8 +5,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-f32 func_1504A2B0(f32, f32);
-f32 func_1504A620(f32);
+f32 math_exp(f32);
+f32 math_natural_log(f32);
 
 f32 math_pow(f32 value, f32 exponent) {
     f32 base;
@@ -23,7 +23,7 @@ f32 math_pow(f32 value, f32 exponent) {
         return 0.0f;
     }
     if (exponent != (f32) (s32) exponent) {
-        value = func_1504A2B0(func_1504A620(value) * exponent, exponent);
+        value = math_exp(math_natural_log(value) * exponent);
     } else if (exponent > 0.0f) {
         base = value;
         exponent--;

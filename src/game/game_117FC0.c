@@ -18,7 +18,7 @@ typedef struct MovingLightMotion {
     f32 height;
     f32 lowerY;
     f32 lifetime;
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
 } MovingLightMotion;
 
 typedef struct MovingLightSettings {
@@ -57,10 +57,10 @@ void moving_light_emitter_update(MovingLightEmitter *owner) {
     emitter = &owner->emitter;
     emitter->values[12] += (emitter->values[10] + random_fraction() * emitter->values[11]) * gFrameTimeStep;
     if (emitter->values[12] > 1.0f) {
-        effect.hit.object = 0;
+        effect.hit.surfaceFlags = 0;
         effect.hit.flags = 0;
         effect.hit.active = 0;
-        effect.hit.field20 = 0;
+        effect.hit.placedObject = 0;
         effect.hit.height = -10000.0f;
         effect.height = emitter->values[8];
         effect.lowerY = emitter->values[9];
@@ -114,7 +114,7 @@ typedef struct MovingLightEffect {
     MovingLightMotion effect;
 } MovingLightEffect;
 
-s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
+s32 collision_find_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);
 
 s32 light_effect_move_over_ground(LightEffect *light) {
     MovingLightMotion *effect = (MovingLightMotion *)(light + 1);

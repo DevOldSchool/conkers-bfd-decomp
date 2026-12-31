@@ -12,33 +12,34 @@ void zone_random_ground_point(void *, f32 *, f32 *, f32 *, f32 *);
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 
-typedef struct Game1199D0Point {
+typedef struct GreenVaporVentInit {
     f32 x;
     f32 y;
     f32 z;
     f32 w;
-} Game1199D0Point;
-typedef struct Game1199D0Spawner {
+} GreenVaporVentInit;
+typedef struct GreenVaporEmitterState {
     void *shape;
     f32 rate;
     s16 *owner;
     f32 accumulator;
-} Game1199D0Spawner;
+} GreenVaporEmitterState;
 
-void green_vapor_emitter_update(TimedEffect *arg0) {
-    Game1199D0Spawner *state;
-    Game1199D0Point point;
+void green_vapor_emitter_update(TimedEffect *emitter) {
+    GreenVaporEmitterState *state;
+    GreenVaporVentInit point;
     f32 upper;
 
-    if (view_mask_is_hidden(((Game1199D0Spawner *)(arg0 + 1))->owner) == 0) {
-        state = (Game1199D0Spawner *)(arg0 + 1);
+    if (view_mask_is_hidden(((GreenVaporEmitterState *)(emitter + 1))->owner) == 0) {
+        state = (GreenVaporEmitterState *)(emitter + 1);
         state->accumulator += (9.04e-08f + random_fraction() * 9.87e-08f) * state->rate * gFrameTimeStep;
         if (state->accumulator > 1.0f) {
             point.w = 0.0f;
             do {
                 TimedEffect *spawned;
                 zone_random_ground_point(state->shape, &point.x, &point.z, &upper, &point.y);
-                spawned = timer_callback_object_create(random_u32() % 131U + 0x50, -1, 0x5A, -1, 1, 0, 0x10, arg0->unk_0C, arg0->link.group);
+                spawned = timer_callback_object_create(random_u32() % 131U + 0x50, -1, 0x5A, -1,
+                    1, 0, 0x10, emitter->eventKey, emitter->link.group);
                 if (spawned != NULL) {
                     memcpy(spawned + 1, &point, 0x10);
                 }
@@ -47,23 +48,23 @@ void green_vapor_emitter_update(TimedEffect *arg0) {
         }
     }
 }
-typedef struct GameEC6B0Extension {
+typedef struct GreenVaporSpriteExtra {
     u8 field0, field1, field2, field3;
     f32 x, y, z;
-} GameEC6B0Extension;
-typedef struct GameEC6B0State {
+} GreenVaporSpriteExtra;
+typedef struct GreenVaporVentState {
     Vec3f position;
     f32 counter;
-} GameEC6B0State;
+} GreenVaporVentState;
 
-void green_vapor_vent_update(TimedEffect *arg0) {
-    GameEC6B0State *state;
+void green_vapor_vent_update(TimedEffect *vent) {
+    GreenVaporVentState *state;
     SpriteEffectParams packet;
 
-    state = (GameEC6B0State *)(arg0 + 1);
+    state = (GreenVaporVentState *)(vent + 1);
     state->counter += (1352.0f + random_fraction() * 1698.0f) * 0.0001f * gFrameTimeStep;
     if (state->counter > 1.0f) {
-        GameEC6B0Extension extension;
+        GreenVaporSpriteExtra extension;
         extension.z = 0.97047f;
         packet.texture = 0x6C;
         packet.modes = 0x5103;
@@ -111,7 +112,7 @@ void green_vapor_vent_update(TimedEffect *arg0) {
             packet.alpha = random_u32() % 101U + 0x64;
             packet.timer = random_u32() % 51U + 0x50;
             packet.halfWidth = packet.halfHeight = random_fraction() * 80.0f + 92.0f;
-            result = sprite_effect_create_with_ground(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
+            result = sprite_effect_create_with_ground(&packet, 0, NULL, 0x10, vent->eventKey, vent->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &extension, 0x10);
             }
@@ -150,8 +151,8 @@ void actor_tint_effect_create(Actor *actor, u8 arg1, u8 arg2, u8 arg3,
         memcpy(result + 1, &params, 0xC);
     }
 }
-void actor_tint_effect_event(s32 arg0, s32 arg1, u8 arg2) {
-    effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+void actor_tint_effect_event(s32 effect, s32 payload, u8 eventId) {
+    effect_follow_owner_event(payload, eventId, effect + 0x28, effect + 0x2C, effect);
 }
 
 typedef struct Game1199D0Params {

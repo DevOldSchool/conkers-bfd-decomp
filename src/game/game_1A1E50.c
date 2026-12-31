@@ -19,21 +19,21 @@ void level_texture_advance_frame(s32 tickLimit, s32 frameCount) {
         gLevelTextureFrameTicks = 0;
     }
 }
-void func_15165F70(void);
+void scenery_before_texture_scroll_noop(void);
 void texture_scroll_update(s32, s32);
 void level_texture_orbit_update(void);
 void ground_sprites_update_visible(void);
 void pulse_tracks_update(void);
 
-void level_update_scenery(s32 level, s32 arg1) {
+void level_update_scenery(s32 level, s32 callbackArg) {
     u8 callback;
 
-    func_15165F70();
+    scenery_before_texture_scroll_noop();
     texture_scroll_update((s32)gLevelDisplayLists[0], (s32)gLevelDisplayLists[1]);
     level_texture_orbit_update();
     callback = gSceneHeader->updateCallback;
     if (callback != 0) {
-        gLevelUpdateCallbacks[callback](arg1);
+        gLevelUpdateCallbacks[callback](callbackArg);
     }
     if (gMultiplayer == 0) {
         ground_sprites_update_visible();
@@ -41,49 +41,49 @@ void level_update_scenery(s32 level, s32 arg1) {
     }
     gTextIconPhase += gFrameTicks << 6;
 }
-typedef union Game1A1E50DisplayCommand {
+typedef union LevelDisplayCommand {
     struct {
         u32 word0;
         u32 word1;
     } words;
     u64 alignment;
-} Game1A1E50DisplayCommand;
+} LevelDisplayCommand;
 
-typedef Game1A1E50DisplayCommand *(*Game1A1E50Callback)(Game1A1E50DisplayCommand *, s32);
+typedef LevelDisplayCommand *(*LevelDrawCallback)(LevelDisplayCommand *, s32);
 
 
 /* Packet macros preserve the IDO instruction ordering of the display-list writes. */
 #define GAME1A1E50_PIPE_SYNC(pkt)                               \
 {                                                              \
-    Game1A1E50DisplayCommand *command = (pkt);                   \
+    LevelDisplayCommand *command = (pkt);                   \
     command->words.word0 = 0xE7000000;                          \
     command->words.word1 = 0;                                   \
 }
 #define GAME1A1E50_MATRIX(pkt)                                  \
 {                                                              \
-    Game1A1E50DisplayCommand *command = (pkt);                   \
+    LevelDisplayCommand *command = (pkt);                   \
     command->words.word0 = 0xDA380003;                          \
     command->words.word1 = (u32)&gMatrixIdentity;                     \
 }
 
-Game1A1E50DisplayCommand *level_draw_first_callback(Game1A1E50DisplayCommand *arg0, s32 level, s32 arg2) {
-    GAME1A1E50_PIPE_SYNC(arg0++);
-    GAME1A1E50_MATRIX(arg0++);
+LevelDisplayCommand *level_draw_first_callback(LevelDisplayCommand *gdl, s32 level, s32 view) {
+    GAME1A1E50_PIPE_SYNC(gdl++);
+    GAME1A1E50_MATRIX(gdl++);
     if (gSceneHeader->firstDrawCallback != 0) {
-        arg0 = gLevelFirstDrawCallbacks[gSceneHeader->firstDrawCallback](arg0, arg2);
+        gdl = gLevelFirstDrawCallbacks[gSceneHeader->firstDrawCallback](gdl, view);
     }
-    GAME1A1E50_MATRIX(arg0++);
-    return arg0;
+    GAME1A1E50_MATRIX(gdl++);
+    return gdl;
 }
 
-Game1A1E50DisplayCommand *level_draw_second_callback(Game1A1E50DisplayCommand *arg0, s32 level, s32 arg2) {
-    GAME1A1E50_PIPE_SYNC(arg0++);
-    GAME1A1E50_MATRIX(arg0++);
+LevelDisplayCommand *level_draw_second_callback(LevelDisplayCommand *gdl, s32 level, s32 view) {
+    GAME1A1E50_PIPE_SYNC(gdl++);
+    GAME1A1E50_MATRIX(gdl++);
     if (gSceneHeader->secondDrawCallback != 0) {
-        arg0 = gLevelSecondDrawCallbacks[gSceneHeader->secondDrawCallback](arg0, arg2);
+        gdl = gLevelSecondDrawCallbacks[gSceneHeader->secondDrawCallback](gdl, view);
     }
-    GAME1A1E50_MATRIX(arg0++);
-    return arg0;
+    GAME1A1E50_MATRIX(gdl++);
+    return gdl;
 }
 
 /*
@@ -124,5 +124,5 @@ void (*gLevelUpdateCallbacks[])(s32) = {
 /* Unreferenced by native code: one zero word. */
 s32 D_8008CD70[] = { 0 };
 /* Index 0 means no callback, so each table has at least two entries. */
-Game1A1E50Callback gLevelFirstDrawCallbacks[] = { NULL, NULL };
-Game1A1E50Callback gLevelSecondDrawCallbacks[] = { NULL, NULL };
+LevelDrawCallback gLevelFirstDrawCallbacks[] = { NULL, NULL };
+LevelDrawCallback gLevelSecondDrawCallbacks[] = { NULL, NULL };

@@ -201,7 +201,7 @@ s32 drifting_model_update_fade_and_sound(DriftingModel *model) {
 }
 
 
-void drifting_model_event(DriftingModel *model, u8 arg1, u8 eventId) {
+void drifting_model_event(DriftingModel *model, u8 payloadByte, u8 eventId) {
     DriftingModelMotion *motion = &model->motion;
 
     if (eventId == 0x4E) {
@@ -290,7 +290,7 @@ void camera_drifting_model_emitter_update(TimedEffect *effect) {
             speed = random_fraction() * 10.0f + 5.0f;
             drifting_model_create(&first, &second, choices->kinds[index], speed, 1.0f / speed,
                          choices->scales[index] * (random_fraction() * 0.075f + 0.075f),
-                         0, 0, effect->unk_0C, effect->link.group);
+                         0, 0, effect->eventKey, effect->link.group);
             state->pending -= 1.0f;
         } while (state->pending > 1.0f);
     }

@@ -5,6 +5,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_small_units_3D6F0_3FC30.md
  */
 
-void func_15012770(void) {
+void level_effect_reset_noop(void) {
 
 }

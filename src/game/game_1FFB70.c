@@ -82,7 +82,7 @@ void *scrolling_overlay_draw(ScrollingOverlayCommand *gdl, ScrollingOverlayEffec
     { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xE7000000; command->word1 = 0; }
     { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xFC12D225; command->word1 = 0xFFA7FFFF; }
     { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xEF002C3F; command->word1 = 0x00504244; }
-    resource = flat_asset_load((s32)D_A48, 0, 3, 0);
+    resource = flat_asset_load((s32)gScrollingOverlayTextureId, 0, 3, 0);
     { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xFD700000; command->word1 = resource; }
     { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xF5700000; command->word1 = 0x07018060; }
     { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xE6000000; command->word1 = 0; }

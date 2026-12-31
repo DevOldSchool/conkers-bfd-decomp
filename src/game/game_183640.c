@@ -448,7 +448,7 @@ void sparking_walls_update(TimedEffect *effect) {
         row = random_u32() % 3U;
         index = random_u32() % 10U;
         if (gSparkingWallPoints[row][index].x != 0.0f && gSparkingWallPoints[row][index].y != 0.0f && gSparkingWallPoints[row][index].z != 0.0f) {
-            sparking_wall_create_burst(&gSparkingWallPoints[row][index], effect->unk_0C);
+            sparking_wall_create_burst(&gSparkingWallPoints[row][index], effect->eventKey);
             light.flags = 3;
             light.updateCallback = -1;
             light.timer = random_u32() % 11U + 5;
@@ -457,7 +457,7 @@ void sparking_walls_update(TimedEffect *effect) {
             position[1] = gSparkingWallPoints[row][index].y;
             position[2] = gSparkingWallPoints[row][index].z;
             light_effect_create(&light, position, random_u32() % 156U + 0x64,
-                         0xFF, 0xFF, 0xFF, 0xFF, 0, 0, effect->unk_0C, effect->link.group);
+                         0xFF, 0xFF, 0xFF, 0xFF, 0, 0, effect->eventKey, effect->link.group);
         }
         timers = (SparkingWallTimer *)(effect + 1);
         timers->left = timers->minimum + random_u32() % (timers->range + 1);

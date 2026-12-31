@@ -11,4 +11,4 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_128970/func_150FB4C0.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_128970/sky_emit_visible_points.s")

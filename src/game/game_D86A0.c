@@ -13,9 +13,9 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D86A0/actor_push_out_of_triangles.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D86A0/actor_find_ledge.s")
-s32 func_150AC2D8(void);
+s32 ledge_restore_search_frame(void);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D86A0/func_150AC9B0.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D86A0/actor_finish_ledge_search.s")
 
 /*
  * This unit's .rodata section, 0x8009F6F0-0x8009F704 plus end-of-object
@@ -26,7 +26,7 @@ s32 func_150AC2D8(void);
  * The linked section is defined in src/game/game_D86A0.s. The definitions below
  * are the same bytes; they are kept for the report's C-only data comparison.
  */
-const f32 D_8009F6F0[2] = { 0.017453292f, 0.9f };
-const f32 D_8009F6F8[1] = { 90000.0f };
-const f32 D_8009F6FC[1] = { 441.0f };
-const f32 D_8009F700[1] = { 57.29578f };
+const f32 gLedgeAngleAndNormalLimits[2] = { 0.017453292f, 0.9f };
+const f32 gLedgeVerticalSlope[1] = { 90000.0f };
+const f32 gLedgeHangDistanceSquared[1] = { 441.0f };
+const f32 gLedgeRadiansToDegrees[1] = { 57.29578f };

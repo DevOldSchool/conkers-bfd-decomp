@@ -17,7 +17,7 @@
  * assembly unit game_D4450 for the quarter wave; game_83300 (actor_receive_attack for
  * the rule sets and gHitReactionMoves; actor_start_death_action for gHitReactionMoves; actor_get_moves,
  * actor_take_hit and the functions they hand the default move set to).
- * Not read: D_8009A324 and D_8009A3A8 (264 bytes).
+ * Not read: gMathAtanDegrees and gMathScaledTangent (264 bytes).
  * Evidence: docs/evidence/data-layout/game_data_files.md and
  * docs/evidence/data-layout/game_unread_data.md
  */
@@ -41,7 +41,7 @@ const f32 gMathCosTable[65] = {
 };
 
 /* Not read: the arctangent of i / 32 in degrees. */
-const f32 D_8009A324[33] = {
+const f32 gMathAtanDegrees[33] = {
     0.0f, 1.7899106f, 3.5763345f, 5.355825f, 7.125016f,
     8.880659f, 10.619655f, 12.339087f, 14.036243f, 15.708638f,
     17.354025f, 18.970407f, 20.556046f, 22.109447f, 23.629377f,
@@ -51,7 +51,7 @@ const f32 D_8009A324[33] = {
     43.15239f, 44.09062f, 45.0f,
 };
 /* Not read: 45 times the tangent of i * 45 / 32 degrees. Entry 2 should be 2.2107. */
-const f32 D_8009A3A8[33] = {
+const f32 gMathScaledTangent[33] = {
     0.0f, 1.104688f, 2.107082f, 3.3193994f, 4.432113f,
     5.5502205f, 6.6751194f, 7.808241f, 8.9510565f, 10.105088f,
     11.271913f, 12.453177f, 13.650601f, 14.865992f, 16.101257f,
@@ -232,7 +232,7 @@ const u8 gActorHitRuleCounts[56] = {
 };
 
 /* The 20 moves the hit rules switch to. */
-const Game83300Move gHitReactionMoves[20] = {
+const ActorMove gHitReactionMoves[20] = {
     { 0x01, { 0 }, 0, 0, 0, 20, 0, 20, 15, 0x00, 0, { 0 }, 0.0f, 60.0f, 8.0f, 1, 0, 4, 0, 0x0000, { 0 } },
     { 0x01, { 0 }, 0, 0, 0, 20, 0, 20, 15, 0x00, 0, { 0 }, 0.0f, 36.0f, 3.0f, 1, 0, 4, 0, 0x0000, { 0 } },
     { 0x01, { 0 }, 0, 0, 0, 20, 0, 20, 15, 0x00, 0, { 0 }, 0.0f, 40.0f, 4.0f, 1, 0, 4, 0, 0x0000, { 0 } },
@@ -256,7 +256,7 @@ const Game83300Move gHitReactionMoves[20] = {
 };
 
 /* The default move set, 68 moves, of an actor that brings none of its own. */
-const Game83300Move gDefaultMoves[68] = {
+const ActorMove gDefaultMoves[68] = {
     { 0x0A, { 0 }, 0, 4, 0, 4, 0, 0, 10, 0x01, 0, { 0 }, 20.0f, 80.0f, 7.0f, 1, 0, 0, 0, 0x0000, { 0 } },
     { 0x10, { 0 }, 163, 35, 0, 0, 0, 0, 60, 0x41, 0, { 0 }, 7.0f, 55.0f, 2.0f, 1, 0, 0, 0, 0x0226, { 0 } },
     { 0x13, { 0 }, 0, 0, 0, 0, 0, 50, 50, 0x01, 1, { 0 }, 20.0f, 100.0f, 8.0f, 1, 0, 0, 0, 0x0022, { 0 } },

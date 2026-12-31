@@ -73,7 +73,7 @@ void framebuffer_draw_outlined_square(s32 xOffset) {
         depth[index] = 0;
     }
 }
-void func_1504129C(void) {
+void delay_spin_fixed_count(void) {
     s32 value = 0;
     s32 step = 4;
 

@@ -88,11 +88,11 @@ Game15D6E0Update gLevelCameraUpdateCallbacks[] = {
     level_w2_outside_molehole_camera_update,
 };
 
-void camera_run_level_update(void *arg0, void *arg1) {
+void camera_run_level_update(void *camera, void *level) {
     u8 cameraUpdateCallback;
 
     cameraUpdateCallback = gSceneHeader->cameraUpdateCallback;
     if (cameraUpdateCallback != 0) {
-        gLevelCameraUpdateCallbacks[cameraUpdateCallback](arg0);
+        gLevelCameraUpdateCallbacks[cameraUpdateCallback](camera);
     }
 }

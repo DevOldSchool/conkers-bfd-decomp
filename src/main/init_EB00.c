@@ -17,7 +17,7 @@ typedef struct {
     u16 handle;
 } SoundRandomState;
 
-u32 func_850ADA20(void);
+u32 random_u32_main(void);
 
 s32 sound_callback_random_interval(SoundRandomState *state, s32 activePtr, s32 *volume,
                  s32 *pan, s32 centsPtr, s32 mixPtr, s16 *sample) {
@@ -35,8 +35,8 @@ s32 sound_callback_random_interval(SoundRandomState *state, s32 activePtr, s32 *
         *volume = 0;
         *sample = 0;
     } else {
-        state->timer = (func_850ADA20() & 0x7F) + 0x80;
-        state->soundId = (func_850ADA20() % 3U) + 0x6C;
+        state->timer = (random_u32_main() & 0x7F) + 0x80;
+        state->soundId = (random_u32_main() % 3U) + 0x6C;
     }
     return 0;
 }
@@ -289,11 +289,11 @@ s32 sound_callback_follow_actor_animation(SoundListRecord *record, s32 arg1, s32
                 sound_play_with_pan(0xCB, value & 0xFFFF, arg3[3], 0, *output);
             } else if (soundId == 0x2CF) {
                 sound_play_with_pan(0x2D7, value & 0xFFFF, arg3[3], 0, *output);
-                sound_play_with_pan((func_850ADA20() % 3U) + 0x2EB,
+                sound_play_with_pan((random_u32_main() % 3U) + 0x2EB,
                              0x3E80, arg3[3], 0, *output);
             } else if (soundId == 0x2D2) {
                 sound_play_with_pan(0x2DA, value & 0xFFFF, arg3[3], 0, *output);
-                sound_play_with_pan((func_850ADA20() % 3U) + 0x2EB,
+                sound_play_with_pan((random_u32_main() % 3U) + 0x2EB,
                              0x3E80, arg3[3], 0, *output);
             }
         }
@@ -392,25 +392,25 @@ s32 sound_is_playing(u16 handle) {
     }
     return 0;
 }
-s32 func_80022DC0(void);
-void func_80022DE0(s32);
+u32 __osDisableInt(void);
+void __osRestoreInt(u32);
 
 s32 sound_handle_has_no_decay(u16 id) {
-    s32 savedMask;
+    u32 savedMask;
     SoundHandleEntry *entry;
     struct sndstate *state;
     s32 handle;
 
-    savedMask = func_80022DC0();
+    savedMask = __osDisableInt();
     handle = id;
     entry = &gSoundHandles[handle & 0xF];
     state = entry->state;
     if ((state != 0) && (entry->id == handle) &&
         (state->flags & 2)) {
-        func_80022DE0(savedMask);
+        __osRestoreInt(savedMask);
         return 1;
     }
-    func_80022DE0(savedMask);
+    __osRestoreInt(savedMask);
     return 0;
 }
 
@@ -441,7 +441,7 @@ s32 sound_pick_variant(s32 base, s32 count) {
     s32 available;
     u8 updated;
 
-    initial = func_850ADA20() % (u32)count;
+    initial = random_u32_main() % (u32)count;
     choice = initial;
     if (base >= 0x6E2) {
         return 1;
@@ -574,7 +574,7 @@ void sound_update_pan(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
 }
 extern SoundArrayRecord gSoundDynamicSounds[];
 void sound_update_dynamic_sounds(SoundArrayRecord *, s32 *, s32, s32);
-s32 func_85083E0C(s32);
+s32 spawn_find_index_by_id(u8);
 
 u16 sound_start_dynamic(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, // volatile: the ROM keeps y in its home, sh $v0,0x32($sp) at 0x8000FB2C and lh $t0,0x32($sp) at 0x8000FB40; without it 2820
                   u16 farDistance, s16 nearDistance, void *callback,
@@ -596,7 +596,7 @@ u16 sound_start_dynamic(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, // 
     if (flags & 0x40) {
         s16 height;
 
-        height = (s16)func_85083E0C((u8)x);
+        height = (s16)spawn_find_index_by_id((u8)x);
         y = height;
         if (height == -1) {
             return 0;
@@ -1531,13 +1531,13 @@ const u16 D_8002C3D0[20] = {
     0, 10000, 7500, 11000, 9000, 11000, 22000, 16384, 9000, 11000,
     9000, 9000, 16382, 9000, 9000, 9000, 9000, 9000, 0, 0,
 };
-s32 func_8510F8CC(s32);
+s32 material_get_kind(s32);
 s32 sound_pick_variant(s32, s32);
 
 s32 sound_pick_surface_sound(s32 arg0, s16 *volume, s32 variant) {
     s32 sound;
 
-    arg0 = func_8510F8CC(arg0);
+    arg0 = material_get_kind(arg0);
     if (volume != 0) {
         if (gViewLastIndex != 0) {
             *volume = 0x7FFF / (gViewLastIndex + 1);

@@ -16,11 +16,11 @@ typedef struct {
     u8 qual;
 } ConkerPft;
 
-u8 D_8002AAF0[33] = "                                ";
-u8 D_8002AB14[33] = "00000000000000000000000000000000";
-const u8 D_8002BF80[] = "hlL";
-const u8 D_8002BF84[] = {' ', '+', '-', '#', '0', '\0'};
-const u32 D_8002BF8C[] = {1, 2, 4, 8, 16, 0};
+u8 spaces[33] = "                                ";
+u8 zeroes[33] = "00000000000000000000000000000000";
+const u8 gPrintQualifiers[] = "hlL";
+const u8 fchar[] = {' ', '+', '-', '#', '0', '\0'};
+const u32 fbit[] = {1, 2, 4, 8, 16, 0};
 extern u8 *func_80022F14(const u8 *text, s32 code);
 extern u32 func_80022EEC(const u8 *text);
 extern void func_800230F0(ConkerPft *px, u8 code);
@@ -33,8 +33,6 @@ void _Putfld(ConkerPft *px, va_list *args, u8 type, u8 *buffer);
 #define FLAGS_HASH 8
 #define FLAGS_ZERO 16
 #define NULL ((void *)0)
-#define spaces D_8002AAF0
-#define zeroes D_8002AB14
 
 #define ISDIGIT(x) ((x >= '0' && x <= '9'))
 
@@ -97,8 +95,8 @@ s32 _Printf(void *(*prout)(void *, const u8 *, u32), void *arg, const u8 *fmt, v
 
 		fmt = ++s;
 
-		for (x.flags = 0; (t = func_80022F14(D_8002BF84, *s)) != NULL; s++) {
-			x.flags |= D_8002BF8C[t - D_8002BF84];
+		for (x.flags = 0; (t = func_80022F14(fchar, *s)) != NULL; s++) {
+			x.flags |= fbit[t - fchar];
 		}
 
 		if (*s == '*') {
@@ -123,7 +121,7 @@ s32 _Printf(void *(*prout)(void *, const u8 *, u32), void *arg, const u8 *fmt, v
 			ATOI(x.prec, s);
 		}
 
-		x.qual = func_80022F14(D_8002BF80, *s) ? *s++ : '\0';
+		x.qual = func_80022F14(gPrintQualifiers, *s) ? *s++ : '\0';
 
 		if (x.qual == 'l' && *s == 'l') {
 			x.qual = 'L';

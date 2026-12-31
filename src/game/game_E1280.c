@@ -568,7 +568,7 @@ void pipe_stream_emit_child_trails(TrailEffect *trail) {
         parameters.velocity.y = speed * y;
         parameters.velocity.z = speed * z;
         trail_effect_create_with_motion(&header, &parameters, 0, 1, 7, 0, 0, 0, 0, 0, 0,
-                     &style, 0, trail->unk_0C, trail->link.group);
+                     &style, 0, trail->eventKey, trail->link.group);
         state->childAccumulator -= 1.0f;
     } while (state->childAccumulator > 1.0f);
 }

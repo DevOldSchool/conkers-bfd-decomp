@@ -345,7 +345,7 @@ void dino_arena_emit_particles(TimedEffect *timer) {
                 particle.speedRange = 25.2f;
                 particle.gravityBase = -1.108f;
                 particle.gravityRange = 0.201f;
-                fading_beam_emit(&particle, timer->unk_0C, timer->link.group);
+                fading_beam_emit(&particle, timer->eventKey, timer->link.group);
             }
             *pending -= 1.0f;
         } while (*pending > 1.0f);

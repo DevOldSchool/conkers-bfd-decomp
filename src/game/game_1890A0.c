@@ -33,7 +33,7 @@ void *render_set_other_mode(void *, s32, s32, u8 *);
 void effect_get_prim_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void effect_get_env_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 
-void *flat_quad_effect_draw(s32 *displayList, FlatQuadEffect *effect, s32 arg2) {
+void *flat_quad_effect_draw(s32 *displayList, FlatQuadEffect *effect, s32 view) {
     Gfx *gdl;
     u8 state;
     s16 primRed, primGreen, primBlue, primAlpha;
@@ -172,25 +172,25 @@ void actor_velocity_effect_reset_frame(void) {
         }
     }
 }
-void actor_get_hit_cylinder(Actor *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3) {
-    u8 temp_v0;
+void actor_get_hit_cylinder(Actor *actor, Vec3f *center, f32 *radius, f32 *halfHeight) {
+    u8 modelIndex;
     f32 fallback;
 
-    temp_v0 = arg0->id;
-    if (((s32) temp_v0 < 0xBB) && (temp_v0 != 0xFF)) {
-        *arg2 = (f32)arg0->hitRadius;
-        *arg3 = (f32)arg0->hitHalfHeight;
-        arg1->x = arg0->x_position;
-        arg1->y = arg0->y_position + (f32)arg0->hitCenterY;
-        arg1->z = arg0->z_position;
+    modelIndex = actor->id;
+    if (((s32) modelIndex < 0xBB) && (modelIndex != 0xFF)) {
+        *radius = (f32)actor->hitRadius;
+        *halfHeight = (f32)actor->hitHalfHeight;
+        center->x = actor->x_position;
+        center->y = actor->y_position + (f32)actor->hitCenterY;
+        center->z = actor->z_position;
         return;
     }
     fallback = 1.0f;
-    *arg2 = fallback;
-    *arg3 = fallback;
-    arg1->x = arg0->x_position;
-    arg1->y = arg0->y_position;
-    arg1->z = arg0->z_position;
+    *radius = fallback;
+    *halfHeight = fallback;
+    center->x = actor->x_position;
+    center->y = actor->y_position;
+    center->z = actor->z_position;
 }
 void actor_get_collision_cylinder(void *arg0, void *arg1, f32 *arg2, f32 *arg3) {
     u8 temp_v0;

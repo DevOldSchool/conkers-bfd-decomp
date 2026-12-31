@@ -59,7 +59,7 @@ def relocation_addends_fit(obj, private: set[int], functions=frozenset()) -> boo
 
 def context(root: Path, obj, symbol: str, start: int, names=None) -> dict | None:
     """``names`` are the debugger's reviewed names (linked_aliases.reviewed_names):
-    an external that states no address takes its address from them."""
+    an external or local function that states no address takes its address from them."""
     if not (root / 'config/profiles/us.yaml').is_file():
         return None
     functions = json.loads((root / 'progress/functions.json').read_text())['functions']
@@ -105,6 +105,22 @@ def context(root: Path, obj, symbol: str, start: int, names=None) -> dict | None
     # and the names it leaves without one address.
     reviewed = {} if names is None else names.addresses
     refused = frozenset() if names is None else names.refused
+    # A local call or function pointer has no linker definition to supply.
+    # Its target still has to agree with both the inventory and the symbol map.
+    local_functions = {}
+    for member in functions:
+        if (member.get('overlay') != 'debugger' or member['source'] != unit['source']
+                or member['symbol'] not in unit['functions']):
+            continue
+        region = member['regions']['us']
+        label = region['symbol']
+        if names is None or label not in names.functions:
+            continue
+        address = int(region['vram'], 0)
+        if (label in local_functions or reviewed.get(label) != address
+                or member['symbol'] != f'func_{address:08X}'):
+            raise CandidateMismatch('ambiguous or inconsistent debugger function address')
+        local_functions[label] = address
     definitions = {}
     for _, (kind, target) in obj.relocations.items():
         name, value, size, section = target
@@ -112,7 +128,10 @@ def context(root: Path, obj, symbol: str, start: int, names=None) -> dict | None
             if kind not in (2, 5, 6) or not 0 <= value <= obj.sections[section][5] or value + size > obj.sections[section][5]:
                 raise CandidateMismatch('invalid debugger data relocation')
         elif section == text:
-            if kind not in (2, 4) or not re.fullmatch(r'func_[0-9A-Fa-f]{8}', name) or text_start + value != int(name[5:], 16):
+            match = re.fullmatch(r'func_([0-9A-Fa-f]{8})', name)
+            address = int(match[1], 16) if match else local_functions.get(name)
+            if (kind not in (2, 4) or name in refused or not 0 <= value < extent or value % 4
+                    or text_start + value != address):
                 raise CandidateMismatch('debugger defined text relocation changed its original address')
         elif section == 0:
             match = re.fullmatch(r'(?:D|func|jtbl)_([0-9A-Fa-f]{8})', name)

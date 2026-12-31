@@ -853,7 +853,7 @@ void smoke_column_update(TimedEffect *timer) {
             packet.alpha = (u32)random_u32() % 156U + 0x64;
             packet.timer = (u32)random_u32() % 34U + 0x8D;
             packet.halfWidth = packet.halfHeight = random_fraction() * 71.0f + 80.0f;
-            result = sprite_effect_create_with_ground(&packet, 1, NULL, 0xC, timer->unk_0C, timer->link.group);
+            result = sprite_effect_create_with_ground(&packet, 1, NULL, 0xC, timer->eventKey, timer->link.group);
             if (result != NULL) memcpy(result + 1, &sway, 0xC);
             state->pending -= 1.0f;
         } while (state->pending > 1.0f);
@@ -984,7 +984,7 @@ void distant_blast_dust_update(TimedEffect *timer) {
             source[5] = 0.0f;
             sourceTimer = (s32)timer_callback_object_create((s16)((random_u32() % 13U) + 5),
                                   -1, 0x34, -1, 1, 0, 0x18,
-                                  timer->unk_0C, timer->link.group);
+                                  timer->eventKey, timer->link.group);
             if (sourceTimer == 0) {
                 continue;
             }
@@ -1050,7 +1050,7 @@ void distant_blast_dust_source_update(TimedEffect *timer) {
             descriptor.position.y += source[1];
             descriptor.position.z += source[2];
             descriptor.velocity.y = (random_fraction() * 471.0f + -1242.0f) * 0.01f;
-            sprite = sprite_effect_create(&descriptor, 0, 4, timer->unk_0C, timer->link.group);
+            sprite = sprite_effect_create(&descriptor, 0, 4, timer->eventKey, timer->link.group);
             if (sprite != NULL) {
                 memcpy(sprite + 0xA8, &verticalDamping, 4);
             }
@@ -1115,7 +1115,7 @@ void distant_blast_debris_update(TimedEffect *timer) {
             source.integers[14] = 0;
             sourceTimer = (s32)timer_callback_object_create((s16)((random_u32() % 13U) + 5),
                                   -1, 0x37, -1, 1, 0, 0x3C,
-                                  timer->unk_0C, timer->link.group);
+                                  timer->eventKey, timer->link.group);
             if (sourceTimer == 0) {
                 continue;
             }

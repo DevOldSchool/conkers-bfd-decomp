@@ -751,7 +751,7 @@ class Tracker:
                 registers["$v0"] = value
 
     # ---- driver
-    def run(self, function: AsmFunction) -> None:
+    def run(self, function: AsmFunction, *, assembly_entries: bool = False) -> None:
         self.function = function.name
         instructions = function.instructions
         if not instructions:
@@ -812,6 +812,16 @@ class Tracker:
             return edges
 
         work = [0]
+        # Naming an interior glabel in retained assembly can turn it into
+        # a local label. Keep auditing indirect returns and external entries
+        # at those addresses, with no assumptions about registers or slots.
+        if assembly_entries:
+            for name, index in function.labels.items():
+                if 0 < index < count and self.symbols.get(name) == instructions[index].address:
+                    block = block_of[index]
+                    if states[block] is None:
+                        states[block] = ({}, {})
+                        work.append(block)
         while work:
             number = work.pop()
             for successor, (registers, slots) in flow(number, False):
@@ -1033,7 +1043,9 @@ def collect_evidence(project: Project) -> Evidence:
                 declared, provenance = unit.functions.get(c_name) or unit.functions[name], "matched"
             elif c_name in unit.candidates or name in unit.candidates:
                 declared, provenance = unit.candidates.get(c_name) or unit.candidates[name], "candidate"
-        Tracker(unit, declared, provenance, evidence, project.symbols, index).run(function)
+        tracker = Tracker(unit, declared, provenance, evidence, project.symbols, index)
+        # Split glabels inside a retained span have no inventory row of their own.
+        tracker.run(function, assembly_entries=state == "original_asm" or source is None)
     attribute_global_structs(project, evidence, index)
     return evidence
 

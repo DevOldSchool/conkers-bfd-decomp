@@ -6,11 +6,11 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_boundary_beta_comparison.md
  */
 
-void func_800038E0(void) {
-    D_80038070 = (volatile u16 *)0xBC000C02;
-    D_80038074 = 0x4040;
+void hardware_init_register(void) {
+    gHardwareInitRegister = (volatile u16 *)0xBC000C02;
+    gHardwareInitValue = 0x4040;
     *(volatile s16 *)0xBC000C02 = 0x4040;
 }
-s32 func_8000390C(void) {
+s32 hardware_probe_stub(void) {
     return 0;
 }

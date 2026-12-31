@@ -14,7 +14,7 @@ s32 actor_in_molehole_ground_effect_zone();
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
 
-s32 ground_effect_get_joint_33_or_29(f32 *out, Actor *actor, Game71820Hit *ground, u8 eventParam) {
+s32 ground_effect_get_joint_33_or_29(f32 *out, Actor *actor, CollisionSurfaceHit *ground, u8 eventParam) {
     f32 position[3];
     s32 joint;
 
@@ -54,7 +54,7 @@ void ground_decal_create(u8, void *, f32, s32, f32 *, u8);
 
 void ground_decal_at_joint_33_or_29(Actor *actor, s32 eventParam, s32 timer) {
     f32 position[3];
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
 
     if (actor->jointMatrices == 0) {
         return;

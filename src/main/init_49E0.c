@@ -21,12 +21,12 @@ SchedulerTask *gSchedulerGraphicsTask = 0;
 SchedulerTask *gSchedulerAudioTask = 0;
 SchedulerTask *gLastStartedGraphicsTask = 0;
 u8 gShuttingDown = 0;
-s8 D_8002AC60 = 1;
-s16 D_8002AC64 = 800;
+s8 gSchedulerLockupCountdownPaused = 1;
+s16 gSchedulerLockupCountdown = 800;
 /* Unreferenced by native code; reproduces the ROM word inside this unit's extent. */
 s32 D_8002AC68 = -1;
 s8 gAudioTimerPending = 0;
-void func_8515FDA0(s32);
+void colour_framebuffer_run_effects(s32);
 void osViSwapBuffer(void *);
 
 void scheduler_finish_graphics_task(void);
@@ -39,7 +39,7 @@ u32 osAiGetStatus(void);
 s32 osSetTimer(void *, u64, u64, OSMesgQueue *, void *);
 u32 osSpTaskYielded(OSTask *);
 void osSpTaskYield(void);
-void func_80024BC0(OSMesgQueue *);
+s32 osContStartReadData(OSMesgQueue *);
 
 void scheduler_thread(void *arg0) {
     void *message;
@@ -53,7 +53,7 @@ void scheduler_thread(void *arg0) {
     *(s16 *)gSchedulerRetraceMessage = 1;
     message = 0;
     arg0 = 0;
-    D_8003A5C8 = 4;
+    gSchedulerPreNmiMessage = 4;
     while (1) {
         osRecvMesg(&gSchedulerQueue, &message, 1);
         switch ((s32)message) {
@@ -136,7 +136,7 @@ void scheduler_thread(void *arg0) {
             break;
         case 6:
             if (gShuttingDown == 0) {
-                func_80024BC0(&gSerialQueue);
+                osContStartReadData(&gSerialQueue);
             }
             break;
         }
@@ -203,7 +203,7 @@ void scheduler_finish_graphics_task(void) {
     gGraphicsTaskState = 0;
     framebuffer = gSchedulerGraphicsTask->framebuffer;
     if ((gSchedulerGraphicsTask->flags & 0x40) && (gShuttingDown == 0)) {
-        func_8515FDA0((s32)framebuffer);
+        colour_framebuffer_run_effects((s32)framebuffer);
         osViSwapBuffer(framebuffer);
     }
     osSendMesg(gSchedulerGraphicsTask->completionQueue, gSchedulerGraphicsTask->completionMessage, 1);

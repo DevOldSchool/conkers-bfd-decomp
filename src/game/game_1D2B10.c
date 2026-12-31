@@ -193,7 +193,7 @@ void flame_emitter_update(TimedEffect *effect) {
             particle.shrinkRate = random_fraction() * emitter->shrinkRateRange + emitter->shrinkRateBase;
             particle.growthRate = random_fraction() * emitter->growthRateRange + emitter->growthRateBase;
             particle.alpha = random_u32() % (emitter->alphaRange + 1) + emitter->alphaBase;
-            flame_create(&particle.position.x, 10, 0, 0, effect->unk_0C, effect->link.group);
+            flame_create(&particle.position.x, 10, 0, 0, effect->eventKey, effect->link.group);
             emitter->pending -= 1.0f;
         } while (emitter->pending > 1.0f);
     }
@@ -319,7 +319,7 @@ void flame_column_event(TimedEffect *effect, void *message, u8 eventType) {
         if (found != 0) {
             if (target->object->disabled == 1) {
                 flame_column_create(target->object, target->visibility, target->flags & 1, target->flags & 2,
-                                    effect->unk_0C, effect->link.group);
+                                    effect->eventKey, effect->link.group);
                 target->object->disabled = 0;
                 target->sourceActor = msg->sourceActor;
             }

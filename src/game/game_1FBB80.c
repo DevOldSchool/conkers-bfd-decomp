@@ -18,7 +18,7 @@ typedef struct Game1FBB80Effect {
     f32 rate;
     f32 accumulator;
     Game1FBB80Owner *owner;
-    Game71820Hit ground;
+    CollisionSurfaceHit ground;
 } Game1FBB80Effect;
 
 typedef struct Game1FBB80Object {

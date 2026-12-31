@@ -11,9 +11,9 @@
 typedef struct FogPreset {
     u8 color[4];
     u16 fogStart;
-    u16 unk_6;
+    u16 secondaryStart;
     u16 fogEnd;
-    u16 unk_A;
+    u16 secondaryEnd;
     s16 nearPlane;
     s16 farPlane;
 } FogPreset;
@@ -24,17 +24,17 @@ extern FogPreset gFogPresets[];
 void fog_init_level(s32 level) {
     s8 fogPreset;
 
-    if ((gSceneHeader->unk_3C == gSceneHeader->unk_40) && (gSceneHeader->unk_3C == 0)) {
-        gSceneHeader->unk_40 = 0x64;
+    if ((gSceneHeader->fogSecondaryStart == gSceneHeader->fogSecondaryEnd) && (gSceneHeader->fogSecondaryStart == 0)) {
+        gSceneHeader->fogSecondaryEnd = 0x64;
     }
     gFogPresets[0].color[0] = gSceneHeader->fogColor[0];
     gFogPresets[0].color[1] = gSceneHeader->fogColor[1];
     gFogPresets[0].color[2] = gSceneHeader->fogColor[2];
     gFogPresets[0].color[3] = gSceneHeader->fogColor[3];
     gFogPresets[0].fogStart = gSceneHeader->fogStart;
-    gFogPresets[0].unk_6 = gSceneHeader->unk_3C;
+    gFogPresets[0].secondaryStart = gSceneHeader->fogSecondaryStart;
     gFogPresets[0].fogEnd = gSceneHeader->fogEnd;
-    gFogPresets[0].unk_A = gSceneHeader->unk_40;
+    gFogPresets[0].secondaryEnd = gSceneHeader->fogSecondaryEnd;
     gFogPresets[0].nearPlane = gSceneHeader->nearPlane;
     gFogPresets[0].farPlane = gSceneHeader->farPlane;
     if (gSceneHeader->fogPreset != -1) {
@@ -69,9 +69,9 @@ void fog_blend_presets(s32 firstPreset, s32 secondPreset, s32 level, s32 fractio
     s32 j;
     s16 to;
     u16 *outFogStart;
-    u16 *outField6;
+    u16 *outSecondaryStart;
     u16 *outFogEnd;
-    u16 *outFieldA;
+    u16 *outSecondaryEnd;
     s16 *outNearPlane;
     s16 *outFarPlane;
     s32 startColor;
@@ -81,17 +81,17 @@ void fog_blend_presets(s32 firstPreset, s32 secondPreset, s32 level, s32 fractio
     if (outputPreset == -1) {
         out = (FogPreset *)gFogColor;
         outFogStart = &gFogStart;
-        outField6 = &D_800DD2EE;
+        outSecondaryStart = &gFogSecondaryStart;
         outFogEnd = &gFogEnd;
-        outFieldA = &D_800DD2EA;
+        outSecondaryEnd = &gFogSecondaryEnd;
         outNearPlane = &gFogNearPlane;
         outFarPlane = &gFogFarPlane;
     } else {
         out = &gFogPresets[outputPreset];
         outFogStart = &out->fogStart;
-        outField6 = &out->unk_6;
+        outSecondaryStart = &out->secondaryStart;
         outFogEnd = &out->fogEnd;
-        outFieldA = &out->unk_A;
+        outSecondaryEnd = &out->secondaryEnd;
         outNearPlane = &out->nearPlane;
         outFarPlane = &out->farPlane;
     }
@@ -124,12 +124,14 @@ void fog_blend_presets(s32 firstPreset, s32 secondPreset, s32 level, s32 fractio
     }
     *outFogStart = (gFogPresets[secondPreset].fogStart - gFogPresets[firstPreset].fogStart) * fraction / 4096 +
         gFogPresets[firstPreset].fogStart;
-    *outField6 = (gFogPresets[secondPreset].unk_6 - gFogPresets[firstPreset].unk_6) * fraction / 4096 +
-        gFogPresets[firstPreset].unk_6;
+    *outSecondaryStart =
+        (gFogPresets[secondPreset].secondaryStart - gFogPresets[firstPreset].secondaryStart) * fraction / 4096 +
+        gFogPresets[firstPreset].secondaryStart;
     *outFogEnd = (gFogPresets[secondPreset].fogEnd - gFogPresets[firstPreset].fogEnd) * fraction / 4096 +
         gFogPresets[firstPreset].fogEnd;
-    *outFieldA = (gFogPresets[secondPreset].unk_A - gFogPresets[firstPreset].unk_A) * fraction / 4096 +
-        gFogPresets[firstPreset].unk_A;
+    *outSecondaryEnd =
+        (gFogPresets[secondPreset].secondaryEnd - gFogPresets[firstPreset].secondaryEnd) * fraction / 4096 +
+        gFogPresets[firstPreset].secondaryEnd;
     if (gFogPresets[firstPreset].nearPlane == -1) {
         from = gSceneHeader->nearPlane;
     } else {

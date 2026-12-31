@@ -119,21 +119,23 @@ void microcode_load(void) {
     if (index == gGraphicsLoadedMicrocodeIndex && adjustment == gGraphicsLoadedMicrocodeOffset) {
         return;
     }
-    rom_read(gGraphicsMicrocodeRanges[index].textStart + (s32)D_2D4B0, (s32)gGraphicsPrimaryText,
+    rom_read(gGraphicsMicrocodeRanges[index].textStart + (s32)gGraphicsMicrocodeRomBase, (s32)gGraphicsPrimaryText,
              gGraphicsMicrocodeRanges[index].textEnd - gGraphicsMicrocodeRanges[index].textStart, 1);
     gGraphicsPrimaryData = (gGraphicsMicrocodeRanges[index].textEnd -
                             gGraphicsMicrocodeRanges[index].textStart) + gGraphicsPrimaryText;
-    rom_read(gGraphicsMicrocodeRanges[index].dataStart + (s32)D_2D4B0, (s32)gGraphicsPrimaryData,
+    rom_read(gGraphicsMicrocodeRanges[index].dataStart + (s32)gGraphicsMicrocodeRomBase, (s32)gGraphicsPrimaryData,
              gGraphicsMicrocodeRanges[index].dataEnd - gGraphicsMicrocodeRanges[index].dataStart, 1);
     gGraphicsLoadedMicrocodeIndex = index;
     alternateIndex = index + adjustment;
     gGraphicsLoadedMicrocodeOffset = adjustment;
-    rom_read(gGraphicsMicrocodeRanges[alternateIndex].textStart + (s32)D_2D4B0, (s32)gGraphicsAlternateText,
+    rom_read(gGraphicsMicrocodeRanges[alternateIndex].textStart + (s32)gGraphicsMicrocodeRomBase,
+             (s32)gGraphicsAlternateText,
              gGraphicsMicrocodeRanges[alternateIndex].textEnd - gGraphicsMicrocodeRanges[alternateIndex].textStart,
              1);
     gGraphicsAlternateData = (gGraphicsMicrocodeRanges[alternateIndex].textEnd -
                             gGraphicsMicrocodeRanges[alternateIndex].textStart) + gGraphicsAlternateText;
-    rom_read(gGraphicsMicrocodeRanges[alternateIndex].dataStart + (s32)D_2D4B0, (s32)gGraphicsAlternateData,
+    rom_read(gGraphicsMicrocodeRanges[alternateIndex].dataStart + (s32)gGraphicsMicrocodeRomBase,
+             (s32)gGraphicsAlternateData,
              gGraphicsMicrocodeRanges[alternateIndex].dataEnd - gGraphicsMicrocodeRanges[alternateIndex].dataStart,
              1);
 }
@@ -317,7 +319,7 @@ void cutscene_move_track_actors(s32);
 void cutscene_enable_track_objects(s32);
 void cutscene_prepare_track_actors(s32);
 void cutscene_transform_paths(s32);
-void func_150238D0(void);
+void cutscene_after_path_measure_noop(void);
 void cutscene_run_events(s32, s32);
 typedef struct CutsceneCurve {
     f32 length;
@@ -432,7 +434,7 @@ void cutscene_start(s32 level, s32 sceneIndex, s32 owner, s32 setupIndex, s32 se
     for (i = 0; i < gCutsceneTrackCount[owner]; i++) {
         cutscene_measure_path(i, owner);
     }
-    func_150238D0();
+    cutscene_after_path_measure_noop();
     gCutsceneState[owner] = 1;
     gCutsceneActorsOnly = 1;
     cutscene_clear_spawned_actors(owner);
@@ -2593,7 +2595,7 @@ void cutscene_update_actors(void) {
 /*
  * This unit's .data section from 0x80084070 to 0x800840F8: the last
  * overlay index and adjustment microcode_load loaded, and the ROM ranges it loads
- * for each index (offsets from D_2D4B0).
+ * for each index (offsets from gGraphicsMicrocodeRomBase).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 s8 gGraphicsLoadedMicrocodeIndex = -1;

@@ -26,8 +26,8 @@ typedef struct GameC4DC0Owner {
     /* 0x023 */ s8 unk_23;
     /* 0x024 */ u8 unk_24[0xD];
     /* 0x031 */ u8 unk_31;
-    /* 0x032 */ u16 unk_32;
-    /* 0x034 */ s16 unk_34;
+    /* 0x032 */ u16 walkAttributes;
+    /* 0x034 */ s16 walkSnapHeading;
     /* 0x036 */ u8 unk_36[0x14];
     /* 0x04A */ u8 unk_4A;
     /* 0x04B */ u8 unk_4B[0x3];
@@ -63,7 +63,7 @@ typedef struct GameC4DC0Owner {
     /* 0x196 */ s8 unk_196;
     /* 0x197 */ u8 unk_197[0x17];
     /* 0x1AE */ s8 unk_1AE;
-    /* 0x1AF */ u8 unk_1AF;
+    /* 0x1AF */ u8 swayContactScale;
 } GameC4DC0Owner;
 
 
@@ -249,7 +249,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         actor->scriptKey = arg2[2];
         gActorCurrent = actor;
         gDebugActorIndex = gActorCurrent - gActors;
-        actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
+        actor->scriptCommand = (ActorScriptCommand *)actor_find_script_command(0, actor->scriptKey);
         actor->scriptTimer = 0;
         break;
     case 0x61: {
@@ -348,7 +348,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         actor->scriptKey = arg2[3];
         gActorCurrent = actor;
         gDebugActorIndex = gActorCurrent - gActors;
-        actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
+        actor->scriptCommand = (ActorScriptCommand *)actor_find_script_command(0, actor->scriptKey);
         actor->scriptTimer = 0;
         break;
     case 0x5B:
@@ -605,7 +605,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x35:
         gActorCurrent = actor;
         gDebugActorIndex = gActorCurrent - gActors;
-        actor->scriptCommand = (struct216 *)actor_find_script_command(0, arg2[2]);
+        actor->scriptCommand = (ActorScriptCommand *)actor_find_script_command(0, arg2[2]);
         actor->scriptTimer = 0;
         break;
     case 0x36:
@@ -632,9 +632,9 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
     }
         break;
     case 0x3B:
-        ((struct GameC4DC0Owner *)actor->extension)->unk_32 |= arg2[2];
+        ((struct GameC4DC0Owner *)actor->extension)->walkAttributes |= arg2[2];
         if (gEventArgumentCount == 4) {
-            ((struct GameC4DC0Owner *)actor->extension)->unk_34 = arg2[3];
+            ((struct GameC4DC0Owner *)actor->extension)->walkSnapHeading = arg2[3];
         }
         break;
     case 0x3C:
@@ -964,7 +964,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
     }
         break;
     case 0x7B:
-        ((struct GameC4DC0Owner *)actor->extension)->unk_1AF = arg2[2];
+        ((struct GameC4DC0Owner *)actor->extension)->swayContactScale = arg2[2];
         break;
     case 0x7C:
         actor->arrivalDistance = arg2[2];
@@ -998,7 +998,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
     }
         break;
     case 0x83:
-        actor->unk238 = arg2[2];
+        actor->stunEndScriptKey = arg2[2];
         break;
     case 0x84:
         actor->extension->transport = arg2[2];

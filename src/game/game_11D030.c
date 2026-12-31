@@ -76,7 +76,7 @@ void lightning_beam_sparks_update(TimedEffect *emitter) {
                               random_fraction() * 15.0f + 25.0f, &motion.velocity);
                 motion.gravity = (random_fraction() * 740.0f + -1761.0f) * 0.001f;
                 motion.alpha = random_u32() % 101U + 0x9B;
-                colored_trail_create(&spawn, NULL, (s32)m, 0, emitter->unk_0C, emitter->link.group);
+                colored_trail_create(&spawn, NULL, (s32)m, 0, emitter->eventKey, emitter->link.group);
                 state->accumulator -= 1.0f;
             } while (state->accumulator > 1.0f);
             return;

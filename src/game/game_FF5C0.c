@@ -59,13 +59,13 @@ void strobe_light_update(TimedEffect *arg0) {
 }
 void strobe_light_uncount(u8 *arg0);
 
-void strobe_light_free_later(void *arg0) {
-    strobe_light_uncount(arg0);
-    timed_effect_free_later(arg0);
+void strobe_light_free_later(void *effect) {
+    strobe_light_uncount(effect);
+    timed_effect_free_later(effect);
 }
-void strobe_light_free(void *arg0) {
-    strobe_light_uncount(arg0);
-    timed_effect_free(arg0);
+void strobe_light_free(void *effect) {
+    strobe_light_uncount(effect);
+    timed_effect_free(effect);
 }
 void strobe_light_uncount(u8 *arg0) {
     gStrobeLightCount--;

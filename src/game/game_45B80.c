@@ -42,15 +42,15 @@ void game_run_level(void) {
         do {
         } while (game_update_message() != 0);
     }
-    D_8002AC60 = 1;
-    D_8002AC64 = 0xDAC;
+    gSchedulerLockupCountdownPaused = 1;
+    gSchedulerLockupCountdown = 0xDAC;
     gPlayerControllers = controller_read();
     if (eeprom_write_poll(1) != 0) {
         do {
         } while (eeprom_write_poll(1) != 0);
     }
 }
-s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
+s32 osRecvMesg(OSMesgQueue *, OSMesg *, s32);
 void flare_sample_depth(void);
 void flare_beams_sample_depth(void);
 void memory_free(s32);
@@ -94,9 +94,9 @@ s32 game_update_message(void) {
     s16 i;
 
     message = NULL;
-    func_10023440(&gGameQueue, (OSMesg *)&message, 1);
-    D_8002AC60 = 0;
-    D_8002AC64 = 0x320;
+    osRecvMesg(&gGameQueue, (OSMesg *)&message, 1);
+    gSchedulerLockupCountdownPaused = 0;
+    gSchedulerLockupCountdown = 0x320;
     switch (*message) {
     case 2:
         flare_sample_depth();
@@ -106,7 +106,7 @@ s32 game_update_message(void) {
         gPendingFrames--;
         if (gLevelChange != 0 && gPendingFrames == 0) {
             memory_free((s32)gDisplayLists[0]);
-            memory_free((s32)D_800BE9CC);
+            memory_free((s32)gDisplayListBuffer1);
             gDisplayLists[0] = 0;
             return 0;
         }
@@ -226,7 +226,7 @@ s32 game_update_message(void) {
 
 void zone_update_all(s32);
 void actors_update_visibility(void);
-void func_1501C870(void);
+void actor_after_visibility_noop(void);
 void cutscene_update_actors(void);
 void actors_update(void);
 void players_store_health(s16);
@@ -236,7 +236,7 @@ void player_update_deaths(void);
 void level_update_actors(void) {
     zone_update_all(gFrameTicks);
     actors_update_visibility();
-    func_1501C870();
+    actor_after_visibility_noop();
     if (gPaused == 0) {
         if (gCutsceneState[0] == 1) {
             cutscene_update_actors();
@@ -249,18 +249,18 @@ void level_update_actors(void) {
     player_update_deaths();
 }
 s32 effect_draw_layer(s32, s32, s16, s32);
-union Game1A1E50DisplayCommand;
-union Game1A1E50DisplayCommand *level_draw_second_callback();
-union Game1A1E50DisplayCommand *level_draw_first_callback();
+union LevelDisplayCommand;
+union LevelDisplayCommand *level_draw_second_callback();
+union LevelDisplayCommand *level_draw_first_callback();
 void ground_sprites_draw(s32 *, s32);
 
-s32 view_draw_above_water(s32 arg0, s16 arg1) {
+s32 view_draw_above_water(s32 gdl, s16 view) {
     if (gMultiplayer == 0) {
-        ground_sprites_draw(&arg0, 1);
+        ground_sprites_draw(&gdl, 1);
     }
-    arg0 = effect_draw_layer(arg0, 0, arg1, 0);
-    arg0 = effect_draw_layer(arg0, 0, arg1, 1);
-    return (s32)level_draw_first_callback(arg0, gLevel, arg1);
+    gdl = effect_draw_layer(gdl, 0, view, 0);
+    gdl = effect_draw_layer(gdl, 0, view, 1);
+    return (s32)level_draw_first_callback(gdl, gLevel, view);
 }
 
 s32 view_draw_second_level_pass(s32 gdl, s16 view) {
@@ -279,24 +279,24 @@ void fade_update(s32);
 /* Both callers load a0 before the jal (view_begin_frame: or a0,s0,zero; level_load:
  * or a0,zero,zero) although the definition in game_487D0.c ignores it. */
 void view_prepare_light_direction(s32);
-void view_begin_frame(s16 arg0) {
-    Camera *sp24;
+void view_begin_frame(s16 view) {
+    Camera *camera;
 
-    sp24 = &gCameras[arg0];
+    camera = &gCameras[view];
     gLastActivity = ACTIVITY_MAIN_UPDATE;
-    if ((fade_is_finished(arg0) == 0) && (gPaused == 0)) {
-        fade_update(arg0);
+    if ((fade_is_finished(view) == 0) && (gPaused == 0)) {
+        fade_update(view);
     }
-    view_prepare_light_direction(arg0);
-    D_800D3674 = (sp24->pitch < 0.0f) ? -0x3E8 : 0x1388;
-    player_update_warp(arg0);
+    view_prepare_light_direction(view);
+    gViewValueByPitchSign = (camera->pitch < 0.0f) ? -0x3E8 : 0x1388;
+    player_update_warp(view);
     gLastActivity = 0;
 }
 void frame_update_time_step(void);
 void rumble_update(void);
 void controllers_schedule_read(void);
 void actor_matrices_begin_frame(void);
-void func_10011BB8(void);
+void sound_update_listeners(void);
 void sound_update_filter(void);
 void random_set_seed(s32);
 void music_update(f32, f32, f32);
@@ -316,7 +316,7 @@ void game_begin_frame(void) {
     music_update(gCameras->focus.x,
                   gCameras->focus.y,
                   gCameras->focus.z);
-    func_10011BB8();
+    sound_update_listeners();
     if (gMenuScreen == 2) {
         random_set_seed(0x81280783);
     }
@@ -332,7 +332,7 @@ void trigger_volumes_update(void);
 void race_update_cameras(void);
 void camera_update_all(void);
 void actors_update_late(void);
-void func_1501C860(void);
+void level_after_scenery_noop(void);
 void effect_call_frame_callbacks(void);
 void effect_call_second_callbacks(void);
 void actor_prepare_all_for_draw(void);
@@ -348,7 +348,7 @@ void wipes_update(void);
 void view_flashes_update(void);
 void screen_flash_update(void);
 void actor_queue_water_reflections(void);
-void func_1515D6C8(void);
+void level_after_reflection_queue_noop(void);
 void event_scripts_update(s32);
 void task_run_scripts(s32);
 void cutscene_update(s32);
@@ -408,7 +408,7 @@ s32 level_update(void) {
     }
     placed_object_update_visibility(0);
     level_update_scenery(gLevel, 0);
-    func_1501C860();
+    level_after_scenery_noop();
     frame_buffer_index_noop(gFrameBufferIndex);
     motion_trails_update(0);
     if (gPaused == 0) {
@@ -438,9 +438,9 @@ s32 level_update(void) {
     view_flashes_update();
     screen_flash_update();
     actor_queue_water_reflections();
-    func_1515D6C8();
+    level_after_reflection_queue_noop();
     for (index = 0; index < 508; index++) {
-        D_80043B40[index][1]++;
+        gGamePageTable[index][1]++;
     }
     return 1;
 }
@@ -488,7 +488,7 @@ Gfx *actor_draw_queued_models(s32, s32);
 Gfx *motion_trails_draw(Gfx *, s32, s16);
 
 Gfx *view_draw_scene(Gfx *dl, s16 view) {
-    Camera *sp2C = &gCameras[view];
+    Camera *camera = &gCameras[view];
 
     if (gPaused != 0) {
         return dl;
@@ -511,7 +511,7 @@ Gfx *view_draw_scene(Gfx *dl, s16 view) {
     }
     dl = actor_draw_queued_models(actor_draw_all(view_set_scissor(shadow_draw_all(effect_draw_layer(effect_draw_layer((s32)dl, 6, view, 0), 6, view, 1), view), view, 0, 0, 0, 0), 1, view), view);
     { Gfx *command = dl++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }
-    if (sp2C->specialFlags & 1) {
+    if (camera->specialFlags & 1) {
         dl = (Gfx *)view_draw_second_level_pass(
             (s32)placed_object_draw_all((Gfx *)view_draw_above_water((s32)dl, view), 0, view), view);
     } else {
@@ -608,14 +608,14 @@ Gfx *view_draw_front(Gfx *commands, s32 viewport) {
 Gfx *hud_draw_screen(Gfx *);
 Gfx *hud_draw_queued_layouts(Gfx *);
 
-Gfx *screen_draw_hud(Gfx *arg0) {
+Gfx *screen_draw_hud(Gfx *gdl) {
     if (gViewLastIndex != 0) {
         gViewCurrent = gViewLastIndex + 1;
-        { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[gViewCurrent].viewports[0]; }
+        { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[gViewCurrent].viewports[0]; }
     } else {
-        { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews->viewports[0]; }
+        { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews->viewports[0]; }
     }
-    return hud_draw_queued_layouts(hud_draw_screen(view_set_scissor(arg0, 0xFF, 0, 0, 0, 0)));
+    return hud_draw_queued_layouts(hud_draw_screen(view_set_scissor(gdl, 0xFF, 0, 0, 0, 0)));
 }
 void event_counters_update(void);
 

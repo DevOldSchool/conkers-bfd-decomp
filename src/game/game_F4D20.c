@@ -103,58 +103,58 @@ void level_w1_cog_land_update(s32 view) {
     }
 }
 
-typedef struct GameF4D20Entry7C90 {
+typedef struct TileScrollCommand {
     union {
         s8 marker;
         s32 bits;
     } head;
     u8 unk_4[4];
-} GameF4D20Entry7C90;
+} TileScrollCommand;
 
-typedef struct GameF4D20State7C90 {
-    u8 pad0[0x1C];
-    GameF4D20Entry7C90 *entries;
-    u8 pad20[0x1C];
-    s32 flags;
-    u8 pad40[0x3C];
-    s32 index;
-} GameF4D20State7C90;
+typedef struct LinkedTileScroll {
+    u8 unk_0[0x1C];
+    TileScrollCommand *commands;
+    u8 unk_20[0x1C];
+    s32 settings;
+    u8 unk_40[0x3C];
+    s32 tileSizeIndex;
+} LinkedTileScroll;
 
-typedef struct GameF4D20Object7C90 {
-    u8 pad0[0x12];
-    s16 angle;
-} GameF4D20Object7C90;
+typedef struct ScrollHeightSource {
+    u8 unk_0[0x12];
+    s16 y;
+} ScrollHeightSource;
 
-void placed_object_update_linked_angle_bits(GameF4D20State7C90 *object) {
-    s32 angle;
-    GameF4D20Entry7C90 *entry;
+void placed_object_update_linked_angle_bits(LinkedTileScroll *object) {
+    s32 tileT;
+    TileScrollCommand *entry;
     s32 index;
     s32 current;
 
-    current = object->index;
+    current = object->tileSizeIndex;
     if (current == 0) {
         // RULE-EXCEPTION: pointer local reused for array base then selected element, 150C7CA8 lw a1,0x1C(a2) scan base and 150C7CEC addu a1,t0,t1 element share one variable
-        entry = object->entries;
+        entry = object->commands;
         index = 0;
         while ((entry + index)->head.marker != -14) {
             index++;
         }
-        object->index = index;
+        object->tileSizeIndex = index;
         current = index;
     }
-    entry = &object->entries[current];
-    angle = -0x29D - ((GameF4D20Object7C90 *)placed_object_find_by_id(object->flags & 0xFF))->angle;
-    if (object->flags & 0x8000) {
-        angle = 0x344 - angle;
+    entry = &object->commands[current];
+    tileT = -0x29D - ((ScrollHeightSource *)placed_object_find_by_id(object->settings & 0xFF))->y;
+    if (object->settings & 0x8000) {
+        tileT = 0x344 - tileT;
     }
-    while (angle < 0) {
-        angle += 0x400;
+    while (tileT < 0) {
+        tileT += 0x400;
     }
-    while (angle >= 0x400) {
-        angle -= 0x400;
+    while (tileT >= 0x400) {
+        tileT -= 0x400;
     }
     entry->head.bits &= ~0xFFF;
-    entry->head.bits |= angle;
+    entry->head.bits |= tileT;
 }
 /* Call context: actor_find_by_id: unique active project prototype */
 void * actor_find_by_id(u8);

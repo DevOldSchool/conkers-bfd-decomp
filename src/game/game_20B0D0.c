@@ -145,12 +145,12 @@ const MatchCutscene gMatchResultScenes[6] = { { 26, 2, 3 }, { 36, 2, 2 }, { 48, 
 
 void osInvalDCache(void *, s32);
 void osWritebackDCache(void *, s32);
-s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
+s32 osRecvMesg(OSMesgQueue *, OSMesg *, s32);
 s32 osPiStartDma(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *);
 s32 sound_play_with_pan(s32, s32, s32, s32, s32);
 void hud_set_layout_position(s16, s16);
 s32 fade_covers_all_views(void);
-s32 func_151DDB94(s32);
+s32 menu_invert_dma_offset(s32);
 void game_quit_to_title(void);
 void match_start(void);
 
@@ -352,17 +352,17 @@ void menu_update_in_play(void) {
                     while ((u32)p & 0xF) {
                         p++;
                     }
-                    addr = func_151DDB94(-0xF81);
+                    addr = menu_invert_dma_offset(-0xF81);
                     osWritebackDCache(p, 0x10);
                     osPiStartDma(&gMenuRomRequest, 0, 0, addr, p, 0x10, &gRomBlockingQueues[0]);
-                    func_10023440(&gRomBlockingQueues[0], NULL, 1);
+                    osRecvMesg(&gRomBlockingQueues[0], NULL, 1);
                     osInvalDCache(p, 0x10);
                     p[0] -= 0x3E0EF0F0;
                     p[1] -= 0x3E0EF0F0;
                     if ((p[0] != 0x3050A14A) || (p[1] != 0xBCFCF506)) {
                         osPiStartDma(&gMenuRomRequest, 0, 0, random_u32() & 0xFFFF,
                                       (void *)((random_u32() & 0xFFFFE) + 0x80300000), 0x100, &gRomBlockingQueues[0]);
-                        func_10023440(&gRomBlockingQueues[0], NULL, 1);
+                        osRecvMesg(&gRomBlockingQueues[0], NULL, 1);
                     }
                     gMenuChoice -= 2;
                 }
@@ -577,7 +577,7 @@ loaded:
     }
     gMenuState->buttons = gMenuState->playerButtons[0];
     if (gCutsceneState[0] == 1) {
-        D_8008FE24 = 0;
+        gMenuIdleTicks = 0;
         if (gMenuTicks < 0x546 && gPlayerPadPressed[0] != 0) {
             gCutsceneFrontendSkipRequest = 1;
         }
@@ -731,9 +731,9 @@ void menu_update_options(void) {
                 actor->scriptKey = animation;
                 gActorCurrent = actor;
                 gDebugActorIndex = gActorCurrent - gActors;
-                actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
+                actor->scriptCommand = (ActorScriptCommand *)actor_find_script_command(0, actor->scriptKey);
                 actor->scriptTimer = 0;
-                actor->unk_201 = 0x14;
+                actor->firstJointRange = 0x14;
             }
             gMenuPageNext = -1;
         }
@@ -761,8 +761,8 @@ void menu_update_options(void) {
     }
     if (actor != NULL) {
         if (func_151F2CDC() == 1) {
-            if (actor->unk1FF == 0) actor->unk1FF = 1;
-        } else actor->unk1FF = 0;
+            if (actor->firstJointMode == 0) actor->firstJointMode = 1;
+        } else actor->firstJointMode = 0;
     }
     if (gCheatEntryOpen != 0) {
         if (gMenuState->buttons & 0x20) gMenuPageNext = 1;
@@ -3205,7 +3205,7 @@ void menu_update_pulse(void) {
     gMenuPulse = (u8)value;
 }
 
-void func_151E562C(void) {
+void menu_reset_on_level_load(void) {
     if (D_800E0A8C != 0) {
         D_800E0A8C = 0;
     }
@@ -4139,6 +4139,8 @@ void sound_apply_output_option(void) {
 void menu_update_in_play(void);
 void menu_start_title(void);
 
+void osSpTaskLoad(OSTask *);
+
 void menu_check_code(void) {
     u32 cursor;
     u32 checksum;
@@ -4155,7 +4157,7 @@ void menu_check_code(void) {
         } while (cursor < end);
     }
     if (checksum != 0xBFC924E3U) {
-        *(s32 *)(u32)D_10003330 = 0;
+        *(s32 *)(u32)osSpTaskLoad = 0;
     }
 }
 void actor_remove(u8 *, s32);

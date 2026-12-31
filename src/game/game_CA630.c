@@ -7,18 +7,18 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_descriptor_callback_families.md
  */
 
-typedef struct GameCA630Node {
+typedef struct AnimatedModelQueryNode {
     EffectLink link;
-    u8 padC[0x3C];
+    u8 unk_C[0x3C];
     u8 kind;
-} GameCA630Node;
+} AnimatedModelQueryNode;
 
 void ground_fire_sweep_get_position(s32, s32 *, s32 *, s32 *);
 
-typedef struct GameCA630Command {
-    s32 type;
+typedef struct EffectCreateArgs {
+    s32 descriptor;
     s32 args[8];
-} GameCA630Command;
+} EffectCreateArgs;
 
 void *actor_find_by_spawn_index(s32);
 void event_explode_zones_76_77(u8, s32);
@@ -31,7 +31,7 @@ void actor_strike_beam_create(Actor *, u8, s32);
 void patch_mesh_enable_once(void);
 void action_marker_show(s32, s32, f32);
 void *aim_marker_create(Actor *);
-s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
+s32 collision_find_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);
 void explosion_create_on_ground(void *, void *, void *, s32, u8, s32);
 void actor_burst_into_parts(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void explosion_create_on_actor(Vec3f *, void *, s32, u8, s32);
@@ -53,7 +53,7 @@ void distant_blast_create(void);
 void scrolling_overlay_create(s16);
 void actor_explode_into_fragments(void *, u8, s32);
 
-s32 event_create_effect(s32 effectId, GameCA630Command *command) {
+s32 event_create_effect(s32 effectId, EffectCreateArgs *command) {
     s32 result = 0;
 
     switch (effectId) {
@@ -108,14 +108,14 @@ s32 event_create_effect(s32 effectId, GameCA630Command *command) {
     }
         break;
     case 34: {
-        Game71820Hit ground;
+        CollisionSurfaceHit ground;
         Vec3f position;
 
         ground.height = -10000.0f;
-        ground.object = 0;
+        ground.surfaceFlags = 0;
         ground.flags = 0;
         ground.active = 0;
-        ground.field20 = NULL;
+        ground.placedObject = NULL;
         position.x = command->args[0];
         position.y = 20000.0f;
         position.z = command->args[1];
@@ -265,7 +265,7 @@ void event_create_explosion_with_fragments(void);
 void damage_stages_finish_pair(u8);
 
 s32 event_dispatch_effect_native_4(s32 effectId, s32 *args) {
-    Actor *temp_v0;
+    Actor *actor;
 
     switch (effectId) {
     case 41:
@@ -278,9 +278,9 @@ s32 event_dispatch_effect_native_4(s32 effectId, s32 *args) {
         light_effect_send_event(0x29, 0x18, 0);
         return;
     case 36:
-        temp_v0 = actor_find_by_spawn_index(args[1] & 0xFFF);
-        if (temp_v0 != 0) {
-            aim_marker_request_removal(temp_v0);
+        actor = actor_find_by_spawn_index(args[1] & 0xFFF);
+        if (actor != 0) {
+            aim_marker_request_removal(actor);
         }
         return;
     case 26:
@@ -301,11 +301,11 @@ s32 event_dispatch_effect_native_4(s32 effectId, s32 *args) {
         pipe_stream_stop_all();
         return;
     case 9:
-        temp_v0 = actor_find_by_spawn_index(args[1] & 0xFFF);
-        if (temp_v0 == 0) {
+        actor = actor_find_by_spawn_index(args[1] & 0xFFF);
+        if (actor == 0) {
             return 0;
         }
-        actor_disable_tether_lines(temp_v0);
+        actor_disable_tether_lines(actor);
         return;
     case 10:
         dog_fish_destroy_animated_quads();
@@ -322,13 +322,13 @@ s32 event_dispatch_effect_native_4(s32 effectId, s32 *args) {
         break;
     }
 }
-typedef struct GameCA630Input {
-    s32 command, object, value, amount, red, green, blue;
-} GameCA630Input;
-typedef struct GameCA630ColorRequest {
+typedef struct EffectCommandArgs {
+    s32 descriptor, command, value, amount, red, green, blue;
+} EffectCommandArgs;
+typedef struct EffectColorRequest {
     f32 amount;
     s8 index, red, green, blue;
-} GameCA630ColorRequest;
+} EffectColorRequest;
 
 struct CharacterFlamethrowerActor;
 void flame_jet_stop(struct CharacterFlamethrowerActor *);
@@ -337,75 +337,75 @@ void level_set_flare_lighting(s32);
 void effect_send_event_to_type(s32, s8 *, u8);
 void canyon_clear_light_pair(u8, s32);
 
-s32 event_command_effect(s32 arg0, s32 arg1, GameCA630Input *arg2) {
+s32 event_command_effect(s32 effectId, s32 command, EffectCommandArgs *args) {
     s32 index;
     s8 first[4];
     s8 second[4];
-    GameCA630ColorRequest request;
+    EffectColorRequest request;
     s32 kind;
     u8 selected;
     u8 action;
 
-    switch (arg0) {
+    switch (effectId) {
     case 0x34:
-        if (arg1 == 3) {
-            flame_jet_stop(actor_find_by_spawn_index(arg2->object & 0xFFF));
+        if (command == 3) {
+            flame_jet_stop(actor_find_by_spawn_index(args->command & 0xFFF));
             return;
         }
     default:
         return;
     case 0x32:
-        if (arg1 == 2) {
+        if (command == 2) {
             beam_effect_send_event(0, 0x53);
             return;
         }
-        if (arg1 == 3) {
+        if (command == 3) {
             beam_effect_send_event(0, 0x54);
             return;
         }
         return;
     case 0x2D:
-        level_set_flare_lighting((arg1 == 6) & 0xFF);
+        level_set_flare_lighting((command == 6) & 0xFF);
         return;
     case 0x28:
-        if (arg1 == 2) {
+        if (command == 2) {
             point_light_set_group_disabled(4, 1);
             point_light_set_group_disabled(5, 0);
             return;
         }
-        if (arg1 == 3) {
+        if (command == 3) {
             point_light_set_group_disabled(4, 0);
             point_light_set_group_disabled(5, 1);
             return;
         }
         return;
     case 0x1F:
-        if (arg1 == 5) {
-            first[0] = arg2->value;
+        if (command == 5) {
+            first[0] = args->value;
             beam_effect_send_event(first, 0x36);
         }
         /* fallthrough */
     case 0x1E:
-        if (arg1 == 2) {
-            second[0] = arg2->value;
+        if (command == 2) {
+            second[0] = args->value;
             timed_effect_send_event(second, 0x34);
             return;
         }
         return;
     case 0x1D:
-        if (arg1 == 5) {
-            request.amount = (f32)arg2->amount;
-            request.index = arg2->value;
-            request.red = arg2->red;
-            request.green = arg2->green;
-            request.blue = arg2->blue;
+        if (command == 5) {
+            request.amount = (f32)args->amount;
+            request.index = args->value;
+            request.red = args->red;
+            request.green = args->green;
+            request.blue = args->blue;
             effect_send_event_to_type(0x35, (s8 *)&request, 0x33);
             return;
         }
         return;
     case 0x1C:
-        if (arg1 == 5) {
-            index = arg2->value;
+        if (command == 5) {
+            index = args->value;
             if (index < 0 || index >= 3) return 1;
             /* The row is sent as an event message. timed_effect_send_event hands a message on to the event callbacks, which
              * take it without const, so its parameter cannot be const and the constant row is cast. */
@@ -417,7 +417,7 @@ s32 event_command_effect(s32 arg0, s32 arg1, GameCA630Input *arg2) {
     case 0xC:
     case 0xD:
     case 0xE:
-        kind = arg0 & 0x3F;
+        kind = effectId & 0x3F;
         if (kind == 0xB) {
             selected = 1;
         } else if (kind == 0xC) {
@@ -429,9 +429,9 @@ s32 event_command_effect(s32 arg0, s32 arg1, GameCA630Input *arg2) {
         } else {
             selected = 0;
         }
-        if (arg1 == 2) {
+        if (command == 2) {
             action = 0x17;
-        } else if (arg1 == 3) {
+        } else if (command == 3) {
             action = 0x18;
         } else {
             action = 0x17;
@@ -439,29 +439,29 @@ s32 event_command_effect(s32 arg0, s32 arg1, GameCA630Input *arg2) {
         light_effect_send_event(selected, action, 0);
         return;
     case 0x11:
-        canyon_clear_light_pair(arg2->value, (arg1 == 3) & 0xFF);
+        canyon_clear_light_pair(args->value, (command == 3) & 0xFF);
         return;
     }
 }
 
-s32 event_query_effect(s32 arg0, s32 arg1, s32 *arg2) {
-    s32 sp3C = 0;
-    s32 sp38 = 0;
-    s32 sp34 = 0;
+s32 event_query_effect(s32 effectId, s32 query, s32 *args) {
+    s32 x = 0;
+    s32 yOrPackedXZ = 0;
+    s32 z = 0;
 
-    switch (arg0) {
+    switch (effectId) {
     case 0x19:
-        if (arg1 == 4) {
+        if (query == 4) {
             u8 outer;
-            GameCA630Node *node;
+            AnimatedModelQueryNode *node;
             s8 inner;
 
             for (outer = 0; outer < 2; outer++) {
                 for (inner = 0; inner < 3; inner++) {
-                    node = (GameCA630Node *)gEffectLists[outer][gAnimatedModelEffectTypes[inner]];
+                    node = (AnimatedModelQueryNode *)gEffectLists[outer][gAnimatedModelEffectTypes[inner]];
                     while (node != 0) {
                         // RULE-EXCEPTION: once-used copy, the reference loads node->link.next before the kind test (0x1509DC70 lw v1,8(v0)); node = node->link.next after the test scores 1014 (frame 0x40 -> 0x38)
-                        GameCA630Node *next = (GameCA630Node *)node->link.next;
+                        AnimatedModelQueryNode *next = (AnimatedModelQueryNode *)node->link.next;
                         if (node->kind == 2) {
                             return 0;
                         }
@@ -475,13 +475,13 @@ s32 event_query_effect(s32 arg0, s32 arg1, s32 *arg2) {
     case 4:
     case 5:
     case 6:
-        if ((arg1 == 0) || (arg1 == 1)) {
-            if ((arg0 >> 6) != 0) {
-                ground_fire_sweep_get_position(arg0 >> 6, &sp3C, &sp38, &sp34);
-                if (arg1 == 0) {
-                    sp38 = (sp3C << 16) | (sp34 & 0xFFFF);
+        if ((query == 0) || (query == 1)) {
+            if ((effectId >> 6) != 0) {
+                ground_fire_sweep_get_position(effectId >> 6, &x, &yOrPackedXZ, &z);
+                if (query == 0) {
+                    yOrPackedXZ = (x << 16) | (z & 0xFFFF);
                 }
-                return sp38;
+                return yOrPackedXZ;
             }
         }
         break;

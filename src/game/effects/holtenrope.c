@@ -747,13 +747,13 @@ void holten_rope_release(u8 *rope) {
 }
 void holten_rope_release(u8 *arg0);
 
-void holten_rope_free_later(void *arg0) {
-    holten_rope_release(arg0);
-    effect_free(arg0);
+void holten_rope_free_later(void *effect) {
+    holten_rope_release(effect);
+    effect_free(effect);
 }
-void holten_rope_free(void *arg0) {
-    holten_rope_release(arg0);
-    effect_free(arg0);
+void holten_rope_free(void *effect) {
+    holten_rope_release(effect);
+    effect_free(effect);
 }
 
 /*

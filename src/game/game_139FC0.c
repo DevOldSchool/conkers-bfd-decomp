@@ -278,7 +278,7 @@ u8 *flat_asset_rom_address(s32 resourceIndex) {
     u8 *romAddress;
     s32 sizeIndex;
 
-    romAddress = D_1A37E0;
+    romAddress = gFlatAssetRomStart;
     sizeIndex = 0;
     while (sizeIndex < resourceIndex) {
         romAddress += gFlatAssetSizes[sizeIndex];

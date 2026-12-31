@@ -46,7 +46,7 @@ typedef struct Model44TrailBurst {
 
 void sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 void sound_stop_actor(void *);
-void collision_get_actor_ground(Game71820Hit *, void *);
+void collision_get_actor_ground(CollisionSurfaceHit *, void *);
 void model_effect_emit_each(ModelListBurst *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, s32, f32, u8,
                             u8, u8, s32);
 void model_effect_emit(RandomModelBurst *, const s32 *, const f32 *, u32, f32, u8, u8, s32);
@@ -57,7 +57,7 @@ void actor_death_model_44_burst(Model44DeathActor *actor, u8 eventKey, s32 group
     f32 upper;
     f32 lower;
     f32 radius;
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
 
     if (actor != NULL) {
         sound_play_at_actor_channel2(0xAA, actor, 0x7FFF, 0x3E8, 0xBB8);

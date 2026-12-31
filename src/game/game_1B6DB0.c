@@ -209,7 +209,7 @@ s32 spray_trail_check_water(TrailEffect *trail) {
             position[1] = payload->height;
             position[2] = points[trail->tail].position.z;
             liquid_ripple_create(liquid_get_level_kind() & 0xFF, payload->motion.width * 6.0f,
-                          payload->motion.alpha, 0, position, trail->unk_0C,
+                          payload->motion.alpha, 0, position, trail->eventKey,
                           trail->link.group);
         }
         payload->motion.update = 4;

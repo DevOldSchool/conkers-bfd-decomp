@@ -68,15 +68,15 @@ void trail_effect_release_slots(u8 *arg0) {
 }
 void trail_effect_release_lights(TrailEffect *arg0);
 
-void trail_effect_free_later(void *arg0) {
-    trail_effect_release_slots(arg0);
-    trail_effect_release_lights(arg0);
-    effect_free_later(arg0);
+void trail_effect_free_later(void *effect) {
+    trail_effect_release_slots(effect);
+    trail_effect_release_lights(effect);
+    effect_free_later(effect);
 }
-void trail_effect_free(void *arg0) {
-    trail_effect_release_slots(arg0);
-    trail_effect_release_lights(arg0);
-    effect_free(arg0);
+void trail_effect_free(void *effect) {
+    trail_effect_release_slots(effect);
+    trail_effect_release_lights(effect);
+    effect_free(effect);
 }
 void memory_set_tag(void *, s32);
 
@@ -178,7 +178,7 @@ void *trail_effect_create(TrailEffectParams *params, s32 dataSize, s32 pointSize
     if (ground != NULL) {
         allocation->ground = *ground;
     } else {
-        ((Game71820Hit *)&allocation->ground)->flags = 0;
+        ((CollisionSurfaceHit *)&allocation->ground)->flags = 0;
     }
     allocation->maxLights = maxLights;
     allocation->lightMask = lightMask;

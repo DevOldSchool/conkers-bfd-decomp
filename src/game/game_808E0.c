@@ -71,7 +71,7 @@ s32 actor_check_death(Actor *owner) {
         flags = gModelDescriptors[model]->flags;
         if ((flags & 0x10) ||
             ((flags & 8) && (owner->heightAboveGround == 0.0f)) ||
-            (owner->unk10F == 0)) {
+            (owner->actionFramesLeft == 0)) {
             return actor_die(owner);
         }
     }

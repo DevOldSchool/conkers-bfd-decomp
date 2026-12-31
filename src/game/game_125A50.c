@@ -8,20 +8,20 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups_continued.md
  */
 
-typedef struct Game125A50Position {
-    u8 pad0[0x14];
-    Vec3f position14;
-} Game125A50Position;
+typedef struct ImpactSparkActor {
+    u8 unk_0[0x14];
+    Vec3f position;
+} ImpactSparkActor;
 
 /* The raw callee consumes only a0-a2; incoming a3 is not saved before its call. */
 void colored_trail_emit(ColoredTrailEmission *, u8, s32);
 
-void actor_impact_white_sparks(s32 arg0, Game125A50Position *arg1, s32 arg2) {
+void actor_impact_white_sparks(s32 attacker, ImpactSparkActor *victim, s32 outAction) {
     Vec3f position;
 
-    position.x = arg1->position14.x;
-    position.y = arg1->position14.y + 50.0f;
-    position.z = arg1->position14.z;
+    position.x = victim->position.x;
+    position.y = victim->position.y + 50.0f;
+    position.z = victim->position.z;
     {
         LightSettings light;
         s32 coordinates[3];

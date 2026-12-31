@@ -223,7 +223,7 @@ void *actor_find_by_id(u8);
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 s32 attachment_resolve_matrices(ActorAttachment *, Actor *, s32 *, s32 *);
 void guMtxL2F(void *, s32);
-void func_150A9B0C(void *, f32, f32, f32, f32, f32, f32);
+void matrix_set_scaled_rotation(void *, f32, f32, f32, f32, f32, f32);
 void matrix_multiply(void *, void *, void *);
 void matrix_to_fixed(void *, s32);
 void matrix_rotate(void *, f32, f32, f32);
@@ -329,7 +329,9 @@ void attachment_update_all(void) {
                                 scaled[3][i] = matrix[12 + i];
                             }
                             scaled[3][3] = 1.0f;
-                            func_150A9B0C(transform, node->placement->angleX, node->placement->angleY, node->placement->angleZ, node->scale, node->scale, node->scale);
+                            matrix_set_scaled_rotation(transform, node->placement->angleX,
+                                                       node->placement->angleY, node->placement->angleZ,
+                                                       node->scale, node->scale, node->scale);
                             transform[3][0] = node->placement->x;
                             transform[3][1] = node->placement->y;
                             transform[3][2] = node->placement->z;
@@ -981,7 +983,7 @@ s32 attachment_cycle_texture(ActorAttachment *attachment, Actor *actor) {
 }
 
 s32 attachment_animate_fourth_tile(ActorAttachment *attachment, Actor *actor) {
-    struct197 *object;
+    AnimationPlayback *object;
     Game5D2C0Command *commands;
     f32 factor;
     u32 index;
@@ -1022,10 +1024,10 @@ s32 attachment_animate_fourth_tile(ActorAttachment *attachment, Actor *actor) {
     return 0;
 }
 
-void animation_save_for_blend(struct197 *);
+void animation_save_for_blend(AnimationPlayback *);
 
 s32 attachment_select_animation(ActorAttachment *attachment, Actor *actor) {
-    struct197 *linked;
+    AnimationPlayback *linked;
     s32 id;
     s32 kind;
     s32 anim;
@@ -2231,7 +2233,7 @@ s32 attachment_select_animation(ActorAttachment *attachment, Actor *actor) {
         head = attachment->model;
         // rom-evidence: beqz t1 at 0x15033144 tests copy before the unk_39/previousFrameStride tests
         if (!copy) { // RULE-EXCEPTION: empty test, the ROM keeps id in a2 and head in a3; 2903 with `copy && (...)`
-        } else if (head->animation.unk_39 != 0 || head->animation.previousFrameStride == 0) {
+        } else if (head->animation.previousNextFrameOffset != 0 || head->animation.previousFrameStride == 0) {
             head->animation.blendStep = linked->blendStep;
             attachment->model->animation.blendRemaining = linked->blendRemaining;
             head = attachment->model;
@@ -2245,7 +2247,7 @@ s32 attachment_select_animation(ActorAttachment *attachment, Actor *actor) {
 }
 
 s32 attachment_sync_animation_time(ActorAttachment *attachment, Actor *actor) {
-    struct197 *animation;
+    AnimationPlayback *animation;
     AttachedModel *state;
     s32 temp_t7;
     f32 duration;
@@ -2406,7 +2408,7 @@ s32 attachment_scroll_tile(ActorAttachment *attachment, Actor *actor) {
 void matrix_decompose(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void matrix_invert_rigid(u8 *, void *);
 void matrix_multiply(void *, void *, void *);
-void func_150A9B0C(void *, f32, f32, f32, f32, f32, f32);
+void matrix_set_scaled_rotation(void *, f32, f32, f32, f32, f32, f32);
 void guMtxL2F(void *, s32);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 
@@ -2445,7 +2447,7 @@ void *attachment_create_from_actor_transform(Actor *sourceActor, Actor *targetAc
         guMtxL2F(sp124, (s32)&targetActor->jointMatrices[joint]);
         matrix_invert_rigid(sp124, spE4);
         temp_fv0 = sourceActor->xz_scale;
-        func_150A9B0C(spA4, sourceActor->pitch, sourceActor->yaw, sourceActor->roll, temp_fv0,
+        matrix_set_scaled_rotation(spA4, sourceActor->pitch, sourceActor->yaw, sourceActor->roll, temp_fv0,
                       sourceActor->y_scale, temp_fv0);
         spA4[12] = sourceActor->x_position;
         spA4[13] = sourceActor->y_position;

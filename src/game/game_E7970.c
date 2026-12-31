@@ -85,7 +85,7 @@ void actor_debris_burst_update(TimedEffect *effect) {
                               (randomSize * 0.080000006f + 0.1f) * size,
                               velocity, spin, random_fraction() * 0.324f + -0.563f,
                               0.944854f, 7, random_u32() % 41U + 0x3C,
-                              0, 0, effect->unk_0C, effect->link.group);
+                              0, 0, effect->eventKey, effect->link.group);
                 packet->accumulator -= 1.0f;
             } while (packet->accumulator > 1.0f);
         }

@@ -14,19 +14,19 @@ typedef struct {
 } Mp3TextTransport;
 
 extern Mp3TextTransport gVoiceTextTransport;
-s32 func_85043BB8(Mp3TextTransport *, s32 *, s32);
+s32 ring_buffer_write(Mp3TextTransport *, s32 *, s32);
 
 void voice_queue_text(s32 arg0, u8 *text, s32 length) {
-    func_85043BB8(&gVoiceTextTransport, (s32 *)text, length);
+    ring_buffer_write(&gVoiceTextTransport, (s32 *)text, length);
 }
-void func_85016170(s32);
-void func_85043A00(Mp3TextTransport *, s32, s32);
+void mp3_init_playback(ALHeap *);
+void ring_buffer_init(Mp3TextTransport *, s32, s32);
 void func_851F3C1C(void (*)(s32, u8 *, s32));
 void voice_queue_text_runtime(s32, u8 *, s32);
 
-void voice_init(s32 arg0) {
-    func_85016170(arg0);
-    func_85043A00(&gVoiceTextTransport, (s32)gVoiceTextBuffer, 0x40);
+void voice_init(ALHeap *arg0) {
+    mp3_init_playback(arg0);
+    ring_buffer_init(&gVoiceTextTransport, (s32)gVoiceTextBuffer, 0x40);
     func_851F3C1C(voice_queue_text_runtime);
 }
 s32 func_851F2CDC(void);
@@ -47,7 +47,7 @@ void voice_stop_for_level(s32 arg0) {
         }
     }
 }
-void *func_8502B020(s32 *, s32, ...);
+u8 *asset_find_rom_address(s32 *, s32, ...);
 void func_851F2960(s32, s32);
 void func_851F2DFC(s32, s32);
 void func_851F2E4C(s32, s32);
@@ -57,7 +57,7 @@ void voice_play(s32 arg0, s32 volume, s32 pan) {
     s32 size;
 
     size = 0;
-    resource = func_8502B020(&size, 2, 0x16, arg0);
+    resource = asset_find_rom_address(&size, 2, 0x16, arg0);
     gVoiceStream = arg0;
     if ((resource != 0) && (size != 0)) {
         func_851F2D6C(volume, 0);
@@ -70,10 +70,10 @@ void voice_play(s32 arg0, s32 volume, s32 pan) {
         func_851F2960((s32)resource, size);
     }
 }
-s32 func_85043CA4(Mp3TextTransport *, u8 *, s32);
+s32 ring_buffer_read(Mp3TextTransport *, u8 *, s32);
 
 s32 voice_read_text(u8 *text, s32 capacity) {
-    return func_85043CA4(&gVoiceTextTransport, text, capacity);
+    return ring_buffer_read(&gVoiceTextTransport, text, capacity);
 }
 typedef struct {
     u8 pad0[0x14];

@@ -11,8 +11,8 @@
  * Evidence: docs/evidence/boundaries/main/main_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_5AB0/func_80005AB0.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_5AB0/func_80005B04.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_5AB0/func_80005BE0.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_5AB0/func_80005C2C.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/main/init_5AB0/func_800061F8.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/main/init_5AB0/paging_map_main_and_start.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/main/init_5AB0/paging_allocate_pool.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/main/init_5AB0/paging_mark_pool_free.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/main/init_5AB0/paging_handle_tlb_miss.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/main/init_5AB0/paging_invalidate_tlb_range.s")

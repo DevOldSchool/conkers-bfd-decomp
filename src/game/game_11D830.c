@@ -498,7 +498,7 @@ void actor_mist_trail_update(TimedEffect *emitter) {
             packet.alpha = random_u32() % 71 + 0x50;
             packet.timer = random_u32() % 31 + 0x3C;
             packet.halfWidth = packet.halfHeight = random_fraction() * 514.0f + 404.0f;
-            result = sprite_effect_create_with_ground(&packet, 1, NULL, 0x10, emitter->unk_0C, emitter->link.group);
+            result = sprite_effect_create_with_ground(&packet, 1, NULL, 0x10, emitter->eventKey, emitter->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &tail, 0x10);
             }

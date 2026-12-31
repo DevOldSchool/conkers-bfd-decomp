@@ -8,13 +8,13 @@
  */
 
 
-typedef struct Game120860Flags {
-    u8 pad0[0x4F];
+typedef struct CameraZFlags {
+    u8 unk_0[0x4F];
     u8 bits : 7;
     u8 flag : 1;
-} Game120860Flags;
+} CameraZFlags;
 
-void placed_object_set_flag_by_camera_z(Game120860Flags *object) {
+void placed_object_set_flag_by_camera_z(CameraZFlags *object) {
     if (gCameras->position.z < -2000.0f) {
         object->flag = 0;
         return;

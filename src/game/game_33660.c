@@ -6,22 +6,22 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_next_compact_units.md
  */
 
-void func_10023790(OSMesgQueue *, void *, s32);
-void func_100237C0(s32, OSMesgQueue *, s32);
-void func_15007644(void);
+void osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32);
+void osSetEventMesg(OSEvent, OSMesgQueue *, OSMesg);
+void serial_after_pad_setup_noop(void);
 
 void serial_init(void) {
-    func_10023790(&gSerialQueue, gSerialMessages, 8);
-    func_100237C0(5, &gSerialQueue, gSerialEventMessage);
+    osCreateMesgQueue(&gSerialQueue, gSerialMessages, 8);
+    osSetEventMesg(5, &gSerialQueue, gSerialEventMessage);
     gControllerPadPointers[0] = gControllerPads;
     gControllerPadPointers[1] = &gControllerPadChannel1;
     gControllerPadPointers[2] = &gControllerPadChannel2;
     gControllerPadPointers[3] = &gControllerPadChannel3;
-    func_15007644();
+    serial_after_pad_setup_noop();
 }
 /* SDK controller status and Pak storage, four independent channel lanes. */
 s32 osContInit(OSMesgQueue *, u8 *, OSContStatus *);
-s32 func_10027660(OSMesgQueue *, OSPfs *, s32);
+s32 osPfsInit_runtime(OSMesgQueue *, OSPfs *, s32);
 s32 osMotorInit(OSMesgQueue *, OSPfs *, s32);
 s32 osMotorStop(OSPfs *);
 
@@ -48,7 +48,7 @@ void controller_init(void) {
                 gControllerConnectedMask |= 1 << channel;
                 gControllerCount++;
                 if ((gControllerStatus[channel].type & 4) && (gControllerStatus[channel].status & 1)) {
-                    result = func_10027660(&gSerialQueue, &gRumblePaks[channel], channel);
+                    result = osPfsInit_runtime(&gSerialQueue, &gRumblePaks[channel], channel);
                     if (result == 10 || result == 11) {
                         if (osMotorInit(&gSerialQueue, &gRumblePaks[channel], channel) == 0) {
                             gRumbleConnected[channel] = 1;

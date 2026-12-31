@@ -14,7 +14,7 @@
 /* This unit's .data section, 0x800872A0-0x80087384 plus end-of-object padding
  * to 0x80087390, in address order. The definitions after match_items_update's
  * counter follow that function below. Other units declare gRaceEntries,
- * D_80087358 and gSceneGroupCount extern.
+ * gEventOperandCountsPlusOne and gSceneGroupCount extern.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 RaceEntry *gRaceEntries = NULL;
@@ -27,7 +27,7 @@ s8 gBotFireIntervalLimits[] = { 80, 70, 60, 60, 45 };
 s8 gBotFireHoldLimits[] = { 10, 20, 30, 60, 45 };
 s8 gBotFirstShotDelays[] = { 120, 80, 40, 10, 0 };
 s8 gBotAccuracyChances[] = { 10, 20, 50, 80, 100 };
-s8 D_800872F0[] = { 30, 25, 20, 15, 15 };
+s8 gBotAimTickThresholds[] = { 30, 25, 20, 15, 15 };
 f32 gBotAimRates[] = { 0.05f, 0.1f, 0.125f, 0.25f, 1.0f };
 /* Unreferenced by native code. */
 f32 D_8008730C[] = { 0.0f, 0.025f, 0.05f, 0.075f, 0.0f };
@@ -245,17 +245,17 @@ void race_entries_create(s32 arg0, s32 arg1, s32 arg2) {
     gRaceNextPlace = 1;
 }
 
-typedef struct GameB4080TeamState {
+typedef struct BotActorExtension {
     u8 unk_0[0x84];
-    u8 unk_84;
+    u8 computerControlled;
     u8 unk_85[0x115];
-    u8 unk_19A;
+    u8 grenadeCount;
     u8 unk_19B[0xF];
-    s16 unk_1AA;
-    u8 unk_1AC;
+    s16 attackCount;
+    u8 onFire;
     u8 unk_1AD[2];
-    u8 unk_1AF;
-} GameB4080TeamState;
+    u8 swayContactScale;
+} BotActorExtension;
 
 void bcopy(void *, void *, s32);
 s32 race_entry_advance(RaceEntry *, f32);
@@ -601,7 +601,7 @@ s32 race_entry_give_to_script(RaceEntry *arg0, Actor *arg1, s32 scriptKey) {
     arg1->scriptKey = scriptKey;
     gActorCurrent = arg1;
     gDebugActorIndex = arg0->actor;
-    arg1->scriptCommand = (struct216 *)actor_find_script_command(0, scriptKey);
+    arg1->scriptCommand = (ActorScriptCommand *)actor_find_script_command(0, scriptKey);
     arg1->scriptTimer = 0;
     arg1->immune = 0xFF;
     arg0->state = 2;
@@ -1115,15 +1115,15 @@ u8 path_node_find_link(u8 index, u8 type, u8 exclude, u8 preferredRaceCode) {
     return fallback;
 }
 typedef struct {
-    u8 pad0[0x14];
+    u8 unk_0[0x14];
     f32 x;
     f32 y;
     f32 z;
-    u8 pad20[0x20];
-    f32 angle;
-    u8 pad44[0x2D4];
-    u8 *field_318;
-} GameB4080RailActor;
+    u8 unk_20[0x20];
+    f32 yaw;
+    u8 unk_44[0x2D4];
+    u8 *camera;
+} RaceCameraActor;
 
 u8 path_node_find_link(u8, u8, u8, u8);
 f32 cosf(f32);
@@ -1131,14 +1131,14 @@ f32 sinf(f32);
 void camera_push_command(void *, s32, void *);
 
 typedef struct {
-    u8 pad0[0x19C];
-    f32 field_19C;
-    f32 field_1A0;
-    f32 field_1A4;
-    f32 field_1A8;
-} GameB4080RailModel;
+    u8 unk_0[0x19C];
+    f32 fovOffsetX;
+    f32 fovOffsetY;
+    f32 targetFovOffsetX;
+    f32 targetFovOffsetY;
+} RaceCameraFov;
 
-void race_camera_update_finish(RaceEntry *arg0, void *arg1) {
+void race_camera_update_finish(RaceEntry *entry, void *actor) {
     s32 i;
     s32 j;
     PathNode *node;
@@ -1156,9 +1156,9 @@ void race_camera_update_finish(RaceEntry *arg0, void *arg1) {
     u8 current;
     u8 team;
     s32 next;
-    GameB4080RailModel *model;
+    RaceCameraFov *camera;
 
-    if (((GameB4080RailActor *)arg1)->field_318 == NULL) {
+    if (((RaceCameraActor *)actor)->camera == NULL) {
         return;
     }
     if (gMatchFlags & 0x40) {
@@ -1166,13 +1166,13 @@ void race_camera_update_finish(RaceEntry *arg0, void *arg1) {
     } else {
         team = 0;
     }
-    model = (GameB4080RailModel *)((GameB4080RailActor *)arg1)->field_318;
-    if (arg0->state == 2) {
+    camera = (RaceCameraFov *)((RaceCameraActor *)actor)->camera;
+    if (entry->state == 2) {
         for (i = 0; i < gPathNodeCount; i++) {
             node = &gPathNodes[i];
             if (node->type == 5 && node->raceCode == 2) {
-                arg0->cameraNode = i;
-                arg0->cameraNextNode = i;
+                entry->cameraNode = i;
+                entry->cameraNextNode = i;
                 for (j = 0; j < 5; j++) {
                     if (node->links[j] != 0xFF) {
                         nextNode = &gPathNodes[node->links[j]];
@@ -1180,56 +1180,56 @@ void race_camera_update_finish(RaceEntry *arg0, void *arg1) {
                         // operation count, and `== 0` / `!= 0` here make it too large for that.
                         if ((!gRaceReversed && nextNode->raceCode == 3) ||
                              (gRaceReversed && nextNode->raceCode != 3)) {
-                            arg0->cameraNextNode = node->links[j];
+                            entry->cameraNextNode = node->links[j];
                         }
                     }
                 }
                 i = gPathNodeCount;
             }
         }
-        current = arg0->cameraNextNode;
+        current = entry->cameraNextNode;
         distance = 1000000000.0f;
-        previous = arg0->cameraNode;
+        previous = entry->cameraNode;
         first = current;
         do {
             node = &gPathNodes[current];
             next = path_node_find_link(current, 0xFF, previous, team);
             previous = current;
             current = next;
-            dx = ((GameB4080RailActor *)arg1)->x - node->pos[0];
-            dz = ((GameB4080RailActor *)arg1)->z - node->pos[2];
+            dx = ((RaceCameraActor *)actor)->x - node->pos[0];
+            dz = ((RaceCameraActor *)actor)->z - node->pos[2];
             nextDistance = dx * dx + dz * dz;
             if (nextDistance < distance) {
                 distance = nextDistance;
-                arg0->cameraNode = previous;
-                arg0->cameraNextNode = next;
+                entry->cameraNode = previous;
+                entry->cameraNextNode = next;
             }
         } while (current != first);
-        camera_push_command(((GameB4080RailActor *)arg1)->field_318, 5, NULL);
-        arg0->state = 3;
+        camera_push_command(((RaceCameraActor *)actor)->camera, 5, NULL);
+        entry->state = 3;
     }
-    node = &gPathNodes[arg0->cameraNode];
+    node = &gPathNodes[entry->cameraNode];
     // RULE-EXCEPTION: value-neutral cast, (s32) keeps this index in $t1 (0x15089508 lbu) and node's in $t0 (0x15089534 lbu);
     // without it the two registers swap
-    nextNode = &gPathNodes[(s32)arg0->cameraNextNode];
-    dx = ((GameB4080RailActor *)arg1)->x - nextNode->pos[0];
-    dz = ((GameB4080RailActor *)arg1)->z - nextNode->pos[2];
+    nextNode = &gPathNodes[(s32)entry->cameraNextNode];
+    dx = ((RaceCameraActor *)actor)->x - nextNode->pos[0];
+    dz = ((RaceCameraActor *)actor)->z - nextNode->pos[2];
     nextDistance = dx * dx + dz * dz;
-    dx = ((GameB4080RailActor *)arg1)->x - node->pos[0];
-    dz = ((GameB4080RailActor *)arg1)->z - node->pos[2];
+    dx = ((RaceCameraActor *)actor)->x - node->pos[0];
+    dz = ((RaceCameraActor *)actor)->z - node->pos[2];
     distance = dx * dx + dz * dz;
     if (nextDistance < distance) {
-        to = arg0->cameraNextNode;
-        from = arg0->cameraNode;
-        arg0->cameraNode = to;
-        arg0->cameraNextNode = path_node_find_link(to, 0xFF, from, team);
+        to = entry->cameraNextNode;
+        from = entry->cameraNode;
+        entry->cameraNode = to;
+        entry->cameraNextNode = path_node_find_link(to, 0xFF, from, team);
         node = nextNode;
         distance = nextDistance;
-        dx = ((GameB4080RailActor *)arg1)->x - node->pos[0];
-        dz = ((GameB4080RailActor *)arg1)->z - node->pos[2];
+        dx = ((RaceCameraActor *)actor)->x - node->pos[0];
+        dz = ((RaceCameraActor *)actor)->z - node->pos[2];
     }
-    packet = &arg0->packet;
-    dy = ((GameB4080RailActor *)arg1)->y - node->pos[1];
+    packet = &entry->packet;
+    dy = ((RaceCameraActor *)actor)->y - node->pos[1];
     distance = sqrtf(dy * dy + distance);
     dx /= distance;
     dy /= distance;
@@ -1238,31 +1238,31 @@ void race_camera_update_finish(RaceEntry *arg0, void *arg1) {
         distance = 1000.0f;
     }
     packet->unk_0 = 0;
-    packet->unk_20 = ((GameB4080RailActor *)arg1)->x;
-    packet->unk_24 = ((GameB4080RailActor *)arg1)->y;
-    packet->unk_28 = ((GameB4080RailActor *)arg1)->z;
-    packet->position.x = ((GameB4080RailActor *)arg1)->x - dx * distance;
-    packet->position.y = ((GameB4080RailActor *)arg1)->y - dy * distance;
-    packet->position.z = ((GameB4080RailActor *)arg1)->z - dz * distance;
+    packet->unk_20 = ((RaceCameraActor *)actor)->x;
+    packet->unk_24 = ((RaceCameraActor *)actor)->y;
+    packet->unk_28 = ((RaceCameraActor *)actor)->z;
+    packet->position.x = ((RaceCameraActor *)actor)->x - dx * distance;
+    packet->position.y = ((RaceCameraActor *)actor)->y - dy * distance;
+    packet->position.z = ((RaceCameraActor *)actor)->z - dz * distance;
     packet->unk_4 = 0;
     packet->unk_30 = 30.0f;
     packet->unk_34 = 30.0f;
     packet->unk_2C = 0.0f;
-    camera_push_command(((GameB4080RailActor *)arg1)->field_318, 7, packet);
-    model->field_19C = 30.0f;
-    model->field_1A4 = 30.0f;
-    model->field_1A0 = 30.0f;
-    model->field_1A8 = 30.0f;
+    camera_push_command(((RaceCameraActor *)actor)->camera, 7, packet);
+    camera->fovOffsetX = 30.0f;
+    camera->targetFovOffsetX = 30.0f;
+    camera->fovOffsetY = 30.0f;
+    camera->targetFovOffsetY = 30.0f;
 }
 
-void race_camera_update_path(RaceEntry *arg0, void *arg1, s32 arg2) {
-    u8 *model;
+void race_camera_update_path(RaceEntry *entry, void *actor, s32 release) {
+    u8 *camera;
     s32 i;
     s32 valid;
     f32 angle;
     u8 next;
     PathNode *p;
-    CameraPacket *packet = &arg0->packet;
+    CameraPacket *packet = &entry->packet;
     f32 xs[4];
     f32 ys[4];
     f32 zs[4];
@@ -1270,64 +1270,64 @@ void race_camera_update_path(RaceEntry *arg0, void *arg1, s32 arg2) {
     f32 ys2[4];
     f32 zs2[4];
 
-    if (((GameB4080RailActor *)arg1)->field_318 == NULL) {
+    if (((RaceCameraActor *)actor)->camera == NULL) {
         return;
     }
-    model = ((GameB4080RailActor *)arg1)->field_318;
-    if (arg2 != 0) {
+    camera = ((RaceCameraActor *)actor)->camera;
+    if (release != 0) {
         packet->blendDuration = 0x78;
         packet->returnYaw = 999.0f;
-        camera_push_command(((GameB4080RailActor *)arg1)->field_318, 0xA, packet);
-        camera_push_command(((GameB4080RailActor *)arg1)->field_318, 6, (void *)model[0x23D]);
-        arg0->cameraActive = 0;
+        camera_push_command(((RaceCameraActor *)actor)->camera, 0xA, packet);
+        camera_push_command(((RaceCameraActor *)actor)->camera, 6, (void *)camera[0x23D]);
+        entry->cameraActive = 0;
         return;
     }
-    if (arg0->cameraActive == 0) {
+    if (entry->cameraActive == 0) {
         next = gRaceReversed + 1;
         for (i = 0; i < gPathNodeCount; i++) {
             p = &gPathNodes[i];
             if (p->type == 6 && p->raceCode == next) {
-                arg0->cameraNodes[0] = i;
+                entry->cameraNodes[0] = i;
                 i = gPathNodeCount;
             }
         }
-        arg0->cameraNodes[1] = path_node_find_link(arg0->cameraNodes[0], 6, 0xFF, 0);
-        arg0->cameraNodes[2] = path_node_find_link(arg0->cameraNodes[1], 6, arg0->cameraNodes[0], 0);
-        arg0->cameraNodes[3] = path_node_find_link(arg0->cameraNodes[2], 6, arg0->cameraNodes[1], 0);
-        arg0->cameraX = ((GameB4080RailActor *)arg1)->x;
-        arg0->cameraY = ((GameB4080RailActor *)arg1)->y;
-        arg0->cameraZ = ((GameB4080RailActor *)arg1)->z;
-        arg0->cameraPhase = 0.0f;
-        camera_push_command(((GameB4080RailActor *)arg1)->field_318, 5, (void *)model[0x23D]);
-        arg0->cameraActive = 1;
+        entry->cameraNodes[1] = path_node_find_link(entry->cameraNodes[0], 6, 0xFF, 0);
+        entry->cameraNodes[2] = path_node_find_link(entry->cameraNodes[1], 6, entry->cameraNodes[0], 0);
+        entry->cameraNodes[3] = path_node_find_link(entry->cameraNodes[2], 6, entry->cameraNodes[1], 0);
+        entry->cameraX = ((RaceCameraActor *)actor)->x;
+        entry->cameraY = ((RaceCameraActor *)actor)->y;
+        entry->cameraZ = ((RaceCameraActor *)actor)->z;
+        entry->cameraPhase = 0.0f;
+        camera_push_command(((RaceCameraActor *)actor)->camera, 5, (void *)camera[0x23D]);
+        entry->cameraActive = 1;
     }
-    arg0->cameraPhase += 0.017f * gFrameTicks;
-    if (arg0->cameraPhase >= 1.0f) {
-        if (arg0->cameraNodes[2] == 0xFF) {
-            arg0->cameraPhase = 1.0f;
+    entry->cameraPhase += 0.017f * gFrameTicks;
+    if (entry->cameraPhase >= 1.0f) {
+        if (entry->cameraNodes[2] == 0xFF) {
+            entry->cameraPhase = 1.0f;
         } else {
-            arg0->cameraPhase -= 1.0f;
-            arg0->cameraNodes[0] = arg0->cameraNodes[1];
-            arg0->cameraNodes[1] = arg0->cameraNodes[2];
-            arg0->cameraNodes[2] = arg0->cameraNodes[3];
-            arg0->cameraNodes[3] = path_node_find_link(arg0->cameraNodes[2], 6, arg0->cameraNodes[1], 0);
+            entry->cameraPhase -= 1.0f;
+            entry->cameraNodes[0] = entry->cameraNodes[1];
+            entry->cameraNodes[1] = entry->cameraNodes[2];
+            entry->cameraNodes[2] = entry->cameraNodes[3];
+            entry->cameraNodes[3] = path_node_find_link(entry->cameraNodes[2], 6, entry->cameraNodes[1], 0);
         }
     }
     valid = 0;
     for (i = 0; i < 4; i++) {
-        if (arg0->cameraNodes[i] != 0xFF) {
-            path_node_get_position(arg0->cameraNodes[i], &xs[i], &ys[i], &zs[i]);
+        if (entry->cameraNodes[i] != 0xFF) {
+            path_node_get_position(entry->cameraNodes[i], &xs[i], &ys[i], &zs[i]);
             valid = 1;
-            path_node_get_position(path_node_find_link(arg0->cameraNodes[i], 4, 0xFF, 0), &xs2[i], &ys2[i], &zs2[i]);
+            path_node_get_position(path_node_find_link(entry->cameraNodes[i], 4, 0xFF, 0), &xs2[i], &ys2[i], &zs2[i]);
         } else if (valid == 1) {
             valid = 0;
-            angle = ((GameB4080RailActor *)arg1)->angle * 0.01745;
-            xs[i] = arg0->cameraX - sinf(angle) * 500.0f;
-            ys[i] = arg0->cameraY + 180.0f;
-            zs[i] = arg0->cameraZ - cosf(angle) * 500.0f;
-            xs2[i] = arg0->cameraX;
-            ys2[i] = arg0->cameraY + 120.0f;
-            zs2[i] = arg0->cameraZ;
+            angle = ((RaceCameraActor *)actor)->yaw * 0.01745;
+            xs[i] = entry->cameraX - sinf(angle) * 500.0f;
+            ys[i] = entry->cameraY + 180.0f;
+            zs[i] = entry->cameraZ - cosf(angle) * 500.0f;
+            xs2[i] = entry->cameraX;
+            ys2[i] = entry->cameraY + 120.0f;
+            zs2[i] = entry->cameraZ;
         } else {
             xs[i] = xs[i - 1] + (xs[i - 1] - xs[i - 2]);
             ys[i] = ys[i - 1] + (ys[i - 1] - ys[i - 2]);
@@ -1337,7 +1337,7 @@ void race_camera_update_path(RaceEntry *arg0, void *arg1, s32 arg2) {
             zs2[i] = zs2[i - 1] + (zs2[i - 1] - zs2[i - 2]);
         }
     }
-    angle = arg0->cameraPhase;
+    angle = entry->cameraPhase;
     packet->position.x = math_catmull_rom(xs, 0, angle);
     packet->position.y = math_catmull_rom(ys, 0, angle);
     packet->position.z = math_catmull_rom(zs, 0, angle);
@@ -1349,7 +1349,7 @@ void race_camera_update_path(RaceEntry *arg0, void *arg1, s32 arg2) {
     packet->unk_30 = 30.0f;
     packet->unk_34 = 30.0f;
     packet->unk_2C = 0.0f;
-    camera_push_command(((GameB4080RailActor *)arg1)->field_318, 7, packet);
+    camera_push_command(((RaceCameraActor *)actor)->camera, 7, packet);
 }
 
 void bots_reset(void) {
@@ -1359,35 +1359,35 @@ void *task_get_script_bss(s32);
 void bot_init_enemy_weights(void);
 
 s32 bot_table_init(void) {
-    f32 *scales;
+    f32 *aimRates;
     s32 i;
-    s32 id;
-    void *resource;
+    s32 scriptKey;
+    void *scriptState;
 
-    id = gCurrentEventScriptKey;
-    resource = task_get_script_bss(id);
-    if (resource == NULL) return 0;
-    switch (id) {
+    scriptKey = gCurrentEventScriptKey;
+    scriptState = task_get_script_bss(scriptKey);
+    if (scriptState == NULL) return 0;
+    switch (scriptKey) {
     case 0xB9:
-        gBotTable = resource;
+        gBotTable = scriptState;
         break;
     case 0xB8:
-        gBotTable = resource;
+        gBotTable = scriptState;
         break;
     case 0xBB:
-        gBotTable = resource;
+        gBotTable = scriptState;
         break;
     case 0xBA:
-        gBotTable = resource;
+        gBotTable = scriptState;
         break;
     case 0xB7:
-        gBotTable = resource;
+        gBotTable = scriptState;
         break;
     case 0xBD:
-        gBotTable = resource;
+        gBotTable = scriptState;
         break;
     case 0xBE:
-        gBotTable = resource;
+        gBotTable = scriptState;
         break;
     default:
         gBotTable = NULL;
@@ -1399,18 +1399,18 @@ s32 bot_table_init(void) {
     gBotTable->playerCursor = 0;
     gBotTable->actorCursor = 0;
     gBotTable->rankingCursor = 0;
-    gBotTable->tableId = id;
+    gBotTable->tableId = scriptKey;
     gBotTable->playerCostScale = gBotPlayerCostScales[gBotSkill];
-    gBotTable->pointCount = 0;
-    scales = gBotAimRates;
+    gBotTable->dangerAreaCount = 0;
+    aimRates = gBotAimRates;
     for (i = 0; i < 16; i++) {
         gBotTable->sightMasks[i] = 0;
-        gBotTable->aimRate[i] = scales[gBotSkill];
+        gBotTable->aimRate[i] = aimRates[gBotSkill];
         gBotTable->aimX[i] = 0.0f;
         gBotTable->aimY[i] = 0.0f;
         gBotTable->aimZ[i] = 0.0f;
     }
-    gBotTable->unk_0C = D_800872F0[gBotSkill];
+    gBotTable->aimTickThreshold = gBotAimTickThresholds[gBotSkill];
     return 0;
 }
 
@@ -1436,7 +1436,7 @@ s32 bot_choose_visible_player(s32 player) {
     teams = gBotTable->teams;
     mask = gBotTable->activeMask;
     count = gBotTable->playerCount;
-    if (gBotTable->unk_15C[player] == 0) {
+    if (gBotTable->rolesOrRoutes[player] == 0) {
         minimum = 750.0f;
         maximum = 3500.0f;
     } else {
@@ -1479,32 +1479,32 @@ s32 bot_update_enemy_ranking(void) {
     s32 i;
     s32 j;
     s32 k;
-    s32 raw;
+    s32 distance;
     s32 n;
     s32 dist;
-    s32 mine;
+    s32 team;
     s32 idx;
     s32 flags;
-    s32 best;
-    s32 *active;
-    s32 *cursor;
-    s32 *teams;
+    s32 nearestDistance;
+    s32 *health;
+    s32 *playerTeams;
+    s32 *pathGroups;
     s32 count;
     s32 mask;
     s32 row;
-    s32 *states;
+    s32 *rolesOrRoutes;
     s32 *links;
     s32 *costs;
     f32 dx;
     Actor *other;
     Actor *me;
 
-    cursor = gBotTable->teams;
+    playerTeams = gBotTable->teams;
     mask = gBotTable->activeMask;
     count = gBotTable->playerCount;
-    states = gBotTable->unk_15C;
-    active = gBotTable->health;
-    teams = gBotTable->pathGroups;
+    rolesOrRoutes = gBotTable->rolesOrRoutes;
+    health = gBotTable->health;
+    pathGroups = gBotTable->pathGroups;
     links = gBotTable->enemyRanking;
     costs = gBotTable->enemyCosts;
     gBotTable->rankingCursor++;
@@ -1522,12 +1522,12 @@ s32 bot_update_enemy_ranking(void) {
         return 0;
     }
     n = 0;
-    best = 32000;
-    mine = cursor[idx];
+    nearestDistance = 32000;
+    team = playerTeams[idx];
     flags = gBotTable->sightMasks[idx];
     me = &gActors[idx];
     for (i = 0; i < count; i++) {
-        if (active[i] > 0 && mine != cursor[i]) {
+        if (health[i] > 0 && team != playerTeams[i]) {
             other = &gActors[i];
             // RULE-EXCEPTION: always-true test on &array[i], asm 1508A344 beqz $v1 tests the element address
             if (other != NULL) {
@@ -1536,8 +1536,8 @@ s32 bot_update_enemy_ranking(void) {
             } else {
                 dist = 32000;
             }
-            raw = dist;
-            if (teams[idx] != teams[i]) {
+            distance = dist;
+            if (pathGroups[idx] != pathGroups[i]) {
                 dist += 500;
             }
             if ((0x10000 << i) & flags) {
@@ -1548,13 +1548,13 @@ s32 bot_update_enemy_ranking(void) {
                 if (i >= gPlayerCount) {
                     dist *= 2;
                 }
-                if (gBotTable->tableId != 0xB8 && (states[i] == 2 || states[i] == 3)) {
+                if (gBotTable->tableId != 0xB8 && (rolesOrRoutes[i] == 2 || rolesOrRoutes[i] == 3)) {
                     dist = -1;
                 }
             }
             if (gBotTable->tableId == 0xB7) {
                 if (dist == -1) {
-                    dist = raw;
+                    dist = distance;
                 }
                 if (other->carriedActor != 0) {
                     if (i >= gPlayerCount) {
@@ -1579,8 +1579,8 @@ s32 bot_update_enemy_ranking(void) {
                 n++;
                 costs[row + j] = dist;
             }
-            if (raw < best) {
-                best = raw;
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
             }
         }
     }
@@ -1589,9 +1589,9 @@ s32 bot_update_enemy_ranking(void) {
         links[row + i] = -1;
         i++;
     }
-    // RULE-EXCEPTION: always-true test on inline array unk_51C, asm 1508A6C0 beqz $t6 tests its address
-    if (gBotTable->unk_51C) {
-        gBotTable->unk_51C[idx] = best;
+    // RULE-EXCEPTION: always-true test on inline array nearestEnemyDistances, asm 1508A6C0 beqz $t6 tests its address
+    if (gBotTable->nearestEnemyDistances) {
+        gBotTable->nearestEnemyDistances[idx] = nearestDistance;
     }
     return 0;
 }
@@ -1619,18 +1619,18 @@ s32 bot_table_update(void) {
     s32 count;
     s32 *resets;
     s32 *teams;
-    s32 *flags35C;
+    s32 *deathHandled;
     s32 *targets;
-    s32 *links;
-    s32 *modes;
+    s32 *health;
+    s32 *aiStates;
     s32 *aimTicks;
     s32 *fireTimers;
-    s32 *timers25C;
-    s32 *timers41C;
-    s32 *inputs;
-    s32 *zones;
-    s32 *teamCounts;
-    s32 *timers1574;
+    s32 *stateTimers;
+    s32 *aButtonTimers;
+    s32 *lastAttackers;
+    s32 *pathGroups;
+    s32 *teamScores;
+    s32 *beachTimers;
     u8 idle;
     s32 half;
     s32 index;
@@ -1640,19 +1640,19 @@ s32 bot_table_update(void) {
     seenMask = gBotTable->seenInactiveMask;
     count = gBotTable->playerCount;
     teams = gBotTable->teams;
-    flags35C = gBotTable->deathHandled;
+    deathHandled = gBotTable->deathHandled;
     targets = gBotTable->aimTargetPlusTwo;
-    modes = gBotTable->unk_19C;
+    aiStates = gBotTable->aiStates;
     aimTicks = gBotTable->aimTicks;
     fireTimers = gBotTable->fireTimers;
-    timers25C = gBotTable->unk_25C;
-    timers41C = gBotTable->unk_41C;
-    inputs = gBotTable->lastAttacker;
-    teamCounts = gBotTable->unk_DDC;
-    timers1574 = gBotTable->unk_1574;
-    resets = gBotTable->unk_1C;
-    links = gBotTable->health;
-    zones = gBotTable->pathGroups;
+    stateTimers = gBotTable->stateTimers;
+    aButtonTimers = gBotTable->aButtonTimers;
+    lastAttackers = gBotTable->lastAttacker;
+    teamScores = gBotTable->teamScores;
+    beachTimers = gBotTable->beachTimers;
+    resets = gBotTable->resetFlags;
+    health = gBotTable->health;
+    pathGroups = gBotTable->pathGroups;
     for (i = 0; i < count; i++) {
         bit = 1 << i;
         resets[i] = 0;
@@ -1674,46 +1674,46 @@ s32 bot_table_update(void) {
             trigger = previous;
             aimTicks[i] += gFrameTicks;
             fireTimers[i] += gFrameTicks;
-            timers25C[i] -= gFrameTicks;
-            if (timers25C[i] <= 0) {
-                timers25C[i] = 0;
+            stateTimers[i] -= gFrameTicks;
+            if (stateTimers[i] <= 0) {
+                stateTimers[i] = 0;
             }
-            timers41C[i] -= gFrameTicks;
-            if (timers41C[i] <= 0) {
-                timers41C[i] = 0;
+            aButtonTimers[i] -= gFrameTicks;
+            if (aButtonTimers[i] <= 0) {
+                aButtonTimers[i] = 0;
             }
-            timers1574[i] -= gFrameTicks;
-            if (timers1574[i] < 0) {
-                timers1574[i] = 0;
+            beachTimers[i] -= gFrameTicks;
+            if (beachTimers[i] < 0) {
+                beachTimers[i] = 0;
             }
-            if (modes[i] == 3 && (timers25C[i] & 0x1F) >= 0x1D) {
+            if (aiStates[i] == 3 && (stateTimers[i] & 0x1F) >= 0x1D) {
                 player_set_pressed_buttons_command(i, 0x8000);
             }
-            inputs[i] = gPlayerLastAttackers[i];
+            lastAttackers[i] = gPlayerLastAttackers[i];
             gPlayerLastAttackers[i] &= 0x7F;
             // RULE-EXCEPTION: always-true test on inline array grenadeCounts, asm 1508A9DC beq $t1,$at (-0x4DC) tests its address
             if (gBotTable->grenadeCounts != NULL) {
                 gBotTable->grenadeCounts[i] = actor->extension->grenade_count;
             }
-            links[i] = player_get_stat(i, 4);
-            zones[i] = path_nodes_group_at_height(actor->y_position);
-            if (links[i] == 0 || added != 0 || actor->snapUpdates != 0) {
-                if (flags35C[i] == 0) {
+            health[i] = player_get_stat(i, 4);
+            pathGroups[i] = path_nodes_group_at_height(actor->y_position);
+            if (health[i] == 0 || added != 0 || actor->snapUpdates != 0) {
+                if (deathHandled[i] == 0) {
                     node = actor->pathNode;
                     if (node != 0xFF) {
-                        gBotTable->unk_59C[i] = node;
+                        gBotTable->deathNodes[i] = node;
                     } else {
-                        gBotTable->unk_59C[i] = -1;
+                        gBotTable->deathNodes[i] = -1;
                     }
-                    flags35C[i] = 1;
-                    timers25C[i] = 0;
-                    modes[i] = 0;
-                    gBotTable->unk_5C[i] = 1;
+                    deathHandled[i] = 1;
+                    stateTimers[i] = 0;
+                    aiStates[i] = 0;
+                    gBotTable->pendingResets[i] = 1;
                     gBotTable->targetActors[i] = -1;
-                    teamCounts[team]--;
-                    slot = inputs[i] & 0x7F;
+                    teamScores[team]--;
+                    slot = lastAttackers[i] & 0x7F;
                     if (slot < count && team != teams[slot]) {
-                        teamCounts[teams[slot]]++;
+                        teamScores[teams[slot]]++;
                     }
                     if (gBotTable->tableId != 0xB9) {
                         gBotTable->forcedKinds[i] = 0;
@@ -1722,15 +1722,16 @@ s32 bot_table_update(void) {
                     result |= bit;
                 }
             } else {
-                flags35C[i] = 0;
+                deathHandled[i] = 0;
             }
             idle = 1;
             if (targets[i] != 0 && gBotTable->tableId != 0xB8) {
                 s32 limit;
 
                 limit = 0;
-                // RULE-EXCEPTION: goto, the skip adds uopt blocks so &aimTicks[i] gets $s7 and &flags35C[i] $s6 (ref 1508A8A0 addu $s7,$t8,$s0); the plain if scores 75 with the two swapped
-                if (modes[i] == 1 || aimTicks[i] >= 0x1E) {
+                // RULE-EXCEPTION: goto, the skip adds uopt blocks so &aimTicks[i] gets $s7 and &deathHandled[i] $s6.
+                // At 1508A8A0 the reference uses addu $s7,$t8,$s0. A plain if swaps the two and scores 75.
+                if (aiStates[i] == 1 || aimTicks[i] >= 0x1E) {
                     goto targeted;
                 }
                 state = actor->scriptKey;
@@ -1771,7 +1772,7 @@ s32 bot_table_update(void) {
                 gBotTable->aimSide[i] += (gBotTable->wantedAimSide[i] - gBotTable->aimSide[i]) >> 2;
                 gBotTable->aimDrop[i] += (gBotTable->wantedAimDrop[i] - gBotTable->aimDrop[i]) >> 2;
                 if (bot_aim_at_target(i, targets[i] - 2, trigger, limit, gBotTable->aimSide[i], gBotTable->aimDrop[i]) != 0 &&
-                    modes[i] != 1) {
+                    aiStates[i] != 1) {
                     aimTicks[i] = 0;
                 }
                 if (fireTimers[i] == 0) {
@@ -1796,16 +1797,16 @@ s32 bot_table_update(void) {
             }
             hit = actor->moveFlags & 0x200;
             actor->moveFlags &= ~0x200;
-            if (hit || (inputs[i] & 0x80)) {
-                modes[i] = 0;
+            if (hit || (lastAttackers[i] & 0x80)) {
+                aiStates[i] = 0;
                 resets[i] = 1;
             }
-            if (((GameB4080TeamState *)actor->extension)->unk_1AC != 0) {
-                timers25C[i] = 20;
+            if (((BotActorExtension *)actor->extension)->onFire != 0) {
+                stateTimers[i] = 20;
             }
         } else {
-            links[i] = 0;
-            zones[i] = -1;
+            health[i] = 0;
+            pathGroups[i] = -1;
         }
     }
     gBotTable->seenInactiveMask = seenMask;
@@ -1826,39 +1827,39 @@ s32 bot_table_update(void) {
 
             if (entry->team == 0) {
                 hud_queue_layout_at((s32)(gViews[index].left + half), (s32)(gViews[index].top + 6.0f), 1, (u8 *)"%d",
-                              timers1574[index] / 60);
+                              beachTimers[index] / 60);
             }
         }
     }
     return result;
 }
 
-s16 player_get_team_kills(s32 arg0) {
-    if (arg0 >= gPlayerCount) {
+s16 player_get_team_kills(s32 player) {
+    if (player >= gPlayerCount) {
         return 0;
     }
-    return gMenuState->players[arg0].teamKills;
+    return gMenuState->players[player].teamKills;
 }
 
-void player_clear_team_kills(s32 arg0) {
-    if (arg0 < gPlayerCount) {
-        gMenuState->players[arg0].teamKills = 0;
+void player_clear_team_kills(s32 player) {
+    if (player < gPlayerCount) {
+        gMenuState->players[player].teamKills = 0;
     }
 }
-void bot_add_danger_area(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+void bot_add_danger_area(f32 x, f32 y, f32 z, f32 radius) {
     s32 i;
 
     if (gBotTable != NULL) {
-        if (gBotTable->pointCount < 8) {
-            i = gBotTable->pointCount++;
-            gBotTable->points[i].x = arg0;
-            gBotTable->points[i].y = arg1;
-            gBotTable->points[i].z = arg2;
-            gBotTable->points[i].radiusSq = arg3 * arg3;
+        if (gBotTable->dangerAreaCount < 8) {
+            i = gBotTable->dangerAreaCount++;
+            gBotTable->dangerAreas[i].x = x;
+            gBotTable->dangerAreas[i].y = y;
+            gBotTable->dangerAreas[i].z = z;
+            gBotTable->dangerAreas[i].radiusSq = radius * radius;
         }
     }
 }
-typedef struct GameB4080FloodState {
+typedef struct BotExitSearch {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 z;
     /* 0x08 */ f32 radiusSq;
@@ -1866,24 +1867,24 @@ typedef struct GameB4080FloodState {
     /* 0x2C */ s16 count;
     /* 0x2E */ u8 nodes[8];
     /* 0x36 */ u8 visited[0x20];
-} GameB4080FloodState;
+} BotExitSearch;
 
-void path_find_exits_from_area(u8 arg0, GameB4080FloodState *state) {
+void path_find_exits_from_area(u8 nodeIndex, BotExitSearch *state) {
     PathNode *node;
     s32 i;
     u8 link;
     f32 dx;
     f32 dz;
 
-    state->visited[arg0 >> 3] |= 1 << (arg0 & 3);
-    node = &gPathNodes[arg0];
+    state->visited[nodeIndex >> 3] |= 1 << (nodeIndex & 3);
+    node = &gPathNodes[nodeIndex];
     dx = (f32)node->pos[0] - state->x;
     dz = (f32)node->pos[2] - state->z;
     // RULE-EXCEPTION: reused local dz, the reference sums into dz's register (1508B34C add.s $fv1, $ft0, $ft1)
     dz = dx * dx + dz * dz;
     if (state->radiusSq < dz) {
         if (state->count < 8) {
-            state->nodes[state->count] = arg0;
+            state->nodes[state->count] = nodeIndex;
             state->distSq[state->count] = dz;
             state->count++;
         }
@@ -1918,19 +1919,19 @@ void bots_find_danger_exits(void) {
     f32 z;
     f32 dx;
     f32 dz;
-    GameB4080FloodState search;
-    BotPoint *entries;
+    BotExitSearch search;
+    BotDangerArea *entries;
     // RULE-EXCEPTION: frame, the reference reserves a home at 0xa4 that no instruction touches; without this local the frame is 0x138 not 0x140 (score 229)
     f32 dy;
 
     nodes = gBotTable->exitNodes;
-    entries = gBotTable->points;
+    entries = gBotTable->dangerAreas;
     for (i = 0; i < gPlayerCountWithBots; i++) {
         if (nodes[i] != -1) {
             nodes[i] = -2;
         }
     }
-    for (i = 0; i < gBotTable->pointCount; i++) {
+    for (i = 0; i < gBotTable->dangerAreaCount; i++) {
         searched = 0;
         search.radiusSq = entries[i].radiusSq;
         x = entries[i].x;
@@ -1973,7 +1974,7 @@ void bots_find_danger_exits(void) {
                     if (closest != 0xFF) {
                         point = &gPathNodes[closest];
                         if (nodes[actorIndex] != -2) {
-                            gBotTable->unk_5C[actorIndex] = 1;
+                            gBotTable->pendingResets[actorIndex] = 1;
                         }
                         nodes[actorIndex] = point->id;
                     }
@@ -1986,7 +1987,7 @@ void bots_find_danger_exits(void) {
             nodes[i] = -1;
         }
     }
-    gBotTable->pointCount = 0;
+    gBotTable->dangerAreaCount = 0;
 }
 s32 bot_update_sight(s32, s32);
 
@@ -2151,7 +2152,7 @@ s32 bot_assign_team_targets(void) {
     s32 k;
     s32 weight;
     s32 end;
-    s32 *modes;
+    s32 *rolesOrRoutes;
     s32 *health;
     s32 *chosenCosts;
     s32 *chosenTargets;
@@ -2160,7 +2161,7 @@ s32 bot_assign_team_targets(void) {
 
     player = gBotTable->currentPlayer;
     count = gBotTable->playerCount;
-    modes = gBotTable->unk_15C;
+    rolesOrRoutes = gBotTable->rolesOrRoutes;
     health = gBotTable->health;
     teams = gBotTable->teams;
     chosenCosts = gBotTable->chosenTargetCosts;
@@ -2176,7 +2177,7 @@ s32 bot_assign_team_targets(void) {
         for (i = 0; i < count; i++) {
             // RULE-EXCEPTION: reuse, k holds the mode flag before the row scan (0x1508C004 or a0,zero,zero / 0x1508C018 li a0,1 share the scan index's $a0); a separate flag local scores 289 (frame 0xb0 -> 0xb8); reusing end/weight instead scores 160/125
             k = 0;
-            if (modes[i] == 2 || modes[i] == 3) {
+            if (rolesOrRoutes[i] == 2 || rolesOrRoutes[i] == 3) {
                 k = 1;
             }
             if ((k && pass == 0) || (!k && pass != 0)) {
@@ -2214,45 +2215,45 @@ s32 bot_assign_team_targets(void) {
     }
     return 0;
 }
-s32 func_1508C194(s32 arg0) {
+s32 event_match_command_8_stub(s32 firstArgument) {
     return 0;
 }
-typedef struct GameB4080SightInner {
-    u8 pad0[0x75];
-    u8 kind75;
-    u8 pad76[0xE];
-    u8 flag84;
-    u8 pad85[0x8F];
-    s16 height114;
-} GameB4080SightInner;
+typedef struct BotSightExtension {
+    u8 unk_0[0x75];
+    u8 availableAction;
+    u8 unk_76[0xE];
+    u8 computerControlled;
+    u8 unk_85[0x8F];
+    s16 height;
+} BotSightExtension;
 
-typedef struct GameB4080SightActor {
-    s32 type;
-    u8 pad4[0x10];
+typedef struct BotSightActor {
+    s32 interactionState;
+    u8 unk_4[0x10];
     f32 x;
     f32 y;
     f32 z;
-    u8 pad20[0x184];
-    s16 pointX;
-    s16 pointY;
-    s16 pointZ;
-    u8 pad1AA[0x172];
-    GameB4080SightInner *inner;
-} GameB4080SightActor;
+    u8 unk_20[0x184];
+    s16 boxFrontX;
+    s16 boxFrontY;
+    s16 boxFrontZ;
+    u8 unk_1AA[0x172];
+    BotSightExtension *extension;
+} BotSightActor;
 
 void *actor_find_by_spawn_index(s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 path_links_find_crossing(f32, f32, f32, f32, f32);
 
-void bot_test_sight(s32 arg0, s32 arg1) {
+void bot_test_sight(s32 actorA, s32 actorB) {
     s32 blocked;
     s32 seen;
-    GameB4080SightActor *from;
-    GameB4080SightActor *to;
-    s32 fromFlag;
-    s32 toFlag;
-    GameB4080SightInner *fromInner;
+    BotSightActor *from;
+    BotSightActor *to;
+    s32 fromBot;
+    s32 toBot;
+    BotSightExtension *fromExtension;
     f32 distance;
     f32 hitX;
     f32 hitY;
@@ -2267,41 +2268,41 @@ void bot_test_sight(s32 arg0, s32 arg1) {
 
     seen = 0;
     blocked = 0;
-    from = actor_find_by_spawn_index(arg0 & 0xFFFF0FFF);
-    to = actor_find_by_spawn_index(arg1 & 0xFFFF0FFF);
+    from = actor_find_by_spawn_index(actorA & 0xFFFF0FFF);
+    to = actor_find_by_spawn_index(actorB & 0xFFFF0FFF);
     if (from != NULL && to != NULL) {
         x0 = from->x;
         z0 = from->z;
-        fromInner = from->inner;
-        fromFlag = fromInner->flag84;
-        if (fromFlag) {
-            y0 = from->y + fromInner->height114 * 0.75f;
-            if ((fromInner->kind75 & 0x7F) == 9) {
+        fromExtension = from->extension;
+        fromBot = fromExtension->computerControlled;
+        if (fromBot) {
+            y0 = from->y + fromExtension->height * 0.75f;
+            if ((fromExtension->availableAction & 0x7F) == 9) {
                 y0 -= 50.0f;
             }
-        } else if (from->type == 0x1F) {
+        } else if (from->interactionState == 0x1F) {
             y0 = from->y + 80.0f;
-        } else if (to->inner->flag84 && gBotNodeAimThresholds[gBotSkill] != -1) {
-            x0 = from->pointX;
-            y0 = from->pointY;
-            z0 = from->pointZ;
+        } else if (to->extension->computerControlled && gBotNodeAimThresholds[gBotSkill] != -1) {
+            x0 = from->boxFrontX;
+            y0 = from->boxFrontY;
+            z0 = from->boxFrontZ;
         } else {
             y0 = from->y + 40.0f;
         }
         x1 = to->x;
         z1 = to->z;
-        toFlag = to->inner->flag84;
-        if (toFlag) {
-            y1 = to->y + to->inner->height114 * 0.75f;
-            if ((to->inner->kind75 & 0x7F) == 9) {
+        toBot = to->extension->computerControlled;
+        if (toBot) {
+            y1 = to->y + to->extension->height * 0.75f;
+            if ((to->extension->availableAction & 0x7F) == 9) {
                 y1 -= 50.0f;
             }
-        } else if (to->type == 0x1F) {
+        } else if (to->interactionState == 0x1F) {
             y1 = to->y + 80.0f;
-        } else if (fromFlag && gBotNodeAimThresholds[gBotSkill] != -1) {
-            x1 = to->pointX;
-            y1 = to->pointY;
-            z1 = to->pointZ;
+        } else if (fromBot && gBotNodeAimThresholds[gBotSkill] != -1) {
+            x1 = to->boxFrontX;
+            y1 = to->boxFrontY;
+            z1 = to->boxFrontZ;
         } else {
             y1 = to->y + 40.0f;
         }
@@ -2319,15 +2320,15 @@ void bot_test_sight(s32 arg0, s32 arg1) {
         }
     }
     if (blocked) {
-        gBotTable->sightMasks[arg0] |= 1 << arg1;
-        gBotTable->sightMasks[arg1] |= 1 << arg0;
+        gBotTable->sightMasks[actorA] |= 1 << actorB;
+        gBotTable->sightMasks[actorB] |= 1 << actorA;
     }
     if (seen) {
-        gBotTable->sightMasks[arg0] |= 0x10000 << arg1;
-        gBotTable->sightMasks[arg1] |= 0x10000 << arg0;
+        gBotTable->sightMasks[actorA] |= 0x10000 << actorB;
+        gBotTable->sightMasks[actorB] |= 0x10000 << actorA;
     }
 }
-s32 bot_update_sight(s32 arg0, s32 arg1) {
+s32 bot_update_sight(s32 player, s32 pairCount) {
     u8 a;
     u8 b;
     u8 team;
@@ -2348,7 +2349,7 @@ s32 bot_update_sight(s32 arg0, s32 arg1) {
     a = gBotTable->sightActorA;
     b = gBotTable->sightActorB;
     ids = gBotTable->teams;
-    if (arg1 != 0) {
+    if (pairCount != 0) {
         for (i = 0; i < gPlayerCount; i++) {
             ox = gActors[i].x_position;
             // The reference copies the 0x14 load for both (0x1508C664/0x1508C668 mov.s).
@@ -2387,7 +2388,7 @@ s32 bot_update_sight(s32 arg0, s32 arg1) {
             }
         }
     }
-    while (arg1 != 0) {
+    while (pairCount != 0) {
         team = gActors[a].team;
         count = 0;
         do {
@@ -2407,11 +2408,11 @@ s32 bot_update_sight(s32 arg0, s32 arg1) {
         } while (count < 64 && ((gPlayersOutMask & bits) ||
                                 team == gActors[b].team));
         bot_test_sight(a, b);
-        arg1--;
+        pairCount--;
     }
     gBotTable->sightActorA = a;
     gBotTable->sightActorB = b;
-    return gBotTable->sightMasks[arg0];
+    return gBotTable->sightMasks[player];
 }
 
 s32 bot_get_next_index(void) {
@@ -2451,48 +2452,48 @@ s8 bot_get_next_player(void) {
     }
     return gBotTable->playerCursor;
 }
-typedef struct GameB4080CameraLink {
+typedef struct BotAimExtension {
     u8 unk_00[0x78];
-    u8 kind;
+    u8 currentAction;
     u8 unk_79[0xC];
     s8 stickX;
     s8 stickY;
     u8 unk_87[3];
-    u16 buttons;
-    s16 held;
-    s8 mode;
-    s8 latch;
+    u16 heldButtons;
+    s16 pressedButtons;
+    s8 heldButtonsTicks;
+    s8 pressedButtonsTicks;
     f32 pitch;
     u8 unk_94[0xAC];
-    f32 height;
+    f32 viewOriginY;
     u8 unk_144[0x28];
-    f32 angles[2];
-    f32 previous[2];
-} GameB4080CameraLink;
+    f32 viewAngles[2];
+    f32 viewAngleTargets[2];
+} BotAimExtension;
 
-typedef struct GameB4080CameraTarget {
-    s32 type;
+typedef struct BotAimTarget {
+    s32 interactionState;
     u8 unk_04[0x10];
     f32 x;
     f32 y;
     f32 z;
     u8 unk_20[0xC];
-    f32 aimX;
+    f32 previousX;
     u8 unk_30[4];
-    f32 aimZ;
+    f32 previousZ;
     u8 unk_38[0x16C];
-    s16 nodeX;
-    s16 nodeY;
-    s16 nodeZ;
-} GameB4080CameraTarget;
+    s16 boxFrontX;
+    s16 boxFrontY;
+    s16 boxFrontZ;
+} BotAimTarget;
 
 f32 sinf(f32);
 void math_wrap_degrees_in_place(f32 *);
 void aimed_stream_send_speed(Actor *, f32);
 f32 math_wrap_degrees(f32);
 
-s32 bot_aim_at_target(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    GameB4080CameraTarget *target;
+s32 bot_aim_at_target(s32 player, s32 targetIndex, s32 trigger, s32 aimAtNode, s32 offsetSide, s32 offsetDrop) {
+    BotAimTarget *target;
     f32 amount;
     f32 dx;
     f32 dy;
@@ -2522,9 +2523,9 @@ s32 bot_aim_at_target(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
 
     headAim = 1;
     turned = 0;
-    actor = &gActors[arg0];
+    actor = &gActors[player];
     aspect = gViews->baseFovY / gViews->baseFovX;
-    if (arg1 != -1) {
+    if (targetIndex != -1) {
         vehicle = actor->camera;
         if (vehicle != NULL) {
             hasVehicle = 1;
@@ -2535,7 +2536,7 @@ s32 bot_aim_at_target(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
         if (kind == 9 || kind == 0x38 || kind == 0x15) {
             hasVehicle = 0;
         }
-        target = actor_find_by_spawn_index(arg1 & 0xFFFF0FFF);
+        target = actor_find_by_spawn_index(targetIndex & 0xFFFF0FFF);
         if (target == NULL) {
             return 1;
         }
@@ -2555,11 +2556,11 @@ s32 bot_aim_at_target(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
             mode = 2;
         }
         if (kind == 3) {
-            arg3 = 0;
+            aimAtNode = 0;
         }
         height = 40.0f;
-        if (target->type == 0x1F) {
-            arg3 = 0;
+        if (target->interactionState == 0x1F) {
+            aimAtNode = 0;
             height = 80.0f;
         }
         dx = 0.0f;
@@ -2589,43 +2590,43 @@ s32 bot_aim_at_target(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
                 dz = target->z - actor->z_position;
                 dy = target->y - actor->y_position;
                 amount = sqrtf(dx * dx + dy * dy + dz * dz) * amount / gBotTable->frameTime;
-                dx = (target->x - target->aimX) * amount;
-                dz = (target->z - target->aimZ) * amount;
+                dx = (target->x - target->previousX) * amount;
+                dz = (target->z - target->previousZ) * amount;
             }
         }
-        if (arg3 == 0) {
-            dx = target->x + dx - gBotTable->aimX[arg0];
-            dz = target->z + dz - gBotTable->aimZ[arg0];
+        if (aimAtNode == 0) {
+            dx = target->x + dx - gBotTable->aimX[player];
+            dz = target->z + dz - gBotTable->aimZ[player];
         } else {
-            dx = target->nodeX + dx - gBotTable->aimX[arg0];
-            dz = target->nodeZ + dz - gBotTable->aimZ[arg0];
+            dx = target->boxFrontX + dx - gBotTable->aimX[player];
+            dz = target->boxFrontZ + dz - gBotTable->aimZ[player];
         }
-        speed = gBotTable->aimRate[arg0] * gFrameTicks;
+        speed = gBotTable->aimRate[player] * gFrameTicks;
         if (kind == 3) {
             speed = 1.0f;
-            arg5 = 0;
-            arg4 = 0;
+            offsetDrop = 0;
+            offsetSide = 0;
         }
         if (speed > 1.0f) {
             speed = 1.0f;
         }
-        gBotTable->aimX[arg0] += dx * speed;
-        gBotTable->aimZ[arg0] += dz * speed;
-        dx = gBotTable->aimX[arg0] - actor->x_position;
-        dz = gBotTable->aimZ[arg0] - actor->z_position;
+        gBotTable->aimX[player] += dx * speed;
+        gBotTable->aimZ[player] += dz * speed;
+        dx = gBotTable->aimX[player] - actor->x_position;
+        dz = gBotTable->aimZ[player] - actor->z_position;
         dist = sqrtf(dx * dx + dz * dz);
         if (dist < 1.0f) {
             dist = 1.0f;
         } else {
             f32 oldDx;
 
-            if ((dist < 100.0f || kind == 3) && arg5 != 0) {
-                arg5 = 0;
-                if (arg4 == 0) {
-                    arg4 = 50;
+            if ((dist < 100.0f || kind == 3) && offsetDrop != 0) {
+                offsetDrop = 0;
+                if (offsetSide == 0) {
+                    offsetSide = 50;
                 }
             }
-            side = arg4;
+            side = offsetSide;
             if (kind == 9) {
                 side *= 1.25f;
             }
@@ -2636,7 +2637,7 @@ s32 bot_aim_at_target(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
         }
         wanted = (u32)math_heading(dx, -dz, 0) * 0.005493164f;
         if (kind != 3) {
-            current = ((GameB4080CameraLink *)actor->extension)->angles[0];
+            current = ((BotAimExtension *)actor->extension)->viewAngles[0];
         } else {
             current = actor->yaw - 90.0f;
         }
@@ -2650,17 +2651,17 @@ s32 bot_aim_at_target(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
         if (yawDiff > 45.0f || yawDiff < -45.0f) {
             turned = 1;
         }
-        if (arg3 == 0) {
-            rise = target->y + height - arg5 - gBotTable->aimY[arg0];
+        if (aimAtNode == 0) {
+            rise = target->y + height - offsetDrop - gBotTable->aimY[player];
         } else {
-            rise = (f32)target->nodeY - arg5 - gBotTable->aimY[arg0];
+            rise = (f32)target->boxFrontY - offsetDrop - gBotTable->aimY[player];
         }
-        gBotTable->aimY[arg0] += rise * speed;
+        gBotTable->aimY[player] += rise * speed;
         // RULE-EXCEPTION: reuse, rise holds both height offsets (0x1508D128 and 0x1508D15C sub.s $fa1 use the argument register of 0x1508D1A8); passing the second one directly scores 1305
-        rise = ((GameB4080CameraLink *)actor->extension)->height - gBotTable->aimY[arg0];
+        rise = ((BotAimExtension *)actor->extension)->viewOriginY - gBotTable->aimY[player];
         wanted = (u32)math_heading(dist, rise, 0) * 0.005493164f;
         // RULE-EXCEPTION: reuse, current holds the pitch heading here as it held the yaw heading above (0x1508D1F4 lwc1 $fa1,0x170($t6) takes the same register); a separate local scores 4322
-        current = ((GameB4080CameraLink *)actor->extension)->angles[1];
+        current = ((BotAimExtension *)actor->extension)->viewAngles[1];
         while (wanted > 180.0f) {
             wanted -= 360.0f;
         }
@@ -2698,27 +2699,29 @@ s32 bot_aim_at_target(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
             pitch = 0.0f;
         }
         if (headAim) {
-            out = &((GameB4080CameraLink *)actor->extension)->pitch;
-            ((GameB4080CameraLink *)actor->extension)->angles[0] -= yawDiff;
-            ((GameB4080CameraLink *)actor->extension)->angles[1] = wanted;
-            math_wrap_degrees_in_place(((GameB4080CameraLink *)actor->extension)->angles);
-            ((GameB4080CameraLink *)actor->extension)->previous[0] = ((GameB4080CameraLink *)actor->extension)->angles[0];
-            ((GameB4080CameraLink *)actor->extension)->previous[1] = ((GameB4080CameraLink *)actor->extension)->angles[1];
-            ((GameB4080CameraLink *)actor->extension)->stickX = 0;
-            ((GameB4080CameraLink *)actor->extension)->stickY = 0;
+            out = &((BotAimExtension *)actor->extension)->pitch;
+            ((BotAimExtension *)actor->extension)->viewAngles[0] -= yawDiff;
+            ((BotAimExtension *)actor->extension)->viewAngles[1] = wanted;
+            math_wrap_degrees_in_place(((BotAimExtension *)actor->extension)->viewAngles);
+            ((BotAimExtension *)actor->extension)->viewAngleTargets[0] =
+                ((BotAimExtension *)actor->extension)->viewAngles[0];
+            ((BotAimExtension *)actor->extension)->viewAngleTargets[1] =
+                ((BotAimExtension *)actor->extension)->viewAngles[1];
+            ((BotAimExtension *)actor->extension)->stickX = 0;
+            ((BotAimExtension *)actor->extension)->stickY = 0;
         } else if (hasVehicle) {
             out = &vehicle->targetFovOffsetX;
             vehicle->controller->stick_x = yaw;
             vehicle->controller->stick_y = -pitch;
         } else {
-            out = &((GameB4080CameraLink *)actor->extension)->pitch;
-            ((GameB4080CameraLink *)actor->extension)->stickX = yaw;
-            ((GameB4080CameraLink *)actor->extension)->stickY = -pitch;
+            out = &((BotAimExtension *)actor->extension)->pitch;
+            ((BotAimExtension *)actor->extension)->stickX = yaw;
+            ((BotAimExtension *)actor->extension)->stickY = -pitch;
         }
         if (mode != 0) {
             if (kind == 0x1B) {
-                if (tilt < -50.0f && (gBotTable->sightMasks[arg0] & (0x10001 << arg1))) {
-                    ((GameB4080CameraLink *)actor->extension)->buttons |= 0x2000;
+                if (tilt < -50.0f && (gBotTable->sightMasks[player] & (0x10001 << targetIndex))) {
+                    ((BotAimExtension *)actor->extension)->heldButtons |= 0x2000;
                     actor->extension->heldButtonsTicks = 2;
                 }
             } else if (kind == 3) {
@@ -2733,46 +2736,46 @@ s32 bot_aim_at_target(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
                     rate = 1.0f;
                 }
                 rate = rate * 0.025690002f + 0.017241f;
-                ((GameB4080CameraLink *)actor->extension)->stickY = 0;
-                ((GameB4080CameraLink *)actor->extension)->stickX = 0;
+                ((BotAimExtension *)actor->extension)->stickY = 0;
+                ((BotAimExtension *)actor->extension)->stickX = 0;
                 actor->moveAngle -= (s32)(yaw * 16.0f);
                 actor->facingAngle = actor->moveAngle;
                 actor->yaw = (s16)(actor->facingAngle + 0x4000) * 0.005493164f;
                 aimed_stream_send_speed(actor, rate);
-            } else if (gBotTable->fireTimers[arg0] >= 0) {
-                ((GameB4080CameraLink *)actor->extension)->buttons = 0x2000;
+            } else if (gBotTable->fireTimers[player] >= 0) {
+                ((BotAimExtension *)actor->extension)->heldButtons = 0x2000;
                 if (mode == 1) {
                     actor->extension->heldButtonsTicks = 2;
-                    if (gBotFireHoldLimits[gBotSkill] < gBotTable->fireTimers[arg0]) {
-                        ((GameB4080CameraLink *)actor->extension)->buttons &= ~0x2000;
+                    if (gBotFireHoldLimits[gBotSkill] < gBotTable->fireTimers[player]) {
+                        ((BotAimExtension *)actor->extension)->heldButtons &= ~0x2000;
                         actor->extension->heldButtonsTicks = 0;
                     }
                 } else if (mode == 2) {
-                    if (arg2 != 0) {
+                    if (trigger != 0) {
                         actor->extension->heldButtonsTicks = 10;
                     } else {
-                        ((GameB4080CameraLink *)actor->extension)->buttons &= ~0x2000;
+                        ((BotAimExtension *)actor->extension)->heldButtons &= ~0x2000;
                     }
                 } else {
                     actor->extension->heldButtonsTicks = 2;
                 }
             }
-        } else if (arg2 != 0) {
+        } else if (trigger != 0) {
             if (held) {
-                ((GameB4080CameraLink *)actor->extension)->held = 0;
-                ((GameB4080CameraLink *)actor->extension)->buttons = 0;
+                ((BotAimExtension *)actor->extension)->pressedButtons = 0;
+                ((BotAimExtension *)actor->extension)->heldButtons = 0;
             } else {
-                ((GameB4080CameraLink *)actor->extension)->held = 0x2000;
+                ((BotAimExtension *)actor->extension)->pressedButtons = 0x2000;
                 actor->extension->pressedButtonsTicks = 1;
             }
         } else if (held) {
             if (vehicle != NULL) {
                 vehicle->controller->button |= 0x2000;
             }
-            ((GameB4080CameraLink *)actor->extension)->buttons = 0x2000;
+            ((BotAimExtension *)actor->extension)->heldButtons = 0x2000;
             actor->extension->heldButtonsTicks = 2;
         }
-        ((GameB4080CameraLink *)actor->extension)->buttons |= 0x10;
+        ((BotAimExtension *)actor->extension)->heldButtons |= 0x10;
         actor->extension->heldButtonsTicks = 1;
         *out += (tilt - *out) * 0.125f;
         if (hasVehicle) {
@@ -2784,17 +2787,17 @@ s32 bot_aim_at_target(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
     }
     return turned;
 }
-typedef struct GameB4080TargetState {
-    u8 pad0[0x129];
-    s8 target129;
-    s8 active12A;
-} GameB4080TargetState;
+typedef struct BotFireExtension {
+    u8 unk_0[0x129];
+    s8 targetIndex;
+    s8 aimError;
+} BotFireExtension;
 
 void player_run_script_command(s32, s32, s32);
 f32 random_fraction(void);
 
 // RULE-EXCEPTION: falling off the end, s32 matches the game_CB3D0.c caller prototype and the reference leaves $v0 unset after 0x1508D9AC; return 0 at the end scores 610
-s32 bot_update_fire(s32 arg0) {
+s32 bot_update_fire(s32 player) {
     s32 *targets;
     s32 *timers;
     s32 index;
@@ -2808,9 +2811,9 @@ s32 bot_update_fire(s32 arg0) {
 
     targets = gBotTable->targetActors;
     timers = gBotTable->fireTimers;
-    self = &gActors[arg0];
-    ((GameB4080TargetState *)self->extension)->target129 = targets[arg0];
-    index = targets[arg0];
+    self = &gActors[player];
+    ((BotFireExtension *)self->extension)->targetIndex = targets[player];
+    index = targets[player];
     if (index < 0) {
         return 0;
     }
@@ -2827,16 +2830,16 @@ s32 bot_update_fire(s32 arg0) {
     }
     // RULE-EXCEPTION: once-used copy, limit takes $v1 for lh v1 at 0x1508D950 (and lui v1 at 0x1508D888); the inline lookup scores 584 (first diff 0x1508D854 lui a3)
     limit = gBotFireDelays[gBotSkill * 3 + range];
-    if (limit < timers[arg0]) {
-        timers[arg0] = 0;
-        if (gBotTable->sightMasks[arg0] & (0x10000 << targets[arg0])) {
-            player_run_script_command(arg0, 0x61, 0x2000);
+    if (limit < timers[player]) {
+        timers[player] = 0;
+        if (gBotTable->sightMasks[player] & (0x10000 << targets[player])) {
+            player_run_script_command(player, 0x61, 0x2000);
         }
     }
-    if (timers[arg0] == 0) {
-        ((GameB4080TargetState *)self->extension)->active12A = 0;
+    if (timers[player] == 0) {
+        ((BotFireExtension *)self->extension)->aimError = 0;
         if (gBotAccuracyChances[gBotSkill] < (s32)(random_fraction() * 100.0f)) {
-            ((GameB4080TargetState *)self->extension)->active12A = 1;
+            ((BotFireExtension *)self->extension)->aimError = 1;
         }
     }
 }
@@ -2861,7 +2864,7 @@ s32 match_items_init(void) {
         sixth[i] = 0;
     }
 }
-s32 match_item_drop(s32 arg0, s32 arg1) {
+s32 match_item_drop(s32 player, s32 dropMode) {
     Actor *actor;
     s32 current;
     s32 value;
@@ -2869,18 +2872,18 @@ s32 match_item_drop(s32 arg0, s32 arg1) {
     if (gBotTable == NULL) {
         return 0;
     }
-    current = gBotTable->heldItems[arg0];
+    current = gBotTable->heldItems[player];
     if (current >= 0) {
-        if (arg1 < 0) {
+        if (dropMode < 0) {
             return 1;
         }
-        gBotTable->heldItems[arg0] = -1;
+        gBotTable->heldItems[player] = -1;
         if (!(gBotTable->itemFlags[current] & 2)) {
             gBotTable->itemOwners[current] = -1;
             gBotTable->itemPlaces[current] = -1;
-            actor = &gActors[arg0];
+            actor = &gActors[player];
             value = gBotTable->itemReturnTime;
-            if (arg1 == 1) {
+            if (dropMode == 1) {
                 gBotTable->dropTimers[current] = 300;
                 gBotTable->dropX[current] = actor->x_position;
                 gBotTable->dropY[current] = actor->y_position + 50.0f;
@@ -2892,32 +2895,32 @@ s32 match_item_drop(s32 arg0, s32 arg1) {
     }
     return 0;
 }
-typedef struct GameB4080PlayerState {
-    u8 pad0[0x75];
-    u8 field75;
-    u8 pad76[2];
-    s8 field78;
-    u8 pad79[0xA1];
-    u8 field11A;
-    u8 pad11B[0xD];
+typedef struct MatchItemExtension {
+    u8 unk_0[0x75];
+    u8 availableAction;
+    u8 unk_76[2];
+    s8 currentAction;
+    u8 unk_79[0xA1];
+    u8 actionStage;
+    u8 unk_11B[0xD];
     u8 matchItemFlags;
-    u8 pad129[3];
+    u8 unk_129[3];
     s16 matchItemCharge;
-    u8 pad12E[0x6C];
-    u8 field19A;
-    u8 field19B;
-} GameB4080PlayerState;
+    u8 unk_12E[0x6C];
+    u8 grenadeCount;
+    u8 grenadeThrowStage;
+} MatchItemExtension;
 
-typedef struct GameB4080Marker {
-    u8 pad0[0x10];
+typedef struct MatchItemMarker {
+    u8 unk_0[0x10];
     s16 x;
     s16 y;
     s16 z;
-    u8 pad16[0x58];
-    s8 field6E;
-    u8 pad6F[0x11];
-    s32 owner;
-} GameB4080Marker;
+    u8 unk_16[0x58];
+    s8 disabled;
+    u8 unk_6F[0x11];
+    s32 ownerPlusOne;
+} MatchItemMarker;
 
 void actor_start_pulsing_tint(Actor *, s32, s32, s32, s32, s32);
 void actor_end_pulsing_tint(Actor *);
@@ -2945,7 +2948,7 @@ s32 match_items_update(void) {
     f32 x;
     f32 y;
     f32 z;
-    GameB4080Marker *marker;
+    MatchItemMarker *marker;
     s32 value;
     s32 node;
     s32 *assigned;
@@ -3027,17 +3030,17 @@ s32 match_items_update(void) {
                 }
                 actor->extension->matchItemFlags = next;
                 if (next == 1) {
-                    ((GameB4080PlayerState *)actor->extension)->matchItemCharge = 600;
+                    ((MatchItemExtension *)actor->extension)->matchItemCharge = 600;
                 } else if (next == 0x80) {
-                    ((GameB4080PlayerState *)actor->extension)->matchItemCharge = 1800;
+                    ((MatchItemExtension *)actor->extension)->matchItemCharge = 1800;
                     actor_start_pulsing_tint(actor, 0, 0, 0xFF, 0xBF, 4);
                 } else if (next == 0x10) {
-                    ((GameB4080PlayerState *)actor->extension)->matchItemCharge = 3;
+                    ((MatchItemExtension *)actor->extension)->matchItemCharge = 3;
                 }
             } else {
                 player_force_context_action(i, 1, next, 0);
                 if (next == 0 && prev != 3) {
-                    ((GameB4080PlayerState *)actor->extension)->field78 = 0;
+                    ((MatchItemExtension *)actor->extension)->currentAction = 0;
                 }
                 if (prev == 0x20) {
                     player_run_script_command(i, 0x45, 4);
@@ -3131,7 +3134,7 @@ s32 match_items_update(void) {
             timers[i] -= gFrameTicks;
             if (timers[i] <= 0) {
                 timers[i] = 0;
-                marker->field6E = 0;
+                marker->disabled = 0;
                 if (delays[i] != 0) {
                     marker->x = posX[i];
                     marker->y = posY[i];
@@ -3164,9 +3167,9 @@ s32 match_items_update(void) {
                 }
             }
         } else if (timers[i] == 0) {
-            target = marker->owner - 1;
+            target = marker->ownerPlusOne - 1;
             if (target != -1) {
-                marker->owner = 0;
+                marker->ownerPlusOne = 0;
                 if (items[i] == 0x8AE) {
                     gActors[target].extension->grenade_count += 3;
                     if (gActors[target].extension->grenade_count >= 7) {
@@ -3184,10 +3187,10 @@ s32 match_items_update(void) {
                     }
                     delays[i] = 0;
                     assigned[target] = i;
-                    gBotTable->unk_5C[target] = 1;
+                    gBotTable->pendingResets[target] = 1;
                 }
                 if (gBotTable->tableId == 0xB9) {
-                    ((GameB4080PlayerState *)gActors[target].extension)->matchItemCharge = 600;
+                    ((MatchItemExtension *)gActors[target].extension)->matchItemCharge = 600;
                 }
                 if (gBotTable->tableId == 0xB8) {
                     u8 current;
@@ -3198,11 +3201,11 @@ s32 match_items_update(void) {
                     current = gActors[target].extension->matchItemFlags;
                     if (item == current) {
                         if (item == 1) {
-                            ((GameB4080PlayerState *)gActors[target].extension)->matchItemCharge = 600;
+                            ((MatchItemExtension *)gActors[target].extension)->matchItemCharge = 600;
                         } else if (item == 0x80) {
-                            ((GameB4080PlayerState *)gActors[target].extension)->matchItemCharge = 1800;
+                            ((MatchItemExtension *)gActors[target].extension)->matchItemCharge = 1800;
                         } else if (item == 0x10) {
-                            ((GameB4080PlayerState *)gActors[target].extension)->matchItemCharge = 3;
+                            ((MatchItemExtension *)gActors[target].extension)->matchItemCharge = 3;
                         }
                     }
                 }
@@ -3215,7 +3218,7 @@ s32 D_80087344[] = { 0, 0, 0 };
 /* Unreferenced by native code. */
 u8 D_80087350[] = { 0, 2, 4, 6, 8 };
 /* Read by game_DAFA0 (event_script_run). */
-u8 D_80087358[] = {
+u8 gEventOperandCountsPlusOne[] = {
     1, 4, 4, 4, 4, 4, 3, 3,
     3, 4, 4, 4, 4, 4, 3, 2,
     3, 3, 4, 4, 4, 4, 4, 4,
@@ -3227,8 +3230,8 @@ s32 gSceneGroupCount = 0;
 void func_1508E6C8(void) {
 
 }
-s32 bot_get_action_range(s32 arg0) {
-    switch (arg0) {
+s32 bot_get_action_range(s32 action) {
+    switch (action) {
     case 0x3F:
         return 0x708;
     case 0x14:
@@ -3263,9 +3266,9 @@ s32 bot_get_action_range(s32 arg0) {
         return 0x186A0;
     }
 }
-s32 player_action_get_attachment(s32 arg0) {
+s32 player_action_get_attachment(s32 action) {
     if (gBotTable->tableId != 0xB8) {
-        switch (arg0) {                             /* switch 1 */
+        switch (action) {                             /* switch 1 */
         case 0x14:                                  /* switch 1 */
             return 0x28;
         case 0x3F:                                  /* switch 1 */
@@ -3304,7 +3307,7 @@ s32 player_action_get_attachment(s32 arg0) {
             return -1;
         }
     } else {
-        switch (arg0) {                             /* switch 2; irregular */
+        switch (action) {                             /* switch 2; irregular */
         case 8:                                     /* switch 2 */
             return -1;
         case 1:                                     /* switch 2 */
@@ -3322,72 +3325,72 @@ void player_set_stat(s16, s16, s32);
 void actors_swap(Actor *, Actor *);
 
 /* Resource returned by task_get_script_bss for the current scene: per-slot actor links. */
-typedef struct GameB4080SlotLinks {
+typedef struct RaptorPlayerSlots {
     u8 unk_0[0x24B8];
-    s32 unk_24B8[9];
-    s32 unk_24DC[9];
-} GameB4080SlotLinks;
+    s32 playerRefs[9];
+    s32 playerIndices[9];
+} RaptorPlayerSlots;
 
-s32 player_take_over_bot(s32 arg0, s32 arg1) {
+s32 player_take_over_bot(s32 player, s32 bot) {
     Actor *actor;
-    s32 saved;
-    GameB4080SlotLinks *links;
+    s32 savedAttackCount;
+    RaptorPlayerSlots *links;
     // RULE-EXCEPTION: frame, the reference reserves a home at 0x40 that no instruction touches; without this local the frame is 0x48 not 0x50 (score 138)
-    Actor *otherActor;
-    u8 other;
+    Actor *linkedActor;
+    u8 linkedIndex;
 
-    if (gPlayersOutAlpha[arg0] >= 0x33) {
-        if (!(gPlayersOutFading & (1 << arg0))) {
-            actor = &gActors[arg0];
-            gPlayersOutFading |= 1 << arg0;
-            gPlayersOutMask &= ~(1 << arg0);
-            gPlayersOutMask |= 1 << arg1;
-            player_set_stat(arg0, 2, player_get_stat(arg1, 3));
-            player_set_stat(arg1, 2, 0);
+    if (gPlayersOutAlpha[player] >= 0x33) {
+        if (!(gPlayersOutFading & (1 << player))) {
+            actor = &gActors[player];
+            gPlayersOutFading |= 1 << player;
+            gPlayersOutMask &= ~(1 << player);
+            gPlayersOutMask |= 1 << bot;
+            player_set_stat(player, 2, player_get_stat(bot, 3));
+            player_set_stat(bot, 2, 0);
             if (gBotTable->seenInactiveMask != 0) {
-                gBotTable->seenInactiveMask &= ~(1 << arg0);
-                gBotTable->seenInactiveMask |= 1 << arg1;
+                gBotTable->seenInactiveMask &= ~(1 << player);
+                gBotTable->seenInactiveMask |= 1 << bot;
             }
             // RULE-EXCEPTION: always-true test on inline array pathGroups, asm 1508E9A0 beqz $t8 tests its address
             if (gBotTable->pathGroups) {
-                gBotTable->pathGroups[arg0] = gBotTable->pathGroups[arg1];
+                gBotTable->pathGroups[player] = gBotTable->pathGroups[bot];
             }
             // RULE-EXCEPTION: always-true test on inline array health, asm 1508E9D0 beqz $t7 tests its address
             if (gBotTable->health) {
-                gBotTable->health[arg0] = gBotTable->health[arg1];
+                gBotTable->health[player] = gBotTable->health[bot];
             }
             // RULE-EXCEPTION: always-true test on inline array lastAttacker, asm 1508E9F0 beqz $t6 tests its address
             if (gBotTable->lastAttacker) {
-                gBotTable->lastAttacker[arg0] = gBotTable->lastAttacker[arg1];
+                gBotTable->lastAttacker[player] = gBotTable->lastAttacker[bot];
             }
             // RULE-EXCEPTION: always-true test on inline array heldItems, asm 1508EA0C beqz $t8 tests its address
             if (gBotTable->heldItems) {
-                gBotTable->heldItems[arg0] = gBotTable->heldItems[arg1];
-                if (gBotTable->heldItems[arg0] >= 0) {
-                    gBotTable->itemOwners[gBotTable->heldItems[arg0]] = arg0;
+                gBotTable->heldItems[player] = gBotTable->heldItems[bot];
+                if (gBotTable->heldItems[player] >= 0) {
+                    gBotTable->itemOwners[gBotTable->heldItems[player]] = player;
                 }
             }
-            gBotTable->sightMasks[arg0] = gBotTable->sightMasks[arg1];
-            saved = actor->extension->attackCount;
-            actors_swap(&gActors[arg1], actor);
+            gBotTable->sightMasks[player] = gBotTable->sightMasks[bot];
+            savedAttackCount = actor->extension->attackCount;
+            actors_swap(&gActors[bot], actor);
             if (gLevel == LEVEL_WMP_RAPTOR && actor->carriedActor >= 0x64) {
-                other = actor->carriedActor - 0x64;
+                linkedIndex = actor->carriedActor - 0x64;
                 links = task_get_script_bss(gCurrentEventScriptKey);
                 if (links != NULL) {
                     s32 index = actor - gActors;
                     s32 slot;
 
-                    otherActor = &gActors[other];
-                    slot = otherActor->unique_id - 0x14;
+                    linkedActor = &gActors[linkedIndex];
+                    slot = linkedActor->unique_id - 0x14;
 
-                    links->unk_24B8[slot] = index | 0x2000;
-                    links->unk_24DC[slot] = index;
+                    links->playerRefs[slot] = index | 0x2000;
+                    links->playerIndices[slot] = index;
                 }
             }
             actor->extension->computerControlled = 0;
             actor->immune = 0x5A;
-            actor->extension->attackCount = saved;
-            ((GameB4080TeamState *)actor->extension)->unk_1AF = 0x40;
+            actor->extension->attackCount = savedAttackCount;
+            ((BotActorExtension *)actor->extension)->swayContactScale = 0x40;
             camera_place_on_actor(actor->camera, actor);
             gPlayersAlive++;
         }
@@ -3415,12 +3418,12 @@ void player_set_pressed_buttons_command(s32 player, s32 buttons) {
     event_script_command(1, spawnIndex | 0x2000, 0x61, buttons);
 }
 
-typedef struct GameB4080Group {
-    u16 unk0;
+typedef struct SceneGroupRecord {
+    u16 unk_0;
     u16 count;
-    s32 unk4;
+    s32 unk_4;
     u16 entries[8];
-} GameB4080Group;
+} SceneGroupRecord;
 
 s32 scene_group_find_other_member(u16 kind, u16 index, u16 otherKind) {
     u32 i;
@@ -3430,11 +3433,11 @@ s32 scene_group_find_other_member(u16 kind, u16 index, u16 otherKind) {
 
     key = (kind << 12) + index;
     for (i = 0; i < gSceneGroupCount; i++) {
-        for (j = 0; j < ((GameB4080Group *)gSceneGroups)[i].count; j++) {
-            if (key == ((GameB4080Group *)gSceneGroups)[i].entries[j]) {
-                for (k = 0; k < ((GameB4080Group *)gSceneGroups)[i].count; k++) {
-                    if (otherKind == (((GameB4080Group *)gSceneGroups)[i].entries[k] >> 12) && k != j) {
-                        return ((GameB4080Group *)gSceneGroups)[i].entries[k] & 0xFFF;
+        for (j = 0; j < ((SceneGroupRecord *)gSceneGroups)[i].count; j++) {
+            if (key == ((SceneGroupRecord *)gSceneGroups)[i].entries[j]) {
+                for (k = 0; k < ((SceneGroupRecord *)gSceneGroups)[i].count; k++) {
+                    if (otherKind == (((SceneGroupRecord *)gSceneGroups)[i].entries[k] >> 12) && k != j) {
+                        return ((SceneGroupRecord *)gSceneGroups)[i].entries[k] & 0xFFF;
                     }
                 }
                 return -1;
@@ -3466,11 +3469,11 @@ void scene_group_remove_by_member(u16 kind, u16 index) {
 
     key = (kind << 12) + index;
     for (i = 0; i < gSceneGroupCount; i++) {
-        for (j = 0; j < ((GameB4080Group *)gSceneGroups)[i].count; j++) {
-            if (((GameB4080Group *)gSceneGroups)[i].entries[j] == key) {
-                for (j = 0; j < ((GameB4080Group *)gSceneGroups)[i].count; j++) {
-                    operand = ((GameB4080Group *)gSceneGroups)[i].entries[j] & 0xFFF;
-                    switch (((GameB4080Group *)gSceneGroups)[i].entries[j] >> 12) {
+        for (j = 0; j < ((SceneGroupRecord *)gSceneGroups)[i].count; j++) {
+            if (((SceneGroupRecord *)gSceneGroups)[i].entries[j] == key) {
+                for (j = 0; j < ((SceneGroupRecord *)gSceneGroups)[i].count; j++) {
+                    operand = ((SceneGroupRecord *)gSceneGroups)[i].entries[j] & 0xFFF;
+                    switch (((SceneGroupRecord *)gSceneGroups)[i].entries[j] >> 12) {
                     case 2:
                         placed_object_remove(operand);
                         break;

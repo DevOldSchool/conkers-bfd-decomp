@@ -443,7 +443,7 @@ SkyCommand *sky_draw_face_tiles(SkyCommand *gdl, Vtx **vertices, s32 textureBase
                 texture = colIndex * rows + textureBase + rowIndex;
                 if (gSkyUseHarbourReturnTiles != 0 && gSceneHeader->selection == 1 && faceSlot == 2 && rowIndex >= 4 &&
                     rowIndex < 7 && colIndex >= 2 && colIndex < 4) {
-                    texture = (s32)&D_1673[(colIndex - 2) * 3 + rowIndex - 4];
+                    texture = (s32)&gSkyHarbourReturnFirstId[(colIndex - 2) * 3 + rowIndex - 4];
                 }
                 image = flat_asset_load(texture, NULL, 3, 0);
                 if (gSkyLoadBeyondLimit != 0 && rowIndex >= limit) {
@@ -489,7 +489,7 @@ SkyCommand *sky_draw_face_tiles(SkyCommand *gdl, Vtx **vertices, s32 textureBase
                 slot = count >> 2;
                 slots[slot].image = image;
                 slots[slot].index =
-                    *(colIndex * rows + rowIndex + faceSlot * cols * rows + (u8 *)D_800DBE80);
+                    *(colIndex * rows + rowIndex + faceSlot * cols * rows + (u8 *)gSkyData);
                 count += 4;
                 if (count == 16) {
                     gSPVertex(gdl++, &vtxBase[batch], 16, 0);
@@ -533,8 +533,8 @@ void sky_set_selection(s32 selection) {
 
     if (selection == 1) {
         gSceneHeader->mode = 1;
-        if (D_800DBE80 != 0) {
-            memory_free((s32) D_800DBE80);
+        if (gSkyData != 0) {
+            memory_free((s32) gSkyData);
         }
         sky_generate_points();
         return;
@@ -547,9 +547,9 @@ void sky_set_selection(s32 selection) {
                 i++;
             } while (i != 0x168);
         }
-        memory_free((s32) D_800DBE80);
+        memory_free((s32) gSkyData);
         gSceneHeader->selection = (u8) selection;
-        asset_load_path(&D_800DBE80, 2, 0xD, gSceneHeader->selection);
+        asset_load_path(&gSkyData, 2, 0xD, gSceneHeader->selection);
     }
 }
 /* Call context: memory_alloc: unique active project prototype */
@@ -563,8 +563,8 @@ void sky_generate_points(void) {
     s32 i;
     struct { u16 x, y, z; u8 kind, alpha; } *points;
 
-    D_800DBE80 = memory_alloc(0xFA00, 1, 0, 0);
-    points = D_800DBE80;
+    gSkyData = memory_alloc(0xFA00, 1, 0, 0);
+    points = gSkyData;
     for (i = 0; i < 8000; i++) {
         f32 radius;
         f32 azimuth;

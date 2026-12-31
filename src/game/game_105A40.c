@@ -35,8 +35,8 @@ typedef struct GameDC6B0Burst {
     f32 field68;
 } GameDC6B0Burst;
 
-void collision_get_actor_ground(Game71820Hit *, void *);
-s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
+void collision_get_actor_ground(CollisionSurfaceHit *, void *);
+s32 collision_find_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);
 f32 random_fraction(void);
 void *scorch_mark_create(f32, u8, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 void smoke_column_create(void *, s16, u8, s32);
@@ -50,7 +50,7 @@ void actor_death_scorch_and_smoke(Actor *actor) {
     position[2] = actor->z_position;
     {
         f32 probe[3];
-        Game71820Hit hit;
+        CollisionSurfaceHit hit;
 
         probe[0] = position[0];
         probe[1] = position[1] + 100.0f;

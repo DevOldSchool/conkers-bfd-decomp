@@ -11,6 +11,6 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D3040/func_150A5B90.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D3040/func_150A5E44.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D3040/func_150A613C.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D3040/shadow_emit_level_receivers.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D3040/shadow_emit_placed_receivers.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D3040/shadow_transform_receiver_vertex.s")

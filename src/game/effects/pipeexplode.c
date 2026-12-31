@@ -248,9 +248,9 @@ void pipe_explosion_create(u8 pipeIndex, u8 eventKey) {
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 f32 random_fraction(void);
 
-s32 arc_point_pipe_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
-                   s32 arg5, s32 arg6, s32 arg7, s32 angle, s32 heading,
-                   f32 radius, s32 arg11, f32 spread, s32 arg13, u8 eventKey) {
+s32 arc_point_pipe_fragment(s32 arcMode, s32 pointIndex, f32 positionX, f32 positionY, f32 positionZ,
+                   s32 originXBits, s32 originYBits, s32 originZBits, s32 angle, s32 heading,
+                   f32 radius, s32 userParam, f32 spread, s32 userData, u8 eventKey) {
     f32 angleSine;
     f32 angleCosine;
     f32 pitchCosine;
@@ -313,9 +313,9 @@ s32 arc_point_pipe_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f3
 }
 void *memcpy(void *, const void *, u32);
 
-s32 arc_point_tuned_pipe_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
-                   s32 arg5, s32 arg6, s32 arg7, s32 angle, s32 heading,
-                   f32 radius, s32 arg11, f32 spread, s32 arg13, u8 eventKey) {
+s32 arc_point_tuned_pipe_fragment(s32 arcMode, s32 pointIndex, f32 positionX, f32 positionY, f32 positionZ,
+                   s32 originXBits, s32 originYBits, s32 originZBits, s32 angle, s32 heading,
+                   f32 radius, s32 userParam, f32 spread, s32 userData, u8 eventKey) {
     f32 angleSine;
     f32 angleCosine;
     f32 pitchCosine;
@@ -480,7 +480,7 @@ s32 pipe_trail_hit_ground(TrailEffect *source, s32 arg1, s32 arg2, s32 arg3,
     /* The disabled option flags leave these copied bytes unused. */
     quad_effect_create_on_triangle(&particle, 1, 0, triangle, points[source->tail].position.x, groundY,
                   points[source->tail].position.z, size, size, random_u32() & 0xFF,
-                  (random_u32() & 1) + (random_u32() & 1), 0, source->unk_0C, source->link.group);
+                  (random_u32() & 1) + (random_u32() & 1), 0, source->eventKey, source->link.group);
     {
         TrailEffectParams trail;
         TrailMotionParams motion;
@@ -512,7 +512,7 @@ s32 pipe_trail_hit_ground(TrailEffect *source, s32 arg1, s32 arg2, s32 arg3,
         motion.velocity.y = random_fraction() * 15.0f + 15.0f;
         motion.velocity.z = parent->velocityZ;
         trail_effect_create_with_motion(&trail, &motion, 0, 1, 7, 0, 0, 0, 0, 0, 0, &render, 0,
-                      source->unk_0C, source->link.group);
+                      source->eventKey, source->link.group);
     }
     return 1;
 }

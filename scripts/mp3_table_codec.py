@@ -6,6 +6,27 @@ import re
 import struct
 
 FORMAT = 'conker-mp3-huffman-seeds-v1'
+# The identifiers in tables.json belong to the v1 format. Keep them stable
+# when the US decoder gives the C arrays names based on their selector slots.
+CODEBOOK_IDS = {
+    'gMp3HuffmanBook1': 'var70054b40',
+    'gMp3HuffmanBook2': 'var70054b68',
+    'gMp3HuffmanBook3': 'var70054bb8',
+    'gMp3HuffmanBook4To5': 'var70054c08',
+    'gMp3HuffmanBook6': 'var70054c90',
+    'gMp3HuffmanBook7': 'var70054d18',
+    'gMp3HuffmanBook8': 'var70054e40',
+    'gMp3HuffmanBook9': 'var70054f68',
+    'gMp3HuffmanBook10': 'var70055090',
+    'gMp3HuffmanBook11': 'var70055298',
+    'gMp3HuffmanBook12': 'var700554a0',
+    'gMp3HuffmanBook13': 'var700556a8',
+    'gMp3HuffmanBook14To15': 'var70055eb0',
+    'gMp3HuffmanBook16To23': 'var700566b8',
+    'gMp3HuffmanBook24To31': 'var70056ec0',
+    'gMp3HuffmanBook32': 'var700576c8',
+    'gMp3HuffmanBook33': 'var70057750',
+}
 CONSUMERS = (
     (0x1F2960, 5248, '4ca3738ba6dcfaf74dd5cab929a36f3f87c67f1d', 'playback'),
     (0x1F3DE0, 16768, '0f8348f8d83fe1d945cd01ed1a7dee90709cc608', 'decoder'),
@@ -46,6 +67,11 @@ def seed_records(source):
             pointers.append(match[1])
         else:
             raise ValueError('unsupported MP3 C table pointer')
+    if books.keys() == CODEBOOK_IDS.keys():
+        if set(pointers) != {None, *books}:
+            raise ValueError('invalid MP3 codebook mapping')
+        books = {CODEBOOK_IDS[name]: rows for name, rows in books.items()}
+        pointers = [CODEBOOK_IDS[name] if name is not None else None for name in pointers]
     records = {'format': FORMAT, 'codebooks': books, 'table_codebooks': pointers}
     encode_tables(records)
     return records

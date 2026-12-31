@@ -21,7 +21,7 @@
 
 typedef struct Camera Camera;
 typedef struct Actor Actor;
-typedef struct struct216 struct216;
+typedef struct ActorScriptCommand ActorScriptCommand;
 
 struct FLOAT {
     f32 unk0;
@@ -98,7 +98,7 @@ typedef struct {
     /* 0x30 */ s8  pullTicks;  // 1/30 s. Move 1/5 toward pullX and pullZ each update unless liftMode is set
     /* 0x31 */ u8  jumpStage;  // 0 when no hover can start, 1 after a jump, 2 after a running jump, 3 to 62 the time of the hover from a second A press, in 1/30 s
     u16 walkAttributes;
-    u8  pad34[0x2];
+    /* 0x34 */ u8  walkSnapHeadingBytes[0x2];  // snap to this heading or its opposite with walkAttributes & 2
     u8  overEdge;
     u8  dwalk;
     s32 unk38;
@@ -225,7 +225,7 @@ typedef struct {
     u8  onFire;
     u8  pad1AD;
     s8  ammoCount;
-    s8  unk_1AF;
+    /* 0x1AF */ s8  swayContactScale;  // radius scale for placed_object_update_sway, unsigned byte with 64 for 1.0
     s8  lastTeamRespawnIndex;
     u8  unk_1B1;
     u8  unk_1B2;
@@ -276,56 +276,56 @@ typedef struct SpawnRecord {
 } SpawnRecord;
 
 typedef struct {
-    f32 unk0;
-    f32 unk4;
-    f32 unk8;
-} struct17;
+    f32 x;
+    f32 y;
+    f32 z;
+} WorldVector;
 
 typedef struct {
-    /* 0x0 */ void (*unk_0)(void);  // entry of gAnimationEndCallbacks
+    /* 0x0 */ void (*endCallback)(void);  // selected by AnimationRoute.endCallbackIndex
     /* 0x4 */ u16 animationId;  // low 15 bits; 0x8000 stops on the last frame instead of looping
     /* 0x6 */ u16 previousAnimationId;  // animationId of the animation being blended out
     /* 0x8 */ f32 animationTime;  // in animation frames, 30 per second at speed 1; below duration when looping, up to duration - 1 when it stops at the end
     /* 0xC */ f32 previousAnimationTime;  // animationTime of the animation being blended out; does not advance
     /* 0x10 */ f32 animationSpeed;  // 1 is 30 animation frames per second, or half a frame per game tick; negative plays backwards
-    f32 unk_14;  // animationSpeed of the animation being blended out
+    f32 previousAnimationSpeed;
     /* 0x18 */ f32 duration;  // in animation frames, 30 per second at speed 1
-    f32 unk_1C;  // duration of the animation being blended out
-    f32 unk_20;
-    f32 unk_24;  // unk_20 of the animation being blended out
-    s32 unk_28;  // 0 when no animation is loaded
-    s32 unk_2C;  // unk_28 of the animation being blended out
-    s32 unk_30;
-    s32 unk_34;
-    s8  unk_38;
-    s8  unk_39;  // unk_38 of the animation being blended out
+    f32 previousDuration;
+    f32 loopStart;
+    f32 previousLoopStart;
+    s32 frameRom;  // 0 when reset, 1 for a clip with zero frame stride
+    s32 previousFrameRom;
+    s32 frameData;  // address in the frame buffer
+    s32 previousFrameData;
+    s8  nextFrameOffset;  // byte distance to the next stored frame
+    s8  previousNextFrameOffset;
     /* 0x3A */ s16 blendStep;  // taken from blendRemaining per game tick (1/60 s)
     /* 0x3C */ s16 blendRemaining;  // share of the old animation in 1024ths, counted down from 0x3FF or less; above 0 while blending
-    u8  pad3E[0x2];
-    /* 0x40 */ u8  unk_40;  // the loaded animation starts here, 0x1D0 bytes
-    u8  unk_41;
-    u8  pad42;
-    u8  unk_43;  // duration, 0xFF for the values in animation_start
-    u8  pad44;
+    u8  unk_3E[0x2];
+    /* 0x40 */ u8  rootXBaseByte;  // first byte of the 0x1D0-byte descriptor
+    u8  slotCountPlusOne;
+    u8  rootYBaseByte;
+    u8  durationByte;  // duration, 0xFF for the values in animation_start
+    u8  rootZBaseByte;
     /* 0x45 */ u8  frameStride;  // bytes per stored frame, 0 when the animation has no frames; a new attached model starts with 1
-    u8  pad46;
-    u8  unk_47;  // flags
-    u8  pad48[0x3];
-    u8  unk_4B;  // animationEndTurn of the actor when unk_47 has 0x20
-    u8  pad4C[0x1C4];
-    /* 0x210 */ u8  unk_210;  // the animation being blended out starts here, 0x1D0 bytes
-    u8  unk_211;
-    u8  pad212[0x3];
+    u8  rootXYWidths;
+    u8  flagsAndRootZWidth;  // option bits and Z width
+    u8  unk_48[0x3];  // first byte is the stored frame interval minus one
+    u8  endTurnByte;  // used when descriptor flag 0x20 is set
+    u8  unk_4C[0x1C4];
+    /* 0x210 */ u8  previousRootXBaseByte;  // first byte of the old descriptor
+    u8  previousSlotCountPlusOne;
+    u8  unk_212[0x3];
     /* 0x215 */ u8  previousFrameStride;  // the same for the animation being blended out
-    u8  pad216[0x1CA];
-} struct197; // size: 0x3E0
+    u8  unk_216[0x1CA];
+} AnimationPlayback; // size: 0x3E0
 
-struct struct216 {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    u8 unk4;
+struct ActorScriptCommand {
+    u8 opcode;
+    u8 argument0;
+    u8 argument1;
+    u8 argument2;
+    u8 argument3;
 };
 
 /* The debug ROM's inspector labels some of these members: docs/evidence/names/README.md. */
@@ -461,12 +461,12 @@ struct Actor {
     /* 0x106 */ u8  actionIndex;  // record in the model's action table, from actor_find_action_by_kind; 0 also if none fits
     u8  hasHit;
     /* 0x108 */ u8  lastHitActor;  // index of the actor this one hit last, plus 0x80
-    u8  unk109;
+    /* 0x109 */ u8  hitReactionParam;  // from the hit reaction, also used by impact handler 13
     /* 0x10A */ u8  lastHitBy;  // index of the actor that hit this one last, plus 0x80; the owner's index if that actor has one; below 0x80 for none
-    u8  unk10B;
-    s16 unk10C;
+    /* 0x10B */ u8  hitActionFlags;  // set on hit, low bit from the action phase
+    /* 0x10C */ s16 actionPhaseTime;  // hundredths of a frame, also a height offset times 100 while carried
     u8  deathActionKind;
-    u8  unk10F;
+    /* 0x10F */ u8  actionFramesLeft;  // set on phase zero, counts down when free of a carrier
     u8  unk_110;
     u8  pad111;
     /* 0x112 */ u16 slideHeading;  // downhill direction, 65536 per turn
@@ -567,16 +567,16 @@ struct Actor {
     f32 unk_1F8;
     /* 0x1FC */ u8  motionFlags;  // 1 animation travel valid, 2 animation restarted, 4 animation looped, 8 skip the next move
     /* 0x1FD */ u8  animationEndTurn;  // heading change when the animation ends, 1/256 turn
-    u8  pad1FE;
-    u8  unk1FF;
-    s8  unk200;
-    s8  unk_201;
-    u8  pad202[0x2];
-    s16 unk204;
-    u8  unk_206;
-    u8  pad207;
-    s8  unk_208;
-    u8  pad209;
+    /* 0x1FE */ u8  firstJointAmount;
+    /* 0x1FF */ u8  firstJointMode;
+    /* 0x200 */ s8  firstJointTicks;
+    /* 0x201 */ s8  firstJointRange;
+    /* 0x202 */ u8  firstJointSpreadAndStep[0x2];
+    /* 0x204 */ s16 secondJointAmount;
+    /* 0x206 */ u8  secondJointMode;
+    /* 0x207 */ u8  secondJointTicks;
+    /* 0x208 */ s8  secondJointRange;
+    /* 0x209 */ u8  secondJointStep;
     u8  unk_20A;
     /* 0x20B */ u8  visibleWithIds[4];  // unique ids of actors; this actor counts as visible when one of them is
     /* 0x20F */ u8  pathNode;  // node the actor walks to next or stands at, index in gPathNodes; 0xFF if none
@@ -585,7 +585,7 @@ struct Actor {
     u8  pathNodeHints[0x2];  // node to avoid and last nearest node, respectively
     s16 unk214;
     /* 0x216 */ s16 goalPathDistance;  // path length from pathNode to goalPathNode; no meaning while goalPathNode is 0xFF
-    /* 0x218 */ struct216 *scriptCommand;  // next command of the actor's script; NULL starts the script of scriptKey
+    /* 0x218 */ ActorScriptCommand *scriptCommand;  // next command or label, NULL starts the script for scriptKey
     u16 scriptTimer;
     /* 0x21E */ u8  pathPointIndex;  // point the actor goes to: entry + 1 of gSpawnPaths[spawnIndex]
     /* 0x21F */ u8  pathPointLimit;  // one past the last point; 0 for the whole path
@@ -610,9 +610,9 @@ struct Actor {
     /* 0x235 */ u8  wideSightScriptKey;  // used instead of sightScriptKey, with a cone three times as wide; 0 off
     /* 0x236 */ u8  nearRange;  // units of 8; 0 uses defaultNearRange, 0xFF any distance
     /* 0x237 */ u8  nearAngle;  // full width of the near check, 1/256 turn; 0 turns the near check off
-    u8  unk238;
+    /* 0x238 */ u8  stunEndScriptKey;
     /* 0x239 */ u8  hitRuleSet;  // low 7 bits: row of gActorHitRuleSets and gActorHitRuleCounts, 0 none
-    u8  unk23A;
+    /* 0x23A */ u8  pendingStunScriptKey;
     /* 0x23B */ u8  hitActionOverride;  // action that picks this actor's reaction when it is hit, in place of that of the hit; 0 off
     /* 0x23C */ u8  defaultNearRange;  // units of 8; used when nearRange is 0
     /* 0x23D */ u8  sightRange;  // units of 8; 0xFF no own limit, sight then ends at 10000 units
@@ -632,7 +632,7 @@ struct Actor {
     /* 0x24C */ u8  landedOnScriptKey;  // script started when a player's slam (unkA9 2) lands on this actor; 0 off. An ordinary landing does not start it
     u8  unk24D;
     /* 0x24E */ u8  wallScriptKey;  // script started when the collision check moves the actor in x or z; 0 off; cleared then and whenever an animation starts
-    /* 0x24F */ u8  turnAnimationSet;  // row + 1 of D_80099A3C, 0 none
+    /* 0x24F */ u8  turnAnimationSet;  // row + 1 of gTurnAnimationSets, 0 none
     /* 0x250 */ u8  turnAnimationRate;  // low 7 bits: rate of the turn animation
     /* 0x251 */ u8  scriptState;  // actor_script_set_state
     /* 0x252 */ u8  fallAction;  // action that picks the reaction once the actor is more than fallActionHeight below fallStartY; 0 none
@@ -671,7 +671,7 @@ struct Actor {
     /* 0x2CA */ s8  lookYaw;  // 1/256 turn, yaw of the first joint turned to the look target; added to the facing angle in the sight checks
     /* 0x2CB */ s8  bounceFactor;  // percent of the fall speed kept on landing
     /* 0x2CC */ s32 impactSound;  // sound event for landing and wall hits, 0 none
-    /* 0x2D0 */ struct197 *animation;  // playback state (time, speed, length), 0x3E0 bytes
+    /* 0x2D0 */ AnimationPlayback *animation;  // playback state (time, speed, length), 0x3E0 bytes
     /* 0x2D4 */ u8  *groundShadow;  // effect 0x4B: textured square laid on the ground below the actor, smaller and fainter with height (model 0x4D: fades in to full instead)
     f32 unk_2D8[3];
     union {
@@ -1343,9 +1343,9 @@ typedef struct SceneHeader {
     /* 0x2B */ u8  microcode;  // set of graphics microcode that microcode_load loads from gGraphicsMicrocodeRanges
     SceneMusic music;
     /* 0x3A */ s16 fogStart;  // no fog nearer than this; 0 is the near plane, 1000 the far plane, even steps of 1/distance; presets also hold values over 1000
-    s16 unk_3C;
+    /* 0x3C */ s16 fogSecondaryStart;
     s16 fogEnd;  // same scale as fogStart, full fog from here on; 0 for no fog
-    s16 unk_40;
+    /* 0x40 */ s16 fogSecondaryEnd;
     /* 0x42 */ u8  fogColor[4];  // red, green, blue; nothing reads the fourth byte
     /* 0x46 */ s8  fogPreset;  // entry of gFogPresets (fog color, fog range and both planes), -1 for the values of this header; fog is drawn only if fogEnd of the header is not 0
     u8  unk_47[0x2];
@@ -1428,7 +1428,7 @@ typedef struct ModelTexture {
  * records and the records' byte size. */
 typedef struct AnimationRoute {
     /* 0x0 */ u16 descriptor;  // bank 02 segment of the animation; 999 ends the table, 0x7530 and up plays none
-    /* 0x2 */ u16 unk_2;
+    /* 0x2 */ u16 endCallbackIndex;
     /* 0x4 */ s32 events; /* relocated from an offset, 0 for none */
 } AnimationRoute;
 
@@ -1595,52 +1595,52 @@ typedef struct SurfaceCandidate {
 } SurfaceCandidate;
 
 /* A circle added by bot_add_danger_area; it sends the computer players in it to a path node. */
-typedef struct BotPoint {
+typedef struct BotDangerArea {
     f32 radiusSq;
     s16 x;
     s16 y;
     s16 z;
-    s16 pad0A;
-} BotPoint;
+    s16 unk_A;
+} BotDangerArea;
 /*
  * State of the computer players in a match, gBotTable points to it. Most arrays of 16 have one element per
- * player and most of 32 one per item; unk_DDC is per team, forcedKinds is also indexed by player, and itemPlaceNodes
+ * player and most of 32 one per item; teamScores is per team, forcedKinds is also indexed by player, and itemPlaceNodes
  * holds the path nodes of the itemPlaceCount places where items appear.
  */
 typedef struct BotTable {
     u8  pad00[4];
     s32 currentPlayer;
     u8  pad08[4];
-    s32 unk_0C;
+    /* 0xC */ s32 aimTickThreshold;  // aimTicks must exceed this for the scripted 0x2000 press
     s32 playerCount;
     s32 activeMask;
     /* 0x18 */ s32 seenInactiveMask;  // one bit per actor without its activeMask bit that had its last update; stays set when the actor gets the activeMask bit back
-    s32 unk_1C[16];
-    s32 unk_5C[16];
+    /* 0x1C */ s32 resetFlags[16];  // cleared every update, set on placement, a hit or a pending reset
+    /* 0x5C */ s32 pendingResets[16];  // the script clears each flag after testing it with resetFlags
     /* 0x9C */ s32 pathGroups[16];  // height group (path_nodes_group_at_height), -1 when not updated
     u8  padDC[0x40];
     /* 0x11C */ s32 targetActors[16];  // actor index, -1 for none
-    s32 unk_15C[16];
-    s32 unk_19C[16];
+    /* 0x15C */ s32 rolesOrRoutes[16];  // team assignment, route number in the beach script
+    /* 0x19C */ s32 aiStates[16];  // the scripts report unknown values with INVALID AI-STATE
     u8  pad1DC[0x40];
     s32 aimTicks[16];
-    s32 unk_25C[16];
+    /* 0x25C */ s32 stateTimers[16];  // ticks remaining, also gates periodic 0x8000 presses in state 3
     /* 0x29C */ s32 fireTimers[16];  // 1/60 s since the current firing interval began, negative while the first shot is delayed
     u8  pad2DC[0x40];
     /* 0x31C */ s32 aimTargetPlusTwo[16];  // actor index plus 2, 0 for none; bot_aim_at_target looks it up as spawnIndex, the same number for players
     /* 0x35C */ s32 deathHandled[16];  // 1 once the death or the drop-out was handled, also set for a newly placed actor; 0 again while the actor has health
     /* 0x39C */ s32 health[16];  // 0 when not updated
     /* 0x3DC */ s32 lastAttacker[16];  // actor index, plus 0x80 in the update after the hit; also 0 before the first hit
-    s32 unk_41C[16];
+    /* 0x41C */ s32 aButtonTimers[16];  // ticks remaining after a scripted 0x8000 press
     s32 chosenTargetCosts[16];
     s32 chosenTargets[16];
     /* 0x4DC */ s32 grenadeCounts[16];
-    s32 unk_51C[16];
-    /* 0x55C */ s32 exitNodes[16];  // id of a path node outside the BotPoint circle the actor is in, -1 for none
-    s32 unk_59C[16];
+    /* 0x51C */ s32 nearestEnemyDistances[16];  // horizontal distance before weighting, capped at 32000
+    /* 0x55C */ s32 exitNodes[16];  // id of a path node outside the BotDangerArea circle the actor is in, -1 for none
+    /* 0x59C */ s32 deathNodes[16];  // path node saved when deathHandled is set, -1 for none
     /* 0x5DC */ s32 enemyRanking[256];  // 16 per actor: actor indexes from the lowest cost, -1 ends the row
     /* 0x9DC */ s32 enemyCosts[256];  // weighted distances in the order of enemyRanking
-    s32 unk_DDC[16];
+    /* 0xDDC */ s32 teamScores[16];  // per team, adjusted on death and by the match script
     u8  padE1C[0x48];
     s32 teams[16];
     /* 0xEA4 */ s32 itemCount;
@@ -1661,7 +1661,7 @@ typedef struct BotTable {
     /* 0x13F4 */ s32 dropY[32];  // 50 units above the owner
     /* 0x1474 */ s32 dropZ[32];
     /* 0x14F4 */ s32 itemPlaceNodes[32];  // id of the path node of each place
-    s32 unk_1574[16];
+    /* 0x1574 */ s32 beachTimers[16];  // starts at 90 seconds in the beach script, displayed in whole seconds
     /* 0x15B4 */ u8  enemyWeights[0x100];  // 16 per actor, factor of the enemy cost in units of 1/255
     /* 0x16B4 */ f32 frameTime;  // gFrameTicks (1/60 s since the last update), but 1 instead of 0
     /* 0x16B8 */ f32 playerCostScale;  // factor on the cost of local players, from the bot level
@@ -1677,9 +1677,9 @@ typedef struct BotTable {
     /* 0x1715 */ s8  wantedAimDrop[16];  // 0 or 50; aimDrop moves towards it
     /* 0x1725 */ s8  aimSide[16];  // units the aim passes beside the target
     /* 0x1735 */ s8  aimDrop[16];  // units the aim is lowered
-    s8  pointCount;
-    u8  pad1746[2];
-    BotPoint points[8];
+    /* 0x1745 */ s8  dangerAreaCount;
+    u8  unk_1746[2];
+    /* 0x1748 */ BotDangerArea dangerAreas[8];
     /* 0x17A8 */ f32 aimX[16];  // point the actor aims at
     /* 0x17E8 */ f32 aimY[16];
     /* 0x1828 */ f32 aimZ[16];

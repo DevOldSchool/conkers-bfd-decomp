@@ -69,14 +69,14 @@ d688fe9c84900c33df9815cf61f7700a  build/libultrare/audio/n_cspctrl.o
 fddc846f5d5e3ed215468f59db584a3b  build/libultrare/audio/n_cspsetbank.o
 114d7d3cb3ecc34d21b6e667908924ec  build/libultrare/audio/n_sndplayer.o
 22d320dcf8752bad3630d45ae615ba57  build/libultrare/mp3/main.o
-7257cd8f7d34bbdc0e6d3fd6f7a09819  build/libultrare/mp3/decoder.o
+0dd41c37ab61b463463e88a8d78f8540  build/libultrare/mp3/decoder.o
 074ca7753ad8c4108317692a0652b33c  build/libultrare/gu/expf.o
 56096a3e31b6d20f58365a3816235559  build/libultrare/gu/logf.o
 296cceb2e8bf96b6e9680b89176955e1  build/libultrare/mp3/lib_46650.o
 eb5cee851254f947df9e55665ab66df8  build/libultrare/mp3/lib_47550.o
 d945c0c3356a429bd20ab7dcf4a40cc2  build/libultrare/mp3/playback.o
-61e7376510f0cec3e80b1d60d7eda4f2  build/libultrare/libc/xprintf.o
-46e57720ef652c900db76749598e2065  build/libultrare/libc/xldtob.o
+a39c428fc385d006940c7165ec3d48bb  build/libultrare/libc/xprintf.o
+a04a64078f382f2b273b01adabb81ff0  build/libultrare/libc/xldtob.o
 efc9a90b037447be21c91d61b61b1fe0  build/libultrare/mp3/util.o
 # Conker Rare EEPROM reconstructions; complete O2/g3 text objects.
 e14bcc9fc7a6fc1ca98fd2912b101c2d  build/libultrare/io/conteepread.o

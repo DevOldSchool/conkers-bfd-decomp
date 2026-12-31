@@ -144,7 +144,7 @@ void matrix_rotate(void *, f32, f32, f32);
 void radial_spikes_rotation_yxz(f32 matrix[4][4], f32 x, f32 y, f32 z);
 void guMtxF2L(f32 *, void *);
 
-RadialSpikeCommand *radial_spikes_draw(RadialSpikeCommand *cursor, RadialSpikesEffect *owner, s32 arg2) {
+RadialSpikeCommand *radial_spikes_draw(RadialSpikeCommand *cursor, RadialSpikesEffect *owner, s32 view) {
     s32 index, offset;
     f32 matrix[4][4];
     f32 rotation[4][4];

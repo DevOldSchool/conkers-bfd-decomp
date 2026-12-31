@@ -562,8 +562,8 @@ s32 impact_ring_fragment_update(ModelEffect *fragment) {
 f32 random_fraction(void);
 void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
-void collision_get_actor_ground(Game71820Hit *, void *);
-s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
+void collision_get_actor_ground(CollisionSurfaceHit *, void *);
+s32 collision_find_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);
 void camera_shake(Camera *, s32, s32);
 void actor_create_wound_spray(void *, u8, u8, s32);
 void *quad_effect_create_flat(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
@@ -577,7 +577,7 @@ void actor_create_stomp(Actor *actor) {
     u8 r;
     u8 g;
     u8 b;
-    Game71820Hit ground;
+    CollisionSurfaceHit ground;
     u8 hit;
     u32 *start;
     u32 *end;
@@ -744,9 +744,9 @@ s32 stomp_quad_fade(QuadEffect *quad) {
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-s32 arc_point_stomp_dust(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
-                   s32 arg5, s32 arg6, s32 arg7, s32 yaw, s32 arg9,
-                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 eventKey) {
+s32 arc_point_stomp_dust(s32 arcMode, s32 pointIndex, f32 positionX, f32 positionY, f32 positionZ,
+                   s32 originXBits, s32 originYBits, s32 originZBits, s32 yaw, s32 baseAngle,
+                   s32 radiusBits, s32 userParam, s32 userValueBits, s32 userData, s32 eventKey) {
     SpriteEffect *sprite;
     SpriteEffectParams packet;
     f32 size;
@@ -824,9 +824,9 @@ typedef struct StompFragmentPacket {
 
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-s32 arc_point_stomp_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
-                   s32 arg5, s32 arg6, s32 arg7, s32 yaw, s32 arg9,
-                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 eventKey) {
+s32 arc_point_stomp_fragment(s32 arcMode, s32 pointIndex, f32 positionX, f32 positionY, f32 positionZ,
+                   s32 originXBits, s32 originYBits, s32 originZBits, s32 yaw, s32 baseAngle,
+                   s32 radiusBits, s32 userParam, s32 userValueBits, s32 userData, s32 eventKey) {
     StompFragmentPacket packet;
     f32 fraction;
     u32 random;

@@ -223,7 +223,7 @@ s32 event_sound_play_at_actor_position(s32 sound, s32 spawnIndex, s32 volume, s3
     z = (s32)actor->z_position;
     return sound_play(sound, volume, 0, 0, 0, x, y, z, nearDistance, farDistance);
 }
-void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
+void sound_update_position(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 
 void event_sound_update_at_actor(s32 handle, s32 spawnIndex, s32 pitchCents, s32 nearDistance, s32 farDistance) {
     s32 x;
@@ -235,6 +235,6 @@ void event_sound_update_at_actor(s32 handle, s32 spawnIndex, s32 pitchCents, s32
     x = (s32)actor->x_position;
     y = (s32)actor->y_position;
     z = (s32)actor->z_position;
-    func_1000F91C(handle, 0x7FFF, pitchCents, 0, 0,
+    sound_update_position(handle, 0x7FFF, pitchCents, 0, 0,
                   x, y, z, nearDistance, farDistance);
 }

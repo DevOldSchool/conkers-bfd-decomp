@@ -8,12 +8,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
-typedef struct Func1511DBC4State {
-    f32 unk0;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-} Func1511DBC4State;
+typedef struct ObjectSwingState {
+    f32 wobblePhase;
+    f32 angularVelocity;
+    f32 angularAcceleration;
+    f32 accelerationStep;
+} ObjectSwingState;
 
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -295,28 +295,28 @@ updateVelocity:
 f32 cosf(f32);
 f32 sinf(f32);
 
-typedef struct Game1483E0RotateVertex {
+typedef struct NeighborRotationVertex {
     s16 x, y, z;
-    u8 pad06[0xA];
-} Game1483E0RotateVertex;
+    u8 unk_6[0xA];
+} NeighborRotationVertex;
 
-typedef struct Game1483E0RotateMesh {
-    u8 pad00[8];
-    f32 angle;
-    u8 pad0C[4];
+typedef struct NeighborRotationMesh {
+    u8 unk_0[8];
+    f32 angleZ;
+    u8 unk_C[4];
     s16 x, y, z;
-    u8 pad16[0xA];
-    Game1483E0RotateVertex *buffers[2];
-    Game1483E0RotateVertex *source;
-    u8 pad2C[0x10];
-    s32 flags;
-    u8 pad40[0x3C];
+    u8 unk_16[0xA];
+    NeighborRotationVertex *buffers[2];
+    NeighborRotationVertex *source;
+    u8 unk_2C[0x10];
+    s32 settings;
+    u8 unk_40[0x3C];
     s32 updates;
-    f32 previous[2];
+    f32 previousAngles[2];
     u8 unk_88[0x18];
-} Game1483E0RotateMesh;
+} NeighborRotationMesh;
 
-void placed_object_rotate_mesh_from_neighbors(Game1483E0RotateMesh *mesh) {
+void placed_object_rotate_mesh_from_neighbors(NeighborRotationMesh *mesh) {
     const u8 *pairs;
     s32 count;
     s32 dx, dy;
@@ -324,27 +324,27 @@ void placed_object_rotate_mesh_from_neighbors(Game1483E0RotateMesh *mesh) {
     s32 x, y;
     s32 rotated_y;
     s32 z;
-    Game1483E0RotateMesh *neighbors[2];
+    NeighborRotationMesh *neighbors[2];
 
     count = 0;
     // RULE-EXCEPTION: uninitialised read, pairs and neighbors are set only when flags == 0 and the reference reloads their homes on both paths (0x1511B838 lw $t9,0x5C($sp); 0x1511B840 lw $s4,0x8C($sp); 0x1511B848 lw $t0,0x60($sp)); setting them unconditionally scores 1259
-    if (mesh->flags == 0) {
+    if (mesh->settings == 0) {
         pairs = &gPlacedObjectRotationPairs[1];
         count = gPlacedObjectRotationPairs[0];
         neighbors[0] = mesh - 1;
         neighbors[1] = mesh - 2;
     }
-    if (mesh->previous[0] != neighbors[0]->angle ||
-        mesh->previous[1] != neighbors[1]->angle) {
-        mesh->previous[0] = neighbors[0]->angle;
-        mesh->previous[1] = neighbors[1]->angle;
+    if (mesh->previousAngles[0] != neighbors[0]->angleZ ||
+        mesh->previousAngles[1] != neighbors[1]->angleZ) {
+        mesh->previousAngles[0] = neighbors[0]->angleZ;
+        mesh->previousAngles[1] = neighbors[1]->angleZ;
         mesh->updates = 2;
     }
     if (mesh->updates != 0) {
         mesh->updates--;
         while (count--) {
             dx = neighbors[pairs[1]]->x - mesh->x;
-            angle = -neighbors[pairs[1]]->angle * 0.017453292f;
+            angle = -neighbors[pairs[1]]->angleZ * 0.017453292f;
             dy = neighbors[pairs[1]]->y - mesh->y;
             sine = sinf(angle);
             cosine = cosf(angle);
@@ -374,52 +374,52 @@ void placed_object_rotate_mesh_from_neighbors(Game1483E0RotateMesh *mesh) {
 void pulse_track_get_level(s32, f32 *);
 
 void placed_object_alpha_from_pulse(PlacedObject *object) {
-    f32 sp1C;
+    f32 level;
 
-    sp1C = 0.0f;
-    pulse_track_get_level(object->settings.w, &sp1C);
-    object->alpha = (u32) (sp1C * 255.0f);
+    level = 0.0f;
+    pulse_track_get_level(object->settings.w, &level);
+    object->alpha = (u32) (level * 255.0f);
     if (object->alpha == 0) {
         object->alpha = 1;
     }
 }
-typedef struct Game1483E0Reference {
-    u8 pad0[0x14];
+typedef struct ScrollReferenceActor {
+    u8 unk_0[0x14];
     f32 x;
-    u8 pad18[4];
+    u8 unk_18[4];
     f32 z;
-} Game1483E0Reference;
+} ScrollReferenceActor;
 
-typedef struct Game1483E0UvVertex {
+typedef struct TextureScrollVertex {
     s16 x, y, z;
-    u8 unknown06[2];
+    u8 unk_6[2];
     s16 s, t;
-    u32 unknown0C;
-} Game1483E0UvVertex;
+    u32 unk_C;
+} TextureScrollVertex;
 
-typedef struct Game1483E0UvPair {
+typedef struct TextureScrollCoords {
     s16 s, t;
-} Game1483E0UvPair;
+} TextureScrollCoords;
 
-typedef struct Game1483E0State {
-    u8 unknown00[0x10];
+typedef struct ActorScrollMesh {
+    u8 unk_0[0x10];
     s16 x, y, z;
     u16 count;
-    u8 unknown18[8];
-    Game1483E0UvVertex *buffers[2];
-    Game1483E0UvVertex *source;
-    u8 unknown2C[0x13];
-    u8 reference_id;
-    u8 unknown40[0x3C];
-    Game1483E0UvPair *coords;
-    Game1483E0Reference *reference;
-} Game1483E0State;
+    u8 unk_18[8];
+    TextureScrollVertex *buffers[2];
+    TextureScrollVertex *source;
+    u8 unk_2C[0x13];
+    u8 referenceId;
+    u8 unk_40[0x3C];
+    TextureScrollCoords *coords;
+    ScrollReferenceActor *reference;
+} ActorScrollMesh;
 
 void *memory_alloc(s32, s32, s32, s32);
 
-void placed_object_offset_texture_coords(Game1483E0State *object, f32 referenceX, f32 referenceZ,
+void placed_object_offset_texture_coords(ActorScrollMesh *object, f32 referenceX, f32 referenceZ,
                    f32 divisorS, f32 divisorT) {
-    Game1483E0UvPair *coords;
+    TextureScrollCoords *coords;
     s32 i;
     f32 sOffset;
     f32 tOffset;
@@ -468,16 +468,16 @@ void placed_object_offset_texture_coords(Game1483E0State *object, f32 referenceX
 }
 
 
-Game1483E0Reference *actor_find_by_id(u8);
-void placed_object_offset_texture_coords(Game1483E0State *, f32, f32, f32, f32);
+ScrollReferenceActor *actor_find_by_id(u8);
+void placed_object_offset_texture_coords(ActorScrollMesh *, f32, f32, f32, f32);
 
-void placed_object_scroll_relative_to_actor(Game1483E0State *object) {
-    Game1483E0Reference *reference;
+void placed_object_scroll_relative_to_actor(ActorScrollMesh *object) {
+    ScrollReferenceActor *reference;
 
     if (object->reference != 0) {
         reference = object->reference;
     } else {
-        reference = actor_find_by_id(object->reference_id);
+        reference = actor_find_by_id(object->referenceId);
     }
     if (reference != 0) {
         placed_object_offset_texture_coords(object, reference->x, reference->z, 1.0f, 1.0f);
@@ -803,7 +803,7 @@ void placed_object_update_group_visibility(PlacedObject *object) {
     object->state |= state;
 }
 
-void placed_object_get_flame_base_z(s32 arg0, f32 *baseZ) {
+void placed_object_get_flame_base_z(s32 object, f32 *baseZ) {
     *baseZ = 22000.0f;
 }
 typedef struct FlameMeshVertex {
@@ -822,7 +822,7 @@ typedef struct FlameMeshState {
     u8 pulsing;
     u8 speedOffset;
     f32 angle;
-    Game1483E0UvPair *coords;
+    TextureScrollCoords *coords;
 } FlameMeshState;
 
 typedef struct FlameMeshObject {
@@ -993,36 +993,36 @@ void placed_object_update_flame_mesh(FlameMeshObject *object) {
     }
 }
 
-typedef struct Game1483E0ScrollMesh {
-    u8 unk_00[0x16];
+typedef struct LinkedScrollMesh {
+    u8 unk_0[0x16];
     u16 count;
     u8 unk_18[8];
-    Game1483E0UvVertex *buffers[2];
-    Game1483E0UvVertex *source;
+    TextureScrollVertex *buffers[2];
+    TextureScrollVertex *source;
     u8 unk_2C[0x10];
-    s32 flags;
+    s32 settings;
     u8 unk_40[0x3C];
     s16 *coords;
     f32 velocity;
     f32 position;
     u8 unk_88[2];
     u8 alpha;
-} Game1483E0ScrollMesh;
+} LinkedScrollMesh;
 
-typedef struct Game1483E0ScrollTarget {
+typedef struct LinkedScrollAngle {
     u8 unk_0[4];
     u16 angle;
-} Game1483E0ScrollTarget;
+} LinkedScrollAngle;
 
-typedef struct Game1483E0ScrollOwner {
+typedef struct ScrollLinkOwner {
     u8 unk_0[0x7C];
-    Game1483E0ScrollTarget *target;
-} Game1483E0ScrollOwner;
+    LinkedScrollAngle *target;
+} ScrollLinkOwner;
 
 
-void placed_object_update_linked_scroll(Game1483E0ScrollMesh *object) {
-    Game1483E0ScrollTarget *target;
-    Game1483E0ScrollOwner *owner;
+void placed_object_update_linked_scroll(LinkedScrollMesh *object) {
+    LinkedScrollAngle *target;
+    ScrollLinkOwner *owner;
     s32 id;
     u8 phase;
     // RULE-EXCEPTION: frame, the reference reserves a home at 0x64 that no instruction touches; without this local the frame is 0x70 not 0x78 (score 150); an alpha temp or walking cursor pointer there also scores 0
@@ -1042,7 +1042,7 @@ void placed_object_update_linked_scroll(Game1483E0ScrollMesh *object) {
     f32 step;
     u8 angle;
 
-    id = object->flags & 0xFF;
+    id = object->settings & 0xFF;
     owner = placed_object_find_by_id(id);
     if (owner == NULL) {
         return;
@@ -1051,7 +1051,7 @@ void placed_object_update_linked_scroll(Game1483E0ScrollMesh *object) {
     if (target == NULL) {
         return;
     }
-    entry = &gPlacedObjectScrollPresets[(object->flags >> 8) & 0xFF];
+    entry = &gPlacedObjectScrollPresets[(object->settings >> 8) & 0xFF];
     scale = entry->scale;
     base = entry->base;
     phase = entry->phase;
@@ -1107,48 +1107,48 @@ void placed_object_update_linked_scroll(Game1483E0ScrollMesh *object) {
     object->alpha = (math_cos_byte(entry->counter + entry->speed) + 1.0f) * 0.5f * 205.0f + 50.0f;
 }
 
-typedef struct Game1483E0WaveState {
-    Game1483E0UvPair *coords;
-    s32 field4;
-    s32 field8;
-} Game1483E0WaveState;
+typedef struct TextureWaveState {
+    TextureScrollCoords *coords;
+    s32 commandIndices;
+    s32 frameState;
+} TextureWaveState;
 
-typedef struct Game1483E0WaveMesh {
-    u8 pad0[0x16];
+typedef struct TextureWaveMesh {
+    u8 unk_0[0x16];
     u16 count;
-    u8 pad18[8];
-    Game1483E0UvVertex *buffers[2];
-    Game1483E0UvVertex *source;
-    u8 pad2C[0x10];
-    s32 flags;
-    u8 pad40[0x3C];
-    Game1483E0WaveState *wave;
+    u8 unk_18[8];
+    TextureScrollVertex *buffers[2];
+    TextureScrollVertex *source;
+    u8 unk_2C[0x10];
+    s32 settings;
+    u8 unk_40[0x3C];
+    TextureWaveState *wave;
     s32 phase;
-} Game1483E0WaveMesh;
+} TextureWaveMesh;
 
 void placed_object_animate_texture(void *, void *, void *);
 
-void placed_object_animate_wavy_texture(Game1483E0WaveMesh *object) {
-    f32 sine;
+void placed_object_animate_wavy_texture(TextureWaveMesh *object) {
+    f32 phaseCos;
     s32 index;
-    Game1483E0UvPair *coords;
+    TextureScrollCoords *coords;
     struct {
         s32 speed;
-        s32 amplitude_t;
-        s32 amplitude_s;
+        s32 amplitudeT;
+        s32 amplitudeS;
     } parameters;
-    s16 s_delta;
-    s16 t_delta;
-    f32 cosine;
+    s16 deltaS;
+    s16 deltaT;
+    f32 phaseSin;
     u8 angle;
-    Game1483E0WaveState *state;
+    TextureWaveState *state;
 
     state = object->wave;
     if (state == NULL) {
         state = memory_alloc(0xC, 1, 0, 0);
         object->wave = state;
-        state->field4 = 0;
-        state->field8 = 0;
+        state->commandIndices = 0;
+        state->frameState = 0;
         coords = memory_alloc(object->count * 4, 1, 0, 0);
         state->coords = coords;
         for (index = 0; index < object->count; index++) {
@@ -1158,42 +1158,42 @@ void placed_object_animate_wavy_texture(Game1483E0WaveMesh *object) {
     } else {
         coords = object->wave->coords;
     }
-    parameters.amplitude_s = object->flags & 0xFFF;
-    parameters.amplitude_t = (object->flags >> 12) & 0xFFF;
-    parameters.speed = (object->flags >> 24) & 0xFF;
+    parameters.amplitudeS = object->settings & 0xFFF;
+    parameters.amplitudeT = (object->settings >> 12) & 0xFFF;
+    parameters.speed = (object->settings >> 24) & 0xFF;
     angle = object->phase >> 4;
-    cosine = math_sin_byte(angle);
-    sine = math_cos_byte(angle);
+    phaseSin = math_sin_byte(angle);
+    phaseCos = math_cos_byte(angle);
     object->phase += parameters.speed * gFrameTicks;
-    s_delta = (f32)parameters.amplitude_s * sine;
-    t_delta = (f32)parameters.amplitude_t * cosine;
+    deltaS = (f32)parameters.amplitudeS * phaseCos;
+    deltaT = (f32)parameters.amplitudeT * phaseSin;
     for (index = 0; index < object->count; index++) {
-        object->buffers[gFrameBufferIndex][index].s = coords[index].s + s_delta;
-        object->buffers[gFrameBufferIndex][index].t = coords[index].t + t_delta;
+        object->buffers[gFrameBufferIndex][index].s = coords[index].s + deltaS;
+        object->buffers[gFrameBufferIndex][index].t = coords[index].t + deltaT;
     }
-    placed_object_animate_texture(object, &state->field4, &state->field8);
+    placed_object_animate_texture(object, &state->commandIndices, &state->frameState);
 }
-typedef struct Game1483E0Texcoord {
+typedef struct TextureRotationCoords {
     s16 s, t;
-} Game1483E0Texcoord;
-typedef struct Game1483E0Mesh {
-    u8 pad00[0x10];
+} TextureRotationCoords;
+typedef struct TextureRotationMesh {
+    u8 unk_0[0x10];
     s16 x, y, z;
     u16 count;
-    u8 pad18[8];
+    u8 unk_18[8];
     FlameMeshVertex *buffers[2];
     FlameMeshVertex *source;
-    u8 pad2C[0x10];
-    s32 flags;
-    u8 pad40[0x3C];
-    Game1483E0Texcoord *coords;
+    u8 unk_2C[0x10];
+    s32 settings;
+    u8 unk_40[0x3C];
+    TextureRotationCoords *coords;
     f32 phase;
-} Game1483E0Mesh;
+} TextureRotationMesh;
 void *memory_alloc(s32, s32, s32, s32);
 void texture_rotate_coordinates(void *, void *, s32, f32, s32, s32);
 
-void placed_object_rotate_texture(Game1483E0Mesh *object) {
-    Game1483E0Texcoord *coords;
+void placed_object_rotate_texture(TextureRotationMesh *object) {
+    TextureRotationCoords *coords;
     s32 index;
     s32 hi;
     u8 mid;
@@ -1214,9 +1214,9 @@ void placed_object_rotate_texture(Game1483E0Mesh *object) {
     } else {
         coords = object->coords;
     }
-    hi = object->flags >> 24;
-    mid = object->flags >> 16;
-    delta = (f32)(s16)(object->flags & 0xFFFF) * 0.01;
+    hi = object->settings >> 24;
+    mid = object->settings >> 16;
+    delta = (f32)(s16)(object->settings & 0xFFFF) * 0.01;
     object->phase += delta * gFrameTicks;
     texture_rotate_coordinates(object->buffers[gFrameBufferIndex], coords, object->count, object->phase, hi, mid);
 }
@@ -1226,15 +1226,15 @@ f32 cosf(f32);                             /* extern */
 
 void placed_object_swing_to_right_angle(PlacedObject *object) {
     s32 mode;
-    Func1511DBC4State *state;
+    ObjectSwingState *state;
 
     if (object->unk_7C.p == NULL) {
         state = memory_alloc(0x10, 1, 0, 0);
         object->unk_7C.p = state;
-        state->unk0 = 0.0f;
-        state->unk4 = 0.0f;
-        state->unk8 = 0.0f;
-        state->unkC = 0.025f;
+        state->wobblePhase = 0.0f;
+        state->angularVelocity = 0.0f;
+        state->angularAcceleration = 0.0f;
+        state->accelerationStep = 0.025f;
     } else {
         state = object->unk_7C.p;
     }
@@ -1243,16 +1243,16 @@ void placed_object_swing_to_right_angle(PlacedObject *object) {
         object->angleZ = 0.0f;
     } else if (mode == 3) {
         object->angleZ = 90.0f;
-        object->angleZ += cosf(state->unk0 * 0.017453292f) * 0.5f;
-        state->unk0 += 3.0f * gFrameTicks;
+        object->angleZ += cosf(state->wobblePhase * 0.017453292f) * 0.5f;
+        state->wobblePhase += 3.0f * gFrameTicks;
     } else if (mode == 2) {
         if (object->angleZ == 0.0f) {
-            state->unk4 = 0.0f;
-            state->unk8 = 0.0f;
+            state->angularVelocity = 0.0f;
+            state->angularAcceleration = 0.0f;
         }
-        state->unk8 += state->unkC;
-        state->unk4 += state->unk8;
-        object->angleZ += state->unk4;
+        state->angularAcceleration += state->accelerationStep;
+        state->angularVelocity += state->angularAcceleration;
+        object->angleZ += state->angularVelocity;
         if (object->angleZ >= 90.0f) {
             mode = 3;
             object->angleZ = 90.0f;
@@ -1366,10 +1366,10 @@ typedef struct PlacedObjectSwayState {
     f32 scale;
 } PlacedObjectSwayState;
 
-typedef struct Game1483E0SwayBoss {
-    u8 unk_0000[0x1FE4];
+typedef struct SwayScriptState {
+    u8 unk_0[0x1FE4];
     s32 health;
-} Game1483E0SwayBoss;
+} SwayScriptState;
 
 void bzero(void *, s32);
 void *task_get_script_bss(s32);
@@ -1381,14 +1381,14 @@ void placed_object_update_sway(PlacedObject *object) {
     PlacedObjectSwayState *state;
     s32 i;
     f32 radius;
-    f32 dist;
+    f32 distanceSq;
     s16 height;
     s16 width;
     s16 depth;
     u8 blocked;
     s32 attack;
     Actor *player;
-    f32 size;
+    f32 contactScale;
     f32 waveX;
     f32 waveZ;
 
@@ -1411,7 +1411,7 @@ void placed_object_update_sway(PlacedObject *object) {
     case 0x54:
         attack = 0x17;
         if (gLevel == LEVEL_WMP_MAIN_WAR) {
-            Game1483E0SwayBoss *boss = task_get_script_bss(0xBA);
+            SwayScriptState *boss = task_get_script_bss(0xBA);
 
             if (boss != NULL) {
                 // RULE-EXCEPTION: once-used copy, health lives in $v1 (0x1511E03C lw $v1,0x1FE4($v0); 0x1511E040 bgtz $v1); testing boss->health directly scores 1320
@@ -1450,14 +1450,14 @@ void placed_object_update_sway(PlacedObject *object) {
                 continue;
             }
             radius = 100.0f;
-            dist = (object->x - player->x_position) * (object->x - player->x_position) + (object->z -
+            distanceSq = (object->x - player->x_position) * (object->x - player->x_position) + (object->z -
                 player->z_position) * (object->z - player->z_position);
-            size = (player->extension->unk_1AF & 0xFF) * 0.015625f;
+            contactScale = (player->extension->swayContactScale & 0xFF) * 0.015625f;
             if (player->extension->computerControlled != 0) {
-                size *= 1.4f;
+                contactScale *= 1.4f;
             }
-            radius *= size;
-            if (dist < radius * radius) {
+            radius *= contactScale;
+            if (distanceSq < radius * radius) {
                 actor_get_size(player, &height, &width, &depth);
                 if (object->y < player->ceilingY && player->y_position < object->y + radius &&
                     object->y - radius < player->y_position + height) {

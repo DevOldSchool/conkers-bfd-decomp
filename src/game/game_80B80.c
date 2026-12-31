@@ -494,7 +494,7 @@ void platform_start_parent_script(Actor *platform) {
     }
 }
 void actor_remove_at_animation_end(Actor *actor) {
-    struct197 *animation;
+    AnimationPlayback *animation;
 
     animation = actor->animation;
     if ((animation != 0) && ((animation->duration - 1.0f) <= animation->animationTime)) {
@@ -514,9 +514,9 @@ s32 beam_effect_create_preset(void *, s16, u8, u8, u8, s32);
 void motion_trail_start(u8 *, s32, s32);
 
 void actor_update_anvil_or_crossbow(Actor *actor) {
-    struct197 *childAnim;
+    AnimationPlayback *childAnim;
     Actor *parent;
-    struct197 *parentAnim;
+    AnimationPlayback *parentAnim;
     s32 childMotion;
     s32 attach;
     s32 attachmentSet;

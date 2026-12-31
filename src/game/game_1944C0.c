@@ -47,39 +47,39 @@ typedef struct EffectClass {
 extern EffectClass gEffectTypes[];
 
 void effect_call_init_callbacks(void) {
-    EffectClass *var_s0;
+    EffectClass *effectClass;
     EffectClass *end;
     void (*func)(void);
     s32 pad;
 
-    var_s0 = gEffectTypes;
-    end = (EffectClass *)((u32)var_s0 + 101 * sizeof(EffectClass));
+    effectClass = gEffectTypes;
+    end = (EffectClass *)((u32)effectClass + 101 * sizeof(EffectClass));
     pad = 0;
 loop:
-    func = var_s0->init;
+    func = effectClass->init;
     if (func != 0) {
         func();
     }
-    var_s0++;
+    effectClass++;
     pad ^= 0;
-    if ((u32)var_s0 < (u32)end) {
+    if ((u32)effectClass < (u32)end) {
         goto loop;
     }
 }
 
 void effect_call_frame_callbacks(void) {
-    void (**var_s0)(void);
-    void (**var_s1)(void);
-    void (*temp_v0)(void);
+    void (**entry)(void);
+    void (**end)(void);
+    void (*callback)(void);
 
-    var_s1 = (var_s0 = gEffectFrameCallbacks, &gEffectFrameCallbacks[3]);
+    end = (entry = gEffectFrameCallbacks, &gEffectFrameCallbacks[3]);
     do {
-        temp_v0 = *var_s0;
-        if (temp_v0 != 0) {
-            temp_v0();
+        callback = *entry;
+        if (callback != 0) {
+            callback();
         }
-        var_s0++;
-    } while (var_s0 != var_s1);
+        entry++;
+    } while (entry != end);
 }
 
 void effect_call_first_callbacks(void) {
@@ -163,7 +163,7 @@ typedef struct Game74F8Command {
 } Game74F8Command;
 void effect_get_layer_types(s32, s32 *, s32 *);
 
-s32 effect_draw_layer(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
+s32 effect_draw_layer(s32 arg0, s32 layer, s16 view, s32 group) {
     s32 column;
     s32 start;
     s32 end;
@@ -177,10 +177,10 @@ s32 effect_draw_layer(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     s32 overflow;
 
     { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDA380003; command->w1 = (u32)&gMatrixIdentity; }
-    effect_get_layer_types(arg1, &start, &end);
+    effect_get_layer_types(layer, &start, &end);
     for (column = start; column < end; column++) {
         if (gEffectTypes[column].draw != NULL) {
-            head = &gEffectLists[arg3][column];
+            head = &gEffectLists[group][column];
             if (*head != NULL) {
                 gLastActivity = (column & 0xFFFFFF) | 0x07000000;
                 overflowed = 0;
@@ -216,7 +216,7 @@ s32 effect_draw_layer(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
                     { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDE000000; command->w1 = (u32)gEffectTypes[column].startList; }
                 }
                 if (gEffectTypes[column].pre != NULL) {
-                    arg0 = gEffectTypes[column].pre(arg0, column, arg3, arg2);
+                    arg0 = gEffectTypes[column].pre(arg0, column, group, view);
                 }
                 { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
                 node = *head;
@@ -225,7 +225,7 @@ s32 effect_draw_layer(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
                     while (node != NULL) {
                         gEffectWalkNext[gEffectWalkDepth] = node->next;
                         prev = arg0;
-                        arg0 = gEffectTypes[column].draw(arg0, node, arg2);
+                        arg0 = gEffectTypes[column].draw(arg0, node, view);
                         overflow = (gDisplayListLimit < (Gfx *)arg0 - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
                         if (overflow != 0) {
                             overflowed = 1;
@@ -238,7 +238,7 @@ s32 effect_draw_layer(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
                     gEffectWalkDepth++;
                     while (node != NULL) {
                         gEffectWalkNext[gEffectWalkDepth] = node->next;
-                        arg0 = gEffectTypes[column].draw(arg0, node, arg2);
+                        arg0 = gEffectTypes[column].draw(arg0, node, view);
                         node = gEffectWalkNext[gEffectWalkDepth];
                     }
                     gEffectWalkDepth--;
@@ -247,7 +247,7 @@ s32 effect_draw_layer(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
                     { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDE000000; command->w1 = (u32)gEffectTypes[column].endList; }
                 }
                 if (gEffectTypes[column].post != NULL) {
-                    arg0 = gEffectTypes[column].post(arg0, column, arg2);
+                    arg0 = gEffectTypes[column].post(arg0, column, view);
                 }
                 if (overflowed != 0) {
                     overflow = (gDisplayListLimit < (Gfx *)arg0 - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
@@ -270,27 +270,27 @@ s32 effect_draw_layer(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xD9FFFFFF; command->w1 = 1; }
     return arg0;
 }
-typedef struct Game1944C0AllocatedEffect {
+typedef struct EffectAllocation {
     EffectLink link;
-    u8 field_C;
-} Game1944C0AllocatedEffect;
+    u8 eventKey;
+} EffectAllocation;
 
-Game1944C0AllocatedEffect *memory_alloc_block(s32, s32, s32, s32, u8);
+EffectAllocation *memory_alloc_block(s32, s32, s32, s32, u8);
 void effect_link(void *, s32);
 
-void *effect_create(s32 arg0, s32 group, s32 arg2, s32 arg3, u8 arg4, u8 arg5) {
-    Game1944C0AllocatedEffect *effect;
-    Game1944C0AllocatedEffect *sp24;
-    Game1944C0AllocatedEffect *result;
+void *effect_create(s32 effectType, s32 group, s32 bytes, s32 alignmentIndex, u8 eventKey, u8 failureMode) {
+    EffectAllocation *effect;
+    EffectAllocation *savedEffect;
+    EffectAllocation *result;
 
-    effect = memory_alloc_block(arg2, 1, arg3, 0, arg5);
+    effect = memory_alloc_block(bytes, 1, alignmentIndex, 0, failureMode);
     result = effect;
     if (effect != 0) {
         effect->link.group = group;
-        sp24 = effect;
-        effect_link(result, arg0);
-        result = sp24;
-        result->field_C = arg4;
+        savedEffect = effect;
+        effect_link(result, effectType);
+        result = savedEffect;
+        result->eventKey = eventKey;
     }
     return result;
 }
@@ -302,12 +302,12 @@ typedef struct Game1944C0Effect28 {
 
 void bcopy(void *, void *, s32);
 
-void animated_effect_create(void *arg0, u8 arg1, s32 group) {
+void animated_effect_create(void *payload, u8 eventKey, s32 group) {
     Game1944C0Effect28 *effect;
 
-    effect = effect_create(3, group, sizeof(*effect), 0, arg1, 1);
+    effect = effect_create(3, group, sizeof(*effect), 0, eventKey, 1);
     if (effect != 0) {
-        bcopy(arg0, effect->payload, sizeof(effect->payload));
+        bcopy(payload, effect->payload, sizeof(effect->payload));
         effect->payload[0x13] = 0xFF;
     }
 }
@@ -404,13 +404,14 @@ void animated_effect_draw(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
 }
 /* Call context: bcopy: unique active project prototype */
 
-void *moving_effect_create(void *arg0, s32 arg1, s32 arg2, s8 endCallback, u8 arg4, s32 group) {
-    MovingEffect *v0 = effect_create(arg1 == 0 ? 5 : 0x42, group, arg2 + sizeof(MovingEffect), 0, arg4, 1);
+void *moving_effect_create(void *source, s32 secondLayer, s32 extraBytes, s8 endCallback, u8 eventKey, s32 group) {
+    MovingEffect *v0 = effect_create(secondLayer == 0 ? 5 : 0x42, group,
+                                     extraBytes + sizeof(MovingEffect), 0, eventKey, 1);
 
     if (v0 == 0) {
         return v0;
     }
-    bcopy(arg0, &v0->source, 0x38);
+    bcopy(source, &v0->source, 0x38);
     v0->endCallback = endCallback;
     return v0;
 }
@@ -721,11 +722,11 @@ typedef struct UprightSpriteEffect {
     u8 payload[0xA8];
 } UprightSpriteEffect;
 
-UprightSpriteEffect *upright_sprite_create(void *packet, u8 arg1, s32 group) {
+UprightSpriteEffect *upright_sprite_create(void *packet, u8 eventKey, s32 group) {
     UprightSpriteEffect *effect;
     UprightSpriteEffect *sp24;
 
-    effect = effect_create(0xE, group, sizeof(*effect), 1, arg1, 1);
+    effect = effect_create(0xE, group, sizeof(*effect), 1, eventKey, 1);
     if (effect == 0) {
         return 0;
     }
@@ -795,30 +796,30 @@ void effect_move_to_first_list(void *effect) {
 }
 void effect_unlink(void *arg0);
 
-void effect_link(void *arg0, s32 arg1) {
-    EffectLink **temp_v1;
+void effect_link(void *effect, s32 effectType) {
+    EffectLink **head;
     EffectLink *node;
     s32 group;
 
-    node = arg0;
+    node = effect;
     group = node->group;
-    temp_v1 = &gEffectLists[group][arg1];
-    node->next = *temp_v1;
+    head = &gEffectLists[group][effectType];
+    node->next = *head;
     if (node->next != 0) {
         node->next->prev = node;
     }
-    node->type = arg1;
+    node->type = effectType;
     node->prev = 0;
-    *temp_v1 = node;
+    *head = node;
 }
-void effect_unlink(void *arg0) {
+void effect_unlink(void *effect) {
     u8 row;
     u8 column;
     EffectLink **head;
     EffectLink *next;
     EffectLink *node;
 
-    node = arg0;
+    node = effect;
     row = node->group;
     column = node->type;
     head = &gEffectLists[row][column];
@@ -834,9 +835,9 @@ void effect_unlink(void *arg0) {
         next->next = node->next;
     }
 }
-void effect_move_to_list(void *arg0, s32 arg1) {
-    effect_unlink(arg0);
-    effect_link(arg0, arg1);
+void effect_move_to_list(void *effect, s32 effectType) {
+    effect_unlink(effect);
+    effect_link(effect, effectType);
 }
 /* Update callback that counts down the low half of unk_14, then subtracts the high half from alpha on every call. */
 void moving_effect_fade_after_delay(MovingEffect *effect) {
@@ -896,11 +897,11 @@ typedef struct AnimatedModelStorage {
 
 void bcopy(void *, void *, s32);
 
-void animated_effect_create_from_state(AnimatedModelCreateState *state, u8 arg1, s32 group) {
+void animated_effect_create_from_state(AnimatedModelCreateState *state, u8 eventKey, s32 group) {
     AnimatedModelStorage *effect;
 
     if (state->active_effect != 0) {
-        effect = effect_create(0x10, group, 0xF0, 1, arg1, 1);
+        effect = effect_create(0x10, group, 0xF0, 1, eventKey, 1);
         if (effect != 0) {
             bcopy(state, effect->payload, sizeof(effect->payload));
         }
@@ -973,54 +974,54 @@ void display_list_rebase_vertex_and_matrix_addresses(s8 *commands, s32 base) {
         }
     }
 }
-void effect_get_layer_types(s32 arg0, s32 *arg1, s32 *arg2) {
-    if (arg0 == 0) {
-        *arg1 = 1;
-        *arg2 = 0x41;
+void effect_get_layer_types(s32 layer, s32 *firstType, s32 *endType) {
+    if (layer == 0) {
+        *firstType = 1;
+        *endType = 0x41;
         return;
     }
-    if (arg0 == 1) {
-        *arg1 = 0x42;
-        *arg2 = 0x4F;
+    if (layer == 1) {
+        *firstType = 0x42;
+        *endType = 0x4F;
         return;
     }
-    if (arg0 == 2) {
-        *arg1 = 0x50;
-        *arg2 = 0x58;
+    if (layer == 2) {
+        *firstType = 0x50;
+        *endType = 0x58;
         return;
     }
-    if (arg0 == 3) {
-        *arg1 = 0x59;
-        *arg2 = 0x5C;
+    if (layer == 3) {
+        *firstType = 0x59;
+        *endType = 0x5C;
         return;
     }
-    if (arg0 == 5) {
-        *arg1 = 0x61;
-        *arg2 = 0x63;
+    if (layer == 5) {
+        *firstType = 0x61;
+        *endType = 0x63;
         return;
     }
-    if (arg0 == 6) {
-        *arg1 = 0x64;
-        *arg2 = 0x65;
+    if (layer == 6) {
+        *firstType = 0x64;
+        *endType = 0x65;
         return;
     }
-    *arg1 = 0x5D;
-    *arg2 = 0x60;
+    *firstType = 0x5D;
+    *endType = 0x60;
 }
 void effect_send_event_to_types(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
-void effect_send_event_to_all(s32 arg0, u8 arg1) {
-    effect_send_event_to_types(0, 0x68, arg0, arg1);
+void effect_send_event_to_all(s32 payload, u8 eventId) {
+    effect_send_event_to_types(0, 0x68, payload, eventId);
 }
 void effect_destroy_by_key(void *, u8 *, u8);
 void range_clamp(s32 *, s32 *, s32, s32);
 
-void effect_send_event_to_types(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
+void effect_send_event_to_types(s32 firstType, s32 endType, s32 payload, u8 eventId) {
     s32 row;
     s32 column;
 
-    range_clamp(&arg0, &arg1, 2, 104);
-    for (column = arg0; column < arg1; column++) {
+    range_clamp(&firstType, &endType, 2, 104);
+    for (column = firstType; column < endType; column++) {
         EffectLink *node;
 
         for (row = 0; row < 2; row++) {
@@ -1029,8 +1030,8 @@ void effect_send_event_to_types(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
                 gEffectWalkDepth++;
                 while (node != 0) {
                     gEffectWalkNext[gEffectWalkDepth] = node->next;
-                    effect_destroy_by_key(node, (u8 *)arg2, arg3);
-                    gEffectTypes[column].event(node, (s8 *)arg2, arg3);
+                    effect_destroy_by_key(node, (u8 *)payload, eventId);
+                    gEffectTypes[column].event(node, (s8 *)payload, eventId);
                     node = gEffectWalkNext[gEffectWalkDepth];
                 }
                 gEffectWalkDepth--;
@@ -1039,7 +1040,7 @@ void effect_send_event_to_types(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
                 gEffectWalkDepth++;
                 while (node != 0) {
                     gEffectWalkNext[gEffectWalkDepth] = node->next;
-                    effect_destroy_by_key(node, (u8 *)arg2, arg3);
+                    effect_destroy_by_key(node, (u8 *)payload, eventId);
                     node = gEffectWalkNext[gEffectWalkDepth];
                 }
                 gEffectWalkDepth--;
@@ -1051,29 +1052,29 @@ void effect_send_event_to_types(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
 void effect_destroy_by_key(void *, u8 *, u8);
 
 
-void effect_send_event(s32 *arg0, s32 arg1, u8 *arg2, u8 arg3) {
+void effect_send_event(s32 *types, s32 count, u8 *payload, u8 eventId) {
     s32 row;
     s32 i;
     EffectLink *node;
 
-    for (i = 0; i < arg1; i++) {
+    for (i = 0; i < count; i++) {
         for (row = 0; row < 2; row++) {
-            if (gEffectTypes[arg0[i]].event != 0) {
-                node = gEffectLists[row][arg0[i]];
+            if (gEffectTypes[types[i]].event != 0) {
+                node = gEffectLists[row][types[i]];
                 gEffectWalkDepth++;
                 while (node != 0) {
                     gEffectWalkNext[gEffectWalkDepth] = node->next;
-                    effect_destroy_by_key(node, arg2, arg3);
-                    gEffectTypes[arg0[i]].event(node, (s8 *)arg2, arg3);
+                    effect_destroy_by_key(node, payload, eventId);
+                    gEffectTypes[types[i]].event(node, (s8 *)payload, eventId);
                     node = gEffectWalkNext[gEffectWalkDepth];
                 }
                 gEffectWalkDepth--;
             } else {
-                node = gEffectLists[row][arg0[i]];
+                node = gEffectLists[row][types[i]];
                 gEffectWalkDepth++;
                 while (node != 0) {
                     gEffectWalkNext[gEffectWalkDepth] = node->next;
-                    effect_destroy_by_key(node, arg2, arg3);
+                    effect_destroy_by_key(node, payload, eventId);
                     node = gEffectWalkNext[gEffectWalkDepth];
                 }
                 gEffectWalkDepth--;
@@ -1082,70 +1083,70 @@ void effect_send_event(s32 *arg0, s32 arg1, u8 *arg2, u8 arg3) {
     }
 }
 
-void effect_send_event_to_type(s32 arg0, s8 *arg1, u8 arg2) {
+void effect_send_event_to_type(s32 effectType, s8 *payload, u8 eventId) {
     EffectLink *node;
     s32 row;
 
-    if (arg0 >= 0x68) {
-        arg0 = 0x67;
+    if (effectType >= 0x68) {
+        effectType = 0x67;
     }
     for (row = 0; row < 2; row++) {
-        if (gEffectTypes[arg0].event != 0) {
-            node = gEffectLists[row][arg0];
+        if (gEffectTypes[effectType].event != 0) {
+            node = gEffectLists[row][effectType];
             gEffectWalkDepth++;
             while (node != 0) {
                 gEffectWalkNext[gEffectWalkDepth] = node->next;
-                effect_destroy_by_key(node, (u8 *)arg1, arg2);
-                gEffectTypes[arg0].event(node, arg1, arg2);
+                effect_destroy_by_key(node, (u8 *)payload, eventId);
+                gEffectTypes[effectType].event(node, payload, eventId);
                 node = gEffectWalkNext[gEffectWalkDepth];
             }
             gEffectWalkDepth--;
         } else {
-            node = gEffectLists[row][arg0];
+            node = gEffectLists[row][effectType];
             gEffectWalkDepth++;
             while (node != 0) {
                 gEffectWalkNext[gEffectWalkDepth] = node->next;
-                effect_destroy_by_key(node, (u8 *)arg1, arg2);
+                effect_destroy_by_key(node, (u8 *)payload, eventId);
                 node = gEffectWalkNext[gEffectWalkDepth];
             }
             gEffectWalkDepth--;
         }
     }
 }
-void effect_send_actor_event_to_all(Actor *arg0, u8 arg1) {
+void effect_send_actor_event_to_all(Actor *actor, u8 eventId) {
     struct { void *object; u8 kind; } descriptor;
 
-    descriptor.object = arg0;
-    descriptor.kind = arg0->unique_id;
-    effect_send_event_to_all((s32) &descriptor, arg1);
+    descriptor.object = actor;
+    descriptor.kind = actor->unique_id;
+    effect_send_event_to_all((s32) &descriptor, eventId);
 }
 /* Call context: effect_send_event_to_type: unique active project prototype */
 void effect_send_event_to_type(s32, s8 *, u8);
 
-void effect_send_actor_event_to_type(s32 arg0, Actor *arg1, u8 arg2) {
+void effect_send_actor_event_to_type(s32 effectType, Actor *actor, u8 eventId) {
     struct { void *object; u8 kind; } descriptor;
 
-    descriptor.object = arg1;
-    descriptor.kind = arg1->unique_id;
-    effect_send_event_to_type(arg0, (s8 *) &descriptor, arg2);
+    descriptor.object = actor;
+    descriptor.kind = actor->unique_id;
+    effect_send_event_to_type(effectType, (s8 *) &descriptor, eventId);
 }
 
 s32 moving_effect_draw_setup(s32 gdl, s32 arg1, s32 arg2, s32 arg3) {
     gSpriteSkipPrimColor = 1;
     return gdl;
 }
-void effect_destroy_by_key(void *arg0, u8 *arg1, u8 arg2) {
-    if (((arg2 == 0xF) || (arg2 == 0x10)) &&
-        (((TimedEffect *)arg0)->unk_0C == ((EffectEvent *)arg1)->subject.key)) {
-        effect_destroy(arg0);
+void effect_destroy_by_key(void *effect, u8 *payload, u8 eventId) {
+    if (((eventId == 0xF) || (eventId == 0x10)) &&
+        (((TimedEffect *)effect)->eventKey == ((EffectEvent *)payload)->subject.key)) {
+        effect_destroy(effect);
     }
 }
-void effect_leave_walks(EffectLink *arg0) {
+void effect_leave_walks(EffectLink *effect) {
     s32 i;
 
     for (i = 0; i < gEffectWalkDepth; i = (s8)(i + 1)) {
-        if (arg0 == gEffectWalkNext[i]) {
-            gEffectWalkNext[i] = arg0->next;
+        if (effect == gEffectWalkNext[i]) {
+            gEffectWalkNext[i] = effect->next;
         }
     }
 }
@@ -1154,63 +1155,63 @@ typedef struct Game1944C0DestroyRecord {
     u8 pad4[0x30];
 } Game1944C0DestroyRecord;
 
-extern Game1944C0DestroyRecord D_8008B4D0[];
-extern Game1944C0DestroyRecord D_8008B4D4[];
+extern Game1944C0DestroyRecord gEffectDestroyCallbacks[];
+extern Game1944C0DestroyRecord gEffectReleaseCallbacks[];
 void effect_leave_walks(EffectLink *);
 
-void effect_destroy(void *arg0) {
+void effect_destroy(void *effect) {
     EffectDestroyCallback callback;
     u8 type;
 
-    effect_leave_walks(arg0);
-    type = *(u8 *)arg0;
+    effect_leave_walks(effect);
+    type = *(u8 *)effect;
     if (type >= 2) {
-        callback = D_8008B4D0[type].callback;
+        callback = gEffectDestroyCallbacks[type].callback;
         if (callback != 0) {
-            callback(arg0);
+            callback(effect);
             return;
         }
-        effect_free_later(arg0);
+        effect_free_later(effect);
     }
 }
 
-void effect_free_now(void *arg0) {
+void effect_free_now(void *effect) {
     EffectDestroyCallback callback;
 
-    effect_leave_walks(arg0);
-    callback = D_8008B4D4[*(u8 *)arg0].callback;
+    effect_leave_walks(effect);
+    callback = gEffectReleaseCallbacks[*(u8 *)effect].callback;
     if (callback != 0) {
-        callback(arg0);
+        callback(effect);
         return;
     }
-    effect_free(arg0);
+    effect_free(effect);
 }
-void effect_free_later(void *arg0) {
-    effect_move_to_list(arg0, 1);
+void effect_free_later(void *effect) {
+    effect_move_to_list(effect, 1);
 }
 void effect_unlink(void *arg0);
 void memory_free(void *arg0);
 
-void effect_free(void *arg0) {
-    effect_unlink(arg0);
-    memory_free(arg0);
+void effect_free(void *effect) {
+    effect_unlink(effect);
+    memory_free(effect);
 }
 /* Call context: effect_destroy: unique active declaration in the allowed source */
 
-void effect_follow_owner_event(EffectEvent *arg0, u8 arg1, s32 *arg2, u8 *arg3, u8 *arg4) {
-    if (arg1 == 0) {
-        if ((arg0->subject.address == *arg2) || (arg0->unk_04.key == *arg3)) {
-            effect_destroy(arg4);
+void effect_follow_owner_event(EffectEvent *event, u8 eventId, s32 *ownerAddress, u8 *ownerKey, u8 *effect) {
+    if (eventId == 0) {
+        if ((event->subject.address == *ownerAddress) || (event->unk_04.key == *ownerKey)) {
+            effect_destroy(effect);
         }
-    } else if (arg1 == 0x2D) {
-        s32 temp_v1 = arg0->subject.address;
+    } else if (eventId == 0x2D) {
+        s32 subjectAddress = event->subject.address;
 
-        if (temp_v1 == *arg2) {
-            *arg2 = arg0->unk_04.address;
-            *arg3 = arg0->unk_09;
-        } else if (arg0->unk_04.address == *arg2) {
-            *arg2 = temp_v1;
-            *arg3 = arg0->unk_08;
+        if (subjectAddress == *ownerAddress) {
+            *ownerAddress = event->unk_04.address;
+            *ownerKey = event->unk_09;
+        } else if (event->unk_04.address == *ownerAddress) {
+            *ownerAddress = subjectAddress;
+            *ownerKey = event->unk_08;
         }
     }
 }
@@ -1360,7 +1361,7 @@ EffectClass gEffectTypes[104] = {
         (EffectPostDrawCallback)triple_strip_restore_identity, NULL, NULL, NULL, 1,
     },
     /* 14 */ {
-        (EffectNodeCallback)upright_sprite_update, NULL, (EffectDrawCallback)func_150A6860, NULL,
+        (EffectNodeCallback)upright_sprite_update, NULL, (EffectDrawCallback)upright_sprite_draw, NULL,
         gUprightSpriteSetupDL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 15 */ {

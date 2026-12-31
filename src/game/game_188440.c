@@ -19,7 +19,7 @@ typedef struct UnderwaterBubbleSetup {
     f32 heightLimit;
 } UnderwaterBubbleSetup;
 
-s32 collision_search_ground(Vec3f *, u16, f32, Game71820Hit *);
+s32 collision_search_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);
 
 void underwater_bubble_emitter_create(s16 viewIndex) {
     if (!(random_u32() & 0xF)) {
@@ -32,9 +32,9 @@ void underwater_bubble_emitter_create(s16 viewIndex) {
         f32 radius;
         f32 cosine;
         f32 sine;
-        Game71820Hit upperHit;
+        CollisionSurfaceHit upperHit;
         Vec3f query;
-        Game71820Hit lowerHit;
+        CollisionSurfaceHit lowerHit;
         Vec3f lowerQuery;
         f32 lowerHeight;
 
@@ -52,10 +52,10 @@ void underwater_bubble_emitter_create(s16 viewIndex) {
             packet.position.z = cameraPosition->z - radius * cosine;
         }
         query.x = packet.position.x;
-        upperHit.object = 0;
+        upperHit.surfaceFlags = 0;
         upperHit.flags = 0;
         upperHit.active = 0;
-        upperHit.field20 = 0;
+        upperHit.placedObject = 0;
         query.y = 19500.0f;
         query.z = packet.position.z;
         upperHit.height = -10000.0f;
@@ -66,10 +66,10 @@ void underwater_bubble_emitter_create(s16 viewIndex) {
         }
         if (valid) {
             lowerHeight = cameraPosition->y + -250.0f;
-            lowerHit.field20 = 0;
+            lowerHit.placedObject = 0;
             lowerHit.active = 0;
             lowerHit.flags = 0;
-            lowerHit.object = 0;
+            lowerHit.surfaceFlags = 0;
             lowerHit.height = -10000.0f;
             lowerQuery.x = packet.position.x;
             lowerQuery.y = cameraPosition->y;

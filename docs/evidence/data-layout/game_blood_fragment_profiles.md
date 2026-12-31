@@ -10,11 +10,11 @@ Evidence kind: `structural_analysis`. ROM SHA1
 model selector, a `u8` variant and a zero byte. `func_15134070` of `blood`
 maps an actor's model to one of the 20; `blood`'s functions index the table by
 that number, and `game_1C1150`, `game_1DD500` and `game_1E2180` read
-`D_800A3FD8[n].variant`. The 320 bytes stand between the two strings of
+`gFragmentProfiles[n].variant`. The 320 bytes stand between the two strings of
 `func_15135670` (which end at `0x800A3FD8`) and the unit's second run of
 tables (`0x800A4118`), so they are enclosed by `blood`'s own objects.
 
-`src/game/effects/blood.c` defines `const FragmentProfile D_800A3FD8[20]`
+`src/game/effects/blood.c` defines `const FragmentProfile gFragmentProfiles[20]`
 after `func_15135670`. With it the compiled object's `.rodata` is `0xD90`
 bytes, `0xD88` equal to the ROM at `0x800A3C30`-`0x800A49B8` and eight zero
 bytes; the unit has one whole placement and left the split tool.
@@ -25,23 +25,23 @@ Eight elements also have a name of their own, the address of the element:
 
 | Name | Element | The ROM loads its address at |
 | --- | ---: | --- |
-| `D_800A3FF8` | 2 | `0x15136DA0`/`0x15136DE4`, `0x15136E54`, `0x15136EF4` |
-| `D_800A4018` | 4 | `0x15138730` |
-| `D_800A4028` | 5 | `0x1513873C`/`0x1513881C` |
-| `D_800A4038` | 6 | `0x15138824`/`0x151388E8` |
-| `D_800A4058` | 8 | `0x15138190` |
-| `D_800A4068` | 9 | `0x151381C4` |
-| `D_800A40C8` | 15 | `0x15136E10`, `0x15136E68`, `0x15136F08`, `0x15138534` |
-| `D_800A40F8` | 18 | `0x15136E1C`, `0x15136E74` |
+| `gTedizFragments` | 2 | `0x15136DA0`/`0x15136DE4`, `0x15136E54`, `0x15136EF4` |
+| `gUgaAndPunkFragments` | 4 | `0x15138730` |
+| `gHatVillagerFragments` | 5 | `0x1513873C`/`0x1513881C` |
+| `gBonnetVillagerFragments` | 6 | `0x15138824`/`0x151388E8` |
+| `gDressZombieFragments` | 8 | `0x15138190` |
+| `gSuitZombieFragments` | 9 | `0x151381C4` |
+| `gBroadTedizFragments` | 15 | `0x15136E10`, `0x15136E68`, `0x15136F08`, `0x15138534` |
+| `gModel171Fragments` | 18 | `0x15136E1C`, `0x15136E74` |
 
 Each is a declaration without a definition (`extern const FragmentProfile
-D_800A3FF8;` in `include/globals.h`); the link places it at the address in
-its name, which is the start of that element of the table the unit defines.
-The code compares addresses with them: `&D_800A3FF8 == &D_800A3FD8[kind]`.
+gTedizFragments;` in `include/globals.h`). The link places it at the address
+in `config/symbols/game-us.txt`, the start of that element.
+The code compares addresses with them: `&gTedizFragments == &gFragmentProfiles[kind]`.
 
 Why the names stay. At each of the fourteen places above the ROM builds the
 element's address with a `lui`/`addiu` pair of its own, beside the pair for
-the table's base that the indexed operand uses. Written `&D_800A3FD8[2]` and
+the table's base that the indexed operand uses. Written `&gFragmentProfiles[2]` and
 so on (all fourteen uses, compiled on 2026-12-24), the compiler keeps the
 table's address in a register and adds the element's offset: the unit's code
 is `0x7550` bytes where the ROM has `0x7570`, and `func_15136C3C` differs from
@@ -51,7 +51,7 @@ are to the compiler.
 
 What this is not. The names are not objects of their own: nothing but the
 table's definition supplies their bytes. One object has more than one name
-here, and a source with one array would say `&D_800A3FD8[2]`. The form is a
+here, and a source with one array would say `&gFragmentProfiles[2]`. The form is a
 stand-in to replace if a natural one is found that gives the ROM's address
 loads. It is used for this table and for `game_981E0`'s front tables
 ([record](game_981e0_front_tables.md)) and nowhere else, and no name is added
@@ -59,11 +59,11 @@ beyond the eight the code already used.
 
 ## Check
 
-`scripts/game_element_names.py` lists the table and its eight names. Its
-check (`tests/test_game_element_names.py`) takes each element number from the
-address in the name and refuses a name that does not lie at the start of an
-element, a note in the header or the source that gives another number, and
-any further address-bearing name inside the table.
+`scripts/game_element_names.py` keeps the original table and element
+addresses. It looks up each C name in `config/symbols/game-us.txt` and
+checks the declarations, element boundaries and index notes. It also
+rejects extra labels inside the table. See `tests/test_game_element_names.py`
+and the [names and their evidence](../names/actor_table_elements_names.md).
 
 Compared on the compiled object (2026-12-24): `blood`'s code with every
 relocation resolved at the placements and its `.rodata` against the ROM, and

@@ -22,10 +22,10 @@ SweepEffect *ground_fire_sweep_create(s32 startX, s32 startY, s32 startZ, s32 ta
     object->shotRemainder = 0.0f;
     object->flashRemainder = 0.0f;
     object->ground.height = -10000.0f;
-    object->ground.object = 0;
+    object->ground.surfaceFlags = 0;
     object->ground.flags = 0;
     object->ground.active = 0;
-    object->ground.field20 = NULL;
+    object->ground.placedObject = NULL;
     object->timer = timer;
     object->targetPosition = (Vec3f *)targetPosition;
     object->position.x = startX;
@@ -185,14 +185,14 @@ void ground_fire_sweep_get_position(s32 handle, s32 *outX, s32 *outY, s32 *outZ)
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 random_fraction(void);
-s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
+s32 collision_find_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *,
                     u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 void muzzle_flash_sprite_create(s32, s32, f32, Vec3f *, s32, s32, s32);
 
 
-/* Copies the nine corner values of a Game71820Hit in one assignment. */
+/* Copies the nine corner values of a CollisionSurfaceHit in one assignment. */
 typedef struct SweepShotTriangle {
     s16 value[9];
 } SweepShotTriangle;
@@ -342,11 +342,11 @@ void ground_fire_sweep_update(void *data) {
             path.one59 = 1;
             path.zero5A = 0;
             if (slot->ground.active == 2 || slot->ground.active == 3) {
-                path.extra = (s32)slot->ground.field20;
+                path.extra = (s32)slot->ground.placedObject;
             } else {
                 path.extra = 0;
             }
-            path.flags = slot->ground.object;
+            path.flags = slot->ground.surfaceFlags;
             u = random_fraction();
             t = random_fraction();
             r2 = random_u32();

@@ -90,12 +90,14 @@ void *aim_marker_create(Actor *owner) {
             descriptor.gravity = 0.0f;
             descriptor.resizeRate = 1.0f;
             descriptor.maxSize = 20.0f;
-            target->children[0] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0, result->effect.unk_0C, result->effect.link.group);
+            target->children[0] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0,
+                result->effect.eventKey, result->effect.link.group);
             descriptor.red2 = 255;
             descriptor.green2 = 0;
             descriptor.blue2 = 0;
             descriptor.alpha = 255;
-            target->children[1] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0, result->effect.unk_0C, result->effect.link.group);
+            target->children[1] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0,
+                result->effect.eventKey, result->effect.link.group);
         }
     }
     return result;
@@ -104,7 +106,7 @@ void *aim_marker_create(Actor *owner) {
 void actor_get_aim_vectors(Actor *, void *, void *, void *, f32);
 void shot_cast_ray(Actor *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
-void aim_marker_update(struct Game1765E0Effect *marker) {
+void aim_marker_update(struct TimedEffectClock *marker) {
     AimMarkerState *state;
     Actor *owner;
     struct {

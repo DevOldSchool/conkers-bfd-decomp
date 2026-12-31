@@ -376,7 +376,7 @@ f32 random_fraction(void);
 
 void actor_create_joint_5_splash(Actor *actor, u8 offsetIndex, u8 eventKey, s32 group) {
     Vec3f position;
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
 
     if (!actor->jointMatrices) {
         return;
@@ -562,9 +562,9 @@ void zone_drifting_model_emitter_update(ZoneDriftEmitter *effect) {
     }
 }
 
-void zone_drifting_model_emitter_event(void *arg0, s32 arg1, u8 arg2) {
-    if ((arg2 == 0x4E) || (arg2 == 0x4F)) {
-        effect_destroy(arg0);
+void zone_drifting_model_emitter_event(void *effect, s32 payload, u8 eventId) {
+    if ((eventId == 0x4E) || (eventId == 0x4F)) {
+        effect_destroy(effect);
     }
 }
 

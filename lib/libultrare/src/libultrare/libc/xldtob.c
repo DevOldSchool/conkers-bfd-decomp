@@ -19,10 +19,10 @@ typedef struct {
 typedef struct { s32 quot, rem; } ConkerLdiv;
 extern void *func_80022EC0(void *dst, const void *src, u32 length);
 extern ConkerLdiv func_80023060(s32 numerator, s32 denominator);
-const f64 D_8002BF20[9] = {1e1, 1e2, 1e4, 1e8, 1e16, 1e32, 1e64, 1e128, 1e256};
-const u8 D_8002BF68[] = "NaN";
-const u8 D_8002BF6C[] = "Inf";
-const u8 D_8002BF70[] = "0";
+const f64 pows[9] = {1e1, 1e2, 1e4, 1e8, 1e16, 1e32, 1e64, 1e128, 1e256};
+const u8 gPrintNanText[] = "NaN";
+const u8 gPrintInfinityText[] = "Inf";
+const u8 gPrintZeroText[] = "0";
 s16 func_800019F0(s16 *exponent, f64 *value);
 void func_80001AA8(ConkerPft *px, u8 code, u8 *digits, s16 count, s16 exponent);
 
@@ -52,7 +52,7 @@ void _Ldtob(ConkerPft *args, u8 type)
 	err = func_800019F0(&exp, &args->v.ld);
 
 	if (err > 0) {
-		func_80022EC0(args->s, err == 2 ? D_8002BF68 : D_8002BF6C, args->n1 = 3);
+		func_80022EC0(args->s, err == 2 ? gPrintNanText : gPrintInfinityText, args->n1 = 3);
 		return;
 	}
 
@@ -75,7 +75,7 @@ void _Ldtob(ConkerPft *args, u8 type)
 
 			for (i = 0; n > 0; n >>= 1, i++) {
 				if ((n & 1) != 0) {
-					ldval *= D_8002BF20[i];
+					ldval *= pows[i];
 				}
 			}
 		} else if (exp > 0) {
@@ -86,7 +86,7 @@ void _Ldtob(ConkerPft *args, u8 type)
 
 			for (n = exp, i = 0; n > 0; n >>= 1, i++) {
 				if (n & 1) {
-					factor *= D_8002BF20[i];
+					factor *= pows[i];
 				}
 			}
 
@@ -194,7 +194,7 @@ void func_80001AA8(ConkerPft *px, u8 code, u8 *p, s16 nsig, s16 xexp)
 	const u8 point = '.';
 
 	if (nsig <= 0) {
-		p = D_8002BF70;
+		p = gPrintZeroText;
 		nsig = 1;
 	}
 

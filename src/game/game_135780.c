@@ -149,7 +149,7 @@ s32 red_arc_sprite_update(SpriteEffect *sprite, s32 arg1) {
     }
     return 1;
 }
-void red_arc_emitter_event(u8 *effect, u8 arg1, u8 event) {
+void red_arc_emitter_event(u8 *effect, u8 payloadByte, u8 event) {
     u8 *state = effect + 0x28;
 
     if (event == 0x2B) {

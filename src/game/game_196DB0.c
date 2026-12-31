@@ -67,7 +67,7 @@ Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 s32 texture_source_load();
 Gfx *image_draw_tiled(Gfx *, void *, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32);
 
-Gfx *tiled_image_effect_draw(Gfx *displayList, TiledImageEffect *effect, s32 arg2) {
+Gfx *tiled_image_effect_draw(Gfx *displayList, TiledImageEffect *effect, s32 view) {
     Gfx *gdl;
     s32 flags;
     u8 state;

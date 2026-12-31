@@ -648,37 +648,37 @@ typedef struct CharacterFlamethrowerJet {
     u8 unk8F;
 } CharacterFlamethrowerJet;
 
-void flame_jet_free_later(TrailEffect *arg0) {
-    CharacterFlamethrowerJet *temp_v0;
-    s8 temp_v1;
-    s8 temp_v1_2;
+void flame_jet_free_later(TrailEffect *effect) {
+    CharacterFlamethrowerJet *jet;
+    s8 stopSoundIndex;
+    s8 endIndex;
 
-    temp_v0 = arg0->data;
-    temp_v1 = temp_v0->stopSoundCallback;
-    if (temp_v1 != -1) {
-        gFlameJetStopSoundCallbacks[temp_v1](arg0);
+    jet = effect->data;
+    stopSoundIndex = jet->stopSoundCallback;
+    if (stopSoundIndex != -1) {
+        gFlameJetStopSoundCallbacks[stopSoundIndex](effect);
     }
-    temp_v1_2 = temp_v0->endCallback;
-    if (temp_v1_2 != -1) {
-        gFlameJetEndCallbacks[temp_v1_2](arg0);
+    endIndex = jet->endCallback;
+    if (endIndex != -1) {
+        gFlameJetEndCallbacks[endIndex](effect);
     }
-    trail_effect_free_later(arg0);
+    trail_effect_free_later(effect);
 }
-void flame_jet_free(TrailEffect *arg0) {
-    CharacterFlamethrowerJet *temp_v0;
-    s8 temp_v1;
-    s8 temp_v1_2;
+void flame_jet_free(TrailEffect *effect) {
+    CharacterFlamethrowerJet *jet;
+    s8 stopSoundIndex;
+    s8 endIndex;
 
-    temp_v0 = arg0->data;
-    temp_v1 = temp_v0->stopSoundCallback;
-    if (temp_v1 != -1) {
-        gFlameJetStopSoundCallbacks[temp_v1](arg0);
+    jet = effect->data;
+    stopSoundIndex = jet->stopSoundCallback;
+    if (stopSoundIndex != -1) {
+        gFlameJetStopSoundCallbacks[stopSoundIndex](effect);
     }
-    temp_v1_2 = temp_v0->endCallback;
-    if (temp_v1_2 != -1) {
-        gFlameJetEndCallbacks[temp_v1_2](arg0);
+    endIndex = jet->endCallback;
+    if (endIndex != -1) {
+        gFlameJetEndCallbacks[endIndex](effect);
     }
-    trail_effect_free(arg0);
+    trail_effect_free(effect);
 }
 typedef struct CharacterFlamethrowerJetTemplate {
     s16 timer;
@@ -928,19 +928,19 @@ typedef struct CharacterFlamethrowerRibbonNode {
 
 void flame_jet_emit_beams(struct CharacterFlamethrowerActor *, s32);
 
-s32 flame_jet_update_points(CharacterFlamethrowerActor *arg0) {
+s32 flame_jet_update_points(CharacterFlamethrowerActor *trail) {
     CharacterFlamethrowerJet *state;
     CharacterFlamethrowerRibbonNode *points;
     s32 index;
 
-    state = (CharacterFlamethrowerJet *)arg0->state;
-    points = arg0->points;
-    if (arg0->unk2C < 2 && (state->unk6 & 1)) {
+    state = (CharacterFlamethrowerJet *)trail->state;
+    points = trail->points;
+    if (trail->unk2C < 2 && (state->unk6 & 1)) {
         return 0;
     }
-    index = arg0->point_end;
-    while (index != arg0->point_index) {
-        CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, arg0->point_capacity);
+    index = trail->point_end;
+    while (index != trail->point_index) {
+        CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, trail->point_capacity);
         points[index].velocity.y += state->unk40 * gFrameTimeStep;
         points[index].position.x += points[index].velocity.x * gFrameTimeStep;
         points[index].position.y += points[index].velocity.y * gFrameTimeStep;
@@ -952,58 +952,58 @@ s32 flame_jet_update_points(CharacterFlamethrowerActor *arg0) {
             points[index].intensity -= state->unk52 * gFrameTicks;
         }
         if (points[index].intensity < state->unk6A && points[index].emitted == 0) {
-            flame_jet_emit_beams(arg0, index);
+            flame_jet_emit_beams(trail, index);
         }
         points[index].width += state->unk58 * gFrameTimeStep;
         if (points[index].intensity < 0) {
             state->unk6 &= ~2;
-            while (index != arg0->point_index) {
-                CHARACTER_FLAMETHROWER_NEXT_POINT(arg0->point_index, arg0->point_capacity);
-                arg0->unk2C--;
+            while (index != trail->point_index) {
+                CHARACTER_FLAMETHROWER_NEXT_POINT(trail->point_index, trail->point_capacity);
+                trail->unk2C--;
             }
-            points[arg0->point_index].intensity = 0;
+            points[trail->point_index].intensity = 0;
         }
     }
     if (state->unk6 & 2) {
         u8 alpha = 0;
         s16 count;
 
-        index = arg0->point_index;
+        index = trail->point_index;
         count = state->unk8C;
         do {
             points[index].alpha = alpha;
             alpha += state->unk8D;
-            CHARACTER_FLAMETHROWER_NEXT_POINT(index, arg0->point_capacity);
-        } while (--count != 0 && index != arg0->point_end);
+            CHARACTER_FLAMETHROWER_NEXT_POINT(index, trail->point_capacity);
+        } while (--count != 0 && index != trail->point_end);
     }
     if (state->unk6 & 4) {
         u8 fade = 0;
         s16 count;
 
         count = state->unk8E;
-        index = arg0->point_end;
-        CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, arg0->point_capacity);
+        index = trail->point_end;
+        CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, trail->point_capacity);
         do {
             points[index].alpha = (points[index].alpha * fade) >> 8;
             fade += state->unk8F;
-            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, arg0->point_capacity);
-        } while (--count != 0 && index != arg0->point_end);
+            CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, trail->point_capacity);
+        } while (--count != 0 && index != trail->point_end);
     }
     if (state->moveSoundCallback != -1) {
-        gFlameJetMoveSoundCallbacks[state->moveSoundCallback](arg0);
+        gFlameJetMoveSoundCallbacks[state->moveSoundCallback](trail);
     }
     if (state->pointCallback != -1) {
-        gFlameJetPointCallbacks[state->pointCallback](arg0);
+        gFlameJetPointCallbacks[state->pointCallback](trail);
     }
-    if (state->hitCallback != -1 && gFlameJetHitCallbacks[state->hitCallback](arg0) == 0) {
+    if (state->hitCallback != -1 && gFlameJetHitCallbacks[state->hitCallback](trail) == 0) {
         return 0;
     }
-    if (arg0->unk2C > 0) {
-        arg0->last_position = points[arg0->point_index].position;
+    if (trail->unk2C > 0) {
+        trail->last_position = points[trail->point_index].position;
     } else {
-        arg0->last_position.x = 0.0f;
-        arg0->last_position.y = 0.0f;
-        arg0->last_position.z = 0.0f;
+        trail->last_position.x = 0.0f;
+        trail->last_position.y = 0.0f;
+        trail->last_position.z = 0.0f;
     }
     return 1;
 }
@@ -1372,8 +1372,8 @@ typedef struct CharacterFlamethrowerFlameMotion {
     s16 field5A;
 } CharacterFlamethrowerFlameMotion;
 
-s32 flame_jet_beam_move(BeamEffect *arg0) {
-    CharacterFlamethrowerFlameMotion *motion = (CharacterFlamethrowerFlameMotion *)(arg0 + 1);
+s32 flame_jet_beam_move(BeamEffect *effect) {
+    CharacterFlamethrowerFlameMotion *motion = (CharacterFlamethrowerFlameMotion *)(effect + 1);
     f32 damp1;
     f32 grav;
     f32 damp2;
@@ -1387,12 +1387,12 @@ s32 flame_jet_beam_move(BeamEffect *arg0) {
     motion->start.x *= damp2;
     motion->start.y += grav * gFrameTimeStep;
     motion->start.z *= damp2;
-    arg0->position.x += motion->end.x * gFrameTimeStep;
-    arg0->position.y += motion->end.y * gFrameTimeStep;
-    arg0->position.z += motion->end.z * gFrameTimeStep;
-    arg0->unk_40.x += motion->start.x * gFrameTimeStep;
-    arg0->unk_40.y += motion->start.y * gFrameTimeStep;
-    arg0->unk_40.z += motion->start.z * gFrameTimeStep;
+    effect->position.x += motion->end.x * gFrameTimeStep;
+    effect->position.y += motion->end.y * gFrameTimeStep;
+    effect->position.z += motion->end.z * gFrameTimeStep;
+    effect->unk_40.x += motion->start.x * gFrameTimeStep;
+    effect->unk_40.y += motion->start.y * gFrameTimeStep;
+    effect->unk_40.z += motion->start.z * gFrameTimeStep;
     return 1;
 }
 s32 flame_jet_beam_grow_and_fade(BeamEffect *arg0) {
@@ -1888,7 +1888,7 @@ s32 flame_jet_hit_flock_creatures(CharacterFlamethrowerActor *arg0) {
 void flame_jet_start_sound(void) {
     sound_play_with_pan(0x1AA, 0x7FFF, 0x40, 0, 0);
 }
-void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
+void sound_update_position(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 
 void flame_jet_move_sound(CharacterFlamethrowerActor *actor) {
     CharacterFlamethrowerState *state = actor->state;
@@ -1898,7 +1898,7 @@ void flame_jet_move_sound(CharacterFlamethrowerActor *actor) {
     if (actor->unk2C != 0) {
         sound = state->kind.jet.soundHandle;
         if (sound != 0) {
-            func_1000F91C(sound, 0x7FFF, 0, 0, 0,
+            sound_update_position(sound, 0x7FFF, 0, 0, 0,
                          (s32)points[actor->point_index][0], (s32)points[actor->point_index][1], (s32)points[actor->point_index][2],
                          500, 5000);
         }
@@ -2251,13 +2251,13 @@ void flamethrower_trail_event(CharacterFlamethrowerActor *actor, CharacterFlamet
         }
     }
 }
-void flamethrower_trail_free_later(void *arg0) {
-    flamethrower_trail_release(arg0);
-    trail_effect_free_later(arg0);
+void flamethrower_trail_free_later(void *effect) {
+    flamethrower_trail_release(effect);
+    trail_effect_free_later(effect);
 }
-void flamethrower_trail_free(void *arg0) {
-    flamethrower_trail_release(arg0);
-    trail_effect_free(arg0);
+void flamethrower_trail_free(void *effect) {
+    flamethrower_trail_release(effect);
+    trail_effect_free(effect);
 }
 void flamethrower_trail_release(void *effect) {
     CharacterFlamethrowerState *state;
@@ -2292,7 +2292,7 @@ typedef struct CharacterFlamethrowerMovingPoint {
 
 void flamethrower_trail_move_point(Vec3f *, Vec3f *, f32, f32);
 
-s32 flamethrower_trail_update_points(CharacterFlamethrowerActor *arg0) {
+s32 flamethrower_trail_update_points(CharacterFlamethrowerActor *trail) {
     CharacterFlamethrowerMovingPoint *point;
     s32 index;
     CharacterFlamethrowerState *state;
@@ -2300,31 +2300,32 @@ s32 flamethrower_trail_update_points(CharacterFlamethrowerActor *arg0) {
     PointLight *light;
     CharacterFlamethrowerMovingPoint *head;
 
-    state = arg0->state;
-    points = arg0->points;
+    state = trail->state;
+    points = trail->points;
     state->flags150 &= ~0x10;
-    if ((arg0->unk2C < 2) && (arg0->flags1E & 8)) {
+    if ((trail->unk2C < 2) && (trail->flags1E & 8)) {
         return 0;
     }
-    if ((state->continueCallback != -1) && (gFlamethrowerTrailContinueCallbacks[state->continueCallback](arg0) == 0)) {
+    if ((state->continueCallback != -1) &&
+        (gFlamethrowerTrailContinueCallbacks[state->continueCallback](trail) == 0)) {
         return 0;
     }
-    index = arg0->point_end;
-    if (index != arg0->point_index) {
+    index = trail->point_end;
+    if (index != trail->point_index) {
         do {
             index--;
             if (index < 0) {
-                index = arg0->point_capacity - 1;
+                index = trail->point_capacity - 1;
             }
             point = (CharacterFlamethrowerMovingPoint *)(index * 0x28 + points);
             flamethrower_trail_move_point(&point->position, &point->velocity, state->gravity, gFrameTimeStep);
             point->size += state->size_rate * gFrameTimeStep;
-        } while (index != arg0->point_index);
+        } while (index != trail->point_index);
     }
     {
         LightEffect *attachment = state->light;
-        if ((attachment != 0) && (arg0->unk2C >= 2)) {
-            s32 idx = arg0->point_index;
+        if ((attachment != 0) && (trail->unk2C >= 2)) {
+            s32 idx = trail->point_index;
             light = attachment->light;
             head = (CharacterFlamethrowerMovingPoint *)(idx * 0x28 + points);
             light->position[0] = (s16)(s32)head->position.x;
@@ -2333,15 +2334,15 @@ s32 flamethrower_trail_update_points(CharacterFlamethrowerActor *arg0) {
         }
     }
     if (state->moveSoundCallback != -1) {
-        gFlamethrowerTrailMoveSoundCallbacks[state->moveSoundCallback](arg0);
+        gFlamethrowerTrailMoveSoundCallbacks[state->moveSoundCallback](trail);
     }
     state->flags150 &= ~1;
-    if (arg0->unk2C > 0) {
-        arg0->last_position = ((CharacterFlamethrowerMovingPoint *)points)[arg0->point_index].position;
+    if (trail->unk2C > 0) {
+        trail->last_position = ((CharacterFlamethrowerMovingPoint *)points)[trail->point_index].position;
     } else {
-        arg0->last_position.x = 0.0f;
-        arg0->last_position.y = 0.0f;
-        arg0->last_position.z = 0.0f;
+        trail->last_position.x = 0.0f;
+        trail->last_position.y = 0.0f;
+        trail->last_position.z = 0.0f;
     }
     return 1;
 }
@@ -3207,7 +3208,7 @@ void flamethrower_trail_move_sound(CharacterFlamethrowerActor *actor) {
     if (actor->unk2C != 0) {
         sound = state->soundHandle;
         if (sound != 0) {
-            func_1000F91C(sound, 0x7FFF, 0, 0, 0,
+            sound_update_position(sound, 0x7FFF, 0, 0, 0,
                          (s32)points[actor->point_index][0], (s32)points[actor->point_index][1], (s32)points[actor->point_index][2],
                          500, 5000);
         }
@@ -3255,13 +3256,13 @@ LightEffect *flamethrower_light_create(s32 arg0, f32 *arg1, u8 range, u8 arg3, u
     }
     return result;
 }
-void flamethrower_light_free_later(LightEffect *arg0) {
-    flamethrower_light_release((CharacterFlamethrowerContext *)arg0);
-    light_effect_free_later(arg0);
+void flamethrower_light_free_later(LightEffect *effect) {
+    flamethrower_light_release((CharacterFlamethrowerContext *)effect);
+    light_effect_free_later(effect);
 }
-void flamethrower_light_free(LightEffect *arg0) {
-    flamethrower_light_release((CharacterFlamethrowerContext *)arg0);
-    light_effect_free(arg0);
+void flamethrower_light_free(LightEffect *effect) {
+    flamethrower_light_release((CharacterFlamethrowerContext *)effect);
+    light_effect_free(effect);
 }
 void flamethrower_light_release(CharacterFlamethrowerContext *arg0) {
     void *state = arg0->actor->state;
@@ -3284,7 +3285,7 @@ typedef struct CharacterFlamethrowerMotion {
     CharacterFlamethrowerVelocity motion;
 } CharacterFlamethrowerMotion;
 
-s32 flamethrower_beam_move(CharacterFlamethrowerMotion *arg0) {
+s32 flamethrower_beam_move(CharacterFlamethrowerMotion *effect) {
     f32 time_squared;
     Vec3f first;
     Vec3f second;
@@ -3292,12 +3293,12 @@ s32 flamethrower_beam_move(CharacterFlamethrowerMotion *arg0) {
     Vec3f second_acceleration;
     CharacterFlamethrowerVelocity *velocity;
 
-    velocity = &arg0->motion;
+    velocity = &effect->motion;
     time_squared = gFrameTimeStep * gFrameTimeStep;
     first = velocity->first;
-    second = arg0->motion.second;
-    arg0->motion.first.y += arg0->motion.gravity * gFrameTimeStep;
-    arg0->motion.second.y += arg0->motion.gravity * gFrameTimeStep;
+    second = effect->motion.second;
+    effect->motion.first.y += effect->motion.gravity * gFrameTimeStep;
+    effect->motion.second.y += effect->motion.gravity * gFrameTimeStep;
     {
         s32 steps;
 
@@ -3316,12 +3317,12 @@ s32 flamethrower_beam_move(CharacterFlamethrowerMotion *arg0) {
     second_acceleration.x = (velocity->second.x - second.x) * gFrameTimeStepInverse;
     second_acceleration.y = (velocity->second.y - second.y) * gFrameTimeStepInverse;
     second_acceleration.z = (velocity->second.z - second.z) * gFrameTimeStepInverse;
-    arg0->position.x += first.x * gFrameTimeStep + 0.5f * first_acceleration.x * time_squared;
-    arg0->position.y += first.y * gFrameTimeStep + 0.5f * first_acceleration.y * time_squared;
-    arg0->position.z += first.z * gFrameTimeStep + 0.5f * first_acceleration.z * time_squared;
-    arg0->second_position.x += second.x * gFrameTimeStep + 0.5f * second_acceleration.x * time_squared;
-    arg0->second_position.y += second.y * gFrameTimeStep + 0.5f * second_acceleration.y * time_squared;
-    arg0->second_position.z += second.z * gFrameTimeStep + 0.5f * second_acceleration.z * time_squared;
+    effect->position.x += first.x * gFrameTimeStep + 0.5f * first_acceleration.x * time_squared;
+    effect->position.y += first.y * gFrameTimeStep + 0.5f * first_acceleration.y * time_squared;
+    effect->position.z += first.z * gFrameTimeStep + 0.5f * first_acceleration.z * time_squared;
+    effect->second_position.x += second.x * gFrameTimeStep + 0.5f * second_acceleration.x * time_squared;
+    effect->second_position.y += second.y * gFrameTimeStep + 0.5f * second_acceleration.y * time_squared;
+    effect->second_position.z += second.z * gFrameTimeStep + 0.5f * second_acceleration.z * time_squared;
     return 1;
 }
 
@@ -3658,7 +3659,8 @@ void flamethrower_timer_create_trail(void *arg0) {
     preset.values.field10C = 43.0f;
     preset.values.field110 = -0.25f;
     preset.values.field114 = 0.178f;
-    result = flamethrower_trail_create(8, &preset.setup, ((TimedEffect *)arg0)->unk_0C, ((TimedEffect *)arg0)->link.group);
+    result = flamethrower_trail_create(8, &preset.setup,
+        ((TimedEffect *)arg0)->eventKey, ((TimedEffect *)arg0)->link.group);
     if (result != NULL) {
         state = ((CharacterFlamethrowerActor *)result)->state;
         memcpy(&state->unk158, ((FlamethrowerTimerParams *)((TimedEffect *)arg0 + 1))->animations, 8U);

@@ -17,10 +17,11 @@
 #include <PR/os_cont.h>
 
 extern u16 *gFrameBuffers[2];
-extern s8 D_8002AC60;
-extern s16 D_8002AC64;
+extern s8 gSchedulerLockupCountdownPaused;
+extern s16 gSchedulerLockupCountdown;
 extern s32 gLastActivity;
-extern s32 D_80043B40[508][2]; /* page table of the TLB fault handler: [0] RAM address of the page or 0, [1] its age, the oldest page goes first; the first boot clear of the main .bss stops here */
+/* Main's first BSS clear stops here. Each page has a RAM address (zero if absent) and an age. */
+extern s32 gGamePageTable[508][2];
 extern s32 gViewLastIndex;
 extern s32 gViewCurrent;
 extern s16 gViewDrawDisabled;
@@ -47,7 +48,7 @@ extern f32 gSmoothedFrameTimeStepInverse;
 extern u8 gFrameBufferIndex;
 extern u16 *gDepthBuffer;
 extern Gfx *gDisplayLists[2];
-extern Gfx *D_800BE9CC;
+extern Gfx *gDisplayListBuffer1;
 extern Gfx *gDisplayListHead;
 extern Gfx *gDisplayListStarts[2];
 extern s32 gFrameTicks;
@@ -70,7 +71,7 @@ extern u16 gPlayersOutFading;
 extern u8 gPlayersOutAlpha[4];
 extern u16 gPlayerMask;
 extern s8 gRaceCameraUpdatePending;
-extern s16 D_800D3674;
+extern s16 gViewValueByPitchSign;
 extern u8 gViewFieldOfViewPending;
 extern u8 gViewClipPlanesPending;
 extern LookAt gViewLookAt[2];

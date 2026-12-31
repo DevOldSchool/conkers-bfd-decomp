@@ -730,8 +730,8 @@ void player_handle_instant_context(Actor *actor, s32 pressed, f32 delay, s32 spe
 }
 
 void actor_copy_animation_time(u32 sourceIndex, u32 destinationIndex) {
-    struct197 *destination = gActors[destinationIndex].animation;
-    struct197 *source = gActors[sourceIndex].animation;
+    AnimationPlayback *destination = gActors[destinationIndex].animation;
+    AnimationPlayback *source = gActors[sourceIndex].animation;
 
     if ((destination != 0) && (source != 0)) {
         f32 limit = destination->duration;
@@ -1619,7 +1619,7 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
                 } else {
                     other->animationId.uh = 0;
                 }
-                other->scriptCommand = (struct216 *)actor_find_script_command(1, mode);
+                other->scriptCommand = (ActorScriptCommand *)actor_find_script_command(1, mode);
                 other->scriptTimer = 0;
                 gActorCurrent = actor;
                 other->sightDelay = 0;

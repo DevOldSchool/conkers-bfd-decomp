@@ -25,7 +25,7 @@ void action_dialogue_reset(void) {
 }
 
 void bzero(void *arg0, s32 arg1);
-s32 asset_find_rom_address(s32 *arg0, s32 arg1, ...);
+u8 *asset_find_rom_address(s32 *, s32, ...);
 
 void action_dialogue_index_language(void) {
     s32 action;

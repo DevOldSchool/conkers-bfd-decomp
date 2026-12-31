@@ -151,6 +151,44 @@ class TrackerTests(unittest.TestCase):
     def ops(self, evidence: audit.Evidence, member: str, struct: str = 'Actor') -> list[str]:
         return sorted(site.op for site in evidence.fields.get(('src/a.c', struct, member), {}).values())
 
+    def test_registered_entry_in_retained_assembly_keeps_its_loads(self):
+        listing = asm('func_A', 'jr $ra', 'nop', 'resume_here:',
+                      'lui $at, %hi(D_800D0000)', 'lb $v0, %lo(D_800D0000)($at)',
+                      'jr $ra', 'nop', 'next_entry:', 'lbu $v0, 0x5($a0)', 'jr $ra', 'nop')
+        symbols = {'resume_here': 0x15000008, 'next_entry': 0x15000018}
+        evidence, _ = self.evidence('', listing, 'original_asm', symbols)
+        self.assertIn(0x800D0000, evidence.addresses)
+        site, = evidence.addresses[0x800D0000].values()
+        self.assertEqual((0x1500000C, 'lb', True), (site.address, site.op, site.direct))
+        self.assertEqual(1, evidence.unattributed['base register of unknown type'])
+
+    def test_retained_entries_inside_split_glabels_have_no_separate_inventory_row(self):
+        listing = asm('func_A', 'jr $ra', 'nop')
+        listing += asm('split_here', 'jr $ra', 'nop', 'resume_here:', 'lb $v0, 0x4($a0)',
+                       'jr $ra', 'nop', start=0x15000008)
+        built, _ = project({'src/a.c': ''}, [listing], {'func_A': ('src/a.c', 'original_asm')},
+                           symbols={'resume_here': 0x15000010})
+        evidence = audit.collect_evidence(built)
+        self.assertEqual(1, evidence.unattributed['base register of unknown type'])
+
+    def test_only_verified_entries_in_retained_assembly_start_new_paths(self):
+        listing = asm('func_A', 'jr $ra', 'nop', 'after_exit:',
+                      'lbu $v0, 0x5($a0)', 'jr $ra', 'nop', 'end:')
+        for state, symbols in [('original_asm', {}),
+                               ('original_asm', {'after_exit': 0x1500000C, 'end': 0x15000014}),
+                               ('matched', {'after_exit': 0x15000008}),
+                               ('unmatched', {'after_exit': 0x15000008})]:
+            with self.subTest(state=state, symbols=symbols):
+                evidence, _ = self.evidence('', listing, state, symbols)
+                self.assertEqual({}, dict(evidence.unattributed))
+
+    def test_retained_entry_does_not_inherit_the_previous_global_address(self):
+        listing = asm('func_A', 'lui $s0, %hi(D_800D0000)', 'addiu $s0, $s0, %lo(D_800D0000)',
+                      'resume_here:', 'lw $v0, 0x4($s0)', 'jr $ra', 'nop')
+        evidence, _ = self.evidence('', listing, 'original_asm', {'resume_here': 0x15000008})
+        self.assertEqual({}, dict(evidence.addresses))
+        self.assertEqual(1, evidence.unattributed['base register of unknown type'])
+
     def test_parameter_register_copies_and_stack_homes_carry_the_type(self):
         source = ACTOR + 'void func_A(s32 arg0, Actor *arg1) { }\n'
         listing = asm('func_A',

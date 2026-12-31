@@ -21,7 +21,7 @@ typedef struct SchedulerClient {
     u32 flags;  // bit 0 skips the retrace message
 } SchedulerClient;
 
-extern u8 D_8002AAE0;
+extern u8 gPagingRejectMiss;
 extern u8 gControllersInitialized;
 extern u8 gShuttingDown;
 /* 0x230 bytes each in the ROM, as the note in globals.h says: do not use sizeof or fp2 to fp30. */

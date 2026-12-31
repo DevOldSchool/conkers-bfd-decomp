@@ -17,5 +17,5 @@ void buga_ground_mark_queue_init(void) {
     gBugaGroundMarkQueue = effect_queue_create(0xC, 0x3E8, 1);
 }
 
-void func_15008BE0(void) {
+void level_before_ground_effects_noop(void) {
 }

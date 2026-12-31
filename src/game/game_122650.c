@@ -14,7 +14,7 @@
 u8 gDriftingModelsRequested = 0;
 u8 gHorrorIntroSoundTicks = 0;
 
-void zone_request_drifting_models(s32 arg0, s32 arg1) {
+void zone_request_drifting_models(s32 actorAddress, s32 zoneAddress) {
     gDriftingModelsRequested = 1;
 }
 s32 drifting_models_take_request(void) {

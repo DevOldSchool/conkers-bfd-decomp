@@ -23,7 +23,6 @@ typedef union SchedulerThread {
     u8 storage[0x230];
 } SchedulerThread;
 
-void func_800037F0(OSThread *, s32, void (*)(void *), void *, void *, s32);
 void video_init(void);
 void osMotorStop(OSPfs *);
 s32 osMotorInit(OSMesgQueue *, OSPfs *, s32);
@@ -60,9 +59,9 @@ void scheduler_init(OSMesgQueue *queue) {
     osCreateMesgQueue(&gSchedulerQueue, sSchedulerMessages, 8);
     video_init();
     osViSetEvent(&gSchedulerQueue, 0, 1);
-    func_800237C0(9, &gSchedulerQueue, (OSMesg)1);
-    func_800237C0(4, &gSchedulerQueue, (OSMesg)2);
-    func_800037F0(&sSchedulerThread.thread, 0x14, scheduler_thread_runtime, 0, &sSchedulerStack[0x80], 13);
+    osSetEventMesg(9, &gSchedulerQueue, (OSMesg)1);
+    osSetEventMesg(4, &gSchedulerQueue, (OSMesg)2);
+    osCreateThread(&sSchedulerThread.thread, 0x14, scheduler_thread_runtime, 0, &sSchedulerStack[0x80], 13);
     osStartThread(&sSchedulerThread.thread);
 }
 
@@ -78,8 +77,8 @@ void scheduler_notify_game(void) {
 
 void reset_init(void) {
     osCreateMesgQueue(&sResetQueue, sResetMessages, 2);
-    func_800237C0(14, &sResetQueue, (OSMesg)5);
-    func_800037F0(&sResetThread.thread, 0x15, reset_thread_runtime, 0, &sResetStack[0x20], 250);
+    osSetEventMesg(14, &sResetQueue, (OSMesg)5);
+    osCreateThread(&sResetThread.thread, 0x15, reset_thread_runtime, 0, &sResetStack[0x20], 250);
     osStartThread(&sResetThread.thread);
 }
 
@@ -100,7 +99,7 @@ void reset_thread(void *argument) {
     audio_stop_thread();
     resetTime = osGetTime();
     __osViInit();
-    D_8002AAE0 = 1;
+    gPagingRejectMiss = 1;
     osSetThreadPri(0, 11);
     if (gControllersInitialized != 0) {
         if (gControllerReadReady == 0) {

@@ -8,33 +8,33 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_call_connected_beta_groups.md
  */
 
-void func_151A11CC(f32, f32, f32, f32, f32, s32, s32, s32,
+void effect_preset_noop(f32, f32, f32, f32, f32, s32, s32, s32,
                    s32, s32, f32, s32, s32, s32, s32, s32,
                    s32, f32, s32, s32, s32, s32, s32, s32,
                    s32, s32, s32, s32);
 
-void func_151A0E40(f32 arg0, f32 arg1, f32 arg2, u8 arg3, s32 arg4) {
-    func_151A11CC(
+void effect_forward_fixed_preset(f32 arg0, f32 arg1, f32 arg2, u8 arg3, s32 arg4) {
+    effect_preset_noop(
         arg0, arg1, arg2, 163.0f, 2.019f, 0xA0, 0x4B, 0x41F, 0x4F6,
         1, 2.019f, 0x87, 0x44, 0x41F, 0x4F6, 2, 1, 2.019f, 0x46,
         0x42, 0x41F, 0x4F6, 7, 0x41, 4, 1, arg3, arg4);
 }
 
-void func_151A0F28(f32 arg0, f32 arg1, f32 arg2, u8 arg3, s32 arg4) {
-    func_151A11CC(
+void effect_forward_fixed_preset_copy(f32 arg0, f32 arg1, f32 arg2, u8 arg3, s32 arg4) {
+    effect_preset_noop(
         arg0, arg1, arg2, 163.0f, 2.019f, 0xA0, 0x4B, 0x41F, 0x4F6,
         1, 2.019f, 0x87, 0x44, 0x41F, 0x4F6, 2, 1, 2.019f, 0x46,
         0x42, 0x41F, 0x4F6, 7, 0x41, 4, 1, arg3, arg4);
 }
 
-/* Inferred: func_151A1010 takes its two scale words at 0x88($sp) and 0x8C($sp). They are read through an
+/* Inferred: effect_forward_scaled_preset takes its two scale words at 0x88($sp) and 0x8C($sp). They are read through an
  * address, but no caller is known that shows a struct argument; two f32 parameters read through a pointer to
  * the first give the same code. */
-typedef struct Game1CE2F0Scale {
+typedef struct EffectPresetScale {
     f32 axis[2]; /* 0: horizontal, 1: vertical */
-} Game1CE2F0Scale;
+} EffectPresetScale;
 
-void func_151A1010(f32 arg0, f32 arg1, f32 arg2, s16 arg3, Game1CE2F0Scale scale, u8 arg6, s32 arg7) {
+void effect_forward_scaled_preset(f32 arg0, f32 arg1, f32 arg2, s16 arg3, EffectPresetScale scale, u8 arg6, s32 arg7) {
     s32 interval;
     s16 bounded;
     s32 height;
@@ -65,7 +65,7 @@ void func_151A1010(f32 arg0, f32 arg1, f32 arg2, s16 arg3, Game1CE2F0Scale scale
     // This is undefined behavior in C. IDO emits the assignments first.
     // The ROM computes the fourth argument, 250.0f * scaleX (0x151A1068), before these products (first at 0x151A1078);
     // with the four assigned before the call 3285.
-    func_151A11CC(
+    effect_preset_noop(
         arg0, arg1, arg2, 250.0f * scaleX,
         1.0f, (s16)(height = 70.0f * scaleY), (s16)(depth = 30.0f * scaleY),
         (s16)(speed = 1500.0f * scaleX), (s16)(range = 100.0f * scaleX), 0x12,
@@ -74,7 +74,7 @@ void func_151A1010(f32 arg0, f32 arg1, f32 arg2, s16 arg3, Game1CE2F0Scale scale
         0x12, interval + 0x10, arg6, arg7);
 }
 
-void func_151A11CC(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
+void effect_preset_noop(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                   f32 arg4, s32 arg5, s32 arg6, s32 arg7,
                   s32 arg8, s32 arg9, f32 arg10, s32 arg11,
                   s32 arg12, s32 arg13, s32 arg14, s32 arg15,
@@ -357,7 +357,7 @@ void spark_start_scatter_emitter(TimedEffect *timer) {
     packet.scaleBase = delay->scaleBase;
     packet.scaleRange = delay->scaleRange;
     result = timer_callback_object_create_without_draw_callback(delay->duration, -1, 3, 1, 0,
-                           0x20, timer->unk_0C,
+                           0x20, timer->eventKey,
                            timer->link.group);
     if (result != 0) {
         memcpy(result + 1, &packet, 0x20);
@@ -494,7 +494,7 @@ void spark_start_falling_emitter(TimedEffect *timer) {
     params.fields.ranges[4] = delay->scaleStepBase;
     params.fields.ranges[5] = delay->scaleStepRange;
     result = timer_callback_object_create_without_draw_callback(delay->duration, -1, 4, 1, 0, 0x24,
-                           timer->unk_0C, timer->link.group);
+                           timer->eventKey, timer->link.group);
     if (result != 0) {
         memcpy(result + 1, &params, 0x24);
     }

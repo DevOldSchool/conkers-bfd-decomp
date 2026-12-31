@@ -299,7 +299,7 @@ void *model_effect_create_with_params(void *, s32, s32, void *, s32, u8, s32);
 
 void actor_emit_death_model_fragments(Actor *actor, u8 eventKey, s32 group) {
     DeathFragmentSpread effect;
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
     Vec3f rotation;
     DeathFragmentParams packet;
     Vec3f origin;
@@ -653,7 +653,7 @@ s32 vehicle_update_engine_sound(void *source, s32 *active, u32 *volume,
     }
     return 1;
 }
-typedef struct Game1E73B0Spray {
+typedef struct ExplosionSurfaceBurst {
     s32 countBase;
     s32 countRange;
     Vec3f position;
@@ -669,7 +669,7 @@ typedef struct Game1E73B0Spray {
     f32 sizeBase;
     f32 sizeRange;
     f32 spinRange;
-} Game1E73B0Spray;
+} ExplosionSurfaceBurst;
 
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
@@ -740,7 +740,7 @@ void explosion_create_along_segment(s32 actor, f32 *start, f32 *end, u8 eventKey
             {
             const s32 indices[9] = { 4, 4, 7, 8, 24, 25, 29, 30, 32 };
             const f32 factors[9] = { 1.0f, 1.0f, 0.15f, 0.15f, 1.0f, 1.0f, 0.097f, 1.0f, 0.2f };
-            Game1E73B0Spray spray;
+            ExplosionSurfaceBurst spray;
 
             spray.countBase = 6;
             spray.countRange = 6;
@@ -765,14 +765,14 @@ void explosion_create_along_segment(s32 actor, f32 *start, f32 *end, u8 eventKey
     }
 }
 
-typedef struct Game1E73B0Config {
+typedef struct ExplosionModelBurst {
     s32 countBase, countRange;
     Vec3f position;
     s16 yawBase, yawRange, pitchBase, pitchRange;
     f32 speedBase, speedRange, gravityBase, gravityRange;
     s16 lifeBase, lifeRange;
     f32 sizeBase, sizeRange, spinRange;
-} Game1E73B0Config;
+} ExplosionModelBurst;
 
 void explosion_play_sound(s32, f32, f32, f32, s32);
 s32 triangle_get_normal(void *, void *, void *, void *);
@@ -849,7 +849,7 @@ void explosion_create_at_segment_center(s32 actor, f32 *start, f32 *end, u8 even
             }
         }
         {
-            Game1E73B0Config config;
+            ExplosionModelBurst config;
             s32 first[3] = { 45, 46, 42 };
             f32 second[3] = { 1.0f, 1.0f, 1.0f };
 

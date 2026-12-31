@@ -21,7 +21,7 @@ void underside_beam_destroy_children(TimedEffect *);
 void *memcpy(void *, const void *, u32);
 
 s32 attachment_update_texture_frame(ActorAttachment *attachment, Actor *actor) {
-    struct197 *animation;
+    AnimationPlayback *animation;
     f32 weight;
     s32 frame;
 
@@ -80,7 +80,7 @@ typedef struct Game122B60Command {
 } Game122B60Command;
 
 s32 attachment_animate_first_tile(ActorAttachment *attachment, Actor *actor) {
-    struct197 *animation;
+    AnimationPlayback *animation;
     Game122B60Command *commands;
     s32 remaining;
     s32 flag;
@@ -260,7 +260,7 @@ void actor_joint_5_smoke_update(TimedEffect *arg0) {
                     flags1 = 0;
                 }
                 packet.flags |= (u32)(flags1 | flags2);
-                result = sprite_effect_create_with_ground(&packet, 1, NULL, 4, arg0->unk_0C, arg0->link.group);
+                result = sprite_effect_create_with_ground(&packet, 1, NULL, 4, arg0->eventKey, arg0->link.group);
                 if (result != NULL) {
                     memcpy(result + 1, &tail, 4);
                 }
@@ -271,8 +271,8 @@ void actor_joint_5_smoke_update(TimedEffect *arg0) {
 }
 extern void effect_forward_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void actor_joint_5_smoke_event(s32 arg0, s32 arg1, u8 arg2) {
-    effect_forward_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+void actor_joint_5_smoke_event(s32 effect, s32 payload, u8 eventId) {
+    effect_forward_owner_event(payload, eventId, effect + 0x28, effect + 0x2C, effect);
 }
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 
@@ -347,11 +347,11 @@ void underside_beam_destroy_children(TimedEffect *arg0) {
         effect_destroy(linked->effects[1]);
     }
 }
-void underside_beam_free_later(void *arg0) {
-    underside_beam_destroy_children(arg0);
-    timed_effect_free_later(arg0);
+void underside_beam_free_later(void *effect) {
+    underside_beam_destroy_children(effect);
+    timed_effect_free_later(effect);
 }
-void underside_beam_free(void *arg0) {
-    underside_beam_destroy_children(arg0);
-    timed_effect_free(arg0);
+void underside_beam_free(void *effect) {
+    underside_beam_destroy_children(effect);
+    timed_effect_free(effect);
 }

@@ -50,7 +50,7 @@ The member's body is one function of `0x18` bytes. The `-g` build compiles
 `alCSPGetState` has size `0x18`. No instruction in the main or GAME reference refers to
 `0x80017A88` or its `0x10017A88` alias. Splat ends a function at its first
 `jr $ra` and had invented a second one there, so `config/symbols/us.txt` declares
-`func_80017A80` with `size:0x18`.
+`alCSPGetState` with `size:0x18`.
 
 The J, K, and L debug objects for these members are byte-identical. The exact
 SDK revision is therefore indeterminate within J-L; L is selected only because

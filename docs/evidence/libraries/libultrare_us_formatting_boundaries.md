@@ -181,7 +181,9 @@ relocations. The compiler object has no initialized data, nonempty NOBITS
 allocation or COMMON symbols. Its ELF `.reginfo` is metadata, not ROM payload.
 
 - Compiler: IDO `-O2 -g3`, stripping only non-runtime `.mdebug`.
-- Complete object MD5: `46e57720ef652c900db76749598e2065`.
+- Object MD5 with [formatter names](../names/printf_table_names.md)
+  is `a04a64078f382f2b273b01adabb81ff0`. It was `46e57720ef652c900db76749598e2065`
+  before the rename. Only the symbol and string tables differ.
 - Resolved text SHA-1: `bc3165ea0adcf34b02285b1d513252d8bf4c66e8`.
 - Complete rodata SHA-1: `2a0f4a3a817f33bbb80b1096284dc4fb87c4bfdf`.
 

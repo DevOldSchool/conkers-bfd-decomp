@@ -143,7 +143,7 @@ typedef struct Game1720C4Owner {
 s32 texture_source_load(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *decal_draw(Gfx *gdl, DecalEffect *decal, s32 arg2) {
+Gfx *decal_draw(Gfx *gdl, DecalEffect *decal, s32 view) {
     s32 red;
     s32 green;
     s32 blue;

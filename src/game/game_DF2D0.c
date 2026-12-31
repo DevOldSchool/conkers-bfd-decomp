@@ -43,7 +43,7 @@ void scatter_effect_emit_smoke_vent(ScatterEffect *arg0, GameDF2D0Packet *arg1, 
     packet.field_C = 0.0f;
     temp_a0 = (random_u32() % 133U) + 0x45;
     temp_v0 = timer_callback_object_create(temp_a0, -1, 0x49, -1, 1, 0, 0x10,
-        arg0->timed.unk_0C, arg0->timed.link.group);
+        arg0->timed.eventKey, arg0->timed.link.group);
     if (temp_v0 != 0) {
         memcpy(temp_v0 + 1, &packet, 0x10);
     }
@@ -111,7 +111,7 @@ void scatter_smoke_vent_update(TimedEffect *arg0) {
             packet.alpha = random_u32() % 101U + 0x64;
             packet.timer = random_u32() % 78U + 0x7E;
             packet.halfWidth = packet.halfHeight = random_fraction() * 503 + 405;
-            result = sprite_effect_create_with_ground(&packet, 1, NULL, 0x10, arg0->unk_0C, arg0->link.group);
+            result = sprite_effect_create_with_ground(&packet, 1, NULL, 0x10, arg0->eventKey, arg0->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &extension, 0x10);
             }

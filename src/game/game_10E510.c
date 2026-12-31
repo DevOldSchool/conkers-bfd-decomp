@@ -145,7 +145,7 @@ void placed_object_smoke_emitter_update(TimedEffect *effect) {
             descriptor.velocity.x = offset[0] * speed;
             descriptor.velocity.y = offset[1] * speed;
             descriptor.velocity.z = offset[2] * speed;
-            object = sprite_effect_create(&descriptor, 1, 4, effect->unk_0C, effect->link.group);
+            object = sprite_effect_create(&descriptor, 1, 4, effect->eventKey, effect->link.group);
             if (object != NULL) {
                 memcpy(object + 1, &extra, 4);
             }

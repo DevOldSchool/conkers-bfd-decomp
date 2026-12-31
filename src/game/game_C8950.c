@@ -314,7 +314,7 @@ loop_tail:
         gTasksChanged = 0;
         task_start_level_list(gLevelLowHalf, 0);
     }
-    D_800D3858 = 0;
+    gEventInterpreterFrame = 0;
 }
 s32 gEventScriptArguments[20];
 
@@ -436,6 +436,6 @@ void save_update_checkpoint(void) {
         gSavePending = 0;
     }
 }
-s32 func_1509C414(s32 arg0) {
-    return ((gTaskDoneBits[TASK_GAS_MASK >> 3] & (1 << (TASK_GAS_MASK & 7))) << 0xA) + arg0 + 0x1400;
+s32 task_add_gas_mask_offset(s32 value) {
+    return ((gTaskDoneBits[TASK_GAS_MASK >> 3] & (1 << (TASK_GAS_MASK & 7))) << 0xA) + value + 0x1400;
 }

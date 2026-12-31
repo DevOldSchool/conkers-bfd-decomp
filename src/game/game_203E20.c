@@ -210,7 +210,7 @@ void actor_create_money_display(Actor *owner, u8 eventKey, s32 group) {
         }
         caption = caption_create(0x63, (u8 *)&work, 0x96, 0x10, 3, 1, eventKey, group);
         if (caption != 0) {
-            memcpy(((GameFD1D0TextCursor *)((TimedEffect *)caption + 1))->state, &work.payload, 0x10);
+            memcpy(((CaptionTextCursor *)((TimedEffect *)caption + 1))->state, &work.payload, 0x10);
         }
     }
 }

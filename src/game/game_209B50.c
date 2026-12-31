@@ -168,7 +168,7 @@ void smoke_vent_update(TimedEffect *effect) {
                 packet.green2 = secondColors[index][1];
                 packet.blue2 = secondColors[index][2];
             }
-            result = sprite_effect_create_with_ground(&packet, 0, NULL, 0x10, effect->unk_0C, effect->link.group);
+            result = sprite_effect_create_with_ground(&packet, 0, NULL, 0x10, effect->eventKey, effect->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &extension, 0x10);
             }

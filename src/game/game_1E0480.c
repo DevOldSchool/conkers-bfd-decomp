@@ -23,12 +23,12 @@ void rein_line_unlink(Game1E0480Object *arg0) {
         inner->field_44 = 0;
     }
 }
-void rein_line_free_later(Game1E0480Object *arg0) {
-    rein_line_unlink(arg0);
-    timed_effect_free_later(arg0);
+void rein_line_free_later(Game1E0480Object *effect) {
+    rein_line_unlink(effect);
+    timed_effect_free_later(effect);
 }
 
-void rein_line_free(Game1E0480Object *arg0) {
-    rein_line_unlink(arg0);
-    timed_effect_free(arg0);
+void rein_line_free(Game1E0480Object *effect) {
+    rein_line_unlink(effect);
+    timed_effect_free(effect);
 }

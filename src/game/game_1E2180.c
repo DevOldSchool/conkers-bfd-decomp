@@ -50,7 +50,7 @@ void *actor_create_profile_drip(ProfileDripActor *actor, u8 eventKey, s32 group)
     if (profile == 0x63) {
         return 0;
     }
-    if (D_800A3FD8[profile].variant == 2) {
+    if (gFragmentProfiles[profile].variant == 2) {
         return 0;
     }
     effect_send_actor_event_to_type(0x28, (Actor *)actor, 0x16);
@@ -69,7 +69,7 @@ void *actor_create_profile_drip(ProfileDripActor *actor, u8 eventKey, s32 group)
     packet.emitter = 8;
     packet.updateCallback = -1;
     packet.callbackSet = 7;
-    if (D_800A3FD8[profile].variant == 1) {
+    if (gFragmentProfiles[profile].variant == 1) {
         kind[0] = 1;
     } else {
         kind[0] = 0;
@@ -88,7 +88,7 @@ void blood_drip_emit_profile_drop(f32 x, f32 y, f32 z, f32 deltaX, f32 deltaY, f
     position[0] = x;
     position[1] = y;
     position[2] = z;
-    profile_drip_create_drop(position, deltaX, deltaY, deltaZ, *(u8 *)(drip + 1), drip->unk_0C);
+    profile_drip_create_drop(position, deltaX, deltaY, deltaZ, *(u8 *)(drip + 1), drip->eventKey);
 }
 f32 random_fraction(void);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8,

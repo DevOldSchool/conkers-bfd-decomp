@@ -32,23 +32,23 @@ typedef struct Game15A840Owner {
     Game15A840State state;
 } Game15A840Owner;
 
-void camera_orbit_from_buttons(Game15A840Owner *arg0) {
+void camera_orbit_from_buttons(Game15A840Owner *camera) {
     Game15A840State *state;
     u16 input;
     f32 value;
     f32 clamped;
 
-    input = *arg0->input;
-    state = &arg0->state;
-    if ((input & 3) && !(arg0->flags84 & 0x200000)) {
-        if (arg0->lock == 0) {
+    input = *camera->input;
+    state = &camera->state;
+    if ((input & 3) && !(camera->flags84 & 0x200000)) {
+        if (camera->lock == 0) {
             if (input & 1) {
-                arg0->state.direction = 1;
+                camera->state.direction = 1;
             } else {
-                arg0->state.direction = -1;
+                camera->state.direction = -1;
             }
             state->counter++;
-            state->rate += (f32)arg0->state.direction * 0.5f * gFrameTimeStep;
+            state->rate += (f32)camera->state.direction * 0.5f * gFrameTimeStep;
             value = state->rate;
             if (value < -10.0f) {
                 state->rate = -10.0f;
@@ -60,18 +60,18 @@ void camera_orbit_from_buttons(Game15A840Owner *arg0) {
                 }
                 state->rate = clamped;
             }
-            if (arg0->flags2C & 0x400) {
+            if (camera->flags2C & 0x400) {
                 state->counter = 0x14;
                 return;
             }
-            vector_rotate_about_point(arg0->vector, arg0->target,
-                         (state->rate * gFrameTimeStep) / 2.5f, arg0->vector);
+            vector_rotate_about_point(camera->vector, camera->target,
+                         (state->rate * gFrameTimeStep) / 2.5f, camera->vector);
         }
     } else {
         if (state->rate != 0.0f) {
             state->rate -= state->rate * 0.2f * gFrameTimeStep;
-            vector_rotate_about_point(arg0->vector, arg0->target,
-                         (state->rate * gFrameTimeStep) / 2.5f, arg0->vector);
+            vector_rotate_about_point(camera->vector, camera->target,
+                         (state->rate * gFrameTimeStep) / 2.5f, camera->vector);
         }
     }
 }

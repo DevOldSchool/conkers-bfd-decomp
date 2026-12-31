@@ -40,7 +40,9 @@ alignment, the qualifier string, flag characters and six flag masks. Its C
 switch produces all 52 jump-table entries. These are complete compiler-emitted
 sections, not text matched against separately copied target tables.
 
-Compiler object MD5: `61e7376510f0cec3e80b1d60d7eda4f2`.
+The compiler object with the [formatter names](../names/printf_table_names.md)
+has MD5 `a39c428fc385d006940c7165ec3d48bb`. Before the rename its MD5 was
+`61e7376510f0cec3e80b1d60d7eda4f2`. Only the symbol and string tables differ.
 Resolved section SHA-1 values:
 
 | Section | SHA-1 |

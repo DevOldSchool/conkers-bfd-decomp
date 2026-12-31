@@ -72,7 +72,7 @@ s32 trail_hit_create_large_splat(TrailEffect *trail, s32 arg1, s32 arg2, s32 arg
     packet.unk_18 = 0x30002;
     quad_effect_create_on_triangle(&packet, 5, 0, triangle, points[trail->tail].position.x, groundY,
                                    points[trail->tail].position.z, size, size, random_u32() & 0xFF,
-                                   (random_u32() & 1) + (random_u32() & 1), 0, trail->unk_0C, trail->link.group);
+                                   (random_u32() & 1) + (random_u32() & 1), 0, trail->eventKey, trail->link.group);
     return 1;
 }
 
@@ -107,7 +107,7 @@ s32 trail_hit_create_small_splat(TrailEffect *trail, s32 arg1, s32 arg2, s32 arg
     packet.unk_18 = 0x30002;
     quad_effect_create_on_triangle(&packet, 5, 0, triangle, points[trail->tail].position.x, groundY,
                                    points[trail->tail].position.z, size, size, random_u32() & 0xFF,
-                                   (random_u32() & 1) + (random_u32() & 1), 0, trail->unk_0C, trail->link.group);
+                                   (random_u32() & 1) + (random_u32() & 1), 0, trail->eventKey, trail->link.group);
     return 1;
 }
 typedef struct SplatFadeQuad {

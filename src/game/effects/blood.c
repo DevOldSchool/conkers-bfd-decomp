@@ -25,7 +25,7 @@ typedef struct FragmentTeamTextures {
 } FragmentTeamTextures;
 
 /* Tables of the fragment and burst effects. The ROM has them in two runs, with the two strings of
- * blood_spray_power_from_tuning and then the 20 fragment profiles at D_800A3FD8 between them. The compiler writes
+ * blood_spray_power_from_tuning and then the 20 entries in gFragmentProfiles between them. The compiler writes
  * tables and string literals in source order, so the second run is defined after blood_spray_power_from_tuning.
  * Only the profiles are not defined here.
  *
@@ -108,7 +108,7 @@ enum {
 /*
  * Descriptive role: actor_get_fragment_effect_profile_index.
  * Actor model byte +0x04 selects a shared 20-entry descriptor/fragment
- * profile, or 99 when unsupported. The profile indexes D_800A3FD8,
+ * profile, or 99 when unsupported. The profile indexes gFragmentProfiles,
  * gFragmentModelsByProfile and gFragmentModelCounts; it is not a bank or model ID.
  */
 s32 actor_get_fragment_effect_profile_index(Actor *actor) {
@@ -175,12 +175,12 @@ s32 actor_get_fragment_effect_profile_index(Actor *actor) {
         return 0x63;
     }
 }
-s32 quad_effect_update_fade_out(QuadEffect *arg0) {
+s32 quad_effect_update_fade_out(QuadEffect *effect) {
     short timer;
 
-    timer = arg0->timer;
+    timer = effect->timer;
     if (timer < 0x20) {
-        arg0->alpha = (char)(timer * 8);
+        effect->alpha = (char)(timer * 8);
     }
     return 1;
 }
@@ -322,41 +322,41 @@ void blood_drip_update(BloodDripEffect *drip) {
         effect_destroy(drip);
     }
 }
-s32 blood_drip_draw(s32 arg0, BloodDripEffect *arg1, s32 arg2) {
-    arg1->flags = (u8)(arg1->flags & 0xFFEF);
-    return arg0;
+s32 blood_drip_draw(s32 displayList, BloodDripEffect *effect, s32 view) {
+    effect->flags = (u8)(effect->flags & 0xFFEF);
+    return displayList;
 }
-void blood_drip_free_later(void *arg0) {
-    effect_free_later(arg0);
+void blood_drip_free_later(void *effect) {
+    effect_free_later(effect);
 }
-void blood_drip_free(void *arg0) {
-    effect_free(arg0);
-}
-
-void blood_drip_call_free_later(BloodDripEffect *arg0) {
-    s32 temp_v0;
-
-    temp_v0 = arg0->callbackSet;
-    if (temp_v0 < 0) {
-        temp_v0 = 0;
-    }
-    if (temp_v0 >= 0xA) {
-        temp_v0 = 0;
-    }
-    gBloodDripFreeLaterCallbacks[temp_v0]();
+void blood_drip_free(void *effect) {
+    effect_free(effect);
 }
 
-void blood_drip_call_free(BloodDripEffect *arg0) {
-    s32 temp_v0;
+void blood_drip_call_free_later(BloodDripEffect *effect) {
+    s32 callbackIndex;
 
-    temp_v0 = arg0->callbackSet;
-    if (temp_v0 < 0) {
-        temp_v0 = 0;
+    callbackIndex = effect->callbackSet;
+    if (callbackIndex < 0) {
+        callbackIndex = 0;
     }
-    if (temp_v0 >= 0xA) {
-        temp_v0 = 0;
+    if (callbackIndex >= 0xA) {
+        callbackIndex = 0;
     }
-    gBloodDripFreeCallbacks[temp_v0]();
+    gBloodDripFreeLaterCallbacks[callbackIndex]();
+}
+
+void blood_drip_call_free(BloodDripEffect *effect) {
+    s32 callbackIndex;
+
+    callbackIndex = effect->callbackSet;
+    if (callbackIndex < 0) {
+        callbackIndex = 0;
+    }
+    if (callbackIndex >= 0xA) {
+        callbackIndex = 0;
+    }
+    gBloodDripFreeCallbacks[callbackIndex]();
 }
 typedef struct DripEventTarget {
     u8 unk_0[0x18];
@@ -499,9 +499,9 @@ void blood_trail_update(BloodTrailEffect *trail) {
         }
     }
 }
-void blood_trail_event(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    if (arg0->callbackSet == 1) {
-        blood_trail_owner_event(arg0, arg1, arg2);
+void blood_trail_event(BloodTrailEffect *effect, EffectEvent *payload, u8 eventId) {
+    if (effect->callbackSet == 1) {
+        blood_trail_owner_event(effect, payload, eventId);
     }
 }
 void blood_trail_emit_none(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
@@ -716,11 +716,11 @@ void blood_spray_update(void *effect) {
         effect_destroy(spray);
     }
 }
-void blood_spray_free_later(void *arg0) {
-    effect_free_later(arg0);
+void blood_spray_free_later(void *effect) {
+    effect_free_later(effect);
 }
-void blood_spray_free(void *arg0) {
-    effect_free(arg0);
+void blood_spray_free(void *effect) {
+    effect_free(effect);
 }
 /* extern */
 
@@ -775,12 +775,12 @@ void blood_spray_transform_points(s32 matrix, s32 startOffset, s32 endOffset, s3
 void blood_spray_event_set_2(BloodSprayEffect *, EffectEvent *, u8);
 void blood_spray_event_set_1(struct102 *, s32 *, u8);
 
-void blood_spray_event(void *arg0, s32 *arg1, u8 arg2) {
-    BloodSprayEffect *spray = arg0;
+void blood_spray_event(void *effect, s32 *payload, u8 eventId) {
+    BloodSprayEffect *spray = effect;
     EffectEvent *removed;
 
-    if (arg2 == 0x2D) {
-        EffectEvent *event = (EffectEvent *)arg1;
+    if (eventId == 0x2D) {
+        EffectEvent *event = (EffectEvent *)payload;
 
         if (spray->actor == event->subject.actor) {
             spray->actor = event->unk_04.actor;
@@ -792,14 +792,14 @@ void blood_spray_event(void *arg0, s32 *arg1, u8 arg2) {
     }
     switch (spray->callbackSet) {
     case 1:
-        blood_spray_event_set_1(arg0, arg1, arg2);
+        blood_spray_event_set_1(effect, payload, eventId);
         break;
     case 2:
-        blood_spray_event_set_2(spray, (EffectEvent *)arg1, arg2);
+        blood_spray_event_set_2(spray, (EffectEvent *)payload, eventId);
         break;
     default:
-        if (arg2 == 0) {
-            removed = (EffectEvent *)arg1;
+        if (eventId == 0) {
+            removed = (EffectEvent *)payload;
         } else {
             break;
         }
@@ -839,8 +839,8 @@ void blood_spray_event_set_1(struct102 *arg0, s32 *arg1, u8 arg2) {
         break;
     }
 }
-s32 blood_spray_update_full_power(f32 *arg0) {
-    arg0[0x1D] = 1.0f;
+s32 blood_spray_update_full_power(f32 *effect) {
+    effect[0x1D] = 1.0f;
     return 1;
 }
 
@@ -849,32 +849,30 @@ f32 blood_spray_power_from_tuning(s32 arg0) {
                              "../Effects/Blood/blood.c", 0xB7A) * 0.001f;
 }
 
-/* The 20 fragment profiles; actor_get_fragment_effect_profile_index maps an actor's model to one of them.
- * Eight elements also have a name of their own (D_800A3FF8 and the others in include/globals.h): declarations
- * without a definition, which the link places at the address in the name, the start of the element noted here.
- * They stay because the ROM loads the address of each compared element on its own; written &D_800A3FD8[n], the
- * compiler keeps the table's address in a register and actor_burst_into_parts compiles to other code. A form to replace
- * if a natural one is found: docs/evidence/data-layout/game_blood_fragment_profiles.md. */
-const FragmentProfile D_800A3FD8[20] = {
+/* actor_get_fragment_effect_profile_index maps the actor's model to one of these 20 profiles.
+ * The US GAME symbol map assigns names to the eight elements compared by address. See include/globals.h.
+ * The ROM loads each address independently. With &gFragmentProfiles[n] the compiler reuses a register
+ * for the table address in actor_burst_into_parts. See docs/evidence/data-layout/game_blood_fragment_profiles.md. */
+const FragmentProfile gFragmentProfiles[20] = {
     { { 0.0f, 30.0f, 8.0f }, 58, 0 },  /* 0 */
     { { 0.0f, 20.0f, 30.0f }, 48, 0 },  /* 1 */
-    { { 0.0f, 30.0f, 8.0f }, 68, 1 },  /* [2], also named D_800A3FF8 */
+    { { 0.0f, 30.0f, 8.0f }, 68, 1 },  /* [2], also named gTedizFragments */
     { { 0.0f, 30.0f, 8.0f }, 75, 0 },  /* 3 */
-    { { 0.0f, 30.0f, 8.0f }, 129, 0 },  /* [4], also named D_800A4018 */
-    { { 0.0f, 30.0f, 8.0f }, 178, 0 },  /* [5], also named D_800A4028 */
-    { { 0.0f, 30.0f, 8.0f }, 178, 0 },  /* [6], also named D_800A4038 */
+    { { 0.0f, 30.0f, 8.0f }, 129, 0 },  /* [4], also named gUgaAndPunkFragments */
+    { { 0.0f, 30.0f, 8.0f }, 178, 0 },  /* [5], also named gHatVillagerFragments */
+    { { 0.0f, 30.0f, 8.0f }, 178, 0 },  /* [6], also named gBonnetVillagerFragments */
     { { 0.0f, 30.0f, 8.0f }, 58, 0 },  /* 7 */
-    { { 0.0f, 30.0f, 8.0f }, 187, 0 },  /* [8], also named D_800A4058 */
-    { { 0.0f, 30.0f, 8.0f }, 188, 0 },  /* [9], also named D_800A4068 */
+    { { 0.0f, 30.0f, 8.0f }, 187, 0 },  /* [8], also named gDressZombieFragments */
+    { { 0.0f, 30.0f, 8.0f }, 188, 0 },  /* [9], also named gSuitZombieFragments */
     { { 0.0f, 30.0f, 8.0f }, 188, 1 },  /* 10 */
     { { 0.0f, 30.0f, 8.0f }, 152, 0 },  /* 11 */
     { { 0.0f, 20.0f, 30.0f }, 48, 0 },  /* 12 */
     { { 0.0f, 20.0f, 30.0f }, 48, 0 },  /* 13 */
     { { 0.0f, 20.0f, 30.0f }, 218, 0 },  /* 14 */
-    { { 0.0f, 20.0f, 30.0f }, 68, 1 },  /* [15], also named D_800A40C8 */
+    { { 0.0f, 20.0f, 30.0f }, 68, 1 },  /* [15], also named gBroadTedizFragments */
     { { 0.0f, 20.0f, 30.0f }, 227, 2 },  /* 16 */
     { { 0.0f, 20.0f, 30.0f }, 211, 2 },  /* 17 */
-    { { 0.0f, 20.0f, 30.0f }, 211, 1 },  /* [18], also named D_800A40F8 */
+    { { 0.0f, 20.0f, 30.0f }, 211, 1 },  /* [18], also named gModel171Fragments */
     { { 0.0f, 30.0f, 8.0f }, 58, 0 },  /* 19 */
 };
 
@@ -1138,7 +1136,7 @@ s32 blood_screen_splat_update(ScreenEffect *sprite) {
     }
     return inBounds;
 }
-s32 collision_search_placed_object_ground(Vec3f *, u16, f32, Game71820Hit *);
+s32 collision_search_placed_object_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *liquid_mist_create(u8, void *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
@@ -1150,17 +1148,17 @@ void blood_create_along_direction(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 g
     Vec3f direction;
     s32 drops;
     Vec3f position;
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
     s32 count;
     Vec3f velocity;
     f32 speed;
     s16 life;
     u32 angle;
 
-    hit.object = 0;
+    hit.surfaceFlags = 0;
     hit.flags = 0;
     hit.active = 0;
-    hit.field20 = 0;
+    hit.placedObject = 0;
     hit.height = -10000.0f;
     direction.x = arg1[0] - arg0[0];
     direction.y = arg1[1] - arg0[1];
@@ -1487,7 +1485,7 @@ void blood_trail_emit_drop(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     liquid_drop_create(sp6C, sp60, 0, (sp4C * 0.27f) + -0.31f,
                    (sp50 & 0xF) + 0x19, (sp54 % 101U) + 0x9B,
                    (random_float * 119.0f) + 129.0f, 0, 1.0f, 1.0f,
-                   1, 0, 1, 0, arg6->unk_0C,
+                   1, 0, 1, 0, arg6->eventKey,
                    arg6->link.group);
 }
 typedef struct Blood36C3CActor {
@@ -1555,7 +1553,7 @@ void actor_burst_into_parts(Actor *actor, u8 emitSplats, u8 emitGroundPoints, u8
                       meanScale, profile, gFragmentGroundCallbacks[profile], (u8 *)actor, &hit, eventKey,
                       group);
     }
-    if (D_800A3FD8[profile].variant == 2) {
+    if (gFragmentProfiles[profile].variant == 2) {
         return;
     }
     if (emitSplats != 0) {
@@ -1571,8 +1569,9 @@ void actor_burst_into_parts(Actor *actor, u8 emitSplats, u8 emitGroundPoints, u8
         spray.maxDistance = 998.0f;
         spray.sizeBase = 25.0f;
         spray.sizeRange = 10.0f;
-        if ((&D_800A3FF8 == &D_800A3FD8[profile]) || (&D_800A40C8 == &D_800A3FD8[profile]) ||
-            (&D_800A40F8 == &D_800A3FD8[profile])) {
+        if ((&gTedizFragments == &gFragmentProfiles[profile]) ||
+            (&gBroadTedizFragments == &gFragmentProfiles[profile]) ||
+            (&gModel171Fragments == &gFragmentProfiles[profile])) {
             spray.kind = 1;
         } else {
             spray.kind = 0;
@@ -1580,8 +1579,9 @@ void actor_burst_into_parts(Actor *actor, u8 emitSplats, u8 emitGroundPoints, u8
         liquid_splat_emit_by_rays(&spray, eventKey, group);
     }
     if (emitGroundPoints != 0) {
-        if ((&D_800A3FF8 == &D_800A3FD8[profile]) || (&D_800A40C8 == &D_800A3FD8[profile]) ||
-            (&D_800A40F8 == &D_800A3FD8[profile])) {
+        if ((&gTedizFragments == &gFragmentProfiles[profile]) ||
+            (&gBroadTedizFragments == &gFragmentProfiles[profile]) ||
+            (&gModel171Fragments == &gFragmentProfiles[profile])) {
             heavy = 1;
         } else {
             heavy = 0;
@@ -1590,7 +1590,8 @@ void actor_burst_into_parts(Actor *actor, u8 emitSplats, u8 emitGroundPoints, u8
                       (random_u32() % 6U) + 0x12, 0, &heavy, eventKey, group);
     }
     if (emitBits != 0) {
-        if ((&D_800A3FF8 == &D_800A3FD8[profile]) || (&D_800A40C8 == &D_800A3FD8[profile])) {
+        if ((&gTedizFragments == &gFragmentProfiles[profile]) ||
+            (&gBroadTedizFragments == &gFragmentProfiles[profile])) {
             stuffing_create_burst((s32)&position, (s32)&hit, eventKey, group);
         } else {
             fragment_large_bits_burst((Vec3i *)&position, eventKey, group);
@@ -1840,7 +1841,7 @@ void player_burst_on_ground(Blood36C3CActor *actor, u8 eventKey, s32 group) {
     actor_emit_fragments(&position, gFragmentModelsByProfile[profile] + 2, gFragmentScales,
                   gFragmentModelCounts[profile] - 2, meanScale, profile, gFragmentGroundCallbacks[profile],
                   (u8 *)actor, &hit, eventKey, group);
-    if (D_800A3FD8[profile].variant != 2) {
+    if (gFragmentProfiles[profile].variant != 2) {
         fragment_large_bits_burst((Vec3i *)&position, eventKey, group);
         if (heavy != 0) {
             ground_stain_create_growing(((random_fraction() * 25.0f) + 75.0f) * 0.001f,
@@ -1911,8 +1912,8 @@ s32 blood_get_hit_axes(Vec3f *arg0, Vec3f *arg1, Vec3f *direction,
 }
 f32 random_fraction();                                /* extern */
 
-s32 blood_spray_update_random_power(BloodSprayEffect *arg0) {
-    arg0->power = (f32) (((random_fraction() * 50.0f) + 580.0f) * 0.001f);
+s32 blood_spray_update_random_power(BloodSprayEffect *effect) {
+    effect->power = (f32) (((random_fraction() * 50.0f) + 580.0f) * 0.001f);
     return 1;
 }
 typedef struct BloodStruct259 { u8 pad0[0x74]; f32 unk74; } struct259;
@@ -1978,7 +1979,7 @@ s32 actor_transform_effect_profile_offset(Actor *actor, s32 effectProfileIndex, 
     if ((actor->hiddenViews & 0xF) == 0xF) {
         return 0;
     }
-    matrix_transform_offset(D_800A3FD8[effectProfileIndex].offset, outPosition, (s32)&actorMatrices[12]);
+    matrix_transform_offset(gFragmentProfiles[effectProfileIndex].offset, outPosition, (s32)&actorMatrices[12]);
     return 1;
 }
 void *blood_spray_create(void *, s32);
@@ -2006,7 +2007,7 @@ void actor_create_neck_spray(Actor *arg0, s32 arg1, u8 arg2) {
         s8 byte39;
     } packet;
 
-    if (D_800A3FD8[arg1].variant == 2) {
+    if (gFragmentProfiles[arg1].variant == 2) {
         return;
     }
     packet.color = arg0->unique_id;
@@ -2025,13 +2026,13 @@ void actor_create_neck_spray(Actor *arg0, s32 arg1, u8 arg2) {
     packet.values[3] = 0.0f;
     packet.values[5] = 0.0f;
     packet.values[4] = 20.0f;
-    if (&D_800A4058 == &D_800A3FD8[arg1] || &D_800A4068 == &D_800A3FD8[arg1]) {
+    if (&gDressZombieFragments == &gFragmentProfiles[arg1] || &gSuitZombieFragments == &gFragmentProfiles[arg1]) {
         packet.alpha = (arg0->hiddenParts & 0xE) ? 0x78 : 0xF0;
     } else {
         packet.alpha = 0x258;
     }
     packet.count = 5;
-    if (D_800A3FD8[arg1].variant == 0) {
+    if (gFragmentProfiles[arg1].variant == 0) {
         packet.amount = 5;
     } else {
         packet.amount = 6;
@@ -2082,7 +2083,7 @@ void actor_create_head_trail_burst(f32 *arg0, s32 arg1, void *arg2, u8 arg3, s32
     Blood382E0Packet packet;
     s32 kind;
 
-    kind = D_800A3FD8[arg1].variant;
+    kind = gFragmentProfiles[arg1].variant;
     if (kind != 2) {
         packet.position = *(Vec3i *)arg0;
         packet.field_14 = 1.9799999f;
@@ -2149,21 +2150,21 @@ void actor_throw_head(Actor *parent, f32 *position, s32 profile, void *ground, u
     burst.scale.x = 1.0f;
     burst.groundOffset = 20.0f;
     burst.bounce = 0.56100005f;
-    if (D_800A3FD8[profile].variant == 1) {
+    if (gFragmentProfiles[profile].variant == 1) {
         burst.scale.y = 1.0f;
     } else {
         burst.scale.y = 0.0f;
     }
-    if (D_800A3FD8[profile].variant == 2) {
+    if (gFragmentProfiles[profile].variant == 2) {
         burst.scale.y = 2.0f;
     }
     burst.scale.z = 1.0f;
     burst.flags = 0x39E9;
     burst.spinY = 0.0f;
     burst.timer = (random_u32() % 51U) + 0xFA;
-    burst.modelIndex = D_800A3FD8[profile].kind;
+    burst.modelIndex = gFragmentProfiles[profile].kind;
     burst.yScale = ((parent->xz_scale + parent->y_scale) * 0.5f) *
-                   ((&D_800A40C8 == &D_800A3FD8[profile]) ? 0.6f : 1.0f);
+                   ((&gBroadTedizFragments == &gFragmentProfiles[profile]) ? 0.6f : 1.0f);
     burst.xzScale = burst.yScale;
     burst.gravity = ((random_fraction() * 292.0f) + -1099.0f) * 0.001f;
     burst.position = *(Vec3f *)position;
@@ -2189,7 +2190,7 @@ void actor_throw_head(Actor *parent, f32 *position, s32 profile, void *ground, u
     burst.fadeTime = 0xC;
     burst.fadeRate = 0x15;
     model_effect_create_with_params(&burst, 3, 0xFF, (s32)ground, 0, eventKey, group);
-    if (&D_800A4018 == &D_800A3FD8[profile]) {
+    if (&gUgaAndPunkFragments == &gFragmentProfiles[profile]) {
         HeadTriple attachmentKinds = gUgaBugaHeadAttachmentKinds;
         u8 i;
         u8 found;
@@ -2209,7 +2210,7 @@ void actor_throw_head(Actor *parent, f32 *position, s32 profile, void *ground, u
             burst.modelIndex = extraModels.value[i];
             model_effect_create(&burst, 3, 0xFF, 0, eventKey, group);
         }
-    } else if (&D_800A4028 == &D_800A3FD8[profile]) {
+    } else if (&gHatVillagerFragments == &gFragmentProfiles[profile]) {
         HeadFourParts masks = gBrownHatHeadHiddenMasks;
         u8 i;
         HeadFourParts partModels = gBrownHatHeadExtraModels;
@@ -2220,7 +2221,7 @@ void actor_throw_head(Actor *parent, f32 *position, s32 profile, void *ground, u
                 model_effect_create(&burst, 3, 0xFF, 0, eventKey, group);
             }
         }
-    } else if (&D_800A4038 == &D_800A3FD8[profile]) {
+    } else if (&gBonnetVillagerFragments == &gFragmentProfiles[profile]) {
         HeadTwoParts masks = gBonnetHeadHiddenMasks;
         u8 i;
         HeadTwoParts partModels = gBonnetHeadExtraModels;

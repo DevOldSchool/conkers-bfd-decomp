@@ -310,7 +310,7 @@ void creature_flock_spawn_in_range(s32 count, s32 group, s32 homeX, s32 homeY, s
     }
 }
 s32 sound_is_playing(u16);
-void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
+void sound_update_position(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 math_atan2(f32, f32);
 f32 math_cos(f32);
@@ -393,7 +393,7 @@ void creature_flock_update_member(CreatureFlockMember *actor) {
     sound = actor->sound;
     if (sound != 0) {
         if (sound_is_playing(sound) != 0) {
-            func_1000F91C(actor->sound, 0x7D00, 0, 0, 0, actor->x, actor->y, actor->z, 1000, 4000);
+            sound_update_position(actor->sound, 0x7D00, 0, 0, 0, actor->x, actor->y, actor->z, 1000, 4000);
         } else {
             actor->sound = 0;
         }
@@ -770,7 +770,7 @@ void matrix_rotate(void *, f32, f32, f32);
 void matrix_multiply(void *, void *, void *);
 void *render_set_other_mode(void *, s32, s32, u8 *);
 
-void *creature_flock_draw_member(u32 *gdl, CreatureFlockMember *state, s16 arg2) {
+void *creature_flock_draw_member(u32 *gdl, CreatureFlockMember *state, s16 view) {
     s32 model;
     f32 second[4][4];
     f32 first[4][4];

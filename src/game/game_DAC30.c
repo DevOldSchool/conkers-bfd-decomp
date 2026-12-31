@@ -25,15 +25,15 @@
  * The linked section is defined in src/game/game_DAC30.s. The definitions below
  * are the same bytes; they are kept for the report's C-only data comparison.
  */
-const f32 D_8009F710[1] = { 1.5707964f };
-const f32 D_8009F714[1] = { 2.6057805e-06f };
-const f32 D_8009F718[1] = { -0.00019809602f };
-const f32 D_8009F71C[1] = { 0.0083330665f };
-const f32 D_8009F720[1] = { -0.1666666f };
-const f32 D_8009F724[1] = { 0.31830987f };
-const f32 D_8009F728[1] = { 3.1415927f };
-const f32 D_8009F72C[1] = { 3.178651e-08f };
-const f32 D_8009F730[1] = { 2.6057805e-06f };
-const f32 D_8009F734[1] = { -0.00019809602f };
-const f32 D_8009F738[1] = { 0.0083330665f };
-const f32 D_8009F73C[1] = { -0.1666666f };
+const f32 gCosinePhaseShift[1] = { 1.5707964f };
+const f32 gSineDirectCoeff9[1] = { 2.6057805e-06f };
+const f32 gSineDirectCoeff7[1] = { -0.00019809602f };
+const f32 gSineDirectCoeff5[1] = { 0.0083330665f };
+const f32 gSineDirectCoeff3[1] = { -0.1666666f };
+const f32 gSineReciprocalPi[1] = { 0.31830987f };
+const f32 gSineReductionPi[1] = { 3.1415927f };
+const f32 gSineReductionTail[1] = { 3.178651e-08f };
+const f32 gSineReducedCoeff9[1] = { 2.6057805e-06f };
+const f32 gSineReducedCoeff7[1] = { -0.00019809602f };
+const f32 gSineReducedCoeff5[1] = { 0.0083330665f };
+const f32 gSineReducedCoeff3[1] = { -0.1666666f };

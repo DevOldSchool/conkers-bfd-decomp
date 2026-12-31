@@ -125,7 +125,7 @@ void camera_update_pitch(void *);
 void camera_update_angles(void *);
 void camera_stretch_view(CameraViewMotion *);
 void camera_update_view_animation(CameraViewAnimationState *);
-void func_1512D368(s32);
+void camera_view_matrix_noop(s32);
 void guMtxCatL(void *, void *, void *);
 void guMtxXFMF(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
@@ -231,7 +231,7 @@ void camera_build_view_matrix(CameraViewMotion *camera) {
         mode = camera->movementMode;
         if (mode & 0x80000) {
             camera_stretch_view(camera);
-            func_1512D368((s32)camera);
+            camera_view_matrix_noop((s32)camera);
             return;
         }
         if (mode == 0x40000) {
@@ -319,7 +319,7 @@ void camera_build_view_matrix(CameraViewMotion *camera) {
             }
             math_spring_to_target(&camera->roll, value, &camera->rollVelocity, minRate, maxRate, camera->timeStep);
         }
-        func_1512D368((s32)camera);
+        camera_view_matrix_noop((s32)camera);
         mode = camera->movementMode;
         if (mode != 0x8000) {
             if (mode == 1) {
@@ -428,6 +428,6 @@ void camera_update_view_animation(CameraViewAnimationState *camera) {
         return;
     }
 }
-void func_1512D368(s32 arg0) {
+void camera_view_matrix_noop(s32 camera) {
 
 }

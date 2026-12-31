@@ -900,11 +900,11 @@ void twin_jets_destroy_children(TimedEffect *arg0) {
 }
 void twin_jets_destroy_children(TimedEffect *arg0);
 
-void twin_jets_free_later(void *arg0) {
-    twin_jets_destroy_children(arg0);
-    timed_effect_free_later(arg0);
+void twin_jets_free_later(void *effect) {
+    twin_jets_destroy_children(effect);
+    timed_effect_free_later(effect);
 }
-void twin_jets_free(void *arg0) {
-    twin_jets_destroy_children(arg0);
-    timed_effect_free(arg0);
+void twin_jets_free(void *effect) {
+    twin_jets_destroy_children(effect);
+    timed_effect_free(effect);
 }

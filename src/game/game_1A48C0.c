@@ -23,11 +23,11 @@ typedef struct {
     u8 viewMask;
 } VertexEffectObject;
 
-void func_150A6FA0(Vtx *, s32, f32 *, u8 *, f32 *, Vtx *);
-void func_150A70C0(Vtx *, s32, f32 *, u8 *, Vtx *);
-void func_150A71C8(Vtx *, s32, f32 *, u8 *, u8 *, Vtx *);
-void func_150A7360(Vtx *, s32, f32 *, u8 *, u8 *, f32 *, Vtx *);
-void func_150A751C(Vtx *, s32, f32 *, u8 *, u8 *, f32 *, Vtx *);
+void vertex_wave_heights_per_vertex(Vtx *, s32, f32 *, u8 *, f32 *, Vtx *);
+void vertex_wave_heights(Vtx *, s32, f32 *, u8 *, Vtx *);
+void vertex_wave_colours(Vtx *, s32, f32 *, u8 *, u8 *, Vtx *);
+void vertex_wave_colours_per_vertex(Vtx *, s32, f32 *, u8 *, u8 *, f32 *, Vtx *);
+void vertex_wave_normals_per_vertex(Vtx *, s32, f32 *, u8 *, u8 *, f32 *, Vtx *);
 void matrix_transform_point(f32 (*)[4], f32, f32, f32, f32 *, f32 *, f32 *);
 void placed_object_build_transform(f32 (*)[4], VertexEffectObject *);
 void *memory_alloc(s32, s32, s32, s32);
@@ -184,24 +184,27 @@ void vertex_effects_update(void) {
         }
         if ((effect->flags & 3) == 1) {
             if ((effect->flags & 4) == 4) {
-                func_150A7360(object->vertices[gFrameBufferIndex], object->vertexCount, &effect->inverseRadiusSq,
-                              effect->colorWave, effect->vertexPhases, effect->vertexAmplitudes, source);
+                vertex_wave_colours_per_vertex(object->vertices[gFrameBufferIndex], object->vertexCount,
+                                               &effect->inverseRadiusSq, effect->colorWave, effect->vertexPhases,
+                                               effect->vertexAmplitudes, source);
             } else {
-                func_150A71C8(object->vertices[gFrameBufferIndex], object->vertexCount, &effect->inverseRadiusSq,
-                              effect->colorWave, effect->vertexPhases, source);
+                vertex_wave_colours(object->vertices[gFrameBufferIndex], object->vertexCount,
+                                    &effect->inverseRadiusSq, effect->colorWave, effect->vertexPhases, source);
             }
         } else if ((effect->flags & 3) == 0) {
             if ((effect->flags & 4) == 4) {
-                func_150A6FA0(object->vertices[gFrameBufferIndex], object->vertexCount, &effect->inverseRadiusSq,
-                              effect->vertexPhases, effect->vertexAmplitudes, source);
+                vertex_wave_heights_per_vertex(object->vertices[gFrameBufferIndex], object->vertexCount,
+                                               &effect->inverseRadiusSq, effect->vertexPhases,
+                                               effect->vertexAmplitudes, source);
             } else {
-                func_150A70C0(object->vertices[gFrameBufferIndex], object->vertexCount, &effect->inverseRadiusSq,
-                              effect->vertexPhases, source);
+                vertex_wave_heights(object->vertices[gFrameBufferIndex], object->vertexCount,
+                                    &effect->inverseRadiusSq, effect->vertexPhases, source);
             }
         } else if ((effect->flags & 3) == 2) {
             if ((effect->flags & 4) == 4) {
-                func_150A751C(object->vertices[gFrameBufferIndex], object->vertexCount, &effect->inverseRadiusSq,
-                              effect->vertexDirections, effect->vertexPhases, effect->vertexAmplitudes, source);
+                vertex_wave_normals_per_vertex(object->vertices[gFrameBufferIndex], object->vertexCount,
+                                               &effect->inverseRadiusSq, effect->vertexDirections,
+                                               effect->vertexPhases, effect->vertexAmplitudes, source);
             }
         }
     }

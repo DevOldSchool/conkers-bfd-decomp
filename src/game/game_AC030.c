@@ -652,7 +652,7 @@ void player_idle_apply_frame_flags(void *actor) {
     PlayerIdleState *animation;
     s32 index;
     f32 beatLevel;
-    struct197 *playback;
+    AnimationPlayback *playback;
     s32 changed;
 
     animation = &((PlayerIdleExtension *)((Actor *)actor)->extension)->animation;

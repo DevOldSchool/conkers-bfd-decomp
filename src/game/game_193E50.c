@@ -19,7 +19,7 @@ void matrix_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32);
 /* Type 0xD: three spinning quads. */
 typedef struct TripleStripEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     f32 matrices[3][4][4];
     u8 timer;               // goes down by 1 for each update
@@ -146,13 +146,13 @@ TripleStripCommand *triple_strip_draw(TripleStripCommand *displayList,
 
 s32 texture_source_load();
 
-void triple_strip_draw_setup(s32 gdl, s32 arg1, s32 arg2, s32 arg3) {
+void triple_strip_draw_setup(s32 gdl, s32 effectType, s32 group, s32 view) {
     texture_source_load(gdl, gEffectSetupTextureSource = &gTripleStripTexture, gEffectSetupTextureFrame,
                         gEffectSetupTextureOwner, 0, 0, 0,
                    gEffectSetupTextureWrapMode, 3);
 }
 
-TripleStripCommand *triple_strip_restore_identity(TripleStripCommand *gdl, s32 arg1, s32 arg2) {
+TripleStripCommand *triple_strip_restore_identity(TripleStripCommand *gdl, s32 effectType, s32 view) {
     { TripleStripCommand *command = gdl++; command->word0 = 0xDA380003; command->word1 = (u32)&gMatrixIdentity; }
     return gdl;
 }

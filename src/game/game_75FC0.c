@@ -33,23 +33,23 @@ void matrix_invert_rigid(u8 *matrix, void *inverse) {
         f32 angleZ;
         f32 angleY;
         f32 angleX;
-        f32 sp1C0;
-        f32 sp1C4;
-        f32 sp1C8;
-        f32 sp1CC;
-        f32 sp1D0;
-        f32 sp1D4;
+        f32 scaleZ;
+        f32 scaleY;
+        f32 scaleX;
+        f32 translationZ;
+        f32 translationY;
+        f32 translationX;
     } locals;
 
-    matrix_decompose(matrix, (s32)&locals.sp1D4, (s32)&locals.sp1D0,
-                  (s32)&locals.sp1CC, (s32)&locals.angleX,
+    matrix_decompose(matrix, (s32)&locals.translationX, (s32)&locals.translationY,
+                  (s32)&locals.translationZ, (s32)&locals.angleX,
                   (s32)&locals.angleY, (s32)&locals.angleZ,
-                  (s32)&locals.sp1C8, (s32)&locals.sp1C4,
-                  (s32)&locals.sp1C0);
+                  (s32)&locals.scaleX, (s32)&locals.scaleY,
+                  (s32)&locals.scaleZ);
     matrix_identity(locals.identity);
-    *(f32 *)(locals.identity + 0x30) = -locals.sp1D4;
-    *(f32 *)(locals.identity + 0x34) = -locals.sp1D0;
-    *(f32 *)(locals.identity + 0x38) = -locals.sp1CC;
+    *(f32 *)(locals.identity + 0x30) = -locals.translationX;
+    *(f32 *)(locals.identity + 0x34) = -locals.translationY;
+    *(f32 *)(locals.identity + 0x38) = -locals.translationZ;
     matrix_rotate(locals.rotationX, -locals.angleX, 0.0f, 0.0f);
     matrix_rotate(locals.rotationY, 0.0f, -locals.angleY, 0.0f);
     matrix_rotate(locals.rotationZ, 0.0f, 0.0f, -locals.angleZ);
@@ -183,7 +183,7 @@ f32 vector_get_yaw_degrees(f32 *vector) {
 f32 math_asin_byte(f32, f32);                        /* extern */
 
 s32 vector_get_yaw_byte(void *vector) {
-    f32 temp_fa0;
+    f32 lengthOrSine;
     f32 x;
     f32 z;
     s32 baseAngle;
@@ -191,12 +191,12 @@ s32 vector_get_yaw_byte(void *vector) {
 
     x = ((Vec3f *)vector)->x;
     z = ((Vec3f *)vector)->z;
-    temp_fa0 = sqrtf((x * x) + (z * z));
-    if (temp_fa0 == 0.0f) {
+    lengthOrSine = sqrtf((x * x) + (z * z));
+    if (lengthOrSine == 0.0f) {
         return 0;
     }
-    temp_fa0 = x / temp_fa0;
-    baseAngle = (s32) math_asin_byte(temp_fa0, x);
+    lengthOrSine = x / lengthOrSine;
+    baseAngle = (s32) math_asin_byte(lengthOrSine, x);
     yaw = baseAngle;
     if (((Vec3f *)vector)->z > 0.0f) {
         if (baseAngle < 0x40) {
@@ -212,13 +212,13 @@ void vector_scale(void *vector, f32 scale, void *result) {
     ((Vec3f *)result)->y = (f32) (((Vec3f *)vector)->y * scale);
     ((Vec3f *)result)->z = (f32) (((Vec3f *)vector)->z * scale);
 }
-f32 vector_magnitude();                                /* extern */
+f32 vector_magnitude(void *);
 
 void vector_normalize_or_zero(void *vector, void *result) {
     f32 length;
     f32 inverseLength;
 
-    length = vector_magnitude();
+    length = vector_magnitude(vector);
     inverseLength = length;
     if (length != 0.0f) {
         inverseLength = 1.0f / length;

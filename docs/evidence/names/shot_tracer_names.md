@@ -185,11 +185,8 @@ writes the local distance again after the loop. The selected
 point and the final reported distance can have different origins.
 The two existing views of the ray result retain their signedness.
 
-The 19 bytes at D_80099AC4 select attack moves. The action
-setup stores a move plus one in attackMoveIndexPlusOne. The hit
-path reads the same table and compares the selected address
-with D_80099AD1, element 13. These two labels retain their
-addresses for the [element check](../../../scripts/game_element_names.py).
+The 19 bytes in `gThrownObjectMoves` select attack moves. See the
+[table and its explosion entry](actor_table_elements_names.md).
 
 | Was | Name | Evidence |
 | --- | --- | --- |

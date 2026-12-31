@@ -9,7 +9,7 @@
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
 
-s32 cow_get_ground_effect_point(f32 *out, Actor *actor, Game71820Hit *ground, u8 eventParam) {
+s32 cow_get_ground_effect_point(f32 *out, Actor *actor, CollisionSurfaceHit *ground, u8 eventParam) {
     f32 position[3];
     s32 joint;
 
@@ -45,12 +45,12 @@ s32 cow_select_ground_effect(s32 effectKind, s32 actor) {
     }
     return -1;
 }
-s32 cow_get_ground_effect_point(f32 *, Actor *, Game71820Hit *, u8);
+s32 cow_get_ground_effect_point(f32 *, Actor *, CollisionSurfaceHit *, u8);
 void ground_decal_create(u8, void *, f32, s32, f32 *, u8);
 
 void cow_ground_decal(Actor *actor, s32 eventParam, s32 timer) {
     f32 position[3];
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
 
     if (actor->jointMatrices == 0) {
         return;
@@ -61,7 +61,7 @@ void cow_ground_decal(Actor *actor, s32 eventParam, s32 timer) {
                       (u32)(actor->yaw * 0.7111111f) & 0xFF,
                       position, (u8)eventParam);
         if (timer >= 0x4C) {
-            ground_effect_emit_liquid_trails(2, position, hit.object, 3.232f, 2.436f);
+            ground_effect_emit_liquid_trails(2, position, hit.surfaceFlags, 3.232f, 2.436f);
         }
     }
 }

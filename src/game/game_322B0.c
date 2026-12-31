@@ -21,5 +21,5 @@ void * memory_alloc(s32, s32, s32, s32);
 
 void actor_matrices_alloc(void) {
     gActorMatrices[0] = memory_alloc((gActorMatrixCount = gSceneHeader->matrixCount) << 6, 1, 3, 0);
-    D_800C3E84 = memory_alloc(gActorMatrixCount << 6, 1, 3, 0);
+    gActorMatrixBuffer1 = memory_alloc(gActorMatrixCount << 6, 1, 3, 0);
 }

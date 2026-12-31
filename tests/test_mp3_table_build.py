@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import json
+import re
 from pathlib import Path
 import struct
 import tempfile
@@ -52,11 +53,31 @@ class Mp3TableCodecTests(unittest.TestCase):
                 self.assertEqual(lookup[at + 0x2200], consumed if leaf else 0)
                 self.assertEqual(lookup[at], (nodes[cursor + 3] << 4) | nodes[cursor + 2] if leaf else 0)
 
+    def test_named_books_preserve_editable_keys_and_require_matching_pointers(self):
+        source = (build.ROOT / build.SEED_SOURCE).read_text()
+        named = source
+        legacy = source
+        for name, key in codec.CODEBOOK_IDS.items():
+            named = re.sub(rf'\b{key}\b', name, named)
+            legacy = re.sub(rf'\b{name}\b', key, legacy)
+        self.assertNotEqual(named, legacy)
+        old = codec.seed_records(legacy)
+        self.assertEqual(set(old['codebooks']), set(codec.CODEBOOK_IDS.values()))
+        self.assertEqual(codec.seed_records(named), old)
+
+        for stale in ('var70054b40', 'gMp3HuffmanBook2', 'gMp3HuffmanBook99'):
+            pointer = '(struct mp3decthing *)gMp3HuffmanBook1,'
+            self.assertIn(pointer, named)
+            with self.subTest(stale=stale), self.assertRaises(ValueError):
+                codec.seed_records(named.replace(pointer, f'(struct mp3decthing *){stale},', 1))
+        with self.assertRaises(ValueError):
+            codec.seed_records(re.sub(r'\bgMp3HuffmanBook1\b', 'var70054b40', named))
+
     def test_parser_rejects_malformed_rows_terminators_and_pointer_expressions(self):
         source = (build.ROOT / build.SEED_SOURCE).read_text()
         for old, new in [('100, 100, 100, 0, 0', '100, 100, 99, 0, 0'),
-                         ('(struct mp3decthing *)var70054b40', '(struct mp3decthing *)(var70054b40+1)'),
-                         ('var70054b40[] = {', 'var70054b40[] = { unexpected,')]:
+                         ('(struct mp3decthing *)gMp3HuffmanBook1', '(struct mp3decthing *)(gMp3HuffmanBook1+1)'),
+                         ('gMp3HuffmanBook1[] = {', 'gMp3HuffmanBook1[] = { unexpected,')]:
             self.assertIn(old, source)
             with self.subTest(old=old), self.assertRaises(ValueError):
                 codec.seed_records(source.replace(old, new, 1))

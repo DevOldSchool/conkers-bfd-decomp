@@ -275,7 +275,7 @@ typedef struct GroundShadowSource {
 void matrix_translate_fixed(void *, f32, f32, f32);
 s32 flat_asset_load(s32, s32 *, s32, s32);
 
-GroundShadowCommand *ground_shadow_draw(GroundShadowCommand *dl, GroundShadowState *shadow, s16 arg2) {
+GroundShadowCommand *ground_shadow_draw(GroundShadowCommand *dl, GroundShadowState *shadow, s16 view) {
     s32 alpha;
     // RULE-EXCEPTION: uninitialised read, the reference reloads opacity from sp+0x20 at 0x1510E264 on the switch fall-through, which never stored it (the stores are at 0x1510E280 and 0x1510E2A8); initialising it scores 2220
     s32 opacity;
@@ -300,11 +300,11 @@ GroundShadowCommand *ground_shadow_draw(GroundShadowCommand *dl, GroundShadowSta
         alpha = shadow->alpha;
         switch (shadow->mode) {
         case 0:
-            opacity = actor_get_view_opacity((Actor *)shadow->source, arg2);
+            opacity = actor_get_view_opacity((Actor *)shadow->source, view);
             break;
         case 1:
             source = (GroundShadowSource *)shadow->source;
-            opacity = (source->unk_8A * source->unk_8B[arg2] + 0xFF) >> 8;
+            opacity = (source->unk_8A * source->unk_8B[view] + 0xFF) >> 8;
             break;
         }
         // RULE-EXCEPTION: reuse, alpha holds the combined alpha; a separate local loads gRenderPrimAlpha directly instead of through the a0 address at 0x1510E2B0 (score 475)
@@ -405,7 +405,7 @@ s32 collision_triangle_slopes(s16 **vertices, s16 (*coordinates)[3], f32 *slopeX
     return 1;
 }
 
-GroundShadowCommand *ground_shadow_restore_matrix(GroundShadowCommand *dl, s32 arg1, s32 arg2) {
+GroundShadowCommand *ground_shadow_restore_matrix(GroundShadowCommand *dl, s32 effectType, s32 view) {
     { GroundShadowCommand *command = dl++; command->first = 0xDA380003; command->second = (u32)&gMatrixIdentity; }
     return dl;
 }

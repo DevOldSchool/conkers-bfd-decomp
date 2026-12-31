@@ -18,7 +18,7 @@ except ModuleNotFoundError:
 ROOT = Path(__file__).resolve().parent.parent
 FORMAT = 'conker-mpeg2-coefficients-v1'
 SEED_SOURCE = Path('lib/libultrare/src/libultrare/mp3/decoder.c')
-# Literal decoder.c tables: var700577d8, var70057860[VERSION_2][0],
+# Literal decoder.c tables: gMp3HuffmanLinbits, gMp3LongBandEnds[VERSION_2][0],
 # and mp3dec00041600's non-intensity-stereo scalefactor partition counts.
 LINBITS = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
            1, 2, 3, 4, 6, 8, 10, 13, 4, 5, 6, 7, 8, 9, 11, 13, -1, -1)

@@ -514,7 +514,7 @@ void body_drip_restart_update(TimedEffect *effect) {
             request->life = 0x12C;
         }
         done = 1;
-        body_drip_create(request, 0, effect->unk_0C, effect->link.group);
+        body_drip_create(request, 0, effect->eventKey, effect->link.group);
     }
     if (done) {
         effect_destroy(effect);

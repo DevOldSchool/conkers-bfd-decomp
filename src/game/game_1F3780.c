@@ -9,7 +9,7 @@
  */
 
 /* Matrix offset and attachment points of the left and right side. No code
- * reads D_800AAB80.
+ * reads gTwinGunMirroredPointPairs.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const s32 gTwinGunJointOffsets[2] = { 576, 256 };
@@ -33,7 +33,7 @@ const Vec3f gTwinGunShotStartOffsets[2] = {
     { 3.0f, 11.0f, 27.0f },
     { -4.0f, 11.0f, 27.0f },
 };
-const Vec3f D_800AAB80[10] = {
+const Vec3f gTwinGunMirroredPointPairs[10] = {
     { 37.780003f, -50.954f, 33.052002f },
     { -37.780003f, -50.954f, 33.052002f },
     { 37.780003f, -80.0f, 33.052002f },

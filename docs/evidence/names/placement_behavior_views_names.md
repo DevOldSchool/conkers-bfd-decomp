@@ -1,0 +1,35 @@
+# Placement behavior views
+
+[Names and their evidence](README.md)
+
+These US names await review.
+
+The [behavior table](../../../src/game/data/game_data_80088C90.c)
+has 89 rows. [Level loading](../../../src/game/game_30E90.c) and
+[the event command](../../../src/game/game_CBDB0.c) copy the update
+and contact pointers and the contact scope into the placement. The
+declaration names follow the 82 update and five contact functions.
+The two declarations in the shared header keep their unnamed arguments.
+
+The partial views line up with [PlacedObject](../../../include/types.h).
+
+- The [clock](../../../src/game/game_137ED0.c) updates the Z angles
+  of two consecutive placements. Each update sets both Z spin rates.
+- The [hinge](../../../src/game/game_144C70.c) packs a timer and
+  control bits into 0x7C, followed by acceleration and speed. The
+  vertex transform in that unit reads the Y angle and selects groups
+  using the model index.
+- The [door](../../../src/game/game_14C3F0.c) caches the first panel's
+  X and Y in one word. The two halves of its progress word move the
+  vertical pair and the horizontal pair, each in 13 steps.
+- The [cavern mesh](../../../src/game/game_EC420.c) builds a translation
+  along Y. Its other matrix uses three rotation angles, three scales
+  and the placement's X, Y and Z. Each output vertex is 16 bytes.
+- The [linked tile update](../../../src/game/game_F4D20.c) finds the
+  command whose first byte is 0xF2. The [SDK](../../../lib/ultralib/include/PR/gbi.h)
+  identifies it as `G_SETTILESIZE`. The low 12 bits of its first
+  word hold the upper left T coordinate. This value depends on
+  another placement's Y position.
+- The [camera test](../../../src/game/game_120860.c) sets the low
+  bit of the flags byte at 0x4F according to camera Z. The test
+  alone does not say what the bit controls.

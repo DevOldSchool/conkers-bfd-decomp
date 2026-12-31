@@ -48,9 +48,9 @@ void actor_update_lip_sync_from_level(Actor *actor) {
     if ((gLipSyncMode != 0) && (actor != 0)) {
         if (gLipSyncMode == 1) {
             if (gLipSyncLevel < 0x3E8) {
-                actor->unk1FF = 0;
+                actor->firstJointMode = 0;
             } else {
-                actor->unk1FF = 1;
+                actor->firstJointMode = 1;
             }
         } else {
             morphIndex = gLipSyncMorphIndex;
@@ -104,7 +104,7 @@ void actor_set_mouth_shape(Actor *actor, s32 expressionIndex, s32 morphDurationO
         active = expressionIndex != 0;
         gLipSyncMode = active;
         if (active == 0) {
-            actor->unk1FF = 0;
+            actor->firstJointMode = 0;
         }
     }
 }

@@ -356,7 +356,7 @@ void *shadow_draw_actor_to_texture(ShadowCommand *gdl, s32 actorIndex, s32 slot,
     { ShadowCommand *command = gdl++; command->w0 = 0xDB0E0000; command->w1 = gShadowPerspectiveNorm[slot]; }
     { ShadowCommand *command = gdl++; command->w0 = 0xDC080008; command->w1 = (u32)gShadowTextureViewport; }
     { ShadowCommand *command = gdl++; command->w0 = 0xDA380007; command->w1 = (u32)(gShadowProjectionMatrices + (slot << 7) + (gFrameBufferIndex << 6)); }
-    { ShadowCommand *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)&D_89470; }
+    { ShadowCommand *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)&gMatrixIdentityPhysical; }
     bounds[0] = bounds[1] = bounds[2] = 0;
     gdl = actor_draw_model(gdl, actorIndex, viewport, gActors[actorIndex].jointMatrices,
                            actor_get_view_opacity(&gActors[actorIndex], viewport), bounds, 3, 1);
@@ -655,7 +655,7 @@ s32 shadow_clip_polygon(ShadowClipVertex *verts, s32 count, s32 maxVerts, Vtx *o
 void collision_select_layer(s32);
 void bzero(void *, s32);
 s32 collision_collect_overlapping_leaves(s32, s32, s32, void **);
-s32 func_150A5B90(u32 *, s32, s32, s32);
+s32 shadow_emit_level_receivers(u32 *, s32, s32, s32);
 
 s32 shadow_collect_level_receivers(s32 centerX, s32 centerZ, s32 radius, s32 output, s32 viewMatrix, s32 outputLimit) {
     void *items[16];
@@ -720,7 +720,7 @@ s32 shadow_collect_level_receivers(s32 centerX, s32 centerZ, s32 radius, s32 out
         gShadowReceiverMaxX = centerX + radius;
         gShadowReceiverMinZ = centerZ - radius;
         gShadowReceiverMaxZ = centerZ + radius;
-        return (func_150A5B90(bits, output, viewMatrix, outputLimit) - output) / 20;
+        return (shadow_emit_level_receivers(bits, output, viewMatrix, outputLimit) - output) / 20;
     }
     return 0;
 }
@@ -970,7 +970,7 @@ void shadow_init_level(s32 level) {
 /* Call context: placed_object_build_vertices: unique active project prototype */
 void placed_object_build_vertices(s32, void *, s32);
 
-s32 func_150A5E44(void *, s32, s32, s32);
+s32 shadow_emit_placed_receivers(void *, s32, s32, s32);
 void collision_select_layer(s32);
 
 s32 shadow_collect_placed_object_receivers(s32 centerX, s32 centerZ, s32 searchRadius, s32 output, s32 viewMatrix, s32 outputLimit, s32 vertexCount) {
@@ -1017,7 +1017,8 @@ s32 shadow_collect_placed_object_receivers(s32 centerX, s32 centerZ, s32 searchR
         placed_object_build_vertices(count, gCollisionFirstObjectList, 0);
         gShadowReceiverTriangles = (s32)gCollisionTriangles;
         gShadowReceiverObjectCount = count;
-        vertexCount += (func_150A5E44(gCollisionFirstObjectList, output, viewMatrix, outputLimit) - output) / 20;
+        vertexCount += (shadow_emit_placed_receivers(gCollisionFirstObjectList, output, viewMatrix,
+                                                     outputLimit) - output) / 20;
     }
     return vertexCount;
 }

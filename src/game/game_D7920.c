@@ -11,4 +11,4 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D7920/func_150AA470.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D7920/collision_box_face_outcode.s")

@@ -138,26 +138,26 @@ void model_effect_update(ModelEffectState *state) {
     }
 }
 
-void model_effect_call_free_later(ModelEffect *arg0) {
-    u8 var_v0;
+void model_effect_call_free_later(ModelEffect *effect) {
+    u8 callbackIndex;
 
-    if (arg0->flags & 0x100) {
-        var_v0 = arg0->callbackSet;
+    if (effect->flags & 0x100) {
+        callbackIndex = effect->callbackSet;
     } else {
-        var_v0 = 0;
+        callbackIndex = 0;
     }
-    gModelEffectFreeLaterCallbacks[var_v0]();
+    gModelEffectFreeLaterCallbacks[callbackIndex]();
 }
 
-void model_effect_call_free(ModelEffect *arg0) {
-    u8 var_v0;
+void model_effect_call_free(ModelEffect *effect) {
+    u8 callbackIndex;
 
-    if (arg0->flags & 0x100) {
-        var_v0 = arg0->callbackSet;
+    if (effect->flags & 0x100) {
+        callbackIndex = effect->callbackSet;
     } else {
-        var_v0 = 0;
+        callbackIndex = 0;
     }
-    gModelEffectFreeCallbacks[var_v0]();
+    gModelEffectFreeCallbacks[callbackIndex]();
 }
 typedef struct {
     u8 unk_0[0x66];
@@ -207,26 +207,26 @@ void model_effect_release_resource(u8 *effect) {
 }
 void model_effect_release_resource(u8 *arg0);
 
-void model_effect_free_later(void *arg0) {
-    model_effect_release_resource(arg0);
-    effect_free_later(arg0);
+void model_effect_free_later(void *effect) {
+    model_effect_release_resource(effect);
+    effect_free_later(effect);
 }
-void model_effect_free(void *arg0) {
-    model_effect_release_resource(arg0);
-    effect_free(arg0);
+void model_effect_free(void *effect) {
+    model_effect_release_resource(effect);
+    effect_free(effect);
 }
 void memory_set_tag(void *, s32);
 
-void model_effect_release_lights(ModelEffect *arg0) {
+void model_effect_release_lights(ModelEffect *effect) {
     s32 i;
 
     for (i = 0; i <= gViewLastIndex; i++) {
-        if ((s32)arg0->lights.lights[i] != 0) {
-            memory_set_tag((void *)(s32)arg0->lights.lights[i], 4);
+        if ((s32)effect->lights.lights[i] != 0) {
+            memory_set_tag((void *)(s32)effect->lights.lights[i], 4);
         }
     }
-    if ((s32)arg0->lights.ambient != 0) {
-        memory_set_tag((void *)(s32)arg0->lights.ambient, 4);
+    if ((s32)effect->lights.ambient != 0) {
+        memory_set_tag((void *)(s32)effect->lights.ambient, 4);
     }
 }
 typedef struct ModelGroundHit {
@@ -488,97 +488,101 @@ typedef struct {
     u8 unk_19E[0x192];
 } ModelCollisionProbe;
 
-s32 model_effect_move_and_collide(ModelEffect *arg0) {
+s32 model_effect_move_and_collide(ModelEffect *model) {
     Vec3f prior;
     Vec3f test;
     ModelCollisionProbe probe;
     f32 speed;
 
-    if (arg0->flags & 7) {
-        memcpy(&prior, &arg0->position, 0xC);
+    if (model->flags & 7) {
+        memcpy(&prior, &model->position, 0xC);
     }
-    if (arg0->flags & 8) {
-        arg0->velocity.y += arg0->gravity * gFrameTimeStep;
+    if (model->flags & 8) {
+        model->velocity.y += model->gravity * gFrameTimeStep;
     }
-    if (arg0->flags & 0x20) {
-        arg0->position.x += arg0->velocity.x * gFrameTimeStep;
-        arg0->position.y += arg0->velocity.y * gFrameTimeStep;
-        arg0->position.z += arg0->velocity.z * gFrameTimeStep;
+    if (model->flags & 0x20) {
+        model->position.x += model->velocity.x * gFrameTimeStep;
+        model->position.y += model->velocity.y * gFrameTimeStep;
+        model->position.z += model->velocity.z * gFrameTimeStep;
     }
-    if (arg0->flags & 0x40) {
-        arg0->rotation.x += arg0->rotationSpeed.x * gFrameTimeStep;
-        arg0->rotation.y += arg0->rotationSpeed.y * gFrameTimeStep;
-        arg0->rotation.z += arg0->rotationSpeed.z * gFrameTimeStep;
+    if (model->flags & 0x40) {
+        model->rotation.x += model->rotationSpeed.x * gFrameTimeStep;
+        model->rotation.y += model->rotationSpeed.y * gFrameTimeStep;
+        model->rotation.z += model->rotationSpeed.z * gFrameTimeStep;
     }
-    if (arg0->flags & 7) {
-        test.x = arg0->position.x;
+    if (model->flags & 7) {
+        test.x = model->position.x;
         test.y = prior.y;
-        test.z = arg0->position.z;
-        if (collision_find_ground(&test.x, 0, arg0->position.y - arg0->groundOffset, &arg0->ground) != 0) {
-            if (arg0->ground.active == 1 || (arg0->ground.active == 2 && (arg0->ground.flags & 1))) {
-                arg0->collisionFlags |= 1;
-                if (arg0->flags & 0x10) {
-                    speed = sqrtf(arg0->velocity.x * arg0->velocity.x + arg0->velocity.y * arg0->velocity.y + arg0->velocity.z * arg0->velocity.z);
+        test.z = model->position.z;
+        if (collision_find_ground(&test.x, 0, model->position.y - model->groundOffset, &model->ground) != 0) {
+            if (model->ground.active == 1 || (model->ground.active == 2 && (model->ground.flags & 1))) {
+                model->collisionFlags |= 1;
+                if (model->flags & 0x10) {
+                    speed = sqrtf(model->velocity.x * model->velocity.x +
+                                  model->velocity.y * model->velocity.y +
+                                  model->velocity.z * model->velocity.z);
                     if (speed > 1.0f) {
-                        arg0->collisionFlags |= 8;
-                        arg0->speed = speed;
-                        arg0->inverseImpactSpeed = 1.0f / speed;
+                        model->collisionFlags |= 8;
+                        model->speed = speed;
+                        model->inverseImpactSpeed = 1.0f / speed;
                     }
                 }
-                if (arg0->groundCallback != 0 &&
-                    gModelEffectGroundCallbacks[arg0->groundCallback](arg0, prior.x, prior.y, prior.z,
-                                                   arg0->ground.height, arg0->ground.points) == 0) {
+                if (model->groundCallback != 0 &&
+                    gModelEffectGroundCallbacks[model->groundCallback](model, prior.x, prior.y, prior.z,
+                                                   model->ground.height, model->ground.points) == 0) {
                     return 0;
                 }
-                if (arg0->flags & 0x10) {
-                    memcpy(&arg0->origin, &arg0->position, 0xC);
+                if (model->flags & 0x10) {
+                    memcpy(&model->origin, &model->position, 0xC);
                 }
             }
-            if (arg0->ground.active == 3) {
-                arg0->collisionFlags |= 2;
-                if (arg0->secondListCallback != 0 &&
-                    gModelEffectSecondListCallbacks[arg0->secondListCallback](arg0, prior.x, prior.y, prior.z,
-                                                   arg0->ground.height) == 0) {
+            if (model->ground.active == 3) {
+                model->collisionFlags |= 2;
+                if (model->secondListCallback != 0 &&
+                    gModelEffectSecondListCallbacks[model->secondListCallback](model, prior.x, prior.y, prior.z,
+                                                   model->ground.height) == 0) {
                     return 0;
                 }
             }
         }
-        if (arg0->flags & 4) {
+        if (model->flags & 4) {
             probe.interactionState = 4;
-            probe.position.x = arg0->position.x;
-            probe.position.y = arg0->position.y;
-            probe.position.z = arg0->position.z;
+            probe.position.x = model->position.x;
+            probe.position.y = model->position.y;
+            probe.position.z = model->position.z;
             probe.groundTriangle = 0;
-            probe.groundVertices = *(ModelGroundTriangle *)arg0->ground.points;
+            probe.groundVertices = *(ModelGroundTriangle *)model->ground.points;
             probe.heightAboveGround = 1.0f;
             probe.xzScale = 1.0f;
-            probe.collisionRadius = arg0->groundOffset;
+            probe.collisionRadius = model->groundOffset;
             probe.yScale = 1.0f;
-            probe.collisionHalfHeight = arg0->groundOffset;
-            if (arg0->ground.flags & 2) {
-                probe.groundY = arg0->ground.height;
+            probe.collisionHalfHeight = model->groundOffset;
+            if (model->ground.flags & 2) {
+                probe.groundY = model->ground.height;
             } else {
                 probe.groundY = -10000.0f;
             }
             probe.noShoveFlags = 0;
             if (actor_collide_with_triangles(prior.x, prior.y, prior.z, &probe, 0, 0) != 0) {
-                arg0->collisionFlags |= 4;
-                if (arg0->flags & 0x10) {
-                    speed = sqrtf(arg0->velocity.x * arg0->velocity.x + arg0->velocity.y * arg0->velocity.y + arg0->velocity.z * arg0->velocity.z);
+                model->collisionFlags |= 4;
+                if (model->flags & 0x10) {
+                    speed = sqrtf(model->velocity.x * model->velocity.x +
+                                  model->velocity.y * model->velocity.y +
+                                  model->velocity.z * model->velocity.z);
                     if (speed > 1.0f) {
-                        arg0->collisionFlags |= 0x10;
-                        arg0->speed = speed;
-                        arg0->inverseImpactSpeed = 1.0f / speed;
-                        arg0->wallAngle = math_atan2(probe.position.x - arg0->position.x,
-                            probe.position.z - arg0->position.z) * 40.743664f;
+                        model->collisionFlags |= 0x10;
+                        model->speed = speed;
+                        model->inverseImpactSpeed = 1.0f / speed;
+                        model->wallAngle = math_atan2(probe.position.x - model->position.x,
+                            probe.position.z - model->position.z) * 40.743664f;
                     }
                 }
-                if (arg0->wallCallback != 0 &&
-                    gModelEffectWallCallbacks[arg0->wallCallback](arg0, &probe, prior.x, prior.y, prior.z) == 0) {
+                if (model->wallCallback != 0 &&
+                    gModelEffectWallCallbacks[model->wallCallback](model, &probe, prior.x, prior.y, prior.z) == 0) {
                     return 0;
                 }
-                if (arg0->flags & 0x10) {
-                    memcpy(&arg0->origin, &arg0->position, 0xC);
+                if (model->flags & 0x10) {
+                    memcpy(&model->origin, &model->position, 0xC);
                 }
             }
         }
@@ -637,40 +641,40 @@ s32 model_effect_build_scaled_matrix(void *matrix, ModelEffectState *state) {
     return 1;
 }
 void swinging_beam_lamp_start_ramp(void *);
-typedef void (*Game15F680EventCallback)(void *, void *, u8);
+typedef void (*ModelEffectEventCallback)(void *, void *, u8);
 
-void model_effect_call_event(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Game15F680EventCallback callback;
+void model_effect_call_event(ModelEffect *effect, EffectEvent *packet, u8 eventId) {
+    ModelEffectEventCallback callback;
     s32 index;
 
-    if (arg2 == 0x1B && arg0->modelIndex == 0x22) {
-        swinging_beam_lamp_start_ramp(arg0);
+    if (eventId == 0x1B && effect->modelIndex == 0x22) {
+        swinging_beam_lamp_start_ramp(effect);
     }
-    if (arg2 == 0x2D) {
-        // RULE-EXCEPTION: copy, a pointer local here puts index at 24(sp) (sw $v0,24($sp)); with arg1 it is at 28(sp)
-        EffectEvent *event = arg1;
+    if (eventId == 0x2D) {
+        // RULE-EXCEPTION: copy, a pointer local here puts index at 24(sp) (sw $v0,24($sp)); with packet it is at 28(sp)
+        EffectEvent *event = packet;
         Actor *cur = event->subject.actor;
 
-        if (cur == arg0->actor) {
-            arg0->actor = event->unk_04.actor;
-            arg0->actorKey = event->unk_09;
-        } else if (arg0->actor == event->unk_04.actor) {
-            arg0->actor = cur;
-            arg0->actorKey = event->unk_08;
+        if (cur == effect->actor) {
+            effect->actor = event->unk_04.actor;
+            effect->actorKey = event->unk_09;
+        } else if (effect->actor == event->unk_04.actor) {
+            effect->actor = cur;
+            effect->actorKey = event->unk_08;
         }
-    } else if (arg2 == 0) {
-        Actor *cur = arg1->subject.actor;
+    } else if (eventId == 0) {
+        Actor *cur = packet->subject.actor;
 
-        if (cur == arg0->actor ||
-            arg1->unk_04.key == arg0->actorKey) {
-            arg0->actor = 0;
-            arg0->actorKey = 0;
+        if (cur == effect->actor ||
+            packet->unk_04.key == effect->actorKey) {
+            effect->actor = 0;
+            effect->actorKey = 0;
         }
     }
-    index = (arg0->flags & 0x100) ? arg0->callbackSet : 0;
+    index = (effect->flags & 0x100) ? effect->callbackSet : 0;
     callback = gModelEffectEventCallbacks[index];
     if (callback != 0) {
-        callback(arg0, arg1, arg2);
+        callback(effect, packet, eventId);
     }
 }
 s32 *asset_load_relocated(u32 *, s32, s32 *, s32, ...);
@@ -701,16 +705,16 @@ s32 model_effect_build_matrix(s32 matrix, ModelEffectState *state) {
     return 1;
 }
 
-s32 model_effect_move(ModelEffect *arg0) {
+s32 model_effect_move(ModelEffect *model) {
     f32 *rate = &gFrameTimeStep;
 
-    arg0->position.x += arg0->velocity.x * *rate;
-    arg0->position.y += (arg0->velocity.y * *rate) + (arg0->gravity * *rate * *rate * 0.5f);
-    arg0->position.z += arg0->velocity.z * *rate;
-    arg0->velocity.y += arg0->gravity * *rate;
-    arg0->rotation.x += arg0->rotationSpeed.x * *rate;
-    arg0->rotation.y += arg0->rotationSpeed.y * *rate;
-    arg0->rotation.z += arg0->rotationSpeed.z * *rate;
+    model->position.x += model->velocity.x * *rate;
+    model->position.y += (model->velocity.y * *rate) + (model->gravity * *rate * *rate * 0.5f);
+    model->position.z += model->velocity.z * *rate;
+    model->velocity.y += model->gravity * *rate;
+    model->rotation.x += model->rotationSpeed.x * *rate;
+    model->rotation.y += model->rotationSpeed.y * *rate;
+    model->rotation.z += model->rotationSpeed.z * *rate;
     return 1;
 }
 s32 model_effect_move(ModelEffect *);
@@ -747,27 +751,27 @@ s8 model_effect_move_and_test_ground(ModelEffectState *state) {
     }
     return result;
 }
-s32 model_effect_bounce(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
-    f32 temp_fv0;
+s32 model_effect_bounce(ModelEffect *effect, s32 priorX, s32 priorY, s32 priorZ, f32 groundHeight) {
+    f32 bounce;
 
-    arg0->position.y = (arg0->groundOffset + arg4);
-    temp_fv0 = arg0->bounce;
-    arg0->velocity.x = (arg0->velocity.x * temp_fv0);
-    arg0->velocity.y = (arg0->velocity.y * -temp_fv0);
-    arg0->velocity.z = (arg0->velocity.z * temp_fv0);
-    arg0->rotationSpeed.x = (arg0->rotationSpeed.x * temp_fv0);
-    arg0->rotationSpeed.y = (arg0->rotationSpeed.y * temp_fv0);
-    arg0->rotationSpeed.z = (arg0->rotationSpeed.z * temp_fv0);
+    effect->position.y = (effect->groundOffset + groundHeight);
+    bounce = effect->bounce;
+    effect->velocity.x = (effect->velocity.x * bounce);
+    effect->velocity.y = (effect->velocity.y * -bounce);
+    effect->velocity.z = (effect->velocity.z * bounce);
+    effect->rotationSpeed.x = (effect->rotationSpeed.x * bounce);
+    effect->rotationSpeed.y = (effect->rotationSpeed.y * bounce);
+    effect->rotationSpeed.z = (effect->rotationSpeed.z * bounce);
     return 1;
 }
-s32 model_effect_stop_on_ground(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
-    arg0->position.y = arg0->groundOffset + arg4;
-    arg0->velocity.x = 0.0f;
-    arg0->velocity.y = 0.0f;
-    arg0->velocity.z = 0.0f;
-    arg0->rotationSpeed.x = 0.0f;
-    arg0->rotationSpeed.y = 0.0f;
-    arg0->rotationSpeed.z = 0.0f;
+s32 model_effect_stop_on_ground(ModelEffect *effect, s32 priorX, s32 priorY, s32 priorZ, f32 groundHeight) {
+    effect->position.y = effect->groundOffset + groundHeight;
+    effect->velocity.x = 0.0f;
+    effect->velocity.y = 0.0f;
+    effect->velocity.z = 0.0f;
+    effect->rotationSpeed.x = 0.0f;
+    effect->rotationSpeed.y = 0.0f;
+    effect->rotationSpeed.z = 0.0f;
     return 1;
 }
 void matrix_to_fixed(void *, s32);
@@ -809,39 +813,40 @@ s32 model_effect_copy_joint_matrix(void *destMatrix, ModelEffect *effect) {
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 model_effect_bounce_until_slow(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
-    f32 temp_ft1;
-    f32 temp_ft5;
+s32 model_effect_bounce_until_slow(ModelEffect *effect, f32 priorX, f32 priorY, f32 priorZ,
+                                   f32 groundHeight, s32 points) {
+    f32 verticalSpeed;
+    f32 bounce;
 
-    temp_ft5 = arg0->bounce;
-    arg0->position.y = (arg0->groundOffset + arg4);
-    arg0->velocity.x = (arg0->velocity.x * temp_ft5);
-    arg0->velocity.y = (arg0->velocity.y * -temp_ft5);
-    arg0->velocity.z = (arg0->velocity.z * temp_ft5);
-    arg0->rotationSpeed.x = (arg0->rotationSpeed.x * temp_ft5);
-    arg0->rotationSpeed.y = (arg0->rotationSpeed.y * temp_ft5);
-    arg0->rotationSpeed.z = (arg0->rotationSpeed.z * temp_ft5);
-    temp_ft1 = fabsf(arg0->velocity.y);
-    if (temp_ft1 < 4.0f) {
-        arg0->velocity.x = 0.0f;
-        arg0->flags = (arg0->flags & ~0x69);
-        arg0->velocity.y = 0.0f;
-        arg0->velocity.z = 0.0f;
-        arg0->rotationSpeed.x = 0.0f;
-        arg0->rotationSpeed.y = 0.0f;
-        arg0->rotationSpeed.z = 0.0f;
-        arg0->gravity = 0.0f;
+    bounce = effect->bounce;
+    effect->position.y = (effect->groundOffset + groundHeight);
+    effect->velocity.x = (effect->velocity.x * bounce);
+    effect->velocity.y = (effect->velocity.y * -bounce);
+    effect->velocity.z = (effect->velocity.z * bounce);
+    effect->rotationSpeed.x = (effect->rotationSpeed.x * bounce);
+    effect->rotationSpeed.y = (effect->rotationSpeed.y * bounce);
+    effect->rotationSpeed.z = (effect->rotationSpeed.z * bounce);
+    verticalSpeed = fabsf(effect->velocity.y);
+    if (verticalSpeed < 4.0f) {
+        effect->velocity.x = 0.0f;
+        effect->flags = (effect->flags & ~0x69);
+        effect->velocity.y = 0.0f;
+        effect->velocity.z = 0.0f;
+        effect->rotationSpeed.x = 0.0f;
+        effect->rotationSpeed.y = 0.0f;
+        effect->rotationSpeed.z = 0.0f;
+        effect->gravity = 0.0f;
     }
     return 1;
 }
 s32 model_effect_bounce_until_slow(ModelEffect *, f32, f32, f32, f32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
-s32 model_effect_bounce_with_sound(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
-    model_effect_bounce_until_slow(arg0, arg1, arg2, arg3, arg4, arg5);
+s32 model_effect_bounce_with_sound(void *effect, f32 priorX, f32 priorY, f32 priorZ, f32 groundHeight, s32 points) {
+    model_effect_bounce_until_slow(effect, priorX, priorY, priorZ, groundHeight, points);
     if (random_u32() & 1) {
         sound_play((random_u32() % 9U) + 0x2DE, 0x2EE0U, 0, 0, 0,
-                      arg1, arg2, arg3, 0x1F4, 0x3E8);
+                      priorX, priorY, priorZ, 0x1F4, 0x3E8);
     }
     return 1;
 }
@@ -853,14 +858,14 @@ s32 fragment_bounce_with_sound(void *effect, f32 priorX, f32 priorY, f32 priorZ,
     }
     return 1;
 }
-void model_effect_destroy_with_actor_event(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 temp_v0;
+void model_effect_destroy_with_actor_event(ModelEffect *effect, EffectEvent *payload, u8 eventId) {
+    s32 subjectAddress;
 
-    if (arg2 == 0) {
-        temp_v0 = arg1->subject.address;
-        if ((temp_v0 == (s32)arg0->actor) ||
-            (arg0->actorKey == arg1->unk_04.key)) {
-            effect_destroy(arg0);
+    if (eventId == 0) {
+        subjectAddress = payload->subject.address;
+        if ((subjectAddress == (s32)effect->actor) ||
+            (effect->actorKey == payload->unk_04.key)) {
+            effect_destroy(effect);
         }
     }
 }
@@ -957,7 +962,7 @@ s32 model_effect_bind_texture_list(s32 gdl, ModelEffect *effect, s32 viewport) {
 }
 
 typedef s32 (*ModelWallCallback)(void *, void *, f32, f32, f32);
-typedef void (*Game15F680Hook)(void);
+typedef void (*ModelEffectFreeCallback)(void);
 
 s32 model_effect_move_with_gravity_and_spin(ModelEffect *);
 s32 ground_impact_fragment_update(ModelEffect *);
@@ -1098,35 +1103,35 @@ ModelEffectDrawCallback gModelEffectDrawCallbacks[] = {
     (ModelEffectDrawCallback)model_effect_bind_texture_list,
 };
 void (*gModelEffectFreeLaterCallbacks[])(void) = {
-    (Game15F680Hook)model_effect_free_later,
-    (Game15F680Hook)rocket_free_later,
-    (Game15F680Hook)model_effect_free_later,
-    (Game15F680Hook)model_effect_free_later,
-    (Game15F680Hook)model_effect_free_later,
-    (Game15F680Hook)model_effect_free_later,
-    (Game15F680Hook)model_effect_free_later,
-    (Game15F680Hook)cutscene_model_with_trail_free_later,
-    (Game15F680Hook)model_effect_free_later,
+    (ModelEffectFreeCallback)model_effect_free_later,
+    (ModelEffectFreeCallback)rocket_free_later,
+    (ModelEffectFreeCallback)model_effect_free_later,
+    (ModelEffectFreeCallback)model_effect_free_later,
+    (ModelEffectFreeCallback)model_effect_free_later,
+    (ModelEffectFreeCallback)model_effect_free_later,
+    (ModelEffectFreeCallback)model_effect_free_later,
+    (ModelEffectFreeCallback)cutscene_model_with_trail_free_later,
+    (ModelEffectFreeCallback)model_effect_free_later,
 };
 void (*gModelEffectFreeCallbacks[])(void) = {
-    (Game15F680Hook)model_effect_free,
-    (Game15F680Hook)rocket_free,
-    (Game15F680Hook)model_effect_free,
-    (Game15F680Hook)model_effect_free,
-    (Game15F680Hook)model_effect_free,
-    (Game15F680Hook)model_effect_free,
-    (Game15F680Hook)model_effect_free,
-    (Game15F680Hook)cutscene_model_with_trail_free,
-    (Game15F680Hook)model_effect_free,
+    (ModelEffectFreeCallback)model_effect_free,
+    (ModelEffectFreeCallback)rocket_free,
+    (ModelEffectFreeCallback)model_effect_free,
+    (ModelEffectFreeCallback)model_effect_free,
+    (ModelEffectFreeCallback)model_effect_free,
+    (ModelEffectFreeCallback)model_effect_free,
+    (ModelEffectFreeCallback)model_effect_free,
+    (ModelEffectFreeCallback)cutscene_model_with_trail_free,
+    (ModelEffectFreeCallback)model_effect_free,
 };
 void (*gModelEffectEventCallbacks[])(void *, void *, u8) = {
     NULL,
-    (Game15F680EventCallback)rocket_receive_event,
+    (ModelEffectEventCallback)rocket_receive_event,
     NULL,
     NULL,
     NULL,
-    (Game15F680EventCallback)model_effect_destroy_with_actor_event,
-    (Game15F680EventCallback)fragment_model_event,
+    (ModelEffectEventCallback)model_effect_destroy_with_actor_event,
+    (ModelEffectEventCallback)fragment_model_event,
     NULL,
-    (Game15F680EventCallback)drifting_model_event,
+    (ModelEffectEventCallback)drifting_model_event,
 };

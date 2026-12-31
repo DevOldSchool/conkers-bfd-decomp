@@ -12,8 +12,10 @@ f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
-s32 arc_point_liquid_trail(s32 arg0, s32 arg1, f32 x, f32 y, f32 z, s32 arg5, s32 arg6, s32 arg7, s16 pitch,
-                           s16 yaw, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 eventKey) {
+s32 arc_point_liquid_trail(s32 arcMode, s32 pointIndex, f32 x, f32 y, f32 z,
+                           s32 originXBits, s32 originYBits, s32 originZBits,
+                           s16 pitch, s16 yaw, s32 radiusBits,
+                           s32 userParam, s32 userValueBits, s32 userData, u8 eventKey) {
     f32 position[3];
     f32 velocity[3];
     f32 speedRoll;
@@ -57,7 +59,7 @@ void bite_blood_burst_create(Actor *owner, Actor *profileActor) {
     LiquidTrailEmission config;
     LiquidTrailAngles angles;
     u8 shade;
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
     s32 effectProfileIndex;
 
     if ((owner != NULL) && (owner->jointMatrices != NULL) && ((owner->hiddenViews & 0xF) != 0xF)) {
@@ -66,7 +68,7 @@ void bite_blood_burst_create(Actor *owner, Actor *profileActor) {
             ((profileActor->id == 0x53 || profileActor->id == 0xA5) ?
                 4 : actor_get_fragment_effect_profile_index(profileActor)) : 4;
         if (effectProfileIndex != 0x63) {
-            if (D_800A3FD8[effectProfileIndex].variant != 2) {
+            if (gFragmentProfiles[effectProfileIndex].variant != 2) {
                 shade = (owner->facingAngle >> 8) + 0x40;
                 matrix_transform_offset(sBiteBloodBurstOffset, &config.position, (s32)&owner->jointMatrices[6]);
                 config.countBase = 0xA;
@@ -88,7 +90,7 @@ void bite_blood_burst_create(Actor *owner, Actor *profileActor) {
                 config.speedBase = 6.0f;
                 config.speedRange = 13.900001f;
                 config.chance = 0.5f;
-                if (D_800A3FD8[effectProfileIndex].variant == 1) {
+                if (gFragmentProfiles[effectProfileIndex].variant == 1) {
                     config.kind = 1;
                 } else {
                     config.kind = 0;
@@ -105,7 +107,7 @@ typedef struct WideSplatterSource {
     u8 unk_0[0x14];
     Vec3f position;
 } WideSplatterSource;
-s32 collision_search_ground(f32 *, s32, f32, Game71820Hit *);
+s32 collision_search_ground(f32 *, s32, f32, CollisionSurfaceHit *);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void *ground_stain_create_growing(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
 void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
@@ -113,13 +115,13 @@ void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 void actor_create_wide_splatter(WideSplatterSource *source, u8 eventKey, s32 group) {
     LiquidTrailEmission config;
     LiquidTrailAngles angles;
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
     s32 count;
-    Game71820Hit probe;
+    CollisionSurfaceHit probe;
     Vec3f top;
     Vec3f pos;
     Vec3f base;
-    Game71820Hit baseProbe;
+    CollisionSurfaceHit baseProbe;
 
     if (source == NULL) {
         return;
@@ -153,10 +155,10 @@ void actor_create_wide_splatter(WideSplatterSource *source, u8 eventKey, s32 gro
     config.chance = 0.5f;
     liquid_trail_emit(&angles, &config, (s32)&hit, 0xFF, 1);
     count = random_u32() % 6U + 0xC;
-    probe.object = 0;
+    probe.surfaceFlags = 0;
     probe.flags = 0;
     probe.active = 0;
-    probe.field20 = NULL;
+    probe.placedObject = NULL;
     probe.height = -10000.0f;
     top.y = source->position.y + 100.0f;
     if (count != 0) {
@@ -190,10 +192,10 @@ void actor_create_wide_splatter(WideSplatterSource *source, u8 eventKey, s32 gro
     base.x = source->position.x;
     base.y = source->position.y;
     base.z = source->position.z;
-    baseProbe.field20 = NULL;
+    baseProbe.placedObject = NULL;
     baseProbe.active = 0;
     baseProbe.flags = 0;
-    baseProbe.object = 0;
+    baseProbe.surfaceFlags = 0;
     baseProbe.height = -10000.0f;
     {
         Vec3f baseTop;
@@ -267,10 +269,10 @@ void *bite_blood_create(Actor *owner, Actor *profileActor, s16 duration, u8 even
     if (profileIndex == 0x63) {
         return NULL;
     }
-    if (D_800A3FD8[profileIndex].variant == 2) {
+    if (gFragmentProfiles[profileIndex].variant == 2) {
         return NULL;
     }
-    if (D_800A3FD8[profileIndex].variant == 1) {
+    if (gFragmentProfiles[profileIndex].variant == 1) {
         packet.liquidKind = 1;
     } else {
         packet.liquidKind = 0;
@@ -455,7 +457,7 @@ void bite_blood_update(TimedEffect *effect) {
                             (s32)&list->owner->jointMatrices[sBiteBloodMounts[index].joint]);
                         packet.unk_28 = packet.position;
                         result = beam_effect_create(&packet, 0x11, 0, 0, 0x10, ((random_u32() % 1) ? 1 : 0) | 2,
-                            0x28, effect->unk_0C, effect->link.group);
+                            0x28, effect->eventKey, effect->link.group);
                         head->beam = result;
                         if (result != NULL) {
                             memcpy(result + 1, &motion, sizeof(motion));
@@ -528,10 +530,10 @@ s32 bite_blood_update_falling(BeamEffect *beam) {
                           (motion->baseHeight + motion->heightAmplitude * 0.5f)) * 0.5f;
             if (random_u32() & 1) {
                 liquid_splat_create(motion->liquidKind, effectSize * 1.7f, beam->alpha, beam->ground.points,
-                              effectPosition, 0x64, 0, 1, 0, beam->unk_0C, beam->link.group);
+                              effectPosition, 0x64, 0, 1, 0, beam->eventKey, beam->link.group);
             } else {
                 liquid_splash_sprite_create(motion->liquidKind, effectSize * 0.68f, beam->alpha, effectPosition, 1,
-                              beam->unk_0C, beam->link.group);
+                              beam->eventKey, beam->link.group);
             }
             alive = 0;
         }

@@ -220,7 +220,7 @@ u8 bubble_update_and_surface(SpriteEffect *sprite, Vec3f *previousPosition) {
                     liquid_ripple_create(liquid_get_level_kind() & 0xFF,
                                          ((BubbleParticleMotion *)(sprite + 1))->size * 0.2f,
                                   0xFF, (s32)sprite->ground.points, position,
-                                  sprite->unk_0C, sprite->link.group);
+                                  sprite->eventKey, sprite->link.group);
                 }
                 result = 0;
             }
@@ -343,7 +343,7 @@ void blood_trail_emit_bubble(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s
     velocity[1] = 0.0f;
     velocity[2] = 0.0f;
     position[2] = arg2;
-    bubble_create(&position[0], &velocity[0], arg6->unk_0C, arg6->link.group);
+    bubble_create(&position[0], &velocity[0], arg6->eventKey, arg6->link.group);
 }
 typedef struct {
     f32 size;
@@ -564,7 +564,7 @@ void *bubble_create_with_ground(f32 *position, f32 *velocity, f32 gravity, f32 s
         motion.limit = -99999.9f;
     } else {
         if (ground != 0) collision = *ground;
-        else ((Game71820Hit *)&collision)->flags = 0;
+        else ((CollisionSurfaceHit *)&collision)->flags = 0;
         if (vector_is_in_world(position) != 0) {
             if (collision_find_ceiling(position, 0, 19500.0, (u8 *)&collision) != 0) {
                 ground = &collision;
@@ -636,7 +636,7 @@ u8 bubble_update_wobble_and_surface(SpriteEffect *sprite, Vec3f *previousPositio
     if (result == 0 && random_fraction() < 0.2f && sprite->ground.active == 3) {
         liquid_ripple_create(liquid_get_level_kind() & 0xFF, motion->size * 0.2f,
                       sprite->alpha, (s32)sprite->ground.points, position,
-                      sprite->unk_0C, sprite->link.group);
+                      sprite->eventKey, sprite->link.group);
     }
     return result;
 }
@@ -843,7 +843,7 @@ void bubble_emitter_update(TimedEffect *emitter) {
                 first = 0;
             }
             packet.flags = ((random_u32() & 1) ? 0x80 : 0) | 6 | first | 0x1000 | 0x2000 | 0x4000 | 0x8000;
-            result = sprite_effect_create_with_ground(&packet, 2, NULL, 0x28, emitter->unk_0C, emitter->link.group);
+            result = sprite_effect_create_with_ground(&packet, 2, NULL, 0x28, emitter->eventKey, emitter->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &motion, sizeof(motion));
             }

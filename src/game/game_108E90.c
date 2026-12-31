@@ -182,5 +182,5 @@ void cutscene_flame_jet_emit_trails(TimedEffect *timer) {
     packet.speedRange = 5.0f;
     packet.gravityBase = 0.32f;
     packet.gravityRange = 0.0f;
-    motion_trail_emit(&packet, timer->unk_0C);
+    motion_trail_emit(&packet, timer->eventKey);
 }

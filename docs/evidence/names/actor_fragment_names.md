@@ -8,9 +8,8 @@ The [profile switch](../../../src/game/effects/blood.c)
 maps the actor model byte to a profile or 0x63. The model lists
 hold indices for model effects. They are separate from the
 [fragment profiles](../data-layout/game_blood_fragment_profiles.md)
-that give the joint offset, head model and variant. The latter
-table and its eight address aliases retain the labels used by the
-[element checker](../../../scripts/game_element_names.py).
+that give the joint offset, head model and variant. See the [profile names](actor_table_elements_names.md) for the table
+and the eight element addresses.
 
 ## Model selectors
 

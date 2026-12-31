@@ -9,12 +9,12 @@
  */
 
 /* The first pair of offsets positions the lightning beam and the firing light.
- * The next pair, D_800A1608, has no known reader. Its shape follows the adjacent arrays.
+ * The next pair, gLightningWidePointPair, has no known reader. Its shape follows the adjacent arrays.
  * game_11CC60 uses the bolt offsets. game_11D830 reads the bullet, light and muzzle tables.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Vec3f gLightningBeamStartOffsets[2] = { { -78.0f, 0.0f, 0.0f }, { 78.0f, 0.0f, 0.0f } };
-const Vec3f D_800A1608[2] = { { -150.0f, 0.0f, 0.0f }, { 150.0f, 0.0f, 0.0f } };
+const Vec3f gLightningWidePointPair[2] = { { -150.0f, 0.0f, 0.0f }, { 150.0f, 0.0f, 0.0f } };
 const f32 gLightningBoltOffsets[2][3] = { { -78.0f, 20.0f, 0.0f }, { 78.0f, 20.0f, 0.0f } };
 const u8 gLightningBeamJoints[2] = { 22, 26 };
 const u8 gLightningBeamHiddenParts[2] = { 0x40, 0x20 };

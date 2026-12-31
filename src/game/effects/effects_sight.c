@@ -674,13 +674,13 @@ void tripwire_beam_explode(Actor *actor, BeamEffect *effect) {
     burst.config.position = effect->position;
     burst.axis = effect->unk_4C;
     burst.triangle = state->triangle0;
-    particle_streams_emit_from_triangle(&burst, effect->unk_0C, effect->link.group);
+    particle_streams_emit_from_triangle(&burst, effect->eventKey, effect->link.group);
     burst.config.position = effect->unk_40;
     burst.axis.x = -effect->unk_4C.x;
     burst.axis.y = -effect->unk_4C.y;
     burst.axis.z = -effect->unk_4C.z;
     burst.triangle = state->triangle1;
-    particle_streams_emit_from_triangle(&burst, effect->unk_0C, effect->link.group);
+    particle_streams_emit_from_triangle(&burst, effect->eventKey, effect->link.group);
     position[0] = effect->position.x;
     position[1] = effect->position.y;
     position[2] = effect->position.z;
@@ -689,18 +689,18 @@ void tripwire_beam_explode(Actor *actor, BeamEffect *effect) {
     light.timer = (random_u32() % 9) + 0x11;
     light.callbackSet = 0;
     light_effect_create(&light, position, (random_u32() % 9) + 5, 0xFF, 0x59, 0, 0xFF, 0, 0,
-                  effect->unk_0C, effect->link.group);
+                  effect->eventKey, effect->link.group);
     position[0] = effect->unk_40.x;
     position[1] = effect->unk_40.y;
     position[2] = effect->unk_40.z;
     light_effect_create(&light, position, (random_u32() % 9) + 5, 0xFF, 0x59, 0, 0xFF, 0, 0,
-                  effect->unk_0C, effect->link.group);
+                  effect->eventKey, effect->link.group);
     scorch_mark_create((random_fraction() * 101.0f) + 55.0f, ((random_u32() % 66) + 0xBE) & 0xFF,
-                  (s32)&state->triangle0, (s32)&effect->position, -1, 1, 1, 0, 0, 0, effect->unk_0C, 0);
+                  (s32)&state->triangle0, (s32)&effect->position, -1, 1, 1, 0, 0, 0, effect->eventKey, 0);
     scorch_mark_create((random_fraction() * 101.0f) + 55.0f, ((random_u32() % 66) + 0xBE) & 0xFF,
-                  (s32)&state->triangle1, (s32)&effect->unk_40, -1, 1, 1, 0, 0, 0, effect->unk_0C, 0);
+                  (s32)&state->triangle1, (s32)&effect->unk_40, -1, 1, 1, 0, 0, 0, effect->eventKey, 0);
     if (actor != NULL) {
-        camera_shake_effect_create(2, actor->camera->viewIndex, NULL, effect->unk_0C,
+        camera_shake_effect_create(2, actor->camera->viewIndex, NULL, effect->eventKey,
                       effect->link.group);
         event.flags = 1;
         event.timer = 0x28;

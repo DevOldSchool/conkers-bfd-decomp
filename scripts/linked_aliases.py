@@ -159,7 +159,7 @@ def reviewed_empty_companion(obj: Object32, symbol: str, size: int) -> bool:
     This establishes symbol coverage, not a match. Both linked objects still
     have to equal the independently ROM-validated complete 0xC4-byte raw span.
     """
-    if (symbol, size) != ("func_160019A8", 0xC4):
+    if (symbol, size) != ("debugger_start_si_dma", 0xC4):
         return False
     records = []
     for table, entries in obj.symbols.items():
@@ -547,7 +547,7 @@ def prepare(root: Path, candidate: Path, reference: Path, assembly: Path,
     # function extent exception. The canonical start and full size cannot change.
     data_layout = None
     empty_companion = (overlay, symbol, start, size) == (
-        "debugger", "func_160019A8", 0x160019A8, 0xC4)
+        "debugger", "debugger_start_si_dma", 0x160019A8, 0xC4)
     # Ordinary size mismatches remain useful symbolic diagnostics, not tooling failures.
     names = reviewed_names(root, overlay)
     try:

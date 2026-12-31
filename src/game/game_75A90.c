@@ -37,7 +37,7 @@ s32 math_acos_magnitude(s32 magnitude) {
     s32 indexShift;
     s32 fractionMask;
     u16 *table;
-    s32 temp_a3;
+    s32 shiftOrAngle;
     u16 *samples;
     u16 nextAngle;
 
@@ -54,15 +54,15 @@ s32 math_acos_magnitude(s32 magnitude) {
             table = gMathAcosFine;
             magnitude -= 0x7800;
         } else {
-            temp_a3 = 9;
-            indexShift = temp_a3;
+            shiftOrAngle = 9;
+            indexShift = shiftOrAngle;
             table = gMathAcosCoarse;
         }
     }
     samples = (u16 *)((u8 *)table + ((magnitude >> indexShift) * 2));
-    temp_a3 = samples[0];
+    shiftOrAngle = samples[0];
     nextAngle = samples[1];
-    return temp_a3 - (((s32)(temp_a3 - nextAngle) * (magnitude & fractionMask)) >> indexShift);
+    return shiftOrAngle - (((s32)(shiftOrAngle - nextAngle) * (magnitude & fractionMask)) >> indexShift);
 }
 u32 math_acos_fixed(s16 cosine) {
     register s32 result;

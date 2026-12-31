@@ -596,7 +596,7 @@ void actor_twin_smoke_update(TimedEffect *effect) {
             spawn.velocity.x = directions[index].x * speed;
             spawn.velocity.y = directions[index].y * speed;
             spawn.velocity.z = directions[index].z * speed;
-            created = sprite_effect_create(packet, 1, 4, effect->unk_0C, effect->link.group);
+            created = sprite_effect_create(packet, 1, 4, effect->eventKey, effect->link.group);
             if (created != NULL) {
                 memcpy(created + 1, &damping, 4);
             }

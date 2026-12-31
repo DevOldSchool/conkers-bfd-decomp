@@ -147,7 +147,7 @@ typedef struct RockDustPuff {
 
 s32 arc_point_rock_dust(s32 mode, s32 index, f32 x, f32 y,
                    f32 z, f32 centerX, f32 centerY, f32 centerZ,
-                   f32 angle, f32 arg9, f32 radius, f32 arg11, f32 scale) {
+                   f32 angle, f32 baseAngleBits, f32 radius, f32 userParamBits, f32 scale) {
     RockDustPuff packet;
 
     packet.position[0] = x;

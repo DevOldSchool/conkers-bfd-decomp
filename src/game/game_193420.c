@@ -5,6 +5,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_units_up_to_64_bytes.md
  */
 
-void func_15165F70(void) {
+void scenery_before_texture_scroll_noop(void) {
 
 }

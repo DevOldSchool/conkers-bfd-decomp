@@ -45,7 +45,7 @@ u8 *actor_state_effect_create(Actor *actor, u8 enableCallbacks, s32 payloadSize)
 /* Call context: actor_detach_effect: unique active project prototype */
 /* Call context: effect_free_later: unique active project prototype */
 
-void actor_state_effect_free_later(ActorStateEffect *arg0) {
-    actor_detach_effect(arg0, arg0->actor);
-    effect_free_later(arg0);
+void actor_state_effect_free_later(ActorStateEffect *effect) {
+    actor_detach_effect(effect, effect->actor);
+    effect_free_later(effect);
 }

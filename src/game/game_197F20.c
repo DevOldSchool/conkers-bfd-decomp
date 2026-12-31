@@ -248,7 +248,7 @@ Gfx *text_box_draw_lines(Gfx *, TextBoxEffect *, u8, u8, u8, u8);
 f32 cosf(f32);
 f32 sinf(f32);
 
-Gfx *text_box_draw(Gfx *gdl, TextBoxEffect *box, s16 arg2) {
+Gfx *text_box_draw(Gfx *gdl, TextBoxEffect *box, s16 view) {
     TextBoxSprite sprite;
     // RULE-EXCEPTION: frame, the reference reserves a home at 0x80($sp) that no instruction touches; without this local score
     // 204. Reading box->width directly in both scaleX expressions with the local unused gives the same bytes, so where it is

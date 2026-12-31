@@ -18,7 +18,7 @@
  */
 /* CONKER_COMPILE_WITH: -Olimit 2000 */
 
-void func_150238D0(void) {
+void cutscene_after_path_measure_noop(void) {
 
 }
 typedef struct CutsceneSoundFade {
@@ -455,7 +455,7 @@ u8 gCutsceneFadeColors[6] = { 0x00, 0x00, 0x00, 0xFF, 0xFF, 0xFF };
 
 s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 eventIndex, s32 eventTime, s32 sceneSlot,
                   Actor *actor, Game50D80Object *object, void *trackPosition, s32 sceneIndex) {
-    if (D_800E0BF4 != 0 && (record->kind == 7 || record->kind == 0xE || record->kind == 0xF ||
+    if (gCutsceneTextEnabled != 0 && (record->kind == 7 || record->kind == 0xE || record->kind == 0xF ||
                             record->kind == 0x10 || record->kind == 0x12)) {
         s32 index;
         TextSlot *message;
@@ -665,23 +665,23 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             if (actor == NULL) {
                 return 1;
             }
-            actor->unk1FF = !record->unk_4;
-            if (actor->unk1FF) {
-                actor->unk1FF += record->unk_5;
+            actor->firstJointMode = !record->unk_4;
+            if (actor->firstJointMode) {
+                actor->firstJointMode += record->unk_5;
             }
             if (record->unk_4 == 0) {
-                actor->unk_201 = record->unk_6;
+                actor->firstJointRange = record->unk_6;
             }
         } else if (record->value == 0x16) {
             if (actor == NULL) {
                 return 1;
             }
-            actor->unk_206 = !record->unk_4;
-            if (actor->unk_206) {
-                actor->unk_206 += record->unk_5;
+            actor->secondJointMode = !record->unk_4;
+            if (actor->secondJointMode) {
+                actor->secondJointMode += record->unk_5;
             }
             if (record->unk_4 == 0) {
-                actor->unk_208 = record->unk_6;
+                actor->secondJointRange = record->unk_6;
             }
         // RULE-EXCEPTION: empty test, the reference compares the value with 0x18 and returns handled; without it scores 8898
         } else if (record->value == 0x18) { // rom-evidence: 0x15025004 li at,24; 0x15025008 beq s0,at to the common return
@@ -1320,8 +1320,8 @@ void func_151F2BE8(void);
 void func_151F2C4C(void);
 void func_151F2D6C(s32, s32);
 
-s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);      /* extern */
-void collision_get_actor_ground(Game71820Hit *, void *);
+s32 collision_find_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);      /* extern */
+void collision_get_actor_ground(CollisionSurfaceHit *, void *);
 f32 random_fraction();                                /* extern */
 void cutscene_launch_model_with_trail(Vec3f *, Vec3f *, u8, s32);
 void *actor_create_mosaic_filter(void *, s16, u8, s32);
@@ -1833,7 +1833,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 {
                     Vec3f target;
                     Vec3f probe;
-                    Game71820Hit hit;
+                    CollisionSurfaceHit hit;
                     s32 found;
 
                     target.x = gCutsceneTrackStates[sceneSlot][track].x;
@@ -2081,7 +2081,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             case 0:
                 if (trackActor != NULL) {
                     Vec3f probe;
-                    Game71820Hit hit;
+                    CollisionSurfaceHit hit;
 
                     collision_get_actor_ground(&hit, trackActor);
                     probe.x = trackActor->x_position;

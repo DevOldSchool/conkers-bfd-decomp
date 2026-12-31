@@ -77,9 +77,9 @@ void ground_bits_ring_update(Game1CDEC0Emitter *arg0) {
         } while (packet->field_10 > 1.0f);
     }
 }
-s32 arc_point_throw_ground_bit(s32 unused0, s32 unused1, f32 x, f32 y, f32 z,
-                  s32 unused5, s32 unused6, s32 unused7, s32 heading, s32 unused9,
-                  s32 unused10, s32 textureIndex, s32 unused12, s32 unused13, u8 eventKey) {
+s32 arc_point_throw_ground_bit(s32 arcMode, s32 pointIndex, f32 x, f32 y, f32 z,
+                  s32 originXBits, s32 originYBits, s32 originZBits, s32 heading, s32 baseAngle,
+                  s32 radiusBits, s32 textureIndex, s32 userValueBits, s32 userData, u8 eventKey) {
     MovingEffectParams particle;
     s16 angle;
     f32 sinAngle;

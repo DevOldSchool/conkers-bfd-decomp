@@ -343,7 +343,7 @@ s32 actor_state_create_mark_9(void *owner) {
                                  query.coordinates[0], query.coordinates[1], query.coordinates[2],
                                  scale, scale, (u8)(firstRandom & 0xFF),
                                  (u8)(((random_u32() & 1) * 2) + (secondRandom & 1)),
-                                 0x20, ((ActorStateEffect *)owner)->unk_0C, ((ActorStateEffect *)owner)->link.group);
+                                 0x20, ((ActorStateEffect *)owner)->eventKey, ((ActorStateEffect *)owner)->link.group);
         result = particle;
         if (particle != 0) {
             memcpy(particle + 1, &state, 0x20);

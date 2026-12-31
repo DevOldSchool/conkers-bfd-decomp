@@ -103,7 +103,7 @@ void view_drops_update(TimedEffect *emitter) {
         payload.selector = 0;
         payload.flags = 0;
         payload.speed = random_fraction() * DROP_SPEED_RANGE + DROP_SPEED_BASE;
-        effect = screen_effect_create(&spawn, 10, 0, 0, 0x58, emitter->unk_0C, 0);
+        effect = screen_effect_create(&spawn, 10, 0, 0, 0x58, emitter->eventKey, 0);
         if (effect != 0) {
             memcpy(effect + 1, &payload, 0x58);
         }

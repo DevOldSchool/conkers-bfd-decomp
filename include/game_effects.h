@@ -31,7 +31,7 @@ typedef struct EffectLights {
 /* Types 0x23 and 0x5F, game_1765E0.c. Runs a callback every frame and another when its timer ends. */
 typedef struct TimedEffect {
     EffectLink link;
-    u8 unk_0C;              // the fifth argument of effect_create; events 0xF and 0x10 end the effects with one value
+    u8 eventKey;            // compared with the key in events 0x0F and 0x10
     u8 flags;               // bit 0: count the timer down
     s16 timer;
     s8 expiredCallback;     // row of gTimedEffectExpiredCallbacks, -1 for none
@@ -70,7 +70,7 @@ typedef struct SweepEffect {
     u16 soundHandle;        // from sound_start_dynamic, 0 for none
     f32 shotRemainder;      // shots due but not fired yet, a fraction between updates
     f32 flashRemainder;             // the same count for the calls of muzzle_flash_sprite_create at source
-    Game71820Hit ground;    // under the last shot
+    CollisionSurfaceHit ground;    // under the last shot
     Vec3f *targetPosition;  // target follows this while targetActor is NULL
     s16 timer;              // time left, in 1/60 s; -0x63 for no limit
 } SweepEffect;              // size 0x80
@@ -78,7 +78,7 @@ typedef struct SweepEffect {
 /* Types 0x22 and 0x4D, game_174BF0.c. A trail of points that follows a position. */
 typedef struct TrailEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     Vec3f position;
     s16 timer;
@@ -97,7 +97,7 @@ typedef struct TrailEffect {
     u8 unk_32[2];
     EffectLights lights;
     Vec3f lightPosition;    // position passed to effect_draw_lights
-    Game71820Hit ground;
+    CollisionSurfaceHit ground;
     void *buffers[4];
     void *points;           // the ring, `capacity` entries, after the payload
     void *data;             // the payload, `effect + 1`
@@ -163,7 +163,7 @@ typedef struct TrailMotion {
 /* Types 0x1B and 0x4A, game_169510.c. One textured quad that can fade out. */
 typedef struct QuadEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     s32 active;             // bit 0: update and draw
     s32 unk_14;
@@ -199,7 +199,7 @@ typedef struct QuadEffect {
 /* Types 0x1C, 0x49 and 0x56, game_169510.c. A textured quad; its update and vertex callbacks decide what unk_40 and unk_4C mean. */
 typedef struct BeamEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     s32 active;             // bit 0: update and draw
     s32 unk_14;
@@ -237,7 +237,7 @@ typedef struct BeamEffect {
     u8 vertexCallback;      // row of gBeamEffectVertexCallbacks
     u8 unk_74;
     u8 unk_75[3];
-    Game71820Hit ground;
+    CollisionSurfaceHit ground;
     EffectLights lights;
     u8 unk_BC[4];
     u8 templateVertices[0x40];
@@ -259,7 +259,7 @@ typedef struct LightSettings {
  */
 typedef struct LightEffect {
     EffectLink link;
-    u8 unk_0C;              // the fifth argument of effect_create
+    u8 eventKey;            // the fifth argument of effect_create
     u8 unk_0D;
     LightSettings settings;
     struct PointLight *light;
@@ -326,7 +326,7 @@ typedef struct ModelEffect {
     s32 soundHandle;
     void *resourceNode;
     u8 matrices[2][0x40];
-    Game71820Hit ground;
+    CollisionSurfaceHit ground;
     Vec3f origin;
     f32 speed;
     f32 inverseImpactSpeed;
@@ -341,7 +341,7 @@ typedef struct ModelEffect {
 /* Types 0x2B, 0x47 and 0x52, game_15D730.c. A sprite with its own motion. */
 typedef struct SpriteEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     s32 geometrySet;
     s32 geometryClear;
@@ -382,14 +382,14 @@ typedef struct SpriteEffect {
     s16 minSize;
     u8 unk_7A[2];
     f32 maxSize;
-    Game71820Hit ground;
+    CollisionSurfaceHit ground;
     u8 unk_A4[4];
 } SpriteEffect;             // size 0xA8
 
 /* Type 0x2E, game_186080.c and game_1861B0.c. Follows the water, movement and animation state of an actor. */
 typedef struct ActorStateEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     s32 unk_10;
     s32 unk_14;
@@ -401,7 +401,7 @@ typedef struct ActorStateEffect {
     u8 state[5];
     u8 flags;
     u8 unk_32[2];
-    Game71820Hit ground;    // what lies under the actor
+    CollisionSurfaceHit ground;    // what lies under the actor
 } ActorStateEffect;         // size 0x58
 
 /* Argument of mesh_effect_create, which copies it into the effect. */
@@ -442,7 +442,7 @@ typedef struct MeshModel {
  */
 typedef struct MeshEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     MeshEffectParams params;
     MeshModel *model;
@@ -768,7 +768,7 @@ typedef struct LiquidTrailEmission {
 } LiquidTrailEmission;         // size 0x44
 
 /* Argument of model_effect_emit_from_surface. */
-typedef struct Game151D6CConfig {
+typedef struct SurfaceModelBurst {
     s32 countBase, countRange;
     Vec3f position;
     Vec3f normal;
@@ -777,7 +777,7 @@ typedef struct Game151D6CConfig {
     f32 speedBase, speedRange, gravityBase, gravityRange;
     s16 lifeBase, lifeRange;
     f32 sizeBase, sizeRange, spinRange;
-} Game151D6CConfig;         // size 0x58
+} SurfaceModelBurst;         // size 0x58
 
 /* Argument of model_effect_emit_each. */
 typedef struct ModelListBurst {
@@ -807,7 +807,7 @@ typedef struct RumbleEffectParams {
 /* How types 0x21, 0x2E, 0x30, 0x32 and 0x46 begin, as far as effect_control_active needs it. */
 typedef struct UpdatedEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     s32 flags;              // bit 0: update
 } UpdatedEffect;
@@ -815,7 +815,7 @@ typedef struct UpdatedEffect {
  * follows, Actor.attachedEffects. */
 typedef struct AttachedEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     void *object;           // an effect, or a PointLight for kind 0x18
     struct AttachedEffect *next;
@@ -953,7 +953,7 @@ typedef struct BeamSprayEffect {
 /* Type 0x28, effects/blood.c: blood_drip_create(params, payload size, ...). Drips from a joint of an actor. */
 typedef struct BloodDripEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     s32 unk_10[2];          // by gFrameBufferIndex
     u8 actorKey;            // the actor's unique_id
@@ -979,7 +979,7 @@ typedef struct BloodDripEffect {
 /* Type 0x2A, effects/blood.c: blood_trail_create(params, payload size). Leaves particles behind a point that the caller moves. */
 typedef struct BloodTrailEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     f32 *x;
     f32 *y;
@@ -1149,7 +1149,7 @@ struct ParticleListEffect;
 /* Type 0x3D, game_1FFF60.c: listed_particle_create allocates it. A particle that follows a joint of an actor, in the list of a ParticleListEffect. */
 typedef struct ListedParticleEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     struct Actor *actor;
     u8 actorKey;            // the actor's unique_id
@@ -1172,7 +1172,7 @@ typedef struct ListedParticleEffect {
 /* Type 0x3E, game_1FFF60.c: particle_list_create allocates it. Emits particles on an actor and holds the list of them. */
 typedef struct ParticleListEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     struct Actor *actor;
     u8 actorKey;            // the actor's unique_id
@@ -1690,22 +1690,22 @@ typedef struct RisingBeamMotion {
 } RisingBeamMotion;
 
 /* The payload of the text effects that caption_create makes. */
-typedef struct GameFD1D0TextCursor {
-    u8 field_0;
-    u8 pad1[7];
+typedef struct CaptionTextCursor {
+    u8 captionId;
+    u8 unk_1[7];
     u8 flags;
-    u8 pad9[3];
-    s32 field_C;            // the string that caption_copy_line copies from
+    u8 unk_9[3];
+    s32 lineStart;            // the string that caption_copy_line copies from
     u8 *cursor;
-    u8 width;
+    u8 lineLength;
     u8 page;
-    u8 pad16[2];
+    u8 unk_16[2];
     u8 *buffers[2];
     void *state;
-    s8 handler;
-    u8 mode;
-    u8 pad26[2];
-} GameFD1D0TextCursor;
+    s8 drawIndex;
+    u8 eventIndex;
+    u8 unk_26[2];
+} CaptionTextCursor;
 
 /* The first argument of pipe_stream_create. */
 typedef struct PipeStreamParams {
@@ -2004,7 +2004,7 @@ typedef struct AnimatedModelTransform {
 
 /*
  * What upright_sprite_create copies behind the link header of a type 0xE effect, one
- * upright textured sprite; func_150A6860 draws it and upright_sprite_update steps it.
+ * upright textured sprite; upright_sprite_draw draws it and upright_sprite_update steps it.
  */
 typedef struct UprightSpritePacket {
     Vtx vertices[2][4];     // by gFrameBufferIndex
@@ -2031,7 +2031,7 @@ typedef struct UprightSpritePacket {
 /* Type 0xE: what upright_sprite_create makes of the packet. */
 typedef struct DripSpriteEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     UprightSpritePacket packet;
 } DripSpriteEffect;         // size 0xB8

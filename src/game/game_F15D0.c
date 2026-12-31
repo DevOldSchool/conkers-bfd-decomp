@@ -217,7 +217,7 @@ void actor_fuse_effect_update(TimedEffect *effect) {
     if (enabled) {
         state->sparkAccumulator += (0.12900001f + random_fraction() * 0.117000006f) * gFrameTimeStep;
         while (state->sparkAccumulator > 1.0f) {
-            spark_burst_small_create(&pos, effect->unk_0C, effect->link.group);
+            spark_burst_small_create(&pos, effect->eventKey, effect->link.group);
             state->sparkAccumulator -= 1.0f;
         }
     }
@@ -232,7 +232,7 @@ void actor_fuse_effect_update(TimedEffect *effect) {
             vel.z -= wind->z * 0.6f;
             liquid_drop_create(&pos.x, &vel.x, 0xC, random_fraction() * 0.25800002f + (-0.60800004f), (random_u32() % 41U) + 0x3C, (random_u32() % 56U) + 0xC8,
                           random_fraction() * 160.0f + 121.0f, random_fraction() < 0.70000005f, 1.0f, 1.0f, 0,
-                                          surface, 1, 1, effect->unk_0C, effect->link.group);
+                                          surface, 1, 1, effect->eventKey, effect->link.group);
             state->dropAccumulator -= 1.0f;
         } while (state->dropAccumulator > 1.0f);
     }

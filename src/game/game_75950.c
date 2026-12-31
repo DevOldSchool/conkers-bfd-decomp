@@ -5,45 +5,45 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_medium_single_function_units.md
  */
 
-f32 func_10026530(f32);
+f32 sqrtf_runtime(f32);
 f32 math_acos_clamped(f32);
 
-f32 math_atan2(f32 arg0, f32 arg1) {
-    f32 temp_fa0;
-    f32 temp_fv0;
-    f32 temp_fv0_2;
-    f32 var_fv1;
+f32 math_atan2(f32 y, f32 x) {
+    f32 asinY;
+    f32 radius;
+    f32 acosX;
+    f32 radians;
 
-    if (arg0 == 0.0f) {
-        if (arg1 >= 0.0f) {
-            var_fv1 = 0.0f;
+    if (y == 0.0f) {
+        if (x >= 0.0f) {
+            radians = 0.0f;
         } else {
-            var_fv1 = 3.1415927f;
+            radians = 3.1415927f;
         }
-    } else if (arg1 == 0.0f) {
-        if (arg0 > 0.0f) {
-            var_fv1 = 1.5707964f;
+    } else if (x == 0.0f) {
+        if (y > 0.0f) {
+            radians = 1.5707964f;
         } else {
-            var_fv1 = 4.712389f;
+            radians = 4.712389f;
         }
     } else {
-        temp_fv0 = func_10026530((arg0 * arg0) + (arg1 * arg1));
-        if (arg1 < arg0) {
-            temp_fv0_2 = math_acos_clamped(arg1 / temp_fv0);
-            var_fv1 = temp_fv0_2;
-            if (arg0 < 0.0f) {
-                var_fv1 = 6.2831855f - temp_fv0_2;
+        radius = sqrtf_runtime((y * y) + (x * x));
+        if (x < y) {
+            acosX = math_acos_clamped(x / radius);
+            radians = acosX;
+            if (y < 0.0f) {
+                radians = 6.2831855f - acosX;
             }
         } else {
-            temp_fa0 = 1.5707964f - math_acos_clamped(arg0 / temp_fv0);
-            var_fv1 = temp_fa0;
-            if (arg1 < 0.0f) {
-                var_fv1 = 3.1415927f - temp_fa0;
+            asinY = 1.5707964f - math_acos_clamped(y / radius);
+            radians = asinY;
+            if (x < 0.0f) {
+                radians = 3.1415927f - asinY;
             }
-            if (var_fv1 < 0.0f) {
-                var_fv1 += 6.2831855f;
+            if (radians < 0.0f) {
+                radians += 6.2831855f;
             }
         }
     }
-    return var_fv1;
+    return radians;
 }

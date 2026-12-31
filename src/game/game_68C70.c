@@ -462,7 +462,7 @@ void actor_update_joint_chain(s32 actorIndex) {
 }
 void matrix_scale_translate(void *, f32, f32, f32, f32, f32, f32);
 void matrix_look_at_transform(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-void func_150A9B0C(f32 *, f32, f32, f32, f32, f32, f32);
+void matrix_set_scaled_rotation(f32 *, f32, f32, f32, f32, f32, f32);
 
 void actor_apply_joint_chain(s32 actorIndex, s32 mode, f32 blend, ActorJointChain *chain) {
     f32 length;
@@ -484,7 +484,7 @@ void actor_apply_joint_chain(s32 actorIndex, s32 mode, f32 blend, ActorJointChai
     s32 offset;
 
     body = &gActors[actorIndex];
-    func_150A9B0C(matrix[0], body->pitch, body->yaw, body->roll, 1.0f, 1.0f, 1.0f);
+    matrix_set_scaled_rotation(matrix[0], body->pitch, body->yaw, body->roll, 1.0f, 1.0f, 1.0f);
     // RULE-EXCEPTION: byte offset, the reference steps it in its own register (0x1503CC50 li $s1,0x600); indexing by joint + 24 drops it
     offset = 24 * sizeof(f32 [4][4]);
     joint = 0;

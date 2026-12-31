@@ -20,7 +20,7 @@ void shadow_init_level(s32);
 void texture_scroll_init(void);
 void osViSetSpecialFeatures(s32);
 void buga_ground_effects_init(void);
-void func_15008BE0(void);
+void level_before_ground_effects_noop(void);
 void ground_sprites_load_choices(s32);
 void motion_trail_reset(void);
 void rain_reset(void);
@@ -50,7 +50,7 @@ void effects_init_level(s32 level) {
     target_points_load(level);
     level_colors_init();
     texture_scroll_init();
-    func_15008BE0();
+    level_before_ground_effects_noop();
     buga_ground_effects_init();
     level_reset_effect_state();
     initializer = gSceneHeader->initializer;

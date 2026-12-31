@@ -187,13 +187,13 @@ void explosion_with_aftermath_create(f32 *origin, u8 eventKey, s32 group) {
     }
 }
 
-extern s32 collision_search_ground(Vec3f *, u16, f32, Game71820Hit *);
+extern s32 collision_search_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);
 extern void smoke_column_create(Vec3f *, s16, u8, s32);
 void ground_points_run_callback(Vec3f *, f32, f32, f32 *, s32, u8, s32, u8, s32);
 
 void explosion_aftermath_expire(TimedEffect *effect) {
     Vec3f *position;
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
     u8 foundGround;
     Vec3f groundPosition;
     Vec3f start;
@@ -211,11 +211,11 @@ void explosion_aftermath_expire(TimedEffect *effect) {
         foundGround = 1;
     }
     smoke_column_create(foundGround ? &groundPosition : position, (s16)((random_u32() % 62U) + 0x78),
-                  effect->unk_0C, effect->link.group);
+                  effect->eventKey, effect->link.group);
     result = *(foundGround ? &groundPosition : position);
     result.y += 500.0f;
     ground_points_run_callback(&result, result.y - 1000.0f, 250.0f, &hit.height, (random_u32() % 3U) + 3, 1, 0,
-                  effect->unk_0C, effect->link.group);
+                  effect->eventKey, effect->link.group);
 }
 typedef struct GroundFlameParams {
     Vec3f position;

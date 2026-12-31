@@ -45,258 +45,261 @@ func_1513E134 = 0x1513E134; // type:func size:0x8
 collision_tree_alloc_end = 0x15001B08; // type:func size:0x8
 level_load_header_end = 0x1500310C; // type:func size:0x8
 
+// Decoder names from decoder.c and docs/evidence/names/mp3_decoder_table_names.md.
 // Decoder scalar arrays: declarations and full-section ROM proof in
 // docs/evidence/data-layout/us_decoder_rodata_symbols.md. Small Huffman offsets
 // are scalar values, not pointers. Explicit sizes retain alignment as bytes.
-var70054b40 = 0x800ABB20; // size:0x28 can_reference:False
-var70054b68 = 0x800ABB48; // size:0x50 can_reference:False
-var70054bb8 = 0x800ABB98; // size:0x50 can_reference:False
-var70054c08 = 0x800ABBE8; // size:0x88 can_reference:False
-var70054c90 = 0x800ABC70; // size:0x88 can_reference:False
-var70054d18 = 0x800ABCF8; // size:0x128 can_reference:False
-var70054e40 = 0x800ABE20; // size:0x128 can_reference:False
-var70054f68 = 0x800ABF48; // size:0x128 can_reference:False
-var70055090 = 0x800AC070; // size:0x208 can_reference:False
-var70055298 = 0x800AC278; // size:0x208 can_reference:False
-var700554a0 = 0x800AC480; // size:0x208 can_reference:False
-var700556a8 = 0x800AC688; // size:0x808 can_reference:False
-var70055eb0 = 0x800ACE90; // size:0x808 can_reference:False
-var700566b8 = 0x800AD698; // size:0x808 can_reference:False
-var70056ec0 = 0x800ADEA0; // size:0x808 can_reference:False
-var700576c8 = 0x800AE6A8; // size:0x88 can_reference:False
-var70057750 = 0x800AE730; // size:0x88 can_reference:False
-var700577d8 = 0x800AE7B8; // size:0x88 can_reference:False
-var70057860 = 0x800AE840; // size:0x108 can_reference:False
-var70057968 = 0x800AE948; // size:0x4E can_reference:False
-var700579b8 = 0x800AE998; // size:0x1BC can_reference:False
-var70057b74 = 0x800AEB54; // size:0x8 can_reference:False
-var70057b7c = 0x800AEB5C; // size:0x20 can_reference:False
-var70057b9c = 0x800AEB7C; // size:0x1B00 can_reference:False
-var7005969c = 0x800B067C; // size:0x20 can_reference:False
-var700596bc = 0x800B069C; // size:0x20 can_reference:False
+gMp3HuffmanBook1 = 0x800ABB20; // size:0x28 can_reference:False
+gMp3HuffmanBook2 = 0x800ABB48; // size:0x50 can_reference:False
+gMp3HuffmanBook3 = 0x800ABB98; // size:0x50 can_reference:False
+gMp3HuffmanBook4To5 = 0x800ABBE8; // size:0x88 can_reference:False
+gMp3HuffmanBook6 = 0x800ABC70; // size:0x88 can_reference:False
+gMp3HuffmanBook7 = 0x800ABCF8; // size:0x128 can_reference:False
+gMp3HuffmanBook8 = 0x800ABE20; // size:0x128 can_reference:False
+gMp3HuffmanBook9 = 0x800ABF48; // size:0x128 can_reference:False
+gMp3HuffmanBook10 = 0x800AC070; // size:0x208 can_reference:False
+gMp3HuffmanBook11 = 0x800AC278; // size:0x208 can_reference:False
+gMp3HuffmanBook12 = 0x800AC480; // size:0x208 can_reference:False
+gMp3HuffmanBook13 = 0x800AC688; // size:0x808 can_reference:False
+gMp3HuffmanBook14To15 = 0x800ACE90; // size:0x808 can_reference:False
+gMp3HuffmanBook16To23 = 0x800AD698; // size:0x808 can_reference:False
+gMp3HuffmanBook24To31 = 0x800ADEA0; // size:0x808 can_reference:False
+gMp3HuffmanBook32 = 0x800AE6A8; // size:0x88 can_reference:False
+gMp3HuffmanBook33 = 0x800AE730; // size:0x88 can_reference:False
+gMp3HuffmanLinbits = 0x800AE7B8; // size:0x88 can_reference:False
+gMp3LongBandEnds = 0x800AE840; // size:0x108 can_reference:False
+gMp3ShortBandEnds = 0x800AE948; // size:0x4E can_reference:False
+gMp3BandBoundaries = 0x800AE998; // size:0x1BC can_reference:False
+gMp3ScaleFactorGroupBounds = 0x800AEB54; // size:0x8 can_reference:False
+gMp3ScaleFactorBitCounts = 0x800AEB5C; // size:0x20 can_reference:False
+gMp3ShortBlockReorder = 0x800AEB7C; // size:0x1B00 can_reference:False
+gMp3AliasSines = 0x800B067C; // size:0x20 can_reference:False
+gMp3AliasCosines = 0x800B069C; // size:0x20 can_reference:False
 g_BitRateTable = 0x800B06BC; // size:0x78 can_reference:False
 g_SampleRateTable = 0x800B0734; // size:0x20 can_reference:False
-var70059774 = 0x800B0754; // size:0x4 can_reference:False
-var70059778 = 0x800B0758; // size:0x4 can_reference:False
-var7005977c = 0x800B075C; // size:0x4 can_reference:False
-var70059780 = 0x800B0760; // size:0x4 can_reference:False
-var70059784 = 0x800B0764; // size:0x4 can_reference:False
-var70059788 = 0x800B0768; // size:0x4 can_reference:False
-var7005978c = 0x800B076C; // size:0x4 can_reference:False
-var70059790 = 0x800B0770; // size:0x4 can_reference:False
-var70059794 = 0x800B0774; // size:0x4 can_reference:False
-var70059798 = 0x800B0778; // size:0x4 can_reference:False
-var7005979c = 0x800B077C; // size:0x4 can_reference:False
-var700597a0 = 0x800B0780; // size:0x4 can_reference:False
-var700597a4 = 0x800B0784; // size:0x4 can_reference:False
-var700597a8 = 0x800B0788; // size:0x4 can_reference:False
-var700597ac = 0x800B078C; // size:0x4 can_reference:False
-var700597b0 = 0x800B0790; // size:0x4 can_reference:False
-var700597b4 = 0x800B0794; // size:0x4 can_reference:False
-var700597b8 = 0x800B0798; // size:0x4 can_reference:False
-var700597bc = 0x800B079C; // size:0x4 can_reference:False
-var700597c0 = 0x800B07A0; // size:0x4 can_reference:False
-var700597c4 = 0x800B07A4; // size:0x4 can_reference:False
-var700597c8 = 0x800B07A8; // size:0x4 can_reference:False
-var700597cc = 0x800B07AC; // size:0x4 can_reference:False
-var700597d0 = 0x800B07B0; // size:0x4 can_reference:False
-var700597d4 = 0x800B07B4; // size:0x4 can_reference:False
-var700597d8 = 0x800B07B8; // size:0x4 can_reference:False
-var700597dc = 0x800B07BC; // size:0x4 can_reference:False
-var700597e0 = 0x800B07C0; // size:0x4 can_reference:False
-var700597e4 = 0x800B07C4; // size:0x4 can_reference:False
-var700597e8 = 0x800B07C8; // size:0x4 can_reference:False
-var700597ec = 0x800B07CC; // size:0x4 can_reference:False
-var700597f0 = 0x800B07D0; // size:0x4 can_reference:False
-var700597f4 = 0x800B07D4; // size:0x4 can_reference:False
-var700597f8 = 0x800B07D8; // size:0x4 can_reference:False
-var700597fc = 0x800B07DC; // size:0x4 can_reference:False
-var70059800 = 0x800B07E0; // size:0x4 can_reference:False
-var70059804 = 0x800B07E4; // size:0x4 can_reference:False
-var70059808 = 0x800B07E8; // size:0x4 can_reference:False
-var7005980c = 0x800B07EC; // size:0x4 can_reference:False
-var70059810 = 0x800B07F0; // size:0x4 can_reference:False
-var70059814 = 0x800B07F4; // size:0x4 can_reference:False
-var70059818 = 0x800B07F8; // size:0x4 can_reference:False
-var7005981c = 0x800B07FC; // size:0x4 can_reference:False
-var70059820 = 0x800B0800; // size:0x4 can_reference:False
-var70059824 = 0x800B0804; // size:0x4 can_reference:False
-var70059828 = 0x800B0808; // size:0x4 can_reference:False
-var7005982c = 0x800B080C; // size:0x4 can_reference:False
-var70059830 = 0x800B0810; // size:0x4 can_reference:False
-var70059834 = 0x800B0814; // size:0x4 can_reference:False
-var70059838 = 0x800B0818; // size:0x4 can_reference:False
-var7005983c = 0x800B081C; // size:0x4 can_reference:False
-var70059840 = 0x800B0820; // size:0x4 can_reference:False
-var70059844 = 0x800B0824; // size:0x4 can_reference:False
-var70059848 = 0x800B0828; // size:0x4 can_reference:False
-var7005984c = 0x800B082C; // size:0x4 can_reference:False
-var70059850 = 0x800B0830; // size:0x4 can_reference:False
-var70059854 = 0x800B0834; // size:0x4 can_reference:False
-var70059858 = 0x800B0838; // size:0x4 can_reference:False
-var7005985c = 0x800B083C; // size:0x4 can_reference:False
-var70059860 = 0x800B0840; // size:0x4 can_reference:False
-var70059864 = 0x800B0844; // size:0x4 can_reference:False
-var70059868 = 0x800B0848; // size:0x4 can_reference:False
-var7005986c = 0x800B084C; // size:0x4 can_reference:False
-var70059870 = 0x800B0850; // size:0x4 can_reference:False
-var70059874 = 0x800B0854; // size:0x4 can_reference:False
-var70059878 = 0x800B0858; // size:0x4 can_reference:False
-var7005987c = 0x800B085C; // size:0x4 can_reference:False
-var70059880 = 0x800B0860; // size:0x4 can_reference:False
-var70059884 = 0x800B0864; // size:0x4 can_reference:False
-var70059888 = 0x800B0868; // size:0x4 can_reference:False
-var7005988c = 0x800B086C; // size:0x4 can_reference:False
-var70059890 = 0x800B0870; // size:0x4 can_reference:False
-var70059894 = 0x800B0874; // size:0x4 can_reference:False
-var70059898 = 0x800B0878; // size:0x4 can_reference:False
-var7005989c = 0x800B087C; // size:0x4 can_reference:False
-var700598a0 = 0x800B0880; // size:0x4 can_reference:False
-var700598a4 = 0x800B0884; // size:0x4 can_reference:False
-var700598a8 = 0x800B0888; // size:0x4 can_reference:False
-var700598ac = 0x800B088C; // size:0x4 can_reference:False
-var700598b0 = 0x800B0890; // size:0x4 can_reference:False
-var700598b4 = 0x800B0894; // size:0x4 can_reference:False
-var700598b8 = 0x800B0898; // size:0x4 can_reference:False
-var700598bc = 0x800B089C; // size:0x4 can_reference:False
-var700598c0 = 0x800B08A0; // size:0x4 can_reference:False
-var700598c4 = 0x800B08A4; // size:0x4 can_reference:False
-var700598c8 = 0x800B08A8; // size:0x4 can_reference:False
-var700598cc = 0x800B08AC; // size:0x4 can_reference:False
-var700598d0 = 0x800B08B0; // size:0x4 can_reference:False
-var700598d4 = 0x800B08B4; // size:0x4 can_reference:False
-var700598d8 = 0x800B08B8; // size:0x4 can_reference:False
-var700598dc = 0x800B08BC; // size:0x4 can_reference:False
-var700598e0 = 0x800B08C0; // size:0x4 can_reference:False
-var700598e4 = 0x800B08C4; // size:0x4 can_reference:False
-var700598e8 = 0x800B08C8; // size:0x4 can_reference:False
-var700598ec = 0x800B08CC; // size:0x4 can_reference:False
-var700598f0 = 0x800B08D0; // size:0x4 can_reference:False
-var700598f4 = 0x800B08D4; // size:0x4 can_reference:False
-var700598f8 = 0x800B08D8; // size:0x4 can_reference:False
-var700598fc = 0x800B08DC; // size:0x4 can_reference:False
-var70059900 = 0x800B08E0; // size:0x4 can_reference:False
-var70059904 = 0x800B08E4; // size:0x4 can_reference:False
-var70059908 = 0x800B08E8; // size:0x4 can_reference:False
-var7005990c = 0x800B08EC; // size:0x4 can_reference:False
-var70059910 = 0x800B08F0; // size:0x4 can_reference:False
-var70059914 = 0x800B08F4; // size:0x4 can_reference:False
-var70059918 = 0x800B08F8; // size:0x4 can_reference:False
-var7005991c = 0x800B08FC; // size:0x4 can_reference:False
-var70059920 = 0x800B0900; // size:0x4 can_reference:False
-var70059924 = 0x800B0904; // size:0x4 can_reference:False
-var70059928 = 0x800B0908; // size:0x4 can_reference:False
-var7005992c = 0x800B090C; // size:0x4 can_reference:False
-var70059930 = 0x800B0910; // size:0x4 can_reference:False
-var70059934 = 0x800B0914; // size:0x4 can_reference:False
-var70059938 = 0x800B0918; // size:0x4 can_reference:False
-var7005993c = 0x800B091C; // size:0x4 can_reference:False
-var70059940 = 0x800B0920; // size:0x4 can_reference:False
-var70059944 = 0x800B0924; // size:0x4 can_reference:False
-var70059948 = 0x800B0928; // size:0x4 can_reference:False
-var7005994c = 0x800B092C; // size:0x4 can_reference:False
-var70059950 = 0x800B0930; // size:0x4 can_reference:False
-var70059954 = 0x800B0934; // size:0x4 can_reference:False
-var70059958 = 0x800B0938; // size:0x4 can_reference:False
-var7005995c = 0x800B093C; // size:0x4 can_reference:False
-var70059960 = 0x800B0940; // size:0x4 can_reference:False
-var70059964 = 0x800B0944; // size:0x4 can_reference:False
-var70059968 = 0x800B0948; // size:0x4 can_reference:False
-var7005996c = 0x800B094C; // size:0x4 can_reference:False
-var70059970 = 0x800B0950; // size:0x4 can_reference:False
-var70059974 = 0x800B0954; // size:0x4 can_reference:False
-var70059978 = 0x800B0958; // size:0x4 can_reference:False
-var7005997c = 0x800B095C; // size:0x4 can_reference:False
-var70059980 = 0x800B0960; // size:0x4 can_reference:False
-var70059984 = 0x800B0964; // size:0x4 can_reference:False
-var70059988 = 0x800B0968; // size:0x4 can_reference:False
-var7005998c = 0x800B096C; // size:0x4 can_reference:False
-var70059990 = 0x800B0970; // size:0x4 can_reference:False
-var70059994 = 0x800B0974; // size:0x4 can_reference:False
-var70059998 = 0x800B0978; // size:0x4 can_reference:False
-var7005999c = 0x800B097C; // size:0x4 can_reference:False
-var700599a0 = 0x800B0980; // size:0x4 can_reference:False
-var700599a4 = 0x800B0984; // size:0x4 can_reference:False
-var700599a8 = 0x800B0988; // size:0x4 can_reference:False
-var700599ac = 0x800B098C; // size:0x4 can_reference:False
-var700599b0 = 0x800B0990; // size:0x4 can_reference:False
-var700599b4 = 0x800B0994; // size:0x4 can_reference:False
-var700599b8 = 0x800B0998; // size:0x4 can_reference:False
-var700599bc = 0x800B099C; // size:0x4 can_reference:False
-var700599c0 = 0x800B09A0; // size:0x4 can_reference:False
-var700599c4 = 0x800B09A4; // size:0x4 can_reference:False
-var700599c8 = 0x800B09A8; // size:0x4 can_reference:False
-var700599cc = 0x800B09AC; // size:0x4 can_reference:False
-var700599d0 = 0x800B09B0; // size:0x4 can_reference:False
-var700599d4 = 0x800B09B4; // size:0x4 can_reference:False
-var700599d8 = 0x800B09B8; // size:0x4 can_reference:False
-var700599dc = 0x800B09BC; // size:0x4 can_reference:False
-var700599e0 = 0x800B09C0; // size:0x4 can_reference:False
-var700599e4 = 0x800B09C4; // size:0x4 can_reference:False
-var700599e8 = 0x800B09C8; // size:0x4 can_reference:False
-var700599ec = 0x800B09CC; // size:0x4 can_reference:False
-var700599f0 = 0x800B09D0; // size:0x4 can_reference:False
-var700599f4 = 0x800B09D4; // size:0x4 can_reference:False
-var700599f8 = 0x800B09D8; // size:0x4 can_reference:False
-var700599fc = 0x800B09DC; // size:0x4 can_reference:False
-var70059a00 = 0x800B09E0; // size:0x4 can_reference:False
-var70059a04 = 0x800B09E4; // size:0x4 can_reference:False
-var70059a08 = 0x800B09E8; // size:0x4 can_reference:False
-var70059a0c = 0x800B09EC; // size:0x4 can_reference:False
-var70059a10 = 0x800B09F0; // size:0x4 can_reference:False
-var70059a14 = 0x800B09F4; // size:0x4 can_reference:False
-var70059a18 = 0x800B09F8; // size:0x4 can_reference:False
-var70059a1c = 0x800B09FC; // size:0x4 can_reference:False
-var70059a20 = 0x800B0A00; // size:0x4 can_reference:False
-var70059a24 = 0x800B0A04; // size:0x4 can_reference:False
-var70059a28 = 0x800B0A08; // size:0x4 can_reference:False
-var70059a2c = 0x800B0A0C; // size:0x4 can_reference:False
-var70059a30 = 0x800B0A10; // size:0x4 can_reference:False
-var70059a34 = 0x800B0A14; // size:0x4 can_reference:False
-var70059a38 = 0x800B0A18; // size:0x4 can_reference:False
-var70059a3c = 0x800B0A1C; // size:0x4 can_reference:False
-var70059a40 = 0x800B0A20; // size:0x4 can_reference:False
-var70059a44 = 0x800B0A24; // size:0x4 can_reference:False
-var70059a48 = 0x800B0A28; // size:0x4 can_reference:False
-var70059a4c = 0x800B0A2C; // size:0x4 can_reference:False
-var70059a50 = 0x800B0A30; // size:0x4 can_reference:False
-var70059a54 = 0x800B0A34; // size:0x4 can_reference:False
-var70059a58 = 0x800B0A38; // size:0x4 can_reference:False
-var70059a5c = 0x800B0A3C; // size:0x4 can_reference:False
-var70059a60 = 0x800B0A40; // size:0x4 can_reference:False
-var70059a64 = 0x800B0A44; // size:0x4 can_reference:False
-var70059a68 = 0x800B0A48; // size:0x4 can_reference:False
-var70059a6c = 0x800B0A4C; // size:0x4 can_reference:False
-var70059a70 = 0x800B0A50; // size:0x4 can_reference:False
-var70059a74 = 0x800B0A54; // size:0x4 can_reference:False
-var70059a78 = 0x800B0A58; // size:0x4 can_reference:False
-var70059a7c = 0x800B0A5C; // size:0x4 can_reference:False
-var70059a80 = 0x800B0A60; // size:0x4 can_reference:False
-var70059a84 = 0x800B0A64; // size:0x4 can_reference:False
-var70059a88 = 0x800B0A68; // size:0x4 can_reference:False
-var70059a8c = 0x800B0A6C; // size:0x4 can_reference:False
-var70059a90 = 0x800B0A70; // size:0x4 can_reference:False
-var70059a94 = 0x800B0A74; // size:0x4 can_reference:False
-var70059a98 = 0x800B0A78; // size:0x4 can_reference:False
-var70059a9c = 0x800B0A7C; // size:0x4 can_reference:False
-var70059aa0 = 0x800B0A80; // size:0x4 can_reference:False
-var70059aa4 = 0x800B0A84; // size:0x4 can_reference:False
-var70059aa8 = 0x800B0A88; // size:0x4 can_reference:False
-var70059aac = 0x800B0A8C; // size:0x4 can_reference:False
-var70059ab0 = 0x800B0A90; // size:0x4 can_reference:False
-var70059ab4 = 0x800B0A94; // size:0x4 can_reference:False
-var70059ab8 = 0x800B0A98; // size:0x4 can_reference:False
-var70059abc = 0x800B0A9C; // size:0x4 can_reference:False
-var70059ac0 = 0x800B0AA0; // size:0x4 can_reference:False
-var70059ac4 = 0x800B0AA4; // size:0x4 can_reference:False
-var70059ac8 = 0x800B0AA8; // size:0x4 can_reference:False
-var70059acc = 0x800B0AAC; // size:0x4 can_reference:False
-var70059ad0 = 0x800B0AB0; // size:0x4 can_reference:False
-D_800B0C48 = 0x800B0C48; // size:0x4 can_reference:False
+gMp3LongWindowWeight00 = 0x800B0754; // size:0x4 can_reference:False
+gMp3LongWindowWeight01 = 0x800B0758; // size:0x4 can_reference:False
+gMp3LongWindowWeight02 = 0x800B075C; // size:0x4 can_reference:False
+gMp3LongWindowWeight03 = 0x800B0760; // size:0x4 can_reference:False
+gMp3LongWindowWeight04 = 0x800B0764; // size:0x4 can_reference:False
+gMp3LongWindowWeight05 = 0x800B0768; // size:0x4 can_reference:False
+gMp3LongWindowWeight06 = 0x800B076C; // size:0x4 can_reference:False
+gMp3LongWindowWeight07 = 0x800B0770; // size:0x4 can_reference:False
+gMp3LongWindowWeight08 = 0x800B0774; // size:0x4 can_reference:False
+gMp3LongWindowWeight09 = 0x800B0778; // size:0x4 can_reference:False
+gMp3LongWindowWeight10 = 0x800B077C; // size:0x4 can_reference:False
+gMp3LongWindowWeight11 = 0x800B0780; // size:0x4 can_reference:False
+gMp3LongWindowWeight12 = 0x800B0784; // size:0x4 can_reference:False
+gMp3LongWindowWeight13 = 0x800B0788; // size:0x4 can_reference:False
+gMp3LongWindowWeight14 = 0x800B078C; // size:0x4 can_reference:False
+gMp3LongWindowWeight15 = 0x800B0790; // size:0x4 can_reference:False
+gMp3LongWindowWeight16 = 0x800B0794; // size:0x4 can_reference:False
+gMp3LongWindowWeight17 = 0x800B0798; // size:0x4 can_reference:False
+gMp3LongWindowWeight18 = 0x800B079C; // size:0x4 can_reference:False
+gMp3LongWindowWeight19 = 0x800B07A0; // size:0x4 can_reference:False
+gMp3LongWindowWeight20 = 0x800B07A4; // size:0x4 can_reference:False
+gMp3LongWindowWeight21 = 0x800B07A8; // size:0x4 can_reference:False
+gMp3LongWindowWeight22 = 0x800B07AC; // size:0x4 can_reference:False
+gMp3LongWindowWeight23 = 0x800B07B0; // size:0x4 can_reference:False
+gMp3LongWindowWeight24 = 0x800B07B4; // size:0x4 can_reference:False
+gMp3LongWindowWeight25 = 0x800B07B8; // size:0x4 can_reference:False
+gMp3LongWindowWeight26 = 0x800B07BC; // size:0x4 can_reference:False
+gMp3LongWindowWeight27 = 0x800B07C0; // size:0x4 can_reference:False
+gMp3LongWindowWeight28 = 0x800B07C4; // size:0x4 can_reference:False
+gMp3LongWindowWeight29 = 0x800B07C8; // size:0x4 can_reference:False
+gMp3LongWindowWeight30 = 0x800B07CC; // size:0x4 can_reference:False
+gMp3LongWindowWeight31 = 0x800B07D0; // size:0x4 can_reference:False
+gMp3LongWindowWeight32 = 0x800B07D4; // size:0x4 can_reference:False
+gMp3LongWindowWeight33 = 0x800B07D8; // size:0x4 can_reference:False
+gMp3LongWindowWeight34 = 0x800B07DC; // size:0x4 can_reference:False
+gMp3LongWindowWeight35 = 0x800B07E0; // size:0x4 can_reference:False
+gMp3StartWindowWeight00 = 0x800B07E4; // size:0x4 can_reference:False
+gMp3StartWindowWeight01 = 0x800B07E8; // size:0x4 can_reference:False
+gMp3StartWindowWeight02 = 0x800B07EC; // size:0x4 can_reference:False
+gMp3StartWindowWeight03 = 0x800B07F0; // size:0x4 can_reference:False
+gMp3StartWindowWeight04 = 0x800B07F4; // size:0x4 can_reference:False
+gMp3StartWindowWeight05 = 0x800B07F8; // size:0x4 can_reference:False
+gMp3StartWindowWeight06 = 0x800B07FC; // size:0x4 can_reference:False
+gMp3StartWindowWeight07 = 0x800B0800; // size:0x4 can_reference:False
+gMp3StartWindowWeight08 = 0x800B0804; // size:0x4 can_reference:False
+gMp3StartWindowWeight09 = 0x800B0808; // size:0x4 can_reference:False
+gMp3StartWindowWeight10 = 0x800B080C; // size:0x4 can_reference:False
+gMp3StartWindowWeight11 = 0x800B0810; // size:0x4 can_reference:False
+gMp3StartWindowWeight12 = 0x800B0814; // size:0x4 can_reference:False
+gMp3StartWindowWeight13 = 0x800B0818; // size:0x4 can_reference:False
+gMp3StartWindowWeight14 = 0x800B081C; // size:0x4 can_reference:False
+gMp3StartWindowWeight15 = 0x800B0820; // size:0x4 can_reference:False
+gMp3StartWindowWeight16 = 0x800B0824; // size:0x4 can_reference:False
+gMp3StartWindowWeight17 = 0x800B0828; // size:0x4 can_reference:False
+gMp3StartWindowWeight18 = 0x800B082C; // size:0x4 can_reference:False
+gMp3StartWindowWeight19 = 0x800B0830; // size:0x4 can_reference:False
+gMp3StartWindowWeight20 = 0x800B0834; // size:0x4 can_reference:False
+gMp3StartWindowWeight21 = 0x800B0838; // size:0x4 can_reference:False
+gMp3StartWindowWeight22 = 0x800B083C; // size:0x4 can_reference:False
+gMp3StartWindowWeight23 = 0x800B0840; // size:0x4 can_reference:False
+gMp3StartWindowWeight24 = 0x800B0844; // size:0x4 can_reference:False
+gMp3StartWindowWeight25 = 0x800B0848; // size:0x4 can_reference:False
+gMp3StartWindowWeight26 = 0x800B084C; // size:0x4 can_reference:False
+gMp3StartWindowWeight27 = 0x800B0850; // size:0x4 can_reference:False
+gMp3StartWindowWeight28 = 0x800B0854; // size:0x4 can_reference:False
+gMp3StartWindowWeight29 = 0x800B0858; // size:0x4 can_reference:False
+gMp3StartWindowWeight30 = 0x800B085C; // size:0x4 can_reference:False
+gMp3StartWindowWeight31 = 0x800B0860; // size:0x4 can_reference:False
+gMp3StartWindowWeight32 = 0x800B0864; // size:0x4 can_reference:False
+gMp3StartWindowWeight33 = 0x800B0868; // size:0x4 can_reference:False
+gMp3StartWindowWeight34 = 0x800B086C; // size:0x4 can_reference:False
+gMp3StartWindowWeight35 = 0x800B0870; // size:0x4 can_reference:False
+gMp3ShortWindowWeight00 = 0x800B0874; // size:0x4 can_reference:False
+gMp3ShortWindowWeight01 = 0x800B0878; // size:0x4 can_reference:False
+gMp3ShortWindowWeight02 = 0x800B087C; // size:0x4 can_reference:False
+gMp3ShortWindowWeight03 = 0x800B0880; // size:0x4 can_reference:False
+gMp3ShortWindowWeight04 = 0x800B0884; // size:0x4 can_reference:False
+gMp3ShortWindowWeight05 = 0x800B0888; // size:0x4 can_reference:False
+gMp3ShortWindowWeight06 = 0x800B088C; // size:0x4 can_reference:False
+gMp3ShortWindowWeight07 = 0x800B0890; // size:0x4 can_reference:False
+gMp3ShortWindowWeight08 = 0x800B0894; // size:0x4 can_reference:False
+gMp3ShortWindowWeight09 = 0x800B0898; // size:0x4 can_reference:False
+gMp3ShortWindowWeight10 = 0x800B089C; // size:0x4 can_reference:False
+gMp3ShortWindowWeight11 = 0x800B08A0; // size:0x4 can_reference:False
+gMp3ShortWindowWeight12 = 0x800B08A4; // size:0x4 can_reference:False
+gMp3ShortWindowWeight13 = 0x800B08A8; // size:0x4 can_reference:False
+gMp3ShortWindowWeight14 = 0x800B08AC; // size:0x4 can_reference:False
+gMp3ShortWindowWeight15 = 0x800B08B0; // size:0x4 can_reference:False
+gMp3ShortWindowWeight16 = 0x800B08B4; // size:0x4 can_reference:False
+gMp3ShortWindowWeight17 = 0x800B08B8; // size:0x4 can_reference:False
+gMp3ShortWindowWeight18 = 0x800B08BC; // size:0x4 can_reference:False
+gMp3ShortWindowWeight19 = 0x800B08C0; // size:0x4 can_reference:False
+gMp3ShortWindowWeight20 = 0x800B08C4; // size:0x4 can_reference:False
+gMp3ShortWindowWeight21 = 0x800B08C8; // size:0x4 can_reference:False
+gMp3ShortWindowWeight22 = 0x800B08CC; // size:0x4 can_reference:False
+gMp3ShortWindowWeight23 = 0x800B08D0; // size:0x4 can_reference:False
+gMp3ShortWindowWeight24 = 0x800B08D4; // size:0x4 can_reference:False
+gMp3ShortWindowWeight25 = 0x800B08D8; // size:0x4 can_reference:False
+gMp3ShortWindowWeight26 = 0x800B08DC; // size:0x4 can_reference:False
+gMp3ShortWindowWeight27 = 0x800B08E0; // size:0x4 can_reference:False
+gMp3ShortWindowWeight28 = 0x800B08E4; // size:0x4 can_reference:False
+gMp3ShortWindowWeight29 = 0x800B08E8; // size:0x4 can_reference:False
+gMp3ShortWindowWeight30 = 0x800B08EC; // size:0x4 can_reference:False
+gMp3ShortWindowWeight31 = 0x800B08F0; // size:0x4 can_reference:False
+gMp3ShortWindowWeight32 = 0x800B08F4; // size:0x4 can_reference:False
+gMp3ShortWindowWeight33 = 0x800B08F8; // size:0x4 can_reference:False
+gMp3ShortWindowWeight34 = 0x800B08FC; // size:0x4 can_reference:False
+gMp3ShortWindowWeight35 = 0x800B0900; // size:0x4 can_reference:False
+gMp3StopWindowWeight00 = 0x800B0904; // size:0x4 can_reference:False
+gMp3StopWindowWeight01 = 0x800B0908; // size:0x4 can_reference:False
+gMp3StopWindowWeight02 = 0x800B090C; // size:0x4 can_reference:False
+gMp3StopWindowWeight03 = 0x800B0910; // size:0x4 can_reference:False
+gMp3StopWindowWeight04 = 0x800B0914; // size:0x4 can_reference:False
+gMp3StopWindowWeight05 = 0x800B0918; // size:0x4 can_reference:False
+gMp3StopWindowWeight06 = 0x800B091C; // size:0x4 can_reference:False
+gMp3StopWindowWeight07 = 0x800B0920; // size:0x4 can_reference:False
+gMp3StopWindowWeight08 = 0x800B0924; // size:0x4 can_reference:False
+gMp3StopWindowWeight09 = 0x800B0928; // size:0x4 can_reference:False
+gMp3StopWindowWeight10 = 0x800B092C; // size:0x4 can_reference:False
+gMp3StopWindowWeight11 = 0x800B0930; // size:0x4 can_reference:False
+gMp3StopWindowWeight12 = 0x800B0934; // size:0x4 can_reference:False
+gMp3StopWindowWeight13 = 0x800B0938; // size:0x4 can_reference:False
+gMp3StopWindowWeight14 = 0x800B093C; // size:0x4 can_reference:False
+gMp3StopWindowWeight15 = 0x800B0940; // size:0x4 can_reference:False
+gMp3StopWindowWeight16 = 0x800B0944; // size:0x4 can_reference:False
+gMp3StopWindowWeight17 = 0x800B0948; // size:0x4 can_reference:False
+gMp3StopWindowWeight18 = 0x800B094C; // size:0x4 can_reference:False
+gMp3StopWindowWeight19 = 0x800B0950; // size:0x4 can_reference:False
+gMp3StopWindowWeight20 = 0x800B0954; // size:0x4 can_reference:False
+gMp3StopWindowWeight21 = 0x800B0958; // size:0x4 can_reference:False
+gMp3StopWindowWeight22 = 0x800B095C; // size:0x4 can_reference:False
+gMp3StopWindowWeight23 = 0x800B0960; // size:0x4 can_reference:False
+gMp3StopWindowWeight24 = 0x800B0964; // size:0x4 can_reference:False
+gMp3StopWindowWeight25 = 0x800B0968; // size:0x4 can_reference:False
+gMp3StopWindowWeight26 = 0x800B096C; // size:0x4 can_reference:False
+gMp3StopWindowWeight27 = 0x800B0970; // size:0x4 can_reference:False
+gMp3StopWindowWeight28 = 0x800B0974; // size:0x4 can_reference:False
+gMp3StopWindowWeight29 = 0x800B0978; // size:0x4 can_reference:False
+gMp3StopWindowWeight30 = 0x800B097C; // size:0x4 can_reference:False
+gMp3StopWindowWeight31 = 0x800B0980; // size:0x4 can_reference:False
+gMp3StopWindowWeight32 = 0x800B0984; // size:0x4 can_reference:False
+gMp3StopWindowWeight33 = 0x800B0988; // size:0x4 can_reference:False
+gMp3StopWindowWeight34 = 0x800B098C; // size:0x4 can_reference:False
+gMp3StopWindowWeight35 = 0x800B0990; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value00 = 0x800B0994; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value01 = 0x800B0998; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value02 = 0x800B099C; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value03 = 0x800B09A0; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value04 = 0x800B09A4; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value05 = 0x800B09A8; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value06 = 0x800B09AC; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value07 = 0x800B09B0; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value08 = 0x800B09B4; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value09 = 0x800B09B8; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value10 = 0x800B09BC; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value11 = 0x800B09C0; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value12 = 0x800B09C4; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value13 = 0x800B09C8; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value14 = 0x800B09CC; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value15 = 0x800B09D0; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value16 = 0x800B09D4; // size:0x4 can_reference:False
+gMp3DoubleSineRow0Value17 = 0x800B09D8; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value00 = 0x800B09DC; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value01 = 0x800B09E0; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value02 = 0x800B09E4; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value03 = 0x800B09E8; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value04 = 0x800B09EC; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value05 = 0x800B09F0; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value06 = 0x800B09F4; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value07 = 0x800B09F8; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value08 = 0x800B09FC; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value09 = 0x800B0A00; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value10 = 0x800B0A04; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value11 = 0x800B0A08; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value12 = 0x800B0A0C; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value13 = 0x800B0A10; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value14 = 0x800B0A14; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value15 = 0x800B0A18; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value16 = 0x800B0A1C; // size:0x4 can_reference:False
+gMp3DoubleSineRow1Value17 = 0x800B0A20; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value00 = 0x800B0A24; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value01 = 0x800B0A28; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value02 = 0x800B0A2C; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value03 = 0x800B0A30; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value04 = 0x800B0A34; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value05 = 0x800B0A38; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value06 = 0x800B0A3C; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value07 = 0x800B0A40; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value08 = 0x800B0A44; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value09 = 0x800B0A48; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value10 = 0x800B0A4C; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value11 = 0x800B0A50; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value12 = 0x800B0A54; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value13 = 0x800B0A58; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value14 = 0x800B0A5C; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value15 = 0x800B0A60; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value16 = 0x800B0A64; // size:0x4 can_reference:False
+gMp3DoubleSineRow2Value17 = 0x800B0A68; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value00 = 0x800B0A6C; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value01 = 0x800B0A70; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value02 = 0x800B0A74; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value03 = 0x800B0A78; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value04 = 0x800B0A7C; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value05 = 0x800B0A80; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value06 = 0x800B0A84; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value07 = 0x800B0A88; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value08 = 0x800B0A8C; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value09 = 0x800B0A90; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value10 = 0x800B0A94; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value11 = 0x800B0A98; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value12 = 0x800B0A9C; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value13 = 0x800B0AA0; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value14 = 0x800B0AA4; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value15 = 0x800B0AA8; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value16 = 0x800B0AAC; // size:0x4 can_reference:False
+gMp3DoubleSineRow3Value17 = 0x800B0AB0; // size:0x4 can_reference:False
+// decoder.c. See docs/evidence/names/game_sdk_literals_names.md.
+gMp3HalfScaleStep = 0x800B0C48; // size:0x4 can_reference:False
 
 // SDK literal extents from native loads: docs/evidence/data-layout/us_sdk_literal_symbols.md.
-D_80098DB0 = 0x80098DB0; // type:f32 size:0x4 can_reference:False
-D_80098DB4 = 0x80098DB4; // type:f32 size:0x4 can_reference:False
+// perspective.c. See docs/evidence/names/game_sdk_literals_names.md.
+gPerspectiveHalfAngleXScale = 0x80098DB0; // type:f32 size:0x4 can_reference:False
+gPerspectiveHalfAngleYScale = 0x80098DB4; // type:f32 size:0x4 can_reference:False
 func_1503EB70 = 0x1503EB70; // type:func size:0x8
 func_1507DB34 = 0x1507DB34; // type:func size:0x8
 func_1507DB3C = 0x1507DB3C; // type:func size:0x8
@@ -304,7 +307,7 @@ model_effect_sway_rotation_xz = 0x150AE2A0; // type:func size:0xBC
 // Empty functions directly after a complete body: a call at 0x1500E524 and the data
 // word at 0x8008CB6C enter them. The C objects emit each as its own 8 bytes. See
 // docs/evidence/boundaries/game/mapping/game_unreferenced_return_stub_splits.md.
-func_15008BE0 = 0x15008BE0; // type:func size:0x8
+level_before_ground_effects_noop = 0x15008BE0; // type:func size:0x8
 effect_frame_noop = 0x151787A4; // type:func size:0x8
 // game_C9EC0's resource descriptor table is one object of 204 twenty-byte records
 // (src/game/game_C9EC0.c). The code also addresses fields of its first record
@@ -316,14 +319,14 @@ gTaskTable = 0x80087430; // size:0xFF0
 // (src/game/effects/blood.c). The code also names eight of the records by
 // their own addresses; without the size the reference splits the table there.
 // See docs/evidence/data-layout/game_blood_fragment_profiles.md.
-D_800A3FD8 = 0x800A3FD8; // size:0x140
+gFragmentProfiles = 0x800A3FD8; // size:0x140
 
 // Byte tables of game_981E0 (src/game/game_981E0.c): two hold elements
 // that the code also names by their own addresses, and padding follows the
 // first and the last. See docs/evidence/data-layout/game_981e0_front_tables.md.
 gAnimationEventFilterIds = 0x80099A30; // size:0x9
-D_80099A3C = 0x80099A3C; // size:0x78
-D_80099AC4 = 0x80099AC4; // size:0x13
+gTurnAnimationSets = 0x80099A3C; // size:0x78
+gThrownObjectMoves = 0x80099AC4; // size:0x13
 
 // Two tables of game_142560 that game_1483E0 reads (src/game/game_142560.c):
 // the code also names the second byte of the first, and padding follows both.
@@ -475,8 +478,8 @@ gAttachedEffectKind0 = 0x800A5FCC; // size:0x8
 //   and members of the record table D_80090B60 by their own addresses, and
 //   the width of the records gSpeechBubbleTextures and gSpeechTailTexture; a pointer
 //   of gPlacedObjectTextureSequences enters gLevelSegmentTextureIds at its sixth element.
-// - No code and no pointer names D_8009025C, D_80090268, D_8009030C,
-//   gUnusedAirBubbleTexture, gUnusedChestnutTexture, gUnusedLiquidDropTexture102, gUnusedLiquidTexture103 and D_800917BC, so the
+// - No code and no pointer names gUnusedHalfClosedEyeTexture, gUnusedSlantedEyeTexture, gUnusedBrownSurfaceTexture,
+//   gUnusedAirBubbleTexture, gUnusedChestnutTexture, gUnusedLiquidDropTexture102, gUnusedLiquidTexture103 and gUnusedLavaTextureIds, so the
 //   reference has no symbol there and the object before each would run over
 //   it.
 // - gThroneImage2 is the file's last object; the twelve bytes after it up to
@@ -484,14 +487,14 @@ gAttachedEffectKind0 = 0x800A5FCC; // size:0x8
 // The sizes are those of the definitions. See
 // docs/evidence/data-layout/game_data_files.md.
 gAirGaugeBelow960Texture = 0x80090258; // size:0x4
-D_8009025C = 0x8009025C; // size:0x4
+gUnusedHalfClosedEyeTexture = 0x8009025C; // size:0x4
 gAirGaugeAtLeast1200Texture = 0x80090260; // size:0x4
 gAirGauge960To1199Texture = 0x80090264; // size:0x4
-D_80090268 = 0x80090268; // size:0x4
+gUnusedSlantedEyeTexture = 0x80090268; // size:0x4
 gAirGaugeBelow480Texture = 0x8009026C; // size:0x4
 gAirGaugeAtLeast480Texture = 0x80090270; // size:0x4
 gSharedTextureIds = 0x80090298; // size:0x74
-D_8009030C = 0x8009030C; // size:0x4
+gUnusedBrownSurfaceTexture = 0x8009030C; // size:0x4
 gLevelSegmentTextureIds = 0x80090324; // size:0x34
 gUnusedAirBubbleTexture = 0x80090394; // size:0xC
 gUnusedChestnutTexture = 0x800903A0; // size:0xC
@@ -512,7 +515,7 @@ gSpeechTailTexture = 0x8009057C; // type:u32 size:0xC
 gUnusedLiquidDropTexture102 = 0x800907D4; // size:0xC
 gUnusedLiquidTexture103 = 0x800907E0; // size:0xC
 gTextureSources = 0x80090B60; // size:0x9B4
-D_800917BC = 0x800917BC; // size:0x1C
+gUnusedLavaTextureIds = 0x800917BC; // size:0x1C
 gThroneImage2 = 0x80091948; // size:0xC
 
 // Objects of the data-only files of the third batch (src/game/data,
@@ -601,7 +604,7 @@ gOptionMaximums = 0x8008FE84; // size:0x17
 gMatchDefaultCharacters = 0x8008FEC4; // size:0x20
 gBotLimitRows = 0x8008FEE4; // size:0x8
 gPauseCooldown = 0x8008FEEC; // size:0x1
-D_80095CC4 = 0x80095CC4; // size:0xF
+gGroundSpritePairDefaults = 0x80095CC4; // size:0xF
 gGroundSpriteTextureInfo = 0x80095CE0; // size:0x2B2
 gPipeStreamPointLifetimes = 0x8009FC84; // size:0x6
 gPipeStreamCapacities = 0x8009FC8C; // size:0xC
@@ -642,23 +645,24 @@ gSurfaceSplashRipples = 0x800A925C; // size:0xC
 // Objects no code reads (docs/evidence/data-layout/game_unread_data.md): the
 // disassembly alone has no symbol for them. Sizes are those of the definitions.
 D_800848C0 = 0x800848C0; // size:0x10
-D_80085CE0 = 0x80085CE0; // size:0x1A0
+gTextLatin1AccentGlyphs = 0x80085CE0; // size:0x1A0
 gUnusedDecimalLineFormat = 0x80088530; // size:0x4
 D_800888F0 = 0x800888F0; // size:0x10
 D_80088B70 = 0x80088B70; // size:0x10
-D_80088C70 = 0x80088C70; // size:0x20
+// ECTS light settings. Evidence: docs/evidence/names/unused_table_values_names.md
+gDirectionalLightPresetCopies = 0x80088C70; // size:0x20
 D_80089200 = 0x80089200; // size:0x34
 D_800895C0 = 0x800895C0; // size:0x10
 D_80099100 = 0x80099100; // size:0x20
 D_80099120 = 0x80099120; // size:0x20
-D_8009A210 = 0x8009A210; // size:0x10
-D_8009A324 = 0x8009A324; // size:0x84
-D_8009A3A8 = 0x8009A3A8; // size:0x84
+gMathOctantAngleCodes = 0x8009A210; // size:0x10
+gMathAtanDegrees = 0x8009A324; // size:0x84
+gMathScaledTangent = 0x8009A3A8; // size:0x84
 D_800A00E0 = 0x800A00E0; // size:0x20
 gFlareBeamUnusedColors = 0x800A51D0; // size:0x28
 gBeamUnusedColorCopy = 0x800A6470; // size:0x28
 D_800A6C80 = 0x800A6C80; // size:0x11
-D_800A6DF0 = 0x800A6DF0; // size:0xF
+gColorRgbSwatches = 0x800A6DF0; // size:0xF
 
 // The overlay's own copies of three library data sections (config/game/us-sdk.ld).
 // Evidence: docs/evidence/data-layout/game_unread_data.md
@@ -9696,3 +9700,363 @@ mp3_init_playback = 0x15016170; // type:func
 g_Mp3Vars = 0x800E0D80;
 n_eqpower = 0x8002BC10;
 actor_resolve_object_link_stub = 0x1504AEF4; // type:func
+
+// Sky rendering, visibility and sprite defaults. Evidence: docs/evidence/names/scene_buffers_and_sprite_defaults_names.md
+gLevelModelSecondaryRegions = 0x800B0E20;
+gSkyData = 0x800DBE80;
+gVisibilityVertexTests = 0x800D35E8;
+gVisibilityFarClipLimit = 0x800D3670;
+sky_emit_visible_points = 0x150FB4C0; // type:func
+visibility_copy_side_tested_triangles = 0x150A515C; // type:func
+gVisibilityUnusedCopyPassValue = 0x8009F690;
+visibility_filter_level_list = 0x150A5378; // type:func
+visibility_copy_marked_triangles = 0x150A5708; // type:func
+visibility_point_outcode = 0x150A5AB8; // type:func
+gGroundSpriteSlotPairs = 0x800DDC20;
+gParticleSquareUnusedValues = 0x8008CBF4;
+light_entry_passes_filter = 0x15161238; // type:func
+
+// Timed actor joint motion and stun scripts. Evidence: docs/evidence/names/actor_joint_timers_and_stun_scripts_names.md
+actor_event_time_first_joint = 0x150730A4; // type:func
+actor_script_set_stun_end_key = 0x150764C8; // type:func
+
+// Visibility rows and shadow receivers. Evidence: docs/evidence/names/visibility_rows_and_shadow_receivers_names.md
+visibility_index_rows = 0x150183D0; // type:func
+visibility_build_decode_tree = 0x15018500; // type:func
+view_test_box_current_return = 0x150A6354; // type:func
+gViewBoxExtentScale = 0x8009F6A0;
+collision_list_objects_at_xz = 0x150A6500; // type:func
+shadow_emit_level_receivers = 0x150A5B90; // type:func
+shadow_emit_placed_receivers = 0x150A5E44; // type:func
+shadow_transform_receiver_vertex = 0x150A613C; // type:func
+
+// Event script stack and native dispatch. Evidence: docs/evidence/names/event_vm_dispatch_names.md
+gEventOperandCountsPlusOne = 0x80087358;
+gEventPushedWordCount = 0x800D3844;
+gEventCallResult = 0x800D3848;
+gEventCallResultAddress = 0x800D384C;
+gEventInterpreterFrame = 0x800D3858;
+gEventScriptStack = 0x800D3860;
+gEventNativeFunctions = 0x800886A4;
+gEventNative3Handlers = 0x80088420;
+gEventNative4Handlers = 0x8008845C;
+event_query_class_12_stub = 0x1509F800; // type:func
+event_command_class_12_syscall = 0x1509F818; // type:func
+event_native_4_class_15_noop = 0x1509DFB4; // type:func
+event_match_command_8_stub = 0x1508C194; // type:func
+
+// Vertex waves, upright sprites and pixel masks. Evidence: docs/evidence/names/vertex_waves_and_pixel_masks_names.md
+vertex_wave_heights_per_vertex = 0x150A6FA0; // type:func
+vertex_wave_heights = 0x150A70C0; // type:func
+vertex_wave_colours = 0x150A71C8; // type:func
+vertex_wave_colours_per_vertex = 0x150A7360; // type:func
+vertex_wave_normals_per_vertex = 0x150A751C; // type:func
+vertex_wave_cosine = 0x150A76F0; // type:func
+upright_sprite_draw = 0x150A6860; // type:func
+colour_copy_green_to_rgb = 0x150B1DB0; // type:func
+gColourGreenMask = 0x8009F8D0;
+gColourGreenAlphaMask = 0x8009F8D8;
+memory_fill_bytes = 0x150A7770; // type:func
+
+// Animation pose arrays and matrix helpers. Evidence: docs/evidence/names/animation_pose_work_arrays_names.md
+animation_copy_parent_matrix = 0x150A81A0; // type:func
+animation_finish_joint_matrices = 0x150A94DC; // type:func
+gAnimationFirstMatrix = 0x80088540;
+gAnimationMatrixCursorAddress = 0x80088544;
+gAnimationJointTable = 0x80088548;
+gAnimationJointHandlers = 0x80088584;
+gAnimationUnpackedTranslations = 0x8008854C;
+gAnimationClipOffset = 0x80088550;
+gAnimationRootTravel1024 = 0x80088554;
+gAnimationClipTravel = 0x80088558;
+gAnimationFirstPoseTravel = 0x8008855C;
+gAnimationWrapTravel = 0x80088560;
+gAnimationBlendStoredFrames = 0x80088564;
+gAnimationTranslationEnd = 0x80088568;
+gAnimationUnpackedScales = 0x8008856C;
+gAnimationPoseAngles = 0x80088570;
+gAnimationPoseScales = 0x80088574;
+gAnimationPoseTranslations = 0x80088578;
+gAnimationFirstSlotYaw = 0x8008857C;
+gAnimationStoredFrameWeight = 0x80088580;
+matrix_set_scaled_rotation = 0x150A9B0C; // type:func
+gMatrixScaledRotationRadiansPerDegree = 0x8009F6D0;
+gMatrixFixedRotationRadiansPerDegree = 0x8009F6B0;
+gMatrixRotationRadiansPerDegree = 0x8009F6C0;
+matrix_transform_point_finish_w = 0x150A7A14; // type:func
+matrix_scale_fixed = 0x150A7C10; // type:func
+gAnimationSineZero = 0x150A9C3C; // type:label
+gAnimationSineTail = 0x150A9C40; // type:label
+
+// Box, ledge and ray tests. Evidence: docs/evidence/names/box_triangle_tests_names.md
+collision_box_face_outcode = 0x150AA470; // type:func
+collision_box_edge_outcode = 0x150AA4D0; // type:func
+collision_box_corner_outcode = 0x150AA5A8; // type:func
+collision_box_segment_outcode = 0x150AA644; // type:func
+collision_triangle_rejects_point = 0x150AA814; // type:func
+gCollisionTriangleBoundsMargin = 0x8009F6E0;
+collision_store_triangle_plane = 0x150AA9A0; // type:func
+collision_box_rejects_loaded_triangle = 0x150AAA20; // type:func
+collision_box_rejects_triangle_by_value = 0x150AAD98; // type:func
+actor_finish_ledge_search = 0x150AC9B0; // type:func
+gLedgeAngleAndNormalLimits = 0x8009F6F0; // size:0x8
+gLedgeVerticalSlope = 0x8009F6F8;
+gLedgeHangDistanceSquared = 0x8009F6FC;
+gLedgeRadiansToDegrees = 0x8009F700;
+collision_ray_test_triangle = 0x150AD364; // type:func
+
+// Word transforms and a fixed spin loop. Evidence: docs/evidence/names/word_transforms_names.md
+level_xor_pi_word = 0x15002FA0; // type:func
+zone_offset_pi_word = 0x150A1040; // type:func
+projectile_offset_pi_address = 0x150C3D48; // type:func
+menu_invert_dma_offset = 0x151DDB94; // type:func
+task_add_gas_mask_offset = 0x1509C414; // type:func
+delay_spin_fixed_count = 0x1504129C; // type:func
+
+// Sine approximation and random number state. Evidence: docs/evidence/names/sine_reduction_and_random_state_names.md
+gPlacedObjectRadiansPerDegree = 0x8009F680;
+gCosinePhaseShift = 0x8009F710;
+gSineDirectCoeff9 = 0x8009F714;
+gSineDirectCoeff7 = 0x8009F718;
+gSineDirectCoeff5 = 0x8009F71C;
+gSineDirectCoeff3 = 0x8009F720;
+gSineReciprocalPi = 0x8009F724;
+gSineReductionPi = 0x8009F728;
+gSineReductionTail = 0x8009F72C;
+gSineReducedCoeff9 = 0x8009F730;
+gSineReducedCoeff7 = 0x8009F734;
+gSineReducedCoeff5 = 0x8009F738;
+gSineReducedCoeff3 = 0x8009F73C;
+gRandomState = 0x800885B0;
+gRandomFractionScale = 0x8009F740;
+
+// Internal addresses in collision tests. Evidence: docs/evidence/names/collision_loop_and_hook_labels_names.md
+collision_next_level_triangle = 0x150A3B88; // type:label
+collision_next_placed_triangle = 0x150A44DC; // type:label
+collision_next_actor_triangle = 0x150A5070; // type:label
+ledge_setup_actor_box = 0x150AB40C; // type:label
+push_out_setup_swept_box = 0x150AB4A8; // type:label
+collision_after_move_direction = 0x150AB5C8; // type:label
+ledge_start_facing_search = 0x150AB60C; // type:label
+push_out_test_triangle = 0x150AB988; // type:label
+push_out_finish_move = 0x150AC2AC; // type:label
+
+// Effect cleanup callbacks and the cutscene text option. Evidence: docs/evidence/names/effect_cleanup_and_cutscene_text_names.md
+gEffectDestroyCallbacks = 0x8008B4D0;
+gEffectReleaseCallbacks = 0x8008B4D4;
+gCutsceneTextEnabled = 0x800E0BF4;
+
+// Float literals in object physics and effects. Evidence: docs/evidence/names/game_float_literals_names.md
+gPlacedGroundMinY = 0x800959D0;
+gPlacedGroundMaxY = 0x800959D4;
+gDetachedPartSpinRetention = 0x80098928;
+gDetachedPartHorizontalRetention = 0x8009892C;
+gGravitySubstep = 0x800994DC;
+gGravityRemainderHalfStep = 0x800994E0;
+gGravityBlockHalfStep = 0x800994E4;
+gAirBubbleHeightWaveScale = 0x8009DD20;
+gAirBubbleWidthWaveScale = 0x8009DD24;
+gBloodBubble4HorizontalScale = 0x800A041C;
+gBloodBubble5HorizontalScale = 0x800A045C;
+gSubmergedBubbleHorizontalScale = 0x800A8FF4;
+gLightningTrailWidth = 0x800A1854;
+gFlameCircleShrinkRate = 0x800A57B0;
+gFlameCircleGrowthRate = 0x800A57B4;
+gFlameCircleMaxWidth = 0x800A57B8;
+gFlameCircleMinWidth = 0x800A57BC;
+gFlameCircleMaxHeight = 0x800A57C0;
+gFlameCircleMinHeight = 0x800A57C4;
+gFlameCirclePeakHeight = 0x800A57C8;
+gFlameColumnBaseRate = 0x800A8DA0;
+gFlameColumnRateRange = 0x800A8DA4;
+gFlameColumnBaseGravity = 0x800A8DA8;
+gFlameColumnGravityRange = 0x800A8DAC;
+
+// Actor array addresses and hit position. Evidence: docs/evidence/names/actor_indices_and_hit_position_names.md
+gActorsByLastHitIndex = 0x800B2CD0;
+gActorAnimationByOneBasedIndex = 0x800CC028;
+gActorSpawnRecordByOneBasedIndex = 0x800CC0E8;
+gActorFirstYVelocity = 0x800CC2F0;
+gActorFirstGravity = 0x800CC2F4;
+gActorFirstCounter3 = 0x800CC351;
+gActorFirstFallStartY = 0x800CC49C;
+gActorFirstPlatformIndexPlusOne = 0x800CC544;
+gActorFirstUniqueId = 0x800CC30B;
+gActorFirstChildSelector = 0x800CC37B;
+gActorFirstChildFlags = 0x800CC3D1;
+gActorFirstPlayerIndex = 0x800CC3F7;
+gActorFirstCollisionRadius = 0x800CC3B4;
+gActorFirstCollisionHalfHeight = 0x800CC3B6;
+gActorFirstCollisionCenterY = 0x800CC3B8;
+gActorHitPositionX = 0x800CC2C0;
+gActorHitPositionY = 0x800CC2C4;
+gActorHitPositionZ = 0x800CC2C8;
+
+// Array offsets and frame buffers. Evidence: docs/evidence/names/array_loops_and_packet_offsets_names.md
+gFirstWatchedFlagsLowWord = 0x800C3A64;
+gWatchedFlagsFromSecondEntry = 0x800C3A68;
+gModelResourceUsersEnd = 0x800DC63A;
+gAmbientLightColorEnd = 0x800DCD23;
+gEmissionPointUsersEnd = 0x800E0964;
+gActor1EmitterElapsedSteps = 0x800DD2A1;
+gActor2EmitterElapsedSteps = 0x800DD2A2;
+gActor3EmitterElapsedSteps = 0x800DD2A3;
+gEepromPifSecondSkipByte = 0x800E0A31;
+gDisplayListBuffer1 = 0x800BE9CC;
+gActorMatrixBuffer1 = 0x800C3E84;
+
+// Bot state shared with event scripts. Evidence: docs/evidence/names/bot_script_state_names.md
+gBotAimTickThresholds = 0x800872F0;
+
+// Camera modes, effect cleanup and tuning defaults. Evidence: docs/evidence/names/camera_effect_entry_points_names.md
+camera_before_swim_mode_noop = 0x1512C200; // type:func
+camera_distance_timer_stub = 0x1512C47C; // type:func
+camera_mode_400000_noop = 0x1512D380; // type:func
+camera_view_matrix_noop = 0x1512D368; // type:func
+damage_stages_before_free_noop = 0x150F9788; // type:func
+cutscene_after_path_measure_noop = 0x150238D0; // type:func
+tumbling_strip_pass_display_list = 0x1517A394; // type:func
+tuning_define_default = 0x151422F8; // type:func
+
+// Level and controller initialization hooks. Evidence: docs/evidence/names/level_and_serial_hooks_names.md
+serial_after_pad_setup_noop = 0x15007644; // type:func
+level_effect_reset_noop = 0x15012770; // type:func
+player_init_mask_noop = 0x1501748C; // type:func
+level_after_fog_init_noop = 0x1502AAF0; // type:func
+level_before_model_load_noop = 0x1502AAF8; // type:func
+level_before_scene_groups_noop = 0x150039B0; // type:func
+scenery_before_texture_scroll_noop = 0x15165F70; // type:func
+level_after_scenery_noop = 0x1501C860; // type:func
+actor_after_visibility_noop = 0x1501C870; // type:func
+level_after_reflection_queue_noop = 0x1515D6C8; // type:func
+
+// Level, menu and player input resets. Evidence: docs/evidence/names/level_and_title_resets_names.md
+collision_reset_actor_width_offset = 0x15044370; // type:func
+gActorCollisionWidthOffset = 0x800CBD9C;
+text_reset_level_state = 0x15015910; // type:func
+gMenuIdleTicks = 0x8008FE24;
+menu_reset_on_level_load = 0x151E562C; // type:func
+gPlayerBlockZMovement = 0x800CC2B1;
+
+// Unread tables and a directional light preset. Evidence: docs/evidence/names/unused_table_values_names.md
+gTwinGunMirroredPointPairs = 0x800AAB80;
+gLightningWidePointPair = 0x800A1608;
+gTaskUnusedBurnTheBatsList1 = 0x8009E5F0;
+gTaskUnusedBurnTheBatsList2 = 0x8009E614;
+
+// HUD and menu drawing and texture IDs. Evidence: docs/evidence/names/runtime_texture_ids_names.md
+gScrollRightTextureId = 0x1C0;
+gScrollWrongTextureId = 0x2C1;
+gPauseScoreEyesClosedId = 0x507;
+gPauseScoreEyesOpenId = 0x508;
+gPauseContinueLeftId = 0x7D3;
+gPauseContinueRightId = 0x7D4;
+gPauseNoDarkId = 0x7F1;
+gPauseNoLitId = 0x7F2;
+gPauseCashIconId = 0x7F6;
+gSaveFrameCornerId = 0x7FB;
+gPauseQuitFirstId = 0x7FC;
+gPauseRestartFirstId = 0x80E;
+gPauseYesDarkId = 0x82F;
+gPauseYesLitId = 0x830;
+gResultPlayerNumbersId = 0x843;
+gBootNintendoLogoFirstId = 0x85D;
+gJoinPurpleMarkerId = 0x87B;
+gHudClockAndGraveId = 0x887;
+gResultSkullAndTargetId = 0x888;
+gJoinMultiFirstId = 0x88C;
+gPauseHeadingFirstId = 0x891;
+gBootRareLogoId = 0x89C;
+gScrollingOverlayTextureId = 0xA48;
+gMatchMapTextureId = 0xCF1;
+gMatchAlternateMapTextureId = 0xCF2;
+gPlayerOutSkullId = 0xD0F;
+gTeamScoreIconsFirstId = 0xD10;
+gMatchCrossTextureId = 0xD13;
+gMatchDigitSheetId = 0xD14;
+gHudIconSheetsFirstId = 0xD16;
+gTimerDigitsFirstId = 0x11AD;
+gSkyHarbourColumn2Row4Id = 0x1647;
+gSkyHarbourColumn2Row5Id = 0x1648;
+gSkyHarbourColumn3Row4Id = 0x1653;
+gSkyHarbourColumn3Row5Id = 0x1654;
+gSkyHarbourReturnFirstId = 0x1673;
+gHudLayoutMeasureWidth = 0x800CBD6F;
+
+// ROM offsets and physical matrix addresses. Evidence: docs/evidence/names/rom_and_physical_addresses_names.md
+gGraphicsMicrocodeRomBase = 0x2D4B0;
+gSpawnDefaultPrefixRomStart = 0x1A33F0;
+gSpawnMatchPrefixRomStart = 0x1A34E0;
+gFlatAssetRomStart = 0x1A37E0;
+gAssetDirectoryRomStart = 0xAB1950;
+gMatrixIdentityPhysical = 0x89470;
+gActorModelIdentityPhysical = 0xC3E98;
+
+// Camera values and fog ranges. Evidence: docs/evidence/names/view_and_fog_ranges_names.md
+gFogSecondaryStart = 0x800DD2EE;
+gFogSecondaryEnd = 0x800DD2EA;
+gViewValueByPitchSign = 0x800D3674;
+
+// Fixed and scaled effect presets. Evidence: docs/evidence/names/effect_preset_calls_names.md
+effect_forward_fixed_preset = 0x151A0E40; // type:func
+effect_forward_fixed_preset_copy = 0x151A0F28; // type:func
+effect_forward_scaled_preset = 0x151A1010; // type:func
+effect_preset_noop = 0x151A11CC; // type:func
+
+// Wave and collision return points. Evidence: docs/evidence/names/wave_and_collision_entries_names.md
+collision_next_unfiltered_triangle = 0x150A4AF4; // type:label
+vertex_wave_after_phase_cos = 0x150A75BC; // type:label
+vertex_wave_after_phase_sin = 0x150A75F0; // type:label
+vertex_wave_after_tilt_cos = 0x150A760C; // type:label
+vertex_wave_after_tilt_sin = 0x150A7624; // type:label
+vertex_wave_after_direction_cos = 0x150A763C; // type:label
+vertex_wave_after_direction_sin = 0x150A7654; // type:label
+ledge_test_triangle = 0x150AC480; // type:label
+
+// Page table shared with main. Evidence: docs/evidence/names/tlb_page_pool_names.md
+gGamePageTable = 0x80043B40;
+
+// Level message loop. Evidence: docs/evidence/names/hardware_init_and_registers_names.md
+gSchedulerLockupCountdownPaused = 0x8002AC60;
+gSchedulerLockupCountdown = 0x8002AC64;
+
+// Actor fragment profiles, turn animation sets and thrown object moves. Evidence: docs/evidence/names/actor_table_elements_names.md
+gTedizFragments = 0x800A3FF8;
+gUgaAndPunkFragments = 0x800A4018;
+gHatVillagerFragments = 0x800A4028;
+gBonnetVillagerFragments = 0x800A4038;
+gDressZombieFragments = 0x800A4058;
+gSuitZombieFragments = 0x800A4068;
+gBroadTedizFragments = 0x800A40C8;
+gModel171Fragments = 0x800A40F8;
+gTurnSet0MiddleLimit = 0x80099A3E;
+gTurnSet0UpperLimit = 0x80099A43;
+gThrowExplosionMove = 0x80099AD1;
+
+// ROM base and task loader address. Evidence: docs/evidence/names/rom_base_and_task_entry_names.md
+osRomBase = 0x80000308;
+osSpTaskLoad = 0x10003330; // type:func
+
+// Power, angles and vectors. Evidence: docs/evidence/names/power_and_vector_math_names.md
+math_exp = 0x1504A2B0; // type:func
+math_natural_log = 0x1504A620; // type:func
+
+// GAME calls into spatial audio. Evidence: docs/evidence/names/game_sound_calls_names.md
+sound_update_position = 0x1000F91C; // type:func
+sound_update_listeners = 0x10011BB8; // type:func
+
+// SDK queue, PI and heap calls in GAME. Evidence: docs/evidence/names/sdk_game_queue_and_pi_calls_names.md
+osCreateMesgQueue = 0x10023790; // type:func
+osRecvMesg = 0x10023440; // type:func
+osSetEventMesg = 0x100237C0; // type:func
+osPiReadIo = 0x151EF040; // type:func
+alHeapDBAlloc = 0x10012844; // type:func
+
+// Main routines called from GAME. Evidence: docs/evidence/names/game_main_runtime_calls_names.md
+sqrtf_runtime = 0x10026530; // type:func
+osPfsInit_runtime = 0x10027660; // type:func
+exception_raise_syscall_runtime = 0x10007DA0; // type:func
+
+// Collision branch targets. Evidence: docs/evidence/names/collision_shared_branches_names.md
+collision_check_triangle_bounds = 0x150A3BAC; // type:label
+ledge_restore_search_frame = 0x150AC2D8; // type:label

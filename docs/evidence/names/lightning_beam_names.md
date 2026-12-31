@@ -25,8 +25,8 @@ updates read that flag.
 reaches the [handler](../../../src/game/game_11CC60.c)
 through the mapping of set 7 to event index 5. The stop packet
 contains the actor pointer, unique ID and slot in that order.
-D_800A1608 has no reader to distinguish its role. Its two
-positions retain their address label.
+The [wider pair of points](unused_table_values_names.md#mirrored-points)
+has no known reader. The name describes its shape and location.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

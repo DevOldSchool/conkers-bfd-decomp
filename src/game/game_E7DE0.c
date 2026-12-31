@@ -11,7 +11,7 @@
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
 
-s32 haybot_get_ground_effect_point(f32 *out, Actor *actor, Game71820Hit *ground, s32 eventParam) {
+s32 haybot_get_ground_effect_point(f32 *out, Actor *actor, CollisionSurfaceHit *ground, s32 eventParam) {
     f32 position[3];
     f32 groundY;
 
@@ -35,7 +35,7 @@ s32 hay_covered_haybot_select_ground_effect(s32 effectKind, s32 actor) {
     return 9;
 }
 
-s32 haybot_get_ground_effect_point(f32 *, Actor *, Game71820Hit *, s32);
+s32 haybot_get_ground_effect_point(f32 *, Actor *, CollisionSurfaceHit *, s32);
 u8 camera_shake_unless_in_zone(s32, s32);
 void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 /* The raw caller supplies two additional words beyond the consumed prefix. */
@@ -43,7 +43,7 @@ f32 random_fraction();
 
 void hay_covered_haybot_ground_effect(Actor *actor, u8 eventParam, s32 timer) {
     f32 position[3];
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
     s32 angle;
     u8 found;
 

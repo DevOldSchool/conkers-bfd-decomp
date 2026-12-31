@@ -251,9 +251,9 @@ s32 cutscene_spray_fade(TrailEffect *trail) {
     return 1;
 }
 
-s32 arc_point_cutscene_spray(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
-                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 eventKey) {
+s32 arc_point_cutscene_spray(s32 arcMode, s32 pointIndex, f32 x, f32 y, f32 z,
+                   s32 originXBits, s32 originYBits, s32 originZBits, s32 angle, s32 baseAngle,
+                   s32 radiusBits, s32 userParam, s32 userValueBits, s32 userData, u8 eventKey) {
     CutsceneTrailBurst packet;
 
     packet.positionAndMotion[0] = x;
@@ -307,9 +307,9 @@ s32 arc_point_cutscene_spray(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
 
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 
-s32 arc_point_cutscene_drops(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
-                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 eventKey) {
+s32 arc_point_cutscene_drops(s32 arcMode, s32 pointIndex, f32 x, f32 y, f32 z,
+                   s32 originXBits, s32 originYBits, s32 originZBits, s32 angle, s32 baseAngle,
+                   s32 radiusBits, s32 userParam, s32 userValueBits, s32 userData, u8 eventKey) {
     CutsceneDropBurst spawn;
 
     spawn.position[0] = x;
@@ -394,7 +394,7 @@ void blood_trail_emit_drop_kind_6(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 ar
     liquid_drop_create(sp6C, sp60, 6, (sp4C * 0.27f) + -0.31f,
                    (sp50 & 0xF) + 0x19, (sp54 % 101U) + 0x9B,
                    (random_float * 119.0f) + 129.0f, 0, 1.0f, 1.0f,
-                   1, 0, 1, 0, arg6->unk_0C,
+                   1, 0, 1, 0, arg6->eventKey,
                    arg6->link.group);
 }
 typedef struct DiscFlameParams {
@@ -910,11 +910,11 @@ void actor_update_spinning_projectile(Actor *actor) {
         actor_remove((u8 *)actor, 1);
     }
 }
-s32 func_150C3D48(s32 arg0) {
-    return arg0 + 0xEDCBA988;
+u32 projectile_offset_pi_address(u32 address) {
+    return address + 0xEDCBA988;
 }
 void memory_free(void *);
-void func_151EF040(s32, s32 *);
+s32 osPiReadIo(u32, u32 *);
 void particle_sprite_scatter_upward(s32, s32, s32, s32, f32, u8, s32);
 void model_fragment_scatter(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
 void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
@@ -922,8 +922,8 @@ void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s
                              s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 
 void projectile_emit_impact(Actor *actor) {
-    s32 check;
-    void (*readCode)(s32, s32 *);
+    u32 check;
+    s32 (*readCode)(u32, u32 *);
     u32 *code;
     LightSettings light;
     s32 position[3];
@@ -933,8 +933,8 @@ void projectile_emit_impact(Actor *actor) {
                   (s16)(s32)actor->z_position, 0x578, 0x500, 0x320,
                   0x4B0, 0x200, 0x200, 0x1E, 1, 0, 255, 0);
     check = 0xC23459B8;
-    readCode = func_151EF040;
-    readCode(func_150C3D48(0xC23459B8), &check);
+    readCode = osPiReadIo;
+    readCode(projectile_offset_pi_address(0xC23459B8), &check);
     if (check != 0x0330C820) {
         code = (u32 *)memory_free;
         code[0] = 0x03E00008;

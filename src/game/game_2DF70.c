@@ -1,4 +1,5 @@
 #include "types.h"
+#include "rom_range.h"
 #include "game_functions.h"
 #include "globals.h"
 #include "activity_ids.h"
@@ -61,7 +62,7 @@ void sky_init_level(s32 level) {
             gSkyVertices[i][0] = (Vtx *) memory_alloc(count * (2 * sizeof(Vtx)), 1, 2, 0);
             gSkyVertices[i][1] = gSkyVertices[i][0] + count;
         }
-        asset_load_path(&D_800DBE80, 2, 0xD, gSceneHeader->selection);
+        asset_load_path(&gSkyData, 2, 0xD, gSceneHeader->selection);
         if (gMemoryExpanded != 0) {
             for (i = 0; i < 0x168; i++) {
                 flat_asset_load(*gSkyFaceBases[gSceneHeader->selection] + i, NULL, 0x3F, 0);
@@ -74,8 +75,8 @@ void sky_init_level(s32 level) {
             gSkyLoadBeyondLimit = 0;
         }
     } else if (mode == 2) {
-        D_800DBE80 = (void *) memory_alloc(0x1000, 1, 1, 0);
-        table = D_800DBE80;
+        gSkyData = (void *) memory_alloc(0x1000, 1, 1, 0);
+        table = gSkyData;
         switch (gLevel) {
             case LEVEL_W1_BULL_PADDOCK:
             case LEVEL_W1_TRAINING:
@@ -422,7 +423,7 @@ void collision_tree_alloc(void) {
     while (stat & 3) {
         stat = *(volatile u32 *)0xA4600010;
     }
-    check = *(volatile u32 *)(((u32)D_80000308 | 0xB0000D24) | 0xA0000000);
+    check = *(volatile u32 *)(((u32)osRomBase | 0xB0000D24) | 0xA0000000);
     __osPiRelAccess();
     if (check != 0x98CCE31A) {
         size *= 2;
@@ -745,7 +746,7 @@ loop_1:
     }
 }
 s32 asset_load(u32 *, s32, ...);
-void func_150183D0(s16, s32, s32, s32);
+void visibility_index_rows(s16, s32, s32, s32);
 
 void visibility_load_level(void) {
     s32 nodeCount;
@@ -762,7 +763,7 @@ void visibility_load_level(void) {
         gVisibilityStream = 0;
         return;
     }
-    func_150183D0(gVisibilityRowBytes, rowCount, stream, codebook);
+    visibility_index_rows(gVisibilityRowBytes, rowCount, stream, codebook);
     memory_free(codebook);
 }
 
@@ -983,20 +984,20 @@ void collision_set_actor_floor_margin(s32 level) {
     gCollisionActorFloorMargin = 50.0f;
 }
 
-s32 func_15002FA0(s32 arg0) {
-    return arg0 ^ 0xF0F0F0F0;
+s32 level_xor_pi_word(s32 word) {
+    return word ^ 0xF0F0F0F0;
 }
 
 s32 asset_load_relocated(u32 *, s32, s32 *, s32, ...);
 void func_150AD770(void);
-void func_151EF040(s32, s32 *);
+s32 osPiReadIo(u32, u32 *);
 
 void level_load_header(s32 level) {
     Game2DF70SceneRecord *sp3C;
     s32 sp38;
     u32 sp34;
     struct {
-        s32 value;
+        u32 value;
         s32 pad;
     } sp2CState;
     u8 lookupCount;
@@ -1013,8 +1014,8 @@ void level_load_header(s32 level) {
             func_150AD770();
         }
     }
-    func_151EF040(func_15002FA0(0x40F0FAAC), &sp2CState.value);
-    sp2CState.value = func_15002FA0(sp2CState.value);
+    osPiReadIo(level_xor_pi_word(0x40F0FAAC), &sp2CState.value);
+    sp2CState.value = level_xor_pi_word(sp2CState.value);
     if (sp2CState.value != -0x184FF0F7) {
         gSceneHeader->lookupCount = (u8)((u32)gSceneHeader->lookupCount >> 1);
     }

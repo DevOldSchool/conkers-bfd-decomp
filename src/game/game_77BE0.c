@@ -88,7 +88,7 @@ void actors_update(void) {
     s32 i;
     Actor *p;
     s32 result;
-    OSContPad sp5C;
+    OSContPad neutralPad;
     f32 limit;
 
     gActorScriptCheatMode = 0;
@@ -141,8 +141,8 @@ void actors_update(void) {
             if (i < 4) {
                 gActorPad = gPlayerControllers[i];
             } else {
-                bzero(&sp5C, sizeof(OSContPad));
-                gActorPad = &sp5C;
+                bzero(&neutralPad, sizeof(OSContPad));
+                gActorPad = &neutralPad;
             }
         }
         if (p->camera != NULL) {
@@ -245,7 +245,7 @@ void tank_hide_in_first_person(void *);
 void actors_update_late(void) {
     s32 i;
     u8 *p;
-    OSContPad sp48;
+    OSContPad neutralPad;
 
     if (gCutsceneState[0] != 1) {
         for (i = 0; i < 25; i++) {
@@ -259,8 +259,8 @@ void actors_update_late(void) {
                 if (i < 4) {
                     gActorPad = gPlayerControllers[i];
                 } else {
-                    bzero(&sp48, sizeof(OSContPad));
-                    gActorPad = &sp48;
+                    bzero(&neutralPad, sizeof(OSContPad));
+                    gActorPad = &neutralPad;
                 }
             }
             switch (p[4]) {
@@ -815,7 +815,7 @@ void player_update_movement_animation(Actor *actor, s32 requestedAnimation, f32 
                 extension = actor->extension;
             }
             pressed = gActorPad->button & 0x2000;
-            if (pressed == 0 || D_800CC2B1 != 0 || extension->currentAction != 0 ||
+            if (pressed == 0 || gPlayerBlockZMovement != 0 || extension->currentAction != 0 ||
                  (extension->transport & 0xF) == 1) {
                 if (actor->xz_velocity > 4.0f) {
                     extension->dwalk = 0;
@@ -888,7 +888,7 @@ void player_update_movement_animation(Actor *actor, s32 requestedAnimation, f32 
         if (anim != 999) {
             actor_play_animation((u8 *)actor, anim & 0xFFFF, speed, blend, start, 0.0f, 0);
         }
-    } else if (actor->animationId.uh == 0x21 && D_800CC2B1 == 0 && actor->stickSpeed == 0.0f &&
+    } else if (actor->animationId.uh == 0x21 && gPlayerBlockZMovement == 0 && actor->stickSpeed == 0.0f &&
                (gActorPad->button & 0x2000)) {
         actor_play_animation((u8 *)actor, 0x16, 1.5f, 6.0f, 0.0f, 0.0f, 0);
     }
