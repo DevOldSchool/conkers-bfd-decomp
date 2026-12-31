@@ -90,7 +90,7 @@ s32 sound_get_attenuation(s32 x, s32 unusedY, s32 z, f32 rotation,
 
 f32 vector_dot(f32 *, f32 *);
 f32 vector_magnitude(f32 *);
-void func_85049148(f32 *, f32, f32 *);
+void func_85049148(void *, f32, void *);
 s32 sound_get_attenuation(s32, s32, s32, f32, s32, s32, s32, s32, s32,
                   s32 *, s32 *, s32 *);
 

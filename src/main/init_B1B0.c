@@ -553,7 +553,7 @@ s32 music_update_texture_swings(s32 callbackState, s32 player, s32 focusXBits, s
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-s32 func_850A29C8(s32, s32);
+s32 func_850A29C8(u32, u32);
 void sequence_fade_channels(u8, s32, u8, s32);
 void sequence_set_channels_volume(u8, s32, u8);
 
@@ -1030,7 +1030,7 @@ s32 music_sync_reached(u8 mask, SequenceRecordState *record) {
     }
     return mask == 0;
 }
-void func_8507E7E4(void *, u8, u8, s32, s32);
+void func_8507E7E4(Actor *, u8, u8, u16, s32);
 void sequence_play(u8);
 void sequence_pause(u8);
 

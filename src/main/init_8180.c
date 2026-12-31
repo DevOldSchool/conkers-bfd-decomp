@@ -29,8 +29,8 @@ void func_80015550(SequencePlayer *, ALBank *);
 void func_800155A0(AudioSoundConfig *);
 void func_80017870(u8);
 void func_80017944(s32, s32);
-void *func_8502B020(s32 *, s32, ...);
-s32 func_8502B8E0(void *, s32, s32, ...);
+u8 *func_8502B020(s32 *, s32, ...);
+s32 func_8502B8E0(s32, s32, s32, ...);
 s32 asset_get_path_load_size(s32, ...);
 s32 memory_alloc(s32, s32, s32, s32);
 void memory_free(void *);
@@ -67,7 +67,7 @@ void audio_init(void) {
     audio_create_manager(&driverConfig, 0xC, &deviceConfig);
     bankSize = asset_get_path_load_size(2, 0x17, 0);
     bankFile = (ALBankFile *)memory_alloc(bankSize, 0xFF, 2, 0);
-    func_8502B8E0(bankFile, bankSize, 2, 0x17, 0);
+    func_8502B8E0((s32)bankFile, bankSize, 2, 0x17, 0);
     bankAddress = (u32)func_8502B020(0, 2, 0x17, 1);
     waveBase = func_8502B020(0, 2, 0x17, 2);
     func_80012934(bankFile, waveBase, bankAddress);
@@ -113,18 +113,20 @@ void audio_init(void) {
     func_80017944(1, 2);
 }
 
-s32 func_80017A80(SequencePlayer *player);
+/* The two SDK readers use target, uspt and state in the common prefix.
+  * Keep the game view for the extended channels below. */
+ s32 func_80017A80(ALCSPlayer *seqp);
 void func_80017AA0(SequencePlayer *);
 
 void sequence_play(u8 player) {
-    if (func_80017A80(gSequencePlayers[player]) == 0 ||
-        func_80017A80(gSequencePlayers[player]) == 3) {
+    if (func_80017A80((ALCSPlayer *)gSequencePlayers[player]) == 0 ||
+        func_80017A80((ALCSPlayer *)gSequencePlayers[player]) == 3) {
         func_80017AA0(gSequencePlayers[player]);
     }
 }
 
 s32 sequence_get_state(u8 player) {
-    return func_80017A80(gSequencePlayers[player]);
+    return func_80017A80((ALCSPlayer *)gSequencePlayers[player]);
 }
 void func_80017AF0(SequencePlayer *player, void *value);
 
@@ -266,10 +268,10 @@ void sequence_send_control_5c(u8 player, s32 channels, s32 value) {
         }
     }
 }
-s32 func_80017EC0(SequencePlayer *);
+s32 func_80017EC0(ALCSPlayer *seqp);
 
 s32 sequence_get_tempo(u8 player) {
-    return func_80017EC0(gSequencePlayers[player]);
+    return func_80017EC0((ALCSPlayer *)gSequencePlayers[player]);
 }
 void func_80017F10(SequencePlayer *, u8, u8, u8, s32);
 
@@ -306,12 +308,12 @@ s32 sequence_load(u8 player, s32 sequence) {
 
     count = 0;
     func_80018C60(gSequencePlayers[player]);
-    while (func_80017A80(gSequencePlayers[player]) != 0 && count != 2000000) {
+    while (func_80017A80((ALCSPlayer *)gSequencePlayers[player]) != 0 && count != 2000000) {
         count++;
     }
     if (count >= 2000000U) {
         func_80018C60(gSequencePlayers[player]);
-        while (func_80017A80(gSequencePlayers[player]) != 0 && count < 4000000U) {
+        while (func_80017A80((ALCSPlayer *)gSequencePlayers[player]) != 0 && count < 4000000U) {
             count++;
         }
     }

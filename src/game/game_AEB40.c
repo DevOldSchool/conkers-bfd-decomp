@@ -951,7 +951,7 @@ void actor_remove_attachment_set(Actor *actor, s32 setOrEntry) {
         } while (index < (s32)set->count);
     }
 }
-s32 asset_find_rom_address(s32, s32, ...);
+u8 *asset_find_rom_address(s32 *, s32, ...);
 s32 actor_get_animation_model_representative(void *);
 
 /* Semantic role: actor_assign_model.
@@ -985,7 +985,7 @@ void actor_assign_model(s32 arg0, s32 arg1, s32 arg2) {
     }
     state->animationModel = actor_get_animation_model_representative(state);
     if (gModelAnimationRouteCounts[state->animationModel] != 0) {
-        state->unk_58 = (u8 *)asset_find_rom_address(0, 2, 2, state->animationModel);
+        state->unk_58 = asset_find_rom_address(0, 2, 2, state->animationModel);
     }
 }
 void *memory_alloc(s32, s32, s32, s32);

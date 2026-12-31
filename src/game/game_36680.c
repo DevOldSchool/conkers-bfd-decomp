@@ -579,11 +579,11 @@ void zone_ambient_start_effect(s32 arg0) {
 }
 
 void bzero(void *, s32);
-s32 asset_load_path_into(void *, s32, s32, ...);
+s32 asset_load_path_into(s32, s32, s32, ...);
 
 void ground_sprites_load_choices(s32 level) {
     bzero(gGroundSpriteChoices, sizeof(gGroundSpriteChoices));
-    asset_load_path_into(gGroundSpriteChoices, sizeof(gGroundSpriteChoices), 3, 0xC, level, 0xA);
+    asset_load_path_into((s32)gGroundSpriteChoices, sizeof(gGroundSpriteChoices), 3, 0xC, level, 0xA);
     bzero(gGroundSpriteTextures, sizeof(gGroundSpriteTextures));
     bzero(gGroundSpriteFrameAddresses, sizeof(gGroundSpriteFrameAddresses));
 }
@@ -593,7 +593,7 @@ typedef struct Game36680ResourceChoice {
 } Game36680ResourceChoice;
 
 /* The second argument counts variadic resource-path components. */
-void *asset_find_rom_address(s32 *, s32, ...);
+u8 *asset_find_rom_address(s32 *, s32, ...);
 
 void ground_sprites_find_textures(void) {
     s32 i;

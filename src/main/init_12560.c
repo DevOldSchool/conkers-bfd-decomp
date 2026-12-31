@@ -47,7 +47,7 @@ void voice_stop_for_level(s32 arg0) {
         }
     }
 }
-void *func_8502B020(s32 *, s32, ...);
+u8 *func_8502B020(s32 *, s32, ...);
 void func_851F2960(s32, s32);
 void func_851F2DFC(s32, s32);
 void func_851F2E4C(s32, s32);
