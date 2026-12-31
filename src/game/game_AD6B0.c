@@ -13,7 +13,7 @@
 const s32 gLipSyncMorphs[5] = { 0, 1, 2, 3, 4 };
 
 void lip_sync_reset(void) {
-    D_800D1930 = gLipSyncMode = gLipSyncMorphIndex = 0;
+    gLipSyncResetWord = gLipSyncMode = gLipSyncMorphIndex = 0;
 }
 void actor_set_mouth_shape(Actor *, s32, s32);
 s32 voice_read_text(u8 *, s32);

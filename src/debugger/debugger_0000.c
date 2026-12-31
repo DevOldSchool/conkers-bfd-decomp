@@ -808,7 +808,7 @@ s32 debugger_float_is_subnormal_or_nonfinite(f32 value) {
     }
     return 0;
 }
-void func_16001AB0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void debugger_noop(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 /* Initialized state layout: docs/evidence/debugger/us_debugger_source_units.md.

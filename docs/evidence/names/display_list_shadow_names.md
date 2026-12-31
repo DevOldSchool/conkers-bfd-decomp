@@ -18,7 +18,8 @@ The command names below use the F3DEX2 definitions in
 The game packs four triangles into commands with high nibble 1.
 See the [shadow writer](../../../src/game/game_1B1600.c) and the
 [triangle reader](../../../src/game/game_D2570.s). No slot points to
-the empty function at `0x15040A4C`, so it keeps its address name.
+the empty function at `0x15040A4C`. Its [name](empty_entries_and_reset_state.md)
+records that distinction without assigning a command.
 
 | Opcode | Command | Was | Callback |
 | --- | --- | --- | --- |

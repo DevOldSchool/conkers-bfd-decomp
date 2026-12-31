@@ -201,7 +201,7 @@ s32 effect_draw_layer(s32 arg0, s32 layer, s16 view, s32 group) {
                 gEffectCombineMode = 0;
                 gRenderPrimRed = gRenderPrimGreen = gRenderPrimBlue = gRenderPrimAlpha = -1;
                 gRenderEnvRed = gRenderEnvGreen = gRenderEnvBlue = gRenderEnvAlpha = -1;
-                D_800DD1F8 = 0;
+                gEffectListRenderResetHalfword = 0;
                 gRenderGeometryModeSet = 0;
                 gRenderGeometryModeCleared = 0;
                 gRenderPrimMinLevel = -1;

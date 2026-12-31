@@ -666,7 +666,7 @@ void placed_object_update_boiler_lift(PlacedObject *object) {
         object->unk_84.f = speed;
     }
 }
-void func_1511C540(void) {
+void placed_object_behavior_noop(void) {
 
 }
 f32 sinf(f32);                             /* extern */

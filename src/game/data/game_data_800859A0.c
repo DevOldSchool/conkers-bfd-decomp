@@ -32,5 +32,5 @@ Gfx gTextDrawSetupDL[5] = {
 };
 /* Not read: no code or data word refers to these 16 bytes or to the eight after them. Their types are read
  * from the bit patterns only, and they may be one record. */
-f32 D_800859C8[4] = { 4096.0f, 4096.0f, 4096.0f, 4096.0f };
+f32 gTextUnitScales[4] = { 4096.0f, 4096.0f, 4096.0f, 4096.0f };
 u8 D_800859D8[8] = { 16, 31, 0, 0, 0, 0, 0, 0 };

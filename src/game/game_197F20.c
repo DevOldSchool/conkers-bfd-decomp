@@ -644,7 +644,7 @@ void text_box_clamp_to_view(TextBoxEffect *box, f32 *anchorX, f32 *anchorY, f32 
         *anchorY = (s32)*anchorY;
     }
 }
-void func_1516D2D8(void) {
+void text_box_noop(void) {
 
 }
 

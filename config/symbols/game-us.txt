@@ -18,28 +18,38 @@ actor_script_noop_61 = 0x15076600; // type:func size:0x8
 actor_script_noop_113 = 0x15076E48; // type:func size:0x8
 actor_script_shared_noop = 0x1507735C; // type:func size:0x8
 
+// Evidence: docs/evidence/names/empty_entries_and_reset_state.md
 // Registered empty bodies whose original ASM navigation splits disappear when
 // their source units become C ranges. Preserve these boundaries on clean splits.
 // Evidence: docs/evidence/boundaries/game/families/game_raw_reconciled_empty_stub_splits.md
-func_15086C68 = 0x15086C68; // type:func size:0x8
-func_15094E98 = 0x15094E98; // type:func size:0x8
-func_1515BE48 = 0x1515BE48; // type:func size:0x8
-func_1516D2D8 = 0x1516D2D8; // type:func size:0x8
-func_151B5E8C = 0x151B5E8C; // type:func size:0x8
-func_151DE6CC = 0x151DE6CC; // type:func size:0x8
+path_node_noop = 0x15086C68; // type:func
+vertex_noop = 0x15094E98; // type:func
+flat_quad_noop = 0x1515BE48; // type:func
+text_box_noop = 0x1516D2D8; // type:func
+pulsing_model_2_noop = 0x151B5E8C; // type:func
+menu_unassigned_noop = 0x151DE6CC; // type:func
 
 // Unreferenced return-only stubs split from matched parent spans.
 // Evidence: docs/evidence/boundaries/game/mapping/game_unreferenced_return_stub_splits.md
 // Their bodies are already separate empty C definitions; no callback identity is claimed.
-func_15073070 = 0x15073070; // type:func size:0x8
+actor_event_unassigned_noop = 0x15073070; // type:func
 func_1507DB64 = 0x1507DB64; // type:func size:0x8
 // Return-only stubs split from deferred parents whose C reproduced the rest of the span.
 // Evidence: docs/evidence/boundaries/game/mapping/game_unreferenced_return_stub_splits.md#deferred-parent-splits
-func_150045BC = 0x150045BC; // type:func size:0x8
-func_15040A4C = 0x15040A4C; // type:func size:0x8
-func_1516ECA4 = 0x1516ECA4; // type:func size:0x8
-func_15195824 = 0x15195824; // type:func size:0x8
+placed_object_loader_noop = 0x150045BC; // type:func
+display_list_unassigned_noop = 0x15040A4C; // type:func
+particle_sprite_unassigned_noop = 0x1516ECA4; // type:func
+texture_scroll_noop = 0x15195824; // type:func
 func_1513E134 = 0x1513E134; // type:func size:0x8
+
+// Empty bodies in the framebuffer, collision, match, placement and camera units.
+// Evidence: docs/evidence/names/empty_entries_and_reset_state.md
+framebuffer_noop = 0x15040D90; // type:func
+collision_triangle_noop = 0x15044658; // type:func
+match_items_noop = 0x1508E6C8; // type:func
+placed_object_behavior_noop = 0x1511C540; // type:func
+camera_noop = 0x15121C64; // type:func
+
 // Checksum end markers read as addresses by actor_create_death_drips and pulsing_model_2_create.
 // Evidence: docs/evidence/boundaries/game/mapping/game_unreferenced_return_stub_splits.md#checksum-end-marker-split
 collision_tree_alloc_end = 0x15001B08; // type:func size:0x8
@@ -546,12 +556,11 @@ gStartingHealth = 0x8008726C; // size:0x1
 gViewCountsByPlayerState = 0x80087280; // size:0x8
 gTaskNameUnsetText = 0x80087414; // size:0x14
 
-// game_16EE20's .data: nothing names the twelve zero bytes at 0x8008A154, so
-// the disassembly alone would run gActorGroundEffectHandlers on to the colour table; and the
-// colour table is the unit's last object, with four zero bytes of section
-// padding after it.
+// game_16EE20.c keeps twelve bytes between the handlers and palettes.
+// The palettes end four bytes before the end of the section.
+// Evidence: docs/evidence/names/empty_entries_and_reset_state.md
 gActorGroundEffectHandlers = 0x8008A0B4; // size:0xA0
-D_8008A154 = 0x8008A154; // size:0xC
+gRandomColorPaletteAlignment = 0x8008A154; // size:0xC
 gRandomColorPalettes = 0x8008A160; // size:0x6C
 
 gPlacedObjectBehaviors = 0x80088C90; // size:0x42C
@@ -660,7 +669,8 @@ D_80099120 = 0x80099120; // size:0x20
 gMathOctantAngleCodes = 0x8009A210; // size:0x10
 gMathAtanDegrees = 0x8009A324; // size:0x84
 gMathScaledTangent = 0x8009A3A8; // size:0x84
-D_800A00E0 = 0x800A00E0; // size:0x20
+// Evidence: docs/evidence/names/empty_entries_and_reset_state.md
+gGeometryCardinalPoints = 0x800A00E0; // size:0x20
 gFlareBeamUnusedColors = 0x800A51D0; // size:0x28
 gBeamUnusedColorCopy = 0x800A6470; // size:0x28
 D_800A6C80 = 0x800A6C80; // size:0x11
@@ -10075,3 +10085,40 @@ exception_raise_syscall_runtime = 0x10007DA0; // type:func
 // Collision branch targets. Evidence: docs/evidence/names/collision_shared_branches_names.md
 collision_check_triangle_bounds = 0x150A3BAC; // type:label
 ledge_restore_search_frame = 0x150AC2D8; // type:label
+
+// Initialized tables and alignment in the combined C units.
+// Evidence: docs/evidence/names/empty_entries_and_reset_state.md
+gTextUnitScales = 0x800859C8;
+gActorResetWord = 0x80086000;
+gActorRepresentationEntriesAlignment = 0x80086CA4;
+gBotSkillTableAlignment = 0x800872A4;
+gBotSkillFractions = 0x8008730C;
+gEventTableAlignment = 0x80087344;
+gEventHalfwordByteCounts = 0x80087350;
+gSceneGroupCountAlignment = 0x80087378;
+gDebrisDisplayListAlignment = 0x8008AE58;
+
+// Reset stores and layout copies. game_D0F20.s keeps its address labels.
+// Evidence: docs/evidence/names/empty_entries_and_reset_state.md
+gActorDrawPrepResetByte = 0x800C3E70;
+gHudLayoutExtraByte0 = 0x800CBD6C;
+gHudLayoutExtraByte1 = 0x800CBD6D;
+gHudLayoutExtraByte2 = 0x800CBD6E;
+gLipSyncResetWord = 0x800D1930;
+gSaveNewGameMarker = 0x800D2E45;
+gTaskResetBuffer = 0x800D2E50;
+gZoneActorCheckResetWord = 0x800D3278;
+gCollisionTreeQueryResetWord = 0x800D3584;
+gZoneType12Effect3ResetByte = 0x800D987C;
+gBoilerRoomEffectResetByte = 0x800D9921;
+gBoilerRoomEffectResetArray0 = 0x800D9928;
+gBoilerRoomEffectResetArray1 = 0x800D9938;
+gViewColorResetTriplet0 = 0x800D9B84;
+gViewColorResetTriplet1 = 0x800D9B88;
+gViewColorResetByte0 = 0x800D9B8B;
+gViewColorResetByte1 = 0x800D9B8C;
+gEffectListRenderResetHalfword = 0x800DD1F8;
+gEffectsLevelResetByte = 0x800DD404;
+gFlareInitResetByte = 0x800DDD61;
+gMenuTitleAndLevelResetByte = 0x800E0A8C;
+gMatchHudInactiveResetHalfword = 0x800E0C78;

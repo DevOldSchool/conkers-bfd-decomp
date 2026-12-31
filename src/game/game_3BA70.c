@@ -22,11 +22,11 @@ void level_reset_effect_state(void) {
     for (i = 0; i < 20; i++) {
         gEmissionPointUsers[i] = 0;
     }
-    D_800D9921 = 0;
+    gBoilerRoomEffectResetByte = 0;
     gEventEffect2Flag = 0;
     for (j = 0; j < 14; j++) {
-        D_800D9928[j] = 0;
-        D_800D9938[j] = 0;
+        gBoilerRoomEffectResetArray0[j] = 0;
+        gBoilerRoomEffectResetArray1[j] = 0;
     }
     {
         void **p = gDogFishAnimatedQuads;

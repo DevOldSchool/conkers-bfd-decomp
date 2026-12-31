@@ -376,7 +376,7 @@ void menu_update_in_play(void) {
         }
     }
 }
-void func_151DE6CC(void) {
+void menu_unassigned_noop(void) {
 
 }
 void level_request_change(s32, s32, s32, s32, s32);
@@ -416,7 +416,7 @@ void menu_start_title(void) {
     gMenuTicks = 0;
     gMenuPulse = 0;
     gMenuPulseFalling = 0;
-    D_800E0A8C = 0;
+    gMenuTitleAndLevelResetByte = 0;
     gMenuIgnoreFrames = 2;
     menu_open_title();
 }
@@ -3206,8 +3206,8 @@ void menu_update_pulse(void) {
 }
 
 void menu_reset_on_level_load(void) {
-    if (D_800E0A8C != 0) {
-        D_800E0A8C = 0;
+    if (gMenuTitleAndLevelResetByte != 0) {
+        gMenuTitleAndLevelResetByte = 0;
     }
 }
 

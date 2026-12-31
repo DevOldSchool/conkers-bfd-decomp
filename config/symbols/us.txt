@@ -36,7 +36,13 @@ func_16001A64 = 0x16001A64; // type:func size:0x8
 // Empty function of the scheduler object 0x50A0:0x5570; nothing calls it, so
 // splat merged it into reset_init. See
 // docs/evidence/boundaries/main/main_unassigned_code_owners.md.
-func_80005298 = 0x80005298; // type:func size:0x8
+scheduler_noop = 0x80005298; // type:func
+
+// Empty bodies in init_38C0.c, init_39B0.c and debugger_0000.c.
+// Evidence: docs/evidence/names/empty_entries_and_reset_state.md
+debugger_noop = 0x16001AB0; // type:func
+main_variadic_noop = 0x800038C0; // type:func
+main_bare_noop = 0x800039B0; // type:func
 
 // Debugger formatter payloads and compiler alignment: docs/evidence/debugger/debugger_printf_rodata.md
 gDebuggerFormatSpaces = 0x16003C70; // size:0x21

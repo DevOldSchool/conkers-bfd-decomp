@@ -22,7 +22,7 @@ void save_start_new_game(void) {
     } while (index < 69);
     gCheckpointLevel = LEVEL_W5_THRONE_ROOM;
     gPlaySeconds = 0;
-    D_800D2E45 = 1;
+    gSaveNewGameMarker = 1;
 }
 void osWritebackDCacheAll(void);
 s32 osEepromWrite(OSMesgQueue *, u8, u8 *);

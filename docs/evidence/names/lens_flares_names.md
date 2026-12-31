@@ -9,7 +9,8 @@ These US names await review.
 switch and a position from the scene header enable the initial
 kind 0 node with flags 3. Bit 1 selects level projection and
 bit 2 also drives the white overlay. The adjacent byte
-D_800DDD61 is cleared, but no use establishes its purpose.
+[gFlareInitResetByte](empty_entries_and_reset_state.md) clears even
+when the scene disables flares. No reader establishes its purpose.
 
 [Flare beam cleanup](../../../src/game/game_16DC80.c) releases
 the attached node at offset 0x154 before the callback selected

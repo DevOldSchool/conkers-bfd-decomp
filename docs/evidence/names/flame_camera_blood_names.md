@@ -1085,5 +1085,5 @@ The code tells what these do only in part, so they keep their address names:
   `func_151D8FE0`, `func_151D97A8` to `func_151D9B34` and `func_151DB004` to
   `func_151DB4CC`: they differ only in the texture they return;
 - the empty functions `func_15128680`, `func_1512C200`, `func_1512C47C`,
-  `func_1512D368`, `func_1512D380`, `func_15121C64`,
+  `func_1512D368`, `func_1512D380`,
   `func_150F9788`, `func_1519EF70`, `func_151AB920` and `func_151949E0`.

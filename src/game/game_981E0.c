@@ -3644,7 +3644,7 @@ void actor_event_set_sight_delay(void) {
     gActorCurrent->sightDelay = (s16)gActorEventParameter;
 }
 
-void func_15073070(void) {
+void actor_event_unassigned_noop(void) {
 }
 void actor_event_shake_camera(void) {
     camera_shake(0, gActorEventParameter, 1);

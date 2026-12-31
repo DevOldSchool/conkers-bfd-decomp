@@ -384,8 +384,8 @@ DisplayListEffectMatrix gDisplayListEffectIdentityMatrix = { {
     0.0f, 0.0f, 0.0f, 1.0f,
 } };
 
-/* Unreferenced by native code; eight zero bytes before the geometry lists. */
-s32 D_8008AE58[] = { 0, 0 };
+/* Aligns the debris geometry lists in this combined unit. */
+s32 gDebrisDisplayListAlignment[] = { 0, 0 };
 
 Gfx gDebrisBipyramidDL[] = {
     gsDPPipeSync(),

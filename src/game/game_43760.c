@@ -10,7 +10,7 @@ void bzero(void *arg0, s32 arg1);
 
 void actors_reset(void) {
     bzero(gActors, 0x4F4C);
-    D_80086000 = 0;
+    gActorResetWord = 0;
 
     if (gPlayerState.viewMode == 2) {
         *(u8 *)&gActorResetViewMode = 2;

@@ -101,5 +101,5 @@ void camera_turn_to_yaw(Game14EE80State *camera, f32 targetYaw, s32 arg2, f32 di
                   velocityGain, camera->field_7B4);
     camera->field_39C = camera->field_37C * 0.017453292f;
 }
-void func_15121C64(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void camera_noop(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }

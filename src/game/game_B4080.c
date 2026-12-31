@@ -18,8 +18,8 @@
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 RaceEntry *gRaceEntries = NULL;
-/* Unreferenced by native code; three zero words. */
-s32 D_800872A4[] = { 0, 0, 0 };
+/* Aligns the first bot skill table after the race entry pointer. */
+s32 gBotSkillTableAlignment[] = { 0, 0, 0 };
 /* Five-entry tables indexed by gBotSkill. */
 f32 gBotPlayerCostScales[] = { 1.5f, 1.2f, 0.8f, 0.4f, 0.15f };
 s16 gBotNodeAimThresholds[] = { -1, -1, 600, 240, 0 };
@@ -30,7 +30,7 @@ s8 gBotAccuracyChances[] = { 10, 20, 50, 80, 100 };
 s8 gBotAimTickThresholds[] = { 30, 25, 20, 15, 15 };
 f32 gBotAimRates[] = { 0.05f, 0.1f, 0.125f, 0.25f, 1.0f };
 /* Unreferenced by native code. */
-f32 D_8008730C[] = { 0.0f, 0.025f, 0.05f, 0.075f, 0.0f };
+f32 gBotSkillFractions[] = { 0.0f, 0.025f, 0.05f, 0.075f, 0.0f };
 /* Three ranges for each gBotSkill value. */
 s16 gBotFireDelays[] = {
     900, 300, 80,
@@ -55,7 +55,7 @@ f32 path_nodes_get_distance(s32 first, s32 second) {
     dz = (f32) (gPathNodes[first].pos[2] - gPathNodes[second].pos[2]);
     return sqrtf((dx * dx) + (dy * dy) + (dz * dz));
 }
-void func_15086C68(void) {
+void path_node_noop(void) {
 
 }
 Zone *zone_find_at_point(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
@@ -3213,10 +3213,10 @@ s32 match_items_update(void) {
         }
     }
 }
-/* Unreferenced by native code; three zero words. */
-s32 D_80087344[] = { 0, 0, 0 };
-/* Unreferenced by native code. */
-u8 D_80087350[] = { 0, 2, 4, 6, 8 };
+/* Aligns the event tables after the attachment cursor. */
+s32 gEventTableAlignment[] = { 0, 0, 0 };
+/* Byte lengths for zero through four halfwords. The interpreter reads only the next table. */
+u8 gEventHalfwordByteCounts[] = { 0, 2, 4, 6, 8 };
 /* Read by game_DAFA0 (event_script_run). */
 u8 gEventOperandCountsPlusOne[] = {
     1, 4, 4, 4, 4, 4, 3, 3,
@@ -3224,10 +3224,10 @@ u8 gEventOperandCountsPlusOne[] = {
     3, 3, 4, 4, 4, 4, 4, 4,
     2, 2, 2, 2, 1, 4, 4, 0,
 };
-/* Unreferenced by native code; two zero words. */
-s32 D_80087378[] = { 0, 0 };
+/* Aligns the scene group count after the operand table. */
+s32 gSceneGroupCountAlignment[] = { 0, 0 };
 s32 gSceneGroupCount = 0;
-void func_1508E6C8(void) {
+void match_items_noop(void) {
 
 }
 s32 bot_get_action_range(s32 action) {

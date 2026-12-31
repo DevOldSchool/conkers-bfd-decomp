@@ -153,9 +153,10 @@ An explicit `return;` leaves no second epilogue here under any of the four flag
 sets. The case of `alCSPGetState`, where `return value;` compiled with plain
 `-g` leaves unreachable epilogues, does not apply: with `-g` the whole function
 is longer than the ROM's, and one object has one set of flags. The two forms do
-not give the same bytes, so the unit has six members. The reference label
-`func_80005298` with `size:0x8` in `config/symbols/us.txt` records this; without
-it splat ends `func_80005218` at `0x52A0`.
+not give the same bytes, so the unit has six members. The `type:func`
+entry for [scheduler_noop](../../names/empty_entries_and_reset_state.md)
+in `config/symbols/us.txt` keeps the boundary at `0x5298`. Without that
+entry splat ends `func_80005218` at `0x52A0`.
 
 The shape of the reset thread, a function-local `static u64` that is compared in
 two empty wait loops, was recognised from `src/lib/reset.c` of the Perfect Dark

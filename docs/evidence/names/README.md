@@ -23,6 +23,7 @@
 | Liquid effects and actor transitions, waiting for review | [Liquid effect names](liquid_effect_names.md) |
 | Placed objects and wave surfaces, waiting for review | [Placed object names](placed_object_names.md) |
 | Placement rendering and scenery, waiting for review | [Placement render names](placement_render_names.md) |
+| Empty entries, reset stores and unread data, waiting for review | [What the US bodies, layout and initializers establish](empty_entries_and_reset_state.md) |
 | Particle sprites and effect drawing, waiting for review | [Particle and sprite names](particle_sprite_names.md) |
 | Expanding quads, ground marks and tiled images, waiting for review | [Effect geometry names](effect_geometry_names.md) |
 | Flock spawning, flight and wing animation, waiting for review | [Flock and swarm names](creature_flock_names.md) |

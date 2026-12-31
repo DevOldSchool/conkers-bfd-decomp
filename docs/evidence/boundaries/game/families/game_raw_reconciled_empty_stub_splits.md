@@ -107,9 +107,9 @@ The data extents are described in
 
 When a whole source unit becomes one C range, its internal raw-ASM navigation
 splits no longer appear in `config/game/us.yaml`. The six registered empty bodies
-above therefore also have explicit `type:func size:0x8` entries in
-`config/symbols/game-us.txt`. These preserve their boundaries when raw references
-are regenerated from scratch; they do not supply or modify instruction bytes.
+above therefore also have explicit `type:func` entries in
+`config/symbols/game-us.txt`. The [US names](../../../names/empty_entries_and_reset_state.md)
+preserve all six boundaries on a fresh split without specifying sizes.
 
 Without these declarations, a fresh split absorbs `func_15086C68` into the
 preceding `func_15086BD0` assembly fallback. The separate C empty body then adds

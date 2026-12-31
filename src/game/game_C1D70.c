@@ -73,6 +73,6 @@ void texture_rotate_coordinates(Vtx *vertices, s16 (*coords)[2], s32 count, f32 
         vertices[i].v.tc[1] = ((coords[i][0] - centerX) * sine + (coords[i][1] - centerY) * cosine) + centerY;
     }
 }
-void func_15094E98(void) {
+void vertex_noop(void) {
 
 }

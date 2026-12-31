@@ -5,5 +5,5 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_unassigned_code_owners.md
  */
 
-void func_800039B0(void) {
+void main_bare_noop(void) {
 }
