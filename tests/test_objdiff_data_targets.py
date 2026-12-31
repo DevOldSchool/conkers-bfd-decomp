@@ -53,7 +53,7 @@ class DataTargetTests(unittest.TestCase):
                          root / 'build/game-integrated/us/src/game/event_script_interpreter.o')
         # Its neighbours repeat their data in the C scaffold and keep the C comparison.
         self.assertIsNone(targets.maintained_game_object(root / 'src/game/random_and_approximate_length.c'))
-        self.assertIsNone(targets.maintained_game_object(root / 'src/game/game_215960.c'))
+        self.assertIsNone(targets.maintained_game_object(root / 'src/game/menu_and_hud_draw.c'))
         self.assertIsNone(targets.maintained_game_object(Path('/elsewhere/event_script_interpreter.c')))
         for source in targets.GAME_ASSEMBLY_DATA:
             self.assertTrue((root / source).with_suffix('.s').is_file(), source)

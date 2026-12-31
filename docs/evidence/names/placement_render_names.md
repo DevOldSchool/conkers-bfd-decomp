@@ -17,7 +17,7 @@ buffer. A trail has its own indices into a history of those matrices.
   pass](../../../src/game/game_main_loop.c) subsequently builds the matrices
   of visible objects. A placement with transform source 3 retains its
   initial transform.
-- **Sample.** The [object trail sampler](../../../src/game/game_1B5CC0.c)
+- **Sample.** The [object trail sampler](../../../src/game/motion_trails.c)
   looks up its owner in view 0. For each of the two frame buffers it
   stores three 64-byte matrices. Actor trails instead store three
   complete sets of joint matrices per frame buffer.
@@ -82,7 +82,7 @@ combined C unit. The original device and source boundary remain open.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_150A50C0` | `visibility_filter_tri1_commands` | Both [level drawing](../../../src/game/game_138B40.c) and placement drawing supply a source list, write cursor and view matrix. [The assembly](../../../src/game/visibility_triangle_filter.s) loads the vertex offset and two matrix columns, then enters the side-plane and depth tests in `visibility_copy_side_tested_triangles`. Only TRI1 commands take the triangle test. |
+| `func_150A50C0` | `visibility_filter_tri1_commands` | Both [level drawing](../../../src/game/level_draw.c) and placement drawing supply a source list, write cursor and view matrix. [The assembly](../../../src/game/visibility_triangle_filter.s) loads the vertex offset and two matrix columns, then enters the side-plane and depth tests in `visibility_copy_side_tested_triangles`. Only TRI1 commands take the triangle test. |
 | `func_151733D8` | `fog_display_list_passthrough` | The [fog unit](../../../src/game/game_1A0790.c) returns its first argument unchanged. Level drawing passes 1 and placement drawing passes 0 as the second argument. Neither path advances the cursor in this routine. The unreachable tail remains MATCH-PENDING. |
 | `func_150AD770` | `game_raise_syscall` | The [retained entry](../../../src/game/game_raise_syscall.s) begins with `syscall 0`. The layer check and other error paths record the last activity before calling it. |
 | `D_150AD770` | `gGameSyscallPc` | [The debugger](../../../src/debugger/debugger_0000.c) compares the saved PC with the same instruction and tests Cause against 0x20. This main-side byte address aliases the GAME function. |
@@ -181,7 +181,7 @@ rule exception for the compiler-deleted test.
 
 The [Dino Arena initializer](../../../src/game/level_init_dino_arena.c)
 creates both the ten texture swings and the single orbit record.
-The [orbit updater](../../../src/game/game_139410.c) computes the
+The [orbit updater](../../../src/game/level_texture_orbit.c) computes the
 offsets inside the primary branch and reuses them in the secondary
 branch. A secondary-only record would read uninitialized offsets.
 The existing exception and code are unchanged in this respect.

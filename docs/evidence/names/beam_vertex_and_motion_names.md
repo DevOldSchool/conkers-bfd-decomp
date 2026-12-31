@@ -4,8 +4,8 @@
 
 These US names await review.
 
-The [callback tables](../../../src/game/game_169510.c) dispatch the
-[beam helpers](../../../src/game/game_177480.c) from three separate arrays.
+The [callback tables](../../../src/game/quad_and_beam_effects.c) dispatch the
+[beam helpers](../../../src/game/upright_beam_motion.c) from three separate arrays.
 The owners overlay the same beam prefix. Offsets 0x24, 0x2C and 0x30
 correspond to frame speed, width and height. Compare the two position
 triples at 0x34 and 0x40. The first motion callback overwrites the second

@@ -6,14 +6,14 @@ These US names await review.
 
 ## Fragment models
 
-The [surface emitter](../../../src/game/game_17CAF0.c) gets its local
+The [surface emitter](../../../src/game/particle_spread_and_emission.c) gets its local
 axes from a triangle. It flips the third axis when its dot product with
 the supplied normal is negative. It picks an index below `modelCount`
 for both the model and the scale. Independent count fields choose how
 many times to do this.
 
-[The bullet impact](../../../src/game/game_131F30.c) passes a single
-model and scale. [A segment explosion](../../../src/game/game_1E73B0.c)
+[The bullet impact](../../../src/game/electric_danger_zones.c) passes a single
+model and scale. [A segment explosion](../../../src/game/vehicle_and_projectile_effects.c)
 passes nine. Its local `ExplosionSurfaceBurst` puts the direction and
 triangle at the same offsets as `normal` and `triangle` in the
 [shared packet](../../../include/game_effects.h). The center explosion

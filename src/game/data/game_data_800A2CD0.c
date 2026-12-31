@@ -5,14 +5,14 @@
  * Data-only source file: US GAME .rodata 0x800A2CD0-0x800A2D19 (73 bytes, placed with the seven zero
  * bytes up to 0x800A2D20).
  * Original file unknown. The four tables start on a 16-byte address after the twelve zero bytes that end
- * the object of game_139410's literal, and seven zero bytes after them reach the 16-byte address where the
- * literals of game_13AE20 start; game_13AE20 does not load the zero word before its first literal. So this
- * is one object that holds only tables. Its only reader, game_2DDF0, is the third GAME unit and links long
+ * the object of level_texture_orbit's literal, and seven zero bytes after them reach the 16-byte address where the
+ * literals of ground_shadows start; ground_shadows does not load the zero word before its first literal. So this
+ * is one object that holds only tables. Its only reader, view_tint_reset, is the third GAME unit and links long
  * before this address.
- * Candidates: game_139FC0, game_13AAE0 or game_13ABD0, the three units linked between game_139410 and
- * game_13AE20, none of which has .rodata of its own or reads the tables (game_139FC0 works on the arrays
+ * Candidates: game_139FC0, game_13AAE0 or game_13ABD0, the three units linked between level_texture_orbit and
+ * ground_shadows, none of which has .rodata of its own or reads the tables (game_139FC0 works on the arrays
  * that the reader fills from them), or an object of its own.
- * Read by: game_2DDF0 (views_reset_tint).
+ * Read by: view_tint_reset (views_reset_tint).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

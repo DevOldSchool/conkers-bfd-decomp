@@ -23,7 +23,7 @@ The [Actor fields](../../../include/types.h) start at gActors (0x800CC2D0). The 
 | `D_800CC40C` | `gFirstActorCarriedActor` | Byte 0x13C. [The Haunted House update](../../../src/game/haunted_house_and_target_rings.c) subtracts 100 from this nonzero byte to select the actor to remove, exactly the carriedActor encoding. |
 | `D_800CC454` | `gFirstActorGroundMaterial` | Word 0x184. The [horror intro](../../../src/game/horror_intro_drift_requests.c) tests the low five bits for 3 or 4 before counting down the sound timer. |
 | `D_800CC49A` | `gFirstActorHealth` | Byte 0x1CA. [The health display](../../../src/game/game_BC510.c) moves the target count toward this byte. The Haunted House death path zeroes it before player_die. |
-| `D_800CC4B3` | `gFirstActorTextBoxActive` | Byte 0x1E3. [text_box_create](../../../src/game/game_197C20.c) writes one at this address plus the descriptor's actor index times 0x32C. [text_box_update](../../../src/game/game_197F20.c) clears the same byte at the end of the normal fade, just before destroying the box. |
+| `D_800CC4B3` | `gFirstActorTextBoxActive` | Byte 0x1E3. [text_box_create](../../../src/game/text_box_creation.c) writes one at this address plus the descriptor's actor index times 0x32C. [text_box_update](../../../src/game/game_197F20.c) clears the same byte at the end of the normal fade, just before destroying the box. |
 
 ## Ambient sound
 

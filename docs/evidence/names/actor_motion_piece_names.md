@@ -12,7 +12,7 @@ selects the joint ten burst at index 53 and the spray at index
 
 ## Joint selection
 
-The [caller](../../../src/game/game_1C0B10.c) passes the
+The [caller](../../../src/game/joint_pieces_and_blood_spray.c) passes the
 address of the first byte. [blood_spray_create](../../../src/game/effects/blood.c)
 copies 0x3C bytes to effect offset 0x18. The update indexes
 joint matrices with the byte at 0x20. The free dispatchers index
@@ -22,10 +22,10 @@ It selects update and emit slots 3 and uses a 750-tick timer.
 The timer must go below zero for timeout.
 
 Both the moving spray and the joint ten burst create model 0xA0
-with animation set 0x13. The [burst emitter](../../../src/game/game_17CAF0.c)
+with animation set 0x13. The [burst emitter](../../../src/game/particle_spread_and_emission.c)
 uses an inclusive count range of 8 to 15 objects. The spherical
 vector supplies the linear velocity and the other three random
-components supply spin. Compare [movement and matrix update](../../../src/game/game_1844C0.c)
+components supply spin. Compare [movement and matrix update](../../../src/game/model_animation_effects.c)
 at payload offsets 0x10 and 0x1C. Both callers' motion prefixes
 occupy 0x34 bytes. The existing constructor copies 0x38. The
 trailing word stays unresolved and both copy lengths are preserved.
@@ -37,7 +37,7 @@ trailing word stays unresolved and both copy lengths are preserved.
 
 ## Attached velocity
 
-[Type 0x32](../../../src/game/game_1890A0.c) stores the
+[Type 0x32](../../../src/game/flat_quad_and_actor_velocity.c) stores the
 vector at 0x38. The lookup returns status separately and
 leaves the output untouched on failure. The moving spray
 compares the vector length with 8.1 and also checks that the

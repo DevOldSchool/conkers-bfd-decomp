@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Menu camera and title code](../../../src/game/game_20B0D0.c) selects paths by mode and stop, then uses the page for the lamp pair. The [camera dispatch](../../../src/game/game_1570E0.c) passes the view index used to select the camera.
+[Menu camera and title code](../../../src/game/game_20B0D0.c) selects paths by mode and stop, then uses the page for the lamp pair. The [camera dispatch](../../../src/game/camera_free_and_menu.c) passes the view index used to select the camera.
 
 ## Path nodes, speeds and music
 

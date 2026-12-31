@@ -4,7 +4,7 @@
 /*
  * Data-only source file: US GAME .rodata 0x800A0010-0x800A0068 (88 bytes).
  * Original file unknown. The four tables belong to effects/sfx_w1_bee_cavern, the only unit linked between
- * game_EB020 and game_EBD00 and their only reader. They stand between that unit's literals: two literals of
+ * actor_aim_mount and camera_update_bull_paddock and their only reader. They stand between that unit's literals: two literals of
  * view_drops_update at 0x800A0000 and eight zero bytes come before them, and the fifteen literals of
  * placed_object_interpolate_packed_path and actor_death_model_79_burst follow them directly.
  * An object writes its tables before all its literals, so the unit spans two original objects.

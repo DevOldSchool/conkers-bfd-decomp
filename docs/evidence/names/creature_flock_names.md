@@ -4,7 +4,7 @@
 
 These US names await review.
 
-In [creature_flock_spawn](../../../src/game/game_1B0740.c) three
+In [creature_flock_spawn](../../../src/game/creature_flock_models.c) three
 different numbers select the behaviour. The spawn request selects
 a constructor. The effect type selects a callback in
 [gEffectTypes](../../../src/game/game_1944C0.c). The model slot
@@ -12,7 +12,7 @@ selects the animation data. For example, request 4 uses effect
 type 0x13. That effect draws slot 10 before takeoff and uses slot 7
 in flight. A request can also use several slots with one draw list.
 
-The [flight code](../../../src/game/game_1A20A0.c) stores a group
+The [flight code](../../../src/game/creature_flock_members.c) stores a group
 at offset 0x90. This selects one of four active flags. It is
 independent of the group in the effect list header. The code can
 stop the whole flock when the corresponding zone expires.
@@ -25,7 +25,7 @@ to 2 and requests animation 0x4A. Only that case in
 [player_update_landing](../../../src/game/game_83300.c) starts
 animation 0x4B and sets the flag for player slots. The
 [actor pass](../../../src/game/game_77BE0.c) clears it before a
-new update. [Moving objects](../../../src/game/game_143DE0.c)
+new update. [Moving objects](../../../src/game/placed_object_target_motion.c)
 also test this flag. The flock path reads the target of the
 requested camera, which may have no extension.
 
@@ -69,8 +69,8 @@ for these interior addresses.
 
 ## Wing animation
 
-Compare the [bounded angular motion](../../../src/game/game_193130.c)
-with [the two vertex buffers](../../../src/game/game_1A7260.c).
+Compare the [bounded angular motion](../../../src/game/creature_flock_vertex_flap.c)
+with [the two vertex buffers](../../../src/game/creature_flock_sway.c).
 The same offsets in [FlyerPreset](../../../include/game_objects.h)
 are used for different quantities by the three animation paths.
 In particular, offset 0x24 holds a velocity in one path and a
@@ -91,10 +91,10 @@ phase angle in another.
 
 ## Swarm targets
 
-The [swarm creator](../../../src/game/game_1A5440.c) allocates a
+The [swarm creator](../../../src/game/swarm_members.c) allocates a
 type 0x3A emitter and type 0x3B children. It uses the tag -0x8000
 in place of the third coordinate to select a pointer to three
-floats. [swarm_update](../../../src/game/game_1A5C00.c) follows it
+floats. [swarm_update](../../../src/game/swarm_control.c) follows it
 and clamps the member speed at +0x32 toward 800 or 1600 with a
 100-unit distance test. In swarm_update_member, sine and cosine
 times that speed produce the horizontal velocities. The earlier

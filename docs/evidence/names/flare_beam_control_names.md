@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [flare beam unit](../../../src/game/game_16DC80.c)
+The [flare beam unit](../../../src/game/flare_beams.c)
 uses a signed visibility selector at 0x169. Minus one
 bypasses the test. When the test succeeds, bit 1 of the
 beam flags must also be set before the start is projected.

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Model effect creation](../../../src/game/game_15F680.c)
+[Model effect creation](../../../src/game/model_effects.c)
 copies 0x7C bytes to offset 0x10. Compare the offsets in the
 [parameter and effect declarations](../../../include/game_effects.h).
 The model index at 0x56 becomes the halfword at 0x66. The
@@ -18,7 +18,7 @@ The first user looks up the model index in the
 A model retained by keepLoaded keeps one user. Otherwise the
 final release reads the texture list and unlinks the node.
 
-[Matrix slots 0 and 2](../../../src/game/game_15F680.c) take
+[Matrix slots 0 and 2](../../../src/game/model_effects.c) take
 their first two factors from 0x18 and 0x1C. The
 [matrix builders](../../../src/game/game_16EE20.c) multiply rows
 X and Z by the first factor and row Y by the second. Slot 0

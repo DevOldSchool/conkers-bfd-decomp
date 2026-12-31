@@ -5,19 +5,19 @@
  * Data-only source file: US GAME .rodata 0x8009CDD0-0x8009D915 (2,885 bytes,
  * placed with its three alignment bytes).
  * Original file unknown. The block follows the last switch table of
- * game_AEB40 (it ends at 0x8009CDCC) and ends eleven zero bytes before the
- * first list of game_B21B0 (0x8009D920). game_AEB40 defines the two pointer
+ * actor_spawning_and_shots (it ends at 0x8009CDCC) and ends eleven zero bytes before the
+ * first list of actor_animation_model (0x8009D920). actor_spawning_and_shots defines the two pointer
  * tables that reach it, but its own constants would stand before its switch
  * tables and literals, not after them.
- * Candidates: an object of its own between game_AEB40 and game_B21B0, which
+ * Candidates: an object of its own between actor_spawning_and_shots and actor_animation_model, which
  * are adjacent in link order.
- * Read by: game_AEB40 (the entries: actor_add_attachment_set, actor_remove_attachment_set; the model
+ * Read by: actor_spawning_and_shots (the entries: actor_add_attachment_set, actor_remove_attachment_set; the model
  * lists, through the pointer actor_apply_character_defaults stores in the actor: actor_spawn,
  * actor_prepare_representation_vertices, actor_release_representation_vertices,
      actor_load_representation_resources, actor_release_model_resources,
      actor_get_override_or_base_representation_model,
- * model_update_release_timers), game_5D2C0 (attachment_create), game_981E0 (actor_event_play_surface_sound),
- * game_58F80 (actor_update_distance_representation, actor_apply_representation_override) and game_AB760 (actor_get_expression_action_table and
+ * model_update_release_timers), actor_attachments (attachment_create), actor_animation_events (actor_event_play_surface_sound),
+ * actor_draw_and_pose (actor_update_distance_representation, actor_apply_representation_override) and game_AB760 (actor_get_expression_action_table and
  * its callers).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */

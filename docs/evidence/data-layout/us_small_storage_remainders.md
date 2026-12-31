@@ -27,7 +27,7 @@ decoded size.
 
 ## Raw block 1D: flat-texture ID table
 
-`func_151EEBE8` (`src/game/game_215960.c`, a matched C function) is the only
+`func_151EEBE8` (`src/game/menu_and_hud_draw.c`, a matched C function) is the only
 loader of bank index `0x1D`. At `0x151EEF1C..0x151EEF20` it calls
 `func_1502B7F0(&table, 1, 0x1D)`: one index, so the outer record itself is
 the file. That record has flag nibble 8 (final record, not compressed), so

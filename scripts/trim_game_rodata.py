@@ -4,7 +4,8 @@
 IDO's as1 (5.3 and 7.1, as built by decompals ido-static-recomp) aligns .rodata to
 16 bytes and pads its size to 16, and Conker's GAME data image keeps that for
 every original object. Where one mapped unit's constants follow another's off a
-16-byte address (game_1C02A0's start at 0x800A8194, where game_1BFDD0's end),
+16-byte address (for example, `actor_dust_events` starts at 0x800A8194,
+right after the constants in `actor_feet_and_side_dust`),
 the two units are parts of one original object, so the second unit's section
 has no padding of its own in the ROM and the first's has none after it
 (docs/evidence/data-layout/game_rodata_tables.md, the padding count). An

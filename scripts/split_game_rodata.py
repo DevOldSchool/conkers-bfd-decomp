@@ -24,14 +24,15 @@ A unit with a const range that does not stand directly before its first
 literal holds more than one original object: the compiler never sets a table
 after a literal inside one object. The layout says where each piece stands in
 the ROM, not where the objects divide; that boundary is not known for these
-units (docs/evidence/boundaries/game/game_object_seams.md). game_127060 is
-the one exception: between its const range and its literals stand only the
-48 bytes of a data-only file; if those are its own, its tables stand directly
-before its literals and it may be one object
-(docs/evidence/data-layout/game_rodata_tables.md). game_10D7B0 is part of
-an object and not more than one: between its const range and its literals
-stand game_10D080's words, whose last literal is followed by game_10D7B0's
-first off a 16-byte address, so the two units were compiled together
+units (docs/evidence/boundaries/game/game_object_seams.md).
+For `twin_jets_zone_lights_and_million_display` only 48 bytes from a
+data-only file separate the const range from the literals. If they belong
+to that same unit, it may be one object
+(docs/evidence/data-layout/game_rodata_tables.md).
+The words of `harbour_draw_and_yaw` sit between the const range and the
+literals of `patch_drips_fade_and_flash`. The first literal of the latter
+follows the last literal of the former off a 16-byte boundary, so those
+two units were compiled together
 (docs/evidence/data-layout/game_10d7b0_float_constants.md). That the const
 ranges stand in the ROM in source order, and that no two placements overlap,
 is checked against the linker script by
@@ -50,7 +51,7 @@ import struct
 # HI16 joining the next LO16 as in the REL pairing convention. A run of named
 # const objects is (offset, payload size, 'const').
 # ROM provenance and dispatch bounds: docs/evidence/data-layout/automation_jump_tables.md;
-# literal pools and the blood and game_1C1150 additions:
+# literal pools and the blood and actor_impact_effects additions:
 # docs/evidence/data-layout/game_rodata_literal_sub_pools.md.
 # The object stem can change independently of the reviewed section prefix.
 # Keep .rodata.* inputs and __game_rodata_*_base relocations stable on a move.
@@ -63,17 +64,17 @@ SPLITS = {
     ('actor_animation_events', '981e0'): (0x6F0, [(0x0, 0x204, 'const'), (0x204, 0x18), (0x21C, 0x44, 0x1A9C, 0x1AA4), (0x260, 0x8), (0x268, 0x40, 0x205C, 0x2064), (0x2A8, 0x10), (0x2B8, 0x48, 0x23CC, 0x23D4), (0x300, 0x24), (0x324, 0x38, 0x3170, 0x3178), (0x35C, 0x1C4), (0x520, 0x18, 0x7E58, 0x7E60), (0x538, 0x12C, 0x7EC0, 0x7EC8), (0x664, 0x80)]),
     ('effects_sight', 'effects_sight'): (0x2B0, [(0x0, 0x8, 'const'), (0x8, 0x13C, 'const'), (0x144, 0x48), (0x18C, 0xCC, 0x2A84, 0x2A8C), (0x258, 0x54)]),
     ('actor_spawning_and_shots', 'aeb40'): (0x1F0, [(0x0, 0x4), (0x4, 0x44, 0x850, 0x858), (0x48, 0x4), (0x4C, 0x10), (0x5C, 0x114, 0x138C, 0x1394), (0x170, 0x78, 0x1D14, 0x1D1C)]),
-    ('game_14BC30', '14bc30'): (0x60, [(0, 0x38, 0x16C, 0x174), (0x38, 0x18), (0x50, 0x8)]),
+    ('placed_object_sound_and_slide', '14bc30'): (0x60, [(0, 0x38, 0x16C, 0x174), (0x38, 0x18), (0x50, 0x8)]),
     ('split_half_and_raptor_nest', 'fe850'): (0x10, [(0x0, 0xC), (0xC, 0x4)]),
     ('game_18A8F0', '18a8f0'): (0x10, [(0x0, 0x8), (0x8, 0x8)]),
-    ('game_14EE80', '14ee80'): (0x10, [(0x0, 0x8), (0x8, 0x4)]),
+    ('camera_overview', '14ee80'): (0x10, [(0x0, 0x8), (0x8, 0x4)]),
     ('game_13F9D0', '13f9d0'): (0x10, [(0x0, 0x8), (0x8, 0x4)]),
     ('projection_footsteps_and_sparks', '3f820'): (0x10, [(0x0, 0x4), (0x4, 0x4)]),
     ('game_14F8F0', '14f8f0'): (0x20, [(0x0, 0x1C), (0x1C, 0x4)]),
     ('cutscene_sprays_and_projectile_effects', 'ef410'): (0x100, [(0x0, 0x64), (0x64, 0x78), (0xDC, 0x1C)]),
     ('effects_sfx_w1_bee_cavern', 'effects_sfx_w1_bee_cavern'): (0x50, [(0x0, 0x8), (0x8, 0x3C)]),
     ('shed_pieces_and_edge_trails', 'e8c10'): (0xD0, [(0x0, 0xAC), (0xAC, 0x18)]),
-    ('game_14F580', '14f580'): (0x20, [(0x0, 0x4), (0x4, 0x10)]),
+    ('camera_follow_and_face', '14f580'): (0x20, [(0x0, 0x4), (0x4, 0x10)]),
     ('respawn_points_and_stats', 'b2220'): (0x60, [(0x0, 0x8), (0x8, 0x30, 0x9CC, 0x9D4), (0x38, 0x1C, 0xC74, 0xC7C)]),
 }
 

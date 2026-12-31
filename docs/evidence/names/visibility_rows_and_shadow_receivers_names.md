@@ -9,7 +9,7 @@ and its codebook to the assembly in [visibility_row_index.s](../../../src/game/v
 The stream, row starts and decode tree reappear together in
 [visibility_decode_row](../../../src/game/view_box_and_visibility.s).
 
-[Shadow projection](../../../src/game/game_1B1600.c) collects triangles
+[Shadow projection](../../../src/game/projected_shadows.c) collects triangles
 from the level and then from nearby placed objects. Both collectors
 in [shadow_receivers.s](../../../src/game/shadow_receivers.s) write three 20-byte
 vertex records per triangle.

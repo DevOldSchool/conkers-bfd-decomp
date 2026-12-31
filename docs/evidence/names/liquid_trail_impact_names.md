@@ -4,15 +4,15 @@
 
 These US names await review.
 
-[The motion loop](../../../src/game/game_175250.c) dispatches
+[The motion loop](../../../src/game/trail_motion.c) dispatches
 the previous X, Y and Z, the contact height and the ground points
 after the trail. The last two inputs pass on the stack.
-The [slot 3 callback](../../../src/game/game_1B7480.c) ignores
+The [slot 3 callback](../../../src/game/trail_water_hit_hook.c) ignores
 its inputs. Its four-argument declaration is unchanged.
 
 ## Water contact
 
-[Liquid trails](../../../src/game/game_2062D0.c) optionally
+[Liquid trails](../../../src/game/liquid_effects.c) optionally
 select ground slot 7 and water slot 4. The constructor reserves
 16 extra bytes but copies a 12-byte extension after TrailMotion.
 Its two floats control different contacts. Ground multiplies
@@ -23,7 +23,7 @@ shrink the trail.
 
 ## Splash and mist
 
-[Beam second update 20 and vertex callback 14](../../../src/game/game_169510.c)
+[Beam second update 20 and vertex callback 14](../../../src/game/quad_and_beam_effects.c)
 share the horizontal and vertical multipliers at 0x4C and 0x50.
 The first changes half the span along the view axis. The second
 changes the height above the base. The vertex callback fills
@@ -32,7 +32,7 @@ a fresh double buffer.
 
 The 28-byte mist extension starts at 0xA8, after SpriteEffect.
 Sprite update 5 uses flag 1 for the three oscillating offset
-components. Flag 2 applies [horizontal damping](../../../src/game/game_15D730.c)
+components. Flag 2 applies [horizontal damping](../../../src/game/sprite_effects.c)
 to the velocity at 0x58. The signed steps written at creation
 are read back as bytes and the angles wrap.
 

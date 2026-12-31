@@ -1,7 +1,7 @@
 # Effect helper floating constants (US)
 
-The manually recovered helpers in `game_1DC720.c`, `game_1E2180.c`, and
-`game_1E2490.c` use IDO floating literal pools stored in the game-data archive,
+The manually recovered helpers in `bite_drips.c`, `profile_drips.c`, and
+`grab_drips.c` use IDO floating literal pools stored in the game-data archive,
 separate from the game code payload. Treating these values as mutable external
 variables changes instruction scheduling; literals produce exact focused
 instruction matches.

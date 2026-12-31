@@ -3,7 +3,7 @@
 /*
  * Data-only source file: US GAME .rodata 0x800A00E0-0x800A0100 (32 bytes).
  * Original file unknown. Not read.
- * Candidates: game_EC360 and game_EC420.
+ * Candidates: camera_update_bronto_cavern and bronto_cavern_and_impact_debris.
  * No US code or data word refers to these bytes, and no reader was found in the EU,
  * debug or ECTS builds.
  * The four triples lie along the cardinal axes at one height. The last field is always 200.

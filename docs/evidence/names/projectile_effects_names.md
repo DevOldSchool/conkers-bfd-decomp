@@ -61,11 +61,11 @@ in slot 9 can be checked against the
 ## Contact effects
 
 [Shot handling](../../../src/game/actor_spawning_and_shots.c) passes a triangle
-directly to [the impact path](../../../src/game/game_200930.c).
+directly to [the impact path](../../../src/game/gunfire_and_explosion_effects.c).
 Slots 4 and 7 request a fresh cast. Model selection for kinds
 0 through 5 yields 0x34, 0x4D, 0x57, 0x58, 0x0C and zero.
 The code skips the model when its index is zero or more than two views are active. The
-[segment explosion](../../../src/game/game_1E73B0.c) shares
+[segment explosion](../../../src/game/vehicle_and_projectile_effects.c) shares
 the same placed object bit test for the scorch mark.
 
 | Was | Name | Evidence |
@@ -81,8 +81,8 @@ the same placed object bit test for the scorch mark.
 
 ## Debris and attached trails
 
-[The death effect](../../../src/game/game_1D4140.c) and the slot
-0 request share the [fragment emitter](../../../src/game/game_1D43B0.c).
+[The death effect](../../../src/game/actor_debris_explosion.c) and the slot
+0 request share the [fragment emitter](../../../src/game/explosion_debris.c).
 At +0x18 the first angle rotates in the XZ plane. The angle at
 +0x1C sets elevation with a negative sine on Y. Mode 0 samples
 horizontal and vertical speed independently. Mode 1 uses radial
@@ -92,9 +92,9 @@ The extra block starts at model +0x170. The landing threshold is
 a vertical velocity of -18. A larger value stops the fragment and
 caps the remaining timer at 32. Equality still bounces. The last
 two halfwords supply the lifetime base and range for
-[the optional flames](../../../src/game/game_177B50.c).
+[the optional flames](../../../src/game/flame_lava_and_rising_beams.c).
 The trail pointer at +4 of the extra block can also be cleared
-before impact or at [expiry](../../../src/game/game_1D4AC0.c).
+before impact or at [expiry](../../../src/game/trail_sparks_and_debris_expiry.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [mesh allocator and dispatch tables](../../../src/game/game_168A90.c)
+The [mesh allocator and dispatch tables](../../../src/game/mesh_effects.c)
 connect the request to a model, two vertex buffers for each view,
 and a payload after the buffers. The display list follows the
 draw callback only if that callback returns nonzero. The render
@@ -25,7 +25,7 @@ bodies. They leave the calling conventions intact.
 
 ## The swinging lamp
 
-[Lamp creation](../../../src/game/game_135D00.c) pairs model 427
+[Lamp creation](../../../src/game/swinging_lamp.c) pairs model 427
 with update 0 and draw 1. Model 428 has update 1 and draw 4.
 Both carry a 0x24 byte state. The [cutscene calls](../../../src/game/cutscene_events.c)
 supply the event payload and distinguish the two operations.
@@ -77,9 +77,9 @@ same values. Light update 22 follows the model tilt.
 
 ## Vehicle attachments
 
-[Vehicle setup](../../../src/game/game_179F30.c) groups the mesh
+[Vehicle setup](../../../src/game/actor_start_effects.c) groups the mesh
 with the engine, tracks, smoke and joint lights. The
-[mesh and sound callbacks](../../../src/game/game_1E73B0.c)
+[mesh and sound callbacks](../../../src/game/vehicle_and_projectile_effects.c)
 read the same actor. The sound key packs motion in the low
 seven bits, a rising flag in bit 7, volume in the next byte and
 a twelve bit countdown starting at bit 16.
@@ -102,10 +102,10 @@ a twelve bit countdown starting at bit 16.
 ## Death fragments
 
 [The death switch](../../../src/game/player_death_and_respawn.c) selects by actor
-ID. The [fragment code](../../../src/game/game_1E73B0.c) passes its
-first packet to [the angle spread](../../../src/game/game_17CAF0.c).
+ID. The [fragment code](../../../src/game/vehicle_and_projectile_effects.c) passes its
+first packet to [the angle spread](../../../src/game/particle_spread_and_emission.c).
 The following packets use model update 13 and ground callback 12
-from the [model tables](../../../src/game/game_15F680.c).
+from the [model tables](../../../src/game/model_effects.c).
 In the data names the two digits after Fragment denote a
 hexadecimal model index. The targets are points in joint space.
 The code subtracts the transformed origin to obtain a velocity.

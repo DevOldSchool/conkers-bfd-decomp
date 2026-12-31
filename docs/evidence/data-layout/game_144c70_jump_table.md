@@ -1,6 +1,6 @@
 # US game_144C70 door-trigger level switch table
 
-`func_15117F3C` in `game_144C70.c` selects per-level door geometry with a
+`func_15117F3C` in `placed_object_doors_and_vertices.c` selects per-level door geometry with a
 `switch` on `D_800BE9F0` covering cases 1 through 65. IDO subtracts one, checks
 the index with `sltiu 0x41` and dispatches through the 65-word table that
 starts at `0x800A3004`. The function's float literals sit on either side of

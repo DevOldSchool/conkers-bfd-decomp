@@ -6,7 +6,7 @@ These US names await review.
 
 [The bot table](../../../include/types.h) stores up to eight danger
 areas. Each holds the squared radius and three coordinates. The
-sources include an [electric zone](../../../src/game/game_131F30.c)
+sources include an [electric zone](../../../src/game/electric_danger_zones.c)
 while its event flag is set.
 
 [bot_add_danger_area](../../../src/game/path_racing_and_bots.c) appends at

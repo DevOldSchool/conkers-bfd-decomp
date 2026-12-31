@@ -4,14 +4,14 @@
 
 These US names await review.
 
-[The flash constructor](../../../src/game/game_12FDD0.c) creates
+[The flash constructor](../../../src/game/bullet_hole_and_muzzle_flash.c) creates
 a beam using texture source 95 and a separate sprite. The
 [cutscene variant](../../../src/game/patch_drips_fade_and_flash.c) supplies
 a pair of local endpoints and one transformed point. The
-[beam update and draw](../../../src/game/game_130240.c) use a
+[beam update and draw](../../../src/game/muzzle_flash_geometry.c) use a
 0x30 byte payload after the 0x110 byte effect. Event dispatch
 requires flag 0x400000. Set 5 maps to slot 2 of the event
-table, which reaches the [owner handler](../../../src/game/game_130200.c).
+table, which reaches the [owner handler](../../../src/game/muzzle_flash_event.c).
 
 ## Flash beam and sprite
 
@@ -27,7 +27,7 @@ table, which reaches the [owner handler](../../../src/game/game_130200.c).
 
 ## Triangle and beam setup
 
-The [allocator and tables](../../../src/game/game_169510.c) assign
+The [allocator and tables](../../../src/game/quad_and_beam_effects.c) assign
 independent update, secondary update, expiry and vertex indices.
 The ground variant requests vertex slot 12 and destroys the effect
 if either basis calculation fails.

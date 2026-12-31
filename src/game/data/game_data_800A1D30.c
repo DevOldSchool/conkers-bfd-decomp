@@ -3,13 +3,13 @@
 
 /*
  * Data-only source file: US GAME .rodata 0x800A1D30-0x800A1D60 (48 bytes).
- * Original file unknown. The points stand between the tables that game_127060
+ * Original file unknown. The points stand between the tables that twin_jets_zone_lights_and_million_display
  * reads (up to 0x800A1D30) and that unit's first literal (0x800A1D60). They
  * start and end on a 16-byte address, and units without literals link before
- * game_127060, so neither test for the owner applies.
- * Candidates: game_126BD0, game_126ED0, game_126F60 and game_127060, none of
+ * twin_jets_zone_lights_and_million_display, so neither test for the owner applies.
+ * Candidates: damage_release_and_cutscene_gun, camera_update_end_arena, sky_points and twin_jets_zone_lights_and_million_display, none of
  * which reads them, or an object of its own. Their reader links later.
- * Read by: game_128790 (cutscene_fire_joint_14).
+ * Read by: screen_fade_and_joint_fire (cutscene_fire_joint_14).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

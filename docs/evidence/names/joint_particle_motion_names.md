@@ -9,11 +9,11 @@ in [the emitter data](../../../src/game/data/game_data_8008D690.c).
 Bytes 0x38 to 0x3A select the two initial updates and
 the vertex builder. The next four bytes replace those
 callbacks and the expiry callback on release.
-[The update loop](../../../src/game/game_1BA670.c) sets the
+[The update loop](../../../src/game/joint_emitter_presets.c) sets the
 two endpoints to the current and previous positions while
 attached. It stores 0x58 bytes after the 0x110-byte beam.
 
-[Beam dispatch](../../../src/game/game_169510.c) uses
+[Beam dispatch](../../../src/game/quad_and_beam_effects.c) uses
 separate tables for movement, the second update and vertices.
 The same numeric index can have a different meaning in each.
 

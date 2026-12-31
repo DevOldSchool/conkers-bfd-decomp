@@ -10,7 +10,12 @@
 - [Effects, overlays and level callbacks](#effects-overlays-and-level-callbacks)
 - [Race, combat and cutscene callbacks](#race-combat-and-cutscene-callbacks)
 - [Multiplayer, rendering and level callbacks](#multiplayer-rendering-and-level-callbacks)
+- [Placed object behavior](#placed-object-behavior)
+- [Camera motion and controls](#camera-motion-and-controls)
+- [Effect dispatch and animation](#effect-dispatch-and-animation)
+- [Scenery, weather and drawing](#scenery-weather-and-drawing)
 - [Character effects and trails](#character-effects-and-trails)
+- [Projectiles, pickups and particles](#projectiles-pickups-and-particles)
 - [Overlays, saves and menus](#overlays-saves-and-menus)
 
 These names describe the reconstructed US files. An old stem identifies the
@@ -474,17 +479,297 @@ and base symbols still identify the same ROM placements.
 
 | Former stem | US start | Current file | Members | Evidence |
 | --- | --- | --- | ---: | --- |
+| `game_129EB0` | `0x0FCA00` | [camera_update_arena.c](../../../src/game/camera_update_arena.c) | 1 | `gLevelCameraUpdateCallbacks[19]` at `0x800896BC` selects `level_wmp_arena_camera_update`. |
+| `game_129EE0` | `0x0FCA30` | [event_27_zone_burst.c](../../../src/game/event_27_zone_burst.c) | 3 | Event 27 creates effects and emits a zone burst. The camera shake scale comes from a zone. |
+| `game_12A460` | `0x0FCFB0` | [sound_cooldowns_and_strike_beam.c](../../../src/game/sound_cooldowns_and_strike_beam.c) | 4 | The level callback advances actor sound cooldowns. Creation, update and owner events drive the strike beam. |
+| `game_12B050` | `0x0FDBA0` | [strike_beam_vertices_and_release.c](../../../src/game/strike_beam_vertices_and_release.c) | 4 | The word at `0x80089EAC` points to `actor_strike_beam_build_vertices`. |
+| `game_12B1C0` | `0x0FDD10` | [level_update_beach.c](../../../src/game/level_update_beach.c) | 1 | `gLevelUpdateCallbacks[17]` at `0x8008CD48` selects `level_wmp_beach_update`. |
+| `game_12B250` | `0x0FDDA0` | [gun_slot_3.c](../../../src/game/gun_slot_3.c) | 5 | `actor_callback_fire_gun_slot_3` calls `gun_slot_3_fire` at `0x150707E0`. |
+| `game_12B7D0` | `0x0FE320` | [gun_slot_2.c](../../../src/game/gun_slot_2.c) | 5 | `actor_callback_fire_gun_slot_2` calls `gun_slot_2_fire` at `0x15070848`. |
+| `game_12BD10` | `0x0FE860` | [gun_slot_5.c](../../../src/game/gun_slot_5.c) | 3 | `actor_callback_fire_gun_slot_5` calls `gun_slot_5_fire` at `0x150712C4`. |
+| `game_12C1E0` | `0x0FED30` | [carried_gun.c](../../../src/game/carried_gun.c) | 9 | `actor_callback_fire_carried_gun` calls `actor_gun_fire_bullet` at `0x150713A0`. |
+| `game_12CCF0` | `0x0FF840` | [shotgun.c](../../../src/game/shotgun.c) | 7 | `actor_callback_shotgun_far` calls `shotgun_fire` at `0x15071458`. |
+| `game_12D630` | `0x100180` | [actor_view_timer.c](../../../src/game/actor_view_timer.c) | 4 | `attachment_clear_actor_effects` calls `actor_view_timer_send_cancel` at `0x15031D40`. |
+| `game_12D7E0` | `0x100330` | [camera_update_heist.c](../../../src/game/camera_update_heist.c) | 1 | `gLevelCameraUpdateCallbacks[8]` at `0x80089690` selects `level_wmp_heist_camera_update`. |
+| `game_12D7F0` | `0x100340` | [multiplayer_heist.c](../../../src/game/multiplayer_heist.c) | 2 | `level_draw` calls `level_wmp_heist_draw` at `0x1510BB5C`. |
+| `game_12DAB0` | `0x100600` | [actor_beam_create.c](../../../src/game/actor_beam_create.c) | 1 | `beam_effect_create_preset` calls `beam_effect_create_for_actor` at `0x151027D0`. |
+| `game_12E540` | `0x101090` | [actor_beam_vertices_and_release.c](../../../src/game/actor_beam_vertices_and_release.c) | 14 | The callback at `0x80089E64` builds beam vertices. Other entries update endpoints and free the surface, light, sprites and flare. |
+| `game_12F400` | `0x101F50` | [actor_beam_presets.c](../../../src/game/actor_beam_presets.c) | 8 | `attachment_update_beam` uses a preset. The remaining helpers animate the beam, build its surface and control the visibility of its sprites and flare. |
+| `game_12FDD0` | `0x102920` | [bullet_hole_and_muzzle_flash.c](../../../src/game/bullet_hole_and_muzzle_flash.c) | 2 | `bullet_end_hole_and_fragments` calls `bullet_hole_create` at `0x1510563C`. |
+| `game_130200` | `0x102D50` | [muzzle_flash_event.c](../../../src/game/muzzle_flash_event.c) | 1 | The word at `0x80089F6C` points to `muzzle_flash_owner_event`. |
+| `game_130240` | `0x102D90` | [muzzle_flash_geometry.c](../../../src/game/muzzle_flash_geometry.c) | 3 | `rocket_create` calls `muzzle_flash_sprite_create` at `0x151C10E0`. |
+| `game_1308E0` | `0x103430` | [camera_update_war.c](../../../src/game/camera_update_war.c) | 1 | `gLevelCameraUpdateCallbacks[15]` at `0x800896AC` selects `level_wmp_war_camera_update`. |
+| `game_130B40` | `0x103690` | [war_update_and_hit_fragments.c](../../../src/game/war_update_and_hit_fragments.c) | 3 | The War level update shares the unit with a model 226 fragment burst and the action 57 voice callback. |
 | `game_130CB0` | `0x103800` | [actor_event_sounds.c](../../../src/game/actor_event_sounds.c) | 5 | `event_play_sound` starts the actor variant. The camera selects one of two update callbacks. The other entries reset and advance cooldowns. |
+| `game_1312F0` | `0x103E40` | [missile_explosion.c](../../../src/game/missile_explosion.c) | 1 | `actor_explode_as_missile` calls `missile_explode` at `0x15070CC4`. |
+| `game_131620` | `0x104170` | [impact_camera_effect.c](../../../src/game/impact_camera_effect.c) | 4 | The impact effect has create, update and draw entries. The unit ends with a player matrix physics query. |
+| `game_1319D0` | `0x104520` | [camera_update_tank.c](../../../src/game/camera_update_tank.c) | 1 | `gLevelCameraUpdateCallbacks[11]` at `0x8008969C` selects `level_wmp_tank_camera_update`. |
+| `game_131A90` | `0x1045E0` | [sprite_hooks_and_surface_height.c](../../../src/game/sprite_hooks_and_surface_height.c) | 5 | Two empty actor hooks and two sprite callbacks precede the search for the nearest upward surface height. |
+| `game_131F30` | `0x104A80` | [electric_danger_zones.c](../../../src/game/electric_danger_zones.c) | 11 | Tunnels switch events, arc emission, rectangular danger zones and the resulting bursts share this file with a bullet impact handler. |
+| `game_133190` | `0x105CE0` | [electric_arcs.c](../../../src/game/electric_arcs.c) | 37 | The emitter starts an arc. Bézier weights and derivatives shape its points, and chain, surface and joint helpers place the arcs. |
+| `game_135490` | `0x107FE0` | [camera_update_raptor.c](../../../src/game/camera_update_raptor.c) | 1 | `gLevelCameraUpdateCallbacks[25]` at `0x800896D4` selects `level_wmp_raptor_camera_update`. |
+| `game_1355D0` | `0x108120` | [actor_smoke_column_burst.c](../../../src/game/actor_smoke_column_burst.c) | 1 | `event_create_effect` calls `actor_burst_with_smoke_column` at `0x1509D208`. |
+| `game_135780` | `0x1082D0` | [red_arc_emitter.c](../../../src/game/red_arc_emitter.c) | 3 | The word at `0x8008A580` points to `red_arc_emitter_tick`. |
+| `game_135D00` | `0x108850` | [swinging_lamp.c](../../../src/game/swinging_lamp.c) | 11 | `zone_light_start_swinging_lamp` calls `swinging_lamp_create` at `0x1500987C`. |
+| `game_1368C0` | `0x109410` | [line_emitters_and_twin_smoke.c](../../../src/game/line_emitters_and_twin_smoke.c) | 8 | Actors and placed objects create line emitters for sprites and models. Twin smoke has separate create and update entries. |
+| `game_137D20` | `0x10A870` | [line_and_smoke_events.c](../../../src/game/line_and_smoke_events.c) | 2 | The word at `0x8008A940` points to `actor_joint_9_line_emitter_event`. |
+| `game_137DE0` | `0x10A930` | [cutscene_frontend_image.c](../../../src/game/cutscene_frontend_image.c) | 1 | `cutscene_handle_control_event` calls `cutscene_create_frontend_image` at `0x15026044`. |
+| `game_137ED0` | `0x10AA20` | [frontend_clock.c](../../../src/game/frontend_clock.c) | 3 | The frontend update and the placed clock and pendulum callbacks make up this unit. |
+| `game_138390` | `0x10AEE0` | [view_frustum_test.c](../../../src/game/view_frustum_test.c) | 1 | `tumbling_strip_draw` calls `view_point_outside_frustum` at `0x1517A448`. |
+| `game_138520` | `0x10B070` | [view_projection.c](../../../src/game/view_projection.c) | 7 | `level_load` calls `views_set_clip_planes` at `0x15007EFC`. |
+| `game_138B40` | `0x10B690` | [level_draw.c](../../../src/game/level_draw.c) | 4 | `level_update` calls `level_draw`. View projection, matrix loading and scaling share the same file. |
+| `game_139410` | `0x10BF60` | [level_texture_orbit.c](../../../src/game/level_texture_orbit.c) | 3 | `level_dino_arena_init_texture_orbit` calls `level_texture_orbit_create` at `0x1500FFB4`. |
+| `game_13AE20` | `0x10D970` | [ground_shadows.c](../../../src/game/ground_shadows.c) | 5 | `actor_update_ground_shadows` calls `ground_shadow_create` at `0x1502C310`. |
 | `game_13D350` | `0x10FEA0` | [sky_render.c](../../../src/game/sky_render.c) | 12 | `view_draw_level` calls the sky dispatcher. The five draw callbacks start at `0x800891D8`. The tiled draw uses the face table at `0x800A2DA0`. |
+
+## Placed object behavior
+
+| Former stem | US start | Current file | Members | Evidence |
+| --- | --- | --- | ---: | --- |
+| `game_142560` | `0x1150B0` | [placed_object_spin_and_drop.c](../../../src/game/placed_object_spin_and_drop.c) | 7 | `placed_object_counterrotate_cog` calls `placed_object_spin_z` at `0x150C7918`. |
+| `game_142A70` | `0x1155C0` | [placed_object_platform_tilt.c](../../../src/game/placed_object_platform_tilt.c) | 6 | Platform motion, contact offsets and tilt callbacks share the unit with texture scroll vertex updates. |
+| `game_1435C0` | `0x116110` | [placed_object_scroll_and_bob.c](../../../src/game/placed_object_scroll_and_bob.c) | 3 | `placed_object_scroll_with_cog_speed` calls `placed_object_start_texture_scroll` at `0x150C7970`. |
+| `game_143870` | `0x1163C0` | [placed_object_spinner.c](../../../src/game/placed_object_spinner.c) | 4 | `placed_object_update_paddock_spinner` calls `placed_object_update_spinner` at `0x150BE23C`. |
+| `game_143DE0` | `0x116930` | [placed_object_target_motion.c](../../../src/game/placed_object_target_motion.c) | 7 | Contact activation and target approach sit alongside spin rates, morph interpolation and the spring angle step. |
+| `game_144950` | `0x1174A0` | [placed_object_spring_yz.c](../../../src/game/placed_object_spring_yz.c) | 2 | The word at `0x8008902C` points to `placed_object_spring_z`. |
+| `game_1449A0` | `0x1174F0` | [placed_object_spring_x_and_rebound.c](../../../src/game/placed_object_spring_x_and_rebound.c) | 4 | `placed_object_update_proximity_tilt` calls `placed_object_rebound_x` at `0x150EB874`. |
+| `game_144C70` | `0x1177C0` | [placed_object_doors_and_vertices.c](../../../src/game/placed_object_doors_and_vertices.c) | 14 | Moving lifts, contact and hinge tests lead into door updates. Three more routines animate vertex groups. |
+| `game_147470` | `0x119FC0` | [placed_object_health_pickup.c](../../../src/game/placed_object_health_pickup.c) | 1 | The word at `0x80088D50` points to `placed_object_update_health_pickup`. |
+| `game_1478C0` | `0x11A410` | [placed_object_texture_animation.c](../../../src/game/placed_object_texture_animation.c) | 4 | `placed_object_scroll_bound_texture` calls `placed_object_find_texture_commands` at `0x150C4EE4`. |
+| `game_147C70` | `0x11A7C0` | [placed_object_texture_deformation.c](../../../src/game/placed_object_texture_deformation.c) | 2 | The word at `0x80088E28` points to `placed_object_animate_deformed_texture`. |
+| `game_1483E0` | `0x11AF30` | [placed_object_mesh_and_sway.c](../../../src/game/placed_object_mesh_and_sway.c) | 20 | Placed object callbacks rotate or scroll textures, move meshes, update visibility and play contact sounds during sway. |
+| `game_14BC30` | `0x11E780` | [placed_object_sound_and_slide.c](../../../src/game/placed_object_sound_and_slide.c) | 3 | The word at `0x80088FCC` points to `placed_object_update_motion_with_sound`. |
+| `game_14C3F0` | `0x11EF40` | [placed_object_follow_and_sink.c](../../../src/game/placed_object_follow_and_sink.c) | 7 | Follow, position copy, fade and sink callbacks share the unit with a four-panel door update. |
+| `game_14CE30` | `0x11F980` | [placed_object_door_groups.c](../../../src/game/placed_object_door_groups.c) | 2 | `level_load` calls `placed_object_reset_door_groups` at `0x15007E34`. |
+| `game_14D0D0` | `0x11FC20` | [framebuffer_and_draw_hooks.c](../../../src/game/framebuffer_and_draw_hooks.c) | 3 | `level_update` calls the frame index hook. Two adjacent placed object draw effect hooks also return immediately. |
+
+## Camera motion and controls
+
+| Former stem | US start | Current file | Members | Evidence |
+| --- | --- | --- | ---: | --- |
+| `game_14D110` | `0x11FC60` | [camera_aim.c](../../../src/game/camera_aim.c) | 5 | `camera_update_aim_mode` calls `camera_start_aim` at `0x151233B8`. |
+| `game_14EE80` | `0x1219D0` | [camera_overview.c](../../../src/game/camera_overview.c) | 3 | `camera_run_exclusive_mode` calls `camera_update_overview` at `0x15128600`. |
+| `game_14F130` | `0x121C80` | [camera_behind_actor.c](../../../src/game/camera_behind_actor.c) | 1 | `camera_run_movement_mode` calls `camera_move_behind_actor` at `0x1512845C`. |
+| `game_14F580` | `0x1220D0` | [camera_follow_and_face.c](../../../src/game/camera_follow_and_face.c) | 2 | `camera_follow_actor` calls `camera_move_follow_current_yaw` at `0x15126218`. |
+| `game_155C90` | `0x1287E0` | [camera_angle_offsets.c](../../../src/game/camera_angle_offsets.c) | 1 | `camera_update` calls `camera_update_angle_offsets` at `0x15123044`. |
+| `game_156160` | `0x128CB0` | [camera_commands.c](../../../src/game/camera_commands.c) | 1 | `camera_update` calls `camera_process_commands` at `0x15122E84`. |
+| `game_156D70` | `0x1298C0` | [camera_fixed_point.c](../../../src/game/camera_fixed_point.c) | 2 | `camera_init` calls `camera_init_point_state` at `0x150056D4`. |
+| `game_1570E0` | `0x129C30` | [camera_free_and_menu.c](../../../src/game/camera_free_and_menu.c) | 2 | `camera_run_exclusive_mode` calls `camera_update_menu_view` at `0x15128590`. |
+| `game_157840` | `0x12A390` | [camera_obstacle_scan.c](../../../src/game/camera_obstacle_scan.c) | 15 | The camera samples depth, stores hits, swings past obstacles and resolves collisions. Control yaw and keep-out handling share this file. |
+| `game_159940` | `0x12C490` | [camera_view_animation.c](../../../src/game/camera_view_animation.c) | 6 | `camera_update_all` builds the view matrix. The same unit stretches the view and loads, starts and updates view animations. |
+| `game_15A830` | `0x12D380` | [camera_mode_400000_hook.c](../../../src/game/camera_mode_400000_hook.c) | 1 | `camera_run_exclusive_mode` calls this empty entry for the `0x400000` mode. |
+| `game_15A840` | `0x12D390` | [camera_button_orbit.c](../../../src/game/camera_button_orbit.c) | 1 | `camera_update` calls `camera_orbit_from_buttons` at `0x15122FB4`. |
+| `game_15AA10` | `0x12D560` | [camera_command_queue.c](../../../src/game/camera_command_queue.c) | 4 | `camera_update_front_view` calls `camera_push_command` at `0x15125AB4`. |
+| `game_15ABA0` | `0x12D6F0` | [camera_shake.c](../../../src/game/camera_shake.c) | 3 | `camera_init` calls `camera_shake_stop` at `0x15005710`. |
+| `game_15B200` | `0x12DD50` | [camera_line_motion.c](../../../src/game/camera_line_motion.c) | 2 | `camera_apply_zone` calls `camera_init_line` at `0x1512F5A4`. |
+| `game_15B5F0` | `0x12E140` | [camera_height.c](../../../src/game/camera_height.c) | 1 | `camera_apply_zone` calls `camera_update_height` at `0x1512F748`. |
+| `game_15B960` | `0x12E4B0` | [camera_close_view.c](../../../src/game/camera_close_view.c) | 1 | `camera_run_exclusive_mode` calls `camera_update_close_view` at `0x151285D8`. |
+| `game_15BAA0` | `0x12E5F0` | [camera_depth_row.c](../../../src/game/camera_depth_row.c) | 1 | `level_draw` calls `camera_copy_depth_row` at `0x1510BE20`. |
+| `game_15BD90` | `0x12E8E0` | [camera_zones.c](../../../src/game/camera_zones.c) | 2 | `camera_update` calls `camera_apply_zone` at `0x15122EE0`. |
+| `game_15D6E0` | `0x130230` | [level_camera_updates.c](../../../src/game/level_camera_updates.c) | 1 | `camera_run_level_update` dispatches through `gLevelCameraUpdateCallbacks` at `0x80089670` using the scene header. |
+
+## Effect dispatch and animation
+
+| Former stem | US start | Current file | Members | Evidence |
+| --- | --- | --- | ---: | --- |
+| `game_15D730` | `0x130280` | [sprite_effects.c](../../../src/game/sprite_effects.c) | 31 | Sprite creation, draw, lighting colors and lifetime management share this file with vector damping, landing tests and cutscene flashes. |
+| `game_15F680` | `0x1321D0` | [model_effects.c](../../../src/game/model_effects.c) | 31 | Model effects track resources, matrices, ground hits and bounce sounds. The file also binds textures and dispatches events. |
+| `game_168A90` | `0x13B5E0` | [mesh_effects.c](../../../src/game/mesh_effects.c) | 13 | The mesh effect implements draw, event and release callbacks. Patch meshes project textures here. |
+| `game_169510` | `0x13C060` | [quad_and_beam_effects.c](../../../src/game/quad_and_beam_effects.c) | 59 | The unit draws, animates and frees both quads and beams. Helpers build ribbons and billboards, assign vertex data and sort effects by texture. |
+| `game_16DC80` | `0x1407D0` | [flare_beams.c](../../../src/game/flare_beams.c) | 16 | The Throne Room initializer creates flare beams. Position, depth, view visibility, size cycling and event dispatch share the file. |
+| `game_173D40` | `0x146890` | [conker_ground_effects.c](../../../src/game/conker_ground_effects.c) | 13 | The selector at `0x8008A084` chooses ground effects. The callbacks create decals, particle bursts, liquid splashes and dust rings. |
+| `game_174BF0` | `0x147740` | [trail_effects.c](../../../src/game/trail_effects.c) | 11 | `flame_jet_free_later` calls `trail_effect_free_later` at `0x1519639C`. |
+| `game_175250` | `0x147DA0` | [trail_motion.c](../../../src/game/trail_motion.c) | 11 | `pipe_trail_hit_ground` calls `trail_effect_create_with_motion` at `0x150B3A88`. |
+| `game_1765E0` | `0x149130` | [timed_effects.c](../../../src/game/timed_effects.c) | 12 | The timer callback object has creation and update entries. Timed effects manage slots, draw, event and release callbacks. |
+| `game_176A00` | `0x149550` | [flame_effects.c](../../../src/game/flame_effects.c) | 7 | `zone_create_flame` calls `flame_create` at `0x15013F80`. |
+| `game_177480` | `0x149FD0` | [upright_beam_motion.c](../../../src/game/upright_beam_motion.c) | 6 | The word at `0x80089E24` points to `beam_build_upright_quad`. |
+| `game_177B50` | `0x14A6A0` | [flame_lava_and_rising_beams.c](../../../src/game/flame_lava_and_rising_beams.c) | 11 | Flames form circles and shrink. The lava impact creates trails and ground beams, and rising beams vary in size and speed. |
+| `game_1792B0` | `0x14BE00` | [rising_beam_initial_size.c](../../../src/game/rising_beam_initial_size.c) | 1 | The word at `0x80089DEC` points to `rising_beam_update_initial_size`. |
+| `game_1792D0` | `0x14BE20` | [rising_beam_tip.c](../../../src/game/rising_beam_tip.c) | 1 | `rising_beam_update_motion` calls `rising_beam_blend_tip` at `0x1514C26C`. |
+| `game_179400` | `0x14BF50` | [rising_beam_motion.c](../../../src/game/rising_beam_motion.c) | 6 | `character_fire_follow_joint_upright` calls `rising_beam_set_upright_tip` at `0x1518FC68`. |
+| `game_1797A0` | `0x14C2F0` | [arc_point_callbacks.c](../../../src/game/arc_point_callbacks.c) | 4 | `rock_ground_effect` calls `arc_run_stepped_callback` at `0x150C1B30`. |
+| `game_179F30` | `0x14CA80` | [actor_start_effects.c](../../../src/game/actor_start_effects.c) | 78 | `actor_spawn` starts effects. The file selects creation callbacks by kind and tracks, controls and removes attached effects. |
+| `game_17CAF0` | `0x14F640` | [particle_spread_and_emission.c](../../../src/game/particle_spread_and_emission.c) | 35 | Cone and triangle sampling feed particle streams. Other emitters place drops, beams, trails, models, sprites and debris. |
+| `game_182C30` | `0x155780` | [action_markers.c](../../../src/game/action_markers.c) | 9 | `actor_create_start_effects` calls `action_marker_create` at `0x1514D1F0`. |
+| `game_183640` | `0x156190` | [line_effects_and_sparking_walls.c](../../../src/game/line_effects_and_sparking_walls.c) | 10 | `line_effect_emit` calls `line_effect_create` at `0x15153C38`. |
+| `game_1844C0` | `0x157010` | [model_animation_effects.c](../../../src/game/model_animation_effects.c) | 16 | `cutscene_create_million_display` creates an animated model effect. Matrix building, motion, orthographic loading and view restoration support its draw. |
+| `game_185560` | `0x1580B0` | [display_list_effects.c](../../../src/game/display_list_effects.c) | 12 | `display_list_debris_create` uses the lit constructor. Display list effects move, draw, fade and release their lights here. |
+| `game_186080` | `0x158BD0` | [actor_state_effect_create.c](../../../src/game/actor_state_effect_create.c) | 2 | `thrown_object_create` calls `actor_state_effect_create` at `0x1506CDB8`. |
+| `game_1861B0` | `0x158D00` | [actor_state_effect_update.c](../../../src/game/actor_state_effect_update.c) | 4 | The word at `0x8008BE2C` points to `actor_state_effect_free`. |
+| `game_1865D0` | `0x159120` | [actor_water_state_and_bubbles.c](../../../src/game/actor_water_state_and_bubbles.c) | 19 | `actor_state_effect_update` uses water, motion and contact tests. Bubble, column and zone emitters follow. |
+| `game_188440` | `0x15AF90` | [camera_water_effects.c](../../../src/game/camera_water_effects.c) | 12 | Camera water transitions accompany an underwater bubble emitter and screen splat callbacks. |
+| `game_188F90` | `0x15BAE0` | [flat_quad_update.c](../../../src/game/flat_quad_update.c) | 1 | The word at `0x8008C85C` points to `flat_quad_effect_update`. |
+| `game_1890A0` | `0x15BBF0` | [flat_quad_and_actor_velocity.c](../../../src/game/flat_quad_and_actor_velocity.c) | 11 | The flat quad draw entries precede the actor velocity effect, reverse velocity query and hit and collision cylinder helpers. |
+| `game_1897A0` | `0x15C2F0` | [colored_trails.c](../../../src/game/colored_trails.c) | 8 | `electric_danger_emit_burst` calls `colored_trail_create` at `0x15105B64`. |
+| `game_191C30` | `0x164780` | [camera_shake_effect.c](../../../src/game/camera_shake_effect.c) | 9 | `actor_gunfire_create` calls `camera_shake_effect_allocate` at `0x150FC5F0`. |
+
+## Scenery, weather and drawing
+
+| Former stem | US start | Current file | Members | Evidence |
+| --- | --- | --- | ---: | --- |
+| `game_193130` | `0x165C80` | [creature_flock_vertex_flap.c](../../../src/game/creature_flock_vertex_flap.c) | 1 | `creature_flock_update_models` calls `creature_flock_flap_vertices` at `0x15183E80`. |
+| `game_193420` | `0x165F70` | [scenery_texture_scroll_hook.c](../../../src/game/scenery_texture_scroll_hook.c) | 1 | `level_update_scenery` calls `scenery_before_texture_scroll_noop` at `0x15174A08`. |
+| `game_193430` | `0x165F80` | [expanding_quads.c](../../../src/game/expanding_quads.c) | 5 | `cutscene_handle_playback_event` calls `expanding_quad_create` at `0x15027340`. |
+| `game_193E50` | `0x1669A0` | [triple_strips.c](../../../src/game/triple_strips.c) | 5 | `actor_script_create_triple_strip` calls `triple_strip_create` at `0x15076328`. |
+| `game_196DB0` | `0x169900` | [tiled_image_effect.c](../../../src/game/tiled_image_effect.c) | 4 | `cutscene_create_sliding_markers` calls `tiled_image_effect_create` at `0x150B7324`. |
+| `game_197120` | `0x169C70` | [fragment_splash_and_bounce.c](../../../src/game/fragment_splash_and_bounce.c) | 4 | The fragment update, ground splash test and decal emission share the unit with a sprite bounce callback. |
+| `game_197C20` | `0x16A770` | [text_box_creation.c](../../../src/game/text_box_creation.c) | 2 | `cutscene_handle_control_event` calls `text_box_create` at `0x150248D4`. |
+| `game_19E040` | `0x170B90` | [placed_object_breakup.c](../../../src/game/placed_object_breakup.c) | 5 | The cutscene playback handler breaks placed objects and children into fragments. The same file removes a track actor. |
+| `game_19EAB0` | `0x171600` | [placed_object_edge_particles.c](../../../src/game/placed_object_edge_particles.c) | 2 | `cutscene_handle_playback_event` calls `placed_object_emit_edge_particles` at `0x1502992C`. |
+| `game_19EDA0` | `0x1718F0` | [particle_rings_and_actor_bursts.c](../../../src/game/particle_rings_and_actor_bursts.c) | 2 | `model_fragment_update` calls `particle_sprite_emit_horizontal_ring` at `0x15169F40`. |
+| `game_19F150` | `0x171CA0` | [ground_decals.c](../../../src/game/ground_decals.c) | 7 | `shot_impact_create` calls `decal_create` at `0x150E4690`. |
+| `game_1A0100` | `0x172C50` | [player_warps.c](../../../src/game/player_warps.c) | 5 | `game_start_at_level` calls `level_reset_entrances` at `0x15007AB0`. |
+| `game_1A0420` | `0x172F70` | [white_overlay.c](../../../src/game/white_overlay.c) | 1 | `screen_draw_overlays` calls `white_overlay_draw` at `0x15019B28`. |
+| `game_1A0E60` | `0x1739B0` | [level_vertex_color_blend.c](../../../src/game/level_vertex_color_blend.c) | 3 | `placed_object_update_y_door` calls `level_colors_blend` at `0x15118EDC`. |
+| `game_1A11B0` | `0x173D00` | [depth_samples.c](../../../src/game/depth_samples.c) | 3 | `level_draw` calls `depth_samples_process` at `0x1510BF34`. |
+| `game_1A1B40` | `0x174690` | [actor_ground_puff.c](../../../src/game/actor_ground_puff.c) | 2 | `player_update_landing` calls `actor_create_ground_puff` at `0x1505AFAC`. |
+| `game_1A1E50` | `0x1749A0` | [level_scenery_callbacks.c](../../../src/game/level_scenery_callbacks.c) | 4 | The scenery update and draw callbacks share the file with texture frame advance and the `gLevelUpdateCallbacks` table at `0x8008CD04`. |
+| `game_1A20A0` | `0x174BF0` | [creature_flock_members.c](../../../src/game/creature_flock_members.c) | 9 | Surface and slam spawns lead to member and takeoff updates and draws. Vertex flapping and fade also live here. |
+| `game_1A48C0` | `0x177410` | [vertex_effects.c](../../../src/game/vertex_effects.c) | 2 | `level_w1_barn_arena_init` calls `vertex_effect_create` at `0x1500EDF8`. |
+| `game_1A5440` | `0x177F90` | [swarm_members.c](../../../src/game/swarm_members.c) | 2 | `event_create_swarm` calls `swarm_create` at `0x1509DDA4`. |
+| `game_1A5C00` | `0x178750` | [swarm_control.c](../../../src/game/swarm_control.c) | 9 | `event_command_swarm` calls `swarm_follow_target` at `0x1509DE78`. |
+| `game_1A6300` | `0x178E50` | [scene_camera_threshold.c](../../../src/game/scene_camera_threshold.c) | 1 | `actor_event_emit_above_threshold` calls `scene_camera_above_threshold` at `0x1506DDCC`. |
+| `game_1A6360` | `0x178EB0` | [rain.c](../../../src/game/rain.c) | 9 | `effects_init_level` calls `rain_reset` at `0x1500E584`. |
+| `game_1A7260` | `0x179DB0` | [creature_flock_sway.c](../../../src/game/creature_flock_sway.c) | 1 | `creature_flock_update_models` calls `creature_flock_sway_vertices` at `0x15183F60`. |
+| `game_1A7490` | `0x179FE0` | [tumbling_strips.c](../../../src/game/tumbling_strips.c) | 10 | `level_w1_cog_land_update` calls `tumbling_strip_create` at `0x150C7C74`. |
+| `game_1A8060` | `0x17ABB0` | [model_morph_vertices.c](../../../src/game/model_morph_vertices.c) | 2 | `game_update_overlays` calls `model_tick_morph_cache` at `0x15019434`. |
+| `game_1AB530` | `0x17E080` | [flare_sprites.c](../../../src/game/flare_sprites.c) | 8 | `flares_init` calls `flare_create` at `0x150091A8`. |
+| `game_1AC2F0` | `0x17EE40` | [fades_flashes_and_wipes.c](../../../src/game/fades_flashes_and_wipes.c) | 28 | The death sequence uses the fade. Other routines control view and screen flashes, wipe geometry, reticles and cutscene bands. |
+| `game_1AFC80` | `0x1827D0` | [wave_surface_motion.c](../../../src/game/wave_surface_motion.c) | 4 | `level_w5_bank_entrance_update` calls `wave_surface_update` at `0x150F531C`. |
+| `game_1B0740` | `0x183290` | [creature_flock_models.c](../../../src/game/creature_flock_models.c) | 9 | `zone_spawn_creatures` spawns the flock. Its shared, paired and resting model loaders sit with the draw setup, release and slam landing logic. |
+| `game_1B1600` | `0x184150` | [projected_shadows.c](../../../src/game/projected_shadows.c) | 28 | The scene draw measures shadow casters and projects them to textures. This file clips polygons and collects receivers before drawing. |
+| `game_1B4A90` | `0x1875E0` | [radial_spikes.c](../../../src/game/radial_spikes.c) | 4 | `actor_event_ground_effect` calls `radial_spikes_create` at `0x1506DEFC`. |
+| `game_1B5370` | `0x187EC0` | [light_pulse_tracks.c](../../../src/game/light_pulse_tracks.c) | 6 | `zone_light_start_pulse_track_90` calls `pulse_track_add` at `0x15009C1C`. |
+| `game_1B5CC0` | `0x188810` | [motion_trails.c](../../../src/game/motion_trails.c) | 15 | The actor event starts a trail. The update and draw routines handle actor and placed object samples in separate buffers. |
+| `game_1B6DB0` | `0x189900` | [spray_emitter.c](../../../src/game/spray_emitter.c) | 3 | `spray_emitter_create_across_diameter` calls `spray_emitter_create` at `0x15008DA4`. |
+| `game_1B7480` | `0x189FD0` | [trail_water_hit_hook.c](../../../src/game/trail_water_hit_hook.c) | 1 | The word at `0x8008A45C` points to `trail_motion_water_hit_noop`. |
+| `game_1B74A0` | `0x189FF0` | [flare_beam_joint_attachment.c](../../../src/game/flare_beam_joint_attachment.c) | 6 | `actor_start_effect_red_flare_beams` calls `flare_beam_create_on_joint` at `0x1514D794`. |
+| `game_1B7870` | `0x18A3C0` | [display_list_debris.c](../../../src/game/display_list_debris.c) | 3 | `display_list_debris_emit` calls `display_list_debris_create` at `0x151511A8`. |
+| `game_1B7EC0` | `0x18AA10` | [effect_queue.c](../../../src/game/effect_queue.c) | 4 | `buga_ground_mark_queue_init` calls `effect_queue_create` at `0x15008BC0`. |
+| `game_1B81D0` | `0x18AD20` | [falling_fragments.c](../../../src/game/falling_fragments.c) | 5 | `cutscene_handle_playback_event` calls `falling_fragments_create_model_4` at `0x15029870`. |
+| `game_1B8B60` | `0x18B6B0` | [fragment_burst.c](../../../src/game/fragment_burst.c) | 1 | `cutscene_handle_playback_event` calls `fragment_burst_create` at `0x150299B8`. |
+| `game_1B8F40` | `0x18BA90` | [actor_trail_emitters.c](../../../src/game/actor_trail_emitters.c) | 3 | `event_command_actor` calls `actor_trail_find_or_create` at `0x1509855C`. |
+| `game_1B9DB0` | `0x18C900` | [shared_models.c](../../../src/game/shared_models.c) | 2 | `hud_draw_health` calls `shared_model_load` at `0x1509013C`. |
+| `game_1B9F30` | `0x18CA80` | [moving_puff.c](../../../src/game/moving_puff.c) | 2 | `arc_point_rock_dust` calls `moving_effect_create_puff` at `0x150C1F38`. |
+| `game_1BA1D0` | `0x18CD20` | [lift_sprite_semicircle.c](../../../src/game/lift_sprite_semicircle.c) | 1 | `placed_object_update_lift` calls `lift_emit_semicircle_sprites` at `0x150BFE34`. |
 
 ## Character effects and trails
 
 | Former stem | US start | Current file | Members | Evidence |
 | --- | --- | --- | ---: | --- |
+| `game_1BA670` | `0x18D1C0` | [joint_emitter_presets.c](../../../src/game/joint_emitter_presets.c) | 6 | Emitters use presets and table settings. The fire sound update sits with creation, clear and update functions. |
+| `game_1BB950` | `0x18E4A0` | [joint_emitter_release_and_smoke.c](../../../src/game/joint_emitter_release_and_smoke.c) | 8 | Release callbacks, flame and smoke particle setup, body and tail transitions and swinging vertex construction share the file. |
+| `game_1BBFC0` | `0x18EB10` | [joint_particle_segments.c](../../../src/game/joint_particle_segments.c) | 5 | The word at `0x80089E34` points to `joint_particle_build_segment_vertices`. |
+| `game_1BC650` | `0x18F1A0` | [character_fire.c](../../../src/game/character_fire.c) | 16 | The cutscene handler starts character fire. Joint emitter events, fire bursts, attachment, beam release, variants and lighting share this unit. |
+| `game_1BD880` | `0x1903D0` | [actor_light_flicker.c](../../../src/game/actor_light_flicker.c) | 1 | The word at `0x8008B138` points to `light_effect_flicker_on_actor`. |
+| `game_1BD8B0` | `0x190400` | [character_fire_light_unlink.c](../../../src/game/character_fire_light_unlink.c) | 3 | `character_fire_light_free` calls `character_fire_unlink_light` at `0x1519049C`. |
+| `game_1BD940` | `0x190490` | [character_fire_release.c](../../../src/game/character_fire_release.c) | 3 | `cutscene_handle_control_event` calls `actor_stop_particle_lists` at `0x15025468`. |
+| `game_1BDA00` | `0x190550` | [character_fire_damage.c](../../../src/game/character_fire_damage.c) | 3 | The word at `0x8008FC68` points to `character_fire_event`. |
+| `game_1BDB90` | `0x1906E0` | [fire_source_and_emitter_stop.c](../../../src/game/fire_source_and_emitter_stop.c) | 2 | Changing the fire damage source and stopping the actor emitters are the two entries here. |
+| `game_1BDC20` | `0x190770` | [body_drips.c](../../../src/game/body_drips.c) | 13 | `actor_start_effect_body_drip` creates the effect. It switches between attached and falling updates and handles restart, fade and release. |
+| `game_1BF090` | `0x191BE0` | [actor_liquid_stream.c](../../../src/game/actor_liquid_stream.c) | 8 | `actor_callback_liquid_stream_50` calls `actor_start_liquid_stream` at `0x1506F078`. |
+| `game_1BFC70` | `0x1927C0` | [puff_restart.c](../../../src/game/puff_restart.c) | 1 | The word at `0x8008D5D4` points to `puff_restart_half_step`. |
+| `game_1BFCB0` | `0x192800` | [actor_surface_effect.c](../../../src/game/actor_surface_effect.c) | 2 | `actor_event_start_surface_effect` calls `actor_start_surface_effect` at `0x15071E08`. |
+| `game_1BFDD0` | `0x192920` | [actor_feet_and_side_dust.c](../../../src/game/actor_feet_and_side_dust.c) | 3 | `cutscene_handle_playback_event` calls `actor_side_dust_create` at `0x15027E60`. |
+| `game_1C02A0` | `0x192DF0` | [actor_dust_events.c](../../../src/game/actor_dust_events.c) | 3 | The word at `0x8008A548` points to `actor_side_dust_update`. |
+| `game_1C0840` | `0x193390` | [drip_sprites.c](../../../src/game/drip_sprites.c) | 2 | The word at `0x8008A4C4` points to `drip_emitter_expire`. |
+| `game_1C0B10` | `0x193660` | [joint_pieces_and_blood_spray.c](../../../src/game/joint_pieces_and_blood_spray.c) | 4 | `actor_callback_joint_10_pieces` calls `actor_create_joint_10_pieces` at `0x150700FC`. |
+| `game_1C1150` | `0x193CA0` | [actor_impact_effects.c](../../../src/game/actor_impact_effects.c) | 29 | Actor impact handlers implement wound sprays, fire, fragment bursts, splitting, explosions and rumble. |
+| `game_1CA420` | `0x19CF70` | [joint_trails.c](../../../src/game/joint_trails.c) | 23 | Cutscene control creates a joint trail. Paired trails watch animation, update particles, draw, restart and stop. |
+| `game_1CBE20` | `0x19E970` | [cutscene_track_effects.c](../../../src/game/cutscene_track_effects.c) | 7 | Cutscene playback sets attachment timers and creates bursts, track models and beams. |
+| `game_1CC420` | `0x19EF70` | [actor_callback_11_hook.c](../../../src/game/actor_callback_11_hook.c) | 1 | `actor_callback_11_pass_zeros` calls `actor_callback_11_noop` at `0x1506F8D8`. |
+| `game_1CDEC0` | `0x1A0A10` | [ground_bits_ring.c](../../../src/game/ground_bits_ring.c) | 3 | `actor_callback_ground_bits_ring_70` calls `ground_bits_ring_create` at `0x1506FC04`. |
+| `game_1D0600` | `0x1A3150` | [particle_stream_burst.c](../../../src/game/particle_stream_burst.c) | 1 | The word at `0x8008F8E4` points to `particle_stream_burst_10_to_25`. |
+| `game_1D0840` | `0x1A3390` | [missile_smoke_and_exhaust.c](../../../src/game/missile_smoke_and_exhaust.c) | 17 | The launch event creates smoke trails and exhaust. Drop, spark fade, detach and restart helpers share the file. |
+| `game_1D2480` | `0x1A4FD0` | [framebuffer_pulse.c](../../../src/game/framebuffer_pulse.c) | 6 | `sight_create_framebuffer_effect` calls `framebuffer_pulse_create` at `0x151CCEDC`. |
+| `game_1D2B10` | `0x1A5660` | [flame_emitter_and_column.c](../../../src/game/flame_emitter_and_column.c) | 8 | The emitter update, sound stop and release are followed by a ground glow and column creation and vertex setup. |
+| `game_1D3AB0` | `0x1A6600` | [flame_column_update.c](../../../src/game/flame_column_update.c) | 2 | `flame_column_free_later` calls `flame_column_cleanup` at `0x151A6B1C`. |
+| `game_1D3FC0` | `0x1A6B10` | [flame_column_release_and_trigger.c](../../../src/game/flame_column_release_and_trigger.c) | 4 | The word at `0x80089F20` points to `flame_column_free_later`. |
+| `game_1D4140` | `0x1A6C90` | [actor_debris_explosion.c](../../../src/game/actor_debris_explosion.c) | 1 | `actor_create_death_effect` calls `actor_create_debris_explosion` at `0x1507DAE4`. |
+| `game_1D43B0` | `0x1A6F00` | [explosion_debris.c](../../../src/game/explosion_debris.c) | 3 | `pipe_explosion_create` calls `explosion_emit_debris` at `0x150B28DC`. |
+| `game_1D4AC0` | `0x1A7610` | [trail_sparks_and_debris_expiry.c](../../../src/game/trail_sparks_and_debris_expiry.c) | 4 | The callbacks emit a blood trail sprite, fade a moving spark and expire explosion debris. |
+| `game_1D4E00` | `0x1A7950` | [lightning_bolts.c](../../../src/game/lightning_bolts.c) | 11 | `lightning_beam_create` calls `lightning_bolt_create` at `0x150EF26C`. |
+| `game_1D5FD0` | `0x1A8B20` | [scatter_effect.c](../../../src/game/scatter_effect.c) | 5 | `zone_create_smoke_vent_scatter` calls `scatter_effect_create` at `0x15012094`. |
+| `game_1D6510` | `0x1A9060` | [zone_scatter_dispatch.c](../../../src/game/zone_scatter_dispatch.c) | 1 | The word at `0x80082EDC` points to `zone_dispatch_scatter`. |
+| `game_1D6570` | `0x1A90C0` | [scatter_quads_and_beams.c](../../../src/game/scatter_quads_and_beams.c) | 6 | `scatter_effect_event` calls `scatter_set_enabled_by_key` at `0x151A9048`. |
+| `game_1D6E80` | `0x1A99D0` | [actor_splashes_and_wakes.c](../../../src/game/actor_splashes_and_wakes.c) | 37 | State transitions dispatch water entry, exit, wake and ripple effects. Submerged bubbles, drips, blood spray and marks use the same file. |
+| `game_1D8DE0` | `0x1AB930` | [actor_liquid_spray.c](../../../src/game/actor_liquid_spray.c) | 3 | `actor_callback_liquid_spray` calls `actor_liquid_spray_create` at `0x1506FF60`. |
+| `game_1D92B0` | `0x1ABE00` | [body_drip_stop.c](../../../src/game/body_drip_stop.c) | 1 | `actor_state_splash_ground_to_deep` calls `body_drip_stop_for_actor` at `0x151A9B84`. |
+| `game_1D92F0` | `0x1ABE40` | [surface_splash_trails.c](../../../src/game/surface_splash_trails.c) | 4 | `actor_create_water_splash` calls `surface_splash_create` at `0x151C9B18`. |
+| `game_1D9A00` | `0x1AC550` | [splash_drops_and_beam_scale.c](../../../src/game/splash_drops_and_beam_scale.c) | 5 | The splash trail hits water and emits a drop. Other callbacks build a scaled billboard, expand it and limit alpha. |
+| `game_1D9F10` | `0x1ACA60` | [climb_rope_and_rider.c](../../../src/game/climb_rope_and_rider.c) | 14 | The rope rider tests eligibility, grabs, releases and positions the rider. The companion climb rope routines create, draw and find the rope. |
+| `game_1DBB60` | `0x1AE6B0` | [actor_splash_profile_1.c](../../../src/game/actor_splash_profile_1.c) | 1 | The word at `0x8008B028` points to `actor_state_splash_profile_1`. |
+| `game_1DBC60` | `0x1AE7B0` | [actor_impact_drip.c](../../../src/game/actor_impact_drip.c) | 1 | `actor_impact_create_drip_and_trails` calls `actor_create_impact_drip` at `0x15194458`. |
+| `game_1DBD40` | `0x1AE890` | [impact_drip_trail.c](../../../src/game/impact_drip_trail.c) | 3 | The word at `0x80089A88` points to `blood_drip_emit_impact_liquid`. |
+| `game_1DC720` | `0x1AF270` | [bite_drips.c](../../../src/game/bite_drips.c) | 3 | `actor_impact_start_bite_blood` calls `actor_create_bite_drip` at `0x151947F8`. |
+| `game_1DC980` | `0x1AF4D0` | [actor_blood_row.c](../../../src/game/actor_blood_row.c) | 1 | `cutscene_handle_playback_event` calls `actor_create_blood_from_row` at `0x15029598`. |
+| `game_1DCA70` | `0x1AF5C0` | [dinosaur_ground_effects.c](../../../src/game/dinosaur_ground_effects.c) | 7 | The word at `0x8008A09C` points to `dinosaur_select_ground_effect`. |
+| `game_1DD500` | `0x1B0050` | [bite_blood_and_splatter.c](../../../src/game/bite_blood_and_splatter.c) | 13 | The bite callback creates and updates blood geometry, with separate attached and falling states. Wide splatter and a liquid trail point share this file. |
+| `game_1DEF60` | `0x1B1AB0` | [joint_dust_pair.c](../../../src/game/joint_dust_pair.c) | 3 | The word at `0x8008F858` points to `actor_joint_dust_pair_create`. |
 | `game_1DF510` | `0x1B2060` | [reins.c](../../../src/game/reins.c) | 9 | `actor_start_effect_reins` calls `reins_create`. The controller switches between the held and loose rope sets using the offsets at `0x800AA320`. |
+| `game_1DFE00` | `0x1B2950` | [rein_line_draw_and_events.c](../../../src/game/rein_line_draw_and_events.c) | 5 | The rein line draws and handles events. The reins controller resolves the rope end and clears a slot here. |
+| `game_1E0480` | `0x1B2FD0` | [rein_line_release.c](../../../src/game/rein_line_release.c) | 3 | The word at `0x8008A6D4` points to `rein_line_free_later`. |
+| `game_1E04F0` | `0x1B3040` | [effect_follow_two_owners.c](../../../src/game/effect_follow_two_owners.c) | 1 | `effect_follow_two_owners` calls `effect_follow_owner_event` twice with separate owner fields. |
+| `game_1E2180` | `0x1B4CD0` | [profile_drips.c](../../../src/game/profile_drips.c) | 3 | `actor_impact_blood_ahead` calls `actor_create_profile_drip` at `0x15194778`. |
+| `game_1E2490` | `0x1B4FE0` | [grab_drips.c](../../../src/game/grab_drips.c) | 3 | `actor_maybe_create_grab_drip` calls `actor_create_grab_drip` at `0x151B5BD0`. |
+| `game_1E26F0` | `0x1B5240` | [actor_pair_strand.c](../../../src/game/actor_pair_strand.c) | 3 | `cutscene_handle_playback_event` calls `actor_pair_strand_create` at `0x15027DEC`. |
+
+## Projectiles, pickups and particles
+
+| Former stem | US start | Current file | Members | Evidence |
+| --- | --- | --- | ---: | --- |
+| `game_1E3050` | `0x1B5BA0` | [grab_drip_request.c](../../../src/game/grab_drip_request.c) | 1 | `actor_event_grab_target` calls `actor_maybe_create_grab_drip` at `0x15072728`. |
+| `game_1E30A0` | `0x1B5BF0` | [pulsing_model_2.c](../../../src/game/pulsing_model_2.c) | 4 | The word at `0x800898C4` points to `pulsing_model_2_update`. |
+| `game_1E34C0` | `0x1B6010` | [pulsing_model_3.c](../../../src/game/pulsing_model_3.c) | 2 | The word at `0x800898C8` points to `pulsing_model_3_update`. |
+| `game_1E5820` | `0x1B8370` | [linked_trail_release.c](../../../src/game/linked_trail_release.c) | 3 | The word at `0x8008A330` points to `linked_trail_free_later`. |
+| `game_1E58B0` | `0x1B8400` | [rocket_ribbon_and_smoke.c](../../../src/game/rocket_ribbon_and_smoke.c) | 6 | `rocket_create` calls `rocket_create_ribbon` at `0x151C0E10`. |
+| `game_1E5FF0` | `0x1B8B40` | [effect_bob_and_spin.c](../../../src/game/effect_bob_and_spin.c) | 4 | Model, sprite, animated model and beam callbacks bob their objects and add spin or wobble. |
+| `game_1E6260` | `0x1B8DB0` | [swinging_beam_lamp.c](../../../src/game/swinging_beam_lamp.c) | 2 | `zone_light_start_swinging_beam_lamp_0` calls `swinging_beam_lamp_create` at `0x1500982C`. |
+| `game_1E67C0` | `0x1B9310` | [swinging_beam_lamp_matrix.c](../../../src/game/swinging_beam_lamp_matrix.c) | 2 | The word at `0x8008999C` points to `swinging_beam_lamp_build_matrix`. |
+| `game_1E6B10` | `0x1B9660` | [swinging_beam_lamp_ramp.c](../../../src/game/swinging_beam_lamp_ramp.c) | 1 | `model_effect_call_event` calls `swinging_beam_lamp_start_ramp` at `0x151335C4`. |
+| `game_1E6B40` | `0x1B9690` | [radial_sprites.c](../../../src/game/radial_sprites.c) | 4 | `actor_update_spinning_projectile` calls `radial_sprite_emitter_create` at `0x150C3A5C`. |
+| `game_1E73B0` | `0x1B9F00` | [vehicle_and_projectile_effects.c](../../../src/game/vehicle_and_projectile_effects.c) | 12 | Vehicle effects create a mesh, engine sound and light ray. The file also handles model fragments, segment explosions and lit projectiles. |
+| `game_1E9820` | `0x1BC370` | [blood_trail_red_sprite.c](../../../src/game/blood_trail_red_sprite.c) | 1 | The word at `0x80089B0C` points to `blood_trail_emit_red_sprite`. |
+| `game_1E9A30` | `0x1BC580` | [projectile_trails_and_twin_jets.c](../../../src/game/projectile_trails_and_twin_jets.c) | 19 | Blood and lit projectile trails check their owner. Smoke spray and the twin jet lifecycle follow in the same unit. |
+| `game_1EB6C0` | `0x1BE210` | [twin_jet_sparks_and_glow.c](../../../src/game/twin_jet_sparks_and_glow.c) | 12 | The twin jet child callbacks update and free sparks and glows. The smoke spray event is also here. |
+| `game_1EBD00` | `0x1BE850` | [life_pickup_create.c](../../../src/game/life_pickup_create.c) | 1 | `zone_create_life_pickup` calls `life_pickup_create` at `0x15013DC8`. |
+| `game_1EBFD0` | `0x1BEB20` | [life_pickup_update.c](../../../src/game/life_pickup_update.c) | 4 | The word at `0x8008ADA8` points to `life_pickup_build_matrix`. |
+| `game_1EC390` | `0x1BEEE0` | [life_pickup_and_lives_display.c](../../../src/game/life_pickup_and_lives_display.c) | 6 | The pickup model and burst share this file with lives display creation, update and part release. |
+| `game_1ED080` | `0x1BFBD0` | [lives_display_events.c](../../../src/game/lives_display_events.c) | 2 | The word at `0x8008A8D4` points to `lives_display_free`. |
+| `game_1ED0F0` | `0x1BFC40` | [rockets_and_explosions.c](../../../src/game/rockets_and_explosions.c) | 25 | Explosion creation on the ground, in the air or on an actor leads into scorch, light and feedback effects. Rocket creation, path tests and release follow. |
+| `game_1EF500` | `0x1C2050` | [bullet_motion_and_hits.c](../../../src/game/bullet_motion_and_hits.c) | 16 | Bullets test actors and world impacts while advancing their range and drift. Surface effects, sparks and a sweep emitter share the unit. |
+| `game_1F1CD0` | `0x1C4820` | [bullet_sweep.c](../../../src/game/bullet_sweep.c) | 1 | The word at `0x8008A594` points to `bullet_sweep_update`. |
+| `game_1F1F60` | `0x1C4AB0` | [bullet_trace.c](../../../src/game/bullet_trace.c) | 2 | `bullet_create` calls `bullet_trace_path` at `0x151C24FC`. |
+| `game_1F2730` | `0x1C5280` | [attached_gun_and_stuffing.c](../../../src/game/attached_gun_and_stuffing.c) | 7 | The attached gun creates a muzzle flash and light. Further entries emit drops, stuffing sprites and a burst. |
+| `game_1F3740` | `0x1C6290` | [tediz_shot_filter.c](../../../src/game/tediz_shot_filter.c) | 1 | The word at `0x80086C98` points to `shot_filter_exclude_tediz_set`. |
+| `game_1F3780` | `0x1C62D0` | [twin_gun.c](../../../src/game/twin_gun.c) | 6 | `actor_callback_fire_twin_gun` calls `twin_gun_fire` at `0x1506FBD0`. |
+| `game_1F4350` | `0x1C6EA0` | [player_animation_e9_model.c](../../../src/game/player_animation_e9_model.c) | 2 | `player_choose_animation` calls `player_create_animation_e9_model` at `0x1506028C`. |
+| `game_1FA770` | `0x1CD2C0` | [liquid_column.c](../../../src/game/liquid_column.c) | 14 | Zone initialization creates the column. Its routines update points, draw and fade, test actors and process start or stop events. |
+| `game_1FBB80` | `0x1CE6D0` | [ground_beam_emitter.c](../../../src/game/ground_beam_emitter.c) | 1 | The word at `0x8008A56C` points to `ground_beam_emitter_update`. |
+| `game_1FBED0` | `0x1CEA20` | [beam_height_and_trail_creation.c](../../../src/game/beam_height_and_trail_creation.c) | 2 | The beam callback integrates height and fades. The other entry starts a trail on an actor or sprite. |
+| `game_1FC0C0` | `0x1CEC10` | [ribbon_trail_sample.c](../../../src/game/ribbon_trail_sample.c) | 2 | `trail_create_from_actor_or_sprite` calls `trail_get_actor_or_sprite_position` at `0x151CEB80`. |
+| `game_1FC5D0` | `0x1CF120` | [ribbon_trail_wave.c](../../../src/game/ribbon_trail_wave.c) | 1 | The word at `0x8008A290` points to `ribbon_trail_trim_and_wave`. |
+| `game_1FC830` | `0x1CF380` | [joint_strands_and_ground_tracks.c](../../../src/game/joint_strands_and_ground_tracks.c) | 25 | Ribbon drawing, ground vapor and a model `0x25` burst precede joint strands, joint spray and ground track strips. |
+| `game_1FEA80` | `0x1D15D0` | [ground_track_strips.c](../../../src/game/ground_track_strips.c) | 6 | The word at `0x8008A280` points to `ground_track_sample`. |
+| `game_1FF760` | `0x1D22B0` | [model_44_death_burst.c](../../../src/game/model_44_death_burst.c) | 1 | `actor_create_death_effect` calls `actor_death_model_44_burst` at `0x1507DB14`. |
+| `game_1FFB70` | `0x1D26C0` | [scrolling_overlay.c](../../../src/game/scrolling_overlay.c) | 4 | `event_create_effect` calls `scrolling_overlay_create` at `0x1509D6F8`. |
+| `game_1FFF60` | `0x1D2AB0` | [particle_lists.c](../../../src/game/particle_lists.c) | 19 | Point allocation and particle creation support list add, remove, update, event dispatch and destruction by owner. |
+| `game_200930` | `0x1D3480` | [gunfire_and_explosion_effects.c](../../../src/game/gunfire_and_explosion_effects.c) | 28 | Gun helpers aim and apply hits, create smoke and casings and spend a round. Explosions add lights, shake and sparks. The last entries select a buffer and release slots. |
 
 ## Overlays, saves and menus
 
 | Former stem | US start | Current file | Members | Evidence |
 | --- | --- | --- | ---: | --- |
+| `game_203340` | `0x1D5E90` | [framebuffer_motion_blur.c](../../../src/game/framebuffer_motion_blur.c) | 5 | The overlay draw uses the framebuffer copy and blur. Motion trail routines blend and draw the buffer. |
+| `game_203E20` | `0x1D6970` | [sway_pickup_and_money_effects.c](../../../src/game/sway_pickup_and_money_effects.c) | 3 | Sway contact effects for Volcano Race, health pickup emission and the money display creator are the three entries. |
+| `game_204310` | `0x1D6E60` | [money_display.c](../../../src/game/money_display.c) | 4 | The money transform and caption draw share the unit with a caption owner event and texture pair binding. |
+| `game_204660` | `0x1D71B0` | [follow_trails.c](../../../src/game/follow_trails.c) | 23 | Attachment effects start and stop point trails. The file checks actor state, then samples, trims, draws and releases strips. |
 | `game_205C90` | `0x1D87E0` | [rumble_effects.c](../../../src/game/rumble_effects.c) | 11 | `level_load` destroys active rumble effects. The callback at `0x8008FCC0` updates the effect from its position. |
+| `game_2062D0` | `0x1D8E20` | [liquid_effects.c](../../../src/game/liquid_effects.c) | 62 | The liquid kind selects drop and splat textures and mist color. The file also creates splashes, trails, ripples, hit sprites and wound sprays. |
+| `game_209B50` | `0x1DC6A0` | [smoke_vent_emitter.c](../../../src/game/smoke_vent_emitter.c) | 3 | `cutscene_handle_playback_event` calls `smoke_vent_create` at `0x15027254`. |
+| `game_20A290` | `0x1DCDE0` | [actor_kind_35_burst.c](../../../src/game/actor_kind_35_burst.c) | 1 | `projectile_update_motion_and_hits` calls `actor_kind_35_model_burst` at `0x1505587C`. |
+| `game_20A3A0` | `0x1DCEF0` | [eeprom_write_request.c](../../../src/game/eeprom_write_request.c) | 2 | `save_write_slot` calls `eeprom_write_start` at `0x15007040`. |
+| `game_20A990` | `0x1DD4E0` | [eeprom_write_and_demo_input.c](../../../src/game/eeprom_write_and_demo_input.c) | 4 | `save_write_slot` reaches osEepromWrite. The pack and status entries keep their SDK names. `demo_read_input` shares this reviewed unit. |
+| `game_20AE20` | `0x1DD970` | [options_and_menu_dma.c](../../../src/game/options_and_menu_dma.c) | 3 | The main loop reaches the option reset helpers. The menu DMA offset inversion follows them. |
+| `game_20B050` | `0x1DDBA0` | [quit_to_title.c](../../../src/game/quit_to_title.c) | 1 | The quit routine requests a level change and resets player pads. |
+| `game_215960` | `0x1E84B0` | [menu_and_hud_draw.c](../../../src/game/menu_and_hud_draw.c) | 27 | `game_update_message` calls `menu_draw`. Menu and HUD passes share the unit with tiled images, UI models, text entry, save slot drawing and cheat flag reset. |

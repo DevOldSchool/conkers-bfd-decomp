@@ -31,7 +31,7 @@ are also used by the [HUD](../../../src/game/hud_layouts_and_ring_buffer.c).
 
 ## Drawing state
 
-[level_update_scenery](../../../src/game/game_1A1E50.c) advances the
+[level_update_scenery](../../../src/game/level_scenery_callbacks.c) advances the
 shared icon clock. The wave and pulse phases have separate write sites
 inside text_draw.
 

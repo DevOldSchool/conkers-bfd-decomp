@@ -1081,7 +1081,7 @@ The code tells what these do only in part, so they keep their address names:
   is not known;
 - `func_150627D4`, `func_150335C8`, `func_1502460C`, `func_15048864`,
   `func_1515C0F8`, `func_15141970`, `func_15194408` and `func_15194FF4`;
-- the pickers of liquid textures and mist in `game_2062D0.c`, `func_151D8E6C` to
+- the pickers of liquid textures and mist in `liquid_effects.c`, `func_151D8E6C` to
   `func_151D8FE0`, `func_151D97A8` to `func_151D9B34` and `func_151DB004` to
   `func_151DB4CC`: they differ only in the texture they return;
 - the empty functions `func_15128680`, `func_1512C200`, `func_1512C47C`,

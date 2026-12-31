@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The number loop](../../../src/game/game_215960.c)
+[The number loop](../../../src/game/menu_and_hud_draw.c)
 limits its input to 0 through 9999999. It divides by
 successive powers of ten from the largest down and keeps
 the remainder. It skips leading zeros except for the final

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [smoke position table](../../../src/game/game_200930.c)
+The [smoke position table](../../../src/game/gunfire_and_explosion_effects.c)
 ties firing paths to their model points. Slots 0 and 1 are the
 hands, 4 uses the shotgun joint and 6 follows attachment 0x82.
 For slots 2, 3 and 5 the names use the table index, matching
@@ -32,14 +32,14 @@ unavailable, the two returned pointers are cleared.
 
 ## Shotgun
 
-[The shotgun path](../../../src/game/game_12CCF0.c) separates
+[The shotgun path](../../../src/game/shotgun.c) separates
 the three area hits from the ray cast. The two input flags select
 them independently. The spark textures also appear in a different
 table used by rocket_create_sprite.
 The local ShotgunSparkPrefix ends at 0x68, where the full
 SpriteEffectParams begins its size limits. The existing call casts
 that shorter object to the full type. The
-[sprite constructor](../../../src/game/game_15D730.c) copies 0x70
+[sprite constructor](../../../src/game/sprite_effects.c) copies 0x70
 bytes, eight beyond the declared local. The flags here do not enable
 the size clamps. That does not make the two C objects interchangeable.
 The prefix and the cast are unchanged apart from names.
@@ -60,8 +60,8 @@ The prefix and the cast are unchanged apart from names.
 
 ## The two paired firing callbacks
 
-The [slot 2](../../../src/game/game_12B7D0.c) and
-[slot 3](../../../src/game/game_12B250.c) pairs each have a firing
+The [slot 2](../../../src/game/gun_slot_2.c) and
+[slot 3](../../../src/game/gun_slot_3.c) pairs each have a firing
 entry and a blast entry. The firing path requests both positions.
 The flash takes a separate local end point. Each use of an offset
 can be checked independently in the blast, flash or smoke caller.
@@ -96,7 +96,7 @@ can be checked independently in the blast, flash or smoke caller.
 
 ## Casing ejection and scene commands
 
-[Slot 5](../../../src/game/game_12BD10.c) shares the flash helper
+[Slot 5](../../../src/game/gun_slot_5.c) shares the flash helper
 with [joint 14](../../../src/game/screen_fade_and_joint_fire.c).
 [Scene dispatch](../../../src/game/cutscene_events.c) passes the tracked
 actor and scene index for these effects. Commands 0x97 and 0x98
@@ -126,7 +126,7 @@ with the same argument layout.
 
 ## Carried gun
 
-[The carried gun](../../../src/game/game_12C1E0.c) uses the
+[The carried gun](../../../src/game/carried_gun.c) uses the
 attachment's joint byte at +2 for the casing matrix. Both the
 ordinary and slow bullet paths can still shoot when the transform
 fails. Only a valid transform produces the light, casing and flash.

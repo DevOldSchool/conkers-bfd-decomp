@@ -1,6 +1,6 @@
 # US actor callback dispatcher table
 
-`func_1513DF9C` in `game_169510.c` dispatches an actor callback using a byte
+`func_1513DF9C` in `quad_and_beam_effects.c` dispatches an actor callback using a byte
 selector at offset `0x19` when flag `0x400000` is set in the word at offset
 `0x58`. Its full registered text span is `[0x1513DF9C, 0x1513E070)` (212 bytes).
 The direct selector expression and separate default assignment reproduce the

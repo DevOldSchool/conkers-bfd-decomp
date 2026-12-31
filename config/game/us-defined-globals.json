@@ -9,11 +9,11 @@
     {"symbol": "gEventScriptArguments", "address": "0x800D2F60", "size": 80, "units": ["task_scripts"]},
     {"symbol": "gEventCounters", "address": "0x800D3010", "size": 120, "units": ["event_counters"]},
     {"symbol": "gBarnOverlayImages", "address": "0x800D9898", "size": 40, "units": ["barn_overlay"]},
-    {"symbol": "gCameraTargetScreenX", "address": "0x800DC1F0", "size": 4, "units": ["game_157840"]},
-    {"symbol": "gCameraTargetScreenY", "address": "0x800DC1F4", "size": 4, "units": ["game_157840"]},
-    {"symbol": "gCameraTargetDepth", "address": "0x800DC1F8", "size": 4, "units": ["game_157840"]},
+    {"symbol": "gCameraTargetScreenX", "address": "0x800DC1F0", "size": 4, "units": ["camera_obstacle_scan"]},
+    {"symbol": "gCameraTargetScreenY", "address": "0x800DC1F4", "size": 4, "units": ["camera_obstacle_scan"]},
+    {"symbol": "gCameraTargetDepth", "address": "0x800DC1F8", "size": 4, "units": ["camera_obstacle_scan"]},
     {"symbol": "gMenuCharacters", "address": "0x800E0BA0", "size": 16, "units": ["game_20B0D0"]},
-    {"symbol": "gOptions", "address": "0x800E0BE0", "size": 23, "units": ["game_20AE20", "game_20B0D0"]}
+    {"symbol": "gOptions", "address": "0x800E0BE0", "size": 23, "units": ["game_20B0D0", "options_and_menu_dma"]}
   ],
   "static_storage": [
     {"unit": "game_main_loop", "address": "0x800BE5E0", "size": 52,
@@ -23,7 +23,7 @@
                  {"name": "accumulated", "address": "0x800BE610", "size": 4}],
      "gaps": [{"address": "0x800BE5E1", "size": 7,
                "evidence": "IDO aligns history to 8 bytes after the u8; no US code or data refers to these bytes"}]},
-    {"unit": "game_157840", "address": "0x800DC1F0", "size": 16,
+    {"unit": "camera_obstacle_scan", "address": "0x800DC1F0", "size": 16,
      "evidence_reference": "docs/evidence/data-layout/game_unit_defined_globals.md",
      "globals": ["gCameraTargetScreenX", "gCameraTargetScreenY", "gCameraTargetDepth"],
      "statics": [{"name": "height_offset", "address": "0x800DC1FC", "size": 4}]}

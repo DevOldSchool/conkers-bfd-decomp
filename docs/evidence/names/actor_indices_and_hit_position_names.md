@@ -60,6 +60,6 @@ set the hit position.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800CC2C0` | `gActorHitPositionX` | [actor_test_attack](../../../src/game/game_83300.c) copies x, y and z immediately before calling `actor_receive_attack`. [Wound spray](../../../src/game/game_1C1150.c) copies the first word to position element 0. |
+| `D_800CC2C0` | `gActorHitPositionX` | [actor_test_attack](../../../src/game/game_83300.c) copies x, y and z immediately before calling `actor_receive_attack`. [Wound spray](../../../src/game/actor_impact_effects.c) copies the first word to position element 0. |
 | `D_800CC2C4` | `gActorHitPositionY` | The y store supplies element 1 in both effect paths. |
 | `D_800CC2C8` | `gActorHitPositionZ` | [Rule 5 debris](../../../src/game/actor_animation_events.c) copies this final word into element 2 before using the position for the effect. |

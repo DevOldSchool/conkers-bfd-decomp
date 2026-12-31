@@ -4,16 +4,16 @@
 /*
  * Data-only source file: US GAME .data 0x80089320-0x8008946C (332 bytes, placed with the four zero
  * bytes up to 0x80089470).
- * Original file unknown. The three tables follow the sound table that game_143DE0 owns
- * (0x80089260-0x80089320) and are read by three units in link order: game_143DE0, game_1478C0 and
- * game_1483E0. None of them starts on a 16-byte address after the first, so they are one object's data,
- * and no single one of those units can hold it. The code from game_142560 to game_14C3F0 has no padding
+ * Original file unknown. The three tables follow the sound table that placed_object_target_motion owns
+ * (0x80089260-0x80089320) and are read by three units in link order: placed_object_target_motion, placed_object_texture_animation and
+ * placed_object_mesh_and_sway. None of them starts on a 16-byte address after the first, so they are one object's data,
+ * and no single one of those units can hold it. The code from placed_object_spin_and_drop to placed_object_follow_and_sink has no padding
  * between its units, and their literals form one run in .rodata (0x800A2F70-0x800A337F) with tables of
- * game_1483E0 in front of the literals of game_142560: the bytes show one original object mapped as those
+ * placed_object_mesh_and_sway in front of the literals of placed_object_spin_and_drop: the bytes show one original object mapped as those
  * 14 units, of which this is part of the .data.
  * Candidates: that one object. The unit boundaries are not changed here.
- * Read by: game_143DE0 (gPlacedObjectMorphAnimations), game_1478C0 (gPlacedObjectTextureSequences),
- * game_1483E0 (gPlacedObjectScrollPresets).
+ * Read by: placed_object_target_motion (gPlacedObjectMorphAnimations), placed_object_texture_animation (gPlacedObjectTextureSequences),
+ * placed_object_mesh_and_sway (gPlacedObjectScrollPresets).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

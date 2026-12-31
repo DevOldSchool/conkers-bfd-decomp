@@ -8,7 +8,7 @@ These US names await review.
 
 ## Impact explosions
 
-[particle_spread_create](../../../src/game/game_17CAF0.c) interprets the first eight bytes as base and range pairs for yaw and pitch. In its `ParticleAngleSpread` view the stream counts follow at 0x08, particle counts at 0x34 and callback index at 0x58.
+[particle_spread_create](../../../src/game/particle_spread_and_emission.c) interprets the first eight bytes as base and range pairs for yaw and pitch. In its `ParticleAngleSpread` view the stream counts follow at 0x08, particle counts at 0x34 and callback index at 0x58.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ These US names await review.
 
 ## Model burst
 
-[game_20A290.c](../../../src/game/game_20A290.c) declares the two arrays together. The name refers to the calling branch, without giving a gameplay identity to model 16.
+[actor_kind_35_burst.c](../../../src/game/actor_kind_35_burst.c) declares the two arrays together. The name refers to the calling branch, without giving a gameplay identity to model 16.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

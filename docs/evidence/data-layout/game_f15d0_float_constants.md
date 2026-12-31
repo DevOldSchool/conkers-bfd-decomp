@@ -8,7 +8,7 @@ no other reference function touches them. The checksum-validated US ROM (SHA1
 `0.33333334f`, `0.12900001f`, `0.117000006f`, `0.13000001f`, `0.2f`, `0.6f`, `2.5970001f`, `4.8700004f`,
 `0.25800002f`, `-0.60800004f` and `0.70000005f`. The raw function had no C candidate; with these literals it is
 `CURRENT (0)`. Its local `func_151D9014` prototype uses the byte and halfword parameters proven by the callee's raw
-assembly (as in `game_17CAF0.c`); the probe scores 0 with it and with an all-`s32` form alike.
+assembly (as in `particle_spread_and_emission.c`); the probe scores 0 with it and with an all-`s32` form alike.
 
 The generated `game_F15D0.o` has 0x30 bytes of `.rodata`: the 0x2C-byte payload and 4 zero alignment bytes, with no
 data relocations; no other member of the unit emits rodata. `config/game/us-rodata.ld` maps it as an INFO section

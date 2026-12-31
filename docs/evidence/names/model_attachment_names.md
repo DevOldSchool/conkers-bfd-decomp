@@ -133,7 +133,7 @@ callbacks outside the main unit.
 | `func_150334B8` | `attachment_scroll_tile` | Slot 13 steps and wraps the coordinates in a tile-size command. |
 | `func_1503378C` | `attachment_check_allowed_animation` | Slot 14 retains type 0x11 for six specific animations and requests removal otherwise. |
 | `func_150337E4` | `attachment_toggle_texture` | Slot 15 alternates indices 25 and 26 every 16 ticks. |
-| `func_15033838` | `attachment_update_beam` | Slot 16 starts and stops a beam at animation-dependent times via the preset and actor event helpers in game_12F400.c. |
+| `func_15033838` | `attachment_update_beam` | Slot 16 starts and stops a beam at animation-dependent times via the preset and actor event helpers in actor_beam_presets.c. |
 | `func_150339C8` | `attachment_scroll_tile_and_update_sound` | Slot 17 runs the tile scroller, then starts or stops a dynamic sound according to the time divisor. |
 | `func_15033AD8` | `attachment_update_fuse_sound` | Slot 18 adds a bot danger area in multiplayer and starts sound 0x513 after a delay. The sound callback checks grenadeFuse. |
 | `func_150D83D8` | `attachment_ramp_tile_offset` | Slot 19 responds to animations 0x18D and 0x18E by ramping an offset up and down, updating the texture and tile command. |
@@ -145,8 +145,8 @@ callbacks outside the main unit.
 
 ## Beam presets
 
-Slot 16 calls the [preset and event helpers](../../../src/game/game_12F400.c).
-The [beam constructor](../../../src/game/game_12DAB0.c) copies the values
+Slot 16 calls the [preset and event helpers](../../../src/game/actor_beam_presets.c).
+The [beam constructor](../../../src/game/actor_beam_create.c) copies the values
 from the [three tables](../../../src/game/data/game_data_800A21A0.c).
 The two vector arrays each occupy 84 bytes. The symbol map keeps the
 seven-byte extent of the joint table.

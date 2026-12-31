@@ -9,7 +9,7 @@ both. No rulings or shared headers changed.
 ## Ring creation and the uninitialized flag
 
 In [game_1E37D0.c](../../../src/game/game_1E37D0.c), `func_151B7328` passes
-`sp+0xE4` to [trail_effect_create](../../../src/game/game_174BF0.c).
+`sp+0xE4` to [trail_effect_create](../../../src/game/trail_effects.c).
 The allocator copies 0x1C bytes into the effect starting at its position.
 The old type covered only 0x18 bytes. The existing
 [TrailEffectParams](../../../include/game_effects.h) fills exactly the
@@ -29,7 +29,7 @@ Two more contracts follow from the callers and the callees.
   The copy at offset 0x10 now has an eight-byte member. The two private
   callbacks in `D_8008FB90` accept the ring and its `Vec3f` position
   directly. Both `func_151B7328` and `func_151B77F4` call through that type.
-- [sprite_effect_create_with_ground](../../../src/game/game_15D730.c) takes a
+- [sprite_effect_create_with_ground](../../../src/game/sprite_effects.c) takes a
   `SpriteEffectParams *`. Its two callers here, `func_151B7144` and
   `func_151B7328`, now use that 0x70-byte type. The three vectors are
   members at 0x30, 0x3C and 0x48. This removes both incompatible argument

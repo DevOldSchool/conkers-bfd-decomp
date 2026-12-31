@@ -29,7 +29,7 @@ and [taking over a bot](../../../src/game/path_racing_and_bots.c) initialize it
 to 0x40 for a player. [Respawn](../../../src/game/player_death_and_respawn.c) saves
 and restores it across removal and creation of the actor.
 
-In [placed_object_update_sway](../../../src/game/game_1483E0.c) the
+In [placed_object_update_sway](../../../src/game/placed_object_mesh_and_sway.c) the
 load at 0x1511E448 is signed. The mask at 0x1511E454 recovers all
 eight bits before conversion to float. The contact radius starts at
 100 units and scales by this value divided by 64, with another factor

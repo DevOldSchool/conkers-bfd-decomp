@@ -5,7 +5,7 @@
 
 /* Collision hit record shared by the game overlay (size 0x24).
  * Promoted from six identical source-local copies (collision_queries_and_triggers.c,
- * joint_angle_scorch_and_lighting.c, moving_ground_light_emitter.c and game_1FC830.c as Game71820Hit,
+ * joint_angle_scorch_and_lighting.c, moving_ground_light_emitter.c and joint_strands_and_ground_tracks.c as Game71820Hit,
  * game_A28B0.c as GameA28B0Transform, hay_covered_haybot_ground.c as GameE7DE0Hit) under
  * docs/decompilation-workflow.md, Shared type definitions.
  * Field evidence: docs/evidence/names/collision_surface_hit_names.md

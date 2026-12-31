@@ -7,7 +7,7 @@ These US names await review.
 [The actor death path](../../../src/game/model_0d_death_burst.c)
 for model 0x0D requests model effect index 0 with ground and
 wall slots set to 1. Follow those slots in the
-[model effect tables](../../../src/game/game_15F680.c).
+[model effect tables](../../../src/game/model_effects.c).
 The names use the actor's model index. The flying debris uses
 a different index into the effect resources.
 
@@ -58,7 +58,7 @@ Sound 105 is stored with the tracking code.
 
 ## Beam and quad callbacks
 
-Check the [beam and quad tables](../../../src/game/game_169510.c).
+Check the [beam and quad tables](../../../src/game/quad_and_beam_effects.c).
 The timer is at 0x1C in both effects. The short fade record
 uses signed bytes at the offsets of the two unsigned alphas.
 

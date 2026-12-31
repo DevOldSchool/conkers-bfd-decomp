@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [model effect draw](../../../src/game/game_15F680.c) indexes
+The [model effect draw](../../../src/game/model_effects.c) indexes
 gModelEffectDrawCallbacks after setting segment 8. All three
 callbacks read a 16-bit texture number, an 8-bit segment and a word
 at offset four. The word raises the minimum gFlatAssetUsers value
@@ -27,8 +27,8 @@ the code takes the final 32 bytes. See the [SDK constants](../../../lib/libultra
 
 ## Animated model draw hooks
 
-[Animated models](../../../src/game/game_1844C0.c) select pre-draw
-and post-draw callbacks separately. The [pair hook](../../../src/game/game_204310.c)
+[Animated models](../../../src/game/model_animation_effects.c) select pre-draw
+and post-draw callbacks separately. The [pair hook](../../../src/game/money_display.c)
 uses the alpha byte at 0x43. The [combined hook](../../../src/game/twin_jets_zone_lights_and_million_display.c)
 calls both helpers in sequence. Its existing void declaration and the
 two void single-binding callbacks stay as found even though the
@@ -51,7 +51,7 @@ Each [render table](../../../src/game/data/game_data_80082FA0.c) contains
 CPU selection paths. A full alpha table can still contain entries with
 depth writes disabled. In [actor_draw_model](../../../src/game/actor_draw_and_pose.c)
 modes 3 and 5 take precedence. Mode 3 draws into the
-[shadow texture](../../../src/game/game_1B1600.c). All 24 entries of
+[shadow texture](../../../src/game/projected_shadows.c). All 24 entries of
 that shared table clear Z_CMP and Z_UPD. Some of the bit 0x40 animated
 model entries still compare depth.
 

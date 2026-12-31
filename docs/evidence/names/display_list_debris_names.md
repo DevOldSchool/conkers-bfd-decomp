@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [display list effect](../../../src/game/game_185560.c) is
+The [display list effect](../../../src/game/display_list_effects.c) is
 registered for types 0x37 and 0x55. The creator chooses between
 them and copies 0x44 bytes into the effect at 0x10. The update
 and matrix slots come from separate signed bytes at 0x12 and 0x13.
@@ -29,11 +29,11 @@ payload. A matrix slot by itself does not identify the update slot.
 
 ## Spinning pieces
 
-In the [debris constructor](../../../src/game/game_1B7870.c)
+In the [debris constructor](../../../src/game/display_list_debris.c)
 the two values 12 and 21 at 0xF8 and 0xFC are the threshold and
 rate for the fade. Rotation, scale, velocity, spin, vertical
 acceleration and damping follow at 0x100. Compare the burst in
-[game_17CAF0](../../../src/game/game_17CAF0.c) with the
+[particle_spread_and_emission](../../../src/game/particle_spread_and_emission.c) with the
 [actor emitter](../../../src/game/actor_debris_burst.c). Both put
 the random spin in X and Z and zero the Y component.
 

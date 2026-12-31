@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [vertex effect update](../../../src/game/game_1A48C0.c) selects one
+The [vertex effect update](../../../src/game/vertex_effects.c) selects one
 of five routines in [vertex_waves.s](../../../src/game/vertex_waves.s). It
 passes base vertices or the current buffer when an earlier effect shares
 the object. The low three flag bits select the attribute and amplitude

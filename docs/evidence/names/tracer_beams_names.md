@@ -6,7 +6,7 @@ These US names await review.
 
 [The stream](../../../src/game/tracer_streams_and_blasts.c) builds a direction of
 length five and passes it to [the constructor](../../../src/game/tracer_beam_create.c).
-[The beam allocator](../../../src/game/game_169510.c) copies the 0x58-byte
+[The beam allocator](../../../src/game/quad_and_beam_effects.c) copies the 0x58-byte
 packet at offset 0x18. It puts the 0x30-byte impact record after
 the 0x110-byte beam. Its two update indices are 15 and 21, its expiry
 index is zero and its vertex index is 15.

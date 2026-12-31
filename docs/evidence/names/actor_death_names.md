@@ -11,7 +11,7 @@ a particular character name or level. Several cases share one
 handler. The event key and group are 0xFF and 1 on the calls
 that take those arguments.
 
-[model_effect_emit_each](../../../src/game/game_17CAF0.c)
+[model_effect_emit_each](../../../src/game/particle_spread_and_emission.c)
 walks model indices and size multipliers together. The related
 model_effect_emit uses a selected index for both arrays.
 These fragment IDs are separate from the model byte that
@@ -46,7 +46,7 @@ reads 0x14C and 0x150. These are xz_scale and y_scale in
 
 Compare the three transforms in
 [model_0d_death_burst](../../../src/game/model_0d_death_burst.c) with the
-[0x25 piece loop](../../../src/game/game_1FC830.c).
+[0x25 piece loop](../../../src/game/joint_strands_and_ground_tracks.c).
 The first uses three fixed measurement points on joint 2.
 The second transforms a separate offset per piece with the
 first joint matrix.
@@ -62,7 +62,7 @@ first joint matrix.
 ## Parallel fragment lists
 
 The [0x79 handler](../../../src/game/effects/effects_sfx_w1_bee_cavern.c)
-and [0x44 handler](../../../src/game/game_1FF760.c)
+and [0x44 handler](../../../src/game/model_44_death_burst.c)
 have distinct primary lists. Both secondary lists hold 57,
 at different addresses. The existing spray packets in the
 0x44 and 0x25 handlers do not initialize the word at offset

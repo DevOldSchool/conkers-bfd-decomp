@@ -27,9 +27,9 @@ that is computed from another object. "Not read" means no more than that.
 | Range | Bytes | Owner | Evidence | How sure |
 | --- | ---: | --- | --- | --- |
 | `0x8009A324`-`0x8009A42C` | 264 | `game_data_8009A220.c` | neither end is a 16-byte address and there is no padding, so no object starts or ends there | the object: proven. Its source file is unknown |
-| `0x800A51D0`-`0x800A51F8` | 40 | `game_16DC80` | runs into the unit's literal at `0x800A51F8`, not a 16-byte address. A copy of `gBeamDefaultColors` | proven |
-| `0x800A6C80`-`0x800A6C94` | 20 | `game_193430` | runs into the unit's literal at `0x800A6C94`, not a 16-byte address | proven for the last 4 bytes, strong for the first 16 |
-| `0x80089200`-`0x80089230` | 48 | `game_13F9D0` | together with the two following halfwords, one [aim tracking record](#aim-tracking-and-the-draw-list-references) | strong, though `game_13D350` also links there |
+| `0x800A51D0`-`0x800A51F8` | 40 | `flare_beams` | runs into the unit's literal at `0x800A51F8`, not a 16-byte address. A copy of `gBeamDefaultColors` | proven |
+| `0x800A6C80`-`0x800A6C94` | 20 | `expanding_quads` | runs into the unit's literal at `0x800A6C94`, not a 16-byte address | proven for the last 4 bytes, strong for the first 16 |
+| `0x80089200`-`0x80089230` | 48 | `game_13F9D0` | together with the two following halfwords, one [aim tracking record](#aim-tracking-and-the-draw-list-references) | strong, though `sky_render` also links there |
 | `0x80091960`, `0x80091980`, `0x800ABB10` | 48 | `controller.o`, `siacs.o`, `libm_vals.o` | see below | proven |
 | `0x80091A20`-`0x80091A30` | 16 | `main.o` of the MP3 decoder | the ECTS copy is the call count of a function inside that object ([record](../libraries/libultrare_us_mp3_stream_reconstruction.md#data-section-the-call-count-2026-12-25)) | very strong: from ECTS and by elimination, no US instruction shows it |
 
@@ -37,7 +37,7 @@ The 264 bytes are the arctangent of `i / 32` in degrees and 45 times the tangent
 of `i * 45 / 32` degrees, 33 entries each. All follow the formula except entry 2
 of the second table, 2.1071 where the formula gives 2.2107.
 
-The last byte of `game_193430`'s 17 is no variable of its own: IDO puts a scalar
+The last byte of `expanding_quads`'s 17 is no variable of its own: IDO puts a scalar
 `const u8` in `.data`, not in `.rodata`. The unit defines one array of 17.
 
 ### Aim tracking and the draw list references
@@ -93,25 +93,25 @@ bound to main's copies, as in the ROM.
 
 | File | Range | Bytes | Contents | Candidates |
 | --- | --- | ---: | --- | --- |
-| `game_data_80098C70.c` | `.data 0x80085CE0`-`0x80085E80`, `.rodata 0x80098C70`-`0x80098D40` | 416 + 208 | 52 accented letters with the number of an accent glyph, and their strings | `game_71240`, `game_71770`, `game_71820` |
+| `game_data_80098C70.c` | `.data 0x80085CE0`-`0x80085E80`, `.rodata 0x80098C70`-`0x80098D40` | 416 + 208 | 52 accented letters with the number of an accent glyph, and their strings | `matrix_transforms`, `matrix_local_translation`, `collision_queries_and_triggers` |
 | `game_data_80099100.c` | `0x80099100`-`0x80099140` | 64 | sixteen `f32`, like the push speeds before them | the file of `game_data_800990C0.c`, `game_77BE0`, an object of its own |
-| `game_data_800A6470.c` | `0x800A6470`-`0x800A6498` | 40 | another copy of `gBeamDefaultColors` | `game_188F90`, `game_1890A0` |
-| `game_data_80088C70.c` | `.data 0x80088C70`-`0x80088C90` | 32 | [two copies of a directional light preset](../names/unused_table_values_names.md#directional-lighting) | twelve units, `game_1368C0` to `game_13AE20` |
-| `game_data_800A00E0.c` | `0x800A00E0`-`0x800A0100` | 32 | four positions with a radius (a reading) | `game_EC360`, `game_EC420` |
+| `game_data_800A6470.c` | `0x800A6470`-`0x800A6498` | 40 | another copy of `gBeamDefaultColors` | `flat_quad_update`, `flat_quad_and_actor_velocity` |
+| `game_data_80088C70.c` | `.data 0x80088C70`-`0x80088C90` | 32 | [two copies of a directional light preset](../names/unused_table_values_names.md#directional-lighting) | twelve units, `line_emitters_and_twin_smoke` to `ground_shadows` |
+| `game_data_800A00E0.c` | `0x800A00E0`-`0x800A0100` | 32 | four positions with a radius (a reading) | `camera_update_bronto_cavern`, `bronto_cavern_and_impact_debris` |
 | `game_data_8009A210.c` | `0x8009A210`-`0x8009A220` | 16 | four `s16` pairs (a reading) | the file of `game_data_8009A220.c`, an object of its own |
 | `game_data_800A6DF0.c` | `0x800A6DF0`-`0x800A6DFF` (placed to `0x800A6E00`) | 15 | five RGB colours | `game_19A8B0`, `game_197F20` |
-| `game_data_800895C0.c` | `.data 0x800895C0`-`0x800895D0` | 16 | the words 0, 1, 0, 0 | `game_159940` to `game_15ABA0` |
-| `game_data_80088530.c` | `.data 0x80088530`-`0x80088534` (placed to `0x80088540`) | 4 | the string `"%d\n"` | `game_CD5A0` to `game_D5650` |
+| `game_data_800895C0.c` | `.data 0x800895C0`-`0x800895D0` | 16 | the words 0, 1, 0, 0 | `camera_view_animation` to `camera_shake` |
+| `game_data_80088530.c` | `.data 0x80088530`-`0x80088534` (placed to `0x80088540`) | 4 | the string `"%d\n"` | `event_counters` to `animation_joint_matrices` |
 | `game_data_800848C0.c`, `game_data_800888F0.c`, `game_data_80088B70.c` | `.data`, 16 bytes at the address in the name | 48 | zeros | [below](#three-zero-blocks-in-data-only-files) |
 
 ## Two ranges that are read after all
 
 Both were listed as unread before this review.
 
-- `0x80098B90`: two empty strings. `func_15042ECC` of `game_70200` passes them to
+- `0x80098B90`: two empty strings. `func_15042ECC` of `hud_layouts_and_ring_buffer` passes them to
   the `"%s%s"` prefix. The unit writes `""` twice and its `.rodata` starts there.
-- `0x80084100`: a pointer to `func_15023870`. `func_1501D348` of `game_49D30`
-  calls it as `D_80084100[arg3 - 1]`. `game_50D20` defines it, which is strong,
+- `0x80084100`: a pointer to `func_15023870`. `func_1501D348` of `cutscene_tracks`
+  calls it as `D_80084100[arg3 - 1]`. `cutscene_spawn_binding` defines it, which is strong,
   not proven: the word fills a 16-byte block of its own, and the unit links
   between the neighbours and defines the function.
 
@@ -128,9 +128,9 @@ reads any of them.
 
 | Block | Candidates left | Excluded |
 | --- | --- | --- |
-| `0x800848C0` | `game_6E240` is the likely one, the only unit between the neighbours in every build; the end of `game_6D800` or the start of `game_6E770` | |
-| `0x800888F0` | fourteen units, `game_FE340` to `game_1048D0`, or the start of `game_104AE0` | `game_FDD70`, `game_FD1D0` |
-| `0x80088B70` | eleven units, `game_1286F0` to `game_12B1C0`, the end of `game_127060`, or the start of `game_12B250` | |
+| `0x800848C0` | `framebuffer_squares` is the likely one, the only unit between the neighbours in every build; the end of `game_6D800` or the start of `font8x12` | |
+| `0x800888F0` | fourteen units, `u_bend_and_split_spray` to `flare_beam_stages`, or the start of `multiplayer_volcano_race` | `camera_update_u_bend`, `captions` |
+| `0x80088B70` | eleven units, `animated_model_fade` to `level_update_beach`, the end of `twin_jets_zone_lights_and_million_display`, or the start of `gun_slot_3` | |
 
 In front of each block stand 12 more zeros that fill the unit before it up to a 16-byte
 address (`0x800848B4`, `0x800888E4`, `0x80088B64`). That unit's own object ends with
@@ -138,7 +138,7 @@ exactly those 12, so with the block placed the [padding check](../../objdiff.md#
 counts them as that unit's end padding. What this does not settle: where the unit before
 is itself a candidate for the block, all 28 zeros could be one run of its data. For
 `0x800888E4` the debug build speaks against that: it has the 16-byte block without
-`game_FDD70`'s floats before it.
+`camera_update_u_bend`'s floats before it.
 
 ## Zeros the unit's own object does not end with
 
@@ -155,7 +155,7 @@ Six of the twelve assembly sections were assembled with IDO's own assembler and 
 alignment directive; it wrote the same zeros.
 
 The four zeros at `0x8009D95C`, behind the `u8` tables of `func_15084D00`, belong to neither
-group. This page said that nothing could prove them, because it took `game_B21B0` for one
+group. This page said that nothing could prove them, because it took `actor_animation_model` for one
 object. The unit's literals follow on the next 16-byte address, where one object would have
 put them directly behind the tables. `func_15084D00` compiled alone gives these
 tables and these four zeros, and since the
@@ -169,8 +169,8 @@ zero in the source that nothing reads.
 `0x8008422C` and `0x800A080F` look like references into zeros. They come from
 `D_80084230[jointTable - 1]` in `func_1502DB84` and `D_800A0810[var_a1 - 1]` in
 `func_150CE740`: the compiler puts the `-1` into the address, and both functions
-skip index 0. The zeros there are the end padding of `game_5D2C0` and
-`game_FB600`. `config/relocs/game-us.txt` names the tables and their bias, so the
+skip index 0. The zeros there are the end padding of `actor_attachments` and
+`actor_mosaic`. `config/relocs/game-us.txt` names the tables and their bias, so the
 [padding check](../../objdiff.md#object-padding) reads them as table references.
 
 ## State with the other changes of 2026-12-25
@@ -228,7 +228,7 @@ bytes, 2,077 are counted since:
 
 **109 bytes stayed open** until the [third ruling](#state-after-the-third-ruling-of-2026-12-25), as
 recommended: flats 3811 (53), 3312 (28) and 2647 (24), and the four zeros at `0x8009D95C`, which
-failed the padding proof while `game_B21B0` was one unit.
+failed the padding proof while `actor_animation_model` was one unit.
 
 Measured at `dd58b35f`. The commit after it changes only this section.
 
@@ -253,7 +253,7 @@ Asked about the last 109 bytes, the maintainer answered "All but 2647". 85 of th
 
 | Bytes | What | How |
 | ---: | --- | --- |
-| 4 | the zeros at `0x8009D95C` | `game_B21B0` is split at `0x15084D70`; the unit's own object now ends with them, and its whole `.rodata` section is placed and compared, as in `game_111670` and `game_156160` |
+| 4 | the zeros at `0x8009D95C` | `actor_animation_model` is split at `0x15084D70`; the unit's own object now ends with them, and its whole `.rodata` section is placed and compared, as in `camera_shot_impacts` and `camera_commands` |
 | 81 | [flats 3811 and 3312](us_unreconstructed_storage.md#third-ruling-of-2026-12-25-maintainer) | rebuilt from PNGs in a form marked as inferred |
 
 The last 24 bytes, flat 2647, count since the
@@ -266,7 +266,7 @@ section.
 | --- | --- |
 | `./conker build`, `./conker build --assets` | both images equal the ROM (SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`) |
 | `./conker game-build --refresh` | equal to the ROM |
-| `verify-batch --full-tests`, the eight functions of `game_B21B0` and `game_B2220` | `BATCH_COMPLETE`; 4,380 tests run, 44 skipped, none failed |
+| `verify-batch --full-tests`, the eight functions of `actor_animation_model` and `respawn_points_and_stats` | `BATCH_COMPLETE`; 4,380 tests run, 44 skipped, none failed |
 | `./conker rules` | 5,337 of 5,415 matched functions pass, 78 are `MATCH-PENDING`, as before |
 | `./conker objdiff report` | no compile error; code 100%; Data matched 65,120,512 of 65,120,512, up 109 |
 

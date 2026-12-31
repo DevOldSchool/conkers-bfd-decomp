@@ -25,11 +25,11 @@ the flares and returns before adding a point.
 
 ## Motion and drawing
 
-The [trail callbacks](../../../src/game/game_174BF0.c) use
+The [trail callbacks](../../../src/game/trail_effects.c) use
 a 20-byte point whose fourth float holds the distance from
 the preceding sample. The sampler leaves one slot empty.
 The first flare is a glow. The second takes
-[beam second update 39](../../../src/game/game_169510.c).
+[beam second update 39](../../../src/game/quad_and_beam_effects.c).
 
 The three control modes select target widths 50, 20 and 10
 respectively. The secondary flare targets are 2.1, 1 and 0.2.
@@ -37,7 +37,7 @@ For a computer-controlled actor the tests are stick speed
 above 6 and above 3. For the first four player slots the
 manual tests are vertical stick above 20 and below -20.
 
-Both [flare constructors](../../../src/game/game_16DC80.c)
+Both [flare constructors](../../../src/game/flare_beams.c)
 receive a 0x5C-byte local prefix, with copy sizes 0x60 and
 0x68. The second flare then gets an eight-byte timer and size
 extension at 0x170. The original copy sizes are unchanged.

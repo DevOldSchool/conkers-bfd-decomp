@@ -14,7 +14,7 @@ The layout agrees with `Vec3f`. The two existing typedefs stay separate.
 
 ## Hit tests
 
-[The cylinder query](../../../src/game/game_1890A0.c) adds the centre
+[The cylinder query](../../../src/game/flat_quad_and_actor_velocity.c) adds the centre
 offset to the actor's Y coordinate. It returns a radius and a **half**
 height. A model index of 0xBB or more gives the unadjusted position and
 unit dimensions.
@@ -36,9 +36,9 @@ Its fraction still describes the projection on the infinite line.
 ## Missile attacks
 
 [The two release callbacks](../../../src/game/projectile_effect_dispatch.c) pass hit
-modes 1 and 2. The [explosion](../../../src/game/game_1312F0.c) picks
+modes 1 and 2. The [explosion](../../../src/game/missile_explosion.c) picks
 two attacks by mode and skips both for zero. The low byte of the event
-key goes to the effects. [Both attacks](../../../src/game/game_200930.c)
+key goes to the effects. [Both attacks](../../../src/game/gunfire_and_explosion_effects.c)
 use the same owner index and carrier. Their ray starts 90 units back
 along the supplied direction, or at the explosion with a height
 adjustment if an actor is supplied without a direction.

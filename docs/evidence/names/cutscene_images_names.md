@@ -14,9 +14,9 @@ A second path calls the throne image builder directly.
 ## Cutscene event 0x5C
 
 [The throne builder](../../../src/game/cutscene_throne_image.c)
-and [the front end builder](../../../src/game/game_137DE0.c)
+and [the front end builder](../../../src/game/cutscene_frontend_image.c)
 pack fade-in and hold into one word and fade-out and total
-into the next. [The constructor](../../../src/game/game_196DB0.c)
+into the next. [The constructor](../../../src/game/tiled_image_effect.c)
 copies 0x3C bytes to offset 0x10. The four halfwords start
 at 0x18 and the countdown at 0x24. The value 10000 in
 the third private word has no observed role in this fade.
@@ -37,7 +37,7 @@ then takes the remaining fraction of fade-out times 255.
 
 ## Menu and cutscene image sources
 
-[The menu draws](../../../src/game/game_215960.c)
+[The menu draws](../../../src/game/menu_and_hud_draw.c)
 use the grids directly. See also the
 [descriptor and resource ranges](../data-layout/us_unreferenced_grid_artwork.md).
 

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The twin gun unit](../../../src/game/game_1F3780.c)
+[The twin gun unit](../../../src/game/twin_gun.c)
 uses both points on the weapon and points relative to a hand
 joint. The [cutscene command](../../../src/game/cutscene_events.c)
 supplies an attachment and requests five points. The
@@ -17,7 +17,7 @@ The cutscene path uses the fifth point for aim. The ordinary
 path obtains direction from the actor. Without joint matrices
 only the ordinary path can proceed, using a lateral offset
 of 34 and height of 49. Both pass a start and direction to
-[the view projection](../../../src/game/game_200930.c).
+[the view projection](../../../src/game/gunfire_and_explosion_effects.c).
 The ten vectors at 0x800AAB80 have no identified reader.
 
 The smoke helper has an old-style definition with three
@@ -44,7 +44,7 @@ A zero type suppresses the shot. The local copy receives the
 hit position as its start for type 1. For types of at least
 two the start lies 10 percent past the hit along the line
 from the muzzle. [Slow bullet creation](../../../src/game/slow_bullet.c)
-passes this copy to [bullet_trace_path](../../../src/game/game_1F1F60.c).
+passes this copy to [bullet_trace_path](../../../src/game/bullet_trace.c).
 The trace can replace the saved start with the current origin.
 
 | Was | Name | Evidence |

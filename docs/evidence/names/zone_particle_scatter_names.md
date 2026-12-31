@@ -10,7 +10,7 @@ callback with the word at zone offset 0x18. Type 18 takes its
 preset from the low byte of the next word. Its options preserve
 the low five bits of the first word with bit 1 inverted.
 
-[The common creation path](../../../src/game/game_1D5FD0.c)
+[The common creation path](../../../src/game/scatter_effect.c)
 copies 0x28 bytes to start the scatter state. The rate is
 multiplied by area. For a circle this is the square of the
 radius times pi. The zone path calls zone_get_area.
@@ -18,7 +18,7 @@ The accumulator must exceed one for a sample.
 
 ## Scatter zones
 
-The [event handler](../../../src/game/game_1D6570.c)
+The [event handler](../../../src/game/scatter_quads_and_beams.c)
 is reached only for event mode 1. The callback index for a
 ground quad zone is also its event key. This key is stored
 after the scatter state and is distinct from the event key
@@ -68,7 +68,7 @@ Read the eight 0x2C-byte arrays and the nine pointers in
 [the data unit](../../../src/game/data/game_data_8008F980.c).
 The lifetime and alpha ranges are inclusive. The initial
 phase uses movement callback 33, second update 35 and expiry 2.
-[The expiry routine](../../../src/game/game_179400.c)
+[The expiry routine](../../../src/game/rising_beam_motion.c)
 loads the extra acceleration and timer, starts fading and
 selects second update 36.
 

@@ -605,7 +605,7 @@ extern with any other name) is not checked that way: the verifier takes the
 image's own word for it and so proves nothing about where it points. That is
 safe only because the copy leaves such a word exactly as the object has it, so
 the comparison with the reference itself shows a wrong symbol or addend.
-(`game_1BC650`'s `D_8008D630` holds 19 pointers into
+(`character_fire`'s `D_8008D630` holds 19 pointers into
 the 0x5F0-byte `D_800A74D8`; respelled, 18 of them named `D_800A7528` and so
 on where the reference has `D_800A74D8 + 0x50`, and the unit's `.data` scored
 35%.) Main copies do not pass these declarations and respell as before.

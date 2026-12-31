@@ -37,7 +37,7 @@ The match also corrects two local record sizes. `Game3E890SceneParameters`
 drops its trailing `pad59[0x23]` and is 0x5C bytes, as the reference frame
 requires. `Game3E890SceneDescriptor` grows `pad48` from 0xC to 0x10 bytes,
 making the full 0x58-byte packet that `func_1513D524` copies (the same size
-used by other scene-descriptor users such as `game_1FBB80.c`). No other
+used by other scene-descriptor users such as `ground_beam_emitter.c`). No other
 function in the file uses either type.
 
 The words up to `0x800964B0` belong to the preceding unit, and

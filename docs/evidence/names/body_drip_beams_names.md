@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[body_drip_update](../../../src/game/game_1BDC20.c) transforms
+[body_drip_update](../../../src/game/body_drips.c) transforms
 points by the actor's joint matrices. Each slot can hold a beam
 with 0x60 bytes of extra state. The slot timer is the attachment
 time. A negative value transfers horizontal joint velocity and
@@ -18,7 +18,7 @@ again.
 
 ## Beam callbacks
 
-[The beam tables](../../../src/game/game_169510.c) select
+[The beam tables](../../../src/game/quad_and_beam_effects.c) select
 the two updates, the second update and the vertex builder.
 The beam's vector at 0x40 receives the previous attachment
 position. The tilt depends on its difference from position.
@@ -61,7 +61,7 @@ ordinary play.
 
 ## Liquid frames
 
-Both the body drip and the [bite effect](../../../src/game/game_1DD500.c)
+Both the body drip and the [bite effect](../../../src/game/bite_blood_and_splatter.c)
 index [gLiquidDripBeamTextures](../../../src/game/data/game_data_800AB310.c)
 by liquid kind. It selects 16 by 64 images in
 [gTextureSources](../../../src/game/data/game_data_80090150.c).

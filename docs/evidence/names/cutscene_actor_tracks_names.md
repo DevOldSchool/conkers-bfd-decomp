@@ -13,7 +13,7 @@ and [lip sync update](../../../src/game/lip_sync.c).
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `D_8008FD84` | `gCutsceneFrontendSkipRequest` | The front-end menu sets this on input during early playback. cutscene_can_skip clears it and returns one in LEVEL_FRONTEND. |
-| `D_800C3662` | `gCutsceneHideLevel` | Command 0x6D sets this to the inverse of its first byte. While slot zero is playing, level_draw in game_138B40.c skips the level-specific draw and the level display lists when the flag is set. |
+| `D_800C3662` | `gCutsceneHideLevel` | Command 0x6D sets this to the inverse of its first byte. While slot zero is playing, level_draw in level_draw.c skips the level-specific draw and the level display lists when the flag is set. |
 | `D_800C3680` | `gCutsceneSkipCameraRestore` | Command 0x7B in LEVEL_FRONTEND suppresses the usual camera command 6. cutscene_restore_camera_and_objects clears the flag after the check. |
 | `D_800C3C8B` | `gCutsceneFadeAtEnd` | Command 0x59 sets the flag. cutscene_end checks it before requesting a 30-tick fade to black. |
 | `D_800C3A58` | `gCutsceneActionRestoreTicks` | Set to two when restoring without a following cutscene. cutscene_update counts it down. The action routines in player_aim_and_actions.c reapply held item animations and attachments while it is nonzero. |

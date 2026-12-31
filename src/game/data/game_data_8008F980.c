@@ -4,20 +4,20 @@
 /*
  * Data-only source file: US GAME .data 0x8008F980-0x8008FA68 (232 bytes, placed with the eight zero
  * bytes up to 0x8008FA70) and .rodata 0x800A8DF0-0x800A8F50 (352 bytes).
- * Original file unknown. Both pieces belong to the particle emitter code that is mapped as game_1D5FD0,
- * game_1D6510 and game_1D6570. The .data follows game_1D5FD0's placed table gScatterEffectEmitCallbacks without
+ * Original file unknown. Both pieces belong to the particle emitter code that is mapped as scatter_effect,
+ * zone_scatter_dispatch and scatter_quads_and_beams. The .data follows scatter_effect's placed table gScatterEffectEmitCallbacks without
  * a gap, and
- * the references of the three units share its 16-byte blocks: gScatterEffectTestCallbacks (game_1D5FD0) and
+ * the references of the three units share its 16-byte blocks: gScatterEffectTestCallbacks (scatter_effect) and
  * gZoneScatterCallbacks
- * (game_1D6510), then gScatterGroundQuadTextures (game_1D6570) in the block of that table's last entry. The
+ * (zone_scatter_dispatch), then gScatterGroundQuadTextures (scatter_quads_and_beams) in the block of that table's last entry. The
  * .rodata records,
- * which the presets here point at, stand directly before the literals of game_1D5FD0 (0x800A8F50) and of
- * game_1D6570 (0x800A8F58). So the data layout shows one original object mapped as those three units; no
- * single one of them can hold this data as they stand. The code does not decide it: game_1D5FD0 and
- * game_1D6510 each end on a 16-byte address, so no padding would separate them as objects of their own either.
+ * which the presets here point at, stand directly before the literals of scatter_effect (0x800A8F50) and of
+ * scatter_quads_and_beams (0x800A8F58). So the data layout shows one original object mapped as those three units; no
+ * single one of them can hold this data as they stand. The code does not decide it: scatter_effect and
+ * zone_scatter_dispatch each end on a 16-byte address, so no padding would separate them as objects of their own either.
  * Candidates: that one object. For gGroundPointCallbacks, which starts on a 16-byte address, also a later object up to
- * game_1D9F10, none of which reads it. The unit boundaries are not changed here.
- * Read by: game_1D5FD0 (gScatterEffectTestCallbacks), game_1D6510 (gZoneScatterCallbacks), game_1D6570 (the
+ * climb_rope_and_rider, none of which reads it. The unit boundaries are not changed here.
+ * Read by: scatter_effect (gScatterEffectTestCallbacks), zone_scatter_dispatch (gZoneScatterCallbacks), scatter_quads_and_beams (the
  * rest; the records through the
  * presets).
  * Evidence: docs/evidence/data-layout/game_data_files.md
@@ -29,7 +29,7 @@ void zone_create_ground_quad_scatter(s32, s32);
 void ground_point_create_flame(Vec3f *, s32, s32, u8, s32);
 void ground_point_create_splat(f32 *, s32, u8 *, u8, s32);
 
-/* The test callback of an emitter: scatter_effect_update of game_1D5FD0 calls gScatterEffectTestCallbacks[testCallback] with the effect unless
+/* The test callback of an emitter: scatter_effect_update of scatter_effect calls gScatterEffectTestCallbacks[testCallback] with the effect unless
  * testCallback is -1. One entry is the space before the next table; it may be entry 0 of that table.
  * The types of the three callback tables are in include/game_effects.h, each the call its one reader makes. */
 ScatterTestCallback gScatterEffectTestCallbacks[1] = { NULL };

@@ -21,7 +21,7 @@ rom:0x1FF368 vram:0x80087D58 value:0x8000000D reloc:MIPS_NONE symbol:D_8000000D
 rom:0x2120A8 vram:0x8009AA98 value:0x15000000 reloc:MIPS_NONE symbol:music_init
 
 // D_800A92A0[35].joint and D_800A95E0[35].joint with their three padding bytes
-// (Game1BDC20Point; body_drip_update of game_1BDC20 loads the byte with lbu).
+// (Game1BDC20Point; body_drip_update of body_drips loads the byte with lbu).
 rom:0x220AEC vram:0x800A94DC value:0x15000000 reloc:MIPS_NONE symbol:music_init
 rom:0x220E2C vram:0x800A981C value:0x15000000 reloc:MIPS_NONE symbol:music_init
 

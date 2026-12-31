@@ -41,6 +41,6 @@ use of that memory. The assembly keeps its address labels.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800D3668` | `gVisibilityTriangleMarks` | One byte per triangle. The visibility code in visibility_triangle_filter.s starts here. The reader in game_1B1600.c accepts a triangle when its byte is 1. |
+| `D_800D3668` | `gVisibilityTriangleMarks` | One byte per triangle. The visibility code in visibility_triangle_filter.s starts here. The reader in projected_shadows.c accepts a triangle when its byte is 1. |
 | `D_800D366C` | `gVisibilityTriangleMarksEnd` | The exclusive end is the start plus the maximum triangle count rounded up to eight. visibility_triangle_filter.s clears the span. |
 | `func_150081E4` | `level_clear_transient_pointers` | During level_load, clears the mark pointer, trigger volume and flare pointers, motion trails, falling health pieces and the air gauge display list. |

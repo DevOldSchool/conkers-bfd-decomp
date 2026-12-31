@@ -20,19 +20,19 @@ which side of the model is left or right.
 ## Ground effect dispatch
 
 The two selectors using the Outside Molehole test are in
-[game_173D40.c](../../../src/game/game_173D40.c) and
+[conker_ground_effects.c](../../../src/game/conker_ground_effects.c) and
 [shc_soldier_ground_decal.c](../../../src/game/shc_soldier_ground_decal.c). The latter can
 return 6 or 3. Neither implies a call to handler 13. The name of
 handler 13 below is based on its actual joint probe.
 
 The liquid emission packet is laid out as the two arguments to
-[liquid_trail_emit](../../../src/game/game_17CAF0.c). The first
+[liquid_trail_emit](../../../src/game/particle_spread_and_emission.c). The first
 eight bytes are yaw and pitch ranges. The part at +8 has the
 [position and value pairs](../../../include/game_effects.h)
 of LiquidTrailEmission. The two scales multiply the width and
 speed pairs separately.
 
-[liquid_trail_create](../../../src/game/game_2062D0.c) stores
+[liquid_trail_create](../../../src/game/liquid_effects.c) stores
 the two scale values as gravity and width. Its four other inputs
 give the trail capacity, alpha, fade start and fade rate. The
 direction vector is built with a speed drawn from its own pair.
@@ -58,10 +58,10 @@ direction vector is built with a speed drawn from its own pair.
 
 ## Foot positions and timed ground marks
 
-The [Conker handlers](../../../src/game/game_173D40.c) use the
+The [Conker handlers](../../../src/game/conker_ground_effects.c) use the
 same event parameter as the joint probe. Decal numbers here are
 the first argument to ground_decal_create. Liquid numbers are the
-indices in the [texture table](../../../src/game/game_2062D0.c).
+indices in the [texture table](../../../src/game/liquid_effects.c).
 The distinct timers in the handler table explain the reciprocals
 of 85 and 130 in the decal calls.
 
@@ -110,18 +110,18 @@ calls both Haybot handlers.
 ## Marks on the ground and their arc callbacks
 
 [Buga](../../../src/game/buga_ground_effects.c) and
-[the dinosaurs](../../../src/game/game_1DCA70.c) pass different
+[the dinosaurs](../../../src/game/dinosaur_ground_effects.c) pass different
 second update indices to beam_effect_create_on_ground. They differ
 in how growth ends and when fading starts. Both use an extra eight
 bytes at +0x128. The two similar quad fades are named by their
-[own slots](../../../src/game/game_169510.c). Those slots alone
+[own slots](../../../src/game/quad_and_beam_effects.c). Those slots alone
 do not establish which actor owns a quad.
 
-[arc_run_point_callback](../../../src/game/game_1797A0.c) passes
+[arc_run_point_callback](../../../src/game/arc_point_callbacks.c) passes
 the point in arguments 3 to 5, then the centre and the angle.
 The texture 0x29 particles here are dust by their ground emission,
 outward motion, and the same sprite in
-[actor_joint_dust_pair_update](../../../src/game/game_1DEF60.c).
+[actor_joint_dust_pair_update](../../../src/game/joint_dust_pair.c).
 Other effects also use that texture. The heavy footstep emits points
 5 and 6 in [heavy_footstep.c](../../../src/game/heavy_footstep.c).
 The two Buga clouds are distinct despite the colour argument of
@@ -161,7 +161,7 @@ argument via trail_effect_create_with_motion and trail_effect_create.
 
 ## Queues for ground marks
 
-In [game_1B7EC0.c](../../../src/game/game_1B7EC0.c) the update
+In [effect_queue.c](../../../src/game/effect_queue.c) the update
 and push paths agree on the direction of both links. The entry
 constructor covers the same bytes through integer members. The
 release callback receives the payload. It is the entry that the
@@ -190,7 +190,7 @@ can also drain on timeout.
 ## Detaching the actor timer
 
 The timer created by actor_start_effect_handler uses callback set
-0x32. In the [timer tables](../../../src/game/game_1765E0.c), both
+0x32. In the [timer tables](../../../src/game/timed_effects.c), both
 free hooks and timed_effect_actor_event occupy that index. The
 unprototyped dispatch and existing casts are unchanged.
 

@@ -613,7 +613,7 @@ against instructions of paired functions where one uses the member.
 
 ## Parameters and locals of SDK functions
 
-The functions in `game_20A990.c`, `init_2DB0.c`, `init_2E50.c`, `init_30A0.c`,
+The functions in `eeprom_write_and_demo_input.c`, `init_2DB0.c`, `init_2E50.c`, `init_30A0.c`,
 `init_3220.c`, `init_34E0.c` and `init_37F0.c` that are copies of SDK functions
 now use the parameter and local names of the same functions in
 `lib/ultralib/src/` (43 names, one file static and one member).
@@ -697,7 +697,7 @@ and its members carry the names of the effect's members. The one difference is
 | - | `model_effect_emit_from_surface` | `SurfaceModelBurst` | each member is used as `rand * range + base` |
 | - | `model_effect_emit_each` | `ModelListBurst` | each member is used as `rand % (range + 1) + base` |
 
-The [model constructor](../../../src/game/game_15F680.c) passes
+The [model constructor](../../../src/game/model_effects.c) passes
 `ModelEffectParams.modelIndex` to `model_resource_load_by_lookup_selector`
 when loading a model. The packet copy puts that index in `ModelEffect.modelIndex`.
 See [model effects](game_flow_names.md) and [quad effects](effect_names.md)
@@ -711,21 +711,21 @@ shows how an abbreviated packet lines up with the shared type.
 | Struct | Unit | Size | Why it stays |
 | --- | --- | --- | --- |
 | `CharacterFlamethrowerJetSpawn` | `effects/characterflamethrower.c` | 0x18 of 0x1C | the full size changes the stack frame |
-| `ElectricTrailSpawn` | `game_131F30.c` | 0x18 of 0x1C | the same |
-| `ColoredTrailSpawnPrefix` | `game_17CAF0.c` | 0x18 of 0x1C | the same |
-| `CutsceneTrailParams` | `game_175250.c` | 0x18 of 0x1C | the same |
+| `ElectricTrailSpawn` | `electric_danger_zones.c` | 0x18 of 0x1C | the same |
+| `ColoredTrailSpawnPrefix` | `particle_spread_and_emission.c` | 0x18 of 0x1C | the same |
+| `CutsceneTrailParams` | `trail_motion.c` | 0x18 of 0x1C | the same |
 | `CharacterFlamethrowerSparkPacket` | `effects/characterflamethrower.c` | 0x4C of 0x58 | the same |
-| `ShotgunSparkPrefix` | `game_12CCF0.c` | 0x68 of 0x70 | the same |
-| `FeetDustSpritePrefix` | `game_1BFDD0.c` | 0x64 of 0x70 | the same |
+| `ShotgunSparkPrefix` | `shotgun.c` | 0x68 of 0x70 | the same |
+| `FeetDustSpritePrefix` | `actor_feet_and_side_dust.c` | 0x64 of 0x70 | the same |
 | `HeavyFootstepDustParams` | `heavy_footstep.c` | 0x64 of 0x70 | the same |
-| `SwingingBeamLampModelPrefix` | `game_1E6260.c` | 0x78 of 0x7C | the same |
-| `LifePickupModelPrefix` | `game_1EC390.c` | 0x78 of 0x7C | the same |
-| `ShotModelParams` | `game_200930.c` | 0x78 of 0x7C | the same |
+| `SwingingBeamLampModelPrefix` | `swinging_beam_lamp.c` | 0x78 of 0x7C | the same |
+| `LifePickupModelPrefix` | `life_pickup_and_lives_display.c` | 0x78 of 0x7C | the same |
+| `ShotModelParams` | `gunfire_and_explosion_effects.c` | 0x78 of 0x7C | the same |
 | `RockGroundModelParams` | `rock_ground_effects.c` | 0x78 of 0x7C | the same |
-| `JointParticleBeamParams` | `game_1BA670.c` | 0x58 | the shared type changes the stack frame |
-| `MuzzleFlashBeamParams` | `game_12FDD0.c` | 0x58 | `width` and `height` are copied as one struct |
+| `JointParticleBeamParams` | `joint_emitter_presets.c` | 0x58 | the shared type changes the stack frame |
+| `MuzzleFlashBeamParams` | `bullet_hole_and_muzzle_flash.c` | 0x58 | `width` and `height` are copied as one struct |
 | `FadingBeamInit` | `fading_beam_and_arena_particles.c` | 0x58 | `width` and `height` are copied as one struct |
-| `SparkingWallSprite` | `game_183640.c` | 0x70 | `halfWidth` and `halfHeight` are copied as one struct |
+| `SparkingWallSprite` | `line_effects_and_sparking_walls.c` | 0x70 | `halfWidth` and `halfHeight` are copied as one struct |
 | `ScreenImpactRectangle` | `tracer_streams_and_blasts.c` | 0x58 | `x` and `y` are copied as one struct |
 | `CutsceneMarkerParticleParams` | `poo_boss_and_cutscene_markers.c` | 0x58 | `x` and `y` are copied as one struct |
 | `TracerMarkDescriptor` | `tracer_beam_vertices_and_impact.c` | 0x30 | the shared type and 8 more bytes that the frame needs |
@@ -746,18 +746,18 @@ take a `void *` for the packet.
 | Packet type | Units |
 | --- | --- |
 | `SpriteEffectParams` | `game_1CE2F0.c`, `game_1E37D0.c` |
-| `ModelEffectParams` | `effects/blood.c`, `game_1E73B0.c` |
+| `ModelEffectParams` | `effects/blood.c`, `vehicle_and_projectile_effects.c` |
 | `BeamEffectParams` | `effects/blood.c` |
 | `QuadEffectParams` | `effects/blood.c`, `game_16EE20.c` |
 | `ScreenEffectParams` | `effects/blood.c` |
-| `TrailEffectParams` | `game_1B9210.c`, `game_1CC440.c`, `game_1E37D0.c`, `game_1E73B0.c` |
+| `TrailEffectParams` | `game_1B9210.c`, `game_1CC440.c`, `game_1E37D0.c`, `vehicle_and_projectile_effects.c` |
 | `TrailMotionParams`, `TrailRenderParams` | `game_1B9210.c` |
 | `MovingEffectParams` | `game_1CE2F0.c` |
 | `RumbleEffectParams` | `game_16EE20.c` |
-| `RandomModelBurst` | `effects/blood.c`, `game_1E73B0.c` |
+| `RandomModelBurst` | `effects/blood.c`, `vehicle_and_projectile_effects.c` |
 | `ColoredTrailEmission` | `game_1CE2F0.c` |
 | `LiquidTrailEmission`, `LiquidTrailAngles` | `effects/blood.c`, `game_16EE20.c`, `game_1DC150.c` |
-| `SurfaceModelBurst` | `game_1E73B0.c` |
+| `SurfaceModelBurst` | `vehicle_and_projectile_effects.c` |
 | `ModelListBurst` | `effects/blood.c` |
 
 In [the spark packets](../../../src/game/game_1CE2F0.c), both

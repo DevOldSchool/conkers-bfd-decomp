@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The transition code](../../../src/game/game_1AC2F0.c)
+[The transition code](../../../src/game/fades_flashes_and_wipes.c)
 shares one level and speed per player between the death
 and opening sequences. Zero is open. At intermediate levels
 the visible radius is 400 minus 399 times the level.

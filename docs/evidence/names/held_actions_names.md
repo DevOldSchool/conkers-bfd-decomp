@@ -35,7 +35,7 @@ select equipment by action. The sound lists are also described in
 
 The [projectile callback](../../../src/game/projectile_effect_dispatch.c) at
 index 11 consumes the actor, position and one-based actor index.
-The [impact path](../../../src/game/game_1C1150.c) checks the throw
+The [impact path](../../../src/game/actor_impact_effects.c) checks the throw
 stage after a player death. The view launcher uses the same 0x13C,
 0x16C and 0x170 offsets as the shared view origin, yaw and pitch.
 

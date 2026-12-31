@@ -8,10 +8,10 @@ These US names await review.
 halves each dimension and locates the four edges about
 the center. The bounds flag records whether those edges
 fit before clamping. The two base scales feed
-[view_update_scale](../../../src/game/game_138B40.c).
+[view_update_scale](../../../src/game/level_draw.c).
 They are separate from the two angles in degrees.
 
-[Field of view setup](../../../src/game/game_138520.c)
+[Field of view setup](../../../src/game/view_projection.c)
 adds camera and cutscene offsets to the base angles.
 The horizontal angle is passed as the fourth argument
 to [the GAME version of guPerspectiveF](../libraries/game_sdk_trig_perspective_variants.md).

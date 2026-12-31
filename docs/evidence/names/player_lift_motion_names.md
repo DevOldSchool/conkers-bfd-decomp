@@ -12,8 +12,8 @@ pose but use different state.
 
 ## Lift
 
-Both the [boiler lift](../../../src/game/game_1483E0.c) and the
-[proximity hinge](../../../src/game/game_144C70.c) set the mode
+Both the [boiler lift](../../../src/game/placed_object_mesh_and_sway.c) and the
+[proximity hinge](../../../src/game/placed_object_doors_and_vertices.c) set the mode
 at extension offset 0x6B (`liftMode`) and write the link point
 to signed halfwords 0x6C, 0x6E and 0x70 (`liftTargetX`,
 `liftTargetY`, `liftTargetZ`). The player calls the motion

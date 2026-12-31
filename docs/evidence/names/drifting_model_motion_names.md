@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[drifting_model_create](../../../src/game/drifting_models.c) installs both updates and event set 8 from the [model effect tables](../../../src/game/game_15F680.c). It copies 40 bytes at offset 0x170 containing the travel time, centre, angular motion, orientation, radius and flags. Travel time is distance times inverse speed. The live path through update 22 has no explicit return value.
+[drifting_model_create](../../../src/game/drifting_models.c) installs both updates and event set 8 from the [model effect tables](../../../src/game/model_effects.c). It copies 40 bytes at offset 0x170 containing the travel time, centre, angular motion, orientation, radius and flags. Travel time is distance times inverse speed. The live path through update 22 has no explicit return value.
 
 The camera emitter uses a 12-byte timer payload with a camera, fractional count, condition index and row. The [zone emitter](../../../src/game/twin_jets_zone_lights_and_million_display.c) stores zones 35 and 34 and a fractional count in the same space. It always uses row 1 and requests distance fading and sound. Its fade is zero below 500 units and reaches full opacity at 1200. The low half of the sound word holds the requested ID and the high half receives the playback handle.
 

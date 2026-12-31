@@ -226,7 +226,7 @@ GAME_DEFINED_GLOBAL_OBJS := $(shell python3 scripts/game_defined_globals.py --li
 # Objects whose whole .rodata has a reviewed placement; the compile step trims
 # that section to its asserted size with 4-byte alignment (scripts/trim_game_rodata.py).
 GAME_TRIM_RODATA_OBJS := $(shell python3 scripts/trim_game_rodata.py --list)
-GAME_SPLIT_RODATA_OBJS := path_racing_and_bots.o lightning_beam_and_actor_glow.o game_16EE20.o actor_animation_events.o effects_sight.o twin_jets_zone_lights_and_million_display.o patch_drips_fade_and_flash.o actor_spawning_and_shots.o game_14BC30.o split_half_and_raptor_nest.o game_18A8F0.o game_14EE80.o game_13F9D0.o projection_footsteps_and_sparks.o game_14F8F0.o shed_pieces_and_edge_trails.o game_14F580.o respawn_points_and_stats.o cutscene_sprays_and_projectile_effects.o effects_sfx_w1_bee_cavern.o
+GAME_SPLIT_RODATA_OBJS := path_racing_and_bots.o lightning_beam_and_actor_glow.o game_16EE20.o actor_animation_events.o effects_sight.o twin_jets_zone_lights_and_million_display.o patch_drips_fade_and_flash.o actor_spawning_and_shots.o placed_object_sound_and_slide.o split_half_and_raptor_nest.o game_18A8F0.o camera_overview.o game_13F9D0.o projection_footsteps_and_sparks.o game_14F8F0.o shed_pieces_and_edge_trails.o camera_follow_and_face.o respawn_points_and_stats.o cutscene_sprays_and_projectile_effects.o effects_sfx_w1_bee_cavern.o
 GAME_LIB_OBJECTS := $(addprefix lib/ultralib/build/G/libultra_rom/src/,\
 	gu/random.o gu/ortho.o gu/normalize.o gu/mtxcatl.o gu/mtxcatf.o gu/sqrtf.o \
 	gu/mtxutil.o \

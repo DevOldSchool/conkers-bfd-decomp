@@ -24,7 +24,7 @@ The hit choice is independent of the sound. The [hit
 routine](../../../src/game/game_83300.c) passes the low
 byte to actor_receive_attack or actor_apply_hit. The two
 values in the table set none of the upper flags.
-The beam uses callback set 6. The [event dispatcher](../../../src/game/game_169510.c)
+The beam uses callback set 6. The [event dispatcher](../../../src/game/quad_and_beam_effects.c)
 maps that set to event slot 3. The free tables use 6 directly.
 
 | Was | Name | Evidence |
@@ -38,7 +38,7 @@ maps that set to event slot 3. The free tables use 6 directly.
 Each end uses three models. Model 54 has no draw callback.
 The other two use draw slot 2 and a 20-byte payload. Its
 count is two. Each binding has a texture index, a segment
-and the word 62. Compare [the model draw code](../../../src/game/game_15F680.c)
+and the word 62. Compare [the model draw code](../../../src/game/model_effects.c)
 and [the indexed frame tables](../../../src/game/data/game_data_80090150.c).
 The two ends use the same comparison of red and blue.
 The beam flips between the last two models when the

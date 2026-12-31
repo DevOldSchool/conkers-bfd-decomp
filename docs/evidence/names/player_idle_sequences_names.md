@@ -29,7 +29,7 @@ of 0x32C and the model ID at offset 4. Thus 0x800B85A4 plus
 At offset 0x58 of the player extension, the idle state begins
 with a mode, a one-byte playback delay and an elapsed tick count.
 The separate signed timer at 0x66 is set to 500 before
-[body_drip_create](../../../src/game/game_1D6E80.c). Expiry or
+[body_drip_create](../../../src/game/actor_splashes_and_wakes.c). Expiry or
 the long idle path sends event 13. The two actor bytes at 0x139
 and 0x13A supply a sequence and the number of updates it may
 override normal selection. The selector checks the sequence is

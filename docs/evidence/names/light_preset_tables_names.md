@@ -37,16 +37,16 @@ search uses the two height values as upper and lower bounds.
 
 ## Fire and flicker
 
-[Character fire](../../../src/game/game_1BC650.c)
+[Character fire](../../../src/game/character_fire.c)
 uses the same tables as the ordinary flicker constructors.
 It sets duration 5 and initial range zero. The other two
 constructors use duration 10 and initial range 127. All choose
 a target below the pivot on three out of four selector values
 and above it on the remaining one.
 
-The [actor update](../../../src/game/game_1BD880.c)
+The [actor update](../../../src/game/actor_light_flicker.c)
 skips the eight-byte owner before the flicker state. The
-[unlink routine](../../../src/game/game_1BD8B0.c) uses the
+[unlink routine](../../../src/game/character_fire_light_unlink.c) uses the
 pointer immediately after that state. Both free paths assume
 the parent is present.
 

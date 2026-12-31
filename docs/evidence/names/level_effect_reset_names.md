@@ -6,7 +6,7 @@ These US names await review.
 
 [level_load](../../../src/game/level_start.c) clears [ground fire sweeps](../../../src/game/ground_fire_reset.c) and selects the first [reset pointer](../../../src/game/effect_reset_callbacks.c). Both pointers reach the [step reset](../../../src/game/particle_emitter_reset.c). The [emitter check](../../../src/game/game_19A8B0.c) indexes the four bytes by actor. [level_reset_effect_state](../../../src/game/level_effect_defaults.c) calls the [debris reset](../../../src/game/debris_and_fade_reset.c) and clears the flag for [event effect 2](../../../src/game/game_CA630.c). The [Boiler Room initializer](../../../src/game/level_init_harbour_and_boiler_room.c) also clears it. No visual effect is inferred from the flag.
 
-The [initializer](../../../src/game/level_effect_setup.c) and [update](../../../src/game/game_1A1E50.c) tables are indexed separately by scene header bytes 0x0A and 0x0B. No US bank 0x15 header examined selects initializer 7 or update 11. Their names refer to table positions.
+The [initializer](../../../src/game/level_effect_setup.c) and [update](../../../src/game/level_scenery_callbacks.c) tables are indexed separately by scene header bytes 0x0A and 0x0B. No US bank 0x15 header examined selects initializer 7 or update 11. Their names refer to table positions.
 
 ## Level effect reset
 

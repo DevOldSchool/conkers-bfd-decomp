@@ -18,7 +18,7 @@ These US names await review.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_8002AAD0` | `gGameArchiveRanges` | The [bank reader](../../../src/game/game_143DE0.c) subtracts start from end to obtain the transfer length and reads from start. The second range is empty. |
+| `D_8002AAD0` | `gGameArchiveRanges` | The [bank reader](../../../src/game/placed_object_target_motion.c) subtracts start from end to obtain the transfer length and reads from start. The second range is empty. |
 | `D_1002AAD0` | `gMainRuntimeTextEnd` | The runtime counterpart to main_TEXT_END, used as the beginning of instruction cache invalidation in the level reset. |
 | `D_151FA130` | `gGameCodeEnd` | The linked GAME code starts at 0x15000000. Rounding the length up to 4 KiB pages gives 507 pages, hence 508 boundary offsets. |
 | `D_80032B30` | `gPagingOffsetStorage` | Start of the storage aligned to 16 bytes for the page offset table. |

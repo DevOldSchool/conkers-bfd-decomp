@@ -44,7 +44,7 @@ also writes these flags.
 
 ## Height check
 
-The [height test](../../../src/game/game_1A6300.c) uses the
+The [height test](../../../src/game/scene_camera_threshold.c) uses the
 first camera and reads the scene header regardless of the
 level passed by the event. Equality fails the test.
 

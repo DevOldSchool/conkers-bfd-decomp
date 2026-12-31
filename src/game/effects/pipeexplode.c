@@ -9,7 +9,7 @@
  * Boundary evidence: docs/evidence/boundaries/effects/effects_pipeexplode.md
  */
 
-/* Position and facing of the three pipes. game_3F820 reads them too.
+/* Position and facing of the three pipes. projection_footsteps_and_sparks reads them too.
  * Extent: docs/evidence/data-layout/effects_pipeexplode_rodata.md
  */
 const PipeOrigin gPipeOrigins[3] = {

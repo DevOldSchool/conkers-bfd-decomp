@@ -7,7 +7,7 @@ These US names await review.
 [Cutscene commands 0x50 and 0x51](../../../src/game/cutscene_events.c)
 compute the interval to the next event. They build different
 types in [the blood module](../../../src/game/effects/blood.c).
-Both make sprite 0x2F with update slot 4. The [bubble update](../../../src/game/game_1865D0.c)
+Both make sprite 0x2F with update slot 4. The [bubble update](../../../src/game/actor_water_state_and_bubbles.c)
 advances four byte phases. The first pair changes size and the
 second pair changes the X and Z offsets during ascent.
 

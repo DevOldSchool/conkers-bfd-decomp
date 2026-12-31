@@ -157,8 +157,8 @@ reference is `0x8002AC6C`.
 | `0x8002AC54` | `SchedulerTask *D_8002AC54 = 0` | address at `0x80004A68` |
 | `0x8002AC58` | `SchedulerTask *D_8002AC58 = 0` | `sw` at `0x80004F4C` |
 | `0x8002AC5C` | `u8 D_8002AC5C = 0` | `lbu` here (`0x80004D50`), in `init_1050`, `init_8F90`, the debugger and `game_33990`; `sb` in `50A0` |
-| `0x8002AC60` | `s8 D_8002AC60 = 1` | `sb` only, in `game_45B80` (`0x15018740`, `0x150187C8`) |
-| `0x8002AC64` | `s16 D_8002AC64 = 800` | `sh` only, in `game_45B80` (`0x15018750`, `0x150187D4`) |
+| `0x8002AC60` | `s8 D_8002AC60 = 1` | `sb` only, in `game_main_loop` (`0x15018740`, `0x150187C8`) |
+| `0x8002AC64` | `s16 D_8002AC64 = 800` | `sh` only, in `game_main_loop` (`0x15018750`, `0x150187D4`) |
 | `0x8002AC68` | `s32 D_8002AC68 = -1` | not referenced by native code |
 | `0x8002AC6C` | `s8 D_8002AC6C = 0` | `lb`/`sb` at `0x80004B34`, `0x80004BCC`, `0x80004D08` |
 

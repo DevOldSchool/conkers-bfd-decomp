@@ -49,7 +49,7 @@ Both names describe this use only.
 See the two calls from the
 [player](../../../src/game/game_79F10.c) and
 [object](../../../src/game/rideable_actor.c) code and the
-[fire implementation](../../../src/game/game_1C1150.c).
+[fire implementation](../../../src/game/actor_impact_effects.c).
 The target must have an extension with byte 0x1AC clear.
 The caller passes 1 for damage.
 

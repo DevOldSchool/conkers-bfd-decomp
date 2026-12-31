@@ -36,8 +36,8 @@ part, death and beam/quad code keep their addresses.
 | `func_1508E6C8` | `match_items_noop` | Ends the group containing match item initialization, drop and update in the same file. |
 | `func_15094E98` | `vertex_noop` | The other three functions in `vertex_slots_and_texture_rotation.c` load vertex slots and rotate texture coordinates in `Vtx` records. No internal aligned break. |
 | `func_1511C540` | `placed_object_behavior_noop` | Starts an inseparable group of eleven entries including `placed_object_rock_xz` and `placed_object_update_group_visibility`. No object kind is assigned. |
-| `func_15121C64` | `camera_noop` | Shares the end of `game_14EE80.c` with `camera_turn_to_yaw`. Saves all four argument registers. |
-| `func_1515BE48` | `flat_quad_noop` | A second return after `flat_quad_effect_draw` in `game_1890A0.c`. The next function starts aligned at 0x1515BE50. Debug has the second return at 0x151600E8 and ECTS at 0x1514B860, followed there by two padding words. |
+| `func_15121C64` | `camera_noop` | Shares the end of `camera_overview.c` with `camera_turn_to_yaw`. Saves all four argument registers. |
+| `func_1515BE48` | `flat_quad_noop` | A second return after `flat_quad_effect_draw` in `flat_quad_and_actor_velocity.c`. The next function starts aligned at 0x1515BE50. Debug has the second return at 0x151600E8 and ECTS at 0x1514B860, followed there by two padding words. |
 | `func_1516D2D8` | `text_box_noop` | Last in the seven-entry group including text box positioning and clamping to the current view. |
 | `func_1516ECA4` | `particle_sprite_unassigned_noop` | The neighboring color ramp and scaled fade functions are the first two `gParticleSpriteUpdates` entries. This body is absent from the table. |
 | `func_15195824` | `texture_scroll_noop` | In the group with scroll node allocation, initialization and tile command lookup. |
@@ -163,7 +163,7 @@ images. The following trials matched in all three sections.
 | `actor_spawning_and_shots.c` | 0x15081690, 0x150825C0 | 0x80086C90, 0x80086CB0 | 0x8009CBE0, 0x8009CC30 |
 | `path_racing_and_bots.c` | 0x15086BD0, 0x15089BB0, 0x1508EB90, 0x1508ECC0 | 0x800872A0, 0x800872B0, 0x80087350, 0x80087380 | 0x8009D9E0, 0x8009DA20, none, none |
 | `game_16EE20.c` | 0x15141970, 0x151429E0 | 0x8008A080, 0x8008A160 | 0x800A5200, 0x800A5480 |
-| `game_185560.c` | 0x151580B0, none | 0x8008ADD0, 0x8008AE60 | 0x800A6070, 0x800A6080 |
+| `display_list_effects.c` | 0x151580B0, none | 0x8008ADD0, 0x8008AE60 | 0x800A6070, 0x800A6080 |
 
 - **Actor representations.** Keep the five shot filters together.
   Only for the second test object, omit the null list pointer and

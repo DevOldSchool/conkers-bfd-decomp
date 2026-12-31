@@ -36,7 +36,7 @@ and uses the height on both sides of the centre.
 
 ## Motion
 
-The [four updates](../../../src/game/game_1E5FF0.c) all
+The [four updates](../../../src/game/effect_bob_and_spin.c) all
 wrap a phase after evaluating the sine. For the models in the
 zone table and for the sprites, the three velocity components
 store phase, middle Y and phase speed. Gravity stores amplitude.
@@ -44,7 +44,7 @@ The animated model slot uses separate storage. Its inclusion
 here follows the motion calculation, without assuming any of
 the six spawners creates an animated model.
 
-The [wobble helper](../../../src/game/game_2062D0.c) reads
+The [wobble helper](../../../src/game/liquid_effects.c) reads
 the sprite payload as a size, two angles, their two steps and
 two amplitudes. It also tests a flag at 0x19. The two zone
 spawners copy 0x1C bytes but do not set the last word in

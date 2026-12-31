@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Fade and flash drawing](../../../src/game/game_1AC2F0.c)
+[Fade and flash drawing](../../../src/game/fades_flashes_and_wipes.c)
 uses three different timers. A fade divides elapsed ticks
 by duration, with a nonzero override taking precedence.
 A view flash uses a fixed color and alpha while its timer
@@ -20,7 +20,7 @@ exception records. The names leave that behavior intact.
 ## Screen and view overlays
 
 The separate timed view flash copies eight bytes after
-a 0x28-byte [timed object](../../../src/game/game_1765E0.c).
+a 0x28-byte [timed object](../../../src/game/timed_effects.c).
 The first four bytes are RGBA, followed by a view selector
 and an aligned halfword at offset six. The halfword is
 initial alpha divided by duration. Tick 0x39 multiplies

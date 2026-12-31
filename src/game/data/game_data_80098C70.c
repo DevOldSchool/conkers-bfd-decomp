@@ -5,7 +5,7 @@
  * and .rodata 0x80098C70-0x80098D40 (208 bytes).
  * Original file unknown. Not read.
  * The 52 pointers of the table name all 52 strings, so both sections are one object.
- * Candidates: game_71240, game_71770 and game_71820.
+ * Candidates: matrix_transforms, matrix_local_translation and collision_queries_and_triggers.
  * No US code or data word refers to these bytes, and no reader was found in the EU,
  * debug or ECTS builds.
  * Evidence: docs/evidence/data-layout/game_unread_data.md

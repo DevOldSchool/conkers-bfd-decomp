@@ -935,7 +935,7 @@ typedef struct {
     u8 scriptKey;
 } ActorHitRule;
 
-/* gModelMorphConfigs: the morph vertex set of one model kind (game_1A8060). actor_blend_morph_vertices and
+/* gModelMorphConfigs: the morph vertex set of one model kind (model_morph_vertices). actor_blend_morph_vertices and
  * actor_spawn of actor_spawning_and_shots look a kind up by its set number. */
 typedef struct ModelMorphConfig {
     u8 set;
@@ -961,7 +961,7 @@ typedef struct EffectTextureChoices {
 } EffectTextureChoices;
 
 /* harbour_texture_zone_disabled copies gHarbourTextureZones.
- * life_pickup_create_model in game_1EC390 makes the same three-byte copy of gLifePickupModelCallbackSets. */
+ * life_pickup_create_model in life_pickup_and_lives_display makes the same three-byte copy of gLifePickupModelCallbackSets. */
 typedef struct ThreeByteIndices {
     u8 values[3];
 } ThreeByteIndices;

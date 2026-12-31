@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Start effect 42](../../../src/game/game_179F30.c) makes a
+[Start effect 42](../../../src/game/actor_start_effects.c) makes a
 [300-tick timer](../../../src/game/level_init_barn_arena.c) with an eight-byte
 payload. It saves the actor and the unique key from offset 0x3B.
 [Tick 69](../../../src/game/spark_trail_bursts.c) sets the timer to -1
@@ -14,7 +14,7 @@ sparks at the actor position and the offset on joint 5.
 
 ## Spark bursts
 
-[The sprite renderer](../../../src/game/game_15D730.c) negates
+[The sprite renderer](../../../src/game/sprite_effects.c) negates
 the S step for flag 0x40 and the T step for flag 0x80. Both flags
 come from separate random bits. The [shot path](../../../src/game/actor_spawning_and_shots.c)
 can also request a [view flash](../../../src/game/arc_stream_light_and_shot_effects.c).

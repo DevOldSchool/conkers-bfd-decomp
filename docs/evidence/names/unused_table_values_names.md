@@ -49,7 +49,7 @@ computes its angle with an arccosine.
 
 ## Mirrored points
 
-The [US table](../../../src/game/game_1F3780.c) has ten vectors. Each
+The [US table](../../../src/game/twin_gun.c) has ten vectors. Each
 pair has equal Y and Z components and opposite X components. This
 [part of the twin gun unit](../data-layout/game_rodata_tables.md)
 begins with two matrix offsets and five pairs of attachment points.

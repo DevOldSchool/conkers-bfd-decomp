@@ -10,10 +10,10 @@ SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base 0x80082B20) hold
 function is `CURRENT (0)`.
 
 The matching call passes `&emitter` to `func_15130374` without an integer cast. That
-callee's matched definition in `src/game/game_15D730.c` already converted its first
+callee's matched definition in `src/game/sprite_effects.c` already converted its first
 parameter with `(void *)arg0`, so its definition (and the same-file prototype and call in
 `func_151303BC`) now take `void *arg0`; both functions stay `CURRENT (0)`, and the
-`game_1BFDD0.c` prototype matches the definition.
+`actor_feet_and_side_dust.c` prototype matches the definition.
 
 The generated `game_1BFDD0.o` has 0x14 payload bytes of `.rodata` (the five constants in ROM
 order, no data relocations) padded to a 0x20 object extent. `config/game/us-rodata.ld` maps

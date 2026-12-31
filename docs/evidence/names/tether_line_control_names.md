@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The actor effect initializer](../../../src/game/game_179F30.c) attaches
+[The actor effect initializer](../../../src/game/actor_start_effects.c) attaches
 a new line as kind 0x15. The [kind record](../../../src/game/data/game_data_800A5E60.c)
 is {0, 0, -1, 22}. Its first element selects `effect_control_active`.
 The third element is -1, so the actor command does not expand the

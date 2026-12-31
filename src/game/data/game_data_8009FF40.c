@@ -4,15 +4,15 @@
 /*
  * Data-only source file: US GAME .rodata 0x8009FF40-0x8009FFD0 (144 bytes).
  * Original file unknown. The three tables follow the switch tables and
- * literals of game_E8C10 (which end at 0x8009FF40) and are followed by six
+ * literals of shed_pieces_and_edge_trails (which end at 0x8009FF40) and are followed by six
  * float words that the next function, arc_point_edge_trail, reads
  * (0x8009FFD0-0x8009FFE7). An
  * object's constants stand before its literals, so the tables are not part of
- * game_E8C10's object as that unit stands.
- * Candidates: a second object holding game_E8C10's later functions, which the
+ * shed_pieces_and_edge_trails's object as that unit stands.
+ * Candidates: a second object holding shed_pieces_and_edge_trails's later functions, which the
  * tables open and whose literals are the six float words; or an object of its
  * own.
- * Read by: game_E8C10 (actor_emit_edge_trails).
+ * Read by: shed_pieces_and_edge_trails (actor_emit_edge_trails).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

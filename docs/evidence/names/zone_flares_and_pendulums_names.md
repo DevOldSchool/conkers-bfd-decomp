@@ -11,7 +11,7 @@ both the texture index and rendering mode. The remaining
 bytes give blue, green and red in descending order.
 The word at 0x1C selects the behavior.
 
-The [flare callback](../../../src/game/game_16DC80.c)
+The [flare callback](../../../src/game/flare_beams.c)
 and [light callback](../../../src/game/effects/light.c)
 read the same 24-byte layout. Both use the position saved
 at creation and the object's current X and Z angles.

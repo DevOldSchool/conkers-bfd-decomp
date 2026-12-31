@@ -53,7 +53,7 @@ matrix stores identify the joint adjustment.
 
 ## Heist
 
-[The update and draw functions](../../../src/game/game_12D7F0.c)
+[The update and draw functions](../../../src/game/multiplayer_heist.c)
 share the five states. The first two segments cycle over the
 first three IDs four frames at a time. Segments 4 through 8
 each select ID 3 or 4.

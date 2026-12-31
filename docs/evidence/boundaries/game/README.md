@@ -5,6 +5,9 @@
 Start with [mapping completion](mapping/game_mapping_residual_frontier.md),
 then follow a unit's source comment or inventory reference to its scoped proof.
 
+Use [GAME source file names](../../names/game_source_files.md) to look up
+a current file by the stem recorded in a boundary review.
+
 | Collection | Use it for |
 | --- | --- |
 | [Structural families](families/README.md) | Callback, resource, state, rendering and lifecycle group reasoning |

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-These are two examples of the [beam dispatcher](../../../src/game/game_169510.c)
+These are two examples of the [beam dispatcher](../../../src/game/quad_and_beam_effects.c)
 reaching both an update and a vertex callback. The two effects
 use the same header but different payloads.
 
@@ -28,7 +28,7 @@ the view yaw, without a second wrap of the difference.
 
 ## Drifting beams
 
-[fading_beam_emit](../../../src/game/game_17CAF0.c) randomizes
+[fading_beam_emit](../../../src/game/particle_spread_and_emission.c) randomizes
 velocity, life, gravity, width and height. At [creation](../../../src/game/fading_beam_and_arena_particles.c)
 the two update indices are 19 and 30. Both tables point at the
 same routine, and the regular beam update checks both slots.
@@ -51,7 +51,7 @@ on descent is the distance, and the phase controls pitch.
 
 ## Actor target rings
 
-The [timer](../../../src/game/game_1765E0.c) uses tick 92 and
+The [timer](../../../src/game/timed_effects.c) uses tick 92 and
 event 68. [The tick](../../../src/game/haunted_house_and_target_rings.c) starts
 a count of three on a change to a nonzero target index. It
 computes the two perpendicular vectors at emission time. The

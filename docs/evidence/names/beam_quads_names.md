@@ -4,9 +4,9 @@
 
 These US names await review.
 
-The [model effect table](../../../src/game/game_15F680.c) and the [beam effect tables](../../../src/game/game_169510.c) select independent handlers. Slot numbers are decimal within each table.
+The [model effect table](../../../src/game/model_effects.c) and the [beam effect tables](../../../src/game/quad_and_beam_effects.c) select independent handlers. Slot numbers are decimal within each table.
 
-The [attached builder](../../../src/game/model_sway_and_beam_billboard.c) reads the model pointer at payload offset 0x50. The [scaled builder](../../../src/game/game_1D9A00.c) instead reads the main effect at offsets 0x4C and 0x50. Both initialize two 64-byte template copies when buffers are created and write the four positions and flags for the current view. The [vertical update](../../../src/game/game_1FBED0.c) writes the Y coordinate at 0x38.
+The [attached builder](../../../src/game/model_sway_and_beam_billboard.c) reads the model pointer at payload offset 0x50. The [scaled builder](../../../src/game/splash_drops_and_beam_scale.c) instead reads the main effect at offsets 0x4C and 0x50. Both initialize two 64-byte template copies when buffers are created and write the four positions and flags for the current view. The [vertical update](../../../src/game/beam_height_and_trail_creation.c) writes the Y coordinate at 0x38.
 
 ## Model transform and beam attachment
 

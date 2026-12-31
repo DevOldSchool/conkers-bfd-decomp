@@ -12,7 +12,7 @@ The camera scripts use [actor query](../../../src/game/game_C4DC0.c) 0xBB for th
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800895D0` | `gCameraShakePresets` | [camera_shake](../../../src/game/game_15ABA0.c) selects a row at ten times the preset index. Each of [nine rows](../../../src/game/data/game_data_800895D0.c) supplies four frequencies, four durations and two levels in that order. |
+| `D_800895D0` | `gCameraShakePresets` | [camera_shake](../../../src/game/camera_shake.c) selects a row at ten times the preset index. Each of [nine rows](../../../src/game/data/game_data_800895D0.c) supplies four frequencies, four durations and two levels in that order. |
 | `D_800DC310` | `gCameraShakeStateWords` | The [camera event handler](../../../src/game/camera_point_views.c) checks word zero of row viewIndex for 5 before starting a shake. This is an alias at gCameraShakes + 0x50, the state member of [CameraShake](../../../include/types.h). The 26-word stride is the full 0x68 bytes per view. camera_shake_stop writes 5 there. |
 
 ## Local offsets
@@ -20,7 +20,7 @@ The camera scripts use [actor query](../../../src/game/game_C4DC0.c) 0xBB for th
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `D_800894C8` | `gSwimCameraInitialOffset` | [camera_move_swim](../../../src/game/game_14F8F0.c) initializes its offset from this zero vector before selecting distance and rotating it by pitch and yaw. |
-| `D_80089544` | `gCameraShotInitialOffset` | [camera_process_commands](../../../src/game/game_156160.c) copies (0, 0, -400) for shot modes 0 and 2 and rotates the offset using the shot angles. |
+| `D_80089544` | `gCameraShotInitialOffset` | [camera_process_commands](../../../src/game/camera_commands.c) copies (0, 0, -400) for shot modes 0 and 2 and rotates the offset using the shot angles. |
 
 ## Persistent scene choices
 

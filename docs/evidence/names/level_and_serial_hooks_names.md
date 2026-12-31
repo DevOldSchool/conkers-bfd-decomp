@@ -44,7 +44,7 @@ All three calls are in [level_load](../../../src/game/level_start.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_15165F70` | `scenery_before_texture_scroll_noop` | [level_update_scenery](../../../src/game/game_1A1E50.c) calls this at 0x15174A08 before `texture_scroll_update` and `level_texture_orbit_update`. |
+| `func_15165F70` | `scenery_before_texture_scroll_noop` | [level_update_scenery](../../../src/game/level_scenery_callbacks.c) calls this at 0x15174A08 before `texture_scroll_update` and `level_texture_orbit_update`. |
 | `func_1501C860` | `level_after_scenery_noop` | The [frame update](../../../src/game/game_main_loop.c) calls this at 0x150192B8 between `level_update_scenery` and `frame_buffer_index_noop`. |
 | `func_1501C870` | `actor_after_visibility_noop` | In `level_update_actors` the call at 0x15018E18 follows `actors_update_visibility` and precedes the pause check. |
 | `func_1515D6C8` | `level_after_reflection_queue_noop` | At 0x150193AC, `level_update` makes this empty call after `actor_queue_water_reflections`. |

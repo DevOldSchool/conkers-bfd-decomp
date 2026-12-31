@@ -44,7 +44,7 @@ respectively.
 
 ## State changes, lifts and doors
 
-The [group helper](../../../src/game/game_14CE30.c) reads state at
+The [group helper](../../../src/game/placed_object_door_groups.c) reads state at
 0x73, settings at 0x3C and the Y angle at 0x04. Its four entries
 remember each door's group at registration. The helper reads the
 current group as a signed byte. A negative value skips synchronization.
@@ -91,7 +91,7 @@ Bit 2 of the state byte can also exclude a peer. The sound table has
 
 ## Rotation, contact and following
 
-The [three single-axis steps](../../../src/game/game_142560.c)
+The [three single-axis steps](../../../src/game/placed_object_spin_and_drop.c)
 use the same signed rate. Slots 30 and 31 reuse the Z step with
 opposite rates. The contact helper for slot 5 projects displacement
 using the object's yaw. Its first accumulator feeds the X angle.
@@ -138,7 +138,7 @@ using the object's yaw. Its first accumulator feeds the X angle.
 
 ## Visibility and vertical offsets
 
-Slot 16 [grants health](../../../src/game/game_147470.c) only
+Slot 16 [grants health](../../../src/game/placed_object_health_pickup.c) only
 when a live player passes the horizontal distance and vertical overlap
 checks. The spin and the fade are visible parts of that interaction.
 
@@ -157,7 +157,7 @@ checks. The spin and the fade are visible parts of that interaction.
 
 ## Texture bindings and vertex motion
 
-The [sequence selector](../../../src/game/game_1478C0.c)
+The [sequence selector](../../../src/game/placed_object_texture_animation.c)
 chooses the first matching [descriptor](../../../src/game/data/game_data_80089320.c).
 A level-specific model takes bit 15 unless its kind is 255, which
 matches any model. The last descriptor for the first Dog Fish nursery
@@ -200,7 +200,7 @@ Two packed words hold command indices and animation state separately.
 ## Wave surfaces
 
 The [bank initializer](../../../src/game/wave_surface_banks.c) maps a
-bank to a preset. The [simulation and mesh updater](../../../src/game/game_1AFC80.c)
+bank to a preset. The [simulation and mesh updater](../../../src/game/wave_surface_motion.c)
 both use the bank to find the samples. The preset selects a placement,
 which can differ from the bank number. The mesh clamps the second
 sample index at 39 so interpolation at the far end stays inside the bank.

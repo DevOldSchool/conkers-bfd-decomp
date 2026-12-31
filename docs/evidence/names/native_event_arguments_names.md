@@ -18,9 +18,9 @@ For class 8, the [creation handler](../../../src/game/event_swarm.c) reads
 the low bytes of words 1 and 2 as the count and swarm ID. The next three
 words give the starting coordinates. Word 6 is passed to an unused
 parameter, so its meaning remains open. Word 7 controls sound in
-[swarm_create](../../../src/game/game_1A5440.c).
+[swarm_create](../../../src/game/swarm_members.c).
 
-The [targeting routines](../../../src/game/game_1A5C00.c) distinguish
+The [targeting routines](../../../src/game/swarm_control.c) distinguish
 a pointer to an actor position from packed coordinates.
 
 | Operation | Word 2 | Word 3 | Words 4 and 5 |

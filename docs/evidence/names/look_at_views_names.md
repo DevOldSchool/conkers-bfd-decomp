@@ -8,8 +8,8 @@ These US names await review.
 store right, up and backward in columns. Each translation
 is the negative dot product of the eye with that column.
 This distinguishes them from matrix_look_at_transform,
-which stores the eye directly. [The shadow builder](../../../src/game/game_1B1600.c)
-uses the ordinary view. [The camera](../../../src/game/game_159940.c)
+which stores the eye directly. [The shadow builder](../../../src/game/projected_shadows.c)
+uses the ordinary view. [The camera](../../../src/game/camera_view_animation.c)
 uses the one with reflection vectors.
 
 The [SDK view](../../../lib/ultralib/src/gu/lookat.c)
@@ -40,7 +40,7 @@ The animation frame has two vectors, accounting for the
 
 ## Display state
 
-[Level draw](../../../src/game/game_138B40.c)
+[Level draw](../../../src/game/level_draw.c)
 and [the frame loop](../../../src/game/game_main_loop.c)
 take the same buffer index. The camera indexes the fixed
 matrix by view as well. The LookAt vectors are written

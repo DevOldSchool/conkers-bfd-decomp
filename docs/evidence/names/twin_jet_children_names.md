@@ -14,7 +14,7 @@ joint 1 and store the same two lines in both pairs.
 
 ## Twin jets
 
-In [the untimed pair](../../../src/game/game_1E9A30.c)
+In [the untimed pair](../../../src/game/projectile_trails_and_twin_jets.c)
 controller button 0x8000 selects scale targets 6 and 21
 and glow size 1.5 instead of 3, 8 and 1. The timed update
 sets 6, 15 and 1.3060001 until fewer than ten ticks remain.
@@ -35,9 +35,9 @@ Then it sets all three targets to zero.
 
 ## Spark beam
 
-[The spark callbacks](../../../src/game/game_1EB6C0.c)
+[The spark callbacks](../../../src/game/twin_jet_sparks_and_glow.c)
 handle both twin jets and the underside beam.
-[The beam dispatcher](../../../src/game/game_169510.c)
+[The beam dispatcher](../../../src/game/quad_and_beam_effects.c)
 maps callback sets 8 and 9 to events 6 and 7. The ribbon
 builder multiplies width by one scale and the end vector
 by height times the other scale.
@@ -54,7 +54,7 @@ by height times the other scale.
 ## Glow
 
 Both constructors pass 0x78 to [the flare
-constructor](../../../src/game/game_16DC80.c). It copies
+constructor](../../../src/game/flare_beams.c). It copies
 that many bytes from a local shape declared as 0x5C bytes.
 The caller then copies the 0x18-byte glow at offset 0x170.
 The original declarations and copy lengths are retained.

@@ -30,5 +30,5 @@ starts after the flat archive and its alignment gap.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_89470` | `gMatrixIdentityPhysical` | [The shadow draw](../../../src/game/game_1B1600.c) writes this address after 0xDA380003. It is the physical address of `gMatrixIdentity`. Two static modelview loads use it too. |
+| `D_89470` | `gMatrixIdentityPhysical` | [The shadow draw](../../../src/game/projected_shadows.c) writes this address after 0xDA380003. It is the physical address of `gMatrixIdentity`. Two static modelview loads use it too. |
 | `D_C3E98` | `gActorModelIdentityPhysical` | [actor_draw_model](../../../src/game/actor_draw_and_pose.c) calls `guMtxIdent` at 0x800C3E98 then issues the same matrix command with the physical address. |

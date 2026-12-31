@@ -4,13 +4,13 @@
 
 These US names await review.
 
-[The selector and constructor](../../../src/game/game_1BC650.c)
+[The selector and constructor](../../../src/game/character_fire.c)
 use the actor model byte at offset 4. The selector writes a
 settings row, then tests the variant argument. Every accepted
 model allows variant zero only. A request for another variant
 can write the row and still return failure.
 
-[The list lookup](../../../src/game/game_1BC650.c)
+[The list lookup](../../../src/game/character_fire.c)
 has a narrower domain. Models 0x5A, 0x5F, 0x74 and 0x7A
 can be passed to the constructor but have no list in this
 lookup. They share row 4 with 0x75.
@@ -36,7 +36,7 @@ point set numbers are separate indices.
 
 ## Emission points
 
-The [loader](../../../src/game/game_1FFF60.c)
+The [loader](../../../src/game/particle_lists.c)
 gets a decompressed size in bytes. The fire emitter reads a
 joint byte at offset zero and local XYZ at offset four. Each
 point selects a 64-byte matrix belonging to the owner.

@@ -36,7 +36,7 @@ and indices remain as written.
 
 ## Animated image callbacks
 
-[The tiled image update](../../../src/game/game_196DB0.c)
+[The tiled image update](../../../src/game/tiled_image_effect.c)
 dispatches before decrementing the timer. The first word
 at 0x18 holds either a target frame or banner progress for
 the right-hand rows. The other two words hold target Y and

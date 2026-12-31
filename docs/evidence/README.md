@@ -10,6 +10,10 @@ Use the [documentation index](../README.md) for operating instructions.
 integration. [Generated progress](../progress.md) reports those inventories.
 Evidence alone does not mark work complete.
 
+Historical studies use address-based GAME stems. Use the
+[GAME source file names](names/game_source_files.md) to find the current
+source for a recorded stem, including its maintained assembly when present.
+
 ## Browse by topic
 
 Each topic index lists every record and its supporting data. Filenames retain
@@ -42,7 +46,7 @@ format term:
 
 ```sh
 rg -n 'func_1504BC38' docs/evidence
-rg -n 'game_200930|09:0110:00' docs/evidence
+rg -n 'gunfire_and_explosion_effects|09:0110:00' docs/evidence
 rg --files docs/evidence | rg 'game_raw_resource|texture'
 ```
 

@@ -8,7 +8,7 @@ These US names await review.
 
 ## Level paths
 
-Follow the pointer in [level_init_haunted_house.c](../../../src/game/level_init_haunted_house.c) and [haunted_house_visibility.c](../../../src/game/haunted_house_visibility.c). Trace the callback from [level_init_outside_molehole.c](../../../src/game/level_init_outside_molehole.c) through the [bullet hit path](../../../src/game/game_1EF500.c) to [level_update_outside_molehole.c](../../../src/game/level_update_outside_molehole.c).
+Follow the pointer in [level_init_haunted_house.c](../../../src/game/level_init_haunted_house.c) and [haunted_house_visibility.c](../../../src/game/haunted_house_visibility.c). Trace the callback from [level_init_outside_molehole.c](../../../src/game/level_init_outside_molehole.c) through the [bullet hit path](../../../src/game/bullet_motion_and_hits.c) to [level_update_outside_molehole.c](../../../src/game/level_update_outside_molehole.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Follow the pointer in [level_init_haunted_house.c](../../../src/game/level_init_
 
 ## Deformation
 
-In [game_147C70.c](../../../src/game/game_147C70.c) the phase advances by its step times the frame ticks. The amplitude drops on wrap and on crossing 0x81, by a factor of 0.5 below the threshold and 0.8 otherwise. The vertex values approach the current sine target at individual rates. Each random phase selects one of four lanes by its low two bits. The packed lane phases advance by one to four each frame. The low byte at 0x3C supplies scale and the high halfword supplies radius.
+In [placed_object_texture_deformation.c](../../../src/game/placed_object_texture_deformation.c) the phase advances by its step times the frame ticks. The amplitude drops on wrap and on crossing 0x81, by a factor of 0.5 below the threshold and 0.8 otherwise. The vertex values approach the current sine target at individual rates. Each random phase selects one of four lanes by its low two bits. The packed lane phases advance by one to four each frame. The low byte at 0x3C supplies scale and the high halfword supplies radius.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ In [game_147C70.c](../../../src/game/game_147C70.c) the phase advances by its st
 
 ## Empty hooks
 
-[The frame path](../../../src/game/game_main_loop.c) and the placed object branches establish the calls into [game_14D0D0.c](../../../src/game/game_14D0D0.c). They do not establish what the hooks once drew.
+[The frame path](../../../src/game/game_main_loop.c) and the placed object branches establish the calls into [framebuffer_and_draw_hooks.c](../../../src/game/framebuffer_and_draw_hooks.c). They do not establish what the hooks once drew.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

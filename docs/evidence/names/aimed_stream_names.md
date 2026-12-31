@@ -33,7 +33,7 @@ directly. The event does not clamp the value.
 ## Points and rendering
 
 Compare the arguments of trail_effect_create with
-[the callback tables](../../../src/game/game_174BF0.c).
+[the callback tables](../../../src/game/trail_effects.c).
 The allocation reserves 80 bytes for the payload and 36 per
 point. Bytes 0x2C to 0x2E in the header are count, tail and
 head. The position at 0x54 is the one used for lighting.
@@ -62,10 +62,10 @@ clear the script command word at 0x218. The byte at 0x125
 is the immunity field. Models 0x33 and 0x3A select the mist
 sprite path.
 
-The [liquid trail emitter](../../../src/game/game_17CAF0.c)
+The [liquid trail emitter](../../../src/game/particle_spread_and_emission.c)
 takes width, gravity, speed, count, capacity, lifetime and
 alpha pairs in that order. The two final halfwords are the
-fade settings. The [sprite update table](../../../src/game/game_15D730.c)
+fade settings. The [sprite update table](../../../src/game/sprite_effects.c)
 selects the mist callback. Both trail release slots are 2.
 
 | Was | Name | Evidence |

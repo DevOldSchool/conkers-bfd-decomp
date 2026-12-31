@@ -32,7 +32,7 @@ typedef struct FragmentTeamTextures {
  * First run, indexed by the actor fragment profile (0 to 19). gFragmentModelsByProfile
  * points to the fragment model lists. gFragmentModelCounts and gFragmentGroundCallbacks give the lengths
  * and ground callbacks. gFragmentScales holds the unit scales for actor_burst_into_parts and
- * player_burst_on_ground. game_1028F0 reads the lists and lengths as well.
+ * player_burst_on_ground. ground_spray_and_fragments reads the lists and lengths as well.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const f32 gFragmentScales[15] = {
@@ -3496,7 +3496,7 @@ void blood_spray_free_owned(u8 *);
 /*
  * This unit's complete .data section, 0x80089A20-0x80089BBC plus end-of-object
  * padding to 0x80089BC0: 20 pointers to id lists in .rodata, the
- * particle callback tables and four kind groups. game_1028F0 also reads
+ * particle callback tables and four kind groups. ground_spray_and_fragments also reads
  * gFragmentModelsByProfile.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */

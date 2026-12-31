@@ -3,7 +3,7 @@
 /*
  * Data-only source file: US GAME .data 0x80088C70-0x80088C90 (32 bytes).
  * Original file unknown. Not read.
- * Candidates: the twelve units from game_1368C0 to game_13AE20.
+ * Candidates: the twelve units from line_emitters_and_twin_smoke to ground_shadows.
  * The ECTS build reads one copy as two RGB triples and two light amounts.
  * No US reader has been identified for either copy.
  * Evidence: docs/evidence/names/unused_table_values_names.md

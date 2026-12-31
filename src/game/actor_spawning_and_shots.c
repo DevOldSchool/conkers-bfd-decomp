@@ -649,7 +649,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
     actor->old_y_position = actor->y_position;
     actor->fallStartY = actor->y_position;
     actor->old_z_position = actor->z_position;
-    // RULE-EXCEPTION: redundant condition; the reference tests the flags three times (andi 0x6 at 0x15082D48, andi 0x4 at 0x15082D50, andi 0x2 at 0x15082D58), cf. game_215960.c
+    // RULE-EXCEPTION: redundant condition; the reference tests the flags three times (andi 0x6 at 0x15082D48, andi 0x4 at 0x15082D50, andi 0x2 at 0x15082D58), cf. menu_and_hud_draw.c
     if ((spawnRecord->spawnFlags & 6) || (spawnRecord->spawnFlags & 4) || (spawnRecord->spawnFlags & 2)) {
         actor_fade(actor, 4, 0, 0, 0);
     }
@@ -1611,7 +1611,7 @@ typedef s32 (*ShotFilterCallback)(Actor *, void *, s32);
 
 /*
  * This unit's complete .data section, 0x80086C90-0x8008723C plus
- * end-of-object padding to 0x80087240, in address order. game_200930 reads
+ * end-of-object padding to 0x80087240, in address order. gunfire_and_explosion_effects reads
  * gShotFilterCallbacks and actor_animation_events reads gActorRepresentationModelLists; both keep their extern.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */

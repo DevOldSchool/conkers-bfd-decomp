@@ -13,13 +13,13 @@ The two declarations in the shared header keep their unnamed arguments.
 
 The partial views line up with [PlacedObject](../../../include/types.h).
 
-- The [clock](../../../src/game/game_137ED0.c) updates the Z angles
+- The [clock](../../../src/game/frontend_clock.c) updates the Z angles
   of two consecutive placements. Each update sets both Z spin rates.
-- The [hinge](../../../src/game/game_144C70.c) packs a timer and
+- The [hinge](../../../src/game/placed_object_doors_and_vertices.c) packs a timer and
   control bits into 0x7C, followed by acceleration and speed. The
   vertex transform in that unit reads the Y angle and selects groups
   using the model index.
-- The [door](../../../src/game/game_14C3F0.c) caches the first panel's
+- The [door](../../../src/game/placed_object_follow_and_sink.c) caches the first panel's
   X and Y in one word. The two halves of its progress word move the
   vertical pair and the horizontal pair, each in 13 steps.
 - The [cavern mesh](../../../src/game/bronto_cavern_and_impact_debris.c) builds a translation

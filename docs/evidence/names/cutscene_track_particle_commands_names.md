@@ -8,7 +8,7 @@ These US names await review.
 
 ## Actor spray and trail
 
-[The spray packet](../../../src/game/cutscene_actor_blood_spray.c) is copied by [blood_spray_create](../../../src/game/effects/blood.c) to offset 0x18. The field at 0x2A lands at 0x42, the timer in [BloodSprayEffect](../../../include/game_effects.h). [The trail helper](../../../src/game/game_175250.c) adds three slots to the supplied capacity and uses the same angle convention for both axes, with a quarter-turn offset for sine.
+[The spray packet](../../../src/game/cutscene_actor_blood_spray.c) is copied by [blood_spray_create](../../../src/game/effects/blood.c) to offset 0x18. The field at 0x2A lands at 0x42, the timer in [BloodSprayEffect](../../../include/game_effects.h). [The trail helper](../../../src/game/trail_motion.c) adds three slots to the supplied capacity and uses the same angle convention for both axes, with a quarter-turn offset for sine.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

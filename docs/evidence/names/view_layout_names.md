@@ -17,12 +17,12 @@ The two-player width read at 0x800BE63C overlaps element 1
 of the five-word array at 0x800BE638. Keep both declarations.
 [The width calculation](../data-layout/game_476d0_float_constants.md)
 uses the same denominator twice. See also
-[the per-view scales](../../../src/game/game_138B40.c).
+[the per-view scales](../../../src/game/level_draw.c).
 The load at 0x800BE9EB selects the last byte of the signed word
 at 0x800BE9E8. The [distant blast](../../../src/game/tracer_streams_and_blasts.c)
 uses this byte as a shake index and loads the whole word to
 look up the camera position for dust and debris. The byte also
-selects a camera for [the distance test](../../../src/game/game_1865D0.c).
+selects a camera for [the distance test](../../../src/game/actor_water_state_and_bubbles.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ selects a camera for [the distance test](../../../src/game/game_1865D0.c).
 
 ## Projected camera target
 
-[The obstacle camera](../../../src/game/game_157840.c)
+[The obstacle camera](../../../src/game/camera_obstacle_scan.c)
 uses the look-at X and Z with an adjusted height. The projection
 adds five pixels to each half extent and multiplies viewport Z
 by 32. The outputs stay together in the original

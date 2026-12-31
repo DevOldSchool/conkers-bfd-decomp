@@ -146,7 +146,7 @@ accesses to members:
 
 ```sh
 ./conker r4-convert                               # every function with R4 findings
-./conker r4-convert src/game/game_1E9A30.c   # one unit, a directory or a function
+./conker r4-convert src/game/projectile_trails_and_twin_jets.c   # one unit, a directory or a function
 ./conker r4-convert --verbose                     # list every function that is left
 ./conker r4-convert --apply                       # write what passed the gate
 ```

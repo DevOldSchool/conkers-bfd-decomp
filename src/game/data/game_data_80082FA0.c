@@ -8,19 +8,19 @@
 /*
  * Data-only source file: US GAME .data 0x80082FA0-0x80084040 (4,256 bytes).
  * Original file unknown. Two words, five floats and eleven tables stand
- * between the .data of game_45B80 and the .data of game_48B10 (0x80084040).
+ * between the .data of game_main_loop and the .data of actor_vertex_colors (0x80084040).
  * The zero word at 0x80082FBC is the alignment of the first table, so the
  * three parts fit one object.
- * Candidates: game_476D0 and game_487D0, linked between those two units
- * without .data of their own; game_45B80, whose own static stands 16 bytes
+ * Candidates: view_render_setup and view_light_direction, linked between those two units
+ * without .data of their own; game_main_loop, whose own static stands 16 bytes
  * before and which stores the second word; or an object of its own.
  * Read by: gViewLastIndex and gViewCurrent by many units (59 and 20 at the last
- * count; game_476D0 stores the first, game_45B80 and game_70200 the second);
- * gViewLayoutBaseScaleX by game_476D0 (view_layout). Of the tables no code reads an
- * entry: game_58F80 (actor_draw_model), game_5D2C0
- * (attachment_draw), game_623D0 (attachment_draw_reflections), game_BC510 (air_gauge_draw),
- * game_13F9D0 (placed_object_draw), game_15F680 (model_effect_draw), game_1844C0
- * (animated_model_effect_draw) and game_204310 (animated_model_bind_texture_pair) load a table's address into
+ * count; view_render_setup stores the first, game_main_loop and hud_layouts_and_ring_buffer the second);
+ * gViewLayoutBaseScaleX by view_render_setup (view_layout). Of the tables no code reads an
+ * entry: actor_draw_and_pose (actor_draw_model), actor_attachments
+ * (attachment_draw), actor_reflections (attachment_draw_reflections), game_BC510 (air_gauge_draw),
+ * game_13F9D0 (placed_object_draw), model_effects (model_effect_draw), model_animation_effects
+ * (animated_model_effect_draw) and money_display (animated_model_bind_texture_pair) load a table's address into
  * segment 8 for the model display lists.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */

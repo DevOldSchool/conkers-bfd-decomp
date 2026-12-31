@@ -16,7 +16,7 @@ triangle and list commands live separately in `display_list_check_commands`.
 The command names below use the F3DEX2 definitions in
 `lib/ultralib/include/PR/gbi.h` with `F3DEX_GBI_2` set, as in this unit.
 The game packs four triangles into commands with high nibble 1.
-See the [shadow writer](../../../src/game/game_1B1600.c) and the
+See the [shadow writer](../../../src/game/projected_shadows.c) and the
 [triangle reader](../../../src/game/visibility_triangle_filter.s). No slot points to
 the empty function at `0x15040A4C`. Its [name](empty_entries_and_reset_state.md)
 records that distinction without assigning a command.

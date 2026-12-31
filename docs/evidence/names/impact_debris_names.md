@@ -9,7 +9,7 @@ the attacker, target and action pointer in that order.
 [actor_apply_hit and actor_receive_attack](../../../src/game/game_83300.c)
 index it by the move handler. Three empty functions have
 distinct slots and addresses. The last entries include the
-[death and rumble callbacks](../../../src/game/game_1C1150.c).
+[death and rumble callbacks](../../../src/game/actor_impact_effects.c).
 
 ## Actor impact table
 
@@ -39,7 +39,7 @@ exception for X and Z with attack trait 0x80 still applies.
 
 Both [packets](../../../src/game/bronto_cavern_and_impact_debris.c) pass the address
 of the count field and a separate four-halfword angle array.
-The [emitter](../../../src/game/game_17CAF0.c) selects update 13
+The [emitter](../../../src/game/particle_spread_and_emission.c) selects update 13
 and the requested ground slot when the random fraction is below
 the threshold. Otherwise it selects update 8 with no ground slot.
 
@@ -47,7 +47,7 @@ The first generation copies one float of 0.65 after the model.
 On a split, the next generation uses the same model number and
 a size based on the current XZ scale. These two children have
 ground chance 1, callback 10 and no extra payload. The
-[ground table](../../../src/game/game_15F680.c) sends them
+[ground table](../../../src/game/model_effects.c) sends them
 directly to the bounce test.
 
 Slot 13 is independent. The [fragment switch](../../../src/game/effects/blood.c)

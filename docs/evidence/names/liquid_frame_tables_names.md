@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The liquid routines](../../../src/game/game_2062D0.c) use
+[The liquid routines](../../../src/game/liquid_effects.c) use
 thirteen kinds. For each kind the drop and splat tables hold
 callbacks. The hit table holds the source index itself.
 The numbers in the names below are indices into
@@ -12,7 +12,7 @@ The numbers in the names below are indices into
 Each table lists uses found on these three paths. Other effects
 can use the same indices.
 
-The [sprite update](../../../src/game/game_15D730.c) takes a copy
+The [sprite update](../../../src/game/sprite_effects.c) takes a copy
 of the previous position. Slot 33 uses it to test for a descent
 after applying the wobble. Slot 34 only updates the wobble.
 The two size multipliers in the drop payload select ground
@@ -25,7 +25,7 @@ liquid_drop_create and liquid_splash_sprite_create call
 gLiquidDropTextureCallbacks. Kinds 7 and 8 share one function.
 Drop textures 64 and 103 use 70 percent of the requested size.
 The drop uses bit 0x10000 to request the lighting lookup.
-The [sprite draw path](../../../src/game/game_15D730.c) tests
+The [sprite draw path](../../../src/game/sprite_effects.c) tests
 that bit before calling light_tint_color_at.
 
 | Was | Name | Evidence |
@@ -90,7 +90,7 @@ group but the beam creation uses 0xFF and zero.
 
 liquid_hit_sprite_create reads gLiquidHitTextures directly.
 The separate gLiquidTrailTextures table is for
-[motion trails](../../../src/game/game_175250.c).
+[motion trails](../../../src/game/trail_motion.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |

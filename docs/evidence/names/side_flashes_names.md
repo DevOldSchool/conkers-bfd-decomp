@@ -14,9 +14,9 @@ the light dispatcher.
 
 ## Glow and mist
 
-The [sprite dispatcher](../../../src/game/game_15D730.c)
+The [sprite dispatcher](../../../src/game/sprite_effects.c)
 selects gun_smoke_sprite_update for index 32. It reads
-the [sway data](../../../src/game/game_200930.c) after
+the [sway data](../../../src/game/gunfire_and_explosion_effects.c) after
 SpriteEffect. The same layout appears at index 22 in
 [windmill_and_cutscene_effects](../../../src/game/windmill_and_cutscene_effects.c). The first
 four bytes hold X and Z phases and their steps. The next

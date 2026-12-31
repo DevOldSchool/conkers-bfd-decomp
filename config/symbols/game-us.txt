@@ -338,7 +338,7 @@ gAnimationEventFilterIds = 0x80099A30; // size:0x9
 gTurnAnimationSets = 0x80099A3C; // size:0x78
 gThrownObjectMoves = 0x80099AC4; // size:0x13
 
-// Two tables of game_142560 that game_1483E0 reads (src/game/game_142560.c):
+// Two tables of placed_object_spin_and_drop that placed_object_mesh_and_sway reads (src/game/placed_object_spin_and_drop.c):
 // the code also names the second byte of the first, and padding follows both.
 // See docs/evidence/data-layout/game_142560_float_constants.md.
 gPlacedObjectRotationPairs = 0x800A2F70; // size:0x11
@@ -4415,7 +4415,7 @@ gDisplayListCheckTextureImage = 0x800848B0;
 gDisplayListCheckPipeSyncPending = 0x800C68A0;
 gDisplayListCheckDepth = 0x800C68A1;
 
-// Shadow projection and receivers: game_1B1600.c, shadow_receivers.s and zone_check_actor.
+// Shadow projection and receivers: projected_shadows.c, shadow_receivers.s and zone_check_actor.
 // Evidence: docs/evidence/names/display_list_shadow_names.md
 shadow_prepare_projection = 0x15184368; // type:func
 shadow_get_caster_distance_and_extents = 0x15184DF0; // type:func
@@ -4481,7 +4481,7 @@ shadow_intersect_zero_y = 0x15185C6C; // type:func
 shadow_is_nonpositive_y = 0x15185D5C; // type:func
 
 // Event script tables, zones and tasks. Evidence: docs/evidence/names/event_zone_task_names.md
-// Zone tests and warps: zone_triggers.c, task_and_zone_setup.c and game_1A0100.c.
+// Zone tests and warps: zone_triggers.c, task_and_zone_setup.c and player_warps.c.
 zone_compute_bounds = 0x15017FA4; // type:func
 zone_cache_rotation = 0x150A0D14; // type:func
 zone_apply_camera_flags = 0x150A104C; // type:func

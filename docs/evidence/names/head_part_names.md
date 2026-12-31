@@ -14,7 +14,7 @@ and 0x800A4038, at indices 4, 5 and 6 respectively.
 ## Whole head and extra models
 
 At offset 0x56 the [creation record](../../../include/game_effects.h)
-holds the model index. The [constructor](../../../src/game/game_15F680.c)
+holds the model index. The [constructor](../../../src/game/model_effects.c)
 uses this index for the model resource. The extra models reuse
 the rest of the packet, including the motion of the main head.
 The attachment kinds select one model. The hidden part masks
@@ -33,7 +33,7 @@ can select several.
 
 Each bit in the selected mask represents one pair of model
 indices. The attached part receives a single payload byte of 12.
-[Matrix slot 5](../../../src/game/game_15F680.c) copies that
+[Matrix slot 5](../../../src/game/model_effects.c) copies that
 joint's matrix. For the complementary bits the constructor uses
 an offset transformed through the same joint, velocity and spin.
 Matrix slot 2 builds the moving model's transform.
@@ -80,11 +80,11 @@ holds the liquid selector for the landing callbacks.
 
 ## Smaller bursts
 
-The [emission loop](../../../src/game/game_17CAF0.c) chooses
+The [emission loop](../../../src/game/particle_spread_and_emission.c) chooses
 a random index for each model. It uses that index again to
 scale the size. The model count argument is the length of
 the list. The burst's base count and inclusive range determine
-the number of requests. The [one-entry burst](../../../src/game/game_130B40.c)
+the number of requests. The [one-entry burst](../../../src/game/war_update_and_hit_fragments.c)
 uses the same loop.
 The last flag before the event key requests retention of the
 model resource. The constructor can still clear keepLoaded in

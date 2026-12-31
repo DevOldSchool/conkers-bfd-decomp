@@ -143,10 +143,10 @@ and frame can be shared by several draws in one class.
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `D_8008CA4C` | `gEffectTextureSources` | An array of TextureSource pointers indexed by effect descriptors. The sprite code reads dimensions, frame tables and image IDs through these entries. |
-| `D_8008CA64` | `gEffectTextureSource6` | The pointer 24 bytes into gEffectTextureSources, read directly as the resource in game_1A5440. |
+| `D_8008CA64` | `gEffectTextureSource6` | The pointer 24 bytes into gEffectTextureSources, read directly as the resource in swarm_members. |
 | `D_800DD1B0` | `gRenderLastTexture` | Compared with the resolved texture key before loading and updated after the load. Cleared to −1 at the start of an effect class. |
 | `D_800DD1B4` | `gEffectLastImage` | In the textured quad path a changed image or frame requires a load. The shadow path compares the same word to the shadow texture. |
-| `D_800DD1B8` | `gEffectLastFrame` | The paired frame key for the texture comparison and load in game_19F150. |
+| `D_800DD1B8` | `gEffectLastFrame` | The paired frame key for the texture comparison and load in ground_decals. |
 | `D_800DD1BC` | `gEffectBlendMode` | The particle path selects a mode by format. The textured quad path keeps cycle and combine choices in separate nibbles. |
 | `D_800DD1BE` | `gEffectCombineMode` | The beam path and upright_sprite_draw compare a mode number before changing the color combiner. |
 | `D_800DD1C0` | `gRenderPrimRed` | Cached red of gDPSetPrimColor. The effect draw loop resets the color cache for each class. |

@@ -42,11 +42,11 @@ dynamic owner. The attachment word itself has other uses.
 ## Level entry points
 
 The [initialization table](../../../src/game/level_effect_setup.c) and
-[update table](../../../src/game/game_1A1E50.c) retain these rows,
+[update table](../../../src/game/level_scenery_callbacks.c) retain these rows,
 although none of the 67 [US scene headers](level_functions.md) selects
 them. The names describe the operations in
 [the initializer](../../../src/game/level_init_beach_and_volcano_race.c) and
-[the update](../../../src/game/game_12A460.c) without assigning a level.
+[the update](../../../src/game/sound_cooldowns_and_strike_beam.c) without assigning a level.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

@@ -10,7 +10,7 @@ the interval to the next matching event, then passes pointers into
 the track state when the mode is zero. Both
 [creators](../../../src/game/cutscene_rings.c) select texture 0x17,
 frame speed 0x243A and a beam with no expiry callback. The
-[beam tables](../../../src/game/game_169510.c) select the update
+[beam tables](../../../src/game/quad_and_beam_effects.c) select the update
 and vertex routines independently.
 
 The [texture frame array](../../../src/game/data/game_data_80090150.c)

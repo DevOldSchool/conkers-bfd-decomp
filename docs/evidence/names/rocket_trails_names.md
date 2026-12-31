@@ -4,22 +4,22 @@
 
 These US names await review.
 
-[Rocket creation and release](../../../src/game/game_1ED0F0.c)
+[Rocket creation and release](../../../src/game/rockets_and_explosions.c)
 identify four attachments to the model effect. These are a light,
 a sprite, a beam and an optional trail. The separate
-[missile path](../../../src/game/game_1D0840.c) uses a trail of
+[missile path](../../../src/game/missile_smoke_and_exhaust.c) uses a trail of
 successive joint positions. Its exhaust emitter has an independent
 lifetime.
 
 ## Attachments and launch flash
 
-[The beam](../../../src/game/game_1E58B0.c) starts with both
+[The beam](../../../src/game/rocket_ribbon_and_smoke.c) starts with both
 endpoints at the rocket and gives its second endpoint a quarter of
 the initial velocity. The model release clears the pointer at
 beam +0x110 and destroys the other attachments. The optional
 trail is only requested for a last view index below 2 and a player
 count including bots below 4. The two
-[ribbon entry points](../../../src/game/game_169510.c) rotate the
+[ribbon entry points](../../../src/game/quad_and_beam_effects.c) rotate the
 order of the same four corners.
 
 The trace fields follow the result written by
@@ -80,7 +80,7 @@ the head. Losing a previously valid joint detaches the trail and arms
 a restart timer with a copy of the original request. A matching,
 visible actor with joint matrices can restart it. Exhaust uses the
 same joint separately in a timed emitter. Its burst fields follow the
-[shared sprite emitter](../../../src/game/game_17CAF0.c).
+[shared sprite emitter](../../../src/game/particle_spread_and_emission.c).
 Insertion starts only above one pending point. The previous
 position follows the last interpolation step. A tick which only
 increases the pending count leaves that reference position unchanged.

@@ -17,7 +17,7 @@ The callback views share offsets with [Actor](../../../include/types.h).
 - Handlers 9 and 12 test the word at zero for interaction state 1 and
   set immunity at 0x125 on both actors. Handler 15 does the same through
   the shared type.
-- [Blood and fire effects](../../../src/game/game_1C1150.c) select the
+- [Blood and fire effects](../../../src/game/actor_impact_effects.c) select the
   model by the byte at 0x04. The wound spray handlers use the victim,
   choosing the small spray in slot 33 and the regular one in slot 28.
 - The explosion in slot 24 and [white sparks](../../../src/game/impact_sparks_and_damage_stages.c)

@@ -1,7 +1,7 @@
 # US game_1A48C0 vertex effect constants
 
 `func_15177410` registers a per-object vertex effect and is the only member of
-`src/game/game_1A48C0.c` that emits `.rodata`; `func_15177A94` uses no pooled
+`src/game/vertex_effects.c` that emits `.rodata`; `func_15177A94` uses no pooled
 literals. Its five non-`lui` float literals are emitted in use order: `0.01f`
 for the radius scale on the non-zero-radius path, `0.01f` again on the
 zero-radius path (IDO emits one word per use), `0.017453292f` for the

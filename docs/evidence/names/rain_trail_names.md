@@ -5,12 +5,12 @@
 These US names await review.
 
 Three paths make streaks and splashes in US GAME. They have
-different sources of motion. The [rain](../../../src/game/game_1A6360.c)
+different sources of motion. The [rain](../../../src/game/rain.c)
 wraps individual drops around a centre in front of camera zero.
-A [line emitter](../../../src/game/game_1B6DB0.c) chooses points
+A [line emitter](../../../src/game/spray_emitter.c) chooses points
 between two endpoints. [Actor trails](../../../src/game/game_1B9210.c)
 start at two points on the model box and turn with the actor.
-The last two paths use the [trail motion tables](../../../src/game/game_175250.c).
+The last two paths use the [trail motion tables](../../../src/game/trail_motion.c).
 
 The rain controller requests up to four drops per call and tries
 one ground splash per thirty live drops. Motion uses elapsed ticks.
@@ -87,7 +87,7 @@ The next address is used as an end pointer here.
 
 The [actor event command](../../../src/game/game_C4DC0.c)
 uses subcommand 0x17 to choose between the
-[two list walks](../../../src/game/game_1B8F40.c). The destroy
+[two list walks](../../../src/game/actor_trail_emitters.c). The destroy
 path assigns the owner before testing it. Passing an owner does
 not restrict removal to that actor.
 
@@ -125,8 +125,8 @@ numbered fields in the actor extension.
 
 ## Timed drips
 
-The [timed effect table](../../../src/game/game_1765E0.c) selects
-[drip_emitter_expire](../../../src/game/game_1C0840.c) at expiry
+The [timed effect table](../../../src/game/timed_effects.c) selects
+[drip_emitter_expire](../../../src/game/drip_sprites.c) at expiry
 index 1. The Dog Fish initializer fills in the position, impact
 height and ripple switch at +0x28. If no impact height is supplied,
 the callback chooses a point 200 units below the start and turns
@@ -139,7 +139,7 @@ the ripple off.
 
 ## Radial sprites
 
-In [game_1E6B40.c](../../../src/game/game_1E6B40.c) the emitter and
+In [radial_sprites.c](../../../src/game/radial_sprites.c) the emitter and
 its children have different lifetimes. The emitter's count is tested
 before the first loop. The second loop runs four times. The local
 feeding vy in the child creation code is a speed. The child's

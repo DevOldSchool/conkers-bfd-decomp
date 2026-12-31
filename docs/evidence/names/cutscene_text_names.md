@@ -115,7 +115,7 @@ for different quantities, so the shared track fields keep their offset names.
 | `D_800C3663` | `gCutsceneOriginSet` | Set by cutscene_set_origin. Without it, the transform initializes the origin from the path. |
 | `D_800C35F8` | `gCutsceneCameraTrack` | Initialized to 0xFF. Only the selected camera track drives the view. |
 | `D_800C3600` | `gCutsceneCameraPacket` | Camera command payload filled with position, angles and return settings. |
-| `D_800C3648` | `gCutsceneFovOffset` | Added to both view scale axes in game_138520.c and reset when the scene ends. |
+| `D_800C3648` | `gCutsceneFovOffset` | Added to both view scale axes in view_projection.c and reset when the scene ends. |
 | `D_800C364C` | `gCutsceneNearPlane` | Passed as the first distance to view_set_clip_planes, falling back to gNearPlane. |
 | `D_800C3650` | `gCutsceneFarPlane` | Second distance to the same call, falling back to gFarPlane. |
 | `D_800C3674` | `gCutsceneReturnYaw` | Command 8 takes this return yaw unless its value is 999. |
@@ -181,7 +181,7 @@ retains its address name.
 
 ## Text boxes
 
-The [constructor](../../../src/game/game_197C20.c) selects a text bank or
+The [constructor](../../../src/game/text_box_creation.c) selects a text bank or
 a direct descriptor. [The type 0x51 update](../../../src/game/game_197F20.c)
 advances `messageIndex` and compares it with the descriptor count.
 `textSource` selects the message source. The scale changes by

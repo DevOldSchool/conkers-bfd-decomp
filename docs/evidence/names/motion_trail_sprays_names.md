@@ -4,15 +4,15 @@
 
 These US names await review.
 
-The [trail emission loops](../../../src/game/game_17CAF0.c)
-share the [motion constructor](../../../src/game/game_175250.c).
+The [trail emission loops](../../../src/game/particle_spread_and_emission.c)
+share the [motion constructor](../../../src/game/trail_motion.c).
 The bytes previously read as green, enabled, red and blue feed
 the texture index, trail flags, motion flags and intensity.
 The adjacent float and halfword pairs select gravity and ring
 capacity. Follow the assignments into TrailMotionParams and
 TrailEffectParams in the [effect declarations](../../../include/game_effects.h).
 
-The [trail draw path](../../../src/game/game_174BF0.c)
+The [trail draw path](../../../src/game/trail_effects.c)
 passes the word at 0x28 to effect_draw_lights only for flag 0x20.
 The [0x0D handler](../../../src/game/model_0d_death_burst.c) supplies
 the actor's groundMaterial. Follow the word through
@@ -24,8 +24,8 @@ Without a zone override, bits 5 and 6 select a multiplier of
 ## Trail emission
 
 A regular burst forwards the word at 0x84 to offset 0x18
-in the constructor input. The [0x25](../../../src/game/game_1FC830.c)
-and [0x44](../../../src/game/game_1FF760.c) packets leave
+in the constructor input. The [0x25](../../../src/game/joint_strands_and_ground_tracks.c)
+and [0x44](../../../src/game/model_44_death_burst.c) packets leave
 this word unset. Both use trail flags 1, so the draw code does
 not choose the copied word as its light input. This observation
 does not remove the uninitialized read.
@@ -35,9 +35,9 @@ The [image selector](../../../src/game/game_16EE20.c) and
 share two of the [texture records](../../../src/game/data/game_data_80090150.c)
 with the special modes. The list length follows from the next
 record. No image identity is inferred from a number alone.
-[Beam drawing](../../../src/game/game_169510.c) uses the same
+[Beam drawing](../../../src/game/quad_and_beam_effects.c) uses the same
 argument for descriptor flag 0x04000000. The
-[liquid trail constructor](../../../src/game/game_2062D0.c)
+[liquid trail constructor](../../../src/game/liquid_effects.c)
 sets flags 0x35 and forwards the material word from the emitter.
 
 | Was | Name | Evidence |
@@ -68,7 +68,7 @@ at 0x60 and fade timing at 0x80.
 
 ## Arc point callbacks
 
-See the [arc callback array](../../../src/game/game_1797A0.c).
+See the [arc callback array](../../../src/game/arc_point_callbacks.c).
 The line dispatcher passes the sample position as arguments
 three through five. The point and vertical dispatchers also
 pass angles. Both secondary fade callbacks retain the original
@@ -77,7 +77,7 @@ For slot 25, the [sprite callback](../../../src/game/model_0d_death_burst.c)
 copies a single float as extra data. The selected sprite update
 at index 10 uses it to damp horizontal motion. Compare the
 [texture 10 callback](../../../src/game/texture_10_arc_trail.c) and the
-[liquid callback](../../../src/game/game_1DD500.c) for two
+[liquid callback](../../../src/game/bite_blood_and_splatter.c) for two
 different uses of the angle arguments.
 
 | Was | Name | Evidence |

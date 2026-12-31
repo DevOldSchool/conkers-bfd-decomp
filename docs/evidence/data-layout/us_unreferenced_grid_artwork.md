@@ -68,16 +68,16 @@ changes format, or if the declared grids stop filling the gap.
 
 ## Native storage format (from the neighbours' loader)
 
-`func_151ED430` (`src/game/game_215960.c:1531`) draws every UI grid:
+`func_151ED430` ([`image_draw_blocks`](../../../src/game/menu_and_hud_draw.c#L1560)) draws every UI grid:
 
-- `func_151ED29C` (`:1686`) declares the load and render tiles from the
+- `func_151ED29C` ([`image_set_tile`](../../../src/game/menu_and_hud_draw.c#L1525)) declares the load and render tiles from the
   descriptor's `fmt`/`siz` and computes the LoadBlock count from
   `width * height` (`D_8009DEB0`/`D_8009DEB4` size tables).
-- The loop at `:1753` is `for column` outside, `for row` inside. Each tile calls
-  the flat loader `func_1510D0EC(resource, &remaining, 3, 0)` (`:1757`), emits
+- The loop at `:1593` is `for column` outside, `for row` inside. Each tile calls
+  the flat loader `func_1510D0EC(resource, &remaining, 3, 0)` (`:1597`), emits
   `SetTextureImage(fmt, siz, 1, address)` + `LoadBlock(..., blockSize - 1, 0)`
   (dxt 0), draws one texture rectangle, and, when the source is not larger than
-  4,096 bytes, executes `resource++` (`:1774`).
+  4,096 bytes, executes `resource++` (`:1614`).
 
 So a grid is stored as consecutive resource IDs in **column-major** order, one
 whole 32x32 texture per ID, in the row layout that a dxt-0 LoadBlock expects
@@ -106,16 +106,16 @@ and `bank_scan.py` scans.
    mutable sprite `D_80090060` (literal address at seven sites, `$s7` or the
    C expression `&D_80090060` at eight). The last argument (resource offset,
    `arg7`) is `0` at 20 sites, `-1` at two (`0x151ECB04`, `0x151ECBE0`;
-   negative is replaced by 0 at `:1738`) and `1` at one (`0x151ECEE0`, a 1x1
+   negative is replaced by 0 at `:1580`) and `1` at one (`0x151ECEE0`, a 1x1
    draw through `D_80090060`). `source + 30` is never reached through a proven
    grid.
 2. **The mutable sprite `D_80090060`.** Its resource word is written from
    `lui 0`/`addiu` resource constants (`D_891`, `D_7F6`, `D_89C`, `D_85D` in
-   `src/game/game_215960.c:867-1135`; `D_88C`, `D_89C + 2`, `D_87B` in
-   `func_151EC648`, `:1335-1447`) and from data tables:
-   `D_800900BC` (`:1243`), `D_800900D8`, `D_800900FC` (also as table value `+ 2`
+   [`gPauseHeadingFirstId`](../../../src/game/menu_and_hud_draw.c#L883-L1158); `D_88C`, `D_89C + 2`, `D_87B` in
+   `func_151EC648`, [`menu_draw_join`](../../../src/game/menu_and_hud_draw.c#L1295-L1472)) and from data tables:
+   `D_800900BC` ([`gTitlePageImages`](../../../src/game/menu_and_hud_draw.c#L1266)), `D_800900D8`, `D_800900FC` (also as table value `+ 2`
    at `0x151ECBD0`) and the HUD selector table `D_800859E0`, whose
-   `flatAssetIndex` is a 32-bit word (`src/game/hud_layouts_and_ring_buffer.c:402-424`,
+   `flatAssetIndex` is a 32-bit word ([`flatAssetIndex`](../../../src/game/hud_layouts_and_ring_buffer.c#L419-L426),
    also as value `+ pulse`, pulse 0..5). No resource ID in those tables is
    higher than 2225.
 3. **GAME data.** One 32-bit word in the whole data segment lies in
@@ -135,10 +135,10 @@ and `bank_scan.py` scans.
    (`0x800917F8`, the preceding grid); the next is 2355. There is no `lui 0`
    resource constant in 2300..2481. So the only base an offset could start
    from is 2412, through `func_151ED430` (item 1) or through the effect path:
-   `func_150F5420` (`src/game/cutscene_throne_image.c:40`) spawns the logo effect on
+   `func_150F5420` ([`cutscene_create_throne_image`](../../../src/game/cutscene_throne_image.c#L40)) spawns the logo effect on
    descriptor `0x800917F8` with start frame `zero3A = 0` (`:87`), frame rate
    `zero3C = 0` (`:78`) and frame count `byte55 = 1` (`:81`). `func_15169988`
-   (`src/game/game_196DB0.c`) advances the frame at `+0x26` by
+   (`src/game/tiled_image_effect.c`) advances the frame at `+0x26` by
    `rate * dt` modulo `count << 8`; callbacks 9 and 10 (`func_150F5590`,
    `func_150F55C8`, `src/game/throne_room_image_fade.c`) write only the halfwords at
    `+0x38`/`+0x3A` and the alpha byte at `+0x45`. `func_15169A48` therefore

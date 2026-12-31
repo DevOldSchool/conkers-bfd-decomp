@@ -229,7 +229,7 @@ void spawns_load_level(s32 level) {
                 }
                 // RULE-EXCEPTION: value-neutral mask (ruling of 2026-12-25): the ROM has no AND, so
                 // the mask and its spelling are a guess (i >> 0, i ^ 0 and i / 1 give the same bytes), as in the
-                // masks accepted in game_144C70.c. The ROM computes i * 0x32C here (0x15016F80 sll $t8,$a2,2); without the mask
+                // masks accepted in placed_object_doors_and_vertices.c. The ROM computes i * 0x32C here (0x15016F80 sll $t8,$a2,2); without the mask
                 // the compiler moves the product above the player_get_stat call, which scores 4965.
                 player = &gActors[i & 0xFFFFFFFF];
                 gSpawnRecords[i].x = player->x_position;

@@ -15,7 +15,7 @@ registers at the tests and stores.
 
 See the [layer flags](../../../src/game/game_13BB20.c),
 [tree setup](../../../src/game/game_305D0.c) and
-[camera pass](../../../src/game/game_157840.c). The camera can
+[camera pass](../../../src/game/camera_obstacle_scan.c). The camera can
 temporarily switch off layers 1 and 2 and change the three
 control bytes. For the extra push test, the value in $f4 comes
 from the edge calculation. The reason for the threshold remains

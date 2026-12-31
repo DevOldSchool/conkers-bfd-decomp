@@ -8,7 +8,7 @@ These US names await review.
 width and height from `gEffectTextureSources[packet->texture]`.
 That table holds pointers, including repeat entries and five null slots.
 For a concrete load, follow the indexed descriptor in
-[game_19F150.c](../../../src/game/game_19F150.c) to
+[ground_decals.c](../../../src/game/ground_decals.c) to
 [texture_source_resolve](../../../src/game/sprite_drawing.c).
 An image below 0x10000000 is a resource ID. Otherwise the word points
 to a table and the frame selects an ID. The

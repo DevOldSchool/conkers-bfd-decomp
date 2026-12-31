@@ -73,13 +73,13 @@ have in common; the levels are listed.
 | 7 | `func_150DF920` | `W2_HARBOUR` | `level_w2_harbour_update` | level_update_harbour.c |
 | 8 | `func_150C79BC` | `W1_COG_LAND` | `level_w1_cog_land_update` | cog_land_gears.c |
 | 9 | `func_150C84F4` | `W1_DINO_ARENA` | `level_w1_dino_arena_update` | dino_arena_texture_swings.c |
-| 10 | `func_15100340` | `WMP_HEIST` | `level_wmp_heist_update` | game_12D7F0.c |
+| 10 | `func_15100340` | `WMP_HEIST` | `level_wmp_heist_update` | multiplayer_heist.c |
 | 11 | `func_150DE320` | none | keep the placeholder | canyon_rocket_and_objects.c |
-| 13 | `func_1510AA20` | `FRONTEND` | `level_frontend_update` | game_137ED0.c |
+| 13 | `func_1510AA20` | `FRONTEND` | `level_frontend_update` | frontend_clock.c |
 | 14 | `func_150D0730` | `W1_TRAINING` | `level_w1_training_update` | level_update_training.c |
-| 15 | `func_15103690` | `WMP_MAIN_WAR` | `level_wmp_main_war_update` | game_130B40.c |
-| 16 | `func_150FCFB0` | none | keep the placeholder | game_12A460.c |
-| 17 | `func_150FDD10` | `WMP_BEACH`, `WMP_BEACH_WAR` | `level_wmp_beach_update` | game_12B1C0.c |
+| 15 | `func_15103690` | `WMP_MAIN_WAR` | `level_wmp_main_war_update` | war_update_and_hit_fragments.c |
+| 16 | `func_150FCFB0` | none | keep the placeholder | sound_cooldowns_and_strike_beam.c |
+| 17 | `func_150FDD10` | `WMP_BEACH`, `WMP_BEACH_WAR` | `level_wmp_beach_update` | level_update_beach.c |
 | 18 | `func_150F568C` | `W5_THRONE_ROOM` | `level_w5_throne_room_update` | throne_room_image_fade.c |
 | 19 | `func_150D0E90` | `W1_U_BEND` | `level_w1_u_bend_update` | u_bend_and_split_spray.c |
 | 20 | `func_150CF578` | `W1_POO_BOSS` | `level_w1_poo_boss_update` | poo_boss_and_cutscene_markers.c |
@@ -132,24 +132,24 @@ have in common; the levels are listed.
 | 5 | `func_150BB700` | `W1_BARN_OUTSIDE` | `level_w1_barn_outside_camera_update` | camera_update_barn_outside.c |
 | 6 | `func_150C7E00` | `W1_DINO_ARENA` | `level_w1_dino_arena_camera_update` | camera_update_dino_arena.c |
 | 7 | `func_150B67E0` | `W1_BARN_INSIDE` | `level_w1_barn_inside_camera_update` | camera_update_barn_inside.c |
-| 8 | `func_15100330` | `WMP_HEIST` | `level_wmp_heist_camera_update` | game_12D7E0.c |
+| 8 | `func_15100330` | `WMP_HEIST` | `level_wmp_heist_camera_update` | camera_update_heist.c |
 | 9 | `func_150DF820` | `W2_HARBOUR` | `level_w2_harbour_camera_update` | camera_update_harbour.c |
 | 10 | `func_150C7350` | `W1_DOG_FISH_NURSERY_PART1` | `level_w1_dog_fish_nursery_part1_camera_update` | camera_update_dog_fish_nursery.c |
-| 11 | `func_15104520` | `WMP_TANK` | `level_wmp_tank_camera_update` | game_1319D0.c |
+| 11 | `func_15104520` | `WMP_TANK` | `level_wmp_tank_camera_update` | camera_update_tank.c |
 | 12 | `func_150E0D90` | `W2_LIFTTUNNEL`, `W2_FLAMETUNNEL`, `W2_LAB` | `level_w2_tunnels_camera_update` | camera_update_tunnels.c |
 | 13 | `func_150CEF10` | `W1_INSIDE_SAFE` | `level_w1_inside_safe_camera_update` | camera_update_inside_safe.c |
 | 14 | `func_150DE310` | `W2_CANYON` | `level_w2_canyon_camera_update` | camera_update_canyon.c |
-| 15 | `func_15103430` | `WMP_BEACH`, `WMP_MAIN_WAR`, `WMP_BEACH_WAR`, `WMP_TUNNELS` | `level_wmp_war_camera_update` | game_1308E0.c |
+| 15 | `func_15103430` | `WMP_BEACH`, `WMP_MAIN_WAR`, `WMP_BEACH_WAR`, `WMP_TUNNELS` | `level_wmp_war_camera_update` | camera_update_war.c |
 | 16 | `func_150CF080` | `W1_POO_CABIN` | `level_w1_poo_cabin_camera_update` | camera_update_poo_cabin.c |
 | 17 | `func_150ECC70` | `W2_WARBOSS` | `level_w2_warboss_camera_update` | green_vapor_and_actor_tint.c |
 | 18 | `func_150BE850` | `W1_BULL_PADDOCK` | `level_w1_bull_paddock_camera_update` | camera_update_bull_paddock.c |
-| 19 | `func_150FCA00` | `WMP_ARENA` | `level_wmp_arena_camera_update` | game_129EB0.c |
+| 19 | `func_150FCA00` | `WMP_ARENA` | `level_wmp_arena_camera_update` | camera_update_arena.c |
 | 20 | `func_150D1530` | `W1_VOLCANO_RACE`, `WMP_VOLCANO_RACE` | `level_volcano_race_camera_update` | camera_update_volcano_race.c |
 | 21 | `func_150B2340` | `W1_BARN_ARENA` | `level_w1_barn_arena_camera_update` | windmill_smoke_and_barn_camera.c |
 | 22 | `func_150D0650` | `W1_TRAINING` | `level_w1_training_camera_update` | camera_update_training.c |
 | 23 | `func_150F6B00` | `W5_BANK` | `level_w5_bank_camera_update` | camera_update_bank.c |
 | 24 | `func_150F43F0` | `W3_HORROR_INTRO` | `level_w3_horror_intro_camera_update` | camera_update_horror_intro.c |
-| 25 | `func_15107FE0` | `WMP_RAPTOR` | `level_wmp_raptor_camera_update` | game_135490.c |
+| 25 | `func_15107FE0` | `WMP_RAPTOR` | `level_wmp_raptor_camera_update` | camera_update_raptor.c |
 | 26 | `func_150F26A0` | `W3_HAUNTED_HOUSE` | `level_w3_haunted_house_camera_update` | camera_update_haunted_house.c |
 | 27 | `func_150BEEB0` | `W1_BRONTO_CAVERN` | `level_w1_bronto_cavern_camera_update` | camera_update_bronto_cavern.c |
 | 28 | `func_150F9A20` | `W5_END_ARENA` | `level_w5_end_arena_camera_update` | camera_update_end_arena.c |
@@ -180,7 +180,7 @@ have in common; the levels are listed.
 | Function | Name | Source |
 | --- | --- | --- |
 | `func_150C8600` | `level_w1_dino_arena_draw` | dino_arena_texture_swings.c |
-| `func_15100464` | `level_wmp_heist_draw` | game_12D7F0.c |
+| `func_15100464` | `level_wmp_heist_draw` | multiplayer_heist.c |
 | `func_150DFBD0` | `level_w2_harbour_draw` | harbour_draw_and_yaw.c |
 | `func_150CF5E8` | `level_w1_poo_boss_draw` | poo_boss_and_cutscene_markers.c |
 | `func_150D765C` | `level_wmp_volcano_race_draw` | multiplayer_volcano_race.c |

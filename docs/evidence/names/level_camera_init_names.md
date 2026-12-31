@@ -27,7 +27,7 @@ The partial camera structures agree with [Camera](../../../include/types.h). In 
 
 ## Per-view camera point setup
 
-The [point setup](../../../src/game/game_156D70.c) precedes the scene call. No reader here establishes the purpose of the individual fields. The caller passes an actor in addition to the two declared parameters of the definition. The existing prototype exception remains in place.
+The [point setup](../../../src/game/camera_fixed_point.c) precedes the scene call. No reader here establishes the purpose of the individual fields. The caller passes an actor in addition to the two declared parameters of the definition. The existing prototype exception remains in place.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

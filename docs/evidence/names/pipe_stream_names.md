@@ -36,7 +36,7 @@ it lets the strip run out from its newest remaining point.
 
 ## Point ring
 
-[The trail tables](../../../src/game/game_174BF0.c) use slot 7 for
+[The trail tables](../../../src/game/trail_effects.c) use slot 7 for
 the two updates and drawing and slot 9 for both releases and the
 event. The half width scales the cross product after normalization.
 The byte at 0x20 of each point feeds the S coordinate shifted by 6.

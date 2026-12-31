@@ -4,7 +4,7 @@
 
 These US names await review.
 
-Two [placed object](../../../src/game/game_1483E0.c) and
+Two [placed object](../../../src/game/placed_object_mesh_and_sway.c) and
 [actor action](../../../src/game/player_aim_and_actions.c) paths lead to
 [the stream](../../../src/game/liquid_stream_update.c). The delayed path
 begins on a boiler lift. The direct path sets a pull target using
@@ -14,7 +14,7 @@ They leave the identity of the liquid open.
 
 ## Falling stream
 
-[The constructor and dispatcher](../../../src/game/game_174BF0.c)
+[The constructor and dispatcher](../../../src/game/trail_effects.c)
 allocate a 0xA0-byte trail header, its data block and the point array.
 The header is a [TrailEffect](../../../include/game_effects.h).
 Offsets +0x2F through +0x31 select the two updates and the draw.
@@ -56,13 +56,13 @@ readers do not distinguish their roles.
 
 ## Trail hits and marks
 
-The [trail table](../../../src/game/game_175250.c) separates ground
+The [trail table](../../../src/game/trail_motion.c) separates ground
 hits from the ordinary and secondary updates. Both hit routines read
 the last ground argument as the triangle and the previous argument as
 the height. The two pairs of IDs are entries in
 [gTextureSources](../../../src/game/data/game_data_80090150.c).
 The impact trails in liquid_stream_update call
-[liquid_trail_create](../../../src/game/game_2062D0.c), whose own
+[liquid_trail_create](../../../src/game/liquid_effects.c), whose own
 ground hit is slot 7. The shared quad fade is independent of that
 selection.
 
@@ -79,7 +79,7 @@ selection.
 ## Cutscene jet
 
 The [jet path](../../../src/game/cutscene_flame_jet.c) uses two different
-emission layouts. In [motion_trail_emit](../../../src/game/game_17CAF0.c)
+emission layouts. In [motion_trail_emit](../../../src/game/particle_spread_and_emission.c)
 the halfwords at +0x30 through +0x36 choose capacity and lifetime.
 In moving_effect_emit they set the two scale ranges. The earlier
 pair at +0x24 and +0x26 in the latter supplies gravity. The byte
@@ -104,7 +104,7 @@ by one growing sprite. The word used for the latter is at offset
 The existing word alias remains intact.
 
 The [trail burst](../../../src/game/trail_ring_burst.c) selects a different
-fade rate. The [quad updates](../../../src/game/game_169510.c) at
+fade rate. The [quad updates](../../../src/game/quad_and_beam_effects.c) at
 slots 4 and 5 operate on the same timer and alpha offsets.
 Upright sprites can also use the moving callback table. The name
 of slot 10 follows its casts and operations, without assuming

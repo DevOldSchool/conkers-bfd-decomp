@@ -5,13 +5,13 @@
  * Data-only source file: US GAME .data 0x8008FA70-0x8008FAD0 (96 bytes) and
  * .rodata 0x800A92A0-0x800A9D68 (2,760 bytes).
  * Original file unknown. The .rodata stands after the last literal of
- * game_1D9F10 and before the first of game_1DBB60, and the .data between the
- * table game_1D6570 reads at 0x8008FA60 and the .data of game_1DEF60; the only
- * reader, game_1BDC20, links earlier than all of them.
- * Candidates: an object of its own between game_1D9F10 and game_1DBB60. Those
+ * climb_rope_and_rider and before the first of actor_splash_profile_1, and the .data between the
+ * table scatter_quads_and_beams reads at 0x8008FA60 and the .data of joint_dust_pair; the only
+ * reader, body_drips, links earlier than all of them.
+ * Candidates: an object of its own between climb_rope_and_rider and actor_splash_profile_1. Those
  * two are adjacent in link order, and eight zero bytes separate the tables
  * from the literals of each.
- * Read by: game_1BDC20 (body_drip_update, body_drip_release_all).
+ * Read by: body_drips (body_drip_update, body_drip_release_all).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

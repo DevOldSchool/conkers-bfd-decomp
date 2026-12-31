@@ -1,6 +1,6 @@
 # US game_14BC30 mover switch and literals
 
-`func_1511E780` in `game_14BC30.c` matches its complete 1,232-byte raw instruction span. It moves
+`func_1511E780` in `placed_object_sound_and_slide.c` matches its complete 1,232-byte raw instruction span. It moves
 an object along one axis according to the movement type in the high half of its `0x3C` word,
 plays an open or close sound from `D_80089260` on a state change, and for types 10 to 13 bobs the
 object on a sine of an accumulating phase. Its other members, `func_1511EC50` and

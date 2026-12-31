@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The jet constructor and updates](../../../src/game/effects/characterflamethrower.c) copy selectors from a template into the live jet. The [trail dispatch](../../../src/game/game_174BF0.c) separately selects the clip and texture update at slot zero of gTrailEffectUpdateCallbacks3.
+[The jet constructor and updates](../../../src/game/effects/characterflamethrower.c) copy selectors from a template into the live jet. The [trail dispatch](../../../src/game/trail_effects.c) separately selects the clip and texture update at slot zero of gTrailEffectUpdateCallbacks3.
 
 ## Jet callbacks and presets
 

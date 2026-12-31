@@ -21,7 +21,7 @@ from one. The hit mask uses bit (target number minus one).
 
 See the [24-actor count](../../../src/game/flying_carrier.c).
 For the ray origin, compare the stack point passed by
-[game_200930.c](../../../src/game/game_200930.c) with the
+[gunfire_and_explosion_effects.c](../../../src/game/gunfire_and_explosion_effects.c) with the
 `Vec3f` read through the actor field in `actor_test_attack`.
 
 | Was | Name | Evidence |

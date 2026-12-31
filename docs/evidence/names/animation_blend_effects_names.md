@@ -4,8 +4,8 @@
 
 These US names await review.
 
-Follow the positive blend test through [the two guns](../../../src/game/game_1F3780.c)
-and the [model attached on entering animation 0xE9](../../../src/game/game_1F4350.c).
+Follow the positive blend test through [the two guns](../../../src/game/twin_gun.c)
+and the [model attached on entering animation 0xE9](../../../src/game/player_animation_e9_model.c).
 The two uses suppress different things.
 
 ## Blend checks
@@ -17,7 +17,7 @@ blend. The [player animation selector](../../../src/game/game_83300.c)
 can request animation 0xE9 with the actor above the ground,
 resetting vertical velocity and reducing horizontal speed.
 
-The model uses [matrix slot 5](../../../src/game/game_15F680.c)
+The model uses [matrix slot 5](../../../src/game/model_effects.c)
 and a single payload byte set to zero. This byte selects the
 actor joint. Flag 0x20000 suppresses drawing while the blend
 is active. The update still multiplies animation speed by 35
@@ -35,7 +35,7 @@ The animation list is passed to the callback at 0x1000EFB4.
 Compare the entries at [the other action calls](../../../src/game/player_aim_and_actions.c)
 and the [main implementation](../../../src/main/init_EB00.c)
 at 0x8000EFB4. Action 0x39 passes the
-[zero-returning callback](../../../src/game/game_130B40.c)
+[zero-returning callback](../../../src/game/war_update_and_hit_fragments.c)
 with the actor address and unique ID as the lookup key.
 
 | Was | Name | Evidence |

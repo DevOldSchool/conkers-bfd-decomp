@@ -36,7 +36,7 @@ on the evidence of that comparison alone.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800E0A31` | `gEepromPifSecondSkipByte` | One byte after `__osEepPifRam`. [The EEPROM routines](../../../src/game/game_20A990.c) skip four channels with zero bytes and place the command at byte four. Both the write and status paths form this address while walking the prefix. |
+| `D_800E0A31` | `gEepromPifSecondSkipByte` | One byte after `__osEepPifRam`. [The EEPROM routines](../../../src/game/eeprom_write_and_demo_input.c) skip four channels with zero bytes and place the command at byte four. Both the write and status paths form this address while walking the prefix. |
 
 ## Second frame buffers
 

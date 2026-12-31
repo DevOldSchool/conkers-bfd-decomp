@@ -113,7 +113,7 @@ complete the 12-byte record. The draw paths read the same offsets.
 ## Ground shadow effects
 
 [Effect 0x4B](../../../src/game/game_1944C0.c) points to the
-[ground-shadow routines](../../../src/game/game_13AE20.c) and their
+[ground-shadow routines](../../../src/game/ground_shadows.c) and their
 setup display list. The [actor](../../../src/game/actor_draw_and_pose.c)
 and [placed object](../../../src/game/game_13F9D0.c) callers supply
 different source modes. The [projected shadow pass](display_list_shadow_names.md)
@@ -160,7 +160,7 @@ selects an ambient callback. The [cavern initializer](../../../src/game/level_in
 seeds its state. The bound of the empty test in slot 2 is unproved,
 so that entry keeps its address name. The hit names retain the observed
 codes. The numbers do not identify the cause of a hit. See also
-[slot 3](../../../src/game/windmill_and_cutscene_effects.c), [slot 4](../../../src/game/game_1D3FC0.c)
+[slot 3](../../../src/game/windmill_and_cutscene_effects.c), [slot 4](../../../src/game/flame_column_release_and_trigger.c)
 and [slot 9](../../../src/game/impact_sparks_and_damage_stages.c).
 
 | Was | Name | Evidence |

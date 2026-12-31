@@ -11,7 +11,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_render_effect_lifecycles.md
  */
 
-/* Four texture-load tables indexed by texel size (4, 8, 16 and 32 bits), used by texture_load_resolved and by game_215960: rounding term, shift from texels to 16-bit words, bytes per texel of a tile line, and texel size used for the block load.
+/* Four texture-load tables indexed by texel size (4, 8, 16 and 32 bits), used by texture_load_resolved and by menu_and_hud_draw: rounding term, shift from texels to 16-bit words, bytes per texel of a tile line, and texel size used for the block load.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u8 gTextureLoadRoundBias[4] = { 3, 1, 0, 0 };

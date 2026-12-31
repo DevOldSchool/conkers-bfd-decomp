@@ -684,10 +684,10 @@ class SegmentMapTests(unittest.TestCase):
         entries = segment_subsegments(ROOT / "config" / "game" / "us.yaml", "game")
         names = {offset: name for offset, _, name in entries if name is not None}
         self.assertEqual("game/level_init_barn_inside", names[0xEB20])
-        self.assertEqual("game/game_1765E0", names[0x149130])
-        self.assertEqual("game/game_1A6300", names[0x178E50])
-        self.assertEqual("game/game_1BFC70", names[0x1927C0])
-        self.assertIn((0x149130, "c", "game/game_1765E0"), entries)
+        self.assertEqual("game/timed_effects", names[0x149130])
+        self.assertEqual("game/scene_camera_threshold", names[0x178E50])
+        self.assertEqual("game/puff_restart", names[0x1927C0])
+        self.assertIn((0x149130, "c", "game/timed_effects"), entries)
 
         from scripts.prepare_game_reference import raw_reference_map
         profile = yaml.safe_load(raw_reference_map((ROOT / "config/game/us.yaml").read_text()))

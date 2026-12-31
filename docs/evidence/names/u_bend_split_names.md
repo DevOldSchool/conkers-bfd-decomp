@@ -9,7 +9,7 @@ player zero while the death stage is zero. Three objects use this
 split. The fourth, FB, bursts the actor into parts and calls
 player_die with reason 6 instead.
 
-The [split](../../../src/game/game_1C1150.c) copies the model ID,
+The [split](../../../src/game/actor_impact_effects.c) copies the model ID,
 position, orientation, scales and animation. The six bytes copied
 from 0x68 cover the texture indices and both pairs of blink
 control and code bytes in [Actor](../../../include/types.h).

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[actor_create_start_effects](../../../src/game/game_179F30.c)
+[actor_create_start_effects](../../../src/game/actor_start_effects.c)
 first checks for an existing effects list. After handling any action
 marker it calls slot 23 before testing the actor selectors.
 The selector mask uses 4 for a model, 2 for a level row and 1 for
@@ -58,7 +58,7 @@ helper follows the sibling link first, then the child. The table
 labels use the index in gAttachedEffectKinds, independent of the
 order of the rows in memory.
 Kind 10 has a sibling link back to 10. No other row points to
-10 and its child is -1. Both external callers in game_179F30
+10 and its child is -1. Both external callers in actor_start_effects
 and [cutscene_events](../../../src/game/cutscene_events.c) test the kind
 itself and start the recursive search at the child. Treating
 10 as a search root for a different kind would recurse on itself.
@@ -103,7 +103,7 @@ explicit write to the word at offset 0x10 before the copy.
 
 The [body drip](../../../src/game/switched_light_and_body_drip.c) uses the actor
 key, life, flags and emitter offsets read in
-[the receiver](../../../src/game/game_1BDC20.c). The
+[the receiver](../../../src/game/body_drips.c). The
 [model 0x7B dual lights](../../../src/game/lightning_beam_and_actor_glow.c)
 use the offsets at 0x800A1674 and 0x800A1680.
 

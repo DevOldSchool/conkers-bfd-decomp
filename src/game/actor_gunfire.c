@@ -239,7 +239,7 @@ void actor_gunfire_shoot(Actor *gun, u8 side, f32 initialTicks, u8 skipRider, u8
 /* Call context: bullet_create_surface_effects: unique active project prototype */
 void bullet_create_surface_effects(void *, f32, f32, f32, f32, u8, u8, u8);
 
-/* What bullet_create (game_1EF500) puts behind its beam, 0xB0 bytes, as far as it is used here. */
+/* What bullet_create (bullet_motion_and_hits) puts behind its beam, 0xB0 bytes, as far as it is used here. */
 typedef struct BulletOwnerState {
     u8 unk_00[0x90];
     Actor *owner;       // who fired it

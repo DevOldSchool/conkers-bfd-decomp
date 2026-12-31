@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[Actor startup](../../../src/game/game_179F30.c) indexes gActorStartEffectCallbacks using [model and level selectors](../../../src/game/data/game_data_800A5E60.c). The [actor state effect](../../../src/game/game_1861B0.c), [script command](../../../src/game/game_A28B0.c) and [sprite update and draw](../../../src/game/game_15D730.c) tables have independent numbering. All indices here are decimal. The slot identifies each empty routine without assigning an effect to it.
+[Actor startup](../../../src/game/actor_start_effects.c) indexes gActorStartEffectCallbacks using [model and level selectors](../../../src/game/data/game_data_800A5E60.c). The [actor state effect](../../../src/game/actor_state_effect_update.c), [script command](../../../src/game/game_A28B0.c) and [sprite update and draw](../../../src/game/sprite_effects.c) tables have independent numbering. All indices here are decimal. The slot identifies each empty routine without assigning an effect to it.
 
-[thrown_object_update](../../../src/game/actor_death_and_projectiles.c) passes X, Z and Y plus 50 to the [height search](../../../src/game/game_131A90.c). The signed side test is the Y component of the cross product of the two triangle edges from vertex zero. The search divides candidate heights by 256, compares absolute distances, and retains the earlier candidate on a tie. It can select a height above the reference.
+[thrown_object_update](../../../src/game/actor_death_and_projectiles.c) passes X, Z and Y plus 50 to the [height search](../../../src/game/sprite_hooks_and_surface_height.c). The signed side test is the Y component of the cross product of the two triangle edges from vertex zero. The search divides candidate heights by 256, compares absolute distances, and retains the earlier candidate on a tie. It can select a height above the reference.
 
 ## Startup and actor state
 

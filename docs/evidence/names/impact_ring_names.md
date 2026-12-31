@@ -57,7 +57,7 @@ as declared. Some of the target functions ignore them.
 
 ## Point generators
 
-All four [point generators](../../../src/game/game_1797A0.c)
+All four [point generators](../../../src/game/arc_point_callbacks.c)
 use gArcPointCallbacks. A callback gets the mode and index,
 point XYZ, origin XYZ, current angle, starting angle or heading,
 radius and four forwarded arguments. The last is the event key
@@ -109,7 +109,7 @@ be used by other effects.
 ## Cutscene actor bursts
 
 The [cutscene dispatcher](../../../src/game/cutscene_events.c) passes
-the actor and scene index to [the model switch](../../../src/game/game_19EDA0.c).
+the actor and scene index to [the model switch](../../../src/game/particle_rings_and_actor_bursts.c).
 Models 0x13 and 0x23 share a trail ring and sound. Model 0x54 is
 [Buga the Knut](../../../src/game/game_16EE20.c). Its
 [ground burst](../../../src/game/buga_ground_burst.c) has its own

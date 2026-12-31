@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Text box creation](../../../src/game/game_197C20.c) clears the draw
+[Text box creation](../../../src/game/text_box_creation.c) clears the draw
 gate, saves the low four style bits and blocks the button path for a
 supplied descriptor. [Action dialogue](../../../src/game/context_action_dialogue.c)
 clears that block after creation. In

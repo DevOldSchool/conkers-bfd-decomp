@@ -56,7 +56,7 @@ allocation. The declared tail does not establish more storage.
 
 ## Red channel pulse
 
-In [the pulse unit](../../../src/game/game_1D2480.c)
+In [the pulse unit](../../../src/game/framebuffer_pulse.c)
 the timer never counts down from zero. A running timer ends
 the effect on reaching zero. The red channel moves by two
 per tick between 144 and 255. Green and blue stay fixed.

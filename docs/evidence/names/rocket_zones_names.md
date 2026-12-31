@@ -8,7 +8,7 @@ These US names await review.
 rocket callbacks. [Tank Factory](../../../src/game/level_init_tank_factory.c)
 installs the step test. [Canyon](../../../src/game/level_init_warboss_canyon_and_machine_gun_nest.c)
 installs the impact handler. The
-[rocket update and hit paths](../../../src/game/game_1ED0F0.c)
+[rocket update and hit paths](../../../src/game/rockets_and_explosions.c)
 establish their different arguments and return conventions.
 
 ## The zone test and Tank Factory
@@ -61,7 +61,7 @@ when TASK_CANYON_LOCK is set. The
 [paired sends](../../../src/game/canyon_lights.c) use the selector tables
 from the preceding unit. Event 0x22 destroys matching
 [lights](../../../src/game/effects/light.c) and
-[flare beams](../../../src/game/game_16DC80.c).
+[flare beams](../../../src/game/flare_beams.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
