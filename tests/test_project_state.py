@@ -3367,6 +3367,18 @@ class GameInventoryTests(unittest.TestCase):
             self.assertEqual(before, self.merge_snapshot())
             (self.root / path).write_text(original)
 
+    def test_rename_moves_evidence_paths_in_other_units_type_pins(self) -> None:
+        first, _ = self.prepare_rename()
+        pins = self.root / "config/type-audit-pinned.json"
+        self.replace_in("config/type-audit-pinned.json", '"unit": "src/game/first.c"',
+                        '"unit": "include/globals.h", "evidence": "caller in src/game/first.c:42"')
+        self.run_rename([(first[0], "src/game/effects/first.c")])
+        row = project_state.load_json(pins)["pinned"][0]
+        self.assertEqual("include/globals.h", row["unit"])
+        self.assertEqual("caller in src/game/effects/first.c:42", row["evidence"])
+        self.run_rename([("src/game/effects/first.c", first[1])])
+        self.assertEqual("caller in src/game/view_matrix.c:42", project_state.load_json(pins)["pinned"][0]["evidence"])
+
     def test_rename_rejects_duplicate_stems_paths_and_stale_inputs(self) -> None:
         first, second = self.prepare_rename()
         (self.root / "src/game/effects").mkdir()

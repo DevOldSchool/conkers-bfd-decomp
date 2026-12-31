@@ -176,10 +176,20 @@ def type_pins(text: str, moves: dict[str, str]) -> str:
     destinations = set(moves.values())
     if any(row["unit"] in destinations for row in rows):
         raise ValueError("stale destination path in type-audit pins")
-    if not any(row["unit"] in moves for row in rows):
-        return text
+    # Evidence can cite a caller or callee even when its own unit has no pin.
+    source = re.compile(r"(?<![\w/])src/game/[\w/]+\.c\b")
+    changed = False
     for row in rows:
-        row["unit"] = moves.get(row["unit"], row["unit"])
+        if row["unit"] in moves:
+            row["unit"] = moves[row["unit"]]
+            changed = True
+        evidence = row.get("evidence", "")
+        updated = source.sub(lambda m: moves.get(m[0], m[0]), evidence)
+        if updated != evidence:
+            row["evidence"] = updated
+            changed = True
+    if not changed:
+        return text
     rows.sort(key=lambda row: (row["unit"], row["subject"], row["declared"]))
     array = "[\n" + ",\n".join("    " + json.dumps(row) for row in rows) + "\n  ]"
     start = text.index("[", text.index('"pinned"'))
