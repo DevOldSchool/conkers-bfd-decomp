@@ -10122,3 +10122,9 @@ gEffectsLevelResetByte = 0x800DD404;
 gFlareInitResetByte = 0x800DDD61;
 gMenuTitleAndLevelResetByte = 0x800E0A8C;
 gMatchHudInactiveResetHalfword = 0x800E0C78;
+
+// text_reset_level_state in game_42DC0.c and tasks_init in game_44C40.c.
+// See docs/evidence/names/level_and_title_resets_names.md.
+gTextLevelResetByte = 0x800CBD4C;
+gTaskInitByte0 = 0x800D2E41;
+gTaskInitByte1 = 0x800D2E42;

@@ -42,19 +42,49 @@ the actor joint chains. The call at 0x15007FE4 sets the frame tick
 count to two in its delay slot. The [debug and ECTS builds](../../beta-evidence.md)
 do the same at 0x15007F4C and 0x15006F40.
 
-The icon phase and control code bracket that pointer in ECTS.
+In ECTS the reset also clears a pointer between the icon phase and control code.
 The phase at 0x800B38DA advances in the scenery update. The control
 code at 0x800B38E0 is used in the text loop at 0x1503D57C. That loop
 calls 0x1503EA88, which allocates 200 bytes on first use and saves
 the result at 0x800B38DC. In US the control code immediately follows
 the phase, and the reset no longer clears a pointer.
 
-The remaining byte at 0x800CBD4C has no known reader. Its address
-label stays until its particular role is clear.
+In each of US, EU, debug and ECTS, running the reset with each of the
+256 possible byte values cleared just that byte and, in ECTS, the
+pointer. The icon phase and control code kept their input values.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `func_15015910` | `text_reset_level_state` | The US and debug versions clear one byte two bytes before the [text icon phase](text_icons_names.md). The ECTS version at 0x150135C0 clears the corresponding byte at 0x800B38D8 and the text renderer's pointer at 0x800B38DC. |
+| `D_800CBD4C` | `gTextLevelResetByte` | The byte store at 0x15015914 runs on both paths through the level loader below. The corresponding stores are at 0x150158C4 in EU, 0x15015494 in debug and 0x150135C4 in ECTS. |
+
+## Task initialization and level loads
+
+The [main loop](../../../src/game/entrypoint.c) calls
+[`game_start_at_level`](../../../src/game/game_34F20.c) for level changes
+1, 2 and 5. Its call at 0x15007AF8 runs [`tasks_init`](../../../src/game/game_44C40.c)
+before the loop falls through to `level_load`. Change 3 goes straight to
+`level_load`. Change 4 skips both calls.
+
+| Was | Name | Evidence |
+| --- | --- | --- |
+| `D_800D2E41` | `gTaskInitByte0` | After the camera return yaw is set, the first byte store at 0x15017838 writes 10. |
+| `D_800D2E42` | `gTaskInitByte1` | The next byte store at 0x15017844 writes 6, just before the save-pending byte in memory. |
+
+To distinguish these writes, put different nonzero values in all three
+bytes at the US switch at 0x15007968. Watch the stores above and read
+the bytes again after the load. With changes 5, 2, 3, 2, 3, 2, 3 and 1,
+the five starts set the pair to 10 and 6. All three direct loads kept
+both inputs. The text reset cleared its byte on all eight loads.
+Level 41 was loaded by both paths with the same distinction.
+
+The [task list](../../../src/game/game_6CEA0.c) also separates the two
+task routines. With the timer at zero and button bits 0x20 and 0x10
+both set, it calls `task_reset_all` at 0x1503FC18 and `tasks_init` at
+0x1503FC20. In an isolated check of that branch, only the second call
+wrote the pair. A running timer or either bit missing left both bytes
+alone. The names describe the writes. No reader of the three bytes
+has been identified.
 
 ## Title menu
 
