@@ -41,6 +41,13 @@ class ProjectStateTests(unittest.TestCase):
         self.assertEqual(result["active_regions"], ["us"])
         self.assertEqual(result["future_regions"], ["eu"])
         self.assertEqual(result["known_functions"], len(functions))
+        files = result["naming"]["files"]
+        units = project_state.load_json(project_state.SOURCE_UNITS_FILE)["source_units"]
+        self.assertEqual(files["total"], sum(
+            "us" in unit["regions"] and unit["source"].startswith("src/game/") for unit in units
+        ))
+        self.assertIn(f"| GAME files | {files['named']:,} | {files['total']:,} |",
+                      project_state.render_markdown(result))
         self.assertEqual(
             result["target_matched"],
             sum(project_state.is_complete(entry) for entry in functions),

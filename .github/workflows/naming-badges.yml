@@ -27,7 +27,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Count the named functions and globals
+      - name: Count named functions, globals and GAME files
         shell: bash  # with pipefail, so a failed count stops the job
         run: python3 scripts/naming_progress.py --badges "$RUNNER_TEMP/badges" | tee -a "$GITHUB_STEP_SUMMARY"
       # The branch holds one commit with the current files and no history, so
@@ -40,7 +40,7 @@ jobs:
           git init --quiet --initial-branch=badges
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- naming-functions.json naming-globals.json
+          git add -- naming-functions.json naming-globals.json naming-files.json
           git commit --quiet --message "Naming counts of $GITHUB_SHA"
           gh auth setup-git
           git push --force "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" HEAD:refs/heads/badges

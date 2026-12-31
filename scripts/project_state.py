@@ -1291,7 +1291,7 @@ def summary(functions: list[dict[str, Any]]) -> dict[str, Any]:
         ),
         "complete_source_units": complete_units,
         "code_bytes": bytes_result,
-        "naming": naming_progress.naming(ROOT, functions),
+        "naming": naming_progress.naming(ROOT, functions, source_units),
         "overlays": overlays,
         "regions": per_region,
     }
@@ -1386,6 +1386,7 @@ def render_markdown(result: dict[str, Any]) -> str:
                     *((f"Functions: {OVERLAYS[overlay]}", counts)
                       for overlay, counts in naming["functions"]["overlays"].items()),
                     ("Globals", naming["globals"]),
+                    ("GAME files", naming["files"]),
                 )
             ),
             "",

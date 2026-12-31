@@ -26,7 +26,7 @@ class NamingProgressTests(unittest.TestCase):
                                ("src/game/b.s", assembly)):
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
                 (root / name).write_text(text)
-            return naming_progress.naming(root, list(functions))["globals"]
+            return naming_progress.naming(root, list(functions), [])["globals"]
 
     def test_functions_use_the_us_symbol_and_not_the_work_item_id(self):
         result = naming_progress.count_functions([
@@ -35,6 +35,24 @@ class NamingProgressTests(unittest.TestCase):
         self.assertEqual((2, 3), (result["named"], result["total"]))
         self.assertEqual({"named": 1, "total": 2}, result["overlays"]["game"])
         self.assertEqual({"named": 1, "total": 1}, result["overlays"]["main"])
+
+    def test_game_files_count_registered_us_units_by_basename(self):
+        def unit(path, region="us"):
+            return {"source": path, "regions": {region: {}}}
+
+        units = [
+            unit("src/game/game_13D350.c"),
+            unit("src/game/effects/game_ab123.c"),
+            unit("src/game/effects/light.c"),
+            unit("src/game/game_main_loop.c"),
+            dict(unit("src/game/matrix_identity.c"), integration="mixed", functions=["a", "b"]),
+            unit("src/game/reins.c", "eu"),
+            unit("src/main/game_12345.c"),
+            unit("src/debugger/display.c"),
+        ]
+        self.assertEqual({"named": 3, "total": 5}, naming_progress.count_game_files(units))
+        units[0]["source"] = "src/game/sky_render.c"
+        self.assertEqual({"named": 4, "total": 5}, naming_progress.count_game_files(units))
 
     def test_globals_count_symbol_files_and_code_once_per_address(self):
         result = self.count(
@@ -121,8 +139,17 @@ class NamingProgressTests(unittest.TestCase):
         published = set(re.findall(r"badges%2F(naming-\w+\.json)", readme))
         self.assertEqual({f"naming-{kind}.json" for kind in naming_progress.BADGES}, published)
         workflow = (ROOT / ".github/workflows/naming-badges.yml").read_text()
-        for name in published:
-            self.assertIn(name, workflow)
+        staged = re.search(r"^\s*git add -- (.+)$", workflow, re.M)
+        self.assertIsNotNone(staged)
+        self.assertEqual(published, set(staged[1].split()))
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run([sys.executable, str(ROOT / "scripts/naming_progress.py"), "--badges", tmp],
+                           check=True, capture_output=True)
+            self.assertEqual(published, {path.name for path in Path(tmp).iterdir()})
+            for kind, label in naming_progress.BADGES.items():
+                data = json.loads((Path(tmp) / f"naming-{kind}.json").read_text())
+                self.assertEqual(label, data["label"])
+                self.assertIn(f"[![{label}]", readme)
 
     def test_only_reviewed_main_code_gets_the_write_token(self):
         workflow = yaml.safe_load((ROOT / ".github/workflows/naming-badges.yml").read_text())
