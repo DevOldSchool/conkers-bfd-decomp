@@ -301,7 +301,7 @@ __osFaultedThread = 0x8002BE04; // size:0x4
 // epilogues, so splat ends the function at its first `jr ra`. The SDK member's
 // whole 0x18-byte body is one function; no code or data references 0x80017A88.
 // See docs/evidence/libraries/libultra_us_audio_object_bounds.md.
-func_80017A80 = 0x80017A80; // type:func size:0x18
+alCSPGetState = 0x80017A80; // type:func size:0x18
 gViewSetupDL = 0x8002C930; // size:0x28
 
 // Names from the SDK headers in lib/ultralib/include and the sources in
@@ -1072,3 +1072,21 @@ __osDisableInt = 0x80022DC0; // type:func
 __osRestoreInt = 0x80022DE0; // type:func
 osSetEventMesg = 0x800237C0; // type:func
 osContStartReadData = 0x80024BC0; // type:func
+
+// Audio calls into GAME. Evidence: docs/evidence/names/sound_asset_and_game_calls_names.md
+ring_buffer_init = 0x85043A00; // type:func
+ring_buffer_write = 0x85043BB8; // type:func
+ring_buffer_read = 0x85043CA4; // type:func
+asset_find_rom_address = 0x8502B020; // type:func
+asset_load_path_into = 0x8502B8E0; // type:func
+zone_test_actor_by_index = 0x850A29C8; // type:func
+actor_set_timed_expression = 0x8507E7E4; // type:func
+vector_scale = 0x85049148; // type:func
+spawn_find_index_by_id = 0x85083E0C; // type:func
+
+// Audio calls into GAME trigonometry. Evidence: docs/evidence/names/audio_trigonometry_calls_names.md
+sinf_game = 0x85047D60; // type:func
+math_asin_lookup_main = 0x850487E0; // type:func
+
+// Sequence player readers. Evidence: docs/evidence/names/sequence_player_readers_names.md
+alCSPGetTempo = 0x80017EC0; // type:func

@@ -10,7 +10,7 @@
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 /* The raw alias consumes F12; the provider overwrites its extra float formal. */
-f32 func_850487E0(f32);
+f32 math_asin_lookup_main(f32);
 s32 math_approximate_distance(s32, s32, s32, s32);
 s32 math_approximate_length(s32, s32, s32);
 
@@ -46,7 +46,7 @@ s32 sound_get_attenuation(s32 x, s32 unusedY, s32 z, f32 rotation,
                 if (0.01f < ratio) {
                     ratio = (f32)x / ratio;
                 }
-                rounded = (s32)((f64)func_850487E0(ratio) * 40.74366543152521);
+                rounded = (s32)((f64)math_asin_lookup_main(ratio) * 40.74366543152521);
                 value = rounded;
                 if (z > 0) {
                     if ((s16)rounded < 0) {
@@ -90,7 +90,7 @@ s32 sound_get_attenuation(s32 x, s32 unusedY, s32 z, f32 rotation,
 
 f32 vector_dot(f32 *, f32 *);
 f32 vector_magnitude(f32 *);
-void func_85049148(void *, f32, void *);
+void vector_scale(void *, f32, void *);
 s32 sound_get_attenuation(s32, s32, s32, f32, s32, s32, s32, s32, s32,
                   s32 *, s32 *, s32 *);
 
@@ -183,7 +183,7 @@ s32 sound_get_path_attenuation(s32 index, s32 panX, s32 panY, s32 panZ, f32 rota
         }
         if (lengthSquared != 0.0f) {
             if (dot < lengthSquared) {
-                func_85049148(direction, dot / lengthSquared, direction);
+                vector_scale(direction, dot / lengthSquared, direction);
             }
             selectedX = direction[0] + gSpawnPaths[index][closest].x;
             selectedY = direction[1] + gSpawnPaths[index][closest].y;
@@ -207,7 +207,7 @@ s32 sound_get_direction_pan(f32 x, f32 y, s32 offset) {
         ratio = x / ratio;
     }
     mode = 0x80;
-    rounded = (s32)((f64)func_850487E0(ratio) * 40.74366543152521);
+    rounded = (s32)((f64)math_asin_lookup_main(ratio) * 40.74366543152521);
     value = rounded;
     if (y > 0.0f) {
         if ((s16)rounded < 0) {

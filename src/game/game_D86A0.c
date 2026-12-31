@@ -13,7 +13,7 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D86A0/actor_push_out_of_triangles.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D86A0/actor_find_ledge.s")
-s32 func_150AC2D8(void);
+s32 ledge_restore_search_frame(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D86A0/actor_finish_ledge_search.s")
 

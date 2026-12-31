@@ -21,7 +21,7 @@ typedef struct {
     s32 indices[3];
 } QuaternionAxisCycle;
 
-f32 func_10026530(f32);
+f32 sqrtf_runtime(f32);
 /*
  * This unit's .data from 0x80085FF0 to 0x80086000: the next-axis cycle {1, 2, 0} that
  * quaternion_from_matrix copies when it picks the largest diagonal element.
@@ -39,7 +39,7 @@ void quaternion_from_matrix(f32 matrix[4][4], f32 *result) {
     if (0.01f < root) {
         f32 scale;
 
-        root = func_10026530(root);
+        root = sqrtf_runtime(root);
         scale = 0.5f / root;
         result[0] = root * 0.5f;
         result[1] = (matrix[1][2] - matrix[2][1]) * scale;
@@ -59,7 +59,7 @@ void quaternion_from_matrix(f32 matrix[4][4], f32 *result) {
         }
         j = cycle.indices[i];
         k = cycle.indices[j];
-        root = func_10026530((matrix[i][i] - matrix[j][j] - matrix[k][k]) + 1.0f);
+        root = sqrtf_runtime((matrix[i][i] - matrix[j][j] - matrix[k][k]) + 1.0f);
         scale = 0.5f / root;
         result[i + 1] = root * 0.5f;
         result[0] = (matrix[j][k] - matrix[k][j]) * scale;

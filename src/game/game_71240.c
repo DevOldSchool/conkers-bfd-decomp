@@ -93,7 +93,7 @@ void matrix_fixed_get_translation(Vec3f *translation, Game71240TransformSource *
     translation->y = translation->y + ((f32)source->dy * 0.000015258789f);
     translation->z = translation->z + ((f32)source->dz * 0.000015258789f);
 }
-f32 func_10026530(f32);
+f32 sqrtf_runtime(f32);
 
 void matrix_look_at_transform(TransformMatrix *matrix, f32 eyeX, f32 eyeY, f32 eyeZ,
                    f32 targetX, f32 targetY, f32 targetZ, f32 upX, f32 upY, f32 upZ) {
@@ -108,14 +108,14 @@ void matrix_look_at_transform(TransformMatrix *matrix, f32 eyeX, f32 eyeY, f32 e
     x = targetX - eyeX;
     y = targetY - eyeY;
     z = targetZ - eyeZ;
-    invLength = -1.0f / func_10026530((x * x) + (y * y) + (z * z));
+    invLength = -1.0f / sqrtf_runtime((x * x) + (y * y) + (z * z));
     x *= invLength;
     y *= invLength;
     z *= invLength;
     sideX = (upY * z) - (upZ * y);
     sideY = (upZ * x) - (upX * z);
     sideZ = (upX * y) - (upY * x);
-    invLength = 1.0f / func_10026530((sideX * sideX) +
+    invLength = 1.0f / sqrtf_runtime((sideX * sideX) +
                                    (sideY * sideY) +
                                    (sideZ * sideZ));
     sideX *= invLength;
@@ -124,7 +124,7 @@ void matrix_look_at_transform(TransformMatrix *matrix, f32 eyeX, f32 eyeY, f32 e
     upX = (y * sideZ) - (z * sideY);
     upY = (z * sideX) - (x * sideZ);
     upZ = (x * sideY) - (y * sideX);
-    invLength = 1.0f / func_10026530((upX * upX) + (upY * upY) + (upZ * upZ));
+    invLength = 1.0f / sqrtf_runtime((upX * upX) + (upY * upY) + (upZ * upZ));
     upX *= invLength;
     upY *= invLength;
     upZ *= invLength;

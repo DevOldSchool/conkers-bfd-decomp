@@ -312,6 +312,11 @@
 | Main calls into GAME, waiting for review | [Entry, video, music and sound calls across the overlay boundary](main_game_calls_names.md) |
 | SDK interrupts, events and controller reads, waiting for review | [Critical sections, event registration and asynchronous reads in main](sdk_interrupts_and_events_names.md) |
 | SDK queue, PI and heap calls in GAME, waiting for review | [Queues, serial events, the overlay PI reader and the audio heap](sdk_game_queue_and_pi_calls_names.md) |
+| Audio calls into GAME, waiting for review | [Voice text transport, ROM lookups, bank loading and scene queries](sound_asset_and_game_calls_names.md) |
+| Main routines called from GAME, waiting for review | [Controller Pak probes, display list errors and out-of-line square roots](game_main_runtime_calls_names.md) |
+| Audio calls into GAME trigonometry, waiting for review | [The GAME sine in the sound filter and lookup angles used for panning](audio_trigonometry_calls_names.md) |
+| Sequence player readers, waiting for review | [SDK state and tempo queries](sequence_player_readers_names.md) |
+| Collision branch targets, waiting for review | [Shared triangle bounds and ledge frame restoration](collision_shared_branches_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -732,17 +737,14 @@ settled. `screen_effect_create` and `func_15167D84` are defined in two of them
 name, because those structs use `flags` for another member. In `func_1515FBC4`,
 `arg0` stays because a local is called `actor`.
 
-## Recorded, but not applied
+## Main and GAME allocator addresses
 
-| Address | Placeholder kept | SDK name | Reason |
-| --- | --- | --- | --- |
-| `0x10027660` | `func_10027660` | `osPfsInit` | a unit declares it with another type than the SDK header |
-| `0x80017A80` | `func_80017A80` | `alCSPGetState` | a unit declares it with another type than the SDK header |
-| `0x80017EC0` | `func_80017EC0` | `alCSPGetTempo` | a unit declares it with another type than the SDK header |
-| `0x10026530` | `func_10026530` | `sqrtf` | `game_71820.c` also uses the compiler's own `sqrtf` |
-| `0x80003C40` | `func_80003C40` | our `memory_alloc` | original assembly in `init_5AB0` calls it; GAME uses the name for `0x10003C40` |
+The [allocator](../../../src/main/init_3C40.c) has the same name,
+`memory_alloc`, at 0x80003C40 in main and 0x10003C40 in GAME.
+The [page pool initializer](../../../src/main/init_5AB0.s) calls it
+to allocate the free page bitmap.
 
-These members of ours are open too:
+## Open members
 
 | Member | Name | Reason |
 | --- | --- | --- |

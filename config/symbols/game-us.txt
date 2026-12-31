@@ -10051,3 +10051,12 @@ osRecvMesg = 0x10023440; // type:func
 osSetEventMesg = 0x100237C0; // type:func
 osPiReadIo = 0x151EF040; // type:func
 alHeapDBAlloc = 0x10012844; // type:func
+
+// Main routines called from GAME. Evidence: docs/evidence/names/game_main_runtime_calls_names.md
+sqrtf_runtime = 0x10026530; // type:func
+osPfsInit_runtime = 0x10027660; // type:func
+exception_raise_syscall_runtime = 0x10007DA0; // type:func
+
+// Collision branch targets. Evidence: docs/evidence/names/collision_shared_branches_names.md
+collision_check_triangle_bounds = 0x150A3BAC; // type:label
+ledge_restore_search_frame = 0x150AC2D8; // type:label

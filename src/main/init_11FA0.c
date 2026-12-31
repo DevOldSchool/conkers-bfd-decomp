@@ -33,7 +33,7 @@ typedef struct {
 
 SoundFilterPair gSoundFilterDefaultGains = { { 0.0f, 0.0f } };
 SoundFilterPair gSoundFilterDefaultFrequencies = { { 11025.0f, 11025.0f } };
-f32 func_85047D60(f32);
+f32 sinf_game(f32);
 void sequence_set_effect_mix(u8, f32, f32);
 void sequence_set_effect_param(u8, u8, u8, u8, s32);
 
@@ -63,21 +63,21 @@ void sound_update_filter(void) {
             gSoundFilterReleaseMode = 0;
             gains.values[0] = 127.0f;
             frequencies.values[0] = gSoundFilterFrequencies[0] +
-                ((519.0f + func_85047D60(gSoundFilterTime * 0.052359879f) * 200.0f) -
+                ((519.0f + sinf_game(gSoundFilterTime * 0.052359879f) * 200.0f) -
                  gSoundFilterFrequencies[0]);
             break;
         case 2:
             gSoundFilterReleaseMode = 0;
             mixLevel = 70.0f;
             gains.values[0] = 127.0f;
-            frequencies.values[0] = func_85047D60(gSoundFilterTime * 0.34906584f) * 200.0f + 450.0f;
+            frequencies.values[0] = sinf_game(gSoundFilterTime * 0.34906584f) * 200.0f + 450.0f;
             break;
         case 3:
             mixLevel = (52.0f - gSoundFilterMixLevel) * 0.08f + gSoundFilterMixLevel;
             gSoundFilterReleaseMode = 0;
             gains.values[0] = gSoundFilterGains[0] + (127.0f - gSoundFilterGains[0]) * 0.08f;
             frequencies.values[0] = gSoundFilterFrequencies[0] +
-                ((436.0f + func_85047D60(gSoundFilterTime * 0.122173049f) * 282.0f) -
+                ((436.0f + sinf_game(gSoundFilterTime * 0.122173049f) * 282.0f) -
                  gSoundFilterFrequencies[0]) * 0.08f;
             gSoundFxBus = 0;
             break;

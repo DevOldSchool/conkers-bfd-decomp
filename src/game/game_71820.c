@@ -1282,7 +1282,7 @@ typedef struct LookAtViewMatrix {
 } LookAtViewMatrix;
 
 void matrix_identity(LookAtViewMatrix *);
-f32 func_10026530(f32);
+f32 sqrtf_runtime(f32);
 
 void matrix_look_at_view(LookAtViewMatrix *mf, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp,
                          f32 yUp, f32 zUp) {
@@ -1299,7 +1299,7 @@ void matrix_look_at_view(LookAtViewMatrix *mf, f32 xEye, f32 yEye, f32 zEye, f32
     xLook = xAt - xEye;
     yLook = yAt - yEye;
     zLook = zAt - zEye;
-    mag = func_10026530((xLook * xLook) + (yLook * yLook) + (zLook * zLook));
+    mag = sqrtf_runtime((xLook * xLook) + (yLook * yLook) + (zLook * zLook));
     if (mag == 0.0f) {
         mag = 0.001f;
     }
@@ -1310,7 +1310,7 @@ void matrix_look_at_view(LookAtViewMatrix *mf, f32 xEye, f32 yEye, f32 zEye, f32
     xRight = (yUp * zLook) - (zUp * yLook);
     yRight = (zUp * xLook) - (xUp * zLook);
     zRight = (xUp * yLook) - (yUp * xLook);
-    mag = func_10026530((xRight * xRight) + (yRight * yRight) + (zRight * zRight));
+    mag = sqrtf_runtime((xRight * xRight) + (yRight * yRight) + (zRight * zRight));
     if (mag == 0.0f) {
         mag = 0.001f;
     }
@@ -1321,7 +1321,7 @@ void matrix_look_at_view(LookAtViewMatrix *mf, f32 xEye, f32 yEye, f32 zEye, f32
     xUp = (yLook * zRight) - (zLook * yRight);
     yUp = (zLook * xRight) - (xLook * zRight);
     zUp = (xLook * yRight) - (yLook * xRight);
-    mag = func_10026530((xUp * xUp) + (yUp * yUp) + (zUp * zUp));
+    mag = sqrtf_runtime((xUp * xUp) + (yUp * yUp) + (zUp * zUp));
     if (mag == 0.0f) {
         mag = 0.001f;
     }

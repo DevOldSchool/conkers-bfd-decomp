@@ -21,7 +21,7 @@ void serial_init(void) {
 }
 /* SDK controller status and Pak storage, four independent channel lanes. */
 s32 osContInit(OSMesgQueue *, u8 *, OSContStatus *);
-s32 func_10027660(OSMesgQueue *, OSPfs *, s32);
+s32 osPfsInit_runtime(OSMesgQueue *, OSPfs *, s32);
 s32 osMotorInit(OSMesgQueue *, OSPfs *, s32);
 s32 osMotorStop(OSPfs *);
 
@@ -48,7 +48,7 @@ void controller_init(void) {
                 gControllerConnectedMask |= 1 << channel;
                 gControllerCount++;
                 if ((gControllerStatus[channel].type & 4) && (gControllerStatus[channel].status & 1)) {
-                    result = func_10027660(&gSerialQueue, &gRumblePaks[channel], channel);
+                    result = osPfsInit_runtime(&gSerialQueue, &gRumblePaks[channel], channel);
                     if (result == 10 || result == 11) {
                         if (osMotorInit(&gSerialQueue, &gRumblePaks[channel], channel) == 0) {
                             gRumbleConnected[channel] = 1;

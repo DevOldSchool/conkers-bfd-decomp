@@ -5,7 +5,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_medium_single_function_units.md
  */
 
-f32 func_10026530(f32);
+f32 sqrtf_runtime(f32);
 f32 math_acos_clamped(f32);
 
 f32 math_atan2(f32 y, f32 x) {
@@ -27,7 +27,7 @@ f32 math_atan2(f32 y, f32 x) {
             radians = 4.712389f;
         }
     } else {
-        radius = func_10026530((y * y) + (x * x));
+        radius = sqrtf_runtime((y * y) + (x * x));
         if (x < y) {
             acosX = math_acos_clamped(x / radius);
             radians = acosX;

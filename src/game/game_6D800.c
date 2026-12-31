@@ -354,7 +354,7 @@ void display_list_check(Gfx *start, Gfx *end) {
     display_list_check_commands(start, end, 0);
 }
 void func_150AD770(void);
-void func_10007DA0(void);
+void exception_raise_syscall_runtime(void);
 s32 display_list_test_vertex_command(u32 *);
 s32 display_list_test_triangle_command(u32 *);
 s32 display_list_test_list_command(s32 *);
@@ -391,7 +391,7 @@ void display_list_check_commands(Gfx *start, Gfx *end, Gfx *caller) {
                     gLastActivity = 0xC00005B;
                     func_150AD770();
                     gFrameBufferIndex = 1 - gFrameBufferIndex;
-                    func_10007DA0();
+                    exception_raise_syscall_runtime();
                     gFrameBufferIndex = 1 - gFrameBufferIndex;
                 }
                 if (gDisplayListCheckDepth > 0) {
@@ -400,7 +400,7 @@ void display_list_check_commands(Gfx *start, Gfx *end, Gfx *caller) {
                     gLastActivity = 0xC00005B;
                     func_150AD770();
                     gFrameBufferIndex = 1 - gFrameBufferIndex;
-                    func_10007DA0();
+                    exception_raise_syscall_runtime();
                     gFrameBufferIndex = 1 - gFrameBufferIndex;
                 }
                 break;
@@ -510,7 +510,7 @@ void display_list_check_commands(Gfx *start, Gfx *end, Gfx *caller) {
             gLastActivity = 0xC00005B;
             func_150AD770();
             gFrameBufferIndex = 1 - gFrameBufferIndex;
-            func_10007DA0();
+            exception_raise_syscall_runtime();
             gFrameBufferIndex = 1 - gFrameBufferIndex;
         }
         if (invalidCommand) {
@@ -519,7 +519,7 @@ void display_list_check_commands(Gfx *start, Gfx *end, Gfx *caller) {
             gLastActivity = 0xC00005B;
             func_150AD770();
             gFrameBufferIndex = 1 - gFrameBufferIndex;
-            func_10007DA0();
+            exception_raise_syscall_runtime();
             gFrameBufferIndex = 1 - gFrameBufferIndex;
         }
         cmd++;

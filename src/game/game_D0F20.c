@@ -17,7 +17,7 @@
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/collision_find_placed_object_surfaces.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/placed_object_build_vertices.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/actor_build_vertices.s")
-s32 func_150A3BAC(u8 *, u8 *);
+s32 collision_check_triangle_bounds(u8 *, u8 *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/collision_find_actor_surfaces.s")
 

@@ -553,7 +553,7 @@ s32 music_update_texture_swings(s32 callbackState, s32 player, s32 focusXBits, s
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-s32 func_850A29C8(u32, u32);
+s32 zone_test_actor_by_index(u32, u32);
 void sequence_fade_channels(u8, s32, u8, s32);
 void sequence_set_channels_volume(u8, s32, u8);
 
@@ -577,7 +577,7 @@ s32 music_update_harbour(s32 callbackState, s32 player, f32 focusX, f32 focusY, 
         if (callbackState != volume) {
             sequence_set_channels_volume(((u8 *)&player)[3], 3, volume);
         }
-        if (func_850A29C8(0, 0x4041) == 0) {
+        if (zone_test_actor_by_index(0, 0x4041) == 0) {
             distance = 1290.0f - focusY;
             if (1290.0f < focusY) {
                 volume = 0x20;
@@ -1030,7 +1030,7 @@ s32 music_sync_reached(u8 mask, SequenceRecordState *record) {
     }
     return mask == 0;
 }
-void func_8507E7E4(Actor *, u8, u8, u16, s32);
+void actor_set_timed_expression(Actor *, u8, u8, u16, s32);
 void sequence_play(u8);
 void sequence_pause(u8);
 
@@ -1099,7 +1099,7 @@ void music_update_beats(s32 player) {
                 }
                 gMusicBeatPlayer = player;
             } else if (gMusicCueFlags & 1) {
-                func_8507E7E4(gActors, 0x44, 1, 0x12, 5);
+                actor_set_timed_expression(gActors, 0x44, 1, 0x12, 5);
             }
         }
         if (gMusicPlayerRecords[player]->outputVolume == 0) {

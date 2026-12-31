@@ -574,7 +574,7 @@ void sound_update_pan(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
 }
 extern SoundArrayRecord gSoundDynamicSounds[];
 void sound_update_dynamic_sounds(SoundArrayRecord *, s32 *, s32, s32);
-s32 func_85083E0C(u8);
+s32 spawn_find_index_by_id(u8);
 
 u16 sound_start_dynamic(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, // volatile: the ROM keeps y in its home, sh $v0,0x32($sp) at 0x8000FB2C and lh $t0,0x32($sp) at 0x8000FB40; without it 2820
                   u16 farDistance, s16 nearDistance, void *callback,
@@ -596,7 +596,7 @@ u16 sound_start_dynamic(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, // 
     if (flags & 0x40) {
         s16 height;
 
-        height = (s16)func_85083E0C((u8)x);
+        height = (s16)spawn_find_index_by_id((u8)x);
         y = height;
         if (height == -1) {
             return 0;
