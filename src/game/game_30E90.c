@@ -316,7 +316,7 @@ void placed_object_cache_mesh_pointers(void) {
     }
 }
 
-void func_150045BC(void) {
+void placed_object_loader_noop(void) {
 }
 void bcopy(void *, void *, s32);
 void placed_object_reset_vertex_cache_slots(void);

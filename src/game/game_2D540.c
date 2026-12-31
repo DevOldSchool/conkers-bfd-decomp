@@ -205,11 +205,11 @@ void views_init_level_lights_and_planes(s32 level) {
         }
     }
     for (i = 0; i < 3; i++) {
-        D_800D9B84[i] = 0;
-        D_800D9B88[i] = 0;
+        gViewColorResetTriplet0[i] = 0;
+        gViewColorResetTriplet1[i] = 0;
     }
-    D_800D9B8B = 0xFF;
-    D_800D9B8C = 0xFF;
+    gViewColorResetByte0 = 0xFF;
+    gViewColorResetByte1 = 0xFF;
     gLevelLightMax = 0xB;
     for (i = 0; i <= gViewLastIndex; i++) {
         gLevelLightBuffers[i] = (s32)light_alloc_array(gLevelLightMax);

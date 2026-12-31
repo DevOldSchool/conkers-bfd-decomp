@@ -222,7 +222,7 @@ CharacterFlamethrowerListNode *texture_scroll_alloc_node(
     return node;
 }
 
-void func_15195824(void) {
+void texture_scroll_noop(void) {
 }
 CharacterFlamethrowerListNode *texture_scroll_alloc_node(s32, CharacterFlamethrowerListNode **, CharacterFlamethrowerListNode **);
 void texture_scroll_init(void) {

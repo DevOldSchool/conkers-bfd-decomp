@@ -270,9 +270,9 @@ void hud_parse_and_queue_layout(u8 *format, s32 *argumentWords) {
         node->primaryGreen = gHudPrimaryGreen;
         node->primaryBlue = gHudPrimaryBlue;
         node->primaryAlpha = gHudPrimaryAlpha;
-        node->unk_12 = D_800CBD6C;
-        node->unk_13 = D_800CBD6D;
-        node->unk_14 = D_800CBD6E;
+        node->unk_12 = gHudLayoutExtraByte0;
+        node->unk_13 = gHudLayoutExtraByte1;
+        node->unk_14 = gHudLayoutExtraByte2;
         node->measureWidth = gHudLayoutMeasureWidth;
         gHudLayoutTail = node;
         if (node->kindSelector != 0) {
@@ -444,9 +444,9 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
     gHudPrimaryGreen = 0xFF;
     gHudPrimaryBlue = 0xFF;
     gHudPrimaryAlpha = 0xFF;
-    D_800CBD6C = 0;
-    D_800CBD6D = 0;
-    D_800CBD6E = 0;
+    gHudLayoutExtraByte0 = 0;
+    gHudLayoutExtraByte1 = 0;
+    gHudLayoutExtraByte2 = 0;
     gHudLayoutMeasureWidth = 0x80;
     gHudLayoutX = 10;
     gHudLayoutY = 10;

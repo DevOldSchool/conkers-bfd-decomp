@@ -1623,8 +1623,8 @@ s32 (*gShotFilterCallbacks[5])(Actor *, void *, s32) = {
     (ShotFilterCallback)shot_filter_rocket,
     (ShotFilterCallback)shot_filter_only_model_28,
 };
-/* Unreferenced by native code; two zero words. */
-s32 D_80086CA4[] = { 0, 0 };
+/* Keeps the first non-null model list pointer at a 16-byte boundary. */
+s32 gActorRepresentationEntriesAlignment[] = { 0, 0 };
 /* Model index lists, indexed by the defaults byte at +5. */
 u8 *gActorRepresentationModelLists[] = {
     NULL, (u8 *)gActorModel0Representations, (u8 *)gActorModel58Representations,

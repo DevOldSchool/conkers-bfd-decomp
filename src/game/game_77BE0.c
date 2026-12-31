@@ -1021,7 +1021,7 @@ void actor_update_immune_aim_view(Actor *);
 void actor_update_immune_scripted_movement(Actor *);
 void actor_update_flying_carrier(Actor *);
 
-s32 D_80086000 = 0;
+s32 gActorResetWord = 0;
 void (*gActorPreUpdateCallbacks[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_pre_update };
 void (*gActorPostUpdateCallbacks[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_post_update };
 ActorStateCallback gActorStateCallbacks[43] = {

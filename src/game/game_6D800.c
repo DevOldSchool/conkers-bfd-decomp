@@ -683,7 +683,7 @@ void display_list_handle_mtx(s32 commandAddress) {
 void display_list_handle_geometry_mode(s32 commandAddress) {
 
 }
-void func_15040A4C(void) {
+void display_list_unassigned_noop(void) {
 
 }
 void display_list_handle_load_ucode(s32 commandAddress) {

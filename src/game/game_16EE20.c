@@ -140,9 +140,9 @@ ActorEffectHandler gActorGroundEffectHandlers[20] = {
     { NULL, -1 },
 };
 
-/* Twelve zero bytes that no code reads and no data word points to. Three words is one way to write them: a
- * 21st record of gActorGroundEffectHandlers and one word fit the bytes as well. */
-s32 D_8008A154[3] = { 0, 0, 0 };
+/* The combined unit needs twelve bytes to align the palettes. A 21st handler record and
+ * one word would also fit. No reader establishes the original division. */
+s32 gRandomColorPaletteAlignment[3] = { 0, 0, 0 };
 
 /* Four shades of each of nine colours, read by color_palette_random, which picks one of the four at random. The callers
  * pass rows 0, 1, 3, 4 and 8; nothing bounds the row, and nine is what stands before the end of the section. */

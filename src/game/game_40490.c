@@ -574,7 +574,7 @@ s32 zone_register_tracer_origin(Zone *zone) {
 }
 
 s32 zone_reset_type12_effect_3(s32 arg0) {
-    D_800D987C = 0;
+    gZoneType12Effect3ResetByte = 0;
     return 1;
 }
 f32 zone_get_area();

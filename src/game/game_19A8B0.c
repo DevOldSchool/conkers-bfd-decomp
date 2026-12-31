@@ -632,7 +632,7 @@ s32 particle_sprite_update_color_ramp(ParticleSprite *sprite) {
     return 0;
 }
 
-void func_1516ECA4(void) {
+void particle_sprite_unassigned_noop(void) {
 }
 
 s32 particle_sprite_update_scaled_fade(ParticleSprite *sprite) {

@@ -14,7 +14,7 @@ void event_counters_reset(void);
 void task_reset_all(void) {
     task_move_done_bits();
     bzero(gTaskDoneBits, 0x1B);
-    bzero(D_800D2E50, 0x10);
+    bzero(gTaskResetBuffer, 0x10);
     bzero(gKnownActions, 9);
     bzero(gTaskStates, 0xCC);
     gSavingDisabled = 0;

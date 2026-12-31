@@ -82,7 +82,7 @@ void reset_init(void) {
     osStartThread(&sResetThread.thread);
 }
 
-void func_80005298(void) {
+void scheduler_noop(void) {
 }
 
 void reset_thread(void *argument) {

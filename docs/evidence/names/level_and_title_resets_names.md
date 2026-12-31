@@ -69,8 +69,9 @@ The other store, at 0x151DE7F8, sits between the pulse resets and the
 input delay in `menu_start_title`. In the debug build the corresponding
 call and store are at 0x15008014 and 0x151E0A50. In ECTS they are at
 0x15006FC4 and 0x151C4338. All three builds test a byte before clearing
-it on level load and clear it unconditionally at title startup. What
-would set that byte is still unknown, so it keeps its address name.
+it on level load and clear it unconditionally at title startup.
+[gMenuTitleAndLevelResetByte](empty_entries_and_reset_state.md) records
+both resets. The source of a nonzero value remains unknown.
 
 The ECTS loop at 0x151CA1CC checks the first controller's buttons and
 both stick axes. Any input or cutscene state 1 clears the counter.

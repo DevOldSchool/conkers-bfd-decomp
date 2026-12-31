@@ -196,7 +196,7 @@ void actor_prepare_all_for_draw(void) {
     if (gPaused == 0) {
         actors_advance_visible_animations(0);
     }
-    D_800C3E70 = 0;
+    gActorDrawPrepResetByte = 0;
 }
 
 

@@ -102,7 +102,7 @@ void *pulsing_model_2_create(Vec3f *position, Vec3f *velocity,
     return result;
 }
 
-void func_151B5E8C(void) {
+void pulsing_model_2_noop(void) {
 
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);

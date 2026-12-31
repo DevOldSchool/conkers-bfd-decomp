@@ -67,7 +67,7 @@ void *flat_quad_effect_draw(s32 *displayList, FlatQuadEffect *effect, s32 view) 
     gSP1Triangle(gdl++, 0, 2, 3, 0);
     return gdl;
 }
-void func_1515BE48(void) {
+void flat_quad_noop(void) {
 
 }
 void *memcpy(void *, const void *, u32);

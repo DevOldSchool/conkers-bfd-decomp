@@ -6,5 +6,5 @@
  */
 
 /* The type and name of the parameter before `...` are not known. */
-void func_800038C0(const char *format, ...) {
+void main_variadic_noop(const char *format, ...) {
 }

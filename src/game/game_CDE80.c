@@ -252,7 +252,7 @@ void zone_check_actor(Actor *actor) {
     }
     actor_init_no_shove_flags(actor);
     actor->minWaterY = -10000;
-    D_800D3278 = 0;
+    gZoneActorCheckResetWord = 0;
     slotIndex = actor - gActors;
     found = 0;
     if (slotIndex < 16) {

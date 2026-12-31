@@ -83,7 +83,7 @@ void collision_transform_triangle(s32 *vertices, void *output, f32 sinAngle, f32
         ((f32 (*)[3])output)[i][2] = z * cosAngle - x * sinAngle;
     }
 }
-void func_15044658(void) {
+void collision_triangle_noop(void) {
 
 }
 void actor_get_size(void *, s16 *, s16 *, s16 *);

@@ -141,7 +141,7 @@ Gfx *hud_draw_screen(Gfx *gdl) {
     }
     if (gMenuScreen != 0) {
         gPauseScoreModel = 0;
-        D_800E0C78 = 0;
+        gMatchHudInactiveResetHalfword = 0;
     }
     gLastActivity = 0;
     if (gDisplayListLimit < gdl - gDisplayLists[gFrameBufferIndex]) {
@@ -833,7 +833,7 @@ HudCommand *hud_draw(HudCommand *gdl) {
             gdl = hud_draw_match(gdl, 0, 0xFF);
         }
     } else {
-        D_800E0C78 = 0;
+        gMatchHudInactiveResetHalfword = 0;
     }
     if (gPaused == 0 || gPauseCloseFrames != 0) {
         if (gPauseScoreModel != 0) {

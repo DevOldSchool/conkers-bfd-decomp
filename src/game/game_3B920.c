@@ -30,7 +30,7 @@ void effects_init_level(s32 level) {
 
     gEffectWalkDepth = -1;
     bzero(gEffectWalkNext, sizeof(gEffectWalkNext));
-    D_800DD404 = 0xFF;
+    gEffectsLevelResetByte = 0xFF;
     gLevelTextureFrame = 0;
     gLevelTextureFrameTicks = 0;
     gRocketStepCallback = 0;

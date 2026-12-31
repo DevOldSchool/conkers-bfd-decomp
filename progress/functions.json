@@ -3184,7 +3184,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_15195824",
+          "symbol": "texture_scroll_noop",
           "vram": "0x15195824"
         }
       },
@@ -18687,7 +18687,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_15040A4C",
+          "symbol": "display_list_unassigned_noop",
           "vram": "0x15040A4C"
         }
       },
@@ -23781,7 +23781,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_15073070",
+          "symbol": "actor_event_unassigned_noop",
           "vram": "0x15073070"
         }
       },
@@ -29685,7 +29685,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_150045BC",
+          "symbol": "placed_object_loader_noop",
           "vram": "0x150045BC"
         }
       },
@@ -30099,7 +30099,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_15040D90",
+          "symbol": "framebuffer_noop",
           "vram": "0x15040D90"
         }
       },
@@ -42033,7 +42033,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_15044658",
+          "symbol": "collision_triangle_noop",
           "vram": "0x15044658"
         }
       },
@@ -47541,7 +47541,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_1516ECA4",
+          "symbol": "particle_sprite_unassigned_noop",
           "vram": "0x1516ECA4"
         }
       },
@@ -81657,7 +81657,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_1511C540",
+          "symbol": "placed_object_behavior_noop",
           "vram": "0x1511C540"
         }
       },
@@ -89217,7 +89217,7 @@
           },
           "size_bytes": 28,
           "state": "matched",
-          "symbol": "func_15121C64",
+          "symbol": "camera_noop",
           "vram": "0x15121C64"
         }
       },
@@ -90177,7 +90177,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_151DE6CC",
+          "symbol": "menu_unassigned_noop",
           "vram": "0x151DE6CC"
         }
       },
@@ -90195,7 +90195,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_151B5E8C",
+          "symbol": "pulsing_model_2_noop",
           "vram": "0x151B5E8C"
         }
       },
@@ -90231,7 +90231,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_1515BE48",
+          "symbol": "flat_quad_noop",
           "vram": "0x1515BE48"
         }
       },
@@ -90519,7 +90519,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_1516D2D8",
+          "symbol": "text_box_noop",
           "vram": "0x1516D2D8"
         }
       },
@@ -90627,7 +90627,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_15086C68",
+          "symbol": "path_node_noop",
           "vram": "0x15086C68"
         }
       },
@@ -91653,7 +91653,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_1508E6C8",
+          "symbol": "match_items_noop",
           "vram": "0x1508E6C8"
         }
       },
@@ -91887,7 +91887,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_15094E98",
+          "symbol": "vertex_noop",
           "vram": "0x15094E98"
         }
       },
@@ -93380,7 +93380,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "5d7ee39dcf5bddb6a75149af6ee5b40d0942ffc2a64821bfa7768679a26434d8",
+            "assembly_sha256": "b27b97477459c8b8e11b93401f620e7a757c4e9c26ea15400b0b49ec930f8832",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "5bc8f12197908afb04373c554386ec2bb8f70321ac537360ca3edd22be107aaa",
             "verified_revision": "working-tree"
@@ -98781,7 +98781,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_16001AB0",
+          "symbol": "debugger_noop",
           "vram": "0x16001AB0"
         }
       },
@@ -99471,7 +99471,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_800038C0",
+          "symbol": "main_variadic_noop",
           "vram": "0x800038C0"
         }
       },
@@ -99489,7 +99489,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_800039B0",
+          "symbol": "main_bare_noop",
           "vram": "0x800039B0"
         }
       },
@@ -99579,7 +99579,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_80005298",
+          "symbol": "scheduler_noop",
           "vram": "0x80005298"
         }
       },

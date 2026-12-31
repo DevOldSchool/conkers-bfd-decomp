@@ -6,11 +6,12 @@
  * Candidates: game_EC360 and game_EC420.
  * No US code or data word refers to these bytes, and no reader was found in the EU,
  * debug or ECTS builds.
- * The type is only a reading of the values: four positions, each with a radius of 200.
+ * The four triples lie along the cardinal axes at one height. The last field is always 200.
+ * A radius is one possible reading. No particular level or use is known.
  * Evidence: docs/evidence/data-layout/game_unread_data.md
  */
 
-const s16 D_800A00E0[4][4] = {
+const s16 gGeometryCardinalPoints[4][4] = {
     { 0, 1035, 505, 200 },
     { 0, 1035, -400, 200 },
     { 479, 1035, 0, 200 },

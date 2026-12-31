@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-void func_15040D90(s32 arg0) {
+void framebuffer_noop(s32 arg0) {
 
 }
 
