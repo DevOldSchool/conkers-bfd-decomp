@@ -3259,6 +3259,114 @@ class GameInventoryTests(unittest.TestCase):
         self.assertIn("src/game/actor_sounds.c", (self.root / "scripts/objdiff_data_targets.py").read_text())
         self.assertTrue(project_state.SUMMARY_FILE.exists())
 
+    def test_rename_moves_units_between_directories_without_changing_objects(self) -> None:
+        first, second = (pair[0] for pair in self.prepare_rename())
+        moves = [(first, "src/game/effects/fire/first.c"), (second, "src/game/effects/second.c")]
+        built = self.root / "build/game-integrated/us/src/game/first.o"
+        built.parent.mkdir(parents=True)
+        built.write_bytes(b"old object")
+        before = self.merge_snapshot()
+        self.run_rename(moves, dry_run=True)
+        self.assertEqual(before, self.merge_snapshot())
+        self.run_rename(moves)
+        project_state.validate_project()
+        for old, new in moves:
+            self.assertFalse((self.root / old).exists())
+            self.assertEqual(before[self.root / old].replace(old.encode(), new.encode()), (self.root / new).read_bytes())
+        for path in ("Makefile", "scripts/split_game_rodata.py", "config/game/us-defined-globals.json",
+                     "config/game/us-rodata.ld"):
+            self.assertEqual(before[self.root / path], (self.root / path).read_bytes())
+        for path in (project_state.SOURCE_UNITS_FILE, project_state.FUNCTIONS_FILE):
+            expected = json.loads(before[path])
+            for record in expected.get("functions", expected.get("source_units")):
+                record["source"] = dict(moves)[record["source"]]
+            self.assertEqual(expected, project_state.load_json(path))
+        self.assertIn("[0x0, c, game/effects/fire/first]", (self.root / "config/game/us.yaml").read_text())
+        self.assertIn("src/game/effects/fire/first.c", (self.root / "config/type-audit-pinned.json").read_text())
+        self.assertIn("src/game/effects/second.c", (self.root / "scripts/objdiff_data_targets.py").read_text())
+        self.assertEqual(b"old object", built.read_bytes())
+        self.run_rename([(moves[0][1], "src/game/effects/first_hit.c"), (moves[1][1], second)])
+        self.assertIn("src/game/effects/first_hit.c", (self.root / "scripts/game_element_names.py").read_text())
+        owners = project_state.load_json(self.root / "config/data/us.json")["owners"]["game"]
+        self.assertEqual([["src/game/effects/first_hit.c"], [second]], [r["owner"]["sources"] for r in owners])
+        self.assertIn("*first_hit.o(.rodata.abc_0)", (self.root / "config/game/us-rodata.ld").read_text())
+
+    def test_rename_rejects_unsafe_or_occupied_directory_moves(self) -> None:
+        first, second = (pair[0] for pair in self.prepare_rename())
+        game = self.root / "src/game"
+        (game / "alias").symlink_to(self.root / "scripts", target_is_directory=True)
+        (game / "blocked").write_text("a file")
+        before = self.merge_snapshot()
+        for target in (first, "src/game/data/first.c", "src/game/data/extra/first.c", "src/game/./first.c",
+                       "src/game/a/../first.c", "src/game/Upper/first.c", "src/game/one//first.c",
+                       "src/game/wrong-dir/first.c", "src/game/blocked/first.c", "src/game/alias/sub/first.c",
+                       "src/game/dir/second.c", "src/game/dir/view_second.c", "src/main/first.c"):
+            with self.subTest(target=target), self.assertRaises(project_state.ProjectStateError):
+                self.run_rename([(first, target)], dry_run=True)
+            self.assertEqual(before, self.merge_snapshot())
+        moves = [(first, "src/game/camera/first.c")]
+        for name in ("src/game/other/First.c", "src/game/camera/first.s",
+                     "build/game-integrated/us/src/game/camera/first.o",
+                     "build/game-integrated/us/src/game/elsewhere/FIRST.o"):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"occupied")
+            before = self.merge_snapshot()
+            with self.subTest(occupied=name), self.assertRaises(project_state.ProjectStateError):
+                self.run_rename(moves)
+            self.assertEqual(before, self.merge_snapshot())
+            path.unlink()
+        with self.assertRaises(project_state.ProjectStateError):
+            self.run_rename([(first, "src/game/camera/new.c"), (second, "src/game/other/new.c")])
+
+    def test_rename_restores_only_new_directories_on_failure(self) -> None:
+        first, second = (pair[0] for pair in self.prepare_rename())
+        (self.root / "src/game/effects").mkdir()
+        moves = [(first, "src/game/effects/fire/first.c"), (second, "src/game/math/vector/second.c")]
+        before = self.merge_snapshot()
+
+        def fail(_functions):
+            for _, new in moves:
+                self.assertTrue((self.root / new).is_file())
+            raise KeyboardInterrupt()
+
+        with patch.object(project_state, "render_progress", side_effect=fail):
+            with self.assertRaises(KeyboardInterrupt):
+                self.run_rename(moves)
+        self.assertEqual(before, self.merge_snapshot())
+
+        mkdir = Path.mkdir
+
+        def fail_at_leaf(directory, *args, **kwargs):
+            if directory.name == "vector":
+                raise OSError("cannot create leaf")
+            mkdir(directory, *args, **kwargs)
+
+        with patch.object(Path, "mkdir", fail_at_leaf):
+            with self.assertRaisesRegex(project_state.ProjectStateError, "cannot create leaf"):
+                self.run_rename(moves)
+        self.assertEqual(before, self.merge_snapshot())
+
+    def test_rename_checks_nested_owners_selectors_and_map_references(self) -> None:
+        first, _ = self.prepare_rename()
+        moved = "src/game/camera/first.c"
+        self.run_rename([(first[0], moved)])
+        for path, old, new in (
+            ("config/game/us.yaml", "[0x20, asm]", "{start: 0x20, type: .data, name: game/camera/first}"),
+            ("config/data/us.json", moved, first[0]),
+            ("config/game/us-rodata.ld", "*first.o", "*other.o"),
+            ("Makefile", "first.o", "wrong.o"),
+            ("Makefile", "ASM := another", "ASM := other/first another"),
+            ("scripts/game_element_names.py", moved, "src/game/math/first.c"),
+        ):
+            original = (self.root / path).read_text()
+            self.replace_in(path, old, new)
+            before = self.merge_snapshot()
+            with self.subTest(path=path, new=new), self.assertRaises(project_state.ProjectStateError):
+                self.run_rename([(moved, "src/game/math/first.c")])
+            self.assertEqual(before, self.merge_snapshot())
+            (self.root / path).write_text(original)
+
     def test_rename_rejects_duplicate_stems_paths_and_stale_inputs(self) -> None:
         first, second = self.prepare_rename()
         (self.root / "src/game/effects").mkdir()
@@ -3366,6 +3474,19 @@ class GameInventoryTests(unittest.TestCase):
         self.assertIn(project_state.global_asm_pragma(new, "func_15000010"), (self.root / new).read_text())
         self.assertIn("ASM := actor_sounds another", (self.root / "Makefile").read_text())
         self.assertEqual({**entry, "source": new}, project_state.load_json(project_state.FUNCTIONS_FILE)["functions"][1])
+
+        nested = "src/game/audio/actor_sounds.c"
+        self.run_rename([(new, nested)])
+        self.assertEqual(body, (self.root / nested).with_suffix(".s").read_bytes())
+        self.assertFalse((self.root / new).with_suffix(".s").exists())
+        self.assertIn(project_state.global_asm_pragma(nested, "func_15000010"), (self.root / nested).read_text())
+        self.assertIn("src/game/audio/actor_sounds.s", (self.root / nested).read_text())
+        self.assertIn("ASM := audio/actor_sounds another", (self.root / "Makefile").read_text())
+        self.assertIn((owner + tail).replace("game/second", "game/audio/actor_sounds").replace(
+            "second.o", "actor_sounds.o"), game_map.read_text())
+        self.run_rename([(nested, new)])
+        self.assertIn("ASM := actor_sounds another", (self.root / "Makefile").read_text())
+        self.assertIn(project_state.global_asm_pragma(new, "func_15000010"), (self.root / new).read_text())
 
     def test_rename_cli_accepts_multiple_moves(self) -> None:
         with patch.object(sys, "argv", ["project_state.py", "rename-source-units", "--move", "a", "b",

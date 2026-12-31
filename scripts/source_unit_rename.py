@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 import json
 from pathlib import Path
 import re
@@ -10,44 +10,60 @@ import re
 from objdiff_original_asm import OWNED_TEXT_TAIL
 
 
+COMPONENT = r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*"
+GAME_DIRECTORY = rf"src/game/(?!data/)(?:{COMPONENT}/)*"
+GAME_BUILD = Path("build/game-integrated/us")
+
+
 def check_moves(root: Path, pairs: list[tuple[str, str]], registered: set[str]) -> dict[str, str]:
-    """Require fresh, one-to-one object names even on a case-insensitive host."""
+    """An object basename may follow its own unit, but must stay unique."""
     moves = dict(pairs)
     if not moves or len(moves) != len(pairs):
         raise ValueError("each source must be specified exactly once")
-    occupied = {Path(path).stem.casefold() for path in registered}
-    for directory, extensions in (("src", {".c", ".s"}), ("build/game-integrated/us/src", {".o"})):
-        occupied.update(path.stem.casefold() for path in (root / directory).rglob("*")
-                        if path.suffix.lower() in extensions)
+    occupied = defaultdict(set)
+    for source in registered:
+        occupied[Path(source).stem.casefold()].add(Path(source))
+    for directory, extensions in (("src", {".c", ".s"}), (GAME_BUILD / "src", {".o"})):
+        for path in (root / directory).rglob("*"):
+            if path.suffix.lower() in extensions:
+                occupied[path.stem.casefold()].add(path.relative_to(root))
     for old, new in pairs:
-        if not re.fullmatch(r"src/game/[A-Za-z]\w*\.c", old, re.ASCII) or old not in registered:
-            raise ValueError(f"not a registered top-level GAME source: {old}")
-        if not re.fullmatch(r"src/game/[a-z][a-z0-9]*(?:_[a-z0-9]+)*\.c", new):
-            raise ValueError(f"expected src/game/<lower_snake_case>.c: {new}")
-        stem = Path(new).stem
-        if (stem in occupied or (root / new).exists() or (root / new).with_suffix(".s").exists()
-                or (root / "build/game-integrated/us" / new).with_suffix(".o").exists()):
-            raise ValueError(f"duplicate source or occupied object name: {stem}")
-        occupied.add(stem)
+        if not re.fullmatch(GAME_DIRECTORY + r"[A-Za-z]\w*\.c", old, re.ASCII) or old not in registered:
+            raise ValueError(f"not a registered GAME code source: {old}")
+        if old == new or not re.fullmatch(GAME_DIRECTORY + COMPONENT + r"\.c", new):
+            raise ValueError(f"expected a new lower_snake_case C path under src/game outside data/: {new}")
+        source, target = Path(old), Path(new)
+        for parent in target.parents:
+            directory = root / parent
+            if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
+                raise ValueError(f"unsafe or symlinked destination directory: {parent}")
+        # A warm build may still have this exact unit's object at its old path.
+        own = set()
+        if source.name == target.name:
+            own = {source, source.with_suffix(".s"), GAME_BUILD / source.with_suffix(".o")}
+        taken = occupied[target.stem.casefold()]
+        if (taken - own or (root / target).exists() or (root / target.with_suffix(".s")).exists()
+                or (root / GAME_BUILD / target.with_suffix(".o")).exists()):
+            raise ValueError(f"duplicate source or occupied object name: {target.stem}")
+        taken.add(target)
     return moves
 
 
-def source_text(text: str, old: str, new: str, reference: str, assembly: list[str]) -> str:
+def source_text(text: str, old: str, new: str, reference: str, pragmas: list[tuple[str, str]]) -> str:
     """Only the review comment, maintained file references and pragma paths move."""
     header = f"Reviewed source unit: {old}"
     if (text.count("Reviewed source unit:") != 1 or f" * {header}" not in text.splitlines()
             or f" * Boundary evidence: {reference}" not in text.splitlines()):
         raise ValueError(f"stale source-unit header: {old}")
     text = text.replace(header, f"Reviewed source unit: {new}")
-    if len(re.findall(r"^\s*#pragma\s+GLOBAL_ASM\b", text, re.M)) != len(assembly):
+    if len(re.findall(r"^\s*#pragma\s+GLOBAL_ASM\b", text, re.M)) != len(pragmas):
         raise ValueError(f"unexpected GLOBAL_ASM inventory: {old}")
-    if assembly:
+    if pragmas:
         text = text.replace(old[:-2] + ".s", new[:-2] + ".s")
-        for symbol in assembly:
-            pragma = f'#pragma GLOBAL_ASM("asm/nonmatchings/{Path(old).stem}/{symbol}.s")'
+        for pragma, replacement in pragmas:
             if text.count(pragma) != 1:
-                raise ValueError(f"missing retained pragma for {symbol}")
-            text = text.replace(pragma, pragma.replace(f"/{Path(old).stem}/", f"/{Path(new).stem}/"))
+                raise ValueError(f"missing retained pragma: {pragma}")
+            text = text.replace(pragma, replacement)
     return text
 
 
@@ -78,16 +94,17 @@ def game_map(text: str, moves: dict[str, str], text_tails: dict[str, int]) -> st
             lines[index] = line[:entry.start(1)] + names[name] + line[entry.end(1):]
             if name in text_tails:
                 pending = name
-        elif selected.intersection(re.findall(r"\bgame/\w+", line.split("#", 1)[0])):
+        elif selected.intersection(re.findall(r"\bgame/[\w/]+", line.split("#", 1)[0])):
             raise ValueError(f"unexpected GAME map reference: {line.strip()}")
     if pending or seen != Counter(names.keys()):
         raise ValueError("expected one C map entry and any owned .text tail per selected source")
     return "".join(lines)
 
 
-def linker_script(text: str, placements: re.Pattern, stems: dict[str, str], owners: list[dict],
+def linker_script(text: str, placements: re.Pattern, moves: dict[str, str], owners: list[dict],
                   objects: set[str]) -> tuple[str, dict[str, str]]:
     """Cross-check every affected INFO placement against the independent ownership map."""
+    stems = {Path(old).stem: Path(new).stem for old, new in moves.items()}
     selected = stems.keys() | set(stems.values())
     expected = Counter()
     prefixes = {}
@@ -96,7 +113,7 @@ def linker_script(text: str, placements: re.Pattern, stems: dict[str, str], owne
             stem = Path(source).stem
             if stem not in selected:
                 continue
-            if source != f"src/game/{stem}.c" or stem not in stems:
+            if source not in moves:
                 raise ValueError(f"stale data owner: {source}")
             section = item["section"]
             expected[stem, int(item["address"], 0), section] += 1
@@ -126,7 +143,7 @@ def linker_script(text: str, placements: re.Pattern, stems: dict[str, str], owne
     return text, prefixes
 
 
-def make_objects(text: str, stems: dict[str, str], variable: str, expected: set[str], extension: str) -> str:
+def make_objects(text: str, moves: dict[str, str], variable: str, expected: set[str], extension: str) -> str:
     """Only rewrite the two explicit per-object lists, never arbitrary Make syntax."""
     matches = list(re.finditer(rf"^{variable} := (.*)$", text, re.M))
     if len(matches) != 1:
@@ -134,12 +151,13 @@ def make_objects(text: str, stems: dict[str, str], variable: str, expected: set[
     match = matches[0]
     items = match[1].split()
     names = {item.removesuffix(extension) for item in items if item.endswith(extension)}
-    if (len(names) != len(items) or names.intersection(stems) != expected
-            or names.intersection(stems.values())):
+    selected = {Path(name).name.casefold() for name in (*moves, *moves.values())}
+    found = {name for name in names if Path(name).name.casefold() in selected}
+    if len(names) != len(items) or found != expected:
         raise ValueError(f"inconsistent object list: {variable}")
-    if not expected:
+    if all(moves[name] == name for name in expected):
         return text
-    updated = " ".join(stems.get(name, name) + extension for name in (item.removesuffix(extension) for item in items))
+    updated = " ".join(moves.get(name, name) + extension for name in (item.removesuffix(extension) for item in items))
     return text[:match.start(1)] + updated + text[match.end(1):]
 
 
@@ -201,7 +219,7 @@ def build_inputs(root: Path, moves: dict[str, str], maintained: set[str],
     owners = data["owners"]["game"]
     objects = {stems.get(path.stem, path.stem) for path in (root / "src/game").rglob("*.c")}
     edits["config/game/us-rodata.ld"], prefixes = linker_script(
-        read("config/game/us-rodata.ld"), placements, stems, owners, objects)
+        read("config/game/us-rodata.ld"), placements, moves, owners, objects)
     for item in owners:
         sources = item["owner"].get("sources", [])
         sources[:] = [moves.get(source, source) for source in sources]
@@ -209,13 +227,18 @@ def build_inputs(root: Path, moves: dict[str, str], maintained: set[str],
     edits["config/game/us.yaml"] = game_map(read("config/game/us.yaml"), moves, text_tails)
     edits["config/type-audit-pinned.json"] = type_pins(read("config/type-audit-pinned.json"), moves)
     globals_file = "config/game/us-defined-globals.json"
-    edits[globals_file] = global_owners(read(globals_file), stems)
+    renamed = {old: new for old, new in stems.items() if old != new}
+    if renamed:
+        edits[globals_file] = global_owners(read(globals_file), renamed)
     make = make_objects(read("Makefile"), stems, "GAME_SPLIT_RODATA_OBJS", set(prefixes), ".o")
-    edits["Makefile"] = make_objects(make, stems, "GAME_MAINTAINED_ASM", maintained, "")
+    # Split selectors match basenames. The assembly rule builds a path relative to src/game/.
+    paths = {old.removeprefix("src/game/").removesuffix(".c"):
+             new.removeprefix("src/game/").removesuffix(".c") for old, new in moves.items()}
+    edits["Makefile"] = make_objects(make, paths, "GAME_MAINTAINED_ASM", maintained, "")
     layouts = "scripts/split_game_rodata.py"
     edits[layouts] = split_layouts(read(layouts), stems, prefixes)
     # These manifests contain exact source paths as string literals.
-    literal = re.compile(r"""(?<=["'])(src/game/\w+\.c)(?=["'])""")
+    literal = re.compile(r"""(?<=["'])(src/game/[\w/]+\.c)(?=["'])""")
     for path in ("config/matching-mechanisms.json", "scripts/game_element_names.py", "scripts/objdiff_data_targets.py"):
         text = read(path)
         if set(moves.values()).intersection(literal.findall(text)):

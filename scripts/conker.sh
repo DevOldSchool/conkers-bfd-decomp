@@ -234,7 +234,7 @@ After the raw base split map is available
       --us-end <offset> --evidence-kind <kind> --evidence-reference <reference>
                                  Register a separately reviewed source/object boundary.
   rename-source-units [--dry-run] --move <old.c> <new.c> [--move <old.c> <new.c>...]
-                                 Rename reviewed US GAME files together, preserving every boundary.
+                                 Move or rename reviewed US GAME files together, preserving every boundary.
   withdraw-source-unit --source <path>
                                  Withdraw a raw game boundary while retaining function work.
   split-source-unit --source <path> --new-source <path> --us-split <offset>

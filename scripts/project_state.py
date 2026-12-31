@@ -3938,19 +3938,21 @@ def apply_source_renames(pairs: list[tuple[str, str]], *, dry_run: bool) -> None
                     raise ProjectStateError(f"gap in maintained assembly: {old}")
                 text_tails[mapped] = stop
         path = ROOT / old
-        assembly = []
+        pragmas = []
         if unit["integration"] == "mixed":
             if any(entry["regions"]["us"]["state"] != "original_asm" for entry in members):
                 raise ProjectStateError(f"cannot move unfinished or partially mixed unit: {old}")
-            maintained.add(path.stem)
-            assembly = [entry["regions"]["us"]["symbol"] for entry in members]
+            maintained.add(mapped.removeprefix("game/"))
+            for entry in members:
+                symbol = entry["regions"]["us"]["symbol"]
+                pragmas.append((global_asm_pragma(old, symbol), global_asm_pragma(new, symbol)))
             edits[(ROOT / new).with_suffix(".s")] = path.with_suffix(".s").read_bytes()
             edits[path.with_suffix(".s")] = None
         elif path.with_suffix(".s").exists():
             raise ProjectStateError(f"unexpected assembly sibling for {old}")
         text = path.read_bytes().decode("utf-8")
         reference = unit["boundary_evidence"]["us"]["reference"]
-        edits[ROOT / new] = rename.source_text(text, old, new, reference, assembly).encode("utf-8")
+        edits[ROOT / new] = rename.source_text(text, old, new, reference, pragmas).encode("utf-8")
         edits[path] = None
         unit["source"] = new
         affected.extend(unit["functions"])
@@ -3969,7 +3971,13 @@ def apply_source_renames(pairs: list[tuple[str, str]], *, dry_run: bool) -> None
             raise ProjectStateError(f"refusing symlinked rename path: {path}")
     if not dry_run:
         snapshots = {path: path.read_bytes() if path.exists() else None for path in paths}
+        parents = {parent for path in paths for parent in path.parents}
+        missing = [parent for parent in parents if not parent.exists()]
+        created = []
         try:
+            for directory in sorted(missing, key=lambda p: len(p.parts)):
+                directory.mkdir()
+                created.append(directory)
             for path, content in edits.items():
                 if content is None:
                     path.unlink()
@@ -3985,6 +3993,8 @@ def apply_source_renames(pairs: list[tuple[str, str]], *, dry_run: bool) -> None
                     path.unlink(missing_ok=True)
                 else:
                     path.write_bytes(snapshot)
+            for directory in reversed(created):
+                directory.rmdir()
             raise
 
     for old, new in moves.items():
