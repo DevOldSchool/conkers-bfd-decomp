@@ -3907,6 +3907,7 @@ def apply_source_renames(pairs: list[tuple[str, str]], *, dry_run: bool) -> None
     origin = int(overlays["overlays"]["game"]["vram"], 0)
     _, code_end = validate_code_ranges(overlays)["game"]["us"]
     maintained: set[str] = set()
+    text_tails: dict[str, int] = {}
     edits: dict[Path, bytes | None] = {}
     affected = []
     for old, new in moves.items():
@@ -3926,8 +3927,15 @@ def apply_source_renames(pairs: list[tuple[str, str]], *, dry_run: bool) -> None
                 or addresses != sorted(set(addresses)) or addresses[0] != start or addresses[-1] >= end):
             raise ProjectStateError(f"inconsistent member inventory or range for {old}")
         for entry, address, limit in zip(members, addresses, [*addresses[1:], end]):
-            if address + entry["regions"]["us"].get("size_bytes", 0) > limit:
+            stop = address + entry["regions"]["us"].get("size_bytes", 0)
+            if stop > limit:
                 raise ProjectStateError(f"member exceeds its span in {old}: {entry['symbol']}")
+            # Maintained routines must cover the unit up to its end or the
+            # start of its reviewed .text data tail, with no internal gaps.
+            if unit["integration"] == "mixed" and stop < limit:
+                if limit != end or stop <= address or stop % 4:
+                    raise ProjectStateError(f"gap in maintained assembly: {old}")
+                text_tails[mapped] = stop
         path = ROOT / old
         assembly = []
         if unit["integration"] == "mixed":
@@ -3946,7 +3954,8 @@ def apply_source_renames(pairs: list[tuple[str, str]], *, dry_run: bool) -> None
         unit["source"] = new
         affected.extend(unit["functions"])
 
-    inputs = rename.build_inputs(ROOT, moves, maintained, game_placement_pattern(None, r"\.(?:rodata[\w.]*|data)"))
+    inputs = rename.build_inputs(
+        ROOT, moves, maintained, text_tails, game_placement_pattern(None, r"\.(?:rodata[\w.]*|data)"))
     edits.update({path: text.encode("utf-8") for path, text in inputs.items()})
     function_data = load_json(FUNCTIONS_FILE)
     for entry in function_data["functions"]:

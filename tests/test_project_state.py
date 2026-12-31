@@ -3197,7 +3197,7 @@ class GameInventoryTests(unittest.TestCase):
         (self.root / "config/game/us-rodata.ld").write_text(
             "    .game_rodata_abc_0 0x800A0000 (INFO) : SUBALIGN(4) { *first.o(.rodata.abc_0) }\n"
             "    .game_rodata_second_data 0x800A0100 (INFO) : SUBALIGN(4)\n    {\n        *second.o(.data)\n    }\n"
-            'ASSERT(SIZEOF(.game_rodata_abc_0) == 0x4, "first literal")\n'
+            'ASSERT(SIZEOF(.game_rodata_abc_0) == 0x4,\n       "first literal")\n'
             "__game_rodata_abc_0_base = ADDR(.game_rodata_abc_0);\n")
         (self.root / "scripts/split_game_rodata.py").write_text(
             "SPLITS = {\n    ('first', 'abc'): (0x10, [(0, 4)]),\n}\n")
@@ -3235,6 +3235,7 @@ class GameInventoryTests(unittest.TestCase):
         self.assertIn("[0x0, c, game/view_matrix]", (self.root / "config/game/us.yaml").read_text())
         self.assertIn("[0x10, c, game/actor_sounds]", (self.root / "config/game/us.yaml").read_text())
         script = (self.root / "config/game/us-rodata.ld").read_text()
+        self.assertIn("\"view_matrix literal\"", script)
         self.assertIn("*view_matrix.o(.rodata.abc_0)", script)
         self.assertIn("*actor_sounds.o(.data)", script)
         self.assertIn("__game_rodata_abc_0_base = ADDR(.game_rodata_abc_0);", script)
@@ -3273,6 +3274,7 @@ class GameInventoryTests(unittest.TestCase):
             ("config/game/us.yaml", "[0x10, c", "[0x0, c"),
             ("config/game/us.yaml", "[0x20, asm]", "[0x20, c, game/first]"),
             ("config/game/us-rodata.ld", "first.o", "absent.o"),
+            ("scripts/game_element_names.py", "src/game/first.c", "src/game/view_matrix.c"),
             ("config/data/us.json", "0x800A0100", "0x800A0104"),
             ("scripts/split_game_rodata.py", "'abc'", "'def'"),
             ("Makefile", "first.o", "wrong.o"),
@@ -3336,7 +3338,22 @@ class GameInventoryTests(unittest.TestCase):
                         + project_state.global_asm_pragma(old, "func_15000010") + "\n")
         body = b"/* historical src/game/second.s */\n"
         (self.root / old).with_suffix(".s").write_bytes(body)
+        game_map = self.root / "config/game/us.yaml"
+        owner = "      - [0x10, c, game/second]\n"
+        tail = ("      # second.o links the whole .text\n"
+                "      - {start: 0x18, type: .data, name: game/second, "
+                "linker_section_order: .text, linker_section: .text}\n")
+        original = game_map.read_text()
+        for wrong in ("", tail * 2, tail.replace("0x18", "0x14"), tail.replace("game/second", "game/first"),
+                      tail.replace("linker_section: .text", "linker_section: .data")):
+            game_map.write_text(original.replace(owner, owner + wrong))
+            before = self.merge_snapshot()
+            with self.subTest(tail=wrong), self.assertRaises(project_state.ProjectStateError):
+                self.run_rename(moves)
+            self.assertEqual(before, self.merge_snapshot())
+        game_map.write_text(original.replace(owner, owner + tail))
         self.run_rename(moves)
+        self.assertIn((owner + tail).replace("second", "actor_sounds"), game_map.read_text())
         self.assertEqual(body, (self.root / new).with_suffix(".s").read_bytes())
         self.assertFalse((self.root / old).with_suffix(".s").exists())
         self.assertIn(project_state.global_asm_pragma(new, "func_15000010"), (self.root / new).read_text())

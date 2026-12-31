@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 import re
 
+from objdiff_original_asm import OWNED_TEXT_TAIL
+
 
 def check_moves(root: Path, pairs: list[tuple[str, str]], registered: set[str]) -> dict[str, str]:
     """Require fresh, one-to-one object names even on a case-insensitive host."""
@@ -49,21 +51,38 @@ def source_text(text: str, old: str, new: str, reference: str, assembly: list[st
     return text
 
 
-def game_map(text: str, moves: dict[str, str]) -> str:
-    """Keep offsets, formatting and unrelated map entries byte-for-byte."""
+def game_map(text: str, moves: dict[str, str], text_tails: dict[str, int]) -> str:
+    """Rename code and any owned .text tail, retaining all original split offsets."""
     names = {old[4:-2]: new[4:-2] for old, new in moves.items()}
+    stems = {Path(old).stem: Path(new).stem for old, new in moves.items()}
+    selected = names.keys() | set(names.values())
+    entries = re.compile(r"\s*-\s*\[0x[\da-fA-F]+,\s*c,\s*([\w/]+)\s*\]\s*")
+    lines = text.splitlines(keepends=True)
     seen = Counter()
-
-    def replace(match: re.Match) -> str:
-        name = match[2]
-        if name in names:
+    pending = None
+    for index, line in enumerate(lines):
+        if not line.strip() or line.lstrip().startswith("#"):
+            lines[index] = re.sub(r"\b(\w+)(?=\.o\b)", lambda m: stems.get(m[1], m[1]), line)
+            continue
+        if pending:
+            tail = OWNED_TEXT_TAIL.fullmatch(line)
+            if not tail or tail[2] != pending or int(tail[1], 16) != text_tails[pending]:
+                raise ValueError(f"missing or inconsistent .text data tail for {pending}")
+            lines[index] = line[:tail.start(2)] + names[pending] + line[tail.end(2):]
+            pending = None
+            continue
+        entry = entries.fullmatch(line)
+        if entry and entry[1] in names:
+            name = entry[1]
             seen[name] += 1
-        return match[1] + names.get(name, name)
-
-    result = re.sub(r"^([ \t]*-[ \t]*\[0x[\da-fA-F]+,\s*c,\s*)([\w/]+)(?=\s*\]\s*$)", replace, text, flags=re.M)
-    if seen != Counter(names.keys()):
-        raise ValueError("expected one simple C map entry per selected source")
-    return result
+            lines[index] = line[:entry.start(1)] + names[name] + line[entry.end(1):]
+            if name in text_tails:
+                pending = name
+        elif selected.intersection(re.findall(r"\bgame/\w+", line.split("#", 1)[0])):
+            raise ValueError(f"unexpected GAME map reference: {line.strip()}")
+    if pending or seen != Counter(names.keys()):
+        raise ValueError("expected one C map entry and any owned .text tail per selected source")
+    return "".join(lines)
 
 
 def linker_script(text: str, placements: re.Pattern, stems: dict[str, str], owners: list[dict],
@@ -102,7 +121,8 @@ def linker_script(text: str, placements: re.Pattern, stems: dict[str, str], owne
         return match[1] + stems.get(match[2], match[2])
 
     text = re.sub(r'(\*)(\w+)(?=\.o\()', replace, text)
-    text = re.sub(r'(^ASSERT\(SIZEOF\(\.game_rodata_\w+\)[^"\n]*")(\w+)(?= )', replace, text, flags=re.M)
+    text = re.sub(r'(^ASSERT\(SIZEOF\(\.game_rodata_\w+\)[^"\n]*(?:\n[ \t]*)?")(\w+)(?= )',
+                  replace, text, flags=re.M)
     return text, prefixes
 
 
@@ -167,7 +187,7 @@ def global_owners(text: str, stems: dict[str, str]) -> str:
 
 
 def build_inputs(root: Path, moves: dict[str, str], maintained: set[str],
-                 placements: re.Pattern) -> dict[Path, str]:
+                 text_tails: dict[str, int], placements: re.Pattern) -> dict[Path, str]:
     """Prepare and validate the metadata changes before writing any file."""
     stems = {Path(old).stem: Path(new).stem for old, new in moves.items()}
     edits = {}
@@ -186,7 +206,7 @@ def build_inputs(root: Path, moves: dict[str, str], maintained: set[str],
         sources = item["owner"].get("sources", [])
         sources[:] = [moves.get(source, source) for source in sources]
     edits["config/data/us.json"] = json.dumps(data, indent=2) + "\n"
-    edits["config/game/us.yaml"] = game_map(read("config/game/us.yaml"), moves)
+    edits["config/game/us.yaml"] = game_map(read("config/game/us.yaml"), moves, text_tails)
     edits["config/type-audit-pinned.json"] = type_pins(read("config/type-audit-pinned.json"), moves)
     globals_file = "config/game/us-defined-globals.json"
     edits[globals_file] = global_owners(read(globals_file), stems)
@@ -195,6 +215,10 @@ def build_inputs(root: Path, moves: dict[str, str], maintained: set[str],
     layouts = "scripts/split_game_rodata.py"
     edits[layouts] = split_layouts(read(layouts), stems, prefixes)
     # These manifests contain exact source paths as string literals.
+    literal = re.compile(r"""(?<=["'])(src/game/\w+\.c)(?=["'])""")
     for path in ("config/matching-mechanisms.json", "scripts/game_element_names.py", "scripts/objdiff_data_targets.py"):
-        edits[path] = re.sub(r"""(?<=["'])(src/game/\w+\.c)(?=["'])""", lambda m: moves.get(m[1], m[1]), read(path))
+        text = read(path)
+        if set(moves.values()).intersection(literal.findall(text)):
+            raise ValueError(f"stale destination path in {path}")
+        edits[path] = literal.sub(lambda m: moves.get(m[1], m[1]), text)
     return {root / path: text for path, text in edits.items() if text != original[path]}

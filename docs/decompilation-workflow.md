@@ -446,7 +446,9 @@ Review the plan, then remove `--dry-run` to apply it. Use fresh snake_case
 basenames. The command refuses duplicate or occupied object names, ambiguous
 maps and conflicting data selectors. It updates the source comments, member
 and unit paths, map, ownership records, type pins and object lists together.
-A maintained assembly sibling moves unchanged. The linker keeps its original
+A maintained assembly sibling moves unchanged. If its text ends in a mapped
+data table, the second map entry must name the same unit at the end of the
+last routine. Both entries move together. The linker keeps its original
 section names, split offsets and base symbols. A failed validation or progress
 render restores the prior files.
 
