@@ -36,7 +36,7 @@ by [memory_set_limits](../../../src/main/init_3930.c) to the
 [decoder](../../../src/main/init_6240.s). At `0x8000625C` the third
 argument becomes the base of the decoding tables.
 [Collision setup](../../../src/game/game_305D0.c) and the
-[visibility routine](../../../src/game/visibility_triangle_filter.s) show the second
+[visibility routine](../../../src/game/rendering/visibility_triangle_filter.s) show the second
 use of that memory. The assembly keeps its address labels.
 
 | Was | Name | Evidence |

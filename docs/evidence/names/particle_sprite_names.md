@@ -69,7 +69,7 @@ field in one profile can carry an opacity step in another.
 
 ## Emitter requests
 
-The cutscene route is in [cutscene_events.c](../../../src/game/cutscene_events.c).
+The cutscene route is in [cutscene_events.c](../../../src/game/cutscenes/cutscene_events.c).
 These names describe the requests. A request can fail to allocate.
 The impact pair retains the existing uninitialized read on the path
 that takes a pointer to the actor position. Only the second request
@@ -95,7 +95,7 @@ has an unambiguous kind on that path.
 
 ## Texture upload and projection
 
-The [texture loader](../../../src/game/sprite_drawing.c) resolves the
+The [texture loader](../../../src/game/rendering/sprite_drawing.c) resolves the
 image before emitting the load and render tiles. Its callers in
 [game_16EE20.c](../../../src/game/game_16EE20.c) distinguish the
 tile offsets from the flags that control wrapping. Compare the
@@ -135,7 +135,7 @@ shared scratch values run from the horizontal scale through the height.
 Follow the reset in effect_draw_layer, the comparisons before
 gDPSetEnvColor and gDPSetPrimColor in
 [game_16EE20.c](../../../src/game/game_16EE20.c) and the reads in
-[the upright sprite renderer](../../../src/game/upright_sprite_draw.s).
+[the upright sprite renderer](../../../src/game/rendering/upright_sprite_draw.s).
 That routine reads some cache words as halfwords. Their declarations
 and its original address operands are unchanged. The cached image
 and frame can be shared by several draws in one class.

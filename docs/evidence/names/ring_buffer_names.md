@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The ring buffer routines](../../../src/game/hud_layouts_and_ring_buffer.c) keep the storage address, byte capacity, read position and write position at offsets 0, 4, 8 and 12. The two positions start equal. A write that would catch the reader is rejected.
+[The ring buffer routines](../../../src/game/ui/hud_layouts_and_ring_buffer.c) keep the storage address, byte capacity, read position and write position at offsets 0, 4, 8 and 12. The two positions start equal. A write that would catch the reader is rejected.
 
 ## Byte transfers
 

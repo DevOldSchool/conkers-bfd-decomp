@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [timer constructors](../../../src/game/timed_effects.c) reserve
+The [timer constructors](../../../src/game/effects/timed_effects.c) reserve
 0x28 bytes plus the caller's extra space. Flags select effect type
 0x23 or 0x5F, and both types have the same timer and draw setup.
 [effect_create](../../../src/game/game_1944C0.c) gets the event key as

@@ -4,14 +4,14 @@
 
 These US names await review.
 
-[Camera shake effects](../../../src/game/camera_shake_effect.c)
+[Camera shake effects](../../../src/game/camera/camera_shake_effect.c)
 allocate effect class 0x39 with a 0x68-byte prefix. The
 0x38-byte descriptor starts at 0x10. It carries the view, two
 callback indices and four vectors. Vectors 0 and 1 give the
 translation and rotation amplitudes. The componentwise phase
 increments are in vectors 2 and 3.
 
-[Camera matrices](../../../src/game/camera_view_animation.c)
+[Camera matrices](../../../src/game/camera/camera_view_animation.c)
 consume the resulting translation and rotation separately.
 The sky uses the angular vector. The camera code also has a
 separate gCameraShakes array.
@@ -21,7 +21,7 @@ separate gCameraShakes array.
 Bit 0 enables the duration check. Bit 1 requests a stop at
 a change in the phase comparison with pi. Bit 2 permits the
 optional distance scale callback. For instance,
-[gunfire](../../../src/game/actor_gunfire.c) sets flags to
+[gunfire](../../../src/game/weapons/actor_gunfire.c) sets flags to
 4 but has both callback indices at -1. With an envelope,
 the second set of velocities is stored and read in order
 1, 0, 3, 2. The two permutations cancel.
@@ -40,8 +40,8 @@ the second set of velocities is stored and read in order
 ## Distance and event 27
 
 [Event 27](../../../src/game/game_CA630.c) uses
-[three zone slots](../../../src/game/event_27_zone_burst.c)
-written by [the zone callback](../../../src/game/zone_effect_setup.c).
+[three zone slots](../../../src/game/events/event_27_zone_burst.c)
+written by [the zone callback](../../../src/game/zones/zone_effect_setup.c).
 The spread packet starts with four halfwords of angle data.
 The fields after those match ParticleSpreadConfig.
 The shake uses the unadjusted center of slot zero, while the

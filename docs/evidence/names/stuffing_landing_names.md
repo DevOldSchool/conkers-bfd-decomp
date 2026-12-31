@@ -13,8 +13,8 @@ those profiles reaches the same sprite constructor directly.
 
 ## Stuffing
 
-[The producer](../../../src/game/attached_gun_and_stuffing.c) passes the address
-of the first halfword. [The consumer](../../../src/game/particle_spread_and_emission.c)
+[The producer](../../../src/game/weapons/attached_gun_and_stuffing.c) passes the address
+of the first halfword. [The consumer](../../../src/game/effects/particle_spread_and_emission.c)
 reads ten plus a draw modulo five for the count. The two records
 differ in the signedness of the alpha range byte. The stored value
 is 65 and the read is unsigned. The velocity uses a random byte
@@ -32,7 +32,7 @@ first word as the damping factor.
 
 ## Landing
 
-[Sprite update](../../../src/game/sprite_effects.c) saves the
+[Sprite update](../../../src/game/effects/sprite_effects.c) saves the
 previous position before moving the sprite. The ground check
 uses its Y value with the current X and Z. The lower end of the
 query is the new Y minus 0.060000002 times the half height.

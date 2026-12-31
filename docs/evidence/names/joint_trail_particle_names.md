@@ -4,8 +4,8 @@
 
 These US names await review.
 
-[Joint trail creation](../../../src/game/joint_trails.c) requests 0x60 bytes
-of state and 0x24 per point. In the [trail tables](../../../src/game/trail_effects.c)
+[Joint trail creation](../../../src/game/effects/trails/joint_trails.c) requests 0x60 bytes
+of state and 0x24 per point. In the [trail tables](../../../src/game/effects/trails/trail_effects.c)
 it selects row 3 for particle motion, emission and drawing, with set 4 for
 events and release.
 

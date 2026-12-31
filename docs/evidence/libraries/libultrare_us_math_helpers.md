@@ -44,7 +44,7 @@ overlay target's format; this does not claim to regenerate the data asset.
 ## Historical power candidates
 
 The trials below predate the full-span match of `func_1504A400` in
-[`src/game/math_pow.c`](../../../src/game/math_pow.c). The canonical
+[`src/game/math/math_pow.c`](../../../src/game/math/math_pow.c). The canonical
 map now links that completed C unit over all 480 bytes. The obsolete disabled
 `src/libultrare/gu/powf.c` candidate was removed during source-tree cleanup;
 its unsuccessful trials remain documented here as historical evidence.

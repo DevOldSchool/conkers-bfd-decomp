@@ -100,7 +100,7 @@ code immediate for these IDs. This lane added (`research/`):
   vertex coordinates.
 - GAME code immediates (`addiu`/`ori`/`slti` with an ID or ID +/- 1): none for
   any run base; isolated hits are stack offsets and coordinates
-  (`func_1500EBC4`, `src/game/level_init_barn_outside.c`).
+  (`func_1500EBC4`, `src/game/levels/level_init_barn_outside.c`).
 - The timer renderer `func_150938BC` forms `4525 + remainder`; 4522 and 4524
   are inside its conservative range but are not 16x32 IA4 images
   (`us_texture_remaining_consumers.md`).

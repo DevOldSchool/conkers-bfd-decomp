@@ -44,14 +44,14 @@ class NamingProgressTests(unittest.TestCase):
             unit("src/game/game_13D350.c"),
             unit("src/game/effects/game_ab123.c"),
             unit("src/game/effects/light.c"),
-            unit("src/game/game_main_loop.c"),
-            dict(unit("src/game/matrix_identity.c"), integration="mixed", functions=["a", "b"]),
-            unit("src/game/reins.c", "eu"),
+            unit("src/game/system/game_main_loop.c"),
+            dict(unit("src/game/math/matrix_identity.c"), integration="mixed", functions=["a", "b"]),
+            unit("src/game/effects/actors/reins.c", "eu"),
             unit("src/main/game_12345.c"),
             unit("src/debugger/display.c"),
         ]
         self.assertEqual({"named": 3, "total": 5}, naming_progress.count_game_files(units))
-        units[0]["source"] = "src/game/sky_render.c"
+        units[0]["source"] = "src/game/rendering/sky_render.c"
         self.assertEqual({"named": 4, "total": 5}, naming_progress.count_game_files(units))
 
     def test_globals_count_symbol_files_and_code_once_per_address(self):

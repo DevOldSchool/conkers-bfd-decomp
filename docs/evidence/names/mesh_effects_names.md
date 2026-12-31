@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [mesh allocator and dispatch tables](../../../src/game/mesh_effects.c)
+The [mesh allocator and dispatch tables](../../../src/game/effects/mesh_effects.c)
 connect the request to a model, two vertex buffers for each view,
 and a payload after the buffers. The display list follows the
 draw callback only if that callback returns nonzero. The render
@@ -25,9 +25,9 @@ bodies. They leave the calling conventions intact.
 
 ## The swinging lamp
 
-[Lamp creation](../../../src/game/swinging_lamp.c) pairs model 427
+[Lamp creation](../../../src/game/effects/scenery/swinging_lamp.c) pairs model 427
 with update 0 and draw 1. Model 428 has update 1 and draw 4.
-Both carry a 0x24 byte state. The [cutscene calls](../../../src/game/cutscene_events.c)
+Both carry a 0x24 byte state. The [cutscene calls](../../../src/game/cutscenes/cutscene_events.c)
 supply the event payload and distinguish the two operations.
 
 | Was | Name | Evidence |
@@ -46,9 +46,9 @@ supply the event payload and distinguish the two operations.
 
 ## Nine animated patches
 
-[Case 12](../../../src/game/cutscene_events.c) and
+[Case 12](../../../src/game/cutscenes/cutscene_events.c) and
 [native effect 43](../../../src/game/game_CA630.c) both reach the
-[guarded call](../../../src/game/patch_drips_fade_and_flash.c). The [flag](../../../src/game/data/game_data_80088980.c)
+[guarded call](../../../src/game/effects/patch_drips_fade_and_flash.c). The [flag](../../../src/game/data/game_data_80088980.c)
 records the attempt even if the allocation or size check fails.
 The names describe the geometry without assigning a material.
 
@@ -64,9 +64,9 @@ The names describe the geometry without assigning a material.
 
 ## W2 Lab
 
-[The level initializer](../../../src/game/level_init_lab.c) creates six
+[The level initializer](../../../src/game/levels/level_init_lab.c) creates six
 models. For entries 0, 2 and 5 it also requests a mesh and a light.
-The [two swing paths](../../../src/game/lab_swing.c) start with the
+The [two swing paths](../../../src/game/effects/scenery/lab_swing.c) start with the
 same values. Light update 22 follows the model tilt.
 
 | Was | Name | Evidence |
@@ -77,9 +77,9 @@ same values. Light update 22 follows the model tilt.
 
 ## Vehicle attachments
 
-[Vehicle setup](../../../src/game/actor_start_effects.c) groups the mesh
+[Vehicle setup](../../../src/game/effects/actor_start_effects.c) groups the mesh
 with the engine, tracks, smoke and joint lights. The
-[mesh and sound callbacks](../../../src/game/vehicle_and_projectile_effects.c)
+[mesh and sound callbacks](../../../src/game/weapons/vehicle_and_projectile_effects.c)
 read the same actor. The sound key packs motion in the low
 seven bits, a rising flag in bit 7, volume in the next byte and
 a twelve bit countdown starting at bit 16.
@@ -101,11 +101,11 @@ a twelve bit countdown starting at bit 16.
 
 ## Death fragments
 
-[The death switch](../../../src/game/player_death_and_respawn.c) selects by actor
-ID. The [fragment code](../../../src/game/vehicle_and_projectile_effects.c) passes its
-first packet to [the angle spread](../../../src/game/particle_spread_and_emission.c).
+[The death switch](../../../src/game/players/player_death_and_respawn.c) selects by actor
+ID. The [fragment code](../../../src/game/weapons/vehicle_and_projectile_effects.c) passes its
+first packet to [the angle spread](../../../src/game/effects/particle_spread_and_emission.c).
 The following packets use model update 13 and ground callback 12
-from the [model tables](../../../src/game/model_effects.c).
+from the [model tables](../../../src/game/effects/model_effects.c).
 In the data names the two digits after Fragment denote a
 hexadecimal model index. The targets are points in joint space.
 The code subtracts the transformed origin to obtain a velocity.

@@ -12,7 +12,7 @@ inside a retained routine, so the US GAME map marks it as
 
 ## Triangle loops
 
-In [the surface tests](../../../src/game/collision_surfaces.s), the path
+In [the surface tests](../../../src/game/collision/collision_surfaces.s), the path
 that visits all triangles saves its caller's return address in
 $f15 and puts the loop address in $ra before testing a triangle.
 
@@ -22,7 +22,7 @@ $f15 and puts the loop address in $ra before testing a triangle.
 
 ## Wave results
 
-The [vertex normal loop](../../../src/game/vertex_waves.s) puts the return
+The [vertex normal loop](../../../src/game/rendering/vertex_waves.s) puts the return
 address in $v0 and jumps to the byte-angle cosine routine. The sine
 steps use a quarter-turn shift. The two direction results and the two
 tilt results give the normal components.
@@ -38,7 +38,7 @@ tilt results give the normal components.
 
 ## Push-out and ledge hooks
 
-[The collision routines](../../../src/game/actor_triangle_push_and_ledge.s) share a stack
+[The collision routines](../../../src/game/collision/actor_triangle_push_and_ledge.s) share a stack
 frame layout. The ledge search at 0x150AC3E4 and the push-out entry
 at 0x150AB1F0 use different triangle tests in the same slot.
 

@@ -8,19 +8,19 @@ IDs have distinct uses.
 
 ## Reading the playback loop
 
-1. [cutscene_start](../../../src/game/cutscene_tracks.c) reads the path points,
+1. [cutscene_start](../../../src/game/cutscenes/cutscene_tracks.c) reads the path points,
    keys, event records and strings. It builds per-track distance tables
    and prepares the actors and placed objects.
-2. [cutscene_run_events](../../../src/game/cutscene_events.c) queues records in
+2. [cutscene_run_events](../../../src/game/cutscenes/cutscene_events.c) queues records in
    the interval after the previous time through the current time. Its
    first pass selects kind `0x11`. The path update uses those selections.
    The second pass handles the other kinds.
-3. Each [queue entry](../../../src/game/cutscene_events.c) holds the address of
+3. Each [queue entry](../../../src/game/cutscenes/cutscene_events.c) holds the address of
    a record, its time, the track and the record index. Insertion puts a
    new record before an existing record at the same time. A full queue is
    dispatched and cleared, and that call returns without adding the new
    record.
-4. [cutscene_end](../../../src/game/cutscene_tracks.c) restores expressions and
+4. [cutscene_end](../../../src/game/cutscenes/cutscene_tracks.c) restores expressions and
    closes text boxes. It can continue into another scene, including one
    in a different level. State 2 keeps the original scene identity.
 
@@ -36,9 +36,9 @@ several event kinds.
 
 ## Cutscene setup and playback
 
-The [script interface](../../../src/game/event_cutscene.c) queues the next
+The [script interface](../../../src/game/events/event_cutscene.c) queues the next
 scene and reads the initial index and skip result. A separate
-[setup table](../../../src/game/cutscene_spawn_binding.c) has one entry. The existing
+[setup table](../../../src/game/cutscenes/cutscene_spawn_binding.c) has one entry. The existing
 [placement evidence](../data-layout/game_unread_data.md) describes the
 limits of its source-unit attribution.
 
@@ -80,7 +80,7 @@ The [reviewed global](../data-layout/game_unit_defined_globals.md) at
 name also appears in the [link manifest](../../../config/game/us-defined-globals.json).
 The address, size and defining unit are unchanged.
 
-The [curve routine](../../../src/game/cutscene_tracks.c) measures geometric
+The [curve routine](../../../src/game/cutscenes/cutscene_tracks.c) measures geometric
 distance. The track keys are timed separately. Four coefficient vectors,
 a table of cumulative point distances and a 101-float sample table serve
 different roles. The first byte at offset 0x3C caches a segment index.
@@ -160,7 +160,7 @@ objects found disabled are added by the respective setup helpers.
 
 ## Event queue and dispatch
 
-[Event records](../../../src/game/cutscene_events.c) are eight bytes each and
+[Event records](../../../src/game/cutscenes/cutscene_events.c) are eight bytes each and
 the queue entries are twelve. The selection table stores record indices,
 with 0xFF for no selection. The empty callback after path measurement
 retains its address name.
@@ -181,7 +181,7 @@ retains its address name.
 
 ## Text boxes
 
-The [constructor](../../../src/game/text_box_creation.c) selects a text bank or
+The [constructor](../../../src/game/ui/text_box_creation.c) selects a text bank or
 a direct descriptor. [The type 0x51 update](../../../src/game/game_197F20.c)
 advances `messageIndex` and compares it with the descriptor count.
 `textSource` selects the message source. The scale changes by

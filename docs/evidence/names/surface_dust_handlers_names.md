@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The actor event](../../../src/game/actor_animation_events.c) forwards the current actor and an event parameter. [The dispatcher](../../../src/game/actor_surface_effect.c) uses the actor's model index and ground material. It does not read that parameter. Material kind 5 selects slot 2 only in LEVEL_W1_DINO_ARENA. Kind 6 selects slot 3 and everything else selects slot 1. Both tables leave slots 1 and 3 empty.
+[The actor event](../../../src/game/animation/actor_animation_events.c) forwards the current actor and an event parameter. [The dispatcher](../../../src/game/effects/ground/actor_surface_effect.c) uses the actor's model index and ground material. It does not read that parameter. Material kind 5 selects slot 2 only in LEVEL_W1_DINO_ARENA. Kind 6 selects slot 3 and everything else selects slot 1. Both tables leave slots 1 and 3 empty.
 
 The row lookup reads the same byte as [Actor.id](../../../include/types.h). The record here contains only the prefix needed for that read.
 

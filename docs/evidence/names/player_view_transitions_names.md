@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[player_die](../../../src/game/player_death_and_respawn.c) stores its selector in actor extension byte 0x121. During an existing death it only accepts type 9, and only when the stored type differs. The stage is the byte before it. [Actor query 0xE3](../../../src/game/game_C4DC0.c) returns a separate shared value.
+[player_die](../../../src/game/players/player_death_and_respawn.c) stores its selector in actor extension byte 0x121. During an existing death it only accepts type 9, and only when the stored type differs. The stage is the byte before it. [Actor query 0xE3](../../../src/game/game_C4DC0.c) returns a separate shared value.
 
-The [camera](../../../src/game/camera/camera_camera.c) uses the Y coordinate of the actor point as a spring target for lookAt.y. gLevel is a 32-bit value at 0x800BE9F0. The signed halfword at offset two in the big-endian image also reaches [task_start_level_list](../../../src/game/task_scripts.c).
+The [camera](../../../src/game/camera/camera_camera.c) uses the Y coordinate of the actor point as a spring target for lookAt.y. gLevel is a 32-bit value at 0x800BE9F0. The signed halfword at offset two in the big-endian image also reaches [task_start_level_list](../../../src/game/events/task_scripts.c).
 
 The local extension view agrees with [ActorExtension](../../../include/types.h) at 0x46 (bitten), 0x120 (deathStage), 0x121 (deathType) and 0x1AC (onFire). The fire flag selects script value 2 before the type-specific switch, which can replace that value.
 

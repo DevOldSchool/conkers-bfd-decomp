@@ -17,6 +17,8 @@ matches the work you intend to do.
 
 ## Code decompilation
 
+- The [GAME source guide](../src/game/README.md) groups the US files by subsystem.
+  The [filename index](evidence/names/game_source_files.md) maps previous names to current paths.
 - [Decompilation workflow](decompilation-workflow.md) is the command guide for
   changing matched C, sharing types and prototypes, running focused diffs,
   registering and integrating source units, and verifying a batch.

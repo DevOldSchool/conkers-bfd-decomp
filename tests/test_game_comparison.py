@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import diff
 import layout_check
 import linked_aliases
+import list_integrated_sources
 import project_state
 import rom_span
 from candidate_tables import Object32
@@ -844,13 +845,20 @@ class GameComparisonTests(unittest.TestCase):
                 result = linked_aliases.game_rodata_split_placements(root, source, 0x10)
                 self.assertEqual(result is not None, accepted)
 
+    def game_sources_by_stem(self):
+        sources = list_integrated_sources.mapped_sources("us", overlay="game")
+        by_stem = {Path(source).stem: source for source in sources}
+        self.assertEqual(len(by_stem), len(sources))
+        return by_stem
+
     def test_repository_split_rodata_placements_cover_each_layout(self):
         import split_game_rodata
 
         root = Path(__file__).resolve().parents[1]
+        sources = self.game_sources_by_stem()
         for stem, (extent, ranges) in split_game_rodata.LAYOUTS.items():
             with self.subTest(stem=stem):
-                placements = linked_aliases.game_rodata_split_placements(root, f"src/game/{stem}.c", extent)
+                placements = linked_aliases.game_rodata_split_placements(root, sources[stem], extent)
                 self.assertEqual([(item[0], item[1]) for item in ranges],
                                  [(offset, size) for _, _, size, offset in placements])
 
@@ -1027,9 +1035,10 @@ class GameComparisonTests(unittest.TestCase):
         import re
         stems = re.findall(r"\*(\w+)\.o\(\.data\)", script)
         self.assertTrue(stems)
+        sources = self.game_sources_by_stem()
         for stem in stems:
             with self.subTest(stem=stem):
-                placement = linked_aliases.game_data_placement(root, f"src/game/{stem}.c")
+                placement = linked_aliases.game_data_placement(root, sources[stem])
                 self.assertIsNotNone(placement)
                 self.assertFalse(placement[1] % 16 or placement[2] % 16)
 

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [joint flare constructor](../../../src/game/flare_beam_joint_attachment.c)
+The [joint flare constructor](../../../src/game/effects/beams/flare_beam_joint_attachment.c)
 writes 11 to the flare callback set. Update slot 2 reads
 the attachment after the 0x170-byte flare. Its byte at
 0x1C indexes the joint matrices. The following byte is
@@ -19,7 +19,7 @@ to the joint transform. A failed owner check returns
 zero from the update itself. When matrices are missing,
 the update clears flag 2 and returns one.
 
-[The red pair](../../../src/game/actor_start_effects.c)
+[The red pair](../../../src/game/effects/actor_start_effects.c)
 uses joints 43 and 5 with tests 1 and 0. Both orange
 variants use joint 6 without a test. The yellow flare
 uses joint 12 with test 2. The flare beside the red
@@ -35,7 +35,7 @@ expression light uses joint 1 with test 3.
 ## Light and beam positions
 
 The caller supplies a 0x5C-byte shape. [The flare
-constructor](../../../src/game/flare_beams.c) receives
+constructor](../../../src/game/effects/beams/flare_beams.c) receives
 0x80 as both the extra allocation and the initial copy
 length. The subsequent 0x20-byte attachment copy starts
 at offset 0x170. These original sizes are unchanged.

@@ -32,7 +32,7 @@ by the address comparison alone.
 
 ## Directory paths
 
-[Actor model assignment](../../../src/game/actor_spawning_and_shots.c)
+[Actor model assignment](../../../src/game/actors/actor_spawning_and_shots.c)
 saves the address of the animation directory. [Animation startup](../../../src/game/game_83300.c)
 reads two entries at the descriptor index, directly from this
 address or by walking the longer path. The slice helper adds
@@ -48,9 +48,9 @@ pass used by asset_load_relocated handles zero sizes separately.
 
 ## Reading into a caller buffer
 
-[Spawn loading](../../../src/game/spawn_data.c) uses the
+[Spawn loading](../../../src/game/levels/spawn_data.c) uses the
 size query before allocation, then passes the address just
-past the prefix to the reader. [Ground sprites](../../../src/game/zone_lights_and_ground_sprites.c)
+past the prefix to the reader. [Ground sprites](../../../src/game/zones/zone_lights_and_ground_sprites.c)
 pass the choice array and its size. The final transfer length
 rounds up to a multiple of 16, so the limit alone does not
 describe the number of bytes transferred.

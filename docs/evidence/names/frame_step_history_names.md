@@ -4,7 +4,7 @@
 
 These US names await review.
 
-In [the frame loop](../../../src/game/game_main_loop.c) frame_update_time_step records the incoming tick count before applying the time divisor. The two history bytes are reset together by [level initialization](../../../src/game/level_start.c).
+In [the frame loop](../../../src/game/system/game_main_loop.c) frame_update_time_step records the incoming tick count before applying the time divisor. The two history bytes are reset together by [level initialization](../../../src/game/levels/level_start.c).
 
 ## Time step and history
 

@@ -7,14 +7,14 @@ uncompressed and contiguously.
 
 ## Native evidence
 
-`func_15016850` (`src/game/spawn_data.c`, matched) walks the scene's 48-byte
+`func_15016850` (`src/game/levels/spawn_data.c`, matched) walks the scene's 48-byte
 actor placements, reads the actor type byte at `+4` and, for types below
 `0xBB` (187, the directory's record count), loads bank `0x12` entry `type`
 with `func_1502B7F0(&table, 2, 0x12, type)` (`0x15016920`). Loaded pointers go
 to `D_800BE5A8[]` and their types to `D_800BE598[]`; `D_800BE590` counts them.
 `func_15084CB0` returns the index of a type in that list, and the actor setup
 stores it in the actor byte at `+0x288` (`0x1508309C..0x150830A4`,
-`src/game/actor_spawning_and_shots.c` line 802).
+`src/game/actors/actor_spawning_and_shots.c` line 802).
 
 `func_1506E46C` (`asm/nonmatchings/game_981E0/func_1506E46C.s`) resolves a
 sound request word for an actor. When the request's low 15 bits are 2000 or

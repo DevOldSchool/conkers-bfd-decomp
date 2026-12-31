@@ -76,7 +76,7 @@ stores or copies.
 | `D_800D2E45` | `gSaveNewGameMarker` | `save_start_new_game` writes one after resetting the tasks, checkpoint and play time. Neither task initialization nor reset writes it. |
 | `D_800D2E50` | `gTaskResetBuffer` | `task_reset_all` clears these 16 bytes directly, between the indirect 27-byte task bit clear and the nine bytes of known actions. |
 | `D_800D3278` | `gZoneActorCheckResetWord` | `zone_check_actor` clears it per actor after setting the minimum water height and before looking up cached bounds. |
-| `D_800D3584` | `gCollisionTreeQueryResetWord` | `collision_find_level_surfaces` clears it at 0x150A3A84 only on the tree path. The [maintained assembly](../../../src/game/collision_surfaces.s) keeps the address spelling. |
+| `D_800D3584` | `gCollisionTreeQueryResetWord` | `collision_find_level_surfaces` clears it at 0x150A3A84 only on the tree path. The [maintained assembly](../../../src/game/collision/collision_surfaces.s) keeps the address spelling. |
 | `D_800D987C` | `gZoneType12Effect3ResetByte` | Slot 3 of `gZoneType12EffectCallbacks` clears this byte and returns one. |
 | `D_800D9921` | `gBoilerRoomEffectResetByte` | Both `level_reset_effect_state` and `level_w2_boilerroom_init` clear it beside `gEventEffect2Flag`. |
 | `D_800D9928` | `gBoilerRoomEffectResetArray0` | The first of two 14-byte ranges cleared by the same two routines. |

@@ -5,15 +5,15 @@
 These US names await review.
 
 Compare the [player update](../../../src/game/game_79F10.c),
-[lift motion](../../../src/game/player_lift_and_actor_motion.c) and
+[lift motion](../../../src/game/players/player_lift_and_actor_motion.c) and
 [actor definitions](../../../include/types.h). Movement to a
 target, a ground-relative offset and rotation all affect the
 pose but use different state.
 
 ## Lift
 
-Both the [boiler lift](../../../src/game/placed_object_mesh_and_sway.c) and the
-[proximity hinge](../../../src/game/placed_object_doors_and_vertices.c) set the mode
+Both the [boiler lift](../../../src/game/placed_objects/placed_object_mesh_and_sway.c) and the
+[proximity hinge](../../../src/game/placed_objects/placed_object_doors_and_vertices.c) set the mode
 at extension offset 0x6B (`liftMode`) and write the link point
 to signed halfwords 0x6C, 0x6E and 0x70 (`liftTargetX`,
 `liftTargetY`, `liftTargetZ`). The player calls the motion
@@ -50,8 +50,8 @@ is scaled by one tenth of the signed multiplier.
 The aim helper receives the player's current action in
 one call and zero in [actor aiming](../../../src/game/game_83300.c).
 The pitch routine receives an angle, speed and rate from
-[cutscene_sprays_and_projectile_effects.c](../../../src/game/cutscene_sprays_and_projectile_effects.c) and
-[multiplayer_volcano_race.c](../../../src/game/multiplayer_volcano_race.c). Its sign test
+[cutscene_sprays_and_projectile_effects.c](../../../src/game/effects/cutscene_sprays_and_projectile_effects.c) and
+[multiplayer_volcano_race.c](../../../src/game/levels/multiplayer_volcano_race.c). Its sign test
 adds a quarter turn to the angle difference and tests bit 15.
 
 | Was | Name | Evidence |

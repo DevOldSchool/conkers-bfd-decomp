@@ -5,7 +5,7 @@
 These US names await review.
 
 Line effects draw a narrow triangle between two moving endpoints.
-[Their constructor](../../../src/game/line_effects_and_sparking_walls.c) selects
+[Their constructor](../../../src/game/effects/beams/line_effects_and_sparking_walls.c) selects
 class 0x2C or 0x53. The two classes have the same line update and
 draw routines. Each endpoint starts at the supplied point. Its
 velocity is the input direction times its own speed. The draw
@@ -13,7 +13,7 @@ takes the cross product with the eye vector and uses the width
 at +0x48 to offset two vertices at the start. The tip is at the
 other end.
 
-The [common emitter](../../../src/game/particle_spread_and_emission.c) and
+The [common emitter](../../../src/game/effects/particle_spread_and_emission.c) and
 [pipe burst](../../../src/game/effects/pipeexplode.c) agree on
 the line parameters. Two more consumers use direct constructor
 packets, with both colour groups and the same two speeds.
@@ -28,10 +28,10 @@ Update flag 8 enables a cap at remaining ticks times fade rate below
 the fade threshold. The draw buffers start at +0x88, also the point
 passed to effect_release_slots.
 
-[Haybot](../../../src/game/haybot_ground_effects.c) and
-[the joint 25 effect](../../../src/game/joint_25_impact.c) choose random
+[Haybot](../../../src/game/effects/ground/haybot_ground_effects.c) and
+[the joint 25 effect](../../../src/game/effects/actors/joint_25_impact.c) choose random
 colours and individual speeds. For the walls,
-[barn_arena_create_sparking_walls](../../../src/game/projection_footsteps_and_sparks.c)
+[barn_arena_create_sparking_walls](../../../src/game/effects/projection_footsteps_and_sparks.c)
 prepares three rows of ten possible points. The timed update skips
 points with a zero component. The sprite uses the texture table in
 [game_data_80090150.c](../../../src/game/data/game_data_80090150.c).
@@ -48,11 +48,11 @@ points with a zero component. The sprite uses the texture table in
 
 ## Pipe explosion
 
-The [object control path](../../../src/game/placed_object_mesh_and_sway.c) takes the
+The [object control path](../../../src/game/placed_objects/placed_object_mesh_and_sway.c) takes the
 pipe index from bits 8 through 15 of the child settings. The tuning
 calls retain the original Effects/PipeExplode/pipeexplode.c string.
 The burst at these three origins requests point 9. The tuning path
-is separately registered at 10 in [the arc table](../../../src/game/arc_point_callbacks.c).
+is separately registered at 10 in [the arc table](../../../src/game/effects/beams/arc_point_callbacks.c).
 Registration alone does not establish a live call to slot 10.
 
 motion_trail_emit maps its size range to width, its acceleration
@@ -60,7 +60,7 @@ range to gravity and its first duration pair to capacity. The bytes
 at +0x38, +0x39 and +0x54 reach texture, flags and intensity. Both
 sets of pipe trails select second update 7. The latter also selects
 hit callback 5, which receives ground height and triangle from
-[trail_motion_update](../../../src/game/trail_motion.c).
+[trail_motion_update](../../../src/game/effects/trails/trail_motion.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |

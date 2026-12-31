@@ -9,7 +9,7 @@ those uses.
 
 ## Reading the handler table
 
-The [loader](../../../src/game/placed_object_loading.c) reads the callback word
+The [loader](../../../src/game/placed_objects/placed_object_loading.c) reads the callback word
 at offset 0x14 of the placement record. Values below 0xFFFF index the
 [table at 0x80088C90](../../../src/game/data/game_data_80088C90.c).
 The loader copies the update pointer, contact pointer and
@@ -33,18 +33,18 @@ The 727 records from 54 bank 0B lists and 511 records from bank 0C
 child 2 use 69 distinct IDs, up to 86. The final two zero rows are
 inferred [by fit](../data-layout/game_data_files.md). Neither reader
 bounds the index to 89. Case 10 of the [object event
-command](../../../src/game/event_placed_object.c) can replace the handler
+command](../../../src/game/events/event_placed_object.c) can replace the handler
 during play. A placement count only describes the initial records.
 
 Slot numbers below are decimal. Level-specific names also use the
-level passed to the [placement loader](../../../src/game/level_start.c).
+level passed to the [placement loader](../../../src/game/levels/level_start.c).
 For example, slots 46 and 47 occur in the front end, and the clock
 and pendulum updates read story time and drive the swinging angle,
 respectively.
 
 ## State changes, lifts and doors
 
-The [group helper](../../../src/game/placed_object_door_groups.c) reads state at
+The [group helper](../../../src/game/placed_objects/placed_object_door_groups.c) reads state at
 0x73, settings at 0x3C and the Y angle at 0x04. Its four entries
 remember each door's group at registration. The helper reads the
 current group as a signed byte. A negative value skips synchronization.
@@ -91,7 +91,7 @@ Bit 2 of the state byte can also exclude a peer. The sound table has
 
 ## Rotation, contact and following
 
-The [three single-axis steps](../../../src/game/placed_object_spin_and_drop.c)
+The [three single-axis steps](../../../src/game/placed_objects/placed_object_spin_and_drop.c)
 use the same signed rate. Slots 30 and 31 reuse the Z step with
 opposite rates. The contact helper for slot 5 projects displacement
 using the object's yaw. Its first accumulator feeds the X angle.
@@ -138,7 +138,7 @@ using the object's yaw. Its first accumulator feeds the X angle.
 
 ## Visibility and vertical offsets
 
-Slot 16 [grants health](../../../src/game/placed_object_health_pickup.c) only
+Slot 16 [grants health](../../../src/game/placed_objects/placed_object_health_pickup.c) only
 when a live player passes the horizontal distance and vertical overlap
 checks. The spin and the fade are visible parts of that interaction.
 
@@ -157,7 +157,7 @@ checks. The spin and the fade are visible parts of that interaction.
 
 ## Texture bindings and vertex motion
 
-The [sequence selector](../../../src/game/placed_object_texture_animation.c)
+The [sequence selector](../../../src/game/placed_objects/placed_object_texture_animation.c)
 chooses the first matching [descriptor](../../../src/game/data/game_data_80089320.c).
 A level-specific model takes bit 15 unless its kind is 255, which
 matches any model. The last descriptor for the first Dog Fish nursery
@@ -199,8 +199,8 @@ Two packed words hold command indices and animation state separately.
 
 ## Wave surfaces
 
-The [bank initializer](../../../src/game/wave_surface_banks.c) maps a
-bank to a preset. The [simulation and mesh updater](../../../src/game/wave_surface_motion.c)
+The [bank initializer](../../../src/game/effects/scenery/wave_surface_banks.c) maps a
+bank to a preset. The [simulation and mesh updater](../../../src/game/effects/scenery/wave_surface_motion.c)
 both use the bank to find the samples. The preset selects a placement,
 which can differ from the bank number. The mesh clamps the second
 sample index at 39 so interpolation at the far end stays inside the bank.
@@ -220,9 +220,9 @@ sample index at 39 so interpolation at the far end stays inside the bank.
 
 ## Scene groups and pickup effects
 
-The [group loader](../../../src/game/player_and_scene_setup.c) reads child 4
+The [group loader](../../../src/game/players/player_and_scene_setup.c) reads child 4
 after the placements. It adds the number of bank 0B placements to the
-child 2 references. This lets the [group operations](../../../src/game/path_racing_and_bots.c)
+child 2 references. This lets the [group operations](../../../src/game/levels/path_racing_and_bots.c)
 and [update loop](../../../src/game/game_13F9D0.c) use the combined
 object array. Only the high four bits identify the member kind. The
 [scene layout](../../../scripts/scene_layout_codec.py) gives the

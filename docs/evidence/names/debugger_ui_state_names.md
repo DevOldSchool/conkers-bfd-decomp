@@ -32,7 +32,7 @@ The address labels for the debugger routines remain unchanged.
 Compare the first labels with [the activity constants](../../../include/activity_ids.h).
 This identifies the table contents without assuming every label is
 drawn. The menu's third item depends on the saved PC page and cause.
-[The GAME trap](../../../src/game/game_raise_syscall.s) places its syscall
+[The GAME trap](../../../src/game/system/game_raise_syscall.s) places its syscall
 first so the PC distinguishes a stop there from an ordinary syscall.
 The [TLB capture](../debugger/us_debugger_tlb.md) supplies the entries
 used in the PC check.

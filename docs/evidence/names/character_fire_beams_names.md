@@ -4,22 +4,22 @@
 
 These US names await review.
 
-[The emitter](../../../src/game/character_fire.c)
+[The emitter](../../../src/game/effects/fire/character_fire.c)
 creates two objects per successful attachment. Type 61 stores
 the actor, joint, offset and timer. Its beam carries the drawn
 particle. A normal release transfers the motion to the beam.
 The next list update can reuse the capacity.
 
-[The beam constructor](../../../src/game/flame_lava_and_rising_beams.c)
+[The beam constructor](../../../src/game/effects/fire/flame_lava_and_rising_beams.c)
 appends 0x50 bytes. Fourteen floats of size and frame state
 come before the velocity vector and the acceleration, damping
 and blend parameters. Vertex slot 28 draws the ribbon.
-The [other caller](../../../src/game/scatter_quads_and_beams.c) appends
+The [other caller](../../../src/game/effects/particles/scatter_quads_and_beams.c) appends
 eight more bytes for a second timed phase.
 
 ## Attachment and release
 
-[Listed particles](../../../src/game/particle_lists.c)
+[Listed particles](../../../src/game/effects/particle_lists.c)
 are inserted at the head. A timer below zero releases the beam
 at the transformed point. Releasing the entire list uses the
 last stored position, so the initial displacement is zero.
@@ -51,7 +51,7 @@ uses base 9, range 10, target 11, countdown 12 and current
 value 13. The beam receives the integer part.
 
 Both size wrappers are declared void at their definitions.
-[The table](../../../src/game/quad_and_beam_effects.c) uses a signed
+[The table](../../../src/game/effects/quad_and_beam_effects.c) uses a signed
 return and the US build leaves the controller's one in the
 return register. The fourth constructor argument supplies
 alpha. The constructor starts the frame at zero.
@@ -65,10 +65,10 @@ alpha. The constructor starts the frame at zero.
 
 ## Beam motion
 
-The [movement code](../../../src/game/rising_beam_motion.c)
+The [movement code](../../../src/game/effects/beams/rising_beam_motion.c)
 multiplies the velocity by the retention factor once per tick.
 It adds acceleration times the frame step to the Y component.
-The blended path uses [a normalised direction](../../../src/game/rising_beam_tip.c).
+The blended path uses [a normalised direction](../../../src/game/effects/beams/rising_beam_tip.c).
 A degenerate direction puts the tip at the start.
 
 The end callback sets flags 0x08000001, enabling timer and

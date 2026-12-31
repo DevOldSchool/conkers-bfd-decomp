@@ -6,8 +6,8 @@ These US names await review.
 
 The [actor dispatch table](../../../src/game/game_77BE0.c)
 is indexed by interaction state. Its entries include the
-[scripted movement update](../../../src/game/actor_scripted_movement.c)
-and the [health check](../../../src/game/player_lift_and_actor_motion.c).
+[scripted movement update](../../../src/game/actors/actor_scripted_movement.c)
+and the [health check](../../../src/game/players/player_lift_and_actor_motion.c).
 The ordinary player path also consumes the two task requests.
 
 ## State handlers
@@ -21,8 +21,8 @@ Subtract 100 from the carrier's `carriedActor` to find the
 flag slot. The flag's `carrierActor` must also be at least 100.
 The handler checks its range without comparing it to the
 original actor index.
-Both [events](../../../src/game/actor_animation_events.c) operate on the
-current actor. See the [save and restore](../../../src/game/player_death_and_respawn.c)
+Both [events](../../../src/game/animation/actor_animation_events.c) operate on the
+current actor. See the [save and restore](../../../src/game/players/player_death_and_respawn.c)
 around the call. The event that sets the carried script clears
 the carried actor's command and stun. The drop call runs even
 when the model test fails.
@@ -36,14 +36,14 @@ when the model test fails.
 
 ## Placed object link
 
-In [spawn setup](../../../src/game/actor_spawning_and_shots.c),
+In [spawn setup](../../../src/game/actors/actor_spawning_and_shots.c),
 `SpawnRecord.objectLink` supplies seven low bits and moves
 bit 7 into bit 15 of `Actor.objectLink` at 0x92. The next
 signed halfword in the spawn record is `objectOffsetY`,
 copied to actor offset 0x90. The
 [object transform](../../../src/game/game_13F9D0.c) also
 uses this offset as a vertical translation. The
-[collision code](../../../src/game/multiplayer_volcano_race.c) reuses it
+[collision code](../../../src/game/levels/multiplayer_volcano_race.c) reuses it
 to save a radius.
 
 The link update skips bit 15 on the ordinary path. Bits 12

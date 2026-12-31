@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [display list effect](../../../src/game/display_list_effects.c) is
+The [display list effect](../../../src/game/effects/display_list_effects.c) is
 registered for types 0x37 and 0x55. The creator chooses between
 them and copies 0x44 bytes into the effect at 0x10. The update
 and matrix slots come from separate signed bytes at 0x12 and 0x13.
@@ -29,15 +29,15 @@ payload. A matrix slot by itself does not identify the update slot.
 
 ## Spinning pieces
 
-In the [debris constructor](../../../src/game/display_list_debris.c)
+In the [debris constructor](../../../src/game/effects/particles/display_list_debris.c)
 the two values 12 and 21 at 0xF8 and 0xFC are the threshold and
 rate for the fade. Rotation, scale, velocity, spin, vertical
 acceleration and damping follow at 0x100. Compare the burst in
-[particle_spread_and_emission](../../../src/game/particle_spread_and_emission.c) with the
-[actor emitter](../../../src/game/actor_debris_burst.c). Both put
+[particle_spread_and_emission](../../../src/game/effects/particle_spread_and_emission.c) with the
+[actor emitter](../../../src/game/effects/actors/actor_debris_burst.c). Both put
 the random spin in X and Z and zero the Y component.
 
-The [0x0D helpers](../../../src/game/model_0d_death_burst.c) share the
+The [0x0D helpers](../../../src/game/effects/actors/model_0d_death_burst.c) share the
 center and size calculation. The debris helper uses fixed event
 key 0xFF and group 1. The sprite helper passes its arguments
 through.

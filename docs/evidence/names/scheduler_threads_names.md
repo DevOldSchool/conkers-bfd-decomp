@@ -25,6 +25,6 @@ The [scheduler unit](../../../src/main/init_50A0.c) owns the two threads, their 
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_8002AAE4` | `gControllersInitialized` | [controller_init](../../../src/game/controller_init.c) sets the flag after controller and motor setup. The reset thread checks it before stopping rumble. |
-| `D_80084064` | `gControllerReadReady` | Starts at 1. The [read scheduler](../../../src/game/controller_rumble_and_saves.c) clears the flag on scheduling. Reading the pads restores it. Reset waits for the serial queue if it is clear. |
+| `D_8002AAE4` | `gControllersInitialized` | [controller_init](../../../src/game/system/controller_init.c) sets the flag after controller and motor setup. The reset thread checks it before stopping rumble. |
+| `D_80084064` | `gControllerReadReady` | Starts at 1. The [read scheduler](../../../src/game/system/controller_rumble_and_saves.c) clears the flag on scheduling. Reading the pads restores it. Reset waits for the serial queue if it is clear. |
 | `D_800BE990` | `gControllerReadMessage` | The regular read and reset paths both receive the pending gSerialQueue message here. |

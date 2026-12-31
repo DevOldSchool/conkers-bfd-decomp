@@ -4,20 +4,20 @@
 
 These US names await review.
 
-[The selector and constructor](../../../src/game/character_fire.c)
+[The selector and constructor](../../../src/game/effects/fire/character_fire.c)
 use the actor model byte at offset 4. The selector writes a
 settings row, then tests the variant argument. Every accepted
 model allows variant zero only. A request for another variant
 can write the row and still return failure.
 
-[The list lookup](../../../src/game/character_fire.c)
+[The list lookup](../../../src/game/effects/fire/character_fire.c)
 has a narrower domain. Models 0x5A, 0x5F, 0x74 and 0x7A
 can be passed to the constructor but have no list in this
 lookup. They share row 4 with 0x75.
 
 ## Fire presets
 
-[Scene playback](../../../src/game/cutscene_events.c)
+[Scene playback](../../../src/game/cutscenes/cutscene_events.c)
 indexes the returned byte list and passes its entry as the
 variant. Case 24 of [event_create_effect](../../../src/game/game_CA630.c)
 uses its own one-byte array containing zero. The case leaves
@@ -36,20 +36,20 @@ point set numbers are separate indices.
 
 ## Emission points
 
-The [loader](../../../src/game/particle_lists.c)
+The [loader](../../../src/game/effects/particle_lists.c)
 gets a decompressed size in bytes. The fire emitter reads a
 joint byte at offset zero and local XYZ at offset four. Each
 point selects a 64-byte matrix belonging to the owner.
 
 The settings cover all sets except number 6.
-[Electric shock](../../../src/game/actor_electric_shock.c)
+[Electric shock](../../../src/game/effects/actors/actor_electric_shock.c)
 acquires and releases that one. The
 [asset reader](../../../scripts/model_emission_points.py)
 independently checks the loader, consumer and asset ID table
 by address. Entry 447 is absent from this table.
 
 The 20 entries contain 1,963 points in total. The
-[initialisation loop](../../../src/game/level_effect_defaults.c)
+[initialisation loop](../../../src/game/levels/level_effect_defaults.c)
 clears 20 user counts. A release at zero is a no-op.
 
 | Was | Name | Evidence |

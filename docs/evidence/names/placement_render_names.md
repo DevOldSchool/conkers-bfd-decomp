@@ -8,16 +8,16 @@ writes a placement index and depth to a view's list. The renderer
 uses the placement index to address a matrix in the current frame
 buffer. A trail has its own indices into a history of those matrices.
 
-- **View.** The [loader](../../../src/game/placed_object_loading.c) allocates
+- **View.** The [loader](../../../src/game/placed_objects/placed_object_loading.c) allocates
   four bytes per placed object per view. At 0x80089240 the four
   references name the addresses of these pointers. The first
   declaration covers the array and the other three are interior labels.
 - **Frame.** Two allocations hold one 64-byte fixed-point matrix per
   placement. Initial setup writes both buffers. The [draw preparation
-  pass](../../../src/game/game_main_loop.c) subsequently builds the matrices
+  pass](../../../src/game/system/game_main_loop.c) subsequently builds the matrices
   of visible objects. A placement with transform source 3 retains its
   initial transform.
-- **Sample.** The [object trail sampler](../../../src/game/motion_trails.c)
+- **Sample.** The [object trail sampler](../../../src/game/effects/trails/motion_trails.c)
   looks up its owner in view 0. For each of the two frame buffers it
   stores three 64-byte matrices. Actor trails instead store three
   complete sets of joint matrices per frame buffer.
@@ -68,7 +68,7 @@ combined C unit. The original device and source boundary remain open.
 | `D_80089250` | `gPlacedObjectMatrixBufferRefs` | Two addresses selected by the frame buffer index. Both the draw code and the motion trail sampler dereference them. |
 | `D_800DBEE0` | `gPlacedObjectMatrixBuffer0` | First allocation of 64 bytes per placement. |
 | `D_800DBEE4` | `gPlacedObjectMatrixBuffer1` | Second allocation of 64 bytes per placement. Initialization copies each eligible fixed-point matrix across. |
-| `D_800DBEFC` | `gPlacedObjectVertexFreeDelay` | [Loading](../../../src/game/placed_object_loading.c) allocates one byte per placement. [Vertex preparation](../../../src/game/collision_surfaces.s) sets the indexed byte to three even on a cache hit. The delayed path of `placed_object_free_vertices` decrements a nonzero byte and frees on the next eligible call after zero. The immediate path bypasses it. |
+| `D_800DBEFC` | `gPlacedObjectVertexFreeDelay` | [Loading](../../../src/game/placed_objects/placed_object_loading.c) allocates one byte per placement. [Vertex preparation](../../../src/game/collision/collision_surfaces.s) sets the indexed byte to three even on a cache hit. The delayed path of `placed_object_free_vertices` decrements a nonzero byte and frees on the next eligible call after zero. The immediate path bypasses it. |
 | `D_800DBF08` | `gPlacedObjectSharedMatrix0` | The initializer calls `matrix_identity` here. Transform source 255 selects this matrix for frame buffer zero. The fixed-point conversion reads the same base plus the frame index times 64. |
 | `D_800DBF48` | `gPlacedObjectSharedMatrix1` | Second identity initialization and the 0x40-byte step in the shared transform branch for the other frame buffer. These are the shared inputs to conversion, distinct from the two output buffer pointers. |
 | `func_15004574` | `placed_object_cache_mesh_pointers` | Caches the command and source vertex pointers for the selected index unless it is 255. |
@@ -82,9 +82,9 @@ combined C unit. The original device and source boundary remain open.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_150A50C0` | `visibility_filter_tri1_commands` | Both [level drawing](../../../src/game/level_draw.c) and placement drawing supply a source list, write cursor and view matrix. [The assembly](../../../src/game/visibility_triangle_filter.s) loads the vertex offset and two matrix columns, then enters the side-plane and depth tests in `visibility_copy_side_tested_triangles`. Only TRI1 commands take the triangle test. |
+| `func_150A50C0` | `visibility_filter_tri1_commands` | Both [level drawing](../../../src/game/rendering/level_draw.c) and placement drawing supply a source list, write cursor and view matrix. [The assembly](../../../src/game/rendering/visibility_triangle_filter.s) loads the vertex offset and two matrix columns, then enters the side-plane and depth tests in `visibility_copy_side_tested_triangles`. Only TRI1 commands take the triangle test. |
 | `func_151733D8` | `fog_display_list_passthrough` | The [fog unit](../../../src/game/game_1A0790.c) returns its first argument unchanged. Level drawing passes 1 and placement drawing passes 0 as the second argument. Neither path advances the cursor in this routine. The unreachable tail remains MATCH-PENDING. |
-| `func_150AD770` | `game_raise_syscall` | The [retained entry](../../../src/game/game_raise_syscall.s) begins with `syscall 0`. The layer check and other error paths record the last activity before calling it. |
+| `func_150AD770` | `game_raise_syscall` | The [retained entry](../../../src/game/system/game_raise_syscall.s) begins with `syscall 0`. The layer check and other error paths record the last activity before calling it. |
 | `D_150AD770` | `gGameSyscallPc` | [The debugger](../../../src/debugger/debugger_0000.c) compares the saved PC with the same instruction and tests Cause against 0x20. This main-side byte address aliases the GAME function. |
 
 ### US instruction checks
@@ -112,7 +112,7 @@ ran. It does not test exception handling.
 
 ## Motion trail history
 
-The [cutscene event handler](../../../src/game/cutscene_events.c)
+The [cutscene event handler](../../../src/game/cutscenes/cutscene_events.c)
 distinguishes the two start paths. Compare the immediate removal path
 with the stop routine and with the update that fades an expired trail.
 The list and matrix block have different lifetimes.
@@ -136,16 +136,16 @@ The list and matrix block have different lifetimes.
 
 ## Visibility and surface queries
 
-The [collision tree builder](../../../src/game/level_geometry.c)
+The [collision tree builder](../../../src/game/levels/level_geometry.c)
 returns node and leaf counts for layer 0. Each leaf supplies one
 [visibility row](../data-layout/us_visibility_reconstruction.md).
 The row has a bit for every node and is rounded up to 16 bytes.
-The [assembly index builder](../../../src/game/visibility_row_index.s) takes
+The [assembly index builder](../../../src/game/rendering/visibility_row_index.s) takes
 the resulting stride and leaf count in that order.
 
 The [query wrappers](../../../src/game/game_13BB20.c) have similar
 argument lists. Follow the two Y limits to the placed object overlap
-test in [view_box_and_visibility.s](../../../src/game/view_box_and_visibility.s). Only the
+test in [view_box_and_visibility.s](../../../src/game/rendering/view_box_and_visibility.s). Only the
 range wrapper forwards those arguments. The final option controls
 the fallback-height test. The common query retains its existing
 rule exception for the compiler-deleted test.
@@ -179,9 +179,9 @@ rule exception for the compiler-deleted test.
 
 ## Scenery textures
 
-The [Dino Arena initializer](../../../src/game/level_init_dino_arena.c)
+The [Dino Arena initializer](../../../src/game/levels/level_init_dino_arena.c)
 creates both the ten texture swings and the single orbit record.
-The [orbit updater](../../../src/game/level_texture_orbit.c) computes the
+The [orbit updater](../../../src/game/rendering/level_texture_orbit.c) computes the
 offsets inside the primary branch and reuses them in the secondary
 branch. A secondary-only record would read uninitialized offsets.
 The existing exception and code are unchanged in this respect.
@@ -205,7 +205,7 @@ The existing exception and code are unchanged in this respect.
 ## Ground sprite selection and drawing
 
 The six [method pairs](../../../src/game/game_1A89B0.c)
-give a role to three similar [triangle scatterers](../../../src/game/zone_lights_and_ground_sprites.c).
+give a role to three similar [triangle scatterers](../../../src/game/zones/zone_lights_and_ground_sprites.c).
 Each uses the same interpolation weights. The stored animation length
 and the matching update function distinguish slots 2, 3 and 5.
 Slots 0 and 4 have no update function.

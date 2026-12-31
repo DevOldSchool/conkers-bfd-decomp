@@ -4,11 +4,11 @@
 
 These US names await review.
 
-The [owner](../../../src/game/joint_strands_and_ground_tracks.c) uses timed tick 95 and release set 72. The position callback table selects the ground at the actor or one of two offsets from the root matrix. The two wrappers are declared void. In the US code they leave the transform result in v0 and the indirect caller tests it. The old parameter and return types stay in place.
+The [owner](../../../src/game/effects/ground/joint_strands_and_ground_tracks.c) uses timed tick 95 and release set 72. The position callback table selects the ground at the actor or one of two offsets from the root matrix. The two wrappers are declared void. In the US code they leave the transform result in v0 and the indirect caller tests it. The old parameter and return types stay in place.
 
 The owner measures displacement between samples. It detaches the trail on a failed lookup, a distance of zero or above 300, a nonzero height above ground, water or material kinds 5, 6, 9, 13 and 14. A detached strip stops sampling and gets 40 ticks to fade. The owner copies 0x38 bytes of initial state. Its view has another four bytes at 0x38 for which no read is established.
 
-In [the strip](../../../src/game/ground_track_strips.c), offsets 0x2D and 0x2E match TrailEffect.tail and TrailEffect.head. The former is the oldest live slot and the latter the next free one. Point length uses full XYZ distance. The direction across the strip uses the XZ components. The float at 0x18 of each point feeds texture T. Global alpha comes from the first byte at 0x08 of the trail payload.
+In [the strip](../../../src/game/effects/ground/ground_track_strips.c), offsets 0x2D and 0x2E match TrailEffect.tail and TrailEffect.head. The former is the oldest live slot and the latter the next free one. Point length uses full XYZ distance. The direction across the strip uses the XZ components. The float at 0x18 of each point feeds texture T. Global alpha comes from the first byte at 0x08 of the trail payload.
 
 ## Tracking the actor
 

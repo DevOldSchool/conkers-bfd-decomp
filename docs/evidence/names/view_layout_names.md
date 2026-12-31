@@ -4,10 +4,10 @@
 
 These US names await review.
 
-[Startup](../../../src/game/level_start.c)
-selects the view count. [The layout builder](../../../src/game/multiplayer_view_layouts.c)
+[Startup](../../../src/game/levels/level_start.c)
+selects the view count. [The layout builder](../../../src/game/rendering/multiplayer_view_layouts.c)
 sets the last player index and fills the size and center arrays.
-[View setup](../../../src/game/view_render_setup.c) allocates an
+[View setup](../../../src/game/rendering/view_render_setup.c) allocates an
 additional full layout for split screens. The player index
 and the last index in the renderer occupy different words.
 
@@ -17,12 +17,12 @@ The two-player width read at 0x800BE63C overlaps element 1
 of the five-word array at 0x800BE638. Keep both declarations.
 [The width calculation](../data-layout/game_476d0_float_constants.md)
 uses the same denominator twice. See also
-[the per-view scales](../../../src/game/level_draw.c).
+[the per-view scales](../../../src/game/rendering/level_draw.c).
 The load at 0x800BE9EB selects the last byte of the signed word
-at 0x800BE9E8. The [distant blast](../../../src/game/tracer_streams_and_blasts.c)
+at 0x800BE9E8. The [distant blast](../../../src/game/weapons/tracer_streams_and_blasts.c)
 uses this byte as a shake index and loads the whole word to
 look up the camera position for dust and debris. The byte also
-selects a camera for [the distance test](../../../src/game/actor_water_state_and_bubbles.c).
+selects a camera for [the distance test](../../../src/game/effects/liquids/actor_water_state_and_bubbles.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ selects a camera for [the distance test](../../../src/game/actor_water_state_and
 
 ## Projected camera target
 
-[The obstacle camera](../../../src/game/camera_obstacle_scan.c)
+[The obstacle camera](../../../src/game/camera/camera_obstacle_scan.c)
 uses the look-at X and Z with an adjusted height. The projection
 adds five pixels to each half extent and multiplies viewport Z
 by 32. The outputs stay together in the original
@@ -59,8 +59,8 @@ by 32. The outputs stay together in the original
 The [main display list](../../../src/main/data/main_data_8002C930.c)
 is shared with GAME. Each frame starts with two segment commands,
 a call to that list, a depth-buffer command and a viewport command.
-[The loop](../../../src/game/game_main_loop.c)
-and [graphics task setup](../../../src/game/cutscene_tracks.c)
+[The loop](../../../src/game/system/game_main_loop.c)
+and [graphics task setup](../../../src/game/cutscenes/cutscene_tracks.c)
 consume the pending flags separately.
 
 | Was | Name | Evidence |

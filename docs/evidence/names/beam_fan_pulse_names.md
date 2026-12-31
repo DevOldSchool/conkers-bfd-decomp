@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[beam_fan_update](../../../src/game/beam_fan.c) requests beam vertex callback 0x1F and second update 0x26 from the [beam tables](../../../src/game/quad_and_beam_effects.c). The first two words of the 48-byte spark payload supply the S coordinates. The two bases, amplitudes, phases and rates follow in pairs. The final words hold the remaining time and alpha per tick.
+[beam_fan_update](../../../src/game/effects/beams/beam_fan.c) requests beam vertex callback 0x1F and second update 0x26 from the [beam tables](../../../src/game/effects/quad_and_beam_effects.c). The first two words of the 48-byte spark payload supply the S coordinates. The two bases, amplitudes, phases and rates follow in pairs. The final words hold the remaining time and alpha per tick.
 
-The constructors for [model 2](../../../src/game/pulsing_model_2.c) and [model 3](../../../src/game/pulsing_model_3.c) put the initial phase and base scale after the model effect. Both [update slots](../../../src/game/model_effects.c) call model_effect_move_and_test_ground after setting the scales. Flag 1 enables the ground callback on descent. Both constructors add a fade interval determined by the shift argument to a finite timer.
+The constructors for [model 2](../../../src/game/effects/pulsing_model_2.c) and [model 3](../../../src/game/effects/pulsing_model_3.c) put the initial phase and base scale after the model effect. Both [update slots](../../../src/game/effects/model_effects.c) call model_effect_move_and_test_ground after setting the scales. Flag 1 enables the ground callback on descent. Both constructors add a fade interval determined by the shift argument to a finite timer.
 
 ## Beam fan
 

@@ -4,9 +4,9 @@
 
 These US names await review.
 
-Trace [race_entry_update](../../../src/game/path_racing_and_bots.c)
-through [the actor update](../../../src/game/actor_death_and_projectiles.c).
-The [match command](../../../src/game/event_match_and_spring.c) takes
+Trace [race_entry_update](../../../src/game/levels/path_racing_and_bots.c)
+through [the actor update](../../../src/game/actors/actor_death_and_projectiles.c).
+The [match command](../../../src/game/events/event_match_and_spring.c) takes
 an entry index and stick speed. The actor path can pass a
 different lookahead step with zero speed.
 
@@ -35,7 +35,7 @@ See the [second reader](../../../src/game/game_197F20.c).
 
 The [entry](../../../include/game_objects.h) caches the
 stick speed at 0x48. Timing and camera selection both read
-that byte. See the [late camera pass](../../../src/game/game_main_loop.c)
+that byte. See the [late camera pass](../../../src/game/system/game_main_loop.c)
 and [lap display](../../../src/game/game_BC510.c).
 
 | Was | Name | Evidence |
@@ -45,9 +45,9 @@ and [lap display](../../../src/game/game_BC510.c).
 
 ## Script context
 
-The [event loop](../../../src/game/task_scripts.c) stores
+The [event loop](../../../src/game/events/task_scripts.c) stores
 the key before testing the purge bit. Compare the
-[task operation](../../../src/game/event_task.c) and the
+[task operation](../../../src/game/events/event_task.c) and the
 script BSS lookups in bot_table_init and the path code.
 The stored key alone does not imply a script is running.
 

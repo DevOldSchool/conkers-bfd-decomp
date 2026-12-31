@@ -8,11 +8,11 @@ The integer units differ between the tables.
 
 ## Angles and interpolation
 
-In [fixed_inverse_trig.c](../../../src/game/fixed_inverse_trig.c), take the input at each
+In [fixed_inverse_trig.c](../../../src/game/math/fixed_inverse_trig.c), take the input at each
 sample, including the repeated endpoints of the three ranges. All 130
 entries differ by less than one unit from `acos(input / 32768) × 65536 / π`.
-The wrappers in [clamped_inverse_trig.c](../../../src/game/clamped_inverse_trig.c) scale their
-inputs by 32767. The [other table](../../../src/game/asin_lookup.c) stores
+The wrappers in [clamped_inverse_trig.c](../../../src/game/math/clamped_inverse_trig.c) scale their
+inputs by 32767. The [other table](../../../src/game/math/asin_lookup.c) stores
 `floor(asin(i / 256) × 131072 / π)` for all 256 indices.
 
 The [Rare library evidence](../libraries/libultrare_us_math_helpers.md)
@@ -41,7 +41,7 @@ helper to the same address that the decoder uses for gain.
 
 ## Rational arcsine
 
-The [rational approximation](../../../src/game/vector_math.c) uses one
+The [rational approximation](../../../src/game/math/vector_math.c) uses one
 coefficient pair for small inputs and the middle range, then a different
 pair near the endpoints. The signs of the offsets follow the sign bit.
 
@@ -63,7 +63,7 @@ pair near the endpoints. The signs of the offsets follow the sign bit.
 
 The [rotation blend](../../../src/game/game_64120.c) converts two matrices
 to quaternions, aligns their signs, interpolates and converts the result
-back to a matrix. The [conversion and blend](../../../src/game/quaternion_math.c)
+back to a matrix. The [conversion and blend](../../../src/game/math/quaternion_math.c)
 use the scalar at index 0.
 
 The [scale constructor](../../../src/game/game_D5160.c) still has its
@@ -89,7 +89,7 @@ Their declarations still differ from the SDK prototypes.
 
 ## Trigger volumes
 
-The [trigger update](../../../src/game/collision_queries_and_triggers.c) dispatches through
+The [trigger update](../../../src/game/collision/collision_queries_and_triggers.c) dispatches through
 `gTriggerVolumeTests` and `gTriggerVolumeActions`. The suffixes on the hit
 callbacks identify the move index passed to
 [`actor_take_hit`](../../../src/game/game_83300.c). The index in the
@@ -109,12 +109,12 @@ action table is a separate number.
 
 ## Vertical surface queries
 
-In [collision_queries_and_triggers.c](../../../src/game/collision_queries_and_triggers.c), a search scans candidate
+In [collision_queries_and_triggers.c](../../../src/game/collision/collision_queries_and_triggers.c), a search scans candidate
 surfaces. A find wrapper first tries the cached triangle. Return 0 from the
 cached test means the search must run, 1 means the triangle covers the
 point but its height is outside the interval, and 2 means a hit.
 
-The [placed object query](../../../src/game/view_box_and_visibility.s) fills two index
+The [placed object query](../../../src/game/rendering/view_box_and_visibility.s) fills two index
 lists. Objects with both kind bits clear go to the first list. The second
 uses `KIND_SECOND_LIST`. The list scans consume counts already collected
 by the caller. The skip argument is zero or one plus the object index.

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [mesh updates](../../../src/game/placed_object_mesh_and_sway.c) read the vertex
+The [mesh updates](../../../src/game/placed_objects/placed_object_mesh_and_sway.c) read the vertex
 count, two writable buffers, source vertices and packed settings at
 the corresponding offsets in [PlacedObject](../../../include/types.h).
 The views stay separate because each update uses different state
@@ -15,7 +15,7 @@ starting at 0x7C.
 - Actor scroll uses the reference actor's X and Z position. Linked
   scroll follows a placement ID and reads an angle through its link.
 - The wave stores four bytes of original S and T coordinates per
-  vertex. Its next two words go to the [texture animator](../../../src/game/placed_object_texture_animation.c),
+  vertex. Its next two words go to the [texture animator](../../../src/game/placed_objects/placed_object_texture_animation.c),
   which packs the command indices into one and direction and position
   into the other. The wave adds the cosine component to S and the
   sine component to T.

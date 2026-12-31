@@ -91,7 +91,7 @@ each with an exact linker payload assertion and a matching
 `config/data/us.json` record; the zero tail is dropped by the game data link.
 
 The match also types `func_1513D2F0`'s packet and texture arguments as
-`void *` in its definition (`src/game/quad_and_beam_effects.c`), as its body already
+`void *` in its definition (`src/game/effects/quad_and_beam_effects.c`), as its body already
 uses them; that change is byte-neutral for `quad_and_beam_effects.c`.
 
 ## func_15198110 pool (round-35)

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[windmill_and_cutscene_effects.c](../../../src/game/windmill_and_cutscene_effects.c) contains both helpers for the Windmill update and effects used by actor scripts. The two contact directions are kept numeric. Neither the object model nor the material emitted by the joint effect is inferred here.
+[windmill_and_cutscene_effects.c](../../../src/game/effects/windmill_and_cutscene_effects.c) contains both helpers for the Windmill update and effects used by actor scripts. The two contact directions are kept numeric. Neither the object model nor the material emitted by the joint effect is inferred here.
 
 ## Contact hits
 
@@ -14,7 +14,7 @@ These US names await review.
 
 ## Actor joint emitters
 
-[Scripted movement](../../../src/game/actor_scripted_movement.c) supplies the actor and joints. [Particle creation and update](../../../src/game/game_19A8B0.c) show where the arguments land and how the joint is read. [The effect command](../../../src/game/actor_animation_events.c) removes emitters by actor index without checking the joint or preset.
+[Scripted movement](../../../src/game/actors/actor_scripted_movement.c) supplies the actor and joints. [Particle creation and update](../../../src/game/game_19A8B0.c) show where the arguments land and how the joint is read. [The effect command](../../../src/game/animation/actor_animation_events.c) removes emitters by actor index without checking the joint or preset.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

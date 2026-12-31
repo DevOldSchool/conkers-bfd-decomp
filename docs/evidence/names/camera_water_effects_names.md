@@ -13,7 +13,7 @@ only the call sites.
 
 ## Water transitions
 
-[The ordinary exit](../../../src/game/camera_water_effects.c) requests ten
+[The ordinary exit](../../../src/game/camera/camera_water_effects.c) requests ten
 screen splats and reapplies the distance preset. Both entry hooks
 send event 0xB. The splat stores its view as the first halfword of
 its payload and compares that with the event data before destruction.
@@ -32,8 +32,8 @@ underwater_bubble_emitter_create requests callback 12 with
 a 24-byte packet. The upper hit supplies the height limit.
 An absent lower hit gives a start 250 units below the camera.
 
-[Sprite update 4](../../../src/game/sprite_effects.c) dispatches
-[bubble_update](../../../src/game/actor_water_state_and_bubbles.c).
+[Sprite update 4](../../../src/game/effects/sprite_effects.c) dispatches
+[bubble_update](../../../src/game/effects/liquids/actor_water_state_and_bubbles.c).
 The first two oscillations change the half dimensions.
 The other two offset X and Z as the bubble rises.
 The speed is capped at 1.2 for camera bubbles and bit 0x2000

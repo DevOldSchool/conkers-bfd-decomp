@@ -843,7 +843,7 @@ def integrated_game_object(unit: dict) -> Path | None:
 # definition to compare, so the candidate is the object the integrated link
 # takes, assembled from src/game/<unit>.s. Units whose scaffold repeats the
 # data in C (animation_joint_matrices, random_and_approximate_length) keep the C comparison.
-GAME_ASSEMBLY_DATA = frozenset({'src/game/event_script_interpreter.c'})
+GAME_ASSEMBLY_DATA = frozenset({'src/game/events/event_script_interpreter.c'})
 
 
 def maintained_game_object(source: Path) -> Path | None:

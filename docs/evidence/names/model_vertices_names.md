@@ -4,16 +4,16 @@
 
 These US names await review.
 
-The [bank 1 loader](../../../src/game/model_resources.c) and
-[batch builder](../../../src/game/level_geometry.c) use different units.
+The [bank 1 loader](../../../src/game/models/model_resources.c) and
+[batch builder](../../../src/game/levels/level_geometry.c) use different units.
 Vertices occupy 16 bytes. A batch holds a vertex pointer, a vertex
 count and a matrix index. A triangle holds three byte offsets from
-the model vertex base. The [platform code](../../../src/game/actor_draw_and_pose.c)
+the model vertex base. The [platform code](../../../src/game/actors/actor_draw_and_pose.c)
 adds the offsets back to that base before looking up the batches.
 
 ## Model geometry
 
-The [model release](../../../src/game/actor_spawning_and_shots.c) frees the
+The [model release](../../../src/game/actors/actor_spawning_and_shots.c) frees the
 triangle triples. The [surface query](../../../src/game/game_13BB20.c)
 subtracts the per-model pointer from a hit pointer to recover the
 triangle index. The maintained assembly keeps its address labels.
@@ -27,7 +27,7 @@ triangle index. The maintained assembly keeps its address labels.
 
 ## Vertex color
 
-The [ramp code](../../../src/game/actor_vertex_colors.c) selects the
+The [ramp code](../../../src/game/rendering/actor_vertex_colors.c) selects the
 active representation and frame at the offsets of representationIndex
 and representationVertices in [Actor](../../../include/types.h).
 The [texture update](../../../src/game/game_83300.c) passes four
@@ -51,9 +51,9 @@ table sizes or assuming another sample exists.
 
 ## Model animation state
 
-Compare the [joint update](../../../src/game/actor_joint_adjustments.c),
-[command builder](../../../src/game/actor_joint_commands.c) and
-[three callbacks](../../../src/game/lightning_beam_and_actor_glow.c). The actor base
+Compare the [joint update](../../../src/game/animation/actor_joint_adjustments.c),
+[command builder](../../../src/game/animation/actor_joint_commands.c) and
+[three callbacks](../../../src/game/effects/beams/lightning_beam_and_actor_glow.c). The actor base
 and the shared model animation state are distinct.
 
 | Was | Name | Evidence |

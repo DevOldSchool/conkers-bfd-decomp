@@ -4,11 +4,11 @@
 
 These US names await review.
 
-[Match setup](../../../src/game/game_20B0D0.c) counts occupied slots, prepares the player mask and requests change 6. [level_request_change](../../../src/game/level_change_request.c) saves both values. The [entry point](../../../src/game/entrypoint.c) also initializes them to mode zero and mask one.
+[Match setup](../../../src/game/game_20B0D0.c) counts occupied slots, prepares the player mask and requests change 6. [level_request_change](../../../src/game/levels/level_change_request.c) saves both values. The [entry point](../../../src/game/entrypoint.c) also initializes them to mode zero and mask one.
 
 ## View mode lookup and the active player mask
 
-[game_start_at_level](../../../src/game/level_start.c) passes the mode and mask to [player_state_init](../../../src/game/player_and_scene_setup.c). The first word of PlayerState then selects the view count through gViewCountsByPlayerState. The mode is an index. For example, modes 1 and 2 both select two views. The mask selects up to sixteen players and is stored at offset 0x208.
+[game_start_at_level](../../../src/game/levels/level_start.c) passes the mode and mask to [player_state_init](../../../src/game/players/player_and_scene_setup.c). The first word of PlayerState then selects the view count through gViewCountsByPlayerState. The mode is an index. For example, modes 1 and 2 both select two views. The mask selects up to sixteen players and is stored at offset 0x208.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[text_draw and text_measure](../../../src/game/text_layout_and_draw.c)
+[text_draw and text_measure](../../../src/game/ui/text_layout_and_draw.c)
 share the character lookup and inline icon dimensions.
-The [font decoder](../../../src/game/font_loading.c) supplies the
+The [font decoder](../../../src/game/ui/font_loading.c) supplies the
 four-byte metric records and bitmap slots used by both paths.
 The lookup tests 95 entries in order, so the first occurrence of
 a repeated byte wins. The names preserve the original fallback
@@ -17,7 +17,7 @@ for unmapped characters.
 The scale variables are written in [video_init](../../../src/main/init_39C0.c)
 and read in GAME. Both US symbol lists carry the same addresses.
 The [five commands](../../../src/game/data/game_data_800859A0.c)
-are also used by the [HUD](../../../src/game/hud_layouts_and_ring_buffer.c).
+are also used by the [HUD](../../../src/game/ui/hud_layouts_and_ring_buffer.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ are also used by the [HUD](../../../src/game/hud_layouts_and_ring_buffer.c).
 
 ## Drawing state
 
-[level_update_scenery](../../../src/game/level_scenery_callbacks.c) advances the
+[level_update_scenery](../../../src/game/levels/level_scenery_callbacks.c) advances the
 shared icon clock. The wave and pulse phases have separate write sites
 inside text_draw.
 

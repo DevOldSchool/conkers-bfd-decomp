@@ -27,8 +27,9 @@ metric from your local `./conker objdiff report`, plus source-unit and function
 counts. See [progress reports](docs/progress.md).
 
 The **Named** badges track descriptive names for US functions, globals and
-registered GAME source files on main. See [how names are counted](docs/progress.md#naming-counts)
-and the [GAME filename index](docs/evidence/names/game_source_files.md).
+registered GAME source files on main. See [how names are counted](docs/progress.md#naming-counts).
+Browse [GAME source by subsystem](src/game/README.md) or look up an old
+filename in the [GAME filename index](docs/evidence/names/game_source_files.md).
 
 Matched does not mean fully understood:
 

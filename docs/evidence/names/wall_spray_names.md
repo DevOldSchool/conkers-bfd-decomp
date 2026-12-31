@@ -4,9 +4,9 @@
 
 These US names await review.
 
-The [wall response](../../../src/game/game_83300.c) passes the pre-correction position to [the mark and spray routine](../../../src/game/wall_mark_and_spray.c). The packet's two views agree at the [surface emitter](../../../src/game/particle_spread_and_emission.c). The halfwords at 0x38 and 0x3A set the timer. Bytes at 0x48 and 0x49 set alpha. The ranges at 0x4C and 0x50 supply gravity. The word at 0x6C supplies damping.
+The [wall response](../../../src/game/game_83300.c) passes the pre-correction position to [the mark and spray routine](../../../src/game/effects/ground/wall_mark_and_spray.c). The packet's two views agree at the [surface emitter](../../../src/game/effects/particle_spread_and_emission.c). The halfwords at 0x38 and 0x3A set the timer. Bytes at 0x48 and 0x49 set alpha. The ranges at 0x4C and 0x50 supply gravity. The word at 0x6C supplies damping.
 
-[Beam update 25](../../../src/game/quad_and_beam_effects.c) reads the copied velocity, gravity, damping and three angular rates at offsets 0, 0xC, 0x10 and 0x14 through 0x1C. The middle angular rate is zero. The other two vary independently. The adjacent quad and falling beam routines have separate [quad](../../../include/game_effects.h) and beam callback slots. Proximity alone does not tie those callbacks to this spray.
+[Beam update 25](../../../src/game/effects/quad_and_beam_effects.c) reads the copied velocity, gravity, damping and three angular rates at offsets 0, 0xC, 0x10 and 0x14 through 0x1C. The middle angular rate is zero. The other two vary independently. The adjacent quad and falling beam routines have separate [quad](../../../include/game_effects.h) and beam callback slots. Proximity alone does not tie those callbacks to this spray.
 
 ## Wall contact
 

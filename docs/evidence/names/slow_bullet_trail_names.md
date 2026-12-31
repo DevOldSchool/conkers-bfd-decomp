@@ -4,15 +4,15 @@
 
 These US names await review.
 
-Compare the [two bullet constructors](../../../src/game/slow_bullet.c)
-and their [model update slots](../../../src/game/model_effects.c).
+Compare the [two bullet constructors](../../../src/game/weapons/slow_bullet.c)
+and their [model update slots](../../../src/game/effects/model_effects.c).
 Both request model 0x2F and 0xB4 bytes of additional storage.
 The free shot copies the full 0xB4-byte state and the tracked
 one copies a 0x14-byte prefix.
 
 ## Bullet motion
 
-[Tracing](../../../src/game/bullet_trace.c) supplies a ShotPath
+[Tracing](../../../src/game/weapons/bullet_trace.c) supplies a ShotPath
 and a lifetime. Each tick uses the smaller of that lifetime
 and the frame step for movement. The actor ray uses the distance
 for this step. A hit type of at least two triggers damage and
@@ -31,7 +31,7 @@ position before movement.
 ## Trail beams
 
 Both branches send update 0x24 and vertex callback 0x21 to
-[the beam constructor](../../../src/game/quad_and_beam_effects.c).
+[the beam constructor](../../../src/game/effects/quad_and_beam_effects.c).
 The 0x2C-byte payload starts at 0x110. Its first six floats
 give the two axes. The next five are time left, phase, angular
 step, base size and amplitude. Size uses the old phase.
@@ -49,7 +49,7 @@ allocations still advance the sample point.
 
 ## Cutscene track
 
-[Playback case 10](../../../src/game/cutscene_events.c)
+[Playback case 10](../../../src/game/cutscenes/cutscene_events.c)
 passes the track position and the time delta. The model
 reads the current track values each tick. A segment must
 exceed 20 units for a beam. The interval per point is the

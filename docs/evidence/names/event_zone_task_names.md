@@ -2,7 +2,7 @@
 
 [Names and their evidence](README.md) · [Handler table boundaries](../boundaries/game/families/game_raw_descriptor_callback_families.md)
 
-These US names await review. The [interpreter](../../../src/game/event_script_interpreter.s)
+These US names await review. The [interpreter](../../../src/game/events/event_script_interpreter.s)
 uses bits 12–15 of the descriptor to select a class. For nonzero classes
 the [handler tables](../../../src/game/data/game_data_80088420.c) use the
 class minus one as the index. Native functions 3 and 4 receive a descriptor
@@ -30,14 +30,14 @@ The table below groups corresponding slots across all four arrays.
 A dash means a null slot. Class 12 has no identified subject. The class 15
 native 4 stub has no established purpose. The [event interpreter notes](event_vm_dispatch_names.md)
 identify them by table, class and observed behavior.
-The [C entry points](../../../src/game/task_scripts.c) supply the descriptor,
+The [C entry points](../../../src/game/events/task_scripts.c) supply the descriptor,
 operation and extra arguments in consecutive words.
 
 ## Zone tests and warps
 
-The [actor check](../../../src/game/zone_triggers.c) treats zero as a hit,
+The [actor check](../../../src/game/zones/zone_triggers.c) treats zero as a hit,
 including a plane crossing. The script query and the stationary point
-wrapper convert hits to one. The [bounds builder](../../../src/game/task_and_zone_setup.c)
+wrapper convert hits to one. The [bounds builder](../../../src/game/events/task_and_zone_setup.c)
 splits the always-tested mask from volumes that can share an overlap mask.
 A cached bound narrows the search. The hit mask records its result.
 
@@ -142,7 +142,7 @@ A cached bound narrows the search. The hit mask records its result.
 
 ## Task scripts and dependencies
 
-The [dependency walker](../../../src/game/chapter_tasks.c) handles prerequisites
+The [dependency walker](../../../src/game/events/chapter_tasks.c) handles prerequisites
 recursively. Related tasks use a separate repeated sweep. The small
 wrapper at `0x1509CC94` retains its address name because the C declaration
 does not establish how the caller's task ID reaches the recursive walk.

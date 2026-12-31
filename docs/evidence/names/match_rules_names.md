@@ -17,7 +17,7 @@ Nonnegative team values index the five team modes. A negative value selects free
 
 ## Match scenes and menu input
 
-Offsets 6 and 7 select different tables. A negative intro index skips straight to match_start. Negative results indices bypass the usual result scene and -2 has a separate screen path. For both tables [cutscene_start](../../../src/game/cutscene_tracks.c) receives the first halfword as the level and one signed byte as the scene index.
+Offsets 6 and 7 select different tables. A negative intro index skips straight to match_start. Negative results indices bypass the usual result scene and -2 has a separate screen path. For both tables [cutscene_start](../../../src/game/cutscenes/cutscene_tracks.c) receives the first halfword as the level and one signed byte as the scene index.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

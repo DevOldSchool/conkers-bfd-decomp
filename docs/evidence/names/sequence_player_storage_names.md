@@ -25,4 +25,4 @@ The linked helper [n_alCSPStop](../../../lib/libultrare/src/libultrare/audio/n_c
 | `D_8003CA3C` | `gSequenceLoadedIds` | A per-player id initialized to 0xFFFF. A changed id triggers the buffer replacement in sequence_load. |
 | `D_8003CA48` | `gSequenceBuffers` | The per-player allocation result is the ROM read destination and the data pointer passed to n_alCSeqNew. |
 | `D_8003E370` | `gAudioHeap` | First argument of alHeapInit, shared by the driver, sequence players, sound player and voice initialization. |
-| `D_80044B20` | `gAudioHeapStorage` | [GAME](../../../src/game/game_bss_clear.c) clears the same 0x3E000 bytes that alHeapInit takes as storage. |
+| `D_80044B20` | `gAudioHeapStorage` | [GAME](../../../src/game/system/game_bss_clear.c) clears the same 0x3E000 bytes that alHeapInit takes as storage. |

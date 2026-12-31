@@ -5,12 +5,12 @@
 These US names await review.
 
 Three paths make streaks and splashes in US GAME. They have
-different sources of motion. The [rain](../../../src/game/rain.c)
+different sources of motion. The [rain](../../../src/game/effects/scenery/rain.c)
 wraps individual drops around a centre in front of camera zero.
-A [line emitter](../../../src/game/spray_emitter.c) chooses points
+A [line emitter](../../../src/game/effects/liquids/spray_emitter.c) chooses points
 between two endpoints. [Actor trails](../../../src/game/game_1B9210.c)
 start at two points on the model box and turn with the actor.
-The last two paths use the [trail motion tables](../../../src/game/trail_motion.c).
+The last two paths use the [trail motion tables](../../../src/game/effects/trails/trail_motion.c).
 
 The rain controller requests up to four drops per call and tries
 one ground splash per thirty live drops. Motion uses elapsed ticks.
@@ -20,9 +20,9 @@ locate the impact of a particular falling drop.
 
 ## Camera rain
 
-The [Windmill update](../../../src/game/windmill_and_cutscene_effects.c) calls the
+The [Windmill update](../../../src/game/effects/windmill_and_cutscene_effects.c) calls the
 controller for view zero. The [event dispatcher](../../../src/game/game_CA630.c)
-sets its mode. [Level callback 4](../../../src/game/level_rain_and_timer.c)
+sets its mode. [Level callback 4](../../../src/game/levels/level_rain_and_timer.c)
 has the same call followed by a timer reset. The
 [level list](level_functions.md) records no scene for this slot.
 
@@ -59,9 +59,9 @@ These flags are in the word at packet offset 0x80.
 
 ## Spray trails
 
-The [diameter constructor](../../../src/game/spray_emitter_diameter.c),
-[Windmill](../../../src/game/level_effect_defaults.c) and
-[Dog Fish](../../../src/game/level_init_dog_fish.c) all supply the same
+The [diameter constructor](../../../src/game/effects/liquids/spray_emitter_diameter.c),
+[Windmill](../../../src/game/levels/level_effect_defaults.c) and
+[Dog Fish](../../../src/game/levels/level_init_dog_fish.c) all supply the same
 sequence of values. The first two angles and their ranges take
 eight bytes. Six floats give the start and the displacement.
 One random fraction scales all three components of that displacement.
@@ -70,7 +70,7 @@ state starts at +0x60. Its ripple test uses the lower endpoint.
 No liquid query sets that height.
 
 The Dog Fish initializer stores the flat quads separately. Compare
-the four writes with the [cleanup loop](../../../src/game/spin_wave_and_dog_fish_quads.c).
+the four writes with the [cleanup loop](../../../src/game/placed_objects/spin_wave_and_dog_fish_quads.c).
 The next address is used as an end pointer here.
 
 | Was | Name | Evidence |
@@ -87,7 +87,7 @@ The next address is used as an end pointer here.
 
 The [actor event command](../../../src/game/game_C4DC0.c)
 uses subcommand 0x17 to choose between the
-[two list walks](../../../src/game/actor_trail_emitters.c). The destroy
+[two list walks](../../../src/game/effects/trails/actor_trail_emitters.c). The destroy
 path assigns the owner before testing it. Passing an owner does
 not restrict removal to that actor.
 
@@ -125,8 +125,8 @@ numbered fields in the actor extension.
 
 ## Timed drips
 
-The [timed effect table](../../../src/game/timed_effects.c) selects
-[drip_emitter_expire](../../../src/game/drip_sprites.c) at expiry
+The [timed effect table](../../../src/game/effects/timed_effects.c) selects
+[drip_emitter_expire](../../../src/game/effects/liquids/drip_sprites.c) at expiry
 index 1. The Dog Fish initializer fills in the position, impact
 height and ripple switch at +0x28. If no impact height is supplied,
 the callback chooses a point 200 units below the start and turns
@@ -139,7 +139,7 @@ the ripple off.
 
 ## Radial sprites
 
-In [radial_sprites.c](../../../src/game/radial_sprites.c) the emitter and
+In [radial_sprites.c](../../../src/game/effects/radial_sprites.c) the emitter and
 its children have different lifetimes. The emitter's count is tested
 before the first loop. The second loop runs four times. The local
 feeding vy in the child creation code is a speed. The child's

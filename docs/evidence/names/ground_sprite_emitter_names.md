@@ -5,8 +5,8 @@
 These US names await review.
 
 [Effect type 0x25](../../../src/game/game_1944C0.c) is created by
-[actor_start_effect_type_25](../../../src/game/actor_start_effects.c). The
-[emitter](../../../src/game/ground_sprite_emitter.c) copies a 0x1C-byte packet into
+[actor_start_effect_type_25](../../../src/game/effects/actor_start_effects.c). The
+[emitter](../../../src/game/effects/ground/ground_sprite_emitter.c) copies a 0x1C-byte packet into
 offset 0x18 of a 0x48-byte header. Eight-byte slots follow it. Both lists
 use signed indices and end at -1.
 

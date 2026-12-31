@@ -20,8 +20,8 @@ files record this name.
 ## Scene lists and shared texture IDs
 
 The [placed-object table](../../../src/game/data/game_data_80089320.c)
-points at entry 5 with a count of 3. [The reset](../../../src/game/level_effect_defaults.c)
-runs during [level setup](../../../src/game/level_effect_setup.c).
+points at entry 5 with a count of 3. [The reset](../../../src/game/levels/level_effect_defaults.c)
+runs during [level setup](../../../src/game/effects/level_effect_setup.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -35,12 +35,12 @@ runs during [level setup](../../../src/game/level_effect_setup.c).
 
 ## Harbour
 
-[Update](../../../src/game/level_update_harbour.c) finds the texture image
+[Update](../../../src/game/levels/level_update_harbour.c) finds the texture image
 commands for segments 2 to 4 and advances the horizontal tile
 coordinate by one sixteenth of the counter, rounded down, times
-the tick count. [Draw](../../../src/game/harbour_draw_and_yaw.c) chooses
+the tick count. [Draw](../../../src/game/levels/harbour_draw_and_yaw.c) chooses
 image 8 or the current frame starting at 9.
-[The actor switch](../../../src/game/actor_joint_adjustments.c) and the direct
+[The actor switch](../../../src/game/animation/actor_joint_adjustments.c) and the direct
 matrix stores identify the joint adjustment.
 
 | Was | Name | Evidence |
@@ -53,7 +53,7 @@ matrix stores identify the joint adjustment.
 
 ## Heist
 
-[The update and draw functions](../../../src/game/multiplayer_heist.c)
+[The update and draw functions](../../../src/game/levels/multiplayer_heist.c)
 share the five states. The first two segments cycle over the
 first three IDs four frames at a time. Segments 4 through 8
 each select ID 3 or 4.
@@ -65,9 +65,9 @@ each select ID 3 or 4.
 
 ## Dino Arena and Volcano Race
 
-[Dino Arena](../../../src/game/dino_arena_texture_swings.c) clamps the high
+[Dino Arena](../../../src/game/levels/dino_arena_texture_swings.c) clamps the high
 position byte to a frame from 0 to 4.
-[Volcano Race](../../../src/game/multiplayer_volcano_race.c) uses a different
+[Volcano Race](../../../src/game/levels/multiplayer_volcano_race.c) uses a different
 phase step with the same five frames.
 
 | Was | Name | Evidence |
@@ -81,10 +81,10 @@ phase step with the same five frames.
 
 ## Scrolling textures
 
-The texture indices used during [Haunted House setup](../../../src/game/level_init_haunted_house.c)
-lead to four handles in [the update](../../../src/game/haunted_house_and_target_rings.c).
-[Haunted Outhouse](../../../src/game/level_init_haunted_outhouse.c) and
-[Bee Cavern](../../../src/game/level_effect_defaults.c) supply fixed speeds.
+The texture indices used during [Haunted House setup](../../../src/game/levels/level_init_haunted_house.c)
+lead to four handles in [the update](../../../src/game/levels/haunted_house_and_target_rings.c).
+[Haunted Outhouse](../../../src/game/levels/level_init_haunted_outhouse.c) and
+[Bee Cavern](../../../src/game/levels/level_effect_defaults.c) supply fixed speeds.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -98,8 +98,8 @@ lead to four handles in [the update](../../../src/game/haunted_house_and_target_
 ## Cutscene and attachment textures
 
 See the stores to the two texture slots in the
-[control event](../../../src/game/cutscene_events.c) and the
-[attachment switch](../../../src/game/actor_attachments.c).
+[control event](../../../src/game/cutscenes/cutscene_events.c) and the
+[attachment switch](../../../src/game/actors/actor_attachments.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |

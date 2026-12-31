@@ -4,12 +4,12 @@
 
 These US names await review.
 
-[The timed effect](../../../src/game/bite_blood_and_splatter.c) gets its
+[The timed effect](../../../src/game/effects/actors/bite_blood_and_splatter.c) gets its
 position from the owner. The second actor, when present, supplies
 a fragment effect profile. The start code skips profile 0x63
 and variant 2. Variant 1 selects liquid kind 1.
 
-[Timed slot 19 and event 15](../../../src/game/timed_effects.c)
+[Timed slot 19 and event 15](../../../src/game/effects/timed_effects.c)
 keep eleven nodes in 0x98 bytes behind the header. The effect
 tracks the actor key and clears the attached beams if the joint
 matrices disappear or all four views hide the owner.
@@ -28,7 +28,7 @@ the loop over existing nodes.
 
 ## Beam motion
 
-See [the beam callback tables](../../../src/game/quad_and_beam_effects.c).
+See [the beam callback tables](../../../src/game/effects/quad_and_beam_effects.c).
 The node timer starts between 20 and 50. When it goes negative
 the beam inherits the horizontal motion of its attachment.
 The falling and fade callbacks replace the attached update.

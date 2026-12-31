@@ -4,14 +4,14 @@
 
 These US names await review.
 
-The [visibility loader](../../../src/game/level_geometry.c) passes a stream
-and its codebook to the assembly in [visibility_row_index.s](../../../src/game/visibility_row_index.s).
+The [visibility loader](../../../src/game/levels/level_geometry.c) passes a stream
+and its codebook to the assembly in [visibility_row_index.s](../../../src/game/rendering/visibility_row_index.s).
 The stream, row starts and decode tree reappear together in
-[visibility_decode_row](../../../src/game/view_box_and_visibility.s).
+[visibility_decode_row](../../../src/game/rendering/view_box_and_visibility.s).
 
-[Shadow projection](../../../src/game/projected_shadows.c) collects triangles
+[Shadow projection](../../../src/game/rendering/projected_shadows.c) collects triangles
 from the level and then from nearby placed objects. Both collectors
-in [shadow_receivers.s](../../../src/game/shadow_receivers.s) write three 20-byte
+in [shadow_receivers.s](../../../src/game/rendering/shadow_receivers.s) write three 20-byte
 vertex records per triangle.
 
 The US symbol names also identify internal continuations and helpers with
@@ -36,7 +36,7 @@ object search and checked the eight arguments on 18 calls.
 | --- | --- | --- |
 | `func_150A6354` | `view_test_box_current_return` | Both outcomes of view_test_box_current jump here. The last three instructions restore $f20 and $f21 and return the test result already in $v0. |
 | `D_8009F6A0` | `gViewBoxExtentScale` | The current view test multiplies the box dimensions by the float 0.70710677 before subtracting those margins from the absolute transformed coordinates. |
-| `func_150A6500` | `collision_list_objects_at_xz` | The [actor movement code](../../../src/game/collision_queries_and_triggers.c) passes integer X and Z, a count destination and an index to skip. This entry repeats X and Z as the other ends of the ranges and supplies Y from -10000 to 20000 to the common search. |
+| `func_150A6500` | `collision_list_objects_at_xz` | The [actor movement code](../../../src/game/collision/collision_queries_and_triggers.c) passes integer X and Z, a count destination and an index to skip. This entry repeats X and Z as the other ends of the ranges and supplies Y from -10000 to 20000 to the common search. |
 
 ## Projected shadows
 

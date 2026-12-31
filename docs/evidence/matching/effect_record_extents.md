@@ -16,7 +16,7 @@ No ROM comparison or compilation was rerun for this note.
 ## The constructor copies 0x7C bytes
 
 `func_15132A4C` forwards its first pointer unchanged to `func_1513264C`, as shown
-in [model_effects.c](../../../src/game/model_effects.c). The recorded raw analysis places
+in [model_effects.c](../../../src/game/effects/model_effects.c). The recorded raw analysis places
 the provider's exact 0x7C-byte copy at `151328BC..151328C8`. That extent applies
 even when the caller initializes named fields only through halfword `+0x74`.
 
@@ -24,8 +24,8 @@ Two local caller representations retain the complete object:
 
 | Caller | Current source type | Recorded raw object interval |
 | --- | --- | --- |
-| `func_15154884` | `ModelEffectParams` in [particle_spread_and_emission.c](../../../src/game/particle_spread_and_emission.c) | `SP+0x40..SP+0xBB` |
-| `func_150BB498` | `ModelEffectParams` in [heavy_footstep_dust.c](../../../src/game/heavy_footstep_dust.c) | `SP+0x2C..SP+0xA7`; address formed at `150BB6C4`, forwarding call at `150BB6D8` |
+| `func_15154884` | `ModelEffectParams` in [particle_spread_and_emission.c](../../../src/game/effects/particle_spread_and_emission.c) | `SP+0x40..SP+0xBB` |
+| `func_150BB498` | `ModelEffectParams` in [heavy_footstep_dust.c](../../../src/game/effects/ground/heavy_footstep_dust.c) | `SP+0x2C..SP+0xA7`; address formed at `150BB6C4`, forwarding call at `150BB6D8` |
 
 Both once had a struct of their own with a two-byte tail, which described only
 0x78 bytes and left part of the provider's copy outside the object. The shared
@@ -40,7 +40,7 @@ similar-looking caller frame.
 
 `func_151BFC40` writes two leading words, a series of scalar fields and six
 halfwords through `+0x4E`, then writes a signed byte at `+0x50`. Its retained
-source in [rockets_and_explosions.c](../../../src/game/rockets_and_explosions.c) also writes the separate
+source in [rockets_and_explosions.c](../../../src/game/weapons/rockets_and_explosions.c) also writes the separate
 float output through its second argument. Under the target's four-byte natural
 alignment, the configuration occupies **0x54 bytes**. Its embedded position is
 three words at `+0x08..+0x13`; the recorded consumer review follows that exact
@@ -65,7 +65,7 @@ The existing forwarding implementations corroborate these member boundaries:
 - `func_1514FB98` derives its basis through `func_15146078`, reads the float at
   `+0x0C`, and supplies configuration at `+0x10` to `func_1514F8F8`.
 
-Both wrappers are in [particle_spread_and_emission.c](../../../src/game/particle_spread_and_emission.c). The position
+Both wrappers are in [particle_spread_and_emission.c](../../../src/game/effects/particle_spread_and_emission.c). The position
 and triangle facts are byte-layout contracts; a word-copy position view does
 not imply numeric conversion, and the basis helpers do not make the two record
 forms interchangeable.
@@ -73,8 +73,8 @@ forms interchangeable.
 ## Caller copy order and limits
 
 The retained `func_151BFE84` and `func_151BFDA0` forms in
-[rockets_and_explosions.c](../../../src/game/rockets_and_explosions.c), and `func_150D728C` in
-[particle_explosions.c](../../../src/game/particle_explosions.c), use these enclosing records rather
+[rockets_and_explosions.c](../../../src/game/weapons/rockets_and_explosions.c), and `func_150D728C` in
+[particle_explosions.c](../../../src/game/effects/particles/particle_explosions.c), use these enclosing records rather
 than adjacent independent scratch locals. In the upper branch, velocity,
 triangle and position are written before configuration initialization. In the
 lower branch, velocity precedes that call and position follows it. These

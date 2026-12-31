@@ -4,11 +4,11 @@
 
 These US names await review.
 
-The [event wrappers](../../../src/game/task_scripts.c) use the high nibble of the descriptor minus one as a handler index. Command descriptors 0x30F3 through 0x30FA select the [placed object handler](../../../src/game/event_placed_object.c). Command 0x12 stores argument word 2 in the object's alpha byte. The three springs therefore drive three independent opacities.
+The [event wrappers](../../../src/game/events/task_scripts.c) use the high nibble of the descriptor minus one as a handler index. Command descriptors 0x30F3 through 0x30FA select the [placed object handler](../../../src/game/events/event_placed_object.c). Command 0x12 stores argument word 2 in the object's alpha byte. The three springs therefore drive three independent opacities.
 
-The [spring step](../../../src/game/math_springs.c) scales the difference from the target to obtain a desired velocity. It moves velocity toward that value, advances the current value and stops at the target on overshoot. Both camera updates use gains 4 and 6 and take timeStep from 0x7B4 in the camera.
+The [spring step](../../../src/game/math/math_springs.c) scales the difference from the target to obtain a desired velocity. It moves velocity toward that value, advances the current value and stops at the target on overshoot. Both camera updates use gains 4 and 6 and take timeStep from 0x7B4 in the camera.
 
-[U Bend](../../../src/game/camera_update_u_bend.c) is camera update row 30. It tests camera 0 against zone 0x3D before checking zones 0x43 through 0x45 in order. It sends each result to two objects. [Warboss](../../../src/game/green_vapor_and_actor_tint.c) is row 17. It tests actor 0 against zone 0x3B, then checks zones 0x38 through 0x3A. When the first test passes but the test for zone 0x10 fails, it returns before advancing or sending the alphas. The other camera commands set a center bias from the heading and clamp the distance and height from the horizontal separation of two actors.
+[U Bend](../../../src/game/camera/camera_update_u_bend.c) is camera update row 30. It tests camera 0 against zone 0x3D before checking zones 0x43 through 0x45 in order. It sends each result to two objects. [Warboss](../../../src/game/effects/particles/green_vapor_and_actor_tint.c) is row 17. It tests actor 0 against zone 0x3B, then checks zones 0x38 through 0x3A. When the first test passes but the test for zone 0x10 fails, it returns before advancing or sending the alphas. The other camera commands set a center bias from the heading and clamp the distance and height from the horizontal separation of two actors.
 
 ## Event dispatch
 

@@ -24,7 +24,7 @@ See the [transport declaration, setup and both wrappers](../../../src/main/init_
 
 ## Level audio
 
-[The early call](../../../src/game/music_init.c) uses music_after_beat_queues_noop_runtime at 0x100085A4. The empty body in [init_8180.c](../../../src/main/init_8180.c) gives no further semantics for the three numbers. [The level sound path](../../../src/main/init_EB00.c) similarly identifies the one argument to the empty sound hook.
+[The early call](../../../src/game/audio/music_init.c) uses music_after_beat_queues_noop_runtime at 0x100085A4. The empty body in [init_8180.c](../../../src/main/init_8180.c) gives no further semantics for the three numbers. [The level sound path](../../../src/main/init_EB00.c) similarly identifies the one argument to the empty sound hook.
 
 [actor_script_fade_music_pair](../../../src/game/game_A28B0.c) sees music_fade_pair_runtime at 0x1000CBA8 with a u8 argument. [The main definition](../../../src/main/init_B1B0.c) takes s32. Both declarations retain their observed widths.
 

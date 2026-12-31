@@ -13,7 +13,7 @@ filter. As in the [main symbol list](../../../config/symbols/us.txt),
 The two calls at 0x8000A57C and 0x8000B0A8 take one float. The
 GAME definition of `math_asin_lookup` spells the intermediate
 `value` as a second parameter. It assigns it before use. The
-[GAME caller](../../../src/game/detached_parts.c) also declares one
+[GAME caller](../../../src/game/actors/detached_parts.c) also declares one
 input. These names leave those declarations and the definition
 as they stand.
 
@@ -27,4 +27,4 @@ as they stand.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_850487E0` | `math_asin_lookup_main` | Both [sound positioning calls](../../../src/main/init_A420.c) multiply the result by 128 divided by pi and truncate it to an integer. The signed angle comes from the [lookup](../../../src/game/asin_lookup.c) at 0x150487E0. |
+| `func_850487E0` | `math_asin_lookup_main` | Both [sound positioning calls](../../../src/main/init_A420.c) multiply the result by 128 divided by pi and truncate it to an integer. The signed angle comes from the [lookup](../../../src/game/math/asin_lookup.c) at 0x150487E0. |

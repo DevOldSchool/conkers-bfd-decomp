@@ -4,13 +4,13 @@
 
 These US names await review.
 
-Start with the [two impact handlers](../../../src/game/actor_impact_effects.c).
+Start with the [two impact handlers](../../../src/game/effects/actors/actor_impact_effects.c).
 Both call the same routine. Only the multiplayer damage
 path adds 12 bytes after the 0x90-byte effect and installs
 update and expiry callbacks. The optional event callback
 tracks a change in the source actor.
 
-[Particle lists](../../../src/game/particle_lists.c)
+[Particle lists](../../../src/game/effects/particle_lists.c)
 use effect type 62. The five bytes following their timer
 flags select callbacks for the list. The three callback
 selectors in the [additional packet](../../../include/game_effects.h)
@@ -18,7 +18,7 @@ have separate tables.
 
 ## Creation and lifetime
 
-The [constructor](../../../src/game/character_fire.c)
+The [constructor](../../../src/game/effects/fire/character_fire.c)
 requests 0x60 bytes in addition to the list and any extra data.
 The first 0x5C bytes hold an accumulator, settings, a light
 pointer and the callback selectors. A duration of -1 stores
@@ -49,7 +49,7 @@ from the impact switch.
 The multiplayer damage path starts at 5 ticks into a
 125-tick period. It uses the attacking actor as source, except
 that ID 0xFF and a nonzero owner byte select the actor at
-owner minus one. The [damage callback](../../../src/game/character_fire_damage.c)
+owner minus one. The [damage callback](../../../src/game/effects/fire/character_fire_damage.c)
 uses the source address relative to gActors with stride 812.
 An extension with computerControlled clear receives 1000
 in the bitten field even when a period has yet to elapse.

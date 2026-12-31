@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[explosion_with_aftermath_create](../../../src/game/explosion_aftermath.c) launches 15 model effects. Multiplying each radius by the two radial components reproduces X and Z of the corresponding offset within 0.0002 units in all 15 rows. The first piece takes speed class 0, the next six take class 1 and the last eight take class 2. The random choice of model 0xC4 or 0xC5 is separate.
+[explosion_with_aftermath_create](../../../src/game/effects/particles/explosion_aftermath.c) launches 15 model effects. Multiplying each radius by the two radial components reproduces X and Z of the corresponding offset within 0.0002 units in all 15 rows. The first piece takes speed class 0, the next six take class 1 and the last eight take class 2. The random choice of model 0xC4 or 0xC5 is separate.
 
-The same function passes a second packet by its count field to [explosion_emit_debris](../../../src/game/explosion_debris.c). Its members follow the callee's reads and the layout of [DeathDebrisParams](../../../src/game/actor_debris_explosion.c), including the three direction components at 0x30. The local signed flags retain their types. The delayed callback receives just the position after a 0x28-byte timer header.
+The same function passes a second packet by its count field to [explosion_emit_debris](../../../src/game/effects/particles/explosion_debris.c). Its members follow the callee's reads and the layout of [DeathDebrisParams](../../../src/game/effects/actors/actor_debris_explosion.c), including the three direction components at 0x30. The local signed flags retain their types. The delayed callback receives just the position after a 0x28-byte timer header.
 
 ## Explosion layout
 

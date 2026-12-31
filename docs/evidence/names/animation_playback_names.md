@@ -6,9 +6,9 @@ These US names await review.
 
 The [actor](../../../include/types.h) points to an `AnimationPlayback`
 at offset 0x2D0. An [attached model](../../../include/game_objects.h)
-starts with the same 0x3E0 bytes. The [attached model update](../../../src/game/attached_models.c)
+starts with the same 0x3E0 bytes. The [attached model update](../../../src/game/models/attached_models.c)
 passes that address to the frame reader and the pose builder. The
-[actor path](../../../src/game/actor_draw_and_pose.c) passes the actor and the
+[actor path](../../../src/game/actors/actor_draw_and_pose.c) passes the actor and the
 reader takes the pointer from it.
 
 ## The playback record
@@ -20,9 +20,9 @@ stored frames. A zero frame ROM value marks a reset playback record.
 For a clip with zero stride the loader stores 1. The reader tests the
 stride before using this word as a ROM address.
 
-[Advancing the time](../../../src/game/animation_step.c) looks at the same
+[Advancing the time](../../../src/game/animation/animation_step.c) looks at the same
 words through `AnimationPlaybackPrefix`. The callback index at route
-offset 2 selects an entry of [gAnimationEndCallbacks](../../../src/game/actor_animation_events.c).
+offset 2 selects an entry of [gAnimationEndCallbacks](../../../src/game/animation/actor_animation_events.c).
 Playback calls this entry when time reaches the last frame. Comparing
 the frame ROM word before and after the call detects a change of clip.
 The two views still declare the callback's argument differently. The
@@ -45,7 +45,7 @@ next frame offset, frame ROM and 0x1D0 descriptor bytes to the previous
 track. It leaves the frame data addresses alone. The reader refreshes
 these for both tracks when the old animation still has positive weight.
 
-The [pose builder](../../../src/game/animation_joint_matrices.s) uses the descriptor
+The [pose builder](../../../src/game/animation/animation_joint_matrices.s) uses the descriptor
 at 0x40 and the previous one at 0x210. It loads signed root bases at
 descriptor bytes 0, 2 and 4. Byte 1 includes the extra slot. The two
 nibbles at byte 6 give root X and Y bit widths. The low nibble at byte

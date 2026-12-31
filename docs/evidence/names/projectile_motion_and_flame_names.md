@@ -5,13 +5,13 @@
 These US names await review.
 
 The [actor state table](../../../src/game/game_77BE0.c) and the two
-[beam update tables](../../../src/game/quad_and_beam_effects.c) refer to routines in
-[the same unit](../../../src/game/cutscene_sprays_and_projectile_effects.c). The actor names describe
+[beam update tables](../../../src/game/effects/quad_and_beam_effects.c) refer to routines in
+[the same unit](../../../src/game/effects/cutscene_sprays_and_projectile_effects.c). The actor names describe
 the motion and effects common to those states. They do not identify a
 particular model.
 
 For the distant flame, compare the callback settings in the emitter with
-[flame_create](../../../src/game/flame_effects.c). The beam occupies 0x110
+[flame_create](../../../src/game/effects/fire/flame_effects.c). The beam occupies 0x110
 bytes, its motion record follows for 0x50 bytes and the extra word stores
 the angle used to position the flame. The emitter's own four floats at
 0x28 supply a position in one path and an accumulator in the other.

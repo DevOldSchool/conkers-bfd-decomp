@@ -1218,7 +1218,7 @@ typedef struct EffectEvent {
     u8 unk_0A[2];
 } EffectEvent;
 
-/* Emitter data of src/game/body_drips.c: gBodyDripEmitters holds four emitters, each with a table of joint-relative
+/* Emitter data of src/game/effects/liquids/body_drips.c: gBodyDripEmitters holds four emitters, each with a table of joint-relative
  * points, and gBodyDripShapes the two delay shapes. The data is in src/game/data/game_data_8008FA70.c. */
 typedef struct BodyDripSize {
     f32 width;

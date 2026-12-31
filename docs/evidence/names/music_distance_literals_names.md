@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The game loop](../../../src/game/game_main_loop.c) passes the camera focus
+[The game loop](../../../src/game/system/game_main_loop.c) passes the camera focus
 in X, Y, Z order to `music_update`. In [the sequence player](../../../src/main/init_B1B0.c),
 `music_update_player` passes the saved state and player index, then the
 three coordinates. The return value becomes the record's new state.

@@ -4,13 +4,13 @@
 
 These US names await review.
 
-[Cutscene playback](../../../src/game/cutscene_events.c) calls the first
+[Cutscene playback](../../../src/game/cutscenes/cutscene_events.c) calls the first
 creator for event 0x31 with preset zero. For event 0x32 it takes
 the interval to the next matching event, then passes pointers into
 the track state when the mode is zero. Both
-[creators](../../../src/game/cutscene_rings.c) select texture 0x17,
+[creators](../../../src/game/cutscenes/cutscene_rings.c) select texture 0x17,
 frame speed 0x243A and a beam with no expiry callback. The
-[beam tables](../../../src/game/quad_and_beam_effects.c) select the update
+[beam tables](../../../src/game/effects/quad_and_beam_effects.c) select the update
 and vertex routines independently.
 
 The [texture frame array](../../../src/game/data/game_data_80090150.c)
@@ -39,7 +39,7 @@ describes the image. The geometry is a quad.
 
 ## Track ring
 
-The [track callbacks](../../../src/game/cutscene_track_ring.c) identify
+The [track callbacks](../../../src/game/cutscenes/cutscene_track_ring.c) identify
 the pointed-to fields for this event. The three track floats
 starting at 0x18 give half width, alpha and half height in that
 order. Other events can use those slots differently.

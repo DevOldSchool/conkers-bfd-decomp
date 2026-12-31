@@ -4,11 +4,11 @@
 
 These US names await review.
 
-[The cutscene command interpreter](../../../src/game/cutscene_events.c) supplies the tracked actor and position. The parameters unused by the spray do not control its allocation group or event key.
+[The cutscene command interpreter](../../../src/game/cutscenes/cutscene_events.c) supplies the tracked actor and position. The parameters unused by the spray do not control its allocation group or event key.
 
 ## Actor spray and trail
 
-[The spray packet](../../../src/game/cutscene_actor_blood_spray.c) is copied by [blood_spray_create](../../../src/game/effects/blood.c) to offset 0x18. The field at 0x2A lands at 0x42, the timer in [BloodSprayEffect](../../../include/game_effects.h). [The trail helper](../../../src/game/trail_motion.c) adds three slots to the supplied capacity and uses the same angle convention for both axes, with a quarter-turn offset for sine.
+[The spray packet](../../../src/game/cutscenes/cutscene_actor_blood_spray.c) is copied by [blood_spray_create](../../../src/game/effects/blood.c) to offset 0x18. The field at 0x2A lands at 0x42, the timer in [BloodSprayEffect](../../../include/game_effects.h). [The trail helper](../../../src/game/effects/trails/trail_motion.c) adds three slots to the supplied capacity and uses the same angle convention for both axes, with a quarter-turn offset for sine.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ These US names await review.
 
 ## Tripwire zones
 
-[The zone command loop](../../../src/game/cutscene_tripwire_flags.c) uses the command and event formats in [effects_sight.c](../../../src/game/effects/effects_sight.c).
+[The zone command loop](../../../src/game/cutscenes/cutscene_tripwire_flags.c) uses the command and event formats in [effects_sight.c](../../../src/game/effects/effects_sight.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |

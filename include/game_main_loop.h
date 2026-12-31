@@ -5,7 +5,7 @@
 #include "level_ids.h"
 
 /*
- * Globals that the main loop unit, src/game/game_main_loop.c, uses. That unit
+ * Globals that the main loop unit, src/game/system/game_main_loop.c, uses. That unit
  * cannot include globals.h (see its hoist-externs note), so they are declared
  * here and globals.h includes this header.
  */

@@ -4,8 +4,8 @@
 
 These US names await review.
 
-[Actor effect 1](../../../src/game/zone_triggers.c) skips slot 255.
-For a valid slot [the zone roll](../../../src/game/tracer_streams_and_blasts.c)
+[Actor effect 1](../../../src/game/zones/zone_triggers.c) skips slot 255.
+For a valid slot [the zone roll](../../../src/game/weapons/tracer_streams_and_blasts.c)
 tries a mark with probability 0.0042. The second draw selects a
 free position below 0.75000006 or a screen edge otherwise.
 The sound, shake and rumble run even if the mark is rejected.
@@ -31,7 +31,7 @@ S for mask 0x02 and in T for mask 0x04.
 | 2 | Y = 110 minus half size | 0x45 to 0x47 | T |
 | 3 | Y = half size minus 110 | 0x45 to 0x47 | none |
 
-[Player death](../../../src/game/player_death_and_respawn.c) also asks for four
+[Player death](../../../src/game/players/player_death_and_respawn.c) also asks for four
 to six marks in the slot-zero case in `LEVEL_W2_OUTSIDE_MOLEHOLE`.
 This path skips the overlap test. Tick 16 reads the sampled XY
 pairs at payload offset 0x10 after the rate, fraction, count and

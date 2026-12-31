@@ -14,6 +14,9 @@ object
 
 ## Route
 
+Here `<unit>` includes the folders below `src/game/`, for example
+`math/matrix_rotate`. The linker still selects `*matrix_rotate.o` by basename.
+
 - **Source:** `src/game/<unit>.s`, one file per source unit, written and
   commented by hand and not regenerated from the ROM. It keeps the `func_` and
   `D_` names, gives every interior entry a label and names constants with
@@ -34,7 +37,7 @@ object
   2026-12-23 (a maintainer ruling, recorded in
   [the unit's boundary evidence](families/game_raw_exception_entry_family.md#split-at-0xae2a0-maintainer-ruling-2026-12-23));
   its two routines now take this route and the C functions are
-  `src/game/model_sway_and_beam_billboard.c`. `game_215960` also holds matched C and is
+  `src/game/effects/model_sway_and_beam_billboard.c`. `game_215960` also holds matched C and is
   left as it is.
   The four units of the five float helpers were left out until 2026-12-24, when
   the maintainer decided to count them as original assembly, likely rather than
@@ -69,7 +72,7 @@ entry; the one extension above was made for the ruling on `D_150A9C40`.
 ## First unit: `game_D4C20`
 
 `func_150A7770` (28 bytes of instructions, 4 of padding) fills a run of
-bytes. With `src/game/memory_fill_bytes.s`:
+bytes. With `src/game/system/memory_fill_bytes.s`:
 
 - the integrated object is byte-identical to the assembled maintained file;
 - `./conker game-build` passes (`conker.game.us.integrated.bin: OK`);
@@ -89,37 +92,37 @@ bytes without the zero padding outside its symbol.
 
 | Unit | US range | Routines | Report: matched of counted code bytes |
 | --- | --- | ---: | ---: |
-| [`game_45880`](../../../../src/game/visibility_row_index.s) | `0x183D0:0x186D0` | 2 | 760 of 760 |
-| [`game_D0F20`](../../../../src/game/collision_surfaces.s) | `0xA3A70:0xA50C0` | 6 | 5,700 of 5,700 |
-| [`game_D2570`](../../../../src/game/visibility_triangle_filter.s) | `0xA50C0:0xA5B90` | 5 | 2,756 of 2,756 |
-| [`game_D3040`](../../../../src/game/shadow_receivers.s) | `0xA5B90:0xA6210` | 3 | 1,664 of 1,664 |
-| [`game_D36C0`](../../../../src/game/view_box_and_visibility.s) | `0xA6210:0xA6860` | 5 | 1,608 of 1,608 |
-| [`game_D3D10`](../../../../src/game/upright_sprite_draw.s) | `0xA6860:0xA6FA0` | 1 | 1,848 of 1,848 |
-| [`game_D4450`](../../../../src/game/vertex_waves.s) | `0xA6FA0:0xA7770` | 6 | 1,988 of 1,988 |
-| [`game_D4C20`](../../../../src/game/memory_fill_bytes.s) | `0xA7770:0xA7790` | 1 | 28 of 28 |
-| [`game_D4C40`](../../../../src/game/matrix_to_fixed.s) | `0xA7790:0xA7960` | 1 | 460 of 460 |
-| [`game_D4E10`](../../../../src/game/matrix_points_and_multiply.s) | `0xA7960:0xA7B80` | 4 | 536 of 536 |
-| [`game_D5030`](../../../../src/game/matrix_identity_fixed.s) | `0xA7B80:0xA7BC0` | 1 | 56 of 56 |
-| [`game_D5070`](../../../../src/game/matrix_identity.s) | `0xA7BC0:0xA7C10` | 1 | 76 of 76 |
-| [`game_D50C0`](../../../../src/game/matrix_scale_fixed.s) | `0xA7C10:0xA7CB0` | 1 | 148 of 148 |
-| [`game_D51B0`](../../../../src/game/matrix_translate_fixed.s) | `0xA7D00:0xA7DA0` | 1 | 148 of 148 |
-| [`game_D5250`](../../../../src/game/matrix_translate.s) | `0xA7DA0:0xA7DF0` | 1 | 76 of 76 |
-| [`game_D52A0`](../../../../src/game/matrix_rotate_fixed.s) | `0xA7DF0:0xA8050` | 1 | 600 of 600 |
-| [`game_D5500`](../../../../src/game/matrix_rotate.s) | `0xA8050:0xA81A0` | 1 | 332 of 332 |
-| [`game_D5650`](../../../../src/game/animation_joint_matrices.s) | `0xA81A0:0xAA470` | 5 | 8,912 of 8,912 |
-| [`game_D7920`](../../../../src/game/collision_box_face_outcode.s) | `0xAA470:0xAA4D0` | 1 | 96 of 96 |
-| [`game_D7980`](../../../../src/game/collision_box_and_triangle_tests.s) | `0xAA4D0:0xAB1F0` | 7 | 3,352 of 3,352 |
-| [`game_D86A0`](../../../../src/game/actor_triangle_push_and_ledge.s) | `0xAB1F0:0xAC9C0` | 3 | 6,088 of 6,088 |
-| [`game_D9E70`](../../../../src/game/collision_raycast.s) | `0xAC9C0:0xAD770` | 2 | 3,492 of 3,492 |
-| [`game_DAC20`](../../../../src/game/game_raise_syscall.s) | `0xAD770:0xAD780` | 1 | 4 of 4 |
-| [`game_DAC30`](../../../../src/game/math_sin_cos.s) | `0xAD780:0xAD8B0` | 2 | 292 of 292 |
-| [`game_DAD60`](../../../../src/game/vector_cross.s) | `0xAD8B0:0xAD900` | 1 | 76 of 76 |
-| [`game_DADB0`](../../../../src/game/vector_dot_and_magnitude.s) | `0xAD900:0xAD960` | 2 | 92 of 92 |
-| [`game_DAE10`](../../../../src/game/approximate_distance.s) | `0xAD960:0xAD9A0` | 1 | 56 of 56 |
-| [`game_DAE50`](../../../../src/game/random_and_approximate_length.s) | `0xAD9A0:0xADAF0` | 4 | 324 of 324 |
-| [`game_DAFA0`](../../../../src/game/event_script_interpreter.s) | `0xADAF0:0xAE2A0` | 2 | 1,960 of 1,960 |
-| [`game_DF260`](../../../../src/game/grayscale_from_green.s) | `0xB1DB0:0xB1E20` | 1 | 112 of 112 |
-| [`game_128970`](../../../../src/game/sky_visible_points.s) | `0xFB4C0:0xFB8C0` | 1 | 1,012 of 1,012 |
+| [`game_45880`](../../../../src/game/rendering/visibility_row_index.s) | `0x183D0:0x186D0` | 2 | 760 of 760 |
+| [`game_D0F20`](../../../../src/game/collision/collision_surfaces.s) | `0xA3A70:0xA50C0` | 6 | 5,700 of 5,700 |
+| [`game_D2570`](../../../../src/game/rendering/visibility_triangle_filter.s) | `0xA50C0:0xA5B90` | 5 | 2,756 of 2,756 |
+| [`game_D3040`](../../../../src/game/rendering/shadow_receivers.s) | `0xA5B90:0xA6210` | 3 | 1,664 of 1,664 |
+| [`game_D36C0`](../../../../src/game/rendering/view_box_and_visibility.s) | `0xA6210:0xA6860` | 5 | 1,608 of 1,608 |
+| [`game_D3D10`](../../../../src/game/rendering/upright_sprite_draw.s) | `0xA6860:0xA6FA0` | 1 | 1,848 of 1,848 |
+| [`game_D4450`](../../../../src/game/rendering/vertex_waves.s) | `0xA6FA0:0xA7770` | 6 | 1,988 of 1,988 |
+| [`game_D4C20`](../../../../src/game/system/memory_fill_bytes.s) | `0xA7770:0xA7790` | 1 | 28 of 28 |
+| [`game_D4C40`](../../../../src/game/math/matrix_to_fixed.s) | `0xA7790:0xA7960` | 1 | 460 of 460 |
+| [`game_D4E10`](../../../../src/game/math/matrix_points_and_multiply.s) | `0xA7960:0xA7B80` | 4 | 536 of 536 |
+| [`game_D5030`](../../../../src/game/math/matrix_identity_fixed.s) | `0xA7B80:0xA7BC0` | 1 | 56 of 56 |
+| [`game_D5070`](../../../../src/game/math/matrix_identity.s) | `0xA7BC0:0xA7C10` | 1 | 76 of 76 |
+| [`game_D50C0`](../../../../src/game/math/matrix_scale_fixed.s) | `0xA7C10:0xA7CB0` | 1 | 148 of 148 |
+| [`game_D51B0`](../../../../src/game/math/matrix_translate_fixed.s) | `0xA7D00:0xA7DA0` | 1 | 148 of 148 |
+| [`game_D5250`](../../../../src/game/math/matrix_translate.s) | `0xA7DA0:0xA7DF0` | 1 | 76 of 76 |
+| [`game_D52A0`](../../../../src/game/math/matrix_rotate_fixed.s) | `0xA7DF0:0xA8050` | 1 | 600 of 600 |
+| [`game_D5500`](../../../../src/game/math/matrix_rotate.s) | `0xA8050:0xA81A0` | 1 | 332 of 332 |
+| [`game_D5650`](../../../../src/game/animation/animation_joint_matrices.s) | `0xA81A0:0xAA470` | 5 | 8,912 of 8,912 |
+| [`game_D7920`](../../../../src/game/collision/collision_box_face_outcode.s) | `0xAA470:0xAA4D0` | 1 | 96 of 96 |
+| [`game_D7980`](../../../../src/game/collision/collision_box_and_triangle_tests.s) | `0xAA4D0:0xAB1F0` | 7 | 3,352 of 3,352 |
+| [`game_D86A0`](../../../../src/game/collision/actor_triangle_push_and_ledge.s) | `0xAB1F0:0xAC9C0` | 3 | 6,088 of 6,088 |
+| [`game_D9E70`](../../../../src/game/collision/collision_raycast.s) | `0xAC9C0:0xAD770` | 2 | 3,492 of 3,492 |
+| [`game_DAC20`](../../../../src/game/system/game_raise_syscall.s) | `0xAD770:0xAD780` | 1 | 4 of 4 |
+| [`game_DAC30`](../../../../src/game/math/math_sin_cos.s) | `0xAD780:0xAD8B0` | 2 | 292 of 292 |
+| [`game_DAD60`](../../../../src/game/math/vector_cross.s) | `0xAD8B0:0xAD900` | 1 | 76 of 76 |
+| [`game_DADB0`](../../../../src/game/math/vector_dot_and_magnitude.s) | `0xAD900:0xAD960` | 2 | 92 of 92 |
+| [`game_DAE10`](../../../../src/game/math/approximate_distance.s) | `0xAD960:0xAD9A0` | 1 | 56 of 56 |
+| [`game_DAE50`](../../../../src/game/math/random_and_approximate_length.s) | `0xAD9A0:0xADAF0` | 4 | 324 of 324 |
+| [`game_DAFA0`](../../../../src/game/events/event_script_interpreter.s) | `0xADAF0:0xAE2A0` | 2 | 1,960 of 1,960 |
+| [`game_DF260`](../../../../src/game/effects/screen/grayscale_from_green.s) | `0xB1DB0:0xB1E20` | 1 | 112 of 112 |
+| [`game_128970`](../../../../src/game/rendering/sky_visible_points.s) | `0xFB4C0:0xFB8C0` | 1 | 1,012 of 1,012 |
 | 31 units | | 74 | 44,652 of 44,652 |
 
 `game_D5070`, `game_D5250`, `game_DAD60` and `game_DADB0`, the units of the five
@@ -161,17 +164,17 @@ ROM address with a size assertion.
 
 | Unit | `.rodata` | Bytes | Padding | Values | Loaded at |
 | --- | --- | ---: | ---: | --- | --- |
-| [`game_D0F20`](../../../../src/game/collision_surfaces.s) | `0x8009F680` | 4 | 12 | pi/180 (`0x3C8EFA35`) | `0x150A45A4` |
-| [`game_D2570`](../../../../src/game/visibility_triangle_filter.s) | `0x8009F690` | 4 | 12 | 0.1 (`0x3DCCCCCD`) | `0x150A5698` |
-| [`game_D36C0`](../../../../src/game/view_box_and_visibility.s) | `0x8009F6A0` | 4 | 12 | 0.70710677 (`0x3F3504F3`) | `0x150A6240` |
-| [`game_D52A0`](../../../../src/game/matrix_rotate_fixed.s) | `0x8009F6B0` | 4 | 12 | pi/180 | `0x150A7E14` |
-| [`game_D5500`](../../../../src/game/matrix_rotate.s) | `0x8009F6C0` | 4 | 12 | pi/180 | `0x150A8074` |
-| [`game_D5650`](../../../../src/game/animation_joint_matrices.s) | `0x8009F6D0` | 4 | 12 | pi/180 | `0x150A9B1C` |
-| [`game_D7980`](../../../../src/game/collision_box_and_triangle_tests.s) | `0x8009F6E0` | 4 | 12 | 0.005 (`0x3BA3D70A`) | `0x150AA824` |
-| [`game_D86A0`](../../../../src/game/actor_triangle_push_and_ledge.s) | `0x8009F6F0` | 20 | 12 | pi/180, 0.9, 90000, 441, 57.29578 | `0x150AB614`, `0x150AC534`, `0x150AC648`, `0x150AC858`, `0x150AC920` |
-| [`game_DAC30`](../../../../src/game/math_sin_cos.s) | `0x8009F710` | 48 | 0 | pi/2; coefficients of x^9, x^7, x^5, x^3; 1/pi; pi; 3.178651e-8; the four coefficients again | `0x150AD784`, then `0x150AD7B8` to `0x150AD878` in the order of the words |
-| [`game_DAE50`](../../../../src/game/random_and_approximate_length.s) | `0x8009F740` | 4 | 12 | 1.5259022e-5 (`0x37800080`, 1/65535) | `0x150ADAB8` |
-| [`game_DF260`](../../../../src/game/grayscale_from_green.s) | `0x8009F8D0` | 16 | 0 | `0x07C007C007C007C0`, `0x07C107C107C107C1` | `0x150B1DBC`, `0x150B1DC4` (`ld`) |
+| [`game_D0F20`](../../../../src/game/collision/collision_surfaces.s) | `0x8009F680` | 4 | 12 | pi/180 (`0x3C8EFA35`) | `0x150A45A4` |
+| [`game_D2570`](../../../../src/game/rendering/visibility_triangle_filter.s) | `0x8009F690` | 4 | 12 | 0.1 (`0x3DCCCCCD`) | `0x150A5698` |
+| [`game_D36C0`](../../../../src/game/rendering/view_box_and_visibility.s) | `0x8009F6A0` | 4 | 12 | 0.70710677 (`0x3F3504F3`) | `0x150A6240` |
+| [`game_D52A0`](../../../../src/game/math/matrix_rotate_fixed.s) | `0x8009F6B0` | 4 | 12 | pi/180 | `0x150A7E14` |
+| [`game_D5500`](../../../../src/game/math/matrix_rotate.s) | `0x8009F6C0` | 4 | 12 | pi/180 | `0x150A8074` |
+| [`game_D5650`](../../../../src/game/animation/animation_joint_matrices.s) | `0x8009F6D0` | 4 | 12 | pi/180 | `0x150A9B1C` |
+| [`game_D7980`](../../../../src/game/collision/collision_box_and_triangle_tests.s) | `0x8009F6E0` | 4 | 12 | 0.005 (`0x3BA3D70A`) | `0x150AA824` |
+| [`game_D86A0`](../../../../src/game/collision/actor_triangle_push_and_ledge.s) | `0x8009F6F0` | 20 | 12 | pi/180, 0.9, 90000, 441, 57.29578 | `0x150AB614`, `0x150AC534`, `0x150AC648`, `0x150AC858`, `0x150AC920` |
+| [`game_DAC30`](../../../../src/game/math/math_sin_cos.s) | `0x8009F710` | 48 | 0 | pi/2; coefficients of x^9, x^7, x^5, x^3; 1/pi; pi; 3.178651e-8; the four coefficients again | `0x150AD784`, then `0x150AD7B8` to `0x150AD878` in the order of the words |
+| [`game_DAE50`](../../../../src/game/math/random_and_approximate_length.s) | `0x8009F740` | 4 | 12 | 1.5259022e-5 (`0x37800080`, 1/65535) | `0x150ADAB8` |
+| [`game_DF260`](../../../../src/game/effects/screen/grayscale_from_green.s) | `0x8009F8D0` | 16 | 0 | `0x07C007C007C007C0`, `0x07C107C107C107C1` | `0x150B1DBC`, `0x150B1DC4` (`ld`) |
 
 Why each run is taken as its reader's own section:
 

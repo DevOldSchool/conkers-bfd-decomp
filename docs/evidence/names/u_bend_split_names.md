@@ -4,12 +4,12 @@
 
 These US names await review.
 
-[U Bend](../../../src/game/u_bend_and_split_spray.c) checks the contact bit for
+[U Bend](../../../src/game/levels/u_bend_and_split_spray.c) checks the contact bit for
 player zero while the death stage is zero. Three objects use this
 split. The fourth, FB, bursts the actor into parts and calls
 player_die with reason 6 instead.
 
-The [split](../../../src/game/actor_impact_effects.c) copies the model ID,
+The [split](../../../src/game/effects/actors/actor_impact_effects.c) copies the model ID,
 position, orientation, scales and animation. The six bytes copied
 from 0x68 cover the texture indices and both pairs of blink
 control and code bytes in [Actor](../../../include/types.h).
@@ -18,7 +18,7 @@ The word at 0xF8 corresponds to noShoveFlags.
 ## Two actors
 
 Both halves get [state 40](../../../src/game/game_77BE0.c).
-The [movement callback](../../../src/game/split_half_and_raptor_nest.c) reads
+The [movement callback](../../../src/game/levels/split_half_and_raptor_nest.c) reads
 0xBC and 0x148 as pitch and roll increments. They decay by factors
 of 0.99 and 0.95, while horizontal speed decays by 0.97.
 These meanings are local to this state. The original actor starts

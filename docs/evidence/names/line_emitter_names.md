@@ -9,7 +9,7 @@ The [table layout](../data-layout/game_1368c0_float_constants.md) gives the exte
 The actor and placed object timers store different payloads at 0x28. Their model callback reads the source pointer there and takes a key from byte 0x3B of that source. For actors this is unique_id. For placed objects it is the low byte of settings. The byte at 0x13 of the timer is the callback set. It selects light mode 1 for set 26 and 2 otherwise. The bytes at 0x0C and 1 go to the event key and group parameters of model_effect_create.
 
 The smoke timer copies 0x14 bytes. Its last two floats set the base and random range for the emission rate. No access to the extra word at 0x14 in the update view is established.
-Both actor payloads begin with an EffectOwner. Event 0x2D in [the handlers](../../../src/game/line_and_smoke_events.c) exchanges either actor for the other one and takes the corresponding key. The smoke sprite receives one extra float, 0.910801. Sprite update 16 reads it as the damping factor for the velocity vector.
+Both actor payloads begin with an EffectOwner. Event 0x2D in [the handlers](../../../src/game/effects/actors/line_and_smoke_events.c) exchanges either actor for the other one and takes the corresponding key. The smoke sprite receives one extra float, 0.910801. Sprite update 16 reads it as the damping factor for the velocity vector.
 
 ## Line geometry
 

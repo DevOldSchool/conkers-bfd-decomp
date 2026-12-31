@@ -5,7 +5,7 @@
 These US names await review.
 
 See the [node loader and searches](../../../src/game/game_B3020.c),
-[distance and crossing checks](../../../src/game/path_racing_and_bots.c) and
+[distance and crossing checks](../../../src/game/levels/path_racing_and_bots.c) and
 [actor queries](../../../src/game/game_C4DC0.c).
 
 ## Reading the node graph

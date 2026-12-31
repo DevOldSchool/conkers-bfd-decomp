@@ -6,12 +6,12 @@ These US names await review.
 
 [Character defaults](../data-layout/us_character_defaults.md)
 store jointTable at offset 0x29. The
-[matrix setup](../../../src/game/actor_draw_and_pose.c) converts each
+[matrix setup](../../../src/game/actors/actor_draw_and_pose.c) converts each
 list of slot and handler pairs into a byte per matrix slot.
 A zero selector bypasses this step. The list names use the
 one-based descriptor number, so the pointer index is one less.
 
-[The animation loop](../../../src/game/animation_joint_matrices.s) receives
+[The animation loop](../../../src/game/animation/animation_joint_matrices.s) receives
 the byte array as the seventh argument. A nonzero byte selects
 a handler by multiplying it by eight and indexing from 0x8008857C.
 The five records from 0x80088584 each contain a function address
