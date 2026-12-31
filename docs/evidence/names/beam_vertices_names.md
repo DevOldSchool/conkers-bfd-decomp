@@ -6,7 +6,7 @@ These US names await review.
 
 [The flash constructor](../../../src/game/game_12FDD0.c) creates
 a beam using texture source 95 and a separate sprite. The
-[cutscene variant](../../../src/game/game_10D7B0.c) supplies
+[cutscene variant](../../../src/game/patch_drips_fade_and_flash.c) supplies
 a pair of local endpoints and one transformed point. The
 [beam update and draw](../../../src/game/game_130240.c) use a
 0x30 byte payload after the 0x110 byte effect. Event dispatch

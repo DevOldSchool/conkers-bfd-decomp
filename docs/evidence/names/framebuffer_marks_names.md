@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Both routines](../../../src/game/game_6E240.c) add a horizontal offset to column 200 and use gScreenWidth as the row stride, starting at row 225.
+[Both routines](../../../src/game/framebuffer_squares.c) add a horizontal offset to column 200 and use gScreenWidth as the row stride, starting at row 225.
 
 ## Direct framebuffer writes
 

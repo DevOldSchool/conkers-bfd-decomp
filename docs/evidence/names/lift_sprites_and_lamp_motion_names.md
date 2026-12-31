@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [lamp creator and swing update](../../../src/game/game_1E6260.c), [lift control](../../../src/game/game_EC420.c) and [attachment event sender](../../../src/game/game_5D2C0.c) independently identify three effect paths.
+The [lamp creator and swing update](../../../src/game/game_1E6260.c), [lift control](../../../src/game/bronto_cavern_and_impact_debris.c) and [attachment event sender](../../../src/game/actor_attachments.c) independently identify three effect paths.
 
 ## Model and sprite motion
 

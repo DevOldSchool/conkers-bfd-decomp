@@ -12,7 +12,7 @@
  * unit's static storage when the number of types in view changes.
  */
 
-/* One ping-pong texture animation of game_F5800.c, gTextureSwings points to ten of them. */
+/* One ping-pong texture animation of dino_arena_texture_swings.c, gTextureSwings points to ten of them. */
 typedef struct TextureSwing {
     u8  table;          // 0 or 1, index into gDinoArenaTextureTables
     u8  pad01;
@@ -740,7 +740,7 @@ typedef struct PipePoint {
 
 /* Flags in the key of an EventScript. The debug ROM's task lister prints a label for each of these bits (debugger
  * 0x16007B70 to 0x16007C58, string table 0x1600AEF0). It has labels for the first two in the same order but does not
- * print them; the uses in game_C8950 agree. With neither 0x2000 nor 0x1000 the task runs between sections. */
+ * print them; the uses in task_scripts agree. With neither 0x2000 nor 0x1000 the task runs between sections. */
 #define TASK_FLAG_PURGE 0x8000
 #define TASK_FLAG_INIT 0x4000
 #define TASK_FLAG_SUSPEND_BETWEEN_SECTIONS 0x2000
@@ -876,8 +876,8 @@ typedef struct PlacedObjectType {
 } PlacedObjectType;
 
 /* One entry of the lists gAttachmentSets points at, 0x10 bytes. actor_add_attachment_set and
- * actor_remove_attachment_set of game_AEB40 read the bytes. When kind is not zero,
- * attachment_create of game_5D2C0 reads the three halfwords. */
+ * actor_remove_attachment_set of actor_spawning_and_shots read the bytes. When kind is not zero,
+ * attachment_create of actor_attachments reads the three halfwords. */
 typedef struct AttachmentSetEntry {
     u8 modelIndex;
     u8 joint;
@@ -936,7 +936,7 @@ typedef struct {
 } ActorHitRule;
 
 /* gModelMorphConfigs: the morph vertex set of one model kind (game_1A8060). actor_blend_morph_vertices and
- * actor_spawn of game_AEB40 look a kind up by its set number. */
+ * actor_spawn of actor_spawning_and_shots look a kind up by its set number. */
 typedef struct ModelMorphConfig {
     u8 set;
     u8 slots;

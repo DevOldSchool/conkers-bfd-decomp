@@ -10,7 +10,7 @@ The two sets of ten records have different owners. A script chooses the counter 
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800D3010` | `gEventCounters` | The [counter handlers](../../../src/game/game_CD5A0.c) walk ten EventCounter records. Creation selects the interval and modulus by kind. Commands 0 and 1 start and stop counting, command 2 sets the value and query 3 reads it. |
+| `D_800D3010` | `gEventCounters` | The [counter handlers](../../../src/game/event_counters.c) walk ten EventCounter records. Creation selects the interval and modulus by kind. Commands 0 and 1 start and stop counting, command 2 sets the value and query 3 reads it. |
 | `D_800BE2F2` | `gMatchSettingsRecords` | The [initializer and reset loop](../../../src/game/game_33990.c) point gMatchSettings two bytes into gMatchSettingsBlock, past the sum. The loop fills ten MatchSettings. The options menu reads and writes the same records by mode. |
 
 ## Game and camera setup

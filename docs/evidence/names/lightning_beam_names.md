@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[lightning_beam_create](../../../src/game/game_11C2B0.c)
+[lightning_beam_create](../../../src/game/lightning_beam.c)
 builds a beam with update 29 and callback set 7. Its payload
 starts at 0x110. The first two eight-byte records contain the
 source and target pointers and keys. The slot byte at offset
@@ -22,7 +22,7 @@ updates read that flag.
 ## Parent and joint tables
 
 [beam_effect_send_event](../../../src/game/game_169510.c)
-reaches the [handler](../../../src/game/game_11CC60.c)
+reaches the [handler](../../../src/game/lightning_beam_events.c)
 through the mapping of set 7 to event index 5. The stop packet
 contains the actor pointer, unique ID and slot in that order.
 The [wider pair of points](unused_table_values_names.md#mirrored-points)
@@ -44,7 +44,7 @@ has no known reader. The name describes its shape and location.
 The [bolt dispatcher](../../../src/game/game_1D4E00.c)
 keeps the update selector separate from its release and event
 selectors. Each bolt receives one 16-byte attachment.
-[Unlink](../../../src/game/game_11D710.c) reads its parent
+[Unlink](../../../src/game/lightning_bolt_release.c) reads its parent
 pointer at 8 and the index at 12. The two indices are assigned
 in the creation loop.
 
@@ -58,7 +58,7 @@ in the creation loop.
 
 ## Flare and light
 
-[Construction and update](../../../src/game/game_11D030.c)
+[Construction and update](../../../src/game/lightning_beam_sparks_and_flare.c)
 place the flare parent at offset 8 of a payload following the
 0x170-byte FlareBeamEffect. The texture pointer aliases the
 last [drop texture entry](../../../src/game/game_2062D0.c).
@@ -67,8 +67,8 @@ the texture lookup lives.
 
 The [timed emitter](../../../src/game/game_1765E0.c) uses
 tick 34 and release 32. Its payload consists of a parent
-pointer and a fractional spark count. The [unlink operations](../../../src/game/game_11D770.c)
-and [light cleanup](../../../src/game/game_11D830.c) clear
+pointer and a fractional spark count. The [unlink operations](../../../src/game/lightning_sparks_and_flare_release.c)
+and [light cleanup](../../../src/game/lightning_beam_and_actor_glow.c) clear
 the respective parent slots before releasing the effects.
 [colored_trail_create](../../../src/game/game_1897A0.c)
 copies 0x3C bytes from the spark configuration. The updater

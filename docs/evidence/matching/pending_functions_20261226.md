@@ -23,7 +23,7 @@ All four remain pending.
 
 ## Visible sprites in func_1502C408
 
-In [game_58F80.c](../../../src/game/game_58F80.c), opacity zero returns the
+In [actor_draw_and_pose.c](../../../src/game/actor_draw_and_pose.c), opacity zero returns the
 incoming display list. The other arm calculates the dimensions, finds the
 texture, opens the display list and synchronizes the pipeline. Texture
 loading follows that setup. The former empty pointer test is gone.
@@ -307,7 +307,7 @@ Any row with either flag remains a candidate, even with a score of zero.
 | Function and source | Status | Probes | Example score | What changed |
 |---|---|---:|---:|---|
 | [`func_1500707C`](../../../src/game/game_33990.c#L271) | R17 | 2 | 828 | Combining both EEPROM write results changes the move that keeps only the first result across the second call. |
-| [`func_1502C408`](../../../src/game/game_58F80.c#L287) | Matched | 12 | 0 | Keep the display-list setup in the visible arm. All three commands use SDK macros. |
+| [`func_1502C408`](../../../src/game/actor_draw_and_pose.c#L287) | Matched | 12 | 0 | Keep the display-list setup in the visible arm. All three commands use SDK macros. |
 | [`func_150379DC`](../../../src/game/game_64120.c#L727) | R17, NOTE | 7 | 430 | Terminal state dispatch without the empty arm still changes the branch near the state 3 store. |
 | [`func_15040A78`](../../../src/game/game_6D800.c#L484) | R17, NOTE | 7 | 694 | The ECTS table confirms an active test here. Widening the flag and removing the test still changes the US code. |
 | [`func_1504BE2C`](../../../src/game/game_77BE0.c#L677) | NOTE | 2 | 1563 | Keeping the phase call and capturing the heading leaves the missing use of the result unexplained. |
@@ -321,7 +321,7 @@ Any row with either flag remains a candidate, even with a score of zero.
 | [`func_15099C14`](../../../src/game/game_C4DC0.c#L1078) | NOTE | 8 | 55 | The bound and id share a slot in three builds. A separate range in the distance calculation still changes allocation. |
 | [`func_1509D180`](../../../src/game/game_CA630.c#L65) | R17 | 7 | 316 | Without the empty test the owner move follows the stack stores even with a register declaration. |
 | [`func_150A7CB0`](../../../src/game/game_D5160.c#L33) | R17 | 2 | 60 | The final zero store moves out of the return delay slot. The callers also pass three floats where the definition takes words. |
-| [`func_150C73E0`](../../../src/game/game_F4890.c#L12) | R17 | 6 | 615 | Interpolation from the quarter-intensity endpoint still changes the second path. |
+| [`func_150C73E0`](../../../src/game/attachment_light_brightness.c#L12) | R17 | 6 | 615 | Interpolation from the quarter-intensity endpoint still changes the second path. |
 | [`func_150ED748`](../../../src/game/game_11A680.c#L170) | NOTE | 3 | 330 | Separating the aiming values changes allocation. The snapshot test remains unexplained. |
 | [`func_1510D0EC`](../../../src/game/game_139FC0.c#L187) | R17, NOTE | 15 | 35 | The real 0x3F request test has the same register difference as an aligned read length. |
 | [`func_1510D404`](../../../src/game/game_139FC0.c#L285) | R17, NOTE | 7 | 661 | Capturing only the new upper bound changes the result even with the sentinel check. |

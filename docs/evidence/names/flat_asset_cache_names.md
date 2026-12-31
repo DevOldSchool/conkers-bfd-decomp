@@ -36,11 +36,11 @@ by [memory_set_limits](../../../src/main/init_3930.c) to the
 [decoder](../../../src/main/init_6240.s). At `0x8000625C` the third
 argument becomes the base of the decoding tables.
 [Collision setup](../../../src/game/game_305D0.c) and the
-[visibility routine](../../../src/game/game_D2570.s) show the second
+[visibility routine](../../../src/game/visibility_triangle_filter.s) show the second
 use of that memory. The assembly keeps its address labels.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800D3668` | `gVisibilityTriangleMarks` | One byte per triangle. The visibility code in game_D2570.s starts here. The reader in game_1B1600.c accepts a triangle when its byte is 1. |
-| `D_800D366C` | `gVisibilityTriangleMarksEnd` | The exclusive end is the start plus the maximum triangle count rounded up to eight. game_D2570.s clears the span. |
+| `D_800D3668` | `gVisibilityTriangleMarks` | One byte per triangle. The visibility code in visibility_triangle_filter.s starts here. The reader in game_1B1600.c accepts a triangle when its byte is 1. |
+| `D_800D366C` | `gVisibilityTriangleMarksEnd` | The exclusive end is the start plus the maximum triangle count rounded up to eight. visibility_triangle_filter.s clears the span. |
 | `func_150081E4` | `level_clear_transient_pointers` | During level_load, clears the mark pointer, trigger volume and flare pointers, motion trails, falling health pieces and the air gauge display list. |

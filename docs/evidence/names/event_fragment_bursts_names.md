@@ -22,7 +22,7 @@ The count is 15 plus a draw from 0 to 8. The radius is 40.
 
 ## Zone explosion
 
-[The zone path](../../../src/game/game_E8C10.c) attempts 13 to 21
+[The zone path](../../../src/game/shed_pieces_and_edge_trails.c) attempts 13 to 21
 model effects and 17 to 25 smoke sprites. Model 1 uses update 8
 and ground selector 0. Texture 0x6C uses [sprite update 16](../../../src/game/game_15D730.c).
 The float written at sprite offset 0xA8 is the velocity damping factor.

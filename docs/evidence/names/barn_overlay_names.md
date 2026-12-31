@@ -4,10 +4,10 @@
 
 These US names await review.
 
-[The cutscene interpreter](../../../src/game/game_50D80.c)
+[The cutscene interpreter](../../../src/game/cutscene_events.c)
 maps event 0x42 subcommands 0, 1 and 3 through 9
 to barn commands 1, 4, 2 and 5 through 10 respectively.
-[The level update](../../../src/game/game_E4070.c)
+[The level update](../../../src/game/barn_overlay.c)
 dispatches once per command. Selector 3 has no action.
 The pulse and the ten stored images have separate lifetimes.
 

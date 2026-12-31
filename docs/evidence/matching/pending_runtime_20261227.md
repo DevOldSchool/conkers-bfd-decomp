@@ -35,7 +35,7 @@ function pending.
 
 ## Light fade
 
-In [func_150C73E0](../../../src/game/game_F4890.c), the random arm reloads
+In [func_150C73E0](../../../src/game/attachment_light_brightness.c), the random arm reloads
 the attachment countdown after `random_u32`. The next arm subtracts 60
 at 0x150C74BC and divides by 240. The earlier C had a local copy of the
 countdown and an empty test on the resulting fraction.

@@ -5,9 +5,9 @@
 These US names await review.
 
 The [player update](../../../src/game/game_83300.c)
-picks a requested action. The [dispatcher](../../../src/game/game_90840.c)
+picks a requested action. The [dispatcher](../../../src/game/player_aim_and_actions.c)
 handles 0x1A on a button press and 0x2A automatically. Both call the
-same [dialogue code](../../../src/game/game_AD9B0.c). An action number,
+same [dialogue code](../../../src/game/context_action_dialogue.c). An action number,
 a bit saying that dialogue exists in this language and a bit saying
 that the action is known are three separate things.
 

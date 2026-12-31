@@ -24,9 +24,9 @@ two bytes as an array. The script and player views name the halfword
 
 ## Contact with swaying objects
 
-Command 0x7B writes the byte at 0x1AF. [Actor spawn](../../../src/game/game_AEB40.c)
-and [taking over a bot](../../../src/game/game_B4080.c) initialize it
-to 0x40 for a player. [Respawn](../../../src/game/game_A9D90.c) saves
+Command 0x7B writes the byte at 0x1AF. [Actor spawn](../../../src/game/actor_spawning_and_shots.c)
+and [taking over a bot](../../../src/game/path_racing_and_bots.c) initialize it
+to 0x40 for a player. [Respawn](../../../src/game/player_death_and_respawn.c) saves
 and restores it across removal and creation of the actor.
 
 In [placed_object_update_sway](../../../src/game/game_1483E0.c) the

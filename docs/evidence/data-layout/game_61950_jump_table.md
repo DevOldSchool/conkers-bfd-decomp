@@ -8,7 +8,7 @@ game-data archive, not the executable game-code payload.
 The checksum-validated US ROM's decompressed game data starts at
 `0x80082B20` (`config/rzip_layouts.json`). At data offset `0x15200`, the five
 table words all target `0x150345CC`, followed by twelve zero alignment bytes.
-The next data begins at `0x80097D40`. The compiled `game_61950.c` object emits
+The next data begins at `0x80097D40`. The compiled `actor_joint_adjustments.c` object emits
 the same 32-byte `.rodata` section when linked at the original runtime address.
 
 `config/game/us-rodata.ld` consumes that object's `.rodata` before the

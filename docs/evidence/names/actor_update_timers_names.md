@@ -61,7 +61,7 @@ routine. The sway phase at 0x0B advances by two per update.
 The [command table](../../../src/game/game_A28B0.c) supplies
 the handler at index 112. The signed byte `wantedBlendTime`
 at actor offset 0x1D0 starts at 2 in
-[actor setup](../../../src/game/game_AEB40.c). It counts down
+[actor setup](../../../src/game/actor_spawning_and_shots.c). It counts down
 in player updates. In [game_83300.c](../../../src/game/game_83300.c),
 `actor_update_wanted_animation` supplies it to argument four
 of `actor_play_animation`. Follow that value to `animation_start`.

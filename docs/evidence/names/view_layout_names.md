@@ -19,7 +19,7 @@ of the five-word array at 0x800BE638. Keep both declarations.
 uses the same denominator twice. See also
 [the per-view scales](../../../src/game/game_138B40.c).
 The load at 0x800BE9EB selects the last byte of the signed word
-at 0x800BE9E8. The [distant blast](../../../src/game/game_113D60.c)
+at 0x800BE9E8. The [distant blast](../../../src/game/tracer_streams_and_blasts.c)
 uses this byte as a shake index and loads the whole word to
 look up the camera position for dust and debris. The byte also
 selects a camera for [the distance test](../../../src/game/game_1865D0.c).
@@ -60,7 +60,7 @@ The [main display list](../../../src/main/data/main_data_8002C930.c)
 is shared with GAME. Each frame starts with two segment commands,
 a call to that list, a depth-buffer command and a viewport command.
 [The loop](../../../src/game/game_main_loop.c)
-and [graphics task setup](../../../src/game/game_49D30.c)
+and [graphics task setup](../../../src/game/cutscene_tracks.c)
 consume the pending flags separately.
 
 | Was | Name | Evidence |

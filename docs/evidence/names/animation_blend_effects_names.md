@@ -32,7 +32,7 @@ and limits the result to the range of a byte.
 ## Dynamic sounds
 
 The animation list is passed to the callback at 0x1000EFB4.
-Compare the entries at [the other action calls](../../../src/game/game_90840.c)
+Compare the entries at [the other action calls](../../../src/game/player_aim_and_actions.c)
 and the [main implementation](../../../src/main/init_EB00.c)
 at 0x8000EFB4. Action 0x39 passes the
 [zero-returning callback](../../../src/game/game_130B40.c)

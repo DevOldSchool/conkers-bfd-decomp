@@ -70,7 +70,7 @@ broadcasts this event after its call to the emission loop.
 
 [Event 32](../../../src/game/game_CA630.c) and
 [player transport handling](../../../src/game/game_79F10.c)
-call the [explosion routine](../../../src/game/game_1028F0.c).
+call the [explosion routine](../../../src/game/ground_spray_and_fragments.c).
 The sound, shake, rumble and body hide precede the joint matrix
 and visibility tests. With the first three models, a visible
 burst requests one more model than the profile count.

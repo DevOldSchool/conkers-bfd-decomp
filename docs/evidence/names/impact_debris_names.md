@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The impact table](../../../src/game/game_981E0.c) takes
+[The impact table](../../../src/game/actor_animation_events.c) takes
 the attacker, target and action pointer in that order.
 [actor_apply_hit and actor_receive_attack](../../../src/game/game_83300.c)
 index it by the move handler. Three empty functions have
@@ -15,7 +15,7 @@ distinct slots and addresses. The last entries include the
 
 The [actor layout](../../../include/types.h) places gravity
 at 0x24 and the hit rule set at 0x239. The cutscene control
-for value 0x49 in [game_50D80.c](../../../src/game/game_50D80.c)
+for value 0x49 in [cutscene_events.c](../../../src/game/cutscene_events.c)
 writes the three words starting at 0x2E4 by index. The slot 6
 name refers to index 1 only. These words serve different roles
 for different actors.
@@ -37,7 +37,7 @@ exception for X and Z with attack trait 0x80 still applies.
 
 ## Model debris
 
-Both [packets](../../../src/game/game_EC420.c) pass the address
+Both [packets](../../../src/game/bronto_cavern_and_impact_debris.c) pass the address
 of the count field and a separate four-halfword angle array.
 The [emitter](../../../src/game/game_17CAF0.c) selects update 13
 and the requested ground slot when the random fraction is below
@@ -72,7 +72,7 @@ records. The declarations remain as found.
 ## Paired emitters
 
 Effect 1 in [event creation](../../../src/game/game_CA630.c)
-and case 1 in [cutscene playback](../../../src/game/game_50D80.c)
+and case 1 in [cutscene playback](../../../src/game/cutscene_events.c)
 supply a duration. Its low halfword goes to the lifetime argument
 of [particle_emitter_create](../../../src/game/game_19A8B0.c).
 The source gives no specific name for the scene feature.

@@ -28,8 +28,8 @@ Update flag 8 enables a cap at remaining ticks times fade rate below
 the fade threshold. The draw buffers start at +0x88, also the point
 passed to effect_release_slots.
 
-[Haybot](../../../src/game/game_DF930.c) and
-[the joint 25 effect](../../../src/game/game_E0F60.c) choose random
+[Haybot](../../../src/game/haybot_ground_effects.c) and
+[the joint 25 effect](../../../src/game/joint_25_impact.c) choose random
 colours and individual speeds. For the walls,
 [barn_arena_create_sparking_walls](../../../src/game/projection_footsteps_and_sparks.c)
 prepares three rows of ten possible points. The timed update skips

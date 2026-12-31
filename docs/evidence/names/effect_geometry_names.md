@@ -121,7 +121,7 @@ high nibble records later rejections in those views. The
 matrix and near and far planes.
 
 The [texture definitions](../../../src/game/data/game_data_80090150.c)
-give the frame counts. The [level caller](../../../src/game/game_F4D20.c)
+give the frame counts. The [level caller](../../../src/game/cog_land_gears.c)
 converts a random fraction to a frame number. The
 [flock caller](../../../src/game/game_1B0740.c) chooses a frame
 for each strip it scatters.

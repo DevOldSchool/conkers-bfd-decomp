@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [marker](../../../src/game/game_182C30.c) is effect type 0x50. It stores a countdown at 0x0E, actor index at 0x10 and state at 0x11. Both draw states 1 and 3 use the phase byte to bob above the actor. State 2 removes the light and waits for availableAction to clear. Compare [actor event 28](../../../src/game/game_981E0.c) with the [cutscene skip path](../../../src/game/game_50D80.c).
+The [marker](../../../src/game/game_182C30.c) is effect type 0x50. It stores a countdown at 0x0E, actor index at 0x10 and state at 0x11. Both draw states 1 and 3 use the phase byte to bob above the actor. State 2 removes the light and waits for availableAction to clear. Compare [actor event 28](../../../src/game/actor_animation_events.c) with the [cutscene skip path](../../../src/game/cutscene_events.c).
 
 [explosion_rumble_create](../../../src/game/game_200930.c) constructs one payload per view. The [rumble update](../../../src/game/rumble_effects.c) measures distance from that view's camera, writes strength 8 inside the full range and 0 past the falloff. In between it applies the supplied slope. The previous level at 0x16 avoids repeating an unchanged request. The [arc chain dispatcher](../../../src/game/game_133190.c) uses an independent event table.
 

@@ -47,4 +47,4 @@ the frame buffer index, with the first slot at index zero.
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `D_800BE9CC` | `gDisplayListBuffer1` | [display_list_alloc](../../../src/game/display_list_allocation.c) puts the second display list at `gDisplayLists[1]`. [game_update_message](../../../src/game/game_main_loop.c) frees element zero and then the pointer four bytes later at this address. |
-| `D_800C3E84` | `gActorMatrixBuffer1` | [actor_matrices_alloc](../../../src/game/detached_parts_and_actor_matrices.c) allocates two buffers of 64 bytes per matrix. The second store goes four bytes past `gActorMatrices`. [actor_matrices_begin_frame](../../../src/game/game_58F80.c) reads the array by frame index. |
+| `D_800C3E84` | `gActorMatrixBuffer1` | [actor_matrices_alloc](../../../src/game/detached_parts_and_actor_matrices.c) allocates two buffers of 64 bytes per matrix. The second store goes four bytes past `gActorMatrices`. [actor_matrices_begin_frame](../../../src/game/actor_draw_and_pose.c) reads the array by frame index. |

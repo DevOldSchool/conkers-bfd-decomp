@@ -770,7 +770,7 @@ s32 zone_create_green_vapor_emitter(Zone *);
 s32 zone_create_damage_stages(void *);
 s32 zone_dispatch_scatter(struct ScatterZone *);
 s32 zone_create_tripwire_beam(Zone *);
-/* Node callbacks of other units in game_5D2C0's table gAttachmentCallbacks. */
+/* Node callbacks of other units in actor_attachments's table gAttachmentCallbacks. */
 s32 attachment_update_light_brightness(struct ActorAttachment *, Actor *);
 s32 attachment_throw_sprite(struct ActorAttachment *, Actor *);
 s32 attachment_update_texture_and_tile(struct ActorAttachment *, Actor *);
@@ -803,7 +803,7 @@ void bullet_end_impact_except_owner_view(struct BeamEffect *);
 void bullet_end_hole_and_fragments(struct BulletImpactEffect *);
 /* Game RNG. The raw callee overwrites $a0 at 0x150ADA20 and takes no input.
  * Most callers pass nothing, but some matched callers pass a value, and
- * player_idle_selection_threshold (game_AC030.c) matches only with it, so this
+ * player_idle_selection_threshold (player_idle.c) matches only with it, so this
  * declaration is deliberately unprototyped to fit that call contract. A (void)
  * prototype was rejected: docs/evidence/matching/rng_shared_prototype.md.
  */

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The strand callbacks](../../../src/game/game_981E0.c) subtract 0x55 to get the strand index or send the stop event. The creator takes the owner's current animation and the mean of its XZ and Y scales. A change of animation ends the strand. Drawing checks the actor key and joint matrices and generates six quads along the line. The alpha byte sets environment alpha. The width factor scales the perpendicular from the line to the camera.
+[The strand callbacks](../../../src/game/actor_animation_events.c) subtract 0x55 to get the strand index or send the stop event. The creator takes the owner's current animation and the mean of its XZ and Y scales. A change of animation ends the strand. Drawing checks the actor key and joint matrices and generates six quads along the line. The alpha byte sets environment alpha. The width factor scales the perpendicular from the line to the camera.
 
 [The spray](../../../src/game/game_1FC830.c) subtracts its first transformed point from its second. [The cone functions](../../../src/game/game_17CAF0.c) normalize that vector to length 1000 and fill two unit tangents. The spread at offset 0x28 controls the disc radius used to vary the direction. It is 750 for drops and liquid trails, then 1000 for the sprites.
 

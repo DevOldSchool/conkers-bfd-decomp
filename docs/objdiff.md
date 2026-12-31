@@ -227,7 +227,7 @@ The data of a maintained assembly file of main is its own unit beside the
 file's code unit, named `main/init_6240.s.data`; its candidate is the object
 the link takes. A GAME unit with maintained assembly normally repeats its data
 in the C scaffold, which the data comparison compiles. Where the data cannot
-be written in C (`game_DAFA0`'s tables of labels inside its routine), the unit
+be written in C (`event_script_interpreter`'s tables of labels inside its routine), the unit
 is listed in `GAME_ASSEMBLY_DATA` of `scripts/objdiff_data_targets.py` and its
 candidate is the object the integrated link assembles from the `.s` file,
 compared through a proven copy (see
@@ -610,7 +610,7 @@ the 0x5F0-byte `D_800A74D8`; respelled, 18 of them named `D_800A7528` and so
 on where the reference has `D_800A74D8 + 0x50`, and the unit's `.data` scored
 35%.) Main copies do not pass these declarations and respell as before.
 
-Tables of a maintained assembly file (`game_DAFA0`: five jump tables and a
+Tables of a maintained assembly file (`event_script_interpreter`: five jump tables and a
 table of native functions, 284 bytes) are compared through a copy of the
 assembled object as well. The assembled object and the reference describe the
 same bytes with different names, so stock objdiff paired nothing and the unit
@@ -1124,7 +1124,7 @@ object. The outer directory retains its own unit; 15 external gap bytes stay raw
 
 The flat-resource stored-length table (7,762 halfwords, 15,524 bytes) is defined
 in `src/game/game_305D0.c`, and the resource descriptors with their names
-and dependency lists in `src/game/game_C9EC0.c`
+and dependency lists in `src/game/chapter_tasks.c`
 ([GAME constant tables](evidence/data-layout/game_rodata_tables.md),
 [GAME unit data](evidence/data-layout/game_unit_data.md)). The separate data-only
 owners that an earlier version of this page described for them no longer exist.

@@ -135,7 +135,7 @@ the ones that are not applied.
 ```sh
 ./conker rules                       # summary: both numbers and per-rule counts
 ./conker rules --pending             # one line per MATCH-PENDING function, its rules and note reasons
-./conker rules --findings src/game/game_B4080.c
+./conker rules --findings src/game/path_racing_and_bots.c
 ./conker rules --accepted            # list the externs R2 accepts by the ruling of 2026-12-23
 ./conker rules --advisory --max-lines 200
 ```

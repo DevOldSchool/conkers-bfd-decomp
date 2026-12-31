@@ -27,7 +27,7 @@ bodies. They leave the calling conventions intact.
 
 [Lamp creation](../../../src/game/game_135D00.c) pairs model 427
 with update 0 and draw 1. Model 428 has update 1 and draw 4.
-Both carry a 0x24 byte state. The [cutscene calls](../../../src/game/game_50D80.c)
+Both carry a 0x24 byte state. The [cutscene calls](../../../src/game/cutscene_events.c)
 supply the event payload and distinguish the two operations.
 
 | Was | Name | Evidence |
@@ -46,9 +46,9 @@ supply the event payload and distinguish the two operations.
 
 ## Nine animated patches
 
-[Case 12](../../../src/game/game_50D80.c) and
+[Case 12](../../../src/game/cutscene_events.c) and
 [native effect 43](../../../src/game/game_CA630.c) both reach the
-[guarded call](../../../src/game/game_10D7B0.c). The [flag](../../../src/game/data/game_data_80088980.c)
+[guarded call](../../../src/game/patch_drips_fade_and_flash.c). The [flag](../../../src/game/data/game_data_80088980.c)
 records the attempt even if the allocation or size check fails.
 The names describe the geometry without assigning a material.
 
@@ -66,7 +66,7 @@ The names describe the geometry without assigning a material.
 
 [The level initializer](../../../src/game/level_init_lab.c) creates six
 models. For entries 0, 2 and 5 it also requests a mesh and a light.
-The [two swing paths](../../../src/game/game_11F890.c) start with the
+The [two swing paths](../../../src/game/lab_swing.c) start with the
 same values. Light update 22 follows the model tilt.
 
 | Was | Name | Evidence |
@@ -101,7 +101,7 @@ a twelve bit countdown starting at bit 16.
 
 ## Death fragments
 
-[The death switch](../../../src/game/game_A9D90.c) selects by actor
+[The death switch](../../../src/game/player_death_and_respawn.c) selects by actor
 ID. The [fragment code](../../../src/game/game_1E73B0.c) passes its
 first packet to [the angle spread](../../../src/game/game_17CAF0.c).
 The following packets use model update 13 and ground callback 12

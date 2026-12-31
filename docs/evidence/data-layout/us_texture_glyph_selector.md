@@ -41,7 +41,7 @@ After the join at `0x15041E9C` the renderer passes `a1 = s2`
 above. Between the join and the call the only write to either register is
 `or s1, a2, zero` at `0x15041FCC`, after `a2` has been formed, and no
 instruction writes `s2`; the descriptor and frame chosen by the arm are the
-ones passed. The matched source in `src/game/game_C2350.c` shows what the
+ones passed. The matched source in `src/game/sprite_drawing.c` shows what the
 callee does with them:
 
 - `func_15095060` copies the descriptor into the upload record. For a pointer

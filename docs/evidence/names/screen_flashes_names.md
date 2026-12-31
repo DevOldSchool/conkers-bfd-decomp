@@ -11,7 +11,7 @@ A view flash uses a fixed color and alpha while its timer
 is nonzero. The single screen flash uses a phase byte
 and calls the rectangle routine for view zero.
 
-[Cutscene event 0x38](../../../src/game/game_50D80.c)
+[Cutscene event 0x38](../../../src/game/cutscene_events.c)
 uses a phase step of four when the supplied step is zero.
 With the pulse enabled the color fraction is zero. The
 other path reads an uninitialized fraction, as the existing

@@ -5,7 +5,7 @@
 These US names await review.
 
 The [puff constructor](../../../src/game/game_1B9F30.c) is the common
-destination of three paths. A [rock dust point](../../../src/game/game_EEE70.c),
+destination of three paths. A [rock dust point](../../../src/game/rock_ground_effects.c),
 a [falling fragment](../../../src/game/game_1B81D0.c) and a
 [flame expiry](../../../src/game/game_176A00.c) each pass a pointer to
 the same layout. The position mode is 1 in these calls. The other path
@@ -53,7 +53,7 @@ used by beams and quads.
 
 ## Falling fragments
 
-[Cutscene commands](../../../src/game/game_50D80.c) 0x27 and 2 both
+[Cutscene commands](../../../src/game/cutscene_events.c) 0x27 and 2 both
 use the mode for the number of iterations and the value for the
 maximum horizontal spread and vertical half-range. The second
 passes model 0x1E. The unused argument between the model and
@@ -79,8 +79,8 @@ with the fifth giving an occasional higher target. The two
 halfwords at +0x20 and +0x22 bound frame speed. The timer is at
 +0x24. The last four floats specify acceleration, the ceiling and
 two rates. Compare the [circle](../../../src/game/game_177B50.c),
-[disc](../../../src/game/game_EF410.c),
-[ground](../../../src/game/game_10C170.c) and
+[disc](../../../src/game/cutscene_sprays_and_projectile_effects.c),
+[ground](../../../src/game/explosion_aftermath.c) and
 [zone](../../../src/game/zone_effect_setup.c) constructors.
 
 The [beam tables](../../../src/game/game_169510.c) separate vertex,

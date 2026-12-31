@@ -33,7 +33,7 @@ lights, level lights and the effect's own lights.
 
 ## Contact and recovery
 
-[The second placed-object scan](../../../src/game/game_71820.c)
+[The second placed-object scan](../../../src/game/collision_queries_and_triggers.c)
 writes active value 3. The model collision path sets bit 1 for
 this result and skips callback zero. No nonzero handler is
 identified. The usual ground path sets bit 0 for active 1 or

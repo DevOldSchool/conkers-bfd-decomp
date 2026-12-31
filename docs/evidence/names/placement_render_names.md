@@ -68,7 +68,7 @@ combined C unit. The original device and source boundary remain open.
 | `D_80089250` | `gPlacedObjectMatrixBufferRefs` | Two addresses selected by the frame buffer index. Both the draw code and the motion trail sampler dereference them. |
 | `D_800DBEE0` | `gPlacedObjectMatrixBuffer0` | First allocation of 64 bytes per placement. |
 | `D_800DBEE4` | `gPlacedObjectMatrixBuffer1` | Second allocation of 64 bytes per placement. Initialization copies each eligible fixed-point matrix across. |
-| `D_800DBEFC` | `gPlacedObjectVertexFreeDelay` | [Loading](../../../src/game/placed_object_loading.c) allocates one byte per placement. [Vertex preparation](../../../src/game/game_D0F20.s) sets the indexed byte to three even on a cache hit. The delayed path of `placed_object_free_vertices` decrements a nonzero byte and frees on the next eligible call after zero. The immediate path bypasses it. |
+| `D_800DBEFC` | `gPlacedObjectVertexFreeDelay` | [Loading](../../../src/game/placed_object_loading.c) allocates one byte per placement. [Vertex preparation](../../../src/game/collision_surfaces.s) sets the indexed byte to three even on a cache hit. The delayed path of `placed_object_free_vertices` decrements a nonzero byte and frees on the next eligible call after zero. The immediate path bypasses it. |
 | `D_800DBF08` | `gPlacedObjectSharedMatrix0` | The initializer calls `matrix_identity` here. Transform source 255 selects this matrix for frame buffer zero. The fixed-point conversion reads the same base plus the frame index times 64. |
 | `D_800DBF48` | `gPlacedObjectSharedMatrix1` | Second identity initialization and the 0x40-byte step in the shared transform branch for the other frame buffer. These are the shared inputs to conversion, distinct from the two output buffer pointers. |
 | `func_15004574` | `placed_object_cache_mesh_pointers` | Caches the command and source vertex pointers for the selected index unless it is 255. |
@@ -82,9 +82,9 @@ combined C unit. The original device and source boundary remain open.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_150A50C0` | `visibility_filter_tri1_commands` | Both [level drawing](../../../src/game/game_138B40.c) and placement drawing supply a source list, write cursor and view matrix. [The assembly](../../../src/game/game_D2570.s) loads the vertex offset and two matrix columns, then enters the side-plane and depth tests in `visibility_copy_side_tested_triangles`. Only TRI1 commands take the triangle test. |
+| `func_150A50C0` | `visibility_filter_tri1_commands` | Both [level drawing](../../../src/game/game_138B40.c) and placement drawing supply a source list, write cursor and view matrix. [The assembly](../../../src/game/visibility_triangle_filter.s) loads the vertex offset and two matrix columns, then enters the side-plane and depth tests in `visibility_copy_side_tested_triangles`. Only TRI1 commands take the triangle test. |
 | `func_151733D8` | `fog_display_list_passthrough` | The [fog unit](../../../src/game/game_1A0790.c) returns its first argument unchanged. Level drawing passes 1 and placement drawing passes 0 as the second argument. Neither path advances the cursor in this routine. The unreachable tail remains MATCH-PENDING. |
-| `func_150AD770` | `game_raise_syscall` | The [retained entry](../../../src/game/game_DAC20.s) begins with `syscall 0`. The layer check and other error paths record the last activity before calling it. |
+| `func_150AD770` | `game_raise_syscall` | The [retained entry](../../../src/game/game_raise_syscall.s) begins with `syscall 0`. The layer check and other error paths record the last activity before calling it. |
 | `D_150AD770` | `gGameSyscallPc` | [The debugger](../../../src/debugger/debugger_0000.c) compares the saved PC with the same instruction and tests Cause against 0x20. This main-side byte address aliases the GAME function. |
 
 ### US instruction checks
@@ -112,7 +112,7 @@ ran. It does not test exception handling.
 
 ## Motion trail history
 
-The [cutscene event handler](../../../src/game/game_50D80.c)
+The [cutscene event handler](../../../src/game/cutscene_events.c)
 distinguishes the two start paths. Compare the immediate removal path
 with the stop routine and with the update that fades an expired trail.
 The list and matrix block have different lifetimes.
@@ -145,7 +145,7 @@ the resulting stride and leaf count in that order.
 
 The [query wrappers](../../../src/game/game_13BB20.c) have similar
 argument lists. Follow the two Y limits to the placed object overlap
-test in [game_D36C0.s](../../../src/game/game_D36C0.s). Only the
+test in [view_box_and_visibility.s](../../../src/game/view_box_and_visibility.s). Only the
 range wrapper forwards those arguments. The final option controls
 the fallback-height test. The common query retains its existing
 rule exception for the compiler-deleted test.

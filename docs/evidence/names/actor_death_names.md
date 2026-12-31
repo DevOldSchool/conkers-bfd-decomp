@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [death switch](../../../src/game/game_A9D90.c)
+The [death switch](../../../src/game/player_death_and_respawn.c)
 dispatches on owner->id. The model numbers in the names are
 hexadecimal. These describe the switch cases without assuming
 a particular character name or level. Several cases share one
@@ -19,11 +19,11 @@ selects a death handler.
 
 ## Dispatch
 
-[Model 0x20](../../../src/game/game_E8C10.c)
+[Model 0x20](../../../src/game/shed_pieces_and_edge_trails.c)
 has two entry points, each with its own model check. For the
-[detach wrapper](../../../src/game/game_6B320.c), a group
+[detach wrapper](../../../src/game/detached_parts.c), a group
 of -1 queues all parts of that kind.
-The [0x4A handler](../../../src/game/game_11D830.c)
+The [0x4A handler](../../../src/game/lightning_beam_and_actor_glow.c)
 reads 0x14C and 0x150. These are xz_scale and y_scale in
 [Actor](../../../include/types.h).
 
@@ -45,7 +45,7 @@ reads 0x14C and 0x150. These are xz_scale and y_scale in
 ## Joint positions and models
 
 Compare the three transforms in
-[game_E4FF0](../../../src/game/game_E4FF0.c) with the
+[model_0d_death_burst](../../../src/game/model_0d_death_burst.c) with the
 [0x25 piece loop](../../../src/game/game_1FC830.c).
 The first uses three fixed measurement points on joint 2.
 The second transforms a separate offset per piece with the

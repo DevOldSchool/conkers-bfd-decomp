@@ -29,7 +29,7 @@ The preset and fraction flags are named from their writers.
 
 ## Live results
 
-[Actor fog](../../../src/game/game_58F80.c)
+[Actor fog](../../../src/game/actor_draw_and_pose.c)
 maps both endpoints onto the interval from reciprocal near
 to reciprocal far in thousandths. With increasing fog distances
 and positive W, the reciprocal of W falls as distance increases.
@@ -38,7 +38,7 @@ endpoints the returned alpha decreases linearly in reciprocal W.
 
 [View setup](../../../src/game/game_138520.c)
 copies the near and far clip values separately. The fog commands
-in [actor rendering](../../../src/game/game_5D2C0.c)
+in [actor rendering](../../../src/game/actor_attachments.c)
 use the RGB bytes with a separately computed alpha.
 
 | Was | Name | Evidence |

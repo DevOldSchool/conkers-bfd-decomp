@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [set lookup](../../../src/game/game_AEB40.c) takes a
+The [set lookup](../../../src/game/actor_spawning_and_shots.c) takes a
 **one-based set ID** from a spawn record, actor event or script.
 It subtracts one to read gAttachmentSets. The pointer and count
 there select one or two [16-byte entries](../../../src/game/data/game_data_8009CDD0.c).
@@ -24,7 +24,7 @@ Byte 0 selects the model and byte 1 the joint. Kind 0 also passes
 bytes 4 and 5 as the child flags and scale inheritance setting.
 The other kinds pass the flags at 7, the three halfwords at 8
 and the two parent bytes at 14 and 15 to
-[attachment_create](../../../src/game/game_5D2C0.c). The same
+[attachment_create](../../../src/game/actor_attachments.c). The same
 [entry layout](../../../include/game_objects.h) also serves
 removal. Removal looks up children by model and checks the
 parent before it removes them.

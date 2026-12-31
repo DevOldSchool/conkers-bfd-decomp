@@ -4,11 +4,11 @@
 
 These US names await review.
 
-In [game_71820.c](../../../src/game/game_71820.c),
+In [collision_queries_and_triggers.c](../../../src/game/collision_queries_and_triggers.c),
 `actor_collide_with_triangles` clears the two ledge heights, checks
 enabled layers 3 down to 0 for pushes and optionally checks 0 to 2
 for ledges. It restores layer zero and the extra push switch. The
-[collision search](../../../src/game/game_D86A0.s) documents the
+[collision search](../../../src/game/actor_triangle_push_and_ledge.s) documents the
 registers at the tests and stores.
 
 ## Collision passes
@@ -45,7 +45,7 @@ not show which combinations occur in a playthrough.
 
 ## Placed objects
 
-The [object search](../../../src/game/game_D36C0.s) spans
+The [object search](../../../src/game/view_box_and_visibility.s) spans
 heights from -10000 to 20000 in this entry point. The skip
 argument is zero or an object index plus one. Check the two
 halfword stores in the list builder. The first list takes

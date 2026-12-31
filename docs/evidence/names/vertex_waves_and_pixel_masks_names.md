@@ -5,7 +5,7 @@
 These US names await review.
 
 The [vertex effect update](../../../src/game/game_1A48C0.c) selects one
-of five routines in [game_D4450.s](../../../src/game/game_D4450.s). It
+of five routines in [vertex_waves.s](../../../src/game/vertex_waves.s). It
 passes base vertices or the current buffer when an earlier effect shares
 the object. The low three flag bits select the attribute and amplitude
 source. Each routine adds a cosine displacement to source Y and advances
@@ -34,8 +34,8 @@ outside each Y field were preserved.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_150A6860` | `upright_sprite_draw` | [Sprite setup](../../../src/game/game_1944C0.c) registers this callback with upright_sprite_update. The [renderer](../../../src/game/game_D3D10.s) transforms the four corners and emits the textured sprite. |
-| `func_150B1DB0` | `colour_copy_green_to_rgb` | The [framebuffer effect](../../../src/game/game_DC6B0.c) passes the same pixel base for input and output. The [loop](../../../src/game/game_DF260.s) replicates each RGBA16 green value into the other colour channels and keeps alpha. |
+| `func_150A6860` | `upright_sprite_draw` | [Sprite setup](../../../src/game/game_1944C0.c) registers this callback with upright_sprite_update. The [renderer](../../../src/game/upright_sprite_draw.s) transforms the four corners and emits the textured sprite. |
+| `func_150B1DB0` | `colour_copy_green_to_rgb` | The [framebuffer effect](../../../src/game/windmill_and_cutscene_effects.c) passes the same pixel base for input and output. The [loop](../../../src/game/grayscale_from_green.s) replicates each RGBA16 green value into the other colour channels and keeps alpha. |
 | `D_8009F8D0` | `gColourGreenMask` | The loop loads four copies of 0x07C0 in one 64-bit word. These select bits 6 through 10 of each pixel for the two shifted copies. |
 | `D_8009F8D8` | `gColourGreenAlphaMask` | The second mask repeats 0x07C1, keeping the original green and alpha bits between the copies. |
-| `func_150A7770` | `memory_fill_bytes` | The [byte store loop](../../../src/game/game_D4C20.s) writes the low byte of $a1 starting at $a0 and advances the address until the count in $a2 reaches zero. It stores once before testing the count. |
+| `func_150A7770` | `memory_fill_bytes` | The [byte store loop](../../../src/game/memory_fill_bytes.s) writes the low byte of $a1 starting at $a0 and advances the address until the count in $a2 reaches zero. It stores once before testing the count. |

@@ -569,7 +569,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_49D30.c"
+            "src/game/cutscene_tracks.c"
           ]
         }
       },
@@ -578,7 +578,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_50D20.c"
+            "src/game/cutscene_spawn_binding.c"
           ]
         }
       },
@@ -587,7 +587,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_50D80.c"
+            "src/game/cutscene_events.c"
           ]
         }
       },
@@ -596,7 +596,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_58F80.c"
+            "src/game/actor_draw_and_pose.c"
           ]
         }
       },
@@ -605,7 +605,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_5D2C0.c"
+            "src/game/actor_attachments.c"
           ]
         }
       },
@@ -632,7 +632,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_63A20.c"
+            "src/game/slingshot_bands.c"
           ]
         }
       },
@@ -650,7 +650,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_6A3D0.c"
+            "src/game/model_resources.c"
           ]
         }
       },
@@ -659,7 +659,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_6B320.c"
+            "src/game/detached_parts.c"
           ]
         }
       },
@@ -668,7 +668,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_6CEA0.c"
+            "src/game/task_list.c"
           ]
         }
       },
@@ -695,7 +695,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_6E770.c"
+            "src/game/font8x12.c"
           ]
         }
       },
@@ -704,7 +704,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_6EA90.c"
+            "src/game/text_layout_and_draw.c"
           ]
         }
       },
@@ -722,7 +722,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_70200.c"
+            "src/game/hud_layouts_and_ring_buffer.c"
           ]
         }
       },
@@ -740,7 +740,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_71820.c"
+            "src/game/collision_queries_and_triggers.c"
           ]
         }
       },
@@ -765,7 +765,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_75A90.c"
+            "src/game/fixed_inverse_trig.c"
           ]
         }
       },
@@ -774,7 +774,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_75FC0.c"
+            "src/game/vector_math.c"
           ]
         }
       },
@@ -783,7 +783,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_770F0.c"
+            "src/game/quaternion_math.c"
           ]
         }
       },
@@ -810,7 +810,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_90840.c"
+            "src/game/player_aim_and_actions.c"
           ]
         }
       },
@@ -819,7 +819,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_97F90.c"
+            "src/game/projectile_effect_dispatch.c"
           ]
         }
       },
@@ -828,7 +828,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_981E0.c"
+            "src/game/actor_animation_events.c"
           ]
         }
       },
@@ -855,7 +855,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_A9D90.c"
+            "src/game/player_death_and_respawn.c"
           ]
         }
       },
@@ -864,7 +864,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_AC030.c"
+            "src/game/player_idle.c"
           ]
         }
       },
@@ -873,7 +873,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_AE1D0.c"
+            "src/game/actor_hit_spheres.c"
           ]
         }
       },
@@ -882,7 +882,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_AEB40.c"
+            "src/game/actor_spawning_and_shots.c"
           ]
         }
       },
@@ -891,7 +891,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_B21B0.c"
+            "src/game/actor_animation_model.c"
           ]
         }
       },
@@ -918,7 +918,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_B4080.c"
+            "src/game/path_racing_and_bots.c"
           ]
         }
       },
@@ -936,7 +936,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_C2350.c"
+            "src/game/sprite_drawing.c"
           ]
         }
       },
@@ -954,7 +954,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_C9EC0.c"
+            "src/game/chapter_tasks.c"
           ]
         }
       },
@@ -981,7 +981,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_D5650.c"
+            "src/game/animation_joint_matrices.c"
           ]
         }
       },
@@ -990,7 +990,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_DAE50.c"
+            "src/game/random_and_approximate_length.c"
           ]
         }
       },
@@ -999,7 +999,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_DAFA0.c"
+            "src/game/event_script_interpreter.c"
           ]
         }
       },
@@ -1008,7 +1008,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_DBA60.c"
+            "src/game/windmill_camera_and_death_drips.c"
           ]
         }
       },
@@ -1035,7 +1035,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_E3C90.c"
+            "src/game/camera_update_barn_inside.c"
           ]
         }
       },
@@ -1053,7 +1053,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_E6A10.c"
+            "src/game/beam_quad_and_debris_callbacks.c"
           ]
         }
       },
@@ -1062,7 +1062,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_E8090.c"
+            "src/game/heavy_footstep.c"
           ]
         }
       },
@@ -1071,7 +1071,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_F2820.c"
+            "src/game/tether_lines.c"
           ]
         }
       },
@@ -1080,7 +1080,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_F3270.c"
+            "src/game/actor_mark_8_and_drips_4.c"
           ]
         }
       },
@@ -1089,7 +1089,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_F3BA0.c"
+            "src/game/actor_mark_9_and_drips_5.c"
           ]
         }
       },
@@ -1098,7 +1098,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_F4D20.c"
+            "src/game/cog_land_gears.c"
           ]
         }
       },
@@ -1107,7 +1107,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_F52B0.c"
+            "src/game/camera_update_dino_arena.c"
           ]
         }
       },
@@ -1116,7 +1116,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_F5800.c"
+            "src/game/dino_arena_texture_swings.c"
           ]
         }
       },
@@ -1125,7 +1125,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_F5D80.c"
+            "src/game/impact_ring_and_stomp.c"
           ]
         }
       },
@@ -1134,7 +1134,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_FA360.c"
+            "src/game/fading_beam_and_arena_particles.c"
           ]
         }
       },
@@ -1143,7 +1143,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_FC9E0.c"
+            "src/game/poo_boss_and_cutscene_markers.c"
           ]
         }
       },
@@ -1161,7 +1161,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_FDD70.c"
+            "src/game/camera_update_u_bend.c"
           ]
         }
       },
@@ -1179,7 +1179,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_104AE0.c"
+            "src/game/multiplayer_volcano_race.c"
           ]
         }
       },
@@ -1188,7 +1188,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_108320.c"
+            "src/game/cutscene_rings.c"
           ]
         }
       },
@@ -1197,7 +1197,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_10B7D0.c"
+            "src/game/canyon_rocket_and_objects.c"
           ]
         }
       },
@@ -1206,7 +1206,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_10C170.c"
+            "src/game/explosion_aftermath.c"
           ]
         }
       },
@@ -1224,7 +1224,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_10ED10.c"
+            "src/game/camera_update_outside_molehole.c"
           ]
         }
       },
@@ -1233,7 +1233,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_10EF60.c"
+            "src/game/shot_tracer.c"
           ]
         }
       },
@@ -1242,7 +1242,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_112F90.c"
+            "src/game/molehole_tracers.c"
           ]
         }
       },
@@ -1251,7 +1251,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_1136E0.c"
+            "src/game/tracer_beam_vertices_and_impact.c"
           ]
         }
       },
@@ -1260,7 +1260,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_113D60.c"
+            "src/game/tracer_streams_and_blasts.c"
           ]
         }
       },
@@ -1269,7 +1269,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_118670.c"
+            "src/game/camera_update_tank_factory.c"
           ]
         }
       },
@@ -1278,7 +1278,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_1188E0.c"
+            "src/game/tank_factory_shot_tests.c"
           ]
         }
       },
@@ -1287,7 +1287,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_1199D0.c"
+            "src/game/green_vapor_and_actor_tint.c"
           ]
         }
       },
@@ -1296,7 +1296,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_11D830.c"
+            "src/game/lightning_beam_and_actor_glow.c"
           ]
         }
       },
@@ -1314,7 +1314,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_121A20.c"
+            "src/game/drifting_models.c"
           ]
         }
       },
@@ -1323,7 +1323,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_122650.c"
+            "src/game/horror_intro_drift_requests.c"
           ]
         }
       },
@@ -1332,7 +1332,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_126BD0.c"
+            "src/game/damage_release_and_cutscene_gun.c"
           ]
         }
       },
@@ -1341,7 +1341,7 @@
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/game_127060.c"
+            "src/game/twin_jets_zone_lights_and_million_display.c"
           ]
         }
       },
@@ -2677,7 +2677,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_49D30.c"
+            "src/game/cutscene_tracks.c"
           ]
         }
       },
@@ -2686,7 +2686,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_50D80.c"
+            "src/game/cutscene_events.c"
           ]
         }
       },
@@ -2695,7 +2695,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_58F80.c"
+            "src/game/actor_draw_and_pose.c"
           ]
         }
       },
@@ -2704,7 +2704,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_5D2C0.c"
+            "src/game/actor_attachments.c"
           ]
         }
       },
@@ -2722,7 +2722,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_61490.c"
+            "src/game/actor_joint_commands.c"
           ]
         }
       },
@@ -2731,7 +2731,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_61950.c"
+            "src/game/actor_joint_adjustments.c"
           ]
         }
       },
@@ -2740,7 +2740,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_61D10.c"
+            "src/game/model_joint_offsets.c"
           ]
         }
       },
@@ -2749,7 +2749,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_623D0.c"
+            "src/game/actor_reflections.c"
           ]
         }
       },
@@ -2767,7 +2767,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_68C70.c"
+            "src/game/actor_joint_chains.c"
           ]
         }
       },
@@ -2776,7 +2776,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_6A3D0.c"
+            "src/game/model_resources.c"
           ]
         }
       },
@@ -2785,7 +2785,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_6B320.c"
+            "src/game/detached_parts.c"
           ]
         }
       },
@@ -2794,7 +2794,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_6CEA0.c"
+            "src/game/task_list.c"
           ]
         }
       },
@@ -2812,7 +2812,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_6EA90.c"
+            "src/game/text_layout_and_draw.c"
           ]
         }
       },
@@ -2821,7 +2821,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_70200.c"
+            "src/game/hud_layouts_and_ring_buffer.c"
           ]
         }
       },
@@ -2839,7 +2839,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_71820.c"
+            "src/game/collision_queries_and_triggers.c"
           ]
         }
       },
@@ -2880,7 +2880,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_75C90.c"
+            "src/game/asin_lookup.c"
           ]
         }
       },
@@ -2889,7 +2889,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_75FC0.c"
+            "src/game/vector_math.c"
           ]
         }
       },
@@ -2959,7 +2959,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_90840.c"
+            "src/game/player_aim_and_actions.c"
           ]
         }
       },
@@ -2968,7 +2968,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_97AA0.c"
+            "src/game/projectile_effect_callbacks.c"
           ]
         }
       },
@@ -2977,7 +2977,7 @@
         "section": ".rodata.981e0_0",
         "owner": {
           "sources": [
-            "src/game/game_981E0.c"
+            "src/game/actor_animation_events.c"
           ]
         }
       },
@@ -2986,7 +2986,7 @@
         "section": ".rodata.981e0_204",
         "owner": {
           "sources": [
-            "src/game/game_981E0.c"
+            "src/game/actor_animation_events.c"
           ]
         }
       },
@@ -2995,7 +2995,7 @@
         "section": ".rodata.981e0_21c",
         "owner": {
           "sources": [
-            "src/game/game_981E0.c"
+            "src/game/actor_animation_events.c"
           ]
         }
       },
@@ -3004,7 +3004,7 @@
         "section": ".rodata.981e0_260",
         "owner": {
           "sources": [
-            "src/game/game_981E0.c"
+            "src/game/actor_animation_events.c"
           ]
         }
       },
@@ -3013,7 +3013,7 @@
         "section": ".rodata.981e0_268",
         "owner": {
           "sources": [
-            "src/game/game_981E0.c"
+            "src/game/actor_animation_events.c"
           ]
         }
       },
@@ -3022,7 +3022,7 @@
         "section": ".rodata.981e0_2a8",
         "owner": {
           "sources": [
-            "src/game/game_981E0.c"
+            "src/game/actor_animation_events.c"
           ]
         }
       },
@@ -3031,7 +3031,7 @@
         "section": ".rodata.981e0_2b8",
         "owner": {
           "sources": [
-            "src/game/game_981E0.c"
+            "src/game/actor_animation_events.c"
           ]
         }
       },
@@ -3040,7 +3040,7 @@
         "section": ".rodata.981e0_300",
         "owner": {
           "sources": [
-            "src/game/game_981E0.c"
+            "src/game/actor_animation_events.c"
           ]
         }
       },
@@ -3049,7 +3049,7 @@
         "section": ".rodata.981e0_324",
         "owner": {
           "sources": [
-            "src/game/game_981E0.c"
+            "src/game/actor_animation_events.c"
           ]
         }
       },
@@ -3058,7 +3058,7 @@
         "section": ".rodata.981e0_35c",
         "owner": {
           "sources": [
-            "src/game/game_981E0.c"
+            "src/game/actor_animation_events.c"
           ]
         }
       },
@@ -3067,7 +3067,7 @@
         "section": ".rodata.981e0_520",
         "owner": {
           "sources": [
-            "src/game/game_981E0.c"
+            "src/game/actor_animation_events.c"
           ]
         }
       },
@@ -3076,7 +3076,7 @@
         "section": ".rodata.981e0_538",
         "owner": {
           "sources": [
-            "src/game/game_981E0.c"
+            "src/game/actor_animation_events.c"
           ]
         }
       },
@@ -3085,7 +3085,7 @@
         "section": ".rodata.981e0_664",
         "owner": {
           "sources": [
-            "src/game/game_981E0.c"
+            "src/game/actor_animation_events.c"
           ]
         }
       },
@@ -3130,7 +3130,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_A9D90.c"
+            "src/game/player_death_and_respawn.c"
           ]
         }
       },
@@ -3148,7 +3148,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_AC030.c"
+            "src/game/player_idle.c"
           ]
         }
       },
@@ -3157,7 +3157,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_AD6B0.c"
+            "src/game/lip_sync.c"
           ]
         }
       },
@@ -3166,7 +3166,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_AE1D0.c"
+            "src/game/actor_hit_spheres.c"
           ]
         }
       },
@@ -3175,7 +3175,7 @@
         "section": ".rodata.aeb40_0",
         "owner": {
           "sources": [
-            "src/game/game_AEB40.c"
+            "src/game/actor_spawning_and_shots.c"
           ]
         }
       },
@@ -3184,7 +3184,7 @@
         "section": ".rodata.aeb40_4",
         "owner": {
           "sources": [
-            "src/game/game_AEB40.c"
+            "src/game/actor_spawning_and_shots.c"
           ]
         }
       },
@@ -3193,7 +3193,7 @@
         "section": ".rodata.aeb40_48",
         "owner": {
           "sources": [
-            "src/game/game_AEB40.c"
+            "src/game/actor_spawning_and_shots.c"
           ]
         }
       },
@@ -3202,7 +3202,7 @@
         "section": ".rodata.aeb40_4c",
         "owner": {
           "sources": [
-            "src/game/game_AEB40.c"
+            "src/game/actor_spawning_and_shots.c"
           ]
         }
       },
@@ -3211,7 +3211,7 @@
         "section": ".rodata.aeb40_5c",
         "owner": {
           "sources": [
-            "src/game/game_AEB40.c"
+            "src/game/actor_spawning_and_shots.c"
           ]
         }
       },
@@ -3220,7 +3220,7 @@
         "section": ".rodata.aeb40_170",
         "owner": {
           "sources": [
-            "src/game/game_AEB40.c"
+            "src/game/actor_spawning_and_shots.c"
           ]
         }
       },
@@ -3238,7 +3238,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_B21B0.c"
+            "src/game/actor_animation_model.c"
           ]
         }
       },
@@ -3247,7 +3247,7 @@
         "section": ".rodata.b2220_0",
         "owner": {
           "sources": [
-            "src/game/game_B2220.c"
+            "src/game/respawn_points_and_stats.c"
           ]
         }
       },
@@ -3256,7 +3256,7 @@
         "section": ".rodata.b2220_8",
         "owner": {
           "sources": [
-            "src/game/game_B2220.c"
+            "src/game/respawn_points_and_stats.c"
           ]
         }
       },
@@ -3265,7 +3265,7 @@
         "section": ".rodata.b2220_38",
         "owner": {
           "sources": [
-            "src/game/game_B2220.c"
+            "src/game/respawn_points_and_stats.c"
           ]
         }
       },
@@ -3283,7 +3283,7 @@
         "section": ".rodata.b4080_4",
         "owner": {
           "sources": [
-            "src/game/game_B4080.c"
+            "src/game/path_racing_and_bots.c"
           ]
         }
       },
@@ -3292,7 +3292,7 @@
         "section": ".rodata.b4080_10",
         "owner": {
           "sources": [
-            "src/game/game_B4080.c"
+            "src/game/path_racing_and_bots.c"
           ]
         }
       },
@@ -3301,7 +3301,7 @@
         "section": ".rodata.b4080_20",
         "owner": {
           "sources": [
-            "src/game/game_B4080.c"
+            "src/game/path_racing_and_bots.c"
           ]
         }
       },
@@ -3310,7 +3310,7 @@
         "section": ".rodata.b4080_0",
         "owner": {
           "sources": [
-            "src/game/game_B4080.c"
+            "src/game/path_racing_and_bots.c"
           ]
         }
       },
@@ -3319,7 +3319,7 @@
         "section": ".rodata.b4080_40",
         "owner": {
           "sources": [
-            "src/game/game_B4080.c"
+            "src/game/path_racing_and_bots.c"
           ]
         }
       },
@@ -3328,7 +3328,7 @@
         "section": ".rodata.b4080_60",
         "owner": {
           "sources": [
-            "src/game/game_B4080.c"
+            "src/game/path_racing_and_bots.c"
           ]
         }
       },
@@ -3337,7 +3337,7 @@
         "section": ".rodata.b4080_78",
         "owner": {
           "sources": [
-            "src/game/game_B4080.c"
+            "src/game/path_racing_and_bots.c"
           ]
         }
       },
@@ -3346,7 +3346,7 @@
         "section": ".rodata.b4080_7c",
         "owner": {
           "sources": [
-            "src/game/game_B4080.c"
+            "src/game/path_racing_and_bots.c"
           ]
         }
       },
@@ -3355,7 +3355,7 @@
         "section": ".rodata.b4080_84",
         "owner": {
           "sources": [
-            "src/game/game_B4080.c"
+            "src/game/path_racing_and_bots.c"
           ]
         }
       },
@@ -3364,7 +3364,7 @@
         "section": ".rodata.b4080_88",
         "owner": {
           "sources": [
-            "src/game/game_B4080.c"
+            "src/game/path_racing_and_bots.c"
           ]
         }
       },
@@ -3373,7 +3373,7 @@
         "section": ".rodata.b4080_ac",
         "owner": {
           "sources": [
-            "src/game/game_B4080.c"
+            "src/game/path_racing_and_bots.c"
           ]
         }
       },
@@ -3382,7 +3382,7 @@
         "section": ".rodata.b4080_b0",
         "owner": {
           "sources": [
-            "src/game/game_B4080.c"
+            "src/game/path_racing_and_bots.c"
           ]
         }
       },
@@ -3391,7 +3391,7 @@
         "section": ".rodata.b4080_1ac",
         "owner": {
           "sources": [
-            "src/game/game_B4080.c"
+            "src/game/path_racing_and_bots.c"
           ]
         }
       },
@@ -3409,7 +3409,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_C1D70.c"
+            "src/game/vertex_slots_and_texture_rotation.c"
           ]
         }
       },
@@ -3418,7 +3418,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_C2350.c"
+            "src/game/sprite_drawing.c"
           ]
         }
       },
@@ -3427,7 +3427,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_C3E20.c"
+            "src/game/camera_point_views.c"
           ]
         }
       },
@@ -3445,7 +3445,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_C98F0.c"
+            "src/game/event_cutscene.c"
           ]
         }
       },
@@ -3454,7 +3454,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_C9EC0.c"
+            "src/game/chapter_tasks.c"
           ]
         }
       },
@@ -3472,7 +3472,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_CB3D0.c"
+            "src/game/event_match_and_spring.c"
           ]
         }
       },
@@ -3481,7 +3481,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_CBBE0.c"
+            "src/game/event_music.c"
           ]
         }
       },
@@ -3490,7 +3490,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_CBDB0.c"
+            "src/game/event_placed_object.c"
           ]
         }
       },
@@ -3499,7 +3499,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_CC4A0.c"
+            "src/game/event_sound.c"
           ]
         }
       },
@@ -3508,7 +3508,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_CCD00.c"
+            "src/game/event_task.c"
           ]
         }
       },
@@ -3517,7 +3517,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_CD860.c"
+            "src/game/event_zone.c"
           ]
         }
       },
@@ -3526,7 +3526,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_CDE80.c"
+            "src/game/zone_triggers.c"
           ]
         }
       },
@@ -3535,7 +3535,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_D0F20.c"
+            "src/game/collision_surfaces.c"
           ]
         }
       },
@@ -3544,7 +3544,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_D2570.c"
+            "src/game/visibility_triangle_filter.c"
           ]
         }
       },
@@ -3553,7 +3553,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_D36C0.c"
+            "src/game/view_box_and_visibility.c"
           ]
         }
       },
@@ -3562,7 +3562,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_D52A0.c"
+            "src/game/matrix_rotate_fixed.c"
           ]
         }
       },
@@ -3571,7 +3571,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_D5500.c"
+            "src/game/matrix_rotate.c"
           ]
         }
       },
@@ -3580,7 +3580,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_D5650.c"
+            "src/game/animation_joint_matrices.c"
           ]
         }
       },
@@ -3589,7 +3589,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_D7980.c"
+            "src/game/collision_box_and_triangle_tests.c"
           ]
         }
       },
@@ -3598,7 +3598,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_D86A0.c"
+            "src/game/actor_triangle_push_and_ledge.c"
           ]
         }
       },
@@ -3607,7 +3607,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_DAC30.c"
+            "src/game/math_sin_cos.c"
           ]
         }
       },
@@ -3616,7 +3616,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_DAE50.c"
+            "src/game/random_and_approximate_length.c"
           ]
         }
       },
@@ -3625,7 +3625,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_DB750.c"
+            "src/game/model_sway_and_beam_billboard.c"
           ]
         }
       },
@@ -3634,7 +3634,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_DBA60.c"
+            "src/game/windmill_camera_and_death_drips.c"
           ]
         }
       },
@@ -3643,7 +3643,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_DC6B0.c"
+            "src/game/windmill_and_cutscene_effects.c"
           ]
         }
       },
@@ -3652,7 +3652,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_DDB60.c"
+            "src/game/actor_thrown_pieces.c"
           ]
         }
       },
@@ -3661,7 +3661,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_DDF10.c"
+            "src/game/transport_spray.c"
           ]
         }
       },
@@ -3670,7 +3670,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_DE5A0.c"
+            "src/game/actor_special_movement.c"
           ]
         }
       },
@@ -3679,7 +3679,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_DF260.c"
+            "src/game/grayscale_from_green.c"
           ]
         }
       },
@@ -3688,7 +3688,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_DF2D0.c"
+            "src/game/windmill_smoke_and_barn_camera.c"
           ]
         }
       },
@@ -3706,7 +3706,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E0F60.c"
+            "src/game/joint_25_impact.c"
           ]
         }
       },
@@ -3715,7 +3715,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E1280.c"
+            "src/game/pipe_stream.c"
           ]
         }
       },
@@ -3733,7 +3733,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E2E00.c"
+            "src/game/spark_trail_bursts.c"
           ]
         }
       },
@@ -3742,7 +3742,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E35C0.c"
+            "src/game/electric_ring.c"
           ]
         }
       },
@@ -3751,7 +3751,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E3900.c"
+            "src/game/arc_stream_light_and_shot_effects.c"
           ]
         }
       },
@@ -3760,7 +3760,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E3C90.c"
+            "src/game/camera_update_barn_inside.c"
           ]
         }
       },
@@ -3769,7 +3769,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E4070.c"
+            "src/game/barn_overlay.c"
           ]
         }
       },
@@ -3778,7 +3778,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E4FF0.c"
+            "src/game/model_0d_death_burst.c"
           ]
         }
       },
@@ -3787,7 +3787,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E5E90.c"
+            "src/game/model_0d_debris_hits.c"
           ]
         }
       },
@@ -3796,7 +3796,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E6A10.c"
+            "src/game/beam_quad_and_debris_callbacks.c"
           ]
         }
       },
@@ -3805,7 +3805,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E7970.c"
+            "src/game/actor_debris_burst.c"
           ]
         }
       },
@@ -3814,7 +3814,7 @@
         "section": ".rodata.e8c10_0",
         "owner": {
           "sources": [
-            "src/game/game_E8C10.c"
+            "src/game/shed_pieces_and_edge_trails.c"
           ]
         }
       },
@@ -3832,7 +3832,7 @@
         "section": ".rodata.e8c10_ac",
         "owner": {
           "sources": [
-            "src/game/game_E8C10.c"
+            "src/game/shed_pieces_and_edge_trails.c"
           ]
         }
       },
@@ -3841,7 +3841,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_EB020.c"
+            "src/game/actor_aim_mount.c"
           ]
         }
       },
@@ -3868,7 +3868,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_EC420.c"
+            "src/game/bronto_cavern_and_impact_debris.c"
           ]
         }
       },
@@ -3877,7 +3877,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_EE710.c"
+            "src/game/heavy_step_effect.c"
           ]
         }
       },
@@ -3886,7 +3886,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_EEB70.c"
+            "src/game/texture_10_arc_trail.c"
           ]
         }
       },
@@ -3895,7 +3895,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_EEE70.c"
+            "src/game/rock_ground_effects.c"
           ]
         }
       },
@@ -3904,7 +3904,7 @@
         "section": ".rodata.ef410_0",
         "owner": {
           "sources": [
-            "src/game/game_EF410.c"
+            "src/game/cutscene_sprays_and_projectile_effects.c"
           ]
         }
       },
@@ -3913,7 +3913,7 @@
         "section": ".rodata.ef410_64",
         "owner": {
           "sources": [
-            "src/game/game_EF410.c"
+            "src/game/cutscene_sprays_and_projectile_effects.c"
           ]
         }
       },
@@ -3922,7 +3922,7 @@
         "section": ".rodata.ef410_dc",
         "owner": {
           "sources": [
-            "src/game/game_EF410.c"
+            "src/game/cutscene_sprays_and_projectile_effects.c"
           ]
         }
       },
@@ -3931,7 +3931,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_F15D0.c"
+            "src/game/actor_fuse_effect.c"
           ]
         }
       },
@@ -3940,7 +3940,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_F21D0.c"
+            "src/game/spin_wave_and_dog_fish_quads.c"
           ]
         }
       },
@@ -3949,7 +3949,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_F2820.c"
+            "src/game/tether_lines.c"
           ]
         }
       },
@@ -3958,7 +3958,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_F3270.c"
+            "src/game/actor_mark_8_and_drips_4.c"
           ]
         }
       },
@@ -3967,7 +3967,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_F3BA0.c"
+            "src/game/actor_mark_9_and_drips_5.c"
           ]
         }
       },
@@ -3976,7 +3976,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_F44D0.c"
+            "src/game/mist_sprays.c"
           ]
         }
       },
@@ -3985,7 +3985,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_F52B0.c"
+            "src/game/camera_update_dino_arena.c"
           ]
         }
       },
@@ -3994,7 +3994,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_F5D80.c"
+            "src/game/impact_ring_and_stomp.c"
           ]
         }
       },
@@ -4003,7 +4003,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_F8590.c"
+            "src/game/buga_ground_effects.c"
           ]
         }
       },
@@ -4012,7 +4012,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_F9430.c"
+            "src/game/actor_ground_impact.c"
           ]
         }
       },
@@ -4021,7 +4021,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_FA360.c"
+            "src/game/fading_beam_and_arena_particles.c"
           ]
         }
       },
@@ -4030,7 +4030,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_FB060.c"
+            "src/game/buga_ground_burst.c"
           ]
         }
       },
@@ -4039,7 +4039,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_FB600.c"
+            "src/game/actor_mosaic.c"
           ]
         }
       },
@@ -4048,7 +4048,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_FBBF0.c"
+            "src/game/rideable_actor.c"
           ]
         }
       },
@@ -4057,7 +4057,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_FC410.c"
+            "src/game/level_update_inside_safe.c"
           ]
         }
       },
@@ -4066,7 +4066,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_FC5F0.c"
+            "src/game/actor_body_drops.c"
           ]
         }
       },
@@ -4075,7 +4075,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_FC9E0.c"
+            "src/game/poo_boss_and_cutscene_markers.c"
           ]
         }
       },
@@ -4102,7 +4102,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_FFBA0.c"
+            "src/game/beam_fan.c"
           ]
         }
       },
@@ -4111,7 +4111,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_100810.c"
+            "src/game/attachment_trail.c"
           ]
         }
       },
@@ -4120,7 +4120,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_1028F0.c"
+            "src/game/ground_spray_and_fragments.c"
           ]
         }
       },
@@ -4129,7 +4129,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_103BE0.c"
+            "src/game/volcano_race_burst.c"
           ]
         }
       },
@@ -4138,7 +4138,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_105FC0.c"
+            "src/game/aimed_stream.c"
           ]
         }
       },
@@ -4147,7 +4147,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_108320.c"
+            "src/game/cutscene_rings.c"
           ]
         }
       },
@@ -4156,7 +4156,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_109220.c"
+            "src/game/liquid_stream_update.c"
           ]
         }
       },
@@ -4165,7 +4165,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_10A350.c"
+            "src/game/liquid_stream_draw.c"
           ]
         }
       },
@@ -4174,7 +4174,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_10BC70.c"
+            "src/game/canyon_zone_beam.c"
           ]
         }
       },
@@ -4183,7 +4183,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_10C170.c"
+            "src/game/explosion_aftermath.c"
           ]
         }
       },
@@ -4192,7 +4192,7 @@
         "section": ".rodata.10d7b0_0",
         "owner": {
           "sources": [
-            "src/game/game_10D7B0.c"
+            "src/game/patch_drips_fade_and_flash.c"
           ]
         }
       },
@@ -4201,7 +4201,7 @@
         "section": ".rodata.10d7b0_30",
         "owner": {
           "sources": [
-            "src/game/game_10D7B0.c"
+            "src/game/patch_drips_fade_and_flash.c"
           ]
         }
       },
@@ -4210,7 +4210,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_10E510.c"
+            "src/game/placed_object_smoke.c"
           ]
         }
       },
@@ -4219,7 +4219,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_111670.c"
+            "src/game/camera_shot_impacts.c"
           ]
         }
       },
@@ -4228,7 +4228,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_111A00.c"
+            "src/game/shot_impact_particles.c"
           ]
         }
       },
@@ -4237,7 +4237,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_112F90.c"
+            "src/game/molehole_tracers.c"
           ]
         }
       },
@@ -4246,7 +4246,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_113D60.c"
+            "src/game/tracer_streams_and_blasts.c"
           ]
         }
       },
@@ -4255,7 +4255,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_116D40.c"
+            "src/game/explosion_burst.c"
           ]
         }
       },
@@ -4264,7 +4264,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_1179B0.c"
+            "src/game/cutscene_bubble_drip.c"
           ]
         }
       },
@@ -4273,7 +4273,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_1188E0.c"
+            "src/game/tank_factory_shot_tests.c"
           ]
         }
       },
@@ -4282,7 +4282,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_119370.c"
+            "src/game/scattered_bullet.c"
           ]
         }
       },
@@ -4291,7 +4291,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_1199D0.c"
+            "src/game/green_vapor_and_actor_tint.c"
           ]
         }
       },
@@ -4309,7 +4309,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_11C2B0.c"
+            "src/game/lightning_beam.c"
           ]
         }
       },
@@ -4318,7 +4318,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_11D030.c"
+            "src/game/lightning_beam_sparks_and_flare.c"
           ]
         }
       },
@@ -4327,7 +4327,7 @@
         "section": ".rodata.11d830_28",
         "owner": {
           "sources": [
-            "src/game/game_11D830.c"
+            "src/game/lightning_beam_and_actor_glow.c"
           ]
         }
       },
@@ -4336,7 +4336,7 @@
         "section": ".rodata.11d830_0",
         "owner": {
           "sources": [
-            "src/game/game_11D830.c"
+            "src/game/lightning_beam_and_actor_glow.c"
           ]
         }
       },
@@ -4345,7 +4345,7 @@
         "section": ".rodata.11d830_a8",
         "owner": {
           "sources": [
-            "src/game/game_11D830.c"
+            "src/game/lightning_beam_and_actor_glow.c"
           ]
         }
       },
@@ -4354,7 +4354,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_11F780.c"
+            "src/game/experiment_ground_sparks.c"
           ]
         }
       },
@@ -4363,7 +4363,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_11FF10.c"
+            "src/game/haunted_house_and_target_rings.c"
           ]
         }
       },
@@ -4381,7 +4381,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_121A20.c"
+            "src/game/drifting_models.c"
           ]
         }
       },
@@ -4390,7 +4390,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_1227F0.c"
+            "src/game/cutscene_tripwire_flags.c"
           ]
         }
       },
@@ -4399,7 +4399,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_122B60.c"
+            "src/game/attachment_tiles_smoke_and_beam.c"
           ]
         }
       },
@@ -4408,7 +4408,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_123D40.c"
+            "src/game/cutscene_actor_blood_spray.c"
           ]
         }
       },
@@ -4417,7 +4417,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_123FB0.c"
+            "src/game/camera_update_bank.c"
           ]
         }
       },
@@ -4426,7 +4426,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_124260.c"
+            "src/game/aim_marker.c"
           ]
         }
       },
@@ -4435,7 +4435,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_124920.c"
+            "src/game/slow_bullet.c"
           ]
         }
       },
@@ -4453,7 +4453,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_125A50.c"
+            "src/game/impact_sparks_and_damage_stages.c"
           ]
         }
       },
@@ -4462,7 +4462,7 @@
         "section": ".rodata.127060_0",
         "owner": {
           "sources": [
-            "src/game/game_127060.c"
+            "src/game/twin_jets_zone_lights_and_million_display.c"
           ]
         }
       },
@@ -4480,7 +4480,7 @@
         "section": ".rodata.127060_70",
         "owner": {
           "sources": [
-            "src/game/game_127060.c"
+            "src/game/twin_jets_zone_lights_and_million_display.c"
           ]
         }
       },
@@ -4489,7 +4489,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_128D70.c"
+            "src/game/actor_gunfire.c"
           ]
         }
       },
@@ -6340,7 +6340,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_63A20.c"
+            "src/game/slingshot_bands.c"
           ]
         }
       },
@@ -6349,7 +6349,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_75810.c"
+            "src/game/clamped_inverse_trig.c"
           ]
         }
       },
@@ -6358,7 +6358,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_75950.c"
+            "src/game/math_atan2.c"
           ]
         }
       },
@@ -6367,7 +6367,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_76710.c"
+            "src/game/collision_triangle_bounds.c"
           ]
         }
       },
@@ -6376,7 +6376,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_770F0.c"
+            "src/game/quaternion_math.c"
           ]
         }
       },
@@ -6385,7 +6385,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_7F710.c"
+            "src/game/player_lift_and_actor_motion.c"
           ]
         }
       },
@@ -6394,7 +6394,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_7FA40.c"
+            "src/game/actor_scripted_movement.c"
           ]
         }
       },
@@ -6403,7 +6403,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_7FC10.c"
+            "src/game/actor_flight_motion.c"
           ]
         }
       },
@@ -6412,7 +6412,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_80B80.c"
+            "src/game/actor_death_and_projectiles.c"
           ]
         }
       },
@@ -6421,7 +6421,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_BC430.c"
+            "src/game/vector_rotate_about_point.c"
           ]
         }
       },
@@ -6430,7 +6430,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_D0960.c"
+            "src/game/zone_cylinder_intersection.c"
           ]
         }
       },
@@ -6439,7 +6439,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_DF930.c"
+            "src/game/haybot_ground_effects.c"
           ]
         }
       },
@@ -6448,7 +6448,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E2880.c"
+            "src/game/actor_electric_shock.c"
           ]
         }
       },
@@ -6457,7 +6457,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E7380.c"
+            "src/game/wall_mark_and_spray.c"
           ]
         }
       },
@@ -6466,7 +6466,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E7DE0.c"
+            "src/game/hay_covered_haybot_ground.c"
           ]
         }
       },
@@ -6475,7 +6475,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E8090.c"
+            "src/game/heavy_footstep.c"
           ]
         }
       },
@@ -6484,7 +6484,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_E8710.c"
+            "src/game/heavy_footstep_dust.c"
           ]
         }
       },
@@ -6493,7 +6493,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_EBD00.c"
+            "src/game/camera_update_bull_paddock.c"
           ]
         }
       },
@@ -6502,7 +6502,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_EBE60.c"
+            "src/game/bugger_lugs_ground_decal.c"
           ]
         }
       },
@@ -6511,7 +6511,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_EC0E0.c"
+            "src/game/cow_ground_decal.c"
           ]
         }
       },
@@ -6520,7 +6520,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_EDE60.c"
+            "src/game/ground_sprite_emitter.c"
           ]
         }
       },
@@ -6529,7 +6529,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_F4890.c"
+            "src/game/attachment_light_brightness.c"
           ]
         }
       },
@@ -6538,7 +6538,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_F4B20.c"
+            "src/game/spark_alpha_and_model_identity.c"
           ]
         }
       },
@@ -6547,7 +6547,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_F4D20.c"
+            "src/game/cog_land_gears.c"
           ]
         }
       },
@@ -6556,7 +6556,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_F5BE0.c"
+            "src/game/attachment_throw_sprite.c"
           ]
         }
       },
@@ -6565,7 +6565,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_FA240.c"
+            "src/game/dust_color_by_z.c"
           ]
         }
       },
@@ -6574,7 +6574,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_FC4F0.c"
+            "src/game/event_angle_offset.c"
           ]
         }
       },
@@ -6583,7 +6583,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_FD110.c"
+            "src/game/cutscene_marker_particle.c"
           ]
         }
       },
@@ -6592,7 +6592,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_FE340.c"
+            "src/game/u_bend_and_split_spray.c"
           ]
         }
       },
@@ -6601,7 +6601,7 @@
         "section": ".rodata.fe850_0",
         "owner": {
           "sources": [
-            "src/game/game_FE850.c"
+            "src/game/split_half_and_raptor_nest.c"
           ]
         }
       },
@@ -6610,7 +6610,7 @@
         "section": ".rodata.fe850_c",
         "owner": {
           "sources": [
-            "src/game/game_FE850.c"
+            "src/game/split_half_and_raptor_nest.c"
           ]
         }
       },
@@ -6619,7 +6619,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_FE9E0.c"
+            "src/game/camera_update_volcano_race.c"
           ]
         }
       },
@@ -6628,7 +6628,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_FEFF0.c"
+            "src/game/red_flicker_and_rock_solid_camera.c"
           ]
         }
       },
@@ -6637,7 +6637,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_1045D0.c"
+            "src/game/particle_explosions.c"
           ]
         }
       },
@@ -6646,7 +6646,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_104AE0.c"
+            "src/game/multiplayer_volcano_race.c"
           ]
         }
       },
@@ -6655,7 +6655,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_105760.c"
+            "src/game/boiler_room_and_attachment_tiles.c"
           ]
         }
       },
@@ -6664,7 +6664,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_105A40.c"
+            "src/game/joint_angle_scorch_and_lighting.c"
           ]
         }
       },
@@ -6673,7 +6673,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_105D90.c"
+            "src/game/big_big_guy_ground_effects.c"
           ]
         }
       },
@@ -6682,7 +6682,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_108AE0.c"
+            "src/game/cutscene_track_ring.c"
           ]
         }
       },
@@ -6691,7 +6691,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_108E90.c"
+            "src/game/cutscene_flame_jet.c"
           ]
         }
       },
@@ -6700,7 +6700,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_10B7D0.c"
+            "src/game/canyon_rocket_and_objects.c"
           ]
         }
       },
@@ -6709,7 +6709,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_10CCD0.c"
+            "src/game/camera_update_harbour.c"
           ]
         }
       },
@@ -6718,7 +6718,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_10D080.c"
+            "src/game/harbour_draw_and_yaw.c"
           ]
         }
       },
@@ -6727,7 +6727,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_1104D0.c"
+            "src/game/ground_fire_sweep.c"
           ]
         }
       },
@@ -6736,7 +6736,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_1114C0.c"
+            "src/game/bullet_end_and_beam_growth.c"
           ]
         }
       },
@@ -6745,7 +6745,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_117490.c"
+            "src/game/cutscene_bubble_spray.c"
           ]
         }
       },
@@ -6754,7 +6754,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_117FC0.c"
+            "src/game/moving_ground_light_emitter.c"
           ]
         }
       },
@@ -6763,7 +6763,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_118400.c"
+            "src/game/shc_soldier_ground_decal.c"
           ]
         }
       },
@@ -6772,7 +6772,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_118670.c"
+            "src/game/camera_update_tank_factory.c"
           ]
         }
       },
@@ -6781,7 +6781,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_11F5A0.c"
+            "src/game/level_update_warboss.c"
           ]
         }
       },
@@ -6790,7 +6790,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_120860.c"
+            "src/game/haunted_house_visibility.c"
           ]
         }
       },
@@ -6799,7 +6799,7 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_120950.c"
+            "src/game/flying_carrier.c"
           ]
         }
       },

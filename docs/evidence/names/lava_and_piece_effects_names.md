@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[Actor impact slots](../../../src/game/game_981E0.c) 21 and 35
+[Actor impact slots](../../../src/game/actor_animation_events.c) 21 and 35
 lead to [the two dispatchers](../../../src/game/game_1C1150.c).
-The [thrown pieces](../../../src/game/game_DDB60.c) use the
+The [thrown pieces](../../../src/game/actor_thrown_pieces.c) use the
 model index at offset 4 of the impact target. Only 0x3E and
 0xA6 pass the caller's test.
 

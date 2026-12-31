@@ -14,11 +14,11 @@ arguments.
 
 ## Backdrop modes
 
-[Mode 1](../../../src/game/game_126F60.c) calls the
-[point renderer](../../../src/game/game_128970.s) last.
+[Mode 1](../../../src/game/sky_points.c) calls the
+[point renderer](../../../src/game/sky_visible_points.s) last.
 Its C return type stays void. Mode 2 reads a different
 interpretation of the same pointer in
-[game_FECC0](../../../src/game/game_FECC0.c). The address
+[sky_gradient](../../../src/game/sky_gradient.c). The address
 label D_800DBE80 remains in use by the point assembly.
 
 | Was | Name | Evidence |

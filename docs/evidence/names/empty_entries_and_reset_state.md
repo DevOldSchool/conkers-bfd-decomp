@@ -29,12 +29,12 @@ part, death and beam/quad code keep their addresses.
 | --- | --- | --- |
 | `func_150045BC` | `placed_object_loader_noop` | Inside the group containing the load, mesh pointer cache and initialization in `placed_object_loading.c`. |
 | `func_15040A4C` | `display_list_unassigned_noop` | Between geometry mode and microcode in `game_6D800.c`. None of the [256 slots](display_list_shadow_names.md) selects it. |
-| `func_15040D90` | `framebuffer_noop` | The first member of `game_6E240.c`, in the same contribution as both framebuffer square drawers. Saves only `a0`. |
-| `func_15044658` | `collision_triangle_noop` | Ends the group containing `actor_collide_with_triangles` and `collision_transform_triangle` in `game_71820.c`. |
+| `func_15040D90` | `framebuffer_noop` | The first member of `framebuffer_squares.c`, in the same contribution as both framebuffer square drawers. Saves only `a0`. |
+| `func_15044658` | `collision_triangle_noop` | Ends the group containing `actor_collide_with_triangles` and `collision_transform_triangle` in `collision_queries_and_triggers.c`. |
 | `func_15073070` | `actor_event_unassigned_noop` | Shares a block with the camera shake and first joint event handlers. None of the 165 words in `gActorEventCallbacks` selects it. |
-| `func_15086C68` | `path_node_noop` | Ends the contribution containing `path_nodes_get_distance` before `path_node_find_zone` in `game_B4080.c`. |
+| `func_15086C68` | `path_node_noop` | Ends the contribution containing `path_nodes_get_distance` before `path_node_find_zone` in `path_racing_and_bots.c`. |
 | `func_1508E6C8` | `match_items_noop` | Ends the group containing match item initialization, drop and update in the same file. |
-| `func_15094E98` | `vertex_noop` | The other three functions in `game_C1D70.c` load vertex slots and rotate texture coordinates in `Vtx` records. No internal aligned break. |
+| `func_15094E98` | `vertex_noop` | The other three functions in `vertex_slots_and_texture_rotation.c` load vertex slots and rotate texture coordinates in `Vtx` records. No internal aligned break. |
 | `func_1511C540` | `placed_object_behavior_noop` | Starts an inseparable group of eleven entries including `placed_object_rock_xz` and `placed_object_update_group_visibility`. No object kind is assigned. |
 | `func_15121C64` | `camera_noop` | Shares the end of `game_14EE80.c` with `camera_turn_to_yaw`. Saves all four argument registers. |
 | `func_1515BE48` | `flat_quad_noop` | A second return after `flat_quad_effect_draw` in `game_1890A0.c`. The next function starts aligned at 0x1515BE50. Debug has the second return at 0x151600E8 and ECTS at 0x1514B860, followed there by two padding words. |
@@ -76,7 +76,7 @@ stores or copies.
 | `D_800D2E45` | `gSaveNewGameMarker` | `save_start_new_game` writes one after resetting the tasks, checkpoint and play time. Neither task initialization nor reset writes it. |
 | `D_800D2E50` | `gTaskResetBuffer` | `task_reset_all` clears these 16 bytes directly, between the indirect 27-byte task bit clear and the nine bytes of known actions. |
 | `D_800D3278` | `gZoneActorCheckResetWord` | `zone_check_actor` clears it per actor after setting the minimum water height and before looking up cached bounds. |
-| `D_800D3584` | `gCollisionTreeQueryResetWord` | `collision_find_level_surfaces` clears it at 0x150A3A84 only on the tree path. The [maintained assembly](../../../src/game/game_D0F20.s) keeps the address spelling. |
+| `D_800D3584` | `gCollisionTreeQueryResetWord` | `collision_find_level_surfaces` clears it at 0x150A3A84 only on the tree path. The [maintained assembly](../../../src/game/collision_surfaces.s) keeps the address spelling. |
 | `D_800D987C` | `gZoneType12Effect3ResetByte` | Slot 3 of `gZoneType12EffectCallbacks` clears this byte and returns one. |
 | `D_800D9921` | `gBoilerRoomEffectResetByte` | Both `level_reset_effect_state` and `level_w2_boilerroom_init` clear it beside `gEventEffect2Flag`. |
 | `D_800D9928` | `gBoilerRoomEffectResetArray0` | The first of two 14-byte ranges cleared by the same two routines. |
@@ -112,7 +112,7 @@ for the limits on assigning an original file or consumer.
 
 | US label | Name | Evidence |
 | --- | --- | --- |
-| `D_800859C8` | `gTextUnitScales` | Four copies of 4096.0 after the text display list. In `game_70200.c` the text scale is multiplied by 4096. In `game_6EA90.c` the scaled width and height are divided by 4096. Each stored value represents unit scale in those units. The eight bytes after them remain unidentified. |
+| `D_800859C8` | `gTextUnitScales` | Four copies of 4096.0 after the text display list. In `hud_layouts_and_ring_buffer.c` the text scale is multiplied by 4096. In `text_layout_and_draw.c` the scaled width and height are divided by 4096. Each stored value represents unit scale in those units. The eight bytes after them remain unidentified. |
 | `D_8008730C` | `gBotSkillFractions` | Five entries with numerators 0, 1, 2, 3, 0 over 40 in the skill table run from 0x800872B0. The same 142 bytes include `gBotAimRates` before this array and the start of `gBotFireDelays` after it. Both neighbors use `gBotSkill`. What these fractions would scale is unknown. |
 | `D_80087350` | `gEventHalfwordByteCounts` | Byte lengths for zero through four halfwords beside the event operand counts. The 40-byte pair starts at 0x800876F0 in EU, 0x8005F9D0 in debug and 0x8006D2C0 in ECTS. |
 | `D_800A00E0` | `gGeometryCardinalPoints` | Four halfword records. Read as triples, their second coordinates are all 1035 and their horizontal offsets point along the four cardinal axes. The fourth field is always 200. Neither a radius nor a particular level is established. |
@@ -160,8 +160,8 @@ images. The following trials matched in all three sections.
 
 | Combined source | Text starts | Data starts | Read-only starts |
 | --- | --- | --- | --- |
-| `game_AEB40.c` | 0x15081690, 0x150825C0 | 0x80086C90, 0x80086CB0 | 0x8009CBE0, 0x8009CC30 |
-| `game_B4080.c` | 0x15086BD0, 0x15089BB0, 0x1508EB90, 0x1508ECC0 | 0x800872A0, 0x800872B0, 0x80087350, 0x80087380 | 0x8009D9E0, 0x8009DA20, none, none |
+| `actor_spawning_and_shots.c` | 0x15081690, 0x150825C0 | 0x80086C90, 0x80086CB0 | 0x8009CBE0, 0x8009CC30 |
+| `path_racing_and_bots.c` | 0x15086BD0, 0x15089BB0, 0x1508EB90, 0x1508ECC0 | 0x800872A0, 0x800872B0, 0x80087350, 0x80087380 | 0x8009D9E0, 0x8009DA20, none, none |
 | `game_16EE20.c` | 0x15141970, 0x151429E0 | 0x8008A080, 0x8008A160 | 0x800A5200, 0x800A5480 |
 | `game_185560.c` | 0x151580B0, none | 0x8008ADD0, 0x8008AE60 | 0x800A6070, 0x800A6080 |
 

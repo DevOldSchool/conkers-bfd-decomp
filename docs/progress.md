@@ -98,8 +98,8 @@ awarding any names.
 - A local numeric `.equ` with the same value as its address spelling
   supplies a constant in that assembly file. Exported names, symbolic
   expressions and references in other files still count. The eight additional
-  constants are the [display-list increments](../src/game/game_128970.s)
-  `20000008` and `20000040`, the [uncached base and store offsets](../src/game/game_D3D10.s)
+  constants are the [display-list increments](../src/game/sky_visible_points.s)
+  `20000008` and `20000040`, the [uncached base and store offsets](../src/game/upright_sprite_draw.s)
   `A0000000`, `A0000010`, `A0000020` and `A0000030`, and the two cache loop
   limits. [Page writeback](../src/main/init_5AB0.s) ends at the last data cache
   line (`80000FF0`). [Fault handling](../src/main/init_71D0.s) uses

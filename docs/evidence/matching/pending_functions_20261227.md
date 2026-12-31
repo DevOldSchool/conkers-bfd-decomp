@@ -24,8 +24,8 @@ first random draw remains a separate statement. US saves its flag at
 
 Two more contracts follow from the callers and the callees.
 
-- [func_1506AC0C](../../../src/game/game_97F90.c) and
-  [func_150B0094](../../../src/game/game_DC6B0.c) both pass eight bytes.
+- [func_1506AC0C](../../../src/game/projectile_effect_dispatch.c) and
+  [func_150B0094](../../../src/game/windmill_and_cutscene_effects.c) both pass eight bytes.
   The copy at offset 0x10 now has an eight-byte member. The two private
   callbacks in `D_8008FB90` accept the ring and its `Vec3f` position
   directly. Both `func_151B7328` and `func_151B77F4` call through that type.
@@ -97,7 +97,7 @@ They leave the existing pending findings in place.
 - [screen_effect_draw](../../../src/game/game_182140.c) at 0x15154D80 skips texture setup
   for 0xFF but reads the dimensions after the setup block.
   [Sight](../../../src/game/effects/effects_sight.c) and
-  [smoke](../../../src/game/game_DC6B0.c) both construct screen effects
+  [smoke](../../../src/game/windmill_and_cutscene_effects.c) both construct screen effects
   with that value. The [table](../../../src/game/data/game_data_80090150.c)
   has 207 entries of 12 bytes. For index 255 the two halfwords are at
   0x8009175A and 0x8009175C, inside `D_80091750` and `D_8009175C`.

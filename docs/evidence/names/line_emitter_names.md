@@ -20,7 +20,7 @@ Both actor payloads begin with an EffectOwner. Event 0x2D in [the handlers](../.
 | `D_800A2520` | `gLineEmitterJointCorners` | For each joint segment, the third vertex sent to the emission callback and used to calculate the direction. |
 | `D_800A2568` | `gLineEmitterObjectPoints` | The seven local points read by placed_object_line_emitter_update. |
 | `D_800A25BC` | `gLineEmitterObjectCorners` | The six corresponding third vertices, transformed by the same placed object matrix. |
-| `D_80088C60` | `gLineEmitterPostCallbacks` | Both updates check a second index after emission. The four creator calls in game_50D80.c pass minus one to skip this null slot. |
+| `D_80088C60` | `gLineEmitterPostCallbacks` | Both updates check a second index after emission. The four creator calls in cutscene_events.c pass minus one to skip this null slot. |
 
 ## Joint 9 smoke
 

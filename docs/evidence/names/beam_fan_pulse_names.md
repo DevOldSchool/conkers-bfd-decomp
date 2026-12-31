@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[beam_fan_update](../../../src/game/game_FFBA0.c) requests beam vertex callback 0x1F and second update 0x26 from the [beam tables](../../../src/game/game_169510.c). The first two words of the 48-byte spark payload supply the S coordinates. The two bases, amplitudes, phases and rates follow in pairs. The final words hold the remaining time and alpha per tick.
+[beam_fan_update](../../../src/game/beam_fan.c) requests beam vertex callback 0x1F and second update 0x26 from the [beam tables](../../../src/game/game_169510.c). The first two words of the 48-byte spark payload supply the S coordinates. The two bases, amplitudes, phases and rates follow in pairs. The final words hold the remaining time and alpha per tick.
 
 The constructors for [model 2](../../../src/game/game_1E30A0.c) and [model 3](../../../src/game/game_1E34C0.c) put the initial phase and base scale after the model effect. Both [update slots](../../../src/game/game_15F680.c) call model_effect_move_and_test_ground after setting the scales. Flag 1 enables the ground callback on descent. Both constructors add a fade interval determined by the shift argument to a finite timer.
 

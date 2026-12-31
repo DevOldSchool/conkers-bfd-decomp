@@ -38,7 +38,7 @@ share the phase helper. Their first eight payload bytes have
 different layouts. Both subtract a quarter turn before taking
 the cosine and use separate horizontal and vertical amplitudes.
 
-[The cutscene commands](../../../src/game/game_50D80.c) use
+[The cutscene commands](../../../src/game/cutscene_events.c) use
 two offsets from the first matrix in case 18 and a choice of
 eight joints in case 19. The fade reads the old elapsed time
 for the size and alpha, increments it by the frame step and

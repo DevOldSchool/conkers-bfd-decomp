@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The two routines](../../../src/game/game_C1D70.c) read a range byte at offset 1 and a vertex pointer at offset 4. The stride of 16 bytes and the three leading signed halfwords agree with the SDK vertex layout in `PR/gbi.h`.
+[The two routines](../../../src/game/vertex_slots_and_texture_rotation.c) read a range byte at offset 1 and a vertex pointer at offset 4. The stride of 16 bytes and the three leading signed halfwords agree with the SDK vertex layout in `PR/gbi.h`.
 
 The helper compares the slot index directly to the upper nibble plus one. It never adds the first slot to that bound. The names describe the loop as written without assuming a particular microcode version.
 

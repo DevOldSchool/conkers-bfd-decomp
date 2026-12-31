@@ -26,7 +26,7 @@ implementation. See generated [implementation progress](progress.md) for matches
   See the [main boundary review](evidence/boundaries/main/main_boundary_residual_frontier.md).
 - **Game:** all bytes have source or section ownership, including 39 library
   text placements. The 2,096 bytes of text-resident data at `0xA9C40` belong to
-  the `game_D5650` unit. There are no raw `asm`/`hasm` subsegments, although 31
+  the `animation_joint_matrices` unit. There are no raw `asm`/`hasm` subsegments, although 31
   reviewed units still contain verified original assembly.
   See the [mapping completion record](evidence/boundaries/game/mapping/game_mapping_residual_frontier.md).
 
@@ -70,7 +70,7 @@ maps retain raw assembly. The linked evidence records byte-identical full US
 ROM and game-overlay builds; object resemblance alone is not acceptance.
 
 The former `powf` candidate is superseded by the matched power helper in
-[`game_778B0.c`](../src/game/game_778B0.c). Original external workspace
+[`math_pow.c`](../src/game/math_pow.c). Original external workspace
 ownership remains under research. See the [library residual audit](evidence/libraries/libultra_us_residual_boundary_audit.md)
 and [workspace review](evidence/libraries/libultrare_us_workspace_bounds.md).
 

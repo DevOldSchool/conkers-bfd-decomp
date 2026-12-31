@@ -64,31 +64,31 @@ have in common; the levels are listed.
 
 | Row | Function | Levels | Name | Source |
 | ---: | --- | --- | --- | --- |
-| 1 | `func_150D82B0` | `W2_BOILERROOM` | `level_w2_boilerroom_update` | game_105760.c |
-| 2 | `func_150BEF70` | `W1_BRONTO_CAVERN` | `level_w1_bronto_cavern_update` | game_EC420.c |
-| 3 | `func_150EA8E0` | `W2_OUTSIDE_MOLEHOLE` | `level_w2_outside_molehole_update` | game_117D90.c |
-| 4 | `func_150DEC90` | none | keep the placeholder | game_10C140.c |
-| 5 | `func_150B6BC0` | `W1_BARN_INSIDE`, `W1_BARN_ARENA` | `level_w1_barn_update` | game_E4070.c |
-| 6 | `func_150CEF60` | `W1_INSIDE_SAFE` | `level_w1_inside_safe_update` | game_FC410.c |
-| 7 | `func_150DF920` | `W2_HARBOUR` | `level_w2_harbour_update` | game_10CD70.c |
-| 8 | `func_150C79BC` | `W1_COG_LAND` | `level_w1_cog_land_update` | game_F4D20.c |
-| 9 | `func_150C84F4` | `W1_DINO_ARENA` | `level_w1_dino_arena_update` | game_F5800.c |
+| 1 | `func_150D82B0` | `W2_BOILERROOM` | `level_w2_boilerroom_update` | boiler_room_and_attachment_tiles.c |
+| 2 | `func_150BEF70` | `W1_BRONTO_CAVERN` | `level_w1_bronto_cavern_update` | bronto_cavern_and_impact_debris.c |
+| 3 | `func_150EA8E0` | `W2_OUTSIDE_MOLEHOLE` | `level_w2_outside_molehole_update` | level_update_outside_molehole.c |
+| 4 | `func_150DEC90` | none | keep the placeholder | level_rain_and_timer.c |
+| 5 | `func_150B6BC0` | `W1_BARN_INSIDE`, `W1_BARN_ARENA` | `level_w1_barn_update` | barn_overlay.c |
+| 6 | `func_150CEF60` | `W1_INSIDE_SAFE` | `level_w1_inside_safe_update` | level_update_inside_safe.c |
+| 7 | `func_150DF920` | `W2_HARBOUR` | `level_w2_harbour_update` | level_update_harbour.c |
+| 8 | `func_150C79BC` | `W1_COG_LAND` | `level_w1_cog_land_update` | cog_land_gears.c |
+| 9 | `func_150C84F4` | `W1_DINO_ARENA` | `level_w1_dino_arena_update` | dino_arena_texture_swings.c |
 | 10 | `func_15100340` | `WMP_HEIST` | `level_wmp_heist_update` | game_12D7F0.c |
-| 11 | `func_150DE320` | none | keep the placeholder | game_10B7D0.c |
+| 11 | `func_150DE320` | none | keep the placeholder | canyon_rocket_and_objects.c |
 | 13 | `func_1510AA20` | `FRONTEND` | `level_frontend_update` | game_137ED0.c |
-| 14 | `func_150D0730` | `W1_TRAINING` | `level_w1_training_update` | game_FDBE0.c |
+| 14 | `func_150D0730` | `W1_TRAINING` | `level_w1_training_update` | level_update_training.c |
 | 15 | `func_15103690` | `WMP_MAIN_WAR` | `level_wmp_main_war_update` | game_130B40.c |
 | 16 | `func_150FCFB0` | none | keep the placeholder | game_12A460.c |
 | 17 | `func_150FDD10` | `WMP_BEACH`, `WMP_BEACH_WAR` | `level_wmp_beach_update` | game_12B1C0.c |
-| 18 | `func_150F568C` | `W5_THRONE_ROOM` | `level_w5_throne_room_update` | game_122A40.c |
-| 19 | `func_150D0E90` | `W1_U_BEND` | `level_w1_u_bend_update` | game_FE340.c |
-| 20 | `func_150CF578` | `W1_POO_BOSS` | `level_w1_poo_boss_update` | game_FC9E0.c |
-| 21 | `func_150F5310` | `W5_BANK_ENTRANCE` | `level_w5_bank_entrance_update` | game_122760.c |
-| 22 | `func_150F2A60` | `W3_HAUNTED_HOUSE` | `level_w3_haunted_house_update` | game_11FF10.c |
-| 23 | `func_150B003C` | `THE_WINDMILL`, `W1_WINDMILL_EXPLODED` | `level_the_windmill_update` | game_DC6B0.c |
-| 24 | `func_150D7630` | `WMP_VOLCANO_RACE` | `level_wmp_volcano_race_update` | game_104AE0.c |
-| 25 | `func_150F20F0` | `W2_WARBOSS` | `level_w2_warboss_update` | game_11F5A0.c |
-| 26 | `func_150F51E8` | `W3_HORROR_INTRO` | `level_w3_horror_intro_update` | game_122650.c |
+| 18 | `func_150F568C` | `W5_THRONE_ROOM` | `level_w5_throne_room_update` | throne_room_image_fade.c |
+| 19 | `func_150D0E90` | `W1_U_BEND` | `level_w1_u_bend_update` | u_bend_and_split_spray.c |
+| 20 | `func_150CF578` | `W1_POO_BOSS` | `level_w1_poo_boss_update` | poo_boss_and_cutscene_markers.c |
+| 21 | `func_150F5310` | `W5_BANK_ENTRANCE` | `level_w5_bank_entrance_update` | bank_entrance.c |
+| 22 | `func_150F2A60` | `W3_HAUNTED_HOUSE` | `level_w3_haunted_house_update` | haunted_house_and_target_rings.c |
+| 23 | `func_150B003C` | `THE_WINDMILL`, `W1_WINDMILL_EXPLODED` | `level_the_windmill_update` | windmill_and_cutscene_effects.c |
+| 24 | `func_150D7630` | `WMP_VOLCANO_RACE` | `level_wmp_volcano_race_update` | multiplayer_volcano_race.c |
+| 25 | `func_150F20F0` | `W2_WARBOSS` | `level_w2_warboss_update` | level_update_warboss.c |
+| 26 | `func_150F51E8` | `W3_HORROR_INTRO` | `level_w3_horror_intro_update` | horror_intro_drift_requests.c |
 
 ### `cameraInitCallback`: `D_80082B40`
 
@@ -125,53 +125,53 @@ have in common; the levels are listed.
 
 | Row | Function | Levels | Name | Source |
 | ---: | --- | --- | --- | --- |
-| 1 | `func_150C7770` | `W1_COG_LAND` | `level_w1_cog_land_camera_update` | game_F4C20.c |
-| 2 | `func_150AE5B0` | `THE_WINDMILL` | `level_the_windmill_camera_update` | game_DBA60.c |
-| 3 | `func_150C4BF0` | `W1_DOG_FISH` | `level_w1_dog_fish_camera_update` | game_F20A0.c |
-| 4 | `func_150EB1C0` | `W2_TANK_FACTORY` | `level_w2_tank_factory_camera_update` | game_118670.c |
-| 5 | `func_150BB700` | `W1_BARN_OUTSIDE` | `level_w1_barn_outside_camera_update` | game_E8BB0.c |
-| 6 | `func_150C7E00` | `W1_DINO_ARENA` | `level_w1_dino_arena_camera_update` | game_F52B0.c |
-| 7 | `func_150B67E0` | `W1_BARN_INSIDE` | `level_w1_barn_inside_camera_update` | game_E3C90.c |
+| 1 | `func_150C7770` | `W1_COG_LAND` | `level_w1_cog_land_camera_update` | camera_update_cog_land.c |
+| 2 | `func_150AE5B0` | `THE_WINDMILL` | `level_the_windmill_camera_update` | windmill_camera_and_death_drips.c |
+| 3 | `func_150C4BF0` | `W1_DOG_FISH` | `level_w1_dog_fish_camera_update` | camera_update_dog_fish.c |
+| 4 | `func_150EB1C0` | `W2_TANK_FACTORY` | `level_w2_tank_factory_camera_update` | camera_update_tank_factory.c |
+| 5 | `func_150BB700` | `W1_BARN_OUTSIDE` | `level_w1_barn_outside_camera_update` | camera_update_barn_outside.c |
+| 6 | `func_150C7E00` | `W1_DINO_ARENA` | `level_w1_dino_arena_camera_update` | camera_update_dino_arena.c |
+| 7 | `func_150B67E0` | `W1_BARN_INSIDE` | `level_w1_barn_inside_camera_update` | camera_update_barn_inside.c |
 | 8 | `func_15100330` | `WMP_HEIST` | `level_wmp_heist_camera_update` | game_12D7E0.c |
-| 9 | `func_150DF820` | `W2_HARBOUR` | `level_w2_harbour_camera_update` | game_10CCD0.c |
-| 10 | `func_150C7350` | `W1_DOG_FISH_NURSERY_PART1` | `level_w1_dog_fish_nursery_part1_camera_update` | game_F4800.c |
+| 9 | `func_150DF820` | `W2_HARBOUR` | `level_w2_harbour_camera_update` | camera_update_harbour.c |
+| 10 | `func_150C7350` | `W1_DOG_FISH_NURSERY_PART1` | `level_w1_dog_fish_nursery_part1_camera_update` | camera_update_dog_fish_nursery.c |
 | 11 | `func_15104520` | `WMP_TANK` | `level_wmp_tank_camera_update` | game_1319D0.c |
-| 12 | `func_150E0D90` | `W2_LIFTTUNNEL`, `W2_FLAMETUNNEL`, `W2_LAB` | `level_w2_tunnels_camera_update` | game_10E240.c |
-| 13 | `func_150CEF10` | `W1_INSIDE_SAFE` | `level_w1_inside_safe_camera_update` | game_FC3C0.c |
-| 14 | `func_150DE310` | `W2_CANYON` | `level_w2_canyon_camera_update` | game_10B7C0.c |
+| 12 | `func_150E0D90` | `W2_LIFTTUNNEL`, `W2_FLAMETUNNEL`, `W2_LAB` | `level_w2_tunnels_camera_update` | camera_update_tunnels.c |
+| 13 | `func_150CEF10` | `W1_INSIDE_SAFE` | `level_w1_inside_safe_camera_update` | camera_update_inside_safe.c |
+| 14 | `func_150DE310` | `W2_CANYON` | `level_w2_canyon_camera_update` | camera_update_canyon.c |
 | 15 | `func_15103430` | `WMP_BEACH`, `WMP_MAIN_WAR`, `WMP_BEACH_WAR`, `WMP_TUNNELS` | `level_wmp_war_camera_update` | game_1308E0.c |
-| 16 | `func_150CF080` | `W1_POO_CABIN` | `level_w1_poo_cabin_camera_update` | game_FC530.c |
-| 17 | `func_150ECC70` | `W2_WARBOSS` | `level_w2_warboss_camera_update` | game_1199D0.c |
-| 18 | `func_150BE850` | `W1_BULL_PADDOCK` | `level_w1_bull_paddock_camera_update` | game_EBD00.c |
+| 16 | `func_150CF080` | `W1_POO_CABIN` | `level_w1_poo_cabin_camera_update` | camera_update_poo_cabin.c |
+| 17 | `func_150ECC70` | `W2_WARBOSS` | `level_w2_warboss_camera_update` | green_vapor_and_actor_tint.c |
+| 18 | `func_150BE850` | `W1_BULL_PADDOCK` | `level_w1_bull_paddock_camera_update` | camera_update_bull_paddock.c |
 | 19 | `func_150FCA00` | `WMP_ARENA` | `level_wmp_arena_camera_update` | game_129EB0.c |
-| 20 | `func_150D1530` | `W1_VOLCANO_RACE`, `WMP_VOLCANO_RACE` | `level_volcano_race_camera_update` | game_FE9E0.c |
-| 21 | `func_150B2340` | `W1_BARN_ARENA` | `level_w1_barn_arena_camera_update` | game_DF2D0.c |
-| 22 | `func_150D0650` | `W1_TRAINING` | `level_w1_training_camera_update` | game_FDB00.c |
-| 23 | `func_150F6B00` | `W5_BANK` | `level_w5_bank_camera_update` | game_123FB0.c |
-| 24 | `func_150F43F0` | `W3_HORROR_INTRO` | `level_w3_horror_intro_camera_update` | game_1218A0.c |
+| 20 | `func_150D1530` | `W1_VOLCANO_RACE`, `WMP_VOLCANO_RACE` | `level_volcano_race_camera_update` | camera_update_volcano_race.c |
+| 21 | `func_150B2340` | `W1_BARN_ARENA` | `level_w1_barn_arena_camera_update` | windmill_smoke_and_barn_camera.c |
+| 22 | `func_150D0650` | `W1_TRAINING` | `level_w1_training_camera_update` | camera_update_training.c |
+| 23 | `func_150F6B00` | `W5_BANK` | `level_w5_bank_camera_update` | camera_update_bank.c |
+| 24 | `func_150F43F0` | `W3_HORROR_INTRO` | `level_w3_horror_intro_camera_update` | camera_update_horror_intro.c |
 | 25 | `func_15107FE0` | `WMP_RAPTOR` | `level_wmp_raptor_camera_update` | game_135490.c |
-| 26 | `func_150F26A0` | `W3_HAUNTED_HOUSE` | `level_w3_haunted_house_camera_update` | game_11FB50.c |
-| 27 | `func_150BEEB0` | `W1_BRONTO_CAVERN` | `level_w1_bronto_cavern_camera_update` | game_EC360.c |
-| 28 | `func_150F9A20` | `W5_END_ARENA` | `level_w5_end_arena_camera_update` | game_126ED0.c |
-| 29 | `func_150B1E20` | `W1_WINDMILL_EXPLODED` | `level_w1_windmill_exploded_camera_update` | game_DF2D0.c |
-| 30 | `func_150D08C0` | `W1_U_BEND` | `level_w1_u_bend_camera_update` | game_FDD70.c |
-| 31 | `func_150D1BD0` | `W1_ROCK_SOLID` | `level_w1_rock_solid_camera_update` | game_FEFF0.c |
-| 32 | `func_150EC4B0` | `W2_TANKTUNNEL` | `level_w2_tanktunnel_camera_update` | game_119960.c |
-| 33 | `func_150E1800` | `W2_MACHINEGUNNEST` | `level_w2_machinegunnest_camera_update` | game_10ECB0.c |
-| 34 | `func_150F52B0` | `W5_BANK_ENTRANCE` | `level_w5_bank_entrance_camera_update` | game_122760.c |
-| 35 | `func_150E1860` | `W2_OUTSIDE_MOLEHOLE` | `level_w2_outside_molehole_camera_update` | game_10ED10.c |
+| 26 | `func_150F26A0` | `W3_HAUNTED_HOUSE` | `level_w3_haunted_house_camera_update` | camera_update_haunted_house.c |
+| 27 | `func_150BEEB0` | `W1_BRONTO_CAVERN` | `level_w1_bronto_cavern_camera_update` | camera_update_bronto_cavern.c |
+| 28 | `func_150F9A20` | `W5_END_ARENA` | `level_w5_end_arena_camera_update` | camera_update_end_arena.c |
+| 29 | `func_150B1E20` | `W1_WINDMILL_EXPLODED` | `level_w1_windmill_exploded_camera_update` | windmill_smoke_and_barn_camera.c |
+| 30 | `func_150D08C0` | `W1_U_BEND` | `level_w1_u_bend_camera_update` | camera_update_u_bend.c |
+| 31 | `func_150D1BD0` | `W1_ROCK_SOLID` | `level_w1_rock_solid_camera_update` | red_flicker_and_rock_solid_camera.c |
+| 32 | `func_150EC4B0` | `W2_TANKTUNNEL` | `level_w2_tanktunnel_camera_update` | camera_update_tank_tunnel.c |
+| 33 | `func_150E1800` | `W2_MACHINEGUNNEST` | `level_w2_machinegunnest_camera_update` | camera_update_machine_gun_nest.c |
+| 34 | `func_150F52B0` | `W5_BANK_ENTRANCE` | `level_w5_bank_entrance_camera_update` | bank_entrance.c |
+| 35 | `func_150E1860` | `W2_OUTSIDE_MOLEHOLE` | `level_w2_outside_molehole_camera_update` | camera_update_outside_molehole.c |
 
 ### `actorPreUpdateCallback`: `D_80086004`
 
 | Row | Function | Levels | Name | Source |
 | ---: | --- | --- | --- | --- |
-| 1 | `func_150D1410` | `W1_RAPTOR_NEST` | `level_w1_raptor_nest_actor_pre_update` | game_FE850.c |
+| 1 | `func_150D1410` | `W1_RAPTOR_NEST` | `level_w1_raptor_nest_actor_pre_update` | split_half_and_raptor_nest.c |
 
 ### `actorPostUpdateCallback`: `D_8008600C`
 
 | Row | Function | Levels | Name | Source |
 | ---: | --- | --- | --- | --- |
-| 1 | `func_150D146C` | `W1_RAPTOR_NEST` | `level_w1_raptor_nest_actor_post_update` | game_FE850.c |
+| 1 | `func_150D146C` | `W1_RAPTOR_NEST` | `level_w1_raptor_nest_actor_post_update` | split_half_and_raptor_nest.c |
 
 ### Drawing
 
@@ -179,8 +179,8 @@ have in common; the levels are listed.
 
 | Function | Name | Source |
 | --- | --- | --- |
-| `func_150C8600` | `level_w1_dino_arena_draw` | game_F5800.c |
+| `func_150C8600` | `level_w1_dino_arena_draw` | dino_arena_texture_swings.c |
 | `func_15100464` | `level_wmp_heist_draw` | game_12D7F0.c |
-| `func_150DFBD0` | `level_w2_harbour_draw` | game_10D080.c |
-| `func_150CF5E8` | `level_w1_poo_boss_draw` | game_FC9E0.c |
-| `func_150D765C` | `level_wmp_volcano_race_draw` | game_104AE0.c |
+| `func_150DFBD0` | `level_w2_harbour_draw` | harbour_draw_and_yaw.c |
+| `func_150CF5E8` | `level_w1_poo_boss_draw` | poo_boss_and_cutscene_markers.c |
+| `func_150D765C` | `level_wmp_volcano_race_draw` | multiplayer_volcano_race.c |

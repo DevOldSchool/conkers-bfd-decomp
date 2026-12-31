@@ -4,9 +4,9 @@
 
 These US names await review.
 
-The [camera update](../../../src/game/camera/camera_camera.c) uses separate symbols inside two larger objects. The indexed setter accesses all four bytes at gCameraSnapFrames (0x800DBFF4). The direct coordinate stores fall inside gCutsceneCameraPacket (0x800C3600). Compare the [packet layout](../../../include/types.h), the [cutscene camera writes](../../../src/game/game_49D30.c) and the [event decoder](../../../src/game/game_50D80.c). The pitch name applies to the angle-mode access here. In target mode the same packet field holds a Y coordinate.
+The [camera update](../../../src/game/camera/camera_camera.c) uses separate symbols inside two larger objects. The indexed setter accesses all four bytes at gCameraSnapFrames (0x800DBFF4). The direct coordinate stores fall inside gCutsceneCameraPacket (0x800C3600). Compare the [packet layout](../../../include/types.h), the [cutscene camera writes](../../../src/game/cutscene_tracks.c) and the [event decoder](../../../src/game/cutscene_events.c). The pitch name applies to the angle-mode access here. In target mode the same packet field holds a Y coordinate.
 
-[Level camera slot 35](../../../src/game/game_15D6E0.c) passes the camera to the [Molehole update](../../../src/game/game_10ED10.c). Its flags and time step are at 0x84 and 0x7B4. The [zone, spring and alpha handlers](zone_object_alpha_names.md) explain how command 0x12 changes the opacity for each pair of descriptors.
+[Level camera slot 35](../../../src/game/game_15D6E0.c) passes the camera to the [Molehole update](../../../src/game/camera_update_outside_molehole.c). Its flags and time step are at 0x84 and 0x7B4. The [zone, spring and alpha handlers](zone_object_alpha_names.md) explain how command 0x12 changes the opacity for each pair of descriptors.
 
 ## Camera updates
 

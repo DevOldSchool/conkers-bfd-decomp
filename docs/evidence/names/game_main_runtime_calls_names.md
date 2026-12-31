@@ -24,7 +24,7 @@ The suffix matters for these calls.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_10026530` | `sqrtf_runtime` | Nine calls link to the SDK square root. Three in [the view matrix](../../../src/game/game_71820.c) precede the intrinsic pragma in that same file. The [look-at transform](../../../src/game/matrix_transforms.c) makes three more. Quaternion conversion makes two and the arctangent makes one. |
+| `func_10026530` | `sqrtf_runtime` | Nine calls link to the SDK square root. Three in [the view matrix](../../../src/game/collision_queries_and_triggers.c) precede the intrinsic pragma in that same file. The [look-at transform](../../../src/game/matrix_transforms.c) makes three more. Quaternion conversion makes two and the arctangent makes one. |
 
 ## Controller Pak detection
 

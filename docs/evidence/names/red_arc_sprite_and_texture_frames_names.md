@@ -31,7 +31,7 @@ Each array below belongs to a numbered row in
 The [texture key](../../../src/game/game_16EE20.c) in the default
 case reads that row's ID table by frame. For slot 57 see the direct
 use in [game_1CC440.c](../../../src/game/game_1CC440.c). The two
-[slow bullet updates](../../../src/game/game_124920.c) pass slot
+[slow bullet updates](../../../src/game/slow_bullet.c) pass slot
 122 to the beam renderer.
 
 For visual names, follow the runtime IDs through the

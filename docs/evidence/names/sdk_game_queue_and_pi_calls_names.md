@@ -26,7 +26,7 @@ already used by [main](../../../src/main/init_8180.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_151EF040` | `osPiReadIo` | [Level loading](../../../src/game/level_geometry.c) calls the [one-word reader](../../../lib/ultralib/src/io/piread.c) directly. [Projectile impact](../../../src/game/game_EF410.c) takes the address of the same GAME copy and calls it through a pointer. |
+| `func_151EF040` | `osPiReadIo` | [Level loading](../../../src/game/level_geometry.c) calls the [one-word reader](../../../lib/ultralib/src/io/piread.c) directly. [Projectile impact](../../../src/game/cutscene_sprays_and_projectile_effects.c) takes the address of the same GAME copy and calls it through a pointer. |
 
 ## Audio heap
 

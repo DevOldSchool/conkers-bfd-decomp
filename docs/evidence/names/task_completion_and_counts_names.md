@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[task_command and event_query_task](../../../src/game/game_CCD00.c) address the same byte with task ID divided by eight and select the same bit with the low three bits. Query 26 returns that bit. An ordinary command 1 sets it and both change flags before falling through to the purge path. The early return on byte 1 skips all three writes and the purge. The names describe what the code stores. No writer that arms the guard or reader of the two count samples is known.
+[task_command and event_query_task](../../../src/game/event_task.c) address the same byte with task ID divided by eight and select the same bit with the low three bits. Query 26 returns that bit. An ordinary command 1 sets it and both change flags before falling through to the purge path. The early return on byte 1 skips all three writes and the purge. The names describe what the code stores. No writer that arms the guard or reader of the two count samples is known.
 
 The [dispatch arrays](../../../src/game/data/game_data_80088420.c) select these two handlers. The two literals are named from their contents alone. Neither name attributes the string to a specific routine.
 

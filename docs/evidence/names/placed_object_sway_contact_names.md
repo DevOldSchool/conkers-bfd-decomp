@@ -5,7 +5,7 @@
 These US names await review.
 
 The two readers are the [level loader](../../../src/game/placed_object_loading.c)
-and [script commands](../../../src/game/game_CBDB0.c). They read
+and [script commands](../../../src/game/event_placed_object.c). They read
 [89 records](../../../src/game/data/game_data_80088C90.c).
 [Update 40](../../../src/game/game_1483E0.c) checks the player
 itself. Its separate contact slot is empty.
@@ -27,7 +27,7 @@ ignores the object argument.
 ## Actor effects
 
 Compare the two calls in
-[the burst creator](../../../src/game/game_103BE0.c) with the
+[the burst creator](../../../src/game/volcano_race_burst.c) with the
 [sprite callback tables](../../../src/game/game_15D730.c).
 Smoke copies 12 bytes after SpriteEffect. The flash copies 28.
 For both, an inactive owner or a different unique ID ends the
@@ -35,7 +35,7 @@ update before the position is read.
 
 After the eight-byte owner prefix the flash fields match the
 formulas of sprite_effect_update_cutscene_flash. The
-[joint 5 splash](../../../src/game/game_127060.c) passes those
+[joint 5 splash](../../../src/game/twin_jets_zone_lights_and_million_display.c) passes those
 five floats without the owner prefix to that callback at slot 39.
 
 | Was | Name | Evidence |

@@ -10,7 +10,7 @@ The source number is the index of a 12-byte record.
 [render_load_texture](../../../src/game/game_16EE20.c) looks up
 a cache key using the high 16 bits of the frame. It passes
 the frame shifted by eight to
-[texture_source_load_with_offset](../../../src/game/game_C2350.c).
+[texture_source_load_with_offset](../../../src/game/sprite_drawing.c).
 The resolver shifts by eight again for indirect images.
 The ordinary texture_source_load path supplies the frame
 directly to the resolver.

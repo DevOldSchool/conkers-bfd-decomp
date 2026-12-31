@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The two builders](../../../src/game/game_71820.c)
+[The two builders](../../../src/game/collision_queries_and_triggers.c)
 store right, up and backward in columns. Each translation
 is the negative dot product of the eye with that column.
 This distinguishes them from matrix_look_at_transform,

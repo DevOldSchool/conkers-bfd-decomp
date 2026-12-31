@@ -4,7 +4,7 @@
 
 These US names await review.
 
-Compare the [two bullet constructors](../../../src/game/game_124920.c)
+Compare the [two bullet constructors](../../../src/game/slow_bullet.c)
 and their [model update slots](../../../src/game/game_15F680.c).
 Both request model 0x2F and 0xB4 bytes of additional storage.
 The free shot copies the full 0xB4-byte state and the tracked
@@ -49,7 +49,7 @@ allocations still advance the sample point.
 
 ## Cutscene track
 
-[Playback case 10](../../../src/game/game_50D80.c)
+[Playback case 10](../../../src/game/cutscene_events.c)
 passes the track position and the time delta. The model
 reads the current track values each tick. A segment must
 exceed 20 units for a beam. The interval per point is the

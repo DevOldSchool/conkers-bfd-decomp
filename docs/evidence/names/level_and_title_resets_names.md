@@ -10,7 +10,7 @@ resets whose US bodies store a single zero.
 
 ## Horizontal box dimensions
 
-[The US initializer](../../../src/game/game_71820.c) only clears this
+[The US initializer](../../../src/game/collision_queries_and_triggers.c) only clears this
 word. Its use survives in the [ECTS build](../../beta-evidence.md).
 The names describe that use without adding a read to US code.
 
@@ -25,7 +25,7 @@ The call to that same entry at 0x15040738 passes a pointer to the width
 halfword at stack offset 0x20C as the third argument.
 The routine adds the signed word to this width and doubles the sum.
 It passes the result as both X and Z extents to
-[collision_set_box_size](../../../src/game/game_76710.c) at 0x15040790.
+[collision_set_box_size](../../../src/game/collision_triangle_bounds.c) at 0x15040790.
 The height comes from a separate load. This is evidence from the body
 of the earlier routine. No in-game execution of that path is claimed.
 
@@ -78,7 +78,7 @@ the five starts set the pair to 10 and 6. All three direct loads kept
 both inputs. The text reset cleared its byte on all eight loads.
 Level 41 was loaded by both paths with the same distinction.
 
-The [task list](../../../src/game/game_6CEA0.c) also separates the two
+The [task list](../../../src/game/task_list.c) also separates the two
 task routines. With the timer at zero and button bits 0x20 and 0x10
 both set, it calls `task_reset_all` at 0x1503FC18 and `tasks_init` at
 0x1503FC20. In an isolated check of that branch, only the second call

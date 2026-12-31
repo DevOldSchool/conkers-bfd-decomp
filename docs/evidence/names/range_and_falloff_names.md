@@ -66,8 +66,8 @@ It then passes absolute X with that height as radius and
 its reciprocal as the index scale. The helper assumes the
 caller supplies a coordinate in range.
 
-The [dim](../../../src/game/game_FE850.c) and
-[bright](../../../src/game/game_FEFF0.c) red updates
+The [dim](../../../src/game/split_half_and_raptor_nest.c) and
+[bright](../../../src/game/red_flicker_and_rock_solid_camera.c) red updates
 use a timer, target and current component. When the timer
 goes below zero, three low-bit combinations choose the
 low interval and one chooses the high interval. The frame

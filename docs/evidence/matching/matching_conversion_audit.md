@@ -267,7 +267,7 @@ A gap between aggregate homes can belong to another genuine local rather than
 missing packet bytes. In `func_150D8B88`, placing the existing returned-object
 declaration between the spawn descriptor and copied payload accounted for the
 observed gap without adding storage or changing expressions. The retained
-[game_105FC0.c](../../../src/game/game_105FC0.c) shows that layout. This supports
+[aimed_stream.c](../../../src/game/aimed_stream.c) shows that layout. This supports
 one prediction from debug homes and raw accesses, not arbitrary declaration
 permutations. Check the predicted home changes and the complete instruction
 difference independently; recovering homes alone does not prove frame size,

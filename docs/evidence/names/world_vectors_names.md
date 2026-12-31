@@ -5,7 +5,7 @@
 These US names await review.
 
 The [world vector](../../../include/types.h) holds three floats.
-The [missile caller](../../../src/game/game_981E0.c) copies the actor's
+The [missile caller](../../../src/game/actor_animation_events.c) copies the actor's
 X, Y and Z positions into them in that order. The [camera](../../../src/game/camera/camera_camera.c)
 uses the same layout for a displacement between two points. The
 [world bounds test](../../../src/game/game_16EE20.c) applies the
@@ -22,7 +22,7 @@ unit dimensions.
 [The ellipsoid test](../../../src/game/game_16EE20.c) scales Y by the
 ratio at 0xDC, normalizes the transformed delta and uses its length in
 the sphere test. It restores the two hit points with the reciprocal at
-0xE0. The [shot test](../../../src/game/game_AEB40.c) uses these two
+0xE0. The [shot test](../../../src/game/actor_spawning_and_shots.c) uses these two
 members of `Actor` directly. In the ellipsoid test the last three
 pointers are replaced with local addresses when **nonzero**. There is
 no direct caller establishing a safe way to omit them.
@@ -35,7 +35,7 @@ Its fraction still describes the projection on the infinite line.
 
 ## Missile attacks
 
-[The two release callbacks](../../../src/game/game_97F90.c) pass hit
+[The two release callbacks](../../../src/game/projectile_effect_dispatch.c) pass hit
 modes 1 and 2. The [explosion](../../../src/game/game_1312F0.c) picks
 two attacks by mode and skips both for zero. The low byte of the event
 key goes to the effects. [Both attacks](../../../src/game/game_200930.c)

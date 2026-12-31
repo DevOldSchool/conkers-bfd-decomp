@@ -6,7 +6,7 @@ These US names await review.
 
 The [actor state table](../../../src/game/game_77BE0.c) and the two
 [beam update tables](../../../src/game/game_169510.c) refer to routines in
-[the same unit](../../../src/game/game_EF410.c). The actor names describe
+[the same unit](../../../src/game/cutscene_sprays_and_projectile_effects.c). The actor names describe
 the motion and effects common to those states. They do not identify a
 particular model.
 

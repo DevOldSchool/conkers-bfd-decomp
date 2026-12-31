@@ -33,7 +33,7 @@ The 727 records from 54 bank 0B lists and 511 records from bank 0C
 child 2 use 69 distinct IDs, up to 86. The final two zero rows are
 inferred [by fit](../data-layout/game_data_files.md). Neither reader
 bounds the index to 89. Case 10 of the [object event
-command](../../../src/game/game_CBDB0.c) can replace the handler
+command](../../../src/game/event_placed_object.c) can replace the handler
 during play. A placement count only describes the initial records.
 
 Slot numbers below are decimal. Level-specific names also use the
@@ -222,7 +222,7 @@ sample index at 39 so interpolation at the far end stays inside the bank.
 
 The [group loader](../../../src/game/player_and_scene_setup.c) reads child 4
 after the placements. It adds the number of bank 0B placements to the
-child 2 references. This lets the [group operations](../../../src/game/game_B4080.c)
+child 2 references. This lets the [group operations](../../../src/game/path_racing_and_bots.c)
 and [update loop](../../../src/game/game_13F9D0.c) use the combined
 object array. Only the high four bits identify the member kind. The
 [scene layout](../../../scripts/scene_layout_codec.py) gives the

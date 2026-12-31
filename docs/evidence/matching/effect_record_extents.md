@@ -25,7 +25,7 @@ Two local caller representations retain the complete object:
 | Caller | Current source type | Recorded raw object interval |
 | --- | --- | --- |
 | `func_15154884` | `ModelEffectParams` in [game_17CAF0.c](../../../src/game/game_17CAF0.c) | `SP+0x40..SP+0xBB` |
-| `func_150BB498` | `ModelEffectParams` in [game_E8710.c](../../../src/game/game_E8710.c) | `SP+0x2C..SP+0xA7`; address formed at `150BB6C4`, forwarding call at `150BB6D8` |
+| `func_150BB498` | `ModelEffectParams` in [heavy_footstep_dust.c](../../../src/game/heavy_footstep_dust.c) | `SP+0x2C..SP+0xA7`; address formed at `150BB6C4`, forwarding call at `150BB6D8` |
 
 Both once had a struct of their own with a two-byte tail, which described only
 0x78 bytes and left part of the provider's copy outside the object. The shared
@@ -74,7 +74,7 @@ forms interchangeable.
 
 The retained `func_151BFE84` and `func_151BFDA0` forms in
 [game_1ED0F0.c](../../../src/game/game_1ED0F0.c), and `func_150D728C` in
-[game_1045D0.c](../../../src/game/game_1045D0.c), use these enclosing records rather
+[particle_explosions.c](../../../src/game/particle_explosions.c), use these enclosing records rather
 than adjacent independent scratch locals. In the upper branch, velocity,
 triangle and position are written before configuration initialization. In the
 lower branch, velocity precedes that call and position follows it. These

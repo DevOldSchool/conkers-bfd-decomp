@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The blast](../../../src/game/game_113D60.c) sends event 0x1B to
+[The blast](../../../src/game/tracer_streams_and_blasts.c) sends event 0x1B to
 types 25 and 72, the same pair as [model_effect_send_event](../../../src/game/game_15F680.c).
 [Timer 53](../../../src/game/game_1765E0.c) first waits for the
 counter to pass below zero, then resets it to 201 plus a random

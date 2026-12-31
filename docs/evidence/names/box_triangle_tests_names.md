@@ -4,13 +4,13 @@
 
 These US names await review.
 
-The [point test](../../../src/game/game_D7920.s) and [triangle tests](../../../src/game/game_D7980.s)
+The [point test](../../../src/game/collision_box_face_outcode.s) and [triangle tests](../../../src/game/collision_box_and_triangle_tests.s)
 use the half sizes written by `collision_set_box_size`. The box is centered
 at the origin. The three point tests use the same coordinates in `$f3`
 through `$f5` and separate sets of bits. The full triangle tests return
 one for rejection and zero for contact.
 
-[The C wrapper](../../../src/game/game_76710.c) passes nine words by
+[The C wrapper](../../../src/game/collision_triangle_bounds.c) passes nine words by
 value. The internal path already has the coordinates in registers.
 Names for the internal entries describe their register contracts. The
 assembly sources and the boundaries of the original routines stay fixed.
@@ -38,9 +38,9 @@ assembly sources and the boundaries of the original routines stay fixed.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_150AC9B0` | `actor_finish_ledge_search` | The finish slot of [actor_find_ledge](../../../src/game/game_D86A0.s) goes straight to the shared exit. The other finish slot can write the actor position. |
+| `func_150AC9B0` | `actor_finish_ledge_search` | The finish slot of [actor_find_ledge](../../../src/game/actor_triangle_push_and_ledge.s) goes straight to the shared exit. The other finish slot can write the actor position. |
 | `D_8009F6F0` | `gLedgeAngleAndNormalLimits` | The first float is pi divided by 180 and converts yaw to radians. The second float at offset four is 0.9, the lower limit used on the vertical component of the unit normal. |
 | `D_8009F6F8` | `gLedgeVerticalSlope` | A zero difference along the horizontal axis uses 90000 for the slope and stores the other coordinate in the intercept slot. |
 | `D_8009F6FC` | `gLedgeHangDistanceSquared` | The constant term of the quadratic subtracts 441 from the squared distance. The solutions place the actor 21 units from the edge line. |
 | `D_8009F700` | `gLedgeRadiansToDegrees` | The angle from the inverse tangent is multiplied by 180 divided by pi before storing the facing angle. |
-| `func_150AD364` | `collision_ray_test_triangle` | [collision_cast_ray](../../../src/game/game_D9E70.s) passes the triangle index, direction, origin and best distance in registers. On a closer hit this path replaces the distance, hit point, record pointer and triangle index. |
+| `func_150AD364` | `collision_ray_test_triangle` | [collision_cast_ray](../../../src/game/collision_raycast.s) passes the triangle index, direction, origin and best distance in registers. On a closer hit this path replaces the distance, hit point, record pointer and triangle index. |

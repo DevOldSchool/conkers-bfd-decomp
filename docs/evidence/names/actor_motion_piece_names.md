@@ -5,7 +5,7 @@
 These US names await review.
 
 The previous joint name at 0x151937F4 conflated the callback
-set with the joint number. The [actor callback table](../../../src/game/game_981E0.c)
+set with the joint number. The [actor callback table](../../../src/game/actor_animation_events.c)
 selects the joint ten burst at index 53 and the spray at index
 54. The script subcommand at 0x78/4 in
 [game_C4DC0](../../../src/game/game_C4DC0.c) invokes both.

@@ -4,8 +4,8 @@
 
 These US names await review.
 
-The [C wrapper and setters](../../../src/game/game_76710.c)
-and [box test](../../../src/game/game_D7980.s) share the same
+The [C wrapper and setters](../../../src/game/collision_triangle_bounds.c)
+and [box test](../../../src/game/collision_box_and_triangle_tests.s) share the same
 scratch values. The [callers](../../../src/game/level_geometry.c)
 pass `BoxTriangleVertices`, nine words containing the three
 XYZ triples relative to the box center. One checks for zero
@@ -39,10 +39,10 @@ zero minus vertex one and vertex zero minus vertex two, in
 that order. For a point on the plane, X times x plus Y times y
 plus Z times z equals the dot product. Compare the
 [height calculation](../../../src/game/zone_lights_and_ground_sprites.c), the
-[normal with reversed sign](../../../src/game/game_111A00.c)
+[normal with reversed sign](../../../src/game/shot_impact_particles.c)
 and the [actor calculation](../../../src/game/game_83300.c)
 that uses only the change in height. The
-[actor collision search](../../../src/game/game_D86A0.s)
+[actor collision search](../../../src/game/actor_triangle_push_and_ledge.s)
 can reuse the scratch values on each triangle. An early
 rejection need not replace the previous plane.
 

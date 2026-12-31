@@ -239,7 +239,7 @@ switch table (which ends at `0x8009CDCC`) and ends eleven zero bytes before
 `game_B21B0`'s first list (`0x8009D920`). `game_AEB40` defines the pointer
 tables, but an object's constants stand before its switch tables and literals,
 so the block is not part of that object as the unit stands, and the two units
-are adjacent in link order. In `game_AEB40.c` the pointer tables now cast the
+are adjacent in link order. In `actor_spawning_and_shots.c` the pointer tables now cast the
 entries to `u8 *`, as their members are declared; the readers still index
 bytes.
 
@@ -942,7 +942,7 @@ hands its message on to the event callbacks, which take it without `const`,
 so its parameter cannot be `const`. The 18
 bytes at `0x800A094C`, a second set of six colours by their form, have no
 reader and are defined as such. `RotatingLightPreset` moved from
-`game_FF0E0.c` to `include/game_effects.h`. The block is 0xA0 bytes on
+`rotating_lights.c` to `include/game_effects.h`. The block is 0xA0 bytes on
 16-byte addresses at both ends with no zero run inside, so nothing shows
 where its object ends: `game_FF0E0`'s whole `.rodata`, the head of
 `game_FFBA0`'s, or an object of its own are all possible.
@@ -951,7 +951,7 @@ where its object ends: `game_FF0E0`'s whole `.rodata`, the head of
 the 8 by 8 id table in a loop over its rows; `damage_stages_finish_pair` of `game_126BD0`
 reads the two bytes of `gDamageStageSelectorPairs[n]`, and `func_150F97EC` passes the two
 points to the beam spawner. `DamageStageSelectorPair` moved from
-`game_126BD0.c` to `include/game_objects.h`; the points were declared `s32`
+`damage_release_and_cutscene_gun.c` to `include/game_objects.h`; the points were declared `s32`
 and are `Vec3f`. The tables stand directly before `game_125A50`'s literals,
 and `game_126BD0` links right after that unit, which fits one original object
 of the two units. The first literal starts on a 16-byte address, though, so
@@ -1072,7 +1072,7 @@ copies the three bytes at `0x80088984` to a local, and `func_150E06D8` of
 `game_10D7B0`, so as two objects its bytes could not stand between that
 unit's two variables: `game_10CD70`, `game_10D080`, `game_10D280` and
 `game_10D7B0`, which no code padding separates, are one original object.
-`Game10CD70Indices` moved from `game_10CD70.c` to `include/game_objects.h`.
+`Game10CD70Indices` moved from `level_update_harbour.c` to `include/game_objects.h`.
 The compared payload is 12 bytes: it counts three zero bytes beyond the last
 definition (`0x80088989`-`0x8008898C`), which are alignment.
 
@@ -1212,7 +1212,7 @@ the range, because neither end is fixed. What is missing:
 
 So the two tables are in this file with the handler tables, and no unit
 boundary is changed. The counts of six rest on fit: the kind is a 4-bit field
-(`game_CD5A0.c`, `GameCD5A0Record.kind`) that the reader does not bound;
+(`event_counters.c`, `GameCD5A0Record.kind`) that the reader does not bound;
 the first table has six entries up to the address of the second, and the
 second is written with six like it. Its sixth entry is zero, and the eight
 zero bytes after it could be four more entries. The fifth period, 20864, is

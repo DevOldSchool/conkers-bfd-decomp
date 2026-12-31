@@ -21,7 +21,7 @@ separate gCameraShakes array.
 Bit 0 enables the duration check. Bit 1 requests a stop at
 a change in the phase comparison with pi. Bit 2 permits the
 optional distance scale callback. For instance,
-[gunfire](../../../src/game/game_128D70.c) sets flags to
+[gunfire](../../../src/game/actor_gunfire.c) sets flags to
 4 but has both callback indices at -1. With an envelope,
 the second set of velocities is stored and read in order
 1, 0, 3, 2. The two permutations cancel.

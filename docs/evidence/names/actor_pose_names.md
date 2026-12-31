@@ -2,7 +2,7 @@
 
 [Names and their evidence](README.md) · [Model attachments](model_attachment_names.md) · [Cutscenes](cutscene_text_names.md)
 
-These US names await review. The [draw preparation](../../../src/game/game_58F80.c)
+These US names await review. The [draw preparation](../../../src/game/actor_draw_and_pose.c)
 orders actors by parent depth before updating riders and saving the
 matrices they use next frame. The [look routines](../../../src/game/game_64120.c)
 work on those joint transforms before fixed-point conversion.
@@ -37,10 +37,10 @@ at offset `0x324` and the camera at `0x318`. Camera access via
 [reviewed global](../../../config/game/us-defined-globals.json) for the
 three target coordinates keeps its unit, size and address.
 The [loader](../../../src/game/target_points.c) allocates the level points
-from 24-byte records. [Removing a point](../../../src/game/game_6B280.c)
+from 24-byte records. [Removing a point](../../../src/game/target_point_removal.c)
 can leave a hole in the array. Only removed entries at the end reduce
 the count.
-The five joint callbacks in the [dispatch table](../../../src/game/game_D5650.c)
+The five joint callbacks in the [dispatch table](../../../src/game/animation_joint_matrices.c)
 keep their address names. Only the callees and data they use are named
 here.
 
@@ -116,11 +116,11 @@ The table does not identify a character or explain each exclusion.
 The [actor field](../../../include/types.h) at offset `0x1D8` is now
 `savedJointMatrices`. The rider calculation reads that copy and
 `jointMatrices` before the draw pass saves the current pose.
-The [draw path](../../../src/game/game_58F80.c) distinguishes a root-only
-matrix from a full animated pose. The [attachment path](../../../src/game/game_6C960.c)
+The [draw path](../../../src/game/actor_draw_and_pose.c) distinguishes a root-only
+matrix from a full animated pose. The [attachment path](../../../src/game/attached_models.c)
 also calls the frame reader. The assembly comment on the matrix builder
 uses the stable ID `func_1502DB84`. The color roles follow the
-[primitive and environment calls](../../../src/game/game_F2820.c).
+[primitive and environment calls](../../../src/game/tether_lines.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -148,13 +148,13 @@ uses the stable ID `func_1502DB84`. The color roles follow the
 | `D_800C666F` | `gDetachedPartsState` | State byte 0x0F of the first detached-part slot. The draw preparation checks successive bytes at a stride of 0x10. |
 | `D_800CC33A` | `gActorBlinkControl` | Alias of the first actor’s two blinkControl bytes at offset 0x6A. The step helper advances by 0x32C per actor. |
 | `D_800CC406` | `gActorSpriteTextureIndex` | Sprite-only view of the first actor’s byte at offset 0x136, with the same actor stride. Other actor kinds use the byte differently. |
-| `D_800D9B68` | `gViewPrimitiveColors` | Four RGB triplets. Passed to render_set_prim_color in game_F2820.c. |
+| `D_800D9B68` | `gViewPrimitiveColors` | Four RGB triplets. Passed to render_set_prim_color in tether_lines.c. |
 | `D_800D9B78` | `gViewEnvironmentColors` | Four RGB triplets. Passed to render_set_env_color in the same draw path. |
 
 ## Tint modes
 
 The setters write the mode. The separate update and getter in
-[game_58F80.c](../../../src/game/game_58F80.c) determine what changes
+[actor_draw_and_pose.c](../../../src/game/actor_draw_and_pose.c) determine what changes
 over time and what color and alpha are returned. The names describe
 those values without inferring screen visibility from alpha.
 
@@ -167,8 +167,8 @@ those values without inferring screen visibility from alpha.
 
 ## Model resources
 
-The [model loader](../../../src/game/game_6A3D0.c) establishes the
-header fields. The [release loop](../../../src/game/game_AEB40.c)
+The [model loader](../../../src/game/model_resources.c) establishes the
+header fields. The [release loop](../../../src/game/actor_spawning_and_shots.c)
 checks the countdown and vertex batches before freeing memory. A timer
 reaching one does not guarantee a release.
 
@@ -176,7 +176,7 @@ reaching one does not guarantee a release.
 | --- | --- | --- |
 | `func_1502FD70` | `model_refresh_release_timer` | Updates the countdown for the actor’s model. Usually preserves 0xFF or uses the configured duration times 30. The front end has a special case without expanded memory. |
 | `func_15084A18` | `model_update_release_timers` | Skips zero and 0xFF. At one tick, eligible models have their actor references cleared, textures released and vertex storage freed. |
-| `D_800C4BE0` | `gModelJoints` | Receives the model header’s joints in game_6A3D0.c and supplies the joint data for animation_build_matrices. |
+| `D_800C4BE0` | `gModelJoints` | Receives the model header’s joints in model_resources.c and supplies the joint data for animation_build_matrices. |
 | `D_800C5338` | `gModelTextures` | Each model has an array of ModelTexture entries. The render path reads addresses from this table and the release path reads texture IDs. |
-| `D_800C5628` | `gModelTextureCounts` | Set to textureSize divided by sizeof(ModelTexture) in game_6A3D0.c. Bounds the release loop. |
+| `D_800C5628` | `gModelTextureCounts` | Set to textureSize divided by sizeof(ModelTexture) in model_resources.c. Bounds the release loop. |
 | `D_800D2040` | `gModelReleaseTimers` | One byte per model. Touched by actor_build_joint_matrices through model_refresh_release_timer, then counted down by model_update_release_timers. |

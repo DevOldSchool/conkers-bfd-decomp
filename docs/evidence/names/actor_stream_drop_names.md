@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[Actor callbacks](../../../src/game/game_981E0.c) request a
+[Actor callbacks](../../../src/game/actor_animation_events.c) request a
 50-tick stream or one with timing disabled. The
-[cutscene commands](../../../src/game/game_50D80.c) also
+[cutscene commands](../../../src/game/cutscene_events.c) also
 supply a duration or use 50. These streams use
 [timed slot 29](../../../src/game/game_1765E0.c).
 They have a separate constructor from the

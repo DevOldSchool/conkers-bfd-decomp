@@ -12,9 +12,9 @@ use the same header but different payloads.
 
 [Dino Arena setup](../../../src/game/level_init_dino_arena.c) starts
 two timers. Only the second has tick 23 and the eight byte
-payload. The [texture speed setter](../../../src/game/game_F5800.c)
+payload. The [texture speed setter](../../../src/game/dino_arena_texture_swings.c)
 shares its input with the rate setter. The
-[emission tick](../../../src/game/game_FA360.c) subtracts 1
+[emission tick](../../../src/game/fading_beam_and_arena_particles.c) subtracts 1
 for each attempt, including a rejection by the view test.
 Its angle test uses a direct absolute difference after wrapping
 the view yaw, without a second wrap of the difference.
@@ -29,7 +29,7 @@ the view yaw, without a second wrap of the difference.
 ## Drifting beams
 
 [fading_beam_emit](../../../src/game/game_17CAF0.c) randomizes
-velocity, life, gravity, width and height. At [creation](../../../src/game/game_FA360.c)
+velocity, life, gravity, width and height. At [creation](../../../src/game/fading_beam_and_arena_particles.c)
 the two update indices are 19 and 30. Both tables point at the
 same routine, and the regular beam update checks both slots.
 The motion payload starts at 0x110. The float at 0x114 used
@@ -52,7 +52,7 @@ on descent is the distance, and the phase controls pitch.
 ## Actor target rings
 
 The [timer](../../../src/game/game_1765E0.c) uses tick 92 and
-event 68. [The tick](../../../src/game/game_11FF10.c) starts
+event 68. [The tick](../../../src/game/haunted_house_and_target_rings.c) starts
 a count of three on a change to a nonzero target index. It
 computes the two perpendicular vectors at emission time. The
 beam continues to track the origin while using these saved

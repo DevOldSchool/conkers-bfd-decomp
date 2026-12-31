@@ -4,9 +4,9 @@
 
 These US names await review.
 
-The [control events](../../../src/game/game_50D80.c) set the flags.
-Follow their consumers in the [playback unit](../../../src/game/game_49D30.c)
-and [lip sync update](../../../src/game/game_AD6B0.c).
+The [control events](../../../src/game/cutscene_events.c) set the flags.
+Follow their consumers in the [playback unit](../../../src/game/cutscene_tracks.c)
+and [lip sync update](../../../src/game/lip_sync.c).
 
 ## Playback controls
 
@@ -16,7 +16,7 @@ and [lip sync update](../../../src/game/game_AD6B0.c).
 | `D_800C3662` | `gCutsceneHideLevel` | Command 0x6D sets this to the inverse of its first byte. While slot zero is playing, level_draw in game_138B40.c skips the level-specific draw and the level display lists when the flag is set. |
 | `D_800C3680` | `gCutsceneSkipCameraRestore` | Command 0x7B in LEVEL_FRONTEND suppresses the usual camera command 6. cutscene_restore_camera_and_objects clears the flag after the check. |
 | `D_800C3C8B` | `gCutsceneFadeAtEnd` | Command 0x59 sets the flag. cutscene_end checks it before requesting a 30-tick fade to black. |
-| `D_800C3A58` | `gCutsceneActionRestoreTicks` | Set to two when restoring without a following cutscene. cutscene_update counts it down. The action routines in game_90840.c reapply held item animations and attachments while it is nonzero. |
+| `D_800C3A58` | `gCutsceneActionRestoreTicks` | Set to two when restoring without a following cutscene. cutscene_update counts it down. The action routines in player_aim_and_actions.c reapply held item animations and attachments while it is nonzero. |
 | `D_800D18D0` | `gCutsceneLipSyncActorIndex` | Command 0x7E stores the difference between the actor pointer and gActors. cutscene_update_lip_sync uses the selected actor for actor_set_mouth_shape. |
 
 ## Actor paths
@@ -24,7 +24,7 @@ and [lip sync update](../../../src/game/game_AD6B0.c).
 For a nonempty actor channel (kind 2), `cutscene_controls_actor`
 returns 1 when the actor's own ID matches, or 2 for a parent match.
 It compares the channel index with an actor ID, not a team number.
-During motion the [surface search](../../../src/game/game_D0F20.s)
+During motion the [surface search](../../../src/game/collision_surfaces.s)
 reads the excluded slot at `0x150A4FA0` under its address label.
 
 The two local views agree with [Actor and PlacedObject](../../../include/types.h).

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[U Bend](../../../src/game/game_FE340.c) checks the contact bit for
+[U Bend](../../../src/game/u_bend_and_split_spray.c) checks the contact bit for
 player zero while the death stage is zero. Three objects use this
 split. The fourth, FB, bursts the actor into parts and calls
 player_die with reason 6 instead.
@@ -18,7 +18,7 @@ The word at 0xF8 corresponds to noShoveFlags.
 ## Two actors
 
 Both halves get [state 40](../../../src/game/game_77BE0.c).
-The [movement callback](../../../src/game/game_FE850.c) reads
+The [movement callback](../../../src/game/split_half_and_raptor_nest.c) reads
 0xBC and 0x148 as pitch and roll increments. They decay by factors
 of 0.99 and 0.95, while horizontal speed decays by 0.97.
 These meanings are local to this state. The original actor starts

@@ -8,7 +8,7 @@ These US names await review.
 
 Each [behavior row](../../../src/game/data/game_data_80088C90.c) has an update, a contact callback and an all-actors flag. The updates in [rows 22 and 55](../../../src/game/game_142560.c) and [row 71](../../../src/game/game_143870.c) all return immediately. Only row 22 has a separate address check in placed_objects_init.
 
-The [cavern helper](../../../src/game/game_1483E0.c) reads state bits 0 and 1 at offset 0x73 and a target at 0x3E. Its [caller](../../../src/game/game_EC420.c) also turns the following object. The flame mesh helper in the same unit loads 22000.0 from 0x800A31F4. It writes the same base Z for every object.
+The [cavern helper](../../../src/game/game_1483E0.c) reads state bits 0 and 1 at offset 0x73 and a target at 0x3E. Its [caller](../../../src/game/bronto_cavern_and_impact_debris.c) also turns the following object. The flame mesh helper in the same unit loads 22000.0 from 0x800A31F4. It writes the same base Z for every object.
 
 ## Type and extent data
 

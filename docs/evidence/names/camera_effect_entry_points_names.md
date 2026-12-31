@@ -34,8 +34,8 @@ delay slot. This offset describes the debug layout only.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_150F9788` | `damage_stages_before_free_noop` | Both [damage stage cleanup paths](../../../src/game/game_126BD0.c) pass their timer here before forwarding it to immediate or deferred cleanup. |
-| `func_150238D0` | `cutscene_after_path_measure_noop` | In [cutscene_start](../../../src/game/game_49D30.c) the empty call follows the loop over `cutscene_measure_path` and precedes the change of cutscene state to 1. |
+| `func_150F9788` | `damage_stages_before_free_noop` | Both [damage stage cleanup paths](../../../src/game/damage_release_and_cutscene_gun.c) pass their timer here before forwarding it to immediate or deferred cleanup. |
+| `func_150238D0` | `cutscene_after_path_measure_noop` | In [cutscene_start](../../../src/game/cutscene_tracks.c) the empty call follows the loop over `cutscene_measure_path` and precedes the change of cutscene state to 1. |
 | `func_1517A394` | `tumbling_strip_pass_display_list` | [tumbling_strip_draw_setup](../../../src/game/game_1A7490.c) passes the display list through this function for kinds 0x0C and 0x59. The return value is the unchanged list. |
 
 ## Tuning defaults

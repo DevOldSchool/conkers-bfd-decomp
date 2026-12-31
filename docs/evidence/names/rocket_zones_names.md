@@ -13,13 +13,13 @@ establish their different arguments and return conventions.
 
 ## The zone test and Tank Factory
 
-[The segment test](../../../src/game/game_D0960.c) rotates the two
+[The segment test](../../../src/game/zone_cylinder_intersection.c) rotates the two
 endpoints using the cached yaw and pitch. The radial quadratic uses
 the local X and Z direction and halfWidth as radius. A zero radial
 direction returns false even if the segment crosses the cap.
 
-[The Tank Factory checks](../../../src/game/game_1188E0.c) share
-the endpoint routine with [shot impacts](../../../src/game/game_AEB40.c).
+[The Tank Factory checks](../../../src/game/tank_factory_shot_tests.c) share
+the endpoint routine with [shot impacts](../../../src/game/actor_spawning_and_shots.c).
 If actor 9 is absent, only zone 76 is tested. A hit there writes
 one to the zone value and the function still returns zero.
 
@@ -36,7 +36,7 @@ one to the zone value and the function still returns zero.
 
 ## Canyon rocket hits
 
-[The impact callback](../../../src/game/game_10B7D0.c) copies both
+[The impact callback](../../../src/game/canyon_rocket_and_objects.c) copies both
 eight-byte lists and visits every entry, including the four with
 zero object IDs. An empty level updater happens to share this unit. This
 callback assignment supplies no evidence of a level for its slot, 11.
@@ -51,14 +51,14 @@ callback assignment supplies no evidence of a level for its slot, 11.
 ## Canyon beam and lights
 
 Canyon initialization copies zones 72 and 73 to the
-[emitter](../../../src/game/game_10BC70.c) at timer +0x28.
+[emitter](../../../src/game/canyon_zone_beam.c) at timer +0x28.
 The countdown starts at zero and is reset to 200 through 400
 after each attempt. Beam +0x110 receives a 40-byte copy containing
 velocity, duration and the two axes.
 
 The same initializer starts a five tick timer with expiry 9
 when TASK_CANYON_LOCK is set. The
-[paired sends](../../../src/game/game_10C090.c) use the selector tables
+[paired sends](../../../src/game/canyon_lights.c) use the selector tables
 from the preceding unit. Event 0x22 destroys matching
 [lights](../../../src/game/effects/light.c) and
 [flare beams](../../../src/game/game_16DC80.c).
@@ -79,7 +79,7 @@ from the preceding unit. Event 0x22 destroys matching
 ## Scripted explosion
 
 [Native effect dispatch](../../../src/game/game_CA630.c) identifies the
-fixed-position explosion in game_1188E0. The trigger alone does
+fixed-position explosion in tank_factory_shot_tests. The trigger alone does
 not identify its scenery or establish that a rocket causes it.
 
 | Was | Name | Evidence |

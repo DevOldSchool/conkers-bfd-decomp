@@ -23,12 +23,12 @@ count including bots below 4. The two
 order of the same four corners.
 
 The trace fields follow the result written by
-[shot_cast_ray](../../../src/game/game_AEB40.c). After each water
+[shot_cast_ray](../../../src/game/actor_spawning_and_shots.c). After each water
 crossing the code saves the surface for the splash and resumes
 0.1 units farther along the ray. It retains the cumulative distance
 to the last crossing. The model update uses that distance divided by
 the speed of 200 to time the splash.
-The [two firing paths](../../../src/game/game_981E0.c) place a count
+The [two firing paths](../../../src/game/actor_animation_events.c) place a count
 of one or three in the first word of the query. Filter 3 passes it
 and the following actor pointers to rocket_can_hit_actor, which
 tests the candidate against that many entries.

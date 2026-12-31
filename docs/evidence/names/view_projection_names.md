@@ -25,7 +25,7 @@ The camera varies it while
 uses half of each current angle. The X components
 of the left and right normals have opposite signs,
 as do the Y components of the top and bottom normals.
-The [box test](../../../src/game/game_D36C0.s)
+The [box test](../../../src/game/view_box_and_visibility.s)
 identifies the four offsets at 0x88, 0x94, 0xA0 and 0xAC.
 
 ## Orthographic projection

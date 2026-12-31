@@ -9,7 +9,7 @@ areas. Each holds the squared radius and three coordinates. The
 sources include an [electric zone](../../../src/game/game_131F30.c)
 while its event flag is set.
 
-[bot_add_danger_area](../../../src/game/game_B4080.c) appends at
+[bot_add_danger_area](../../../src/game/path_racing_and_bots.c) appends at
 `dangerAreaCount`. In the same file `bots_find_danger_exits` tests
 the height and horizontal distance to each area. For bots in range,
 `path_find_exits_from_area` walks links from the nearest node and

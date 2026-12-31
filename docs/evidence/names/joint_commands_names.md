@@ -4,18 +4,18 @@
 
 These US names await review.
 
-The [actor matrix builder](../../../src/game/game_58F80.c) creates
+The [actor matrix builder](../../../src/game/actor_draw_and_pose.c) creates
 a local array of 21 commands and passes it to animation_build_matrices.
 The US loop at 0x150A8EC0 stops at 0x1000. For codes below 0x800 it
 adds the signed second halfword to the halfword at the given byte offset,
 then advances four bytes. The writers here use six bytes per joint.
-The [pose update](../../../src/game/game_61950.c) also adjusts some
+The [pose update](../../../src/game/actor_joint_adjustments.c) also adjusts some
 matrices after construction.
 
 ## Joint command writers
 
-The [case table](../../../src/game/game_61490.c) identifies the
-individual models. The [model command helper](../../../src/game/game_61D10.c)
+The [case table](../../../src/game/actor_joint_commands.c) identifies the
+individual models. The [model command helper](../../../src/game/model_joint_offsets.c)
 scales the two states separately. Offset 0x12, for example, is
 the first component of joint 3.
 
@@ -45,7 +45,7 @@ the first component of joint 3.
 
 [The actor update](../../../src/game/game_83300.c) runs the two
 checks together. [Look suppression](actor_pose_names.md) owns
-bit 2. The [chain code](../../../src/game/game_68C70.c) uses
+bit 2. The [chain code](../../../src/game/actor_joint_chains.c) uses
 the two lower bits. Its camera view agrees with movementMode,
 position, pitch and offsets in [Camera](../../../include/types.h).
 
@@ -73,7 +73,7 @@ mask 2 for that animation.
 
 ## Chain motion
 
-The [control record](../../../src/game/game_50D80.c) can change
+The [control record](../../../src/game/cutscene_events.c) can change
 the lift percentage. The walk branch can replace the scaled
 amount and the shotgun camera test can zero it. The joint numbers
 and transform dependencies identify the chain without assuming

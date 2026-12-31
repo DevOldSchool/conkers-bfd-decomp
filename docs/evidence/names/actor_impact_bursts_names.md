@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Actor impacts](../../../src/game/game_80B80.c) and [shot impacts](../../../src/game/game_AEB40.c) use both [explosion helpers](../../../src/game/game_1045D0.c). Each starts a fireball, large shake and large rumble at the supplied point. Their last steps differ.
+[Actor impacts](../../../src/game/actor_death_and_projectiles.c) and [shot impacts](../../../src/game/actor_spawning_and_shots.c) use both [explosion helpers](../../../src/game/particle_explosions.c). Each starts a fireball, large shake and large rumble at the supplied point. Their last steps differ.
 
 ## Impact explosions
 

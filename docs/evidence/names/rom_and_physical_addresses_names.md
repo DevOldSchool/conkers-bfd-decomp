@@ -20,7 +20,7 @@ starts after the flat archive and its alignment gap.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_2D4B0` | `gGraphicsMicrocodeRomBase` | [microcode_load](../../../src/game/game_49D30.c) adds this number to both text and data starts for the primary and alternate ranges. |
+| `D_2D4B0` | `gGraphicsMicrocodeRomBase` | [microcode_load](../../../src/game/cutscene_tracks.c) adds this number to both text and data starts for the primary and alternate ranges. |
 | `D_1A33F0` | `gSpawnDefaultPrefixRomStart` | [spawns_load_level](../../../src/game/spawn_data.c) reads from here up to the next prefix in the default case. |
 | `D_1A34E0` | `gSpawnMatchPrefixRomStart` | The eight named match cases select this longer prefix instead. It ends at the first flat asset. |
 | `D_1A37E0` | `gFlatAssetRomStart` | `flat_asset_rom_address` starts here and adds the stored sizes of all earlier slots. [The size reader](../../../src/game/game_305D0.c) starts the same running address here. |
@@ -31,4 +31,4 @@ starts after the flat archive and its alignment gap.
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `D_89470` | `gMatrixIdentityPhysical` | [The shadow draw](../../../src/game/game_1B1600.c) writes this address after 0xDA380003. It is the physical address of `gMatrixIdentity`. Two static modelview loads use it too. |
-| `D_C3E98` | `gActorModelIdentityPhysical` | [actor_draw_model](../../../src/game/game_58F80.c) calls `guMtxIdent` at 0x800C3E98 then issues the same matrix command with the physical address. |
+| `D_C3E98` | `gActorModelIdentityPhysical` | [actor_draw_model](../../../src/game/actor_draw_and_pose.c) calls `guMtxIdent` at 0x800C3E98 then issues the same matrix command with the physical address. |

@@ -4,11 +4,11 @@
 
 These US names await review.
 
-[actor_gunfire_shoot](../../../src/game/game_128D70.c) uses two side-indexed arrangements. The names refer to the local X coordinates of the muzzles. Both branches transform two points for ordinary shots and three for a rider in first person.
+[actor_gunfire_shoot](../../../src/game/actor_gunfire.c) uses two side-indexed arrangements. The names refer to the local X coordinates of the muzzles. Both branches transform two points for ordinary shots and three for a rider in first person.
 
 The first-person path forms two displacements relative to the muzzle, crosses them and intersects the rider's view ray with the resulting plane. It passes the intersection and view direction to [bullet_create](../../../src/game/game_1EF500.c). The flash still takes the unmodified muzzle and target offsets.
 
-The timer update subtracts the frame step from the shot countdown, passes its negation as the bullet's initial ticks and toggles the side after each shot. A separate countdown controls rumble for the saved view. The event callback updates both actor pointers and their unique IDs when actors swap. The [cleanup callback](../../../src/game/game_129DE0.c) follows the child pointer at payload offset 0x10 where the constructor stored the camera shake.
+The timer update subtracts the frame step from the shot countdown, passes its negation as the bullet's initial ticks and toggles the side after each shot. A separate countdown controls rumble for the saved view. The event callback updates both actor pointers and their unique IDs when actors swap. The [cleanup callback](../../../src/game/gunfire_filter_and_cleanup.c) follows the child pointer at payload offset 0x10 where the constructor stored the camera shake.
 
 [The timer tables](../../../src/game/game_1765E0.c) tie tick slot 0x27 to the update, and slot 0x25 to the event and both cleanup paths.
 

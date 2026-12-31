@@ -5,7 +5,7 @@
 These US names await review.
 
 The [state dispatch](../../../src/game/game_77BE0.c) selects
-[these updates](../../../src/game/game_80B80.c) by interaction
+[these updates](../../../src/game/actor_death_and_projectiles.c) by interaction
 state. Parent and platform references are one-based. Animation
 and model IDs use their own tables.
 
@@ -18,9 +18,9 @@ are crossbows. The respective parent animation pairs are
 attachment requests use set 57 for the first crossbow and
 81 for the other two.
 
-The [animation helper](../../../src/game/game_A9260.c) reads
+The [animation helper](../../../src/game/animation_step.c) reads
 the second actor's time but the first actor's duration. See
-also the [call with the parent](../../../src/game/game_EF410.c).
+also the [call with the parent](../../../src/game/cutscene_sprays_and_projectile_effects.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ also the [call with the parent](../../../src/game/game_EF410.c).
 In the kind 0x42 path, a positive result from the sphere
 test gives the joint plus one. The [attachment set table](actor_attachment_sets_names.md)
 maps set 77 to object 50 in bank 9, labeled small knife.
-The [attachment creator](../../../src/game/game_5D2C0.c)
+The [attachment creator](../../../src/game/actor_attachments.c)
 places the source relative to the supplied joint. The update
 removes the projectile after this call. The set number is
 separate from the source actor's model and projectile kind.

@@ -5,15 +5,15 @@
 These US names await review.
 
 The [actor state table](../../../src/game/game_77BE0.c) uses
-entry 4 for [thrown objects](../../../src/game/game_80B80.c).
-[Their constructor](../../../src/game/game_981E0.c) writes the
+entry 4 for [thrown objects](../../../src/game/actor_death_and_projectiles.c).
+[Their constructor](../../../src/game/actor_animation_events.c) writes the
 mode to +0x278 and the initial delay to +0x282. It also invokes
 several entries in the separate projectile effect table.
 These effect indices do not identify the actor state.
 
 ## Thrown objects and the effect table
 
-[The dispatcher](../../../src/game/game_97F90.c) copies two positions
+[The dispatcher](../../../src/game/projectile_effect_dispatch.c) copies two positions
 before calling any valid slot. The second comes from shared globals
 recorded by the thrown object update. A direct call from a shot
 does not establish that both positions belong to the same actor.
@@ -32,10 +32,10 @@ does not establish that both positions belong to the same actor.
 
 ## The fifteen callbacks
 
-The [first ten](../../../src/game/game_97AA0.c) and
-[last five](../../../src/game/game_97F90.c) handlers share one table.
+The [first ten](../../../src/game/projectile_effect_callbacks.c) and
+[last five](../../../src/game/projectile_effect_dispatch.c) handlers share one table.
 The two missile handlers use a position at +4 and a final index
-at +0x10. The [actor release path](../../../src/game/game_EF410.c)
+at +0x10. The [actor release path](../../../src/game/cutscene_sprays_and_projectile_effects.c)
 populates that index from parentIndexPlusOne. The animation pair
 in slot 9 can be checked against the
 [flamethrower timer](../../../src/game/effects/characterflamethrower.c).
@@ -60,7 +60,7 @@ in slot 9 can be checked against the
 
 ## Contact effects
 
-[Shot handling](../../../src/game/game_AEB40.c) passes a triangle
+[Shot handling](../../../src/game/actor_spawning_and_shots.c) passes a triangle
 directly to [the impact path](../../../src/game/game_200930.c).
 Slots 4 and 7 request a fresh cast. Model selection for kinds
 0 through 5 yields 0x34, 0x4D, 0x57, 0x58, 0x0C and zero.

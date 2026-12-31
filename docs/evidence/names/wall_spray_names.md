@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [wall response](../../../src/game/game_83300.c) passes the pre-correction position to [the mark and spray routine](../../../src/game/game_E7380.c). The packet's two views agree at the [surface emitter](../../../src/game/game_17CAF0.c). The halfwords at 0x38 and 0x3A set the timer. Bytes at 0x48 and 0x49 set alpha. The ranges at 0x4C and 0x50 supply gravity. The word at 0x6C supplies damping.
+The [wall response](../../../src/game/game_83300.c) passes the pre-correction position to [the mark and spray routine](../../../src/game/wall_mark_and_spray.c). The packet's two views agree at the [surface emitter](../../../src/game/game_17CAF0.c). The halfwords at 0x38 and 0x3A set the timer. Bytes at 0x48 and 0x49 set alpha. The ranges at 0x4C and 0x50 supply gravity. The word at 0x6C supplies damping.
 
 [Beam update 25](../../../src/game/game_169510.c) reads the copied velocity, gravity, damping and three angular rates at offsets 0, 0xC, 0x10 and 0x14 through 0x1C. The middle angular rate is zero. The other two vary independently. The adjacent quad and falling beam routines have separate [quad](../../../include/game_effects.h) and beam callback slots. Proximity alone does not tie those callbacks to this spray.
 
@@ -15,7 +15,7 @@ The [wall response](../../../src/game/game_83300.c) passes the pre-correction po
 | `func_150B9ED0` | `actor_create_wall_mark_and_spray` | The model 0xC wall response supplies the actor and its old X and Z. A backward ray finds the hit for an optional surface mark and the spray. |
 | `func_151511FC` | `beam_emit_surface_spray` | Forms a triangle basis, orients its normal, picks velocities around it and creates beams with a 32-byte motion payload. |
 
-## Update slots in game_E7380
+## Update slots in wall_mark_and_spray
 
 | Was | Name | Evidence |
 | --- | --- | --- |

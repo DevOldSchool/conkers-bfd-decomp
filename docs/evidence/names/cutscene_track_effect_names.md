@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Cutscene playback](../../../src/game/game_50D80.c) supplies the address
+[Cutscene playback](../../../src/game/cutscene_events.c) supplies the address
 of X in a track state. Its first eight floats match the position, rotation
 and two scales consumed by the [track effects](../../../src/game/game_1CBE20.c).
 The model and beam store that pointer in a four-byte allocation after

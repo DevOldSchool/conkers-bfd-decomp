@@ -4,7 +4,7 @@
 
 These US names await review.
 
-See [frame submission and loading](../../../src/game/game_49D30.c),
+See [frame submission and loading](../../../src/game/cutscene_tracks.c),
 [audio task setup](../../../src/main/init_8F90.c) and
 [memory limits](../../../src/main/init_3930.c).
 

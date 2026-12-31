@@ -4,7 +4,7 @@
 
 These US names await review.
 
-See [the tables and callers](../../../src/game/game_981E0.c).
+See [the tables and callers](../../../src/game/actor_animation_events.c).
 All offsets below are local to a joint. The transformed
 positions depend on the current actor.
 

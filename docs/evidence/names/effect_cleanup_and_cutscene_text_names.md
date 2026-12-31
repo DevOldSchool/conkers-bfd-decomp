@@ -19,4 +19,4 @@ or change the public types.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800E0BF4` | `gCutsceneTextEnabled` | Byte 20 of [gOptions](../../../src/game/game_20B0D0.c). A nonzero byte enables the [control event](../../../src/game/game_50D80.c) path that filters five kinds by language, acquires a text slot and creates or advances a text box. |
+| `D_800E0BF4` | `gCutsceneTextEnabled` | Byte 20 of [gOptions](../../../src/game/game_20B0D0.c). A nonzero byte enables the [control event](../../../src/game/cutscene_events.c) path that filters five kinds by language, acquires a text slot and creates or advances a text box. |

@@ -10,9 +10,9 @@ The latter takes priority. It copies the 0x58-byte descriptor
 to 0x10. Offsets 0x13 and 0x14 select pre-draw and post-draw
 callbacks. The mask at 0x60 controls visibility when bit 8 is set.
 
-The [attached model](../../../src/game/game_6C960.c) returns
+The [attached model](../../../src/game/attached_models.c) returns
 display lists, the part count and a vertex address at 0x6C, 0x70
-and 0x74. [Model loading](../../../src/game/game_5D2C0.c) also
+and 0x74. [Model loading](../../../src/game/actor_attachments.c) also
 supplies header word 4 to the field at 0x78. Its role remains
 open. The draw code sends the vertices to segment 1 and reads
 the matrix address for segment 3 from the attached model.
@@ -62,16 +62,16 @@ through after queuing the text stays in place.
 
 ## Million display
 
-[Cutscene case 23](../../../src/game/game_50D80.c) uses
-[model 0xA5 and animation set 0x17](../../../src/game/game_127060.c)
+[Cutscene case 23](../../../src/game/cutscene_events.c) uses
+[model 0xA5 and animation set 0x17](../../../src/game/twin_jets_zone_lights_and_million_display.c)
 with the same segment pair as the actor display. The digit indices
 follow the [lives counter](../../../src/game/game_1EC390.c).
 The leading texture 206 sits outside the ten digit entries.
 The name only depends on the following seven digits.
 
 Each allocation receives a copy of the initial timer after its
-fixed fields. The [model](../../../src/game/game_1286F0.c) and
-[screen](../../../src/game/game_128790.c) callbacks use that
+fixed fields. The [model](../../../src/game/animated_model_fade.c) and
+[screen](../../../src/game/screen_fade_and_joint_fire.c) callbacks use that
 value for fade-in. The [screen update](../../../src/game/game_182140.c)
 and animated model update limit the result again near expiry.
 

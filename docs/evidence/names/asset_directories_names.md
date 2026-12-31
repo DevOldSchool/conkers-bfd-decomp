@@ -32,7 +32,7 @@ by the address comparison alone.
 
 ## Directory paths
 
-[Actor model assignment](../../../src/game/game_AEB40.c)
+[Actor model assignment](../../../src/game/actor_spawning_and_shots.c)
 saves the address of the animation directory. [Animation startup](../../../src/game/game_83300.c)
 reads two entries at the descriptor index, directly from this
 address or by walking the longer path. The slice helper adds

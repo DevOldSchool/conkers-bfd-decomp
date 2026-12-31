@@ -6,9 +6,9 @@ These US names await review.
 
 [The twin gun unit](../../../src/game/game_1F3780.c)
 uses both points on the weapon and points relative to a hand
-joint. The [cutscene command](../../../src/game/game_50D80.c)
+joint. The [cutscene command](../../../src/game/cutscene_events.c)
 supplies an attachment and requests five points. The
-[actor event](../../../src/game/game_981E0.c) passes no
+[actor event](../../../src/game/actor_animation_events.c) passes no
 attachment and uses four points for a normal shot.
 
 ## Hand and muzzle
@@ -43,7 +43,7 @@ hit, start and type at 0x08, 0x2C and 0x59.
 A zero type suppresses the shot. The local copy receives the
 hit position as its start for type 1. For types of at least
 two the start lies 10 percent past the hit along the line
-from the muzzle. [Slow bullet creation](../../../src/game/game_124920.c)
+from the muzzle. [Slow bullet creation](../../../src/game/slow_bullet.c)
 passes this copy to [bullet_trace_path](../../../src/game/game_1F1F60.c).
 The trace can replace the saved start with the current origin.
 
@@ -56,13 +56,13 @@ The trace can replace the saved start with the current origin.
 
 [Event creation](../../../src/game/game_CA630.c) attaches an
 aim marker to the spawned actor with key 0x1B. The
-[marker state](../../../src/game/game_124260.c) starts at 0x28
+[marker state](../../../src/game/aim_marker.c) starts at 0x28
 and holds the owner, two sprites, a ShotPath and the active
 byte. That places the path at 0x38 and the byte at 0x9C,
 matching the slow shot's reads. On event 0x3E either a matching
 actor address or a matching key takes the destruction path.
 
-The [bank camera](../../../src/game/game_123FB0.c) takes
+The [bank camera](../../../src/game/camera_update_bank.c) takes
 the ray direction's yaw minus 180 degrees. Projection of
 its position on the line through the two endpoints contributes
 a separate interpolation factor.

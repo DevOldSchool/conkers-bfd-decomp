@@ -420,9 +420,9 @@ when a large function's draft has the right frame and registers but plain
 branches and `nop`s where the ROM has filled slots.
 
 Three units carry the directive, all with `-Olimit 2000`:
-`src/game/game_79F10.c` (for `func_1504CB98`) and `src/game/game_90840.c`
+`src/game/game_79F10.c` (for `func_1504CB98`) and `src/game/player_aim_and_actions.c`
 (for `func_15065A5C`), approved by the maintainer on 2026-12-17 on the `uopt`
-warning, and `src/game/game_50D80.c` (for `func_1502460C` and `func_150265CC`),
+warning, and `src/game/cutscene_events.c` (for `func_1502460C` and `func_150265CC`),
 approved on 2026-12-22 on the `as1` limit. Their evidence is in the units'
 boundary documents. A probe variant that includes the directive is compiled with it.
 

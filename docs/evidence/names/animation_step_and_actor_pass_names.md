@@ -4,11 +4,11 @@
 
 These US names await review.
 
-[The playback functions](../../../src/game/game_A9260.c) accept either the actor's animation or the playback state at the front of an attached model. The [shared layout](../../../include/types.h) explains the fields at 0x04, 0x08, 0x10, 0x18, 0x3A and 0x3C. No change to either layout is needed.
+[The playback functions](../../../src/game/animation_step.c) accept either the actor's animation or the playback state at the front of an attached model. The [shared layout](../../../include/types.h) explains the fields at 0x04, 0x08, 0x10, 0x18, 0x3A and 0x3C. No change to either layout is needed.
 
 ## Playback
 
-[Attached models](../../../src/game/game_6C960.c) pass the frame time step with no actor. For an actor, [draw preparation](../../../src/game/game_58F80.c) uses its time scale and the selected cutscene event gate. The word at 0x28 gates playback and is compared before and after the end callback. It is separate from the animation ID and stop bit at 0x04.
+[Attached models](../../../src/game/attached_models.c) pass the frame time step with no actor. For an actor, [draw preparation](../../../src/game/actor_draw_and_pose.c) uses its time scale and the selected cutscene event gate. The word at 0x28 gates playback and is compared before and after the end callback. It is separate from the animation ID and stop bit at 0x04.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

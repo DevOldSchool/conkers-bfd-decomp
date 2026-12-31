@@ -5,7 +5,7 @@
 #include "PR/gbi.h"
 
 /* Render records have an independently indexed 0x180-byte allocation stride.
- * Bounds and projection fields are backed by matched game_476D0/game_138520
+ * Bounds and projection fields are backed by matched view_render_setup/game_138520
  * readers; normalization and matrices are backed by render-command users.
  */
 typedef struct GameRenderView {

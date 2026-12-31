@@ -156,7 +156,7 @@ even when the ranges are identical.
 The profile selector applies its tests in order. An actor ID case
 wins over a matching draw type, which in turn wins over the initial
 multiplayer and unique ID checks. The user of the wildcard query in
-[game_AC030](../../../src/game/game_AC030.c) tests (0, 0, −1, −1, −1).
+[player_idle](../../../src/game/player_idle.c) tests (0, 0, −1, −1, −1).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -214,8 +214,8 @@ Follow the [quad](../../../src/game/game_169510.c),
 [blood drip](../../../src/game/effects/blood.c) and
 [sprite](../../../src/game/game_15D730.c) dispatch tables. Numbers
 on marks are quad update slots. Numbers on drip handlers identify
-emitters. Profile 3 uses [mark 8 and emitter 4](../../../src/game/game_F3270.c).
-The parallel [mark 9 and emitter 5](../../../src/game/game_F3BA0.c)
+emitters. Profile 3 uses [mark 8 and emitter 4](../../../src/game/actor_mark_8_and_drips_4.c).
+The parallel [mark 9 and emitter 5](../../../src/game/actor_mark_9_and_drips_5.c)
 occupy state callback slots 19 and 20. None of the five rows selects
 these last two slots. Their names describe their definitions and
 bindings, without assuming a live caller.

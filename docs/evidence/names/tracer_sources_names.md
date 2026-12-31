@@ -4,8 +4,8 @@
 
 These US names await review.
 
-[Actor effect 3](../../../src/game/game_CDE80.c) passes a source index
-from the event at 0x18 to [zone_fire_tracer](../../../src/game/game_113D60.c).
+[Actor effect 3](../../../src/game/zone_triggers.c) passes a source index
+from the event at 0x18 to [zone_fire_tracer](../../../src/game/tracer_streams_and_blasts.c).
 It checks the actor, cutscene and chance before picking two points.
 A nonzero horizontal separation allows it to seed timed effect 15.
 The four source rows end where the first segment starts. The routine
@@ -14,7 +14,7 @@ has no independent index check.
 The stream's 0x44 bytes start at offset 0x28 of the timer. The initial
 two floats and their sine offsets feed the yaw and pitch arguments to
 `vector_from_yaw_pitch`. Byte 0x40 selects the ray test in
-[the beam constructor](../../../src/game/game_113480.c). Only row 2
+[the beam constructor](../../../src/game/tracer_beam_create.c). Only row 2
 sets it. The random value from 170 to 255 goes to the beam's alpha.
 
 ## Three independent selectors

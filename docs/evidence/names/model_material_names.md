@@ -29,7 +29,7 @@ the code takes the final 32 bytes. See the [SDK constants](../../../lib/libultra
 
 [Animated models](../../../src/game/game_1844C0.c) select pre-draw
 and post-draw callbacks separately. The [pair hook](../../../src/game/game_204310.c)
-uses the alpha byte at 0x43. The [combined hook](../../../src/game/game_127060.c)
+uses the alpha byte at 0x43. The [combined hook](../../../src/game/twin_jets_zone_lights_and_million_display.c)
 calls both helpers in sequence. Its existing void declaration and the
 two void single-binding callbacks stay as found even though the
 callback tables use a cursor result. The [projection initializer](../../../src/game/projection_footsteps_and_sparks.c)
@@ -49,7 +49,7 @@ uses half the viewport width and height as its orthographic limits.
 Each [render table](../../../src/game/data/game_data_80082FA0.c) contains
 24 pairs of SetOtherMode and EndDisplayList. The names identify the
 CPU selection paths. A full alpha table can still contain entries with
-depth writes disabled. In [actor_draw_model](../../../src/game/game_58F80.c)
+depth writes disabled. In [actor_draw_model](../../../src/game/actor_draw_and_pose.c)
 modes 3 and 5 take precedence. Mode 3 draws into the
 [shadow texture](../../../src/game/game_1B1600.c). All 24 entries of
 that shared table clear Z_CMP and Z_UPD. Some of the bit 0x40 animated

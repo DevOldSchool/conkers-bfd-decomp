@@ -4,8 +4,8 @@
 
 These US names await review.
 
-In [the attachment switch](../../../src/game/game_5D2C0.c) the
-trigger is 0x5D. [The trail](../../../src/game/game_100810.c)
+In [the attachment switch](../../../src/game/actor_attachments.c) the
+trigger is 0x5D. [The trail](../../../src/game/attachment_trail.c)
 looks for attachment 0x7A on actor model 0x48, otherwise 0x79.
 The actor view and player count also affect sound creation.
 

@@ -18,6 +18,6 @@ The two model aliases follow from the array bases and the indices used by the lo
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_8008CB14` | `gEffectTextureSource50` | [death_drip_expire](../../../src/game/game_DBA60.c) uses the pointer at byte 0xC8 of [gEffectTextureSources](../../../src/game/game_1944C0.c). That entry points to gDeathDripBurstTexture. |
+| `D_8008CB14` | `gEffectTextureSource50` | [death_drip_expire](../../../src/game/windmill_camera_and_death_drips.c) uses the pointer at byte 0xC8 of [gEffectTextureSources](../../../src/game/game_1944C0.c). That entry points to gDeathDripBurstTexture. |
 | `D_8008F8D0` | `gGroundBitIntensity` | [The arc point callback](../../../src/game/game_1CDEC0.c) assigns the same byte to red, green and blue. The selector also chooses between the two shot impact textures. |
 | `D_800A9DF0` | `sBloodJointLines` | [actor_create_blood_from_row](../../../src/game/game_1DC980.c) uses one of 27 JointLine records. It applies that row's joint matrix to both endpoints and passes them to blood_create_along_direction. |

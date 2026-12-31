@@ -14,7 +14,7 @@ TrailEffectParams in the [effect declarations](../../../include/game_effects.h).
 
 The [trail draw path](../../../src/game/game_174BF0.c)
 passes the word at 0x28 to effect_draw_lights only for flag 0x20.
-The [0x0D handler](../../../src/game/game_E4FF0.c) supplies
+The [0x0D handler](../../../src/game/model_0d_death_burst.c) supplies
 the actor's groundMaterial. Follow the word through
 [effect_draw_lights](../../../src/game/game_16EE20.c),
 lights_draw_nearest and [light_get_ambient_at](../../../src/game/game_18A8F0.c).
@@ -51,8 +51,8 @@ sets flags 0x35 and forwards the material word from the emitter.
 
 ## Cutscene effects
 
-The [event dispatcher](../../../src/game/game_50D80.c)
-passes the scene index as the event key. The [handlers](../../../src/game/game_EF410.c)
+The [event dispatcher](../../../src/game/cutscene_events.c)
+passes the scene index as the event key. The [handlers](../../../src/game/cutscene_sprays_and_projectile_effects.c)
 write the trail configurations as groups of words, bytes and
 halfwords. The byte at 0x38 is the texture index. The callbacks
 start at 0x3C, light count and mask at 0x58, render settings
@@ -73,10 +73,10 @@ The line dispatcher passes the sample position as arguments
 three through five. The point and vertical dispatchers also
 pass angles. Both secondary fade callbacks retain the original
 negative checks on values reduced to a byte.
-For slot 25, the [sprite callback](../../../src/game/game_E4FF0.c)
+For slot 25, the [sprite callback](../../../src/game/model_0d_death_burst.c)
 copies a single float as extra data. The selected sprite update
 at index 10 uses it to damp horizontal motion. Compare the
-[texture 10 callback](../../../src/game/game_EEB70.c) and the
+[texture 10 callback](../../../src/game/texture_10_arc_trail.c) and the
 [liquid callback](../../../src/game/game_1DD500.c) for two
 different uses of the angle arguments.
 

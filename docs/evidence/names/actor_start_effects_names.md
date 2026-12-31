@@ -59,7 +59,7 @@ labels use the index in gAttachedEffectKinds, independent of the
 order of the rows in memory.
 Kind 10 has a sibling link back to 10. No other row points to
 10 and its child is -1. Both external callers in game_179F30
-and [game_50D80](../../../src/game/game_50D80.c) test the kind
+and [cutscene_events](../../../src/game/cutscene_events.c) test the kind
 itself and start the recursive search at the child. Treating
 10 as a search root for a different kind would recurse on itself.
 
@@ -104,7 +104,7 @@ explicit write to the word at offset 0x10 before the copy.
 The [body drip](../../../src/game/switched_light_and_body_drip.c) uses the actor
 key, life, flags and emitter offsets read in
 [the receiver](../../../src/game/game_1BDC20.c). The
-[model 0x7B dual lights](../../../src/game/game_11D830.c)
+[model 0x7B dual lights](../../../src/game/lightning_beam_and_actor_glow.c)
 use the offsets at 0x800A1674 and 0x800A1680.
 
 | Was | Name | Evidence |

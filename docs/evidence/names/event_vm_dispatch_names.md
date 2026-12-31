@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [event interpreter](../../../src/game/game_DAFA0.s) reads the operation from
+The [event interpreter](../../../src/game/event_script_interpreter.s) reads the operation from
 bits 0 through 5. Operation 25 with first operand mode 6 uses a zero-based
 native number. Native functions 3 through 6 select a handler by subtracting
 one from the class in bits 12 through 15 of the descriptor. A native
@@ -22,7 +22,7 @@ intercepted all 39 non-null class targets and checked the descriptor,
 argument pointer, command where applicable and returned word. Those
 checks cover dispatch, not the behavior of the intercepted functions.
 
-The [four return-one stubs](../../../src/game/game_CB1C0.c) have
+The [four return-one stubs](../../../src/game/event_swarm.c) have
 distinct addresses even though their instructions agree. The
 [stored event programs](../data-layout/us_event_reconstruction.md)
 pass strings to slots 1 and 2. There is no evidence of printing in
@@ -35,11 +35,11 @@ the registered entry addresses.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_80087358` | `gEventOperandCountsPlusOne` | The interpreter reads one byte per operation from [this table](../../../src/game/game_B4080.c). One skips operand decoding, two decodes one operand and three decodes two. Four is the three-operand path. |
+| `D_80087358` | `gEventOperandCountsPlusOne` | The interpreter reads one byte per operation from [this table](../../../src/game/path_racing_and_bots.c). One skips operand decoding, two decodes one operand and three decodes two. Four is the three-operand path. |
 | `D_800D3844` | `gEventPushedWordCount` | PUSH increments this word. CALL copies it to gEventArgumentCount and clears it. Both return paths also clear it. |
 | `D_800D3848` | `gEventCallResult` | Native CALL stores $v0 here. A script return with a value sets the same word. Operand mode 5 selects this cell. |
 | `D_800D384C` | `gEventCallResultAddress` | The mode 5 handlers and the return path write the address of gEventCallResult here. No further use is established. |
-| `D_800D3858` | `gEventInterpreterFrame` | The interpreter saves its own stack pointer on entry. event_script_abandon uses it to return through the saved frame. The [event update](../../../src/game/game_C8950.c) can clear it. |
+| `D_800D3858` | `gEventInterpreterFrame` | The interpreter saves its own stack pointer on entry. event_script_abandon uses it to return through the saved frame. The [event update](../../../src/game/task_scripts.c) can clear it. |
 | `D_800D3860` | `gEventScriptStack` | The script stack and frame start at this base plus 0x17FC and grow down. RETURN compares the restored script stack pointer with the same top. |
 
 ## Native dispatch
@@ -58,7 +58,7 @@ the registered entry addresses.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_1509F800` | `event_query_class_12_stub` | Class 12 of gEventQueryHandlers always returns zero. Its [partner](../../../src/game/game_CCCB0.c) occupies the same slot of gEventCommandHandlers. |
-| `func_1509F818` | `event_command_class_12_syscall` | The command calls the [system-call instruction](../../../src/game/game_DAC20.s) before returning zero. |
-| `func_1509DFB4` | `event_native_4_class_15_noop` | Slot 14 of gEventNative4Handlers. The [empty handler](../../../src/game/game_CB3D0.c) does not set a result register despite the function pointer cast at the call table. |
-| `func_1508C194` | `event_match_command_8_stub` | Command 8 of event_command_match_and_spring passes the first argument to this [zero-returning handler](../../../src/game/game_B4080.c). |
+| `func_1509F800` | `event_query_class_12_stub` | Class 12 of gEventQueryHandlers always returns zero. Its [partner](../../../src/game/event_class_12.c) occupies the same slot of gEventCommandHandlers. |
+| `func_1509F818` | `event_command_class_12_syscall` | The command calls the [system-call instruction](../../../src/game/game_raise_syscall.s) before returning zero. |
+| `func_1509DFB4` | `event_native_4_class_15_noop` | Slot 14 of gEventNative4Handlers. The [empty handler](../../../src/game/event_match_and_spring.c) does not set a result register despite the function pointer cast at the call table. |
+| `func_1508C194` | `event_match_command_8_stub` | Command 8 of event_command_match_and_spring passes the first argument to this [zero-returning handler](../../../src/game/path_racing_and_bots.c). |

@@ -49,7 +49,7 @@ apply the same animation frame at (32, 28) and (28, 32).
 
 ## Cutscene override
 
-[The event interpreter](../../../src/game/game_50D80.c)
+[The event interpreter](../../../src/game/cutscene_events.c)
 sets all three pointers together. The active flag selects
 these inputs over the ordinary wipe level.
 [Reset](../../../src/game/debris_and_fade_reset.c) clears the flag.

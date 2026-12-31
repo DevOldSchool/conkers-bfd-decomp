@@ -18,7 +18,7 @@ and object pointer. Its update stops if the object is disabled.
 It leaves the initial position alone. Another update uses
 the local point at 0x800A66B4 to follow a moving object.
 
-[The moving light emitter](../../../src/game/game_117FC0.c)
+[The moving light emitter](../../../src/game/moving_ground_light_emitter.c)
 interpolates between start endpoints with one random fraction
 and between end endpoints with another. A random bit chooses
 direction. The stored planar second component maps to world Z.
@@ -127,7 +127,7 @@ and send beam events 0x24 and 0x25 even if lookup failed.
 
 The [spark model](../../../src/game/spark_light_model.c) uses model
 index 33 and writes an identity into each of two matrices.
-[Its callbacks](../../../src/game/game_F4B20.c) also use the
+[Its callbacks](../../../src/game/spark_alpha_and_model_identity.c) also use the
 identity and fetch alpha from the linked light. The fixed leaf
 point is for visibility. The model packet starts at the origin.
 

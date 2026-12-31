@@ -131,28 +131,28 @@ class MainMaintainedAssemblyTests(unittest.TestCase):
             original.qualify({**self.spec, 'overlay': 'effects'}, {'runtime.elf': 'hash'}, ROOT)
 
     def test_game_unit_is_the_c_entry_of_its_source_built_from_the_maintained_file(self):
-        self.spec.update(overlay='game', source='src/game/game_D4C20.c', key='game/0A7770',
+        self.spec.update(overlay='game', source='src/game/memory_fill_bytes.c', key='game/0A7770',
                          start=0xA7770, end=0xA7790)
-        self.member.update(overlay='game', source='src/game/game_D4C20.c')
+        self.member.update(overlay='game', source='src/game/memory_fill_bytes.c')
         self.member['regions']['us'].update(vram='0x150A7770', size_bytes=32)
         self.assertEqual(original.linked_object(self.spec),
-                         'build/game-integrated/us/src/game/game_D4C20.o')
-        good = [(0xA7770, 'c', 'game/game_D4C20'), (0xA7790, 'c', 'game/game_D4C40')]
+                         'build/game-integrated/us/src/game/memory_fill_bytes.o')
+        good = [(0xA7770, 'c', 'game/memory_fill_bytes'), (0xA7790, 'c', 'game/matrix_to_fixed')]
         with patch.object(original.objdiff_targets, 'origin', return_value=0x15000000):
             self.assertTrue(self.qualify(good)['complete'])
-            for entries in ([(0xA7770, 'asm', 'game/game_D4C20'), (0xA7790, 'c', 'x')],
+            for entries in ([(0xA7770, 'asm', 'game/memory_fill_bytes'), (0xA7790, 'c', 'x')],
                             [(0xA7770, 'c', 'game/game_other'), (0xA7790, 'c', 'x')],
                             [(0xA7770, 'c', None), (0xA7790, 'c', 'x')],
-                            [(0xA7770, 'c', 'game/game_D4C20'), (0xA7780, 'c', 'x')]):
+                            [(0xA7770, 'c', 'game/memory_fill_bytes'), (0xA7780, 'c', 'x')]):
                 with self.subTest(entries=entries), self.assertRaisesRegex(ValueError, 'canonical ASM placement'):
                     self.qualify(entries)
 
     def test_game_unit_may_end_with_the_text_data_its_map_entry_records(self):
-        self.spec.update(overlay='game', source='src/game/game_D5650.c', key='game/0A81A0',
+        self.spec.update(overlay='game', source='src/game/animation_joint_matrices.c', key='game/0A81A0',
                          start=0xA81A0, end=0xAA470)
-        self.member.update(overlay='game', source='src/game/game_D5650.c')
+        self.member.update(overlay='game', source='src/game/animation_joint_matrices.c')
         self.member['regions']['us'].update(vram='0x150A81A0', size_bytes=0x1AA0)
-        entries = [(0xA81A0, 'c', 'game/game_D5650'), (0xAA470, 'c', 'game/game_D7920')]
+        entries = [(0xA81A0, 'c', 'game/animation_joint_matrices'), (0xAA470, 'c', 'game/collision_box_face_outcode')]
         with patch.object(original.objdiff_targets, 'origin', return_value=0x15000000):
             with patch.object(original, 'owned_text_tail', return_value=0xA9C40):
                 self.assertTrue(self.qualify(entries)['complete'])
@@ -162,15 +162,15 @@ class MainMaintainedAssemblyTests(unittest.TestCase):
                     self.qualify(entries)
 
     def test_text_data_entry_is_read_from_the_checked_in_map_only_in_its_exact_form(self):
-        spec = {'overlay': 'game', 'source': 'src/game/game_D5650.c', 'start': 0xA81A0, 'end': 0xAA470}
+        spec = {'overlay': 'game', 'source': 'src/game/animation_joint_matrices.c', 'start': 0xA81A0, 'end': 0xAA470}
         # The checked-in map has exactly one such entry, for this unit.
         self.assertEqual(original.owned_text_tail(ROOT, spec), 0xA9C40)
         self.assertIsNone(original.owned_text_tail(ROOT, {
-            'overlay': 'game', 'source': 'src/game/game_D7920.c', 'start': 0xAA470, 'end': 0xAA4D0}))
+            'overlay': 'game', 'source': 'src/game/collision_box_face_outcode.c', 'start': 0xAA470, 'end': 0xAA4D0}))
         self.assertEqual(len(original.OWNED_TEXT_TAIL.findall(
             (ROOT / 'config/game/us.yaml').read_text())), 1)
-        own = '      - [0xA81A0, c, game/game_D5650]\n'
-        tail = ('      - {start: 0xA9C40, type: .data, name: game/game_D5650, '
+        own = '      - [0xA81A0, c, game/animation_joint_matrices]\n'
+        tail = ('      - {start: 0xA9C40, type: .data, name: game/animation_joint_matrices, '
                 'linker_section_order: .text, linker_section: .text}\n')
         entry = own + '      # A comment may lie between.\n\n' + tail
         for text, expected in (
@@ -183,7 +183,7 @@ class MainMaintainedAssemblyTests(unittest.TestCase):
                    'linker_section_order: .text, linker_section: .text}\n' + tail, None),
             (own.replace('0xA81A0', '0xA81B0') + tail, None),
             (own.replace(', c,', ', asm,') + tail, None),
-            (entry.replace('name: game/game_D5650', 'name: game/game_D7920'), None),
+            (entry.replace('name: game/animation_joint_matrices', 'name: game/collision_box_face_outcode'), None),
             (entry.replace(', linker_section: .text', ''), None),
             (entry.replace('linker_section: .text}', 'linker_section: .data}'), None),
             (entry.replace('type: .data', 'type: data'), None),
@@ -389,20 +389,20 @@ class GameOwnDataPlacementTests(unittest.TestCase):
             root = Path(temporary)
             (root / 'config/game').mkdir(parents=True)
             (root / 'config/game/us-rodata.ld').write_text(
-                '    .game_rodata_dae50 0x8009F740 (INFO) : SUBALIGN(4) { *game_DAE50.o(.rodata) }\n'
-                '    .game_rodata_DAE50_data 0x800885B0 (INFO) : SUBALIGN(4) { *game_DAE50.o(.data) }\n'
-                '    .game_rodata_dafa0_data 0x800885C0 (INFO) : SUBALIGN(4) { *game_DAFA0.o(.data) }\n'
-                '    .game_rodata_df260 0x8009F8D0 (INFO) : SUBALIGN(4) { *game_DF260.o(.rodata) }\n'
+                '    .game_rodata_dae50 0x8009F740 (INFO) : SUBALIGN(4) { *random_and_approximate_length.o(.rodata) }\n'
+                '    .game_rodata_DAE50_data 0x800885B0 (INFO) : SUBALIGN(4) { *random_and_approximate_length.o(.data) }\n'
+                '    .game_rodata_dafa0_data 0x800885C0 (INFO) : SUBALIGN(4) { *event_script_interpreter.o(.data) }\n'
+                '    .game_rodata_df260 0x8009F8D0 (INFO) : SUBALIGN(4) { *grayscale_from_green.o(.rodata) }\n'
                 '    .game_rodata_1dae50 0x80090000 (INFO) : SUBALIGN(4) { *game_1DAE50.o(.rodata) }\n'
-                '    .game_rodata_d0960_10 0x80091000 (INFO) : SUBALIGN(4) { *game_D0960.o(.rodata.game_10) }\n')
+                '    .game_rodata_d0960_10 0x80091000 (INFO) : SUBALIGN(4) { *zone_cylinder_intersection.o(.rodata.game_10) }\n')
             def placement(unit):
                 return original.own_data_placement(root, {'overlay': 'game', 'source': f'src/game/{unit}.c'})
-            self.assertEqual(placement('game_DAE50'), {'.data': 0x800885B0, '.rodata': 0x8009F740})
-            self.assertEqual(placement('game_DAFA0'), {'.data': 0x800885C0})
-            self.assertEqual(placement('game_DF260'), {'.rodata': 0x8009F8D0})
+            self.assertEqual(placement('random_and_approximate_length'), {'.data': 0x800885B0, '.rodata': 0x8009F740})
+            self.assertEqual(placement('event_script_interpreter'), {'.data': 0x800885C0})
+            self.assertEqual(placement('grayscale_from_green'), {'.rodata': 0x8009F8D0})
             # Another unit's line, and a part of a section, place nothing.
-            self.assertEqual(placement('game_D0960'), {})
-            self.assertEqual(placement('game_D4C20'), {})
+            self.assertEqual(placement('zone_cylinder_intersection'), {})
+            self.assertEqual(placement('memory_fill_bytes'), {})
 
     def test_two_placements_of_one_section_are_an_error(self):
         for section, name in (('.data', 'dae50_data'), ('.rodata', 'dae50')):
@@ -410,24 +410,24 @@ class GameOwnDataPlacementTests(unittest.TestCase):
                 root = Path(temporary)
                 (root / 'config/game').mkdir(parents=True)
                 (root / 'config/game/us-rodata.ld').write_text(''.join(
-                    f'    .game_rodata_{prefix}{name} {address} (INFO) : SUBALIGN(4) {{ *game_DAE50.o({section}) }}\n'
+                    f'    .game_rodata_{prefix}{name} {address} (INFO) : SUBALIGN(4) {{ *random_and_approximate_length.o({section}) }}\n'
                     for prefix, address in (('', '0x8009F740'), ('other_', '0x8009F750'))))
-                with self.assertRaisesRegex(ValueError, 'game_DAE50: 2 whole-section placements'):
-                    original.own_data_placement(root, {'overlay': 'game', 'source': 'src/game/game_DAE50.c'})
+                with self.assertRaisesRegex(ValueError, 'random_and_approximate_length: 2 whole-section placements'):
+                    original.own_data_placement(root, {'overlay': 'game', 'source': 'src/game/random_and_approximate_length.c'})
 
     def test_the_checked_in_script_places_the_constants_of_the_maintained_files(self):
-        expected = {'game_D0F20': 0x8009F680, 'game_D2570': 0x8009F690, 'game_D36C0': 0x8009F6A0,
-                    'game_D52A0': 0x8009F6B0, 'game_D5500': 0x8009F6C0, 'game_D5650': 0x8009F6D0,
-                    'game_D7980': 0x8009F6E0, 'game_D86A0': 0x8009F6F0, 'game_DAC30': 0x8009F710,
-                    'game_DAE50': 0x8009F740, 'game_DF260': 0x8009F8D0}
+        expected = {'collision_surfaces': 0x8009F680, 'visibility_triangle_filter': 0x8009F690, 'view_box_and_visibility': 0x8009F6A0,
+                    'matrix_rotate_fixed': 0x8009F6B0, 'matrix_rotate': 0x8009F6C0, 'animation_joint_matrices': 0x8009F6D0,
+                    'collision_box_and_triangle_tests': 0x8009F6E0, 'actor_triangle_push_and_ledge': 0x8009F6F0, 'math_sin_cos': 0x8009F710,
+                    'random_and_approximate_length': 0x8009F740, 'grayscale_from_green': 0x8009F8D0}
         for unit, address in expected.items():
             with self.subTest(unit=unit):
                 found = original.own_data_placement(ROOT, {'overlay': 'game', 'source': f'src/game/{unit}.c'})
                 self.assertEqual(found.get('.rodata'), address)
                 self.assertIn('.section .rodata', (ROOT / f'src/game/{unit}.s').read_text())
-        self.assertEqual(original.own_data_placement(ROOT, {'overlay': 'game', 'source': 'src/game/game_DAE50.c'}),
+        self.assertEqual(original.own_data_placement(ROOT, {'overlay': 'game', 'source': 'src/game/random_and_approximate_length.c'}),
                          {'.data': 0x800885B0, '.rodata': 0x8009F740})
-        self.assertEqual(original.own_data_placement(ROOT, {'overlay': 'game', 'source': 'src/game/game_D4C20.c'}), {})
+        self.assertEqual(original.own_data_placement(ROOT, {'overlay': 'game', 'source': 'src/game/memory_fill_bytes.c'}), {})
 
 
 class SharedAssemblerSettingsTests(unittest.TestCase):

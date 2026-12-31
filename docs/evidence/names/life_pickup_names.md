@@ -5,9 +5,9 @@
 These US names await review.
 
 The [zone callback](../../../src/game/zone_effect_setup.c) passes
-a number of lives. Both [cutscene dispatchers](../../../src/game/game_50D80.c)
+a number of lives. Both [cutscene dispatchers](../../../src/game/cutscene_events.c)
 pass one and variant 2. The [pickup handler](../../../src/game/game_1EBFD0.c)
-passes this byte to [player_set_stat](../../../src/game/game_B2220.c).
+passes this byte to [player_set_stat](../../../src/game/respawn_points_and_stats.c).
 Operation 3 adds it to the signed lives byte, then caps the stored
 value at 100. The order matters for sums above 127. The display
 reads player zero with player_get_stat and index 3 even when
@@ -65,7 +65,7 @@ range.
 
 ## Animated matrix and visibility
 
-The [Dog Fish callbacks](../../../src/game/game_F2730.c)
+The [Dog Fish callbacks](../../../src/game/dog_fish_life_pickup.c)
 are selected by the two constructors for LEVEL_W1_DOG_FISH.
 One stops the animated effect. The other returns one and sets
 a bit tested by both the model update and draw paths.

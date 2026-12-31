@@ -8,13 +8,13 @@ The [smoke position table](../../../src/game/game_200930.c)
 ties firing paths to their model points. Slots 0 and 1 are the
 hands, 4 uses the shotgun joint and 6 follows attachment 0x82.
 For slots 2, 3 and 5 the names use the table index, matching
-the [existing actor callbacks](../../../src/game/game_981E0.c).
+the [existing actor callbacks](../../../src/game/actor_animation_events.c).
 These numbers identify the shared muzzle and imply no weapon
 model or inventory ID.
 
 ## Aiming and shot starts
 
-[Actor requests](../../../src/game/game_90840.c) select the two
+[Actor requests](../../../src/game/player_aim_and_actions.c) select the two
 pairs by bits 4 and 8. In gun_project_view_aim the second cross
 product supplies the plane normal. The ratio of dot products is
 the distance parameter on the view ray. When projection is
@@ -97,10 +97,10 @@ can be checked independently in the blast, flash or smoke caller.
 ## Casing ejection and scene commands
 
 [Slot 5](../../../src/game/game_12BD10.c) shares the flash helper
-with [joint 14](../../../src/game/game_128790.c).
-[Scene dispatch](../../../src/game/game_50D80.c) passes the tracked
+with [joint 14](../../../src/game/screen_fade_and_joint_fire.c).
+[Scene dispatch](../../../src/game/cutscene_events.c) passes the tracked
 actor and scene index for these effects. Commands 0x97 and 0x98
-call the two [scene entries](../../../src/game/game_126BD0.c)
+call the two [scene entries](../../../src/game/damage_release_and_cutscene_gun.c)
 with the same argument layout.
 
 | Was | Name | Evidence |
@@ -170,7 +170,7 @@ lateral motion and a damping factor.
 ## Pending shots
 
 The [frame loop](../../../src/game/game_main_loop.c) calls the
-[actor pass](../../../src/game/game_90840.c) once when work is pending.
+[actor pass](../../../src/game/player_aim_and_actions.c) once when work is pending.
 Bit 1 casts from the view, 4 and 8 trace the two joint configurations,
 and 2 processes the weapon action. Both views of the request byte
 in C use the same offset.

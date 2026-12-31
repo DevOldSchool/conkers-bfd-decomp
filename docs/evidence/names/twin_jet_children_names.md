@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[The attachment switch](../../../src/game/game_5D2C0.c)
+[The attachment switch](../../../src/game/actor_attachments.c)
 starts twin jets for 0x3D and requests their removal on
-detach. [The timed version](../../../src/game/game_127060.c)
+detach. [The timed version](../../../src/game/twin_jets_zone_lights_and_million_display.c)
 has different endpoints and an extra light. Both versions
 keep a pair of spark pointers and a pair of glow pointers
 after the 0x28-byte timer. They transform four points with
@@ -74,10 +74,10 @@ fields in the shape.
 
 [The single beam](../../../src/game/level_init_throne_room.c)
 uses the same motion settings and vertex and update slots.
-[Its controller](../../../src/game/game_122B60.c)
+[Its controller](../../../src/game/attachment_tiles_smoke_and_beam.c)
 sets the scale targets to 4 and 8. The child has no
 index in this constructor. Its [unlink
-callback](../../../src/game/game_1238B0.c) writes just
+callback](../../../src/game/underside_beam_unlink.c) writes just
 the first pointer after the actor and key.
 
 | Was | Name | Evidence |

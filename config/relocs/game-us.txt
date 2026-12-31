@@ -23,7 +23,7 @@ rom:0x143400 reloc:MIPS_NONE symbol:D_7FFFFFC0
 
 // func_1502DB84 loads 0x8008857C with one unindexed lw and stores the low half
 // of the value in an actor field; it never jumps through it. The ROM word is 0,
-// not a code address, so this is no jump table: game_D5650.c defines it as s32
+// not a code address, so this is no jump table: animation_joint_matrices.c defines it as s32
 // gAnimationFirstSlotYaw among its state words. Without the overrides splat
 // guesses the name jtbl_8008857C_game.
 rom:0x2DE20 reloc:MIPS_HI16 symbol:gAnimationFirstSlotYaw
@@ -42,11 +42,11 @@ rom:0x4D08C reloc:MIPS_HI16 symbol:gActorPad
 rom:0x4DBC4 reloc:MIPS_NONE symbol:D_800D0000
 rom:0x4DBD4 reloc:MIPS_NONE symbol:D_800D0000
 
-// US game math_cos_byte (game_75E60) mirrors its index into the quarter-wave
+// US game math_cos_byte (byte_angles) mirrors its index into the quarter-wave
 // table gMathCosTable (f32[65]): table[0x100 - i], -table[i - 0x80] and
 // -table[0x80 - i]. The three base addresses the code builds are the table
 // plus a constant, as the object's relocations had them, not objects:
-// 0x8009A020 lies inside game_981E0's switch table, 0x8009A420 and 0x8009A620
+// 0x8009A020 lies inside actor_animation_events's switch table, 0x8009A420 and 0x8009A620
 // inside other data.
 rom:0x489E8 reloc:MIPS_HI16 symbol:gMathCosTable addend:0x400
 rom:0x489F4 reloc:MIPS_LO16 symbol:gMathCosTable addend:0x400
@@ -57,9 +57,9 @@ rom:0x48A18 reloc:MIPS_LO16 symbol:gMathCosTable addend:0x200
 
 // Three tables whose readers count from 1: the compiler puts the -1 into the
 // address, so the code names the bytes before the table. Each reader skips
-// index 0. func_1502DB84 (game_58F80) reads D_80084230[jointTable - 1],
-// func_150CE740 (game_FBBF0) D_800A0810[var_a1 - 1] and cutscene_start
-// (game_49D30) D_80084100[arg3 - 1].
+// index 0. func_1502DB84 (actor_draw_and_pose) reads D_80084230[jointTable - 1],
+// func_150CE740 (rideable_actor) D_800A0810[var_a1 - 1] and cutscene_start
+// (cutscene_tracks) D_80084100[arg3 - 1].
 rom:0x2DD34 reloc:MIPS_HI16 symbol:D_80084230 addend:-0x4
 rom:0x2DD50 reloc:MIPS_LO16 symbol:D_80084230 addend:-0x4
 rom:0xCE810 reloc:MIPS_HI16 symbol:D_800A0810 addend:-0x1

@@ -8,7 +8,7 @@ These US names await review.
 
 ## Level paths
 
-Follow the pointer in [level_init_haunted_house.c](../../../src/game/level_init_haunted_house.c) and [game_120860.c](../../../src/game/game_120860.c). Trace the callback from [level_init_outside_molehole.c](../../../src/game/level_init_outside_molehole.c) through the [bullet hit path](../../../src/game/game_1EF500.c) to [game_117D90.c](../../../src/game/game_117D90.c).
+Follow the pointer in [level_init_haunted_house.c](../../../src/game/level_init_haunted_house.c) and [haunted_house_visibility.c](../../../src/game/haunted_house_visibility.c). Trace the callback from [level_init_outside_molehole.c](../../../src/game/level_init_outside_molehole.c) through the [bullet hit path](../../../src/game/game_1EF500.c) to [level_update_outside_molehole.c](../../../src/game/level_update_outside_molehole.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |

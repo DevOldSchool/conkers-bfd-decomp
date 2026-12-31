@@ -24,7 +24,7 @@ ground quad zone is also its event key. This key is stored
 after the scatter state and is distinct from the event key
 of the underlying timed effect.
 
-[Ground lookup](../../../src/game/game_71820.c) writes a
+[Ground lookup](../../../src/game/collision_queries_and_triggers.c) writes a
 [hit record](../../../include/game_collision.h) starting
 at effect offset 0x54. The triangle coordinates begin at 0x58.
 The update sets its unavailable byte on a miss or a skipped
@@ -51,7 +51,7 @@ in place of a random 0x13 or 0x14. Bit 0x10 clears bit 2 in
 the options passed to the beam constructor.
 
 Circle scatters use the supplied position, lower Y and radius.
-The two [scene calls](../../../src/game/game_50D80.c)
+The two [scene calls](../../../src/game/cutscene_events.c)
 use options 5 and preset 1. A zone supplies the owner and
 its own area and bounds instead.
 

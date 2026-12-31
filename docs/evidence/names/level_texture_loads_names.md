@@ -35,12 +35,12 @@ runs during [level setup](../../../src/game/level_effect_setup.c).
 
 ## Harbour
 
-[Update](../../../src/game/game_10CD70.c) finds the texture image
+[Update](../../../src/game/level_update_harbour.c) finds the texture image
 commands for segments 2 to 4 and advances the horizontal tile
 coordinate by one sixteenth of the counter, rounded down, times
-the tick count. [Draw](../../../src/game/game_10D080.c) chooses
+the tick count. [Draw](../../../src/game/harbour_draw_and_yaw.c) chooses
 image 8 or the current frame starting at 9.
-[The actor switch](../../../src/game/game_61950.c) and the direct
+[The actor switch](../../../src/game/actor_joint_adjustments.c) and the direct
 matrix stores identify the joint adjustment.
 
 | Was | Name | Evidence |
@@ -65,9 +65,9 @@ each select ID 3 or 4.
 
 ## Dino Arena and Volcano Race
 
-[Dino Arena](../../../src/game/game_F5800.c) clamps the high
+[Dino Arena](../../../src/game/dino_arena_texture_swings.c) clamps the high
 position byte to a frame from 0 to 4.
-[Volcano Race](../../../src/game/game_104AE0.c) uses a different
+[Volcano Race](../../../src/game/multiplayer_volcano_race.c) uses a different
 phase step with the same five frames.
 
 | Was | Name | Evidence |
@@ -82,7 +82,7 @@ phase step with the same five frames.
 ## Scrolling textures
 
 The texture indices used during [Haunted House setup](../../../src/game/level_init_haunted_house.c)
-lead to four handles in [the update](../../../src/game/game_11FF10.c).
+lead to four handles in [the update](../../../src/game/haunted_house_and_target_rings.c).
 [Haunted Outhouse](../../../src/game/level_init_haunted_outhouse.c) and
 [Bee Cavern](../../../src/game/level_effect_defaults.c) supply fixed speeds.
 
@@ -98,8 +98,8 @@ lead to four handles in [the update](../../../src/game/game_11FF10.c).
 ## Cutscene and attachment textures
 
 See the stores to the two texture slots in the
-[control event](../../../src/game/game_50D80.c) and the
-[attachment switch](../../../src/game/game_5D2C0.c).
+[control event](../../../src/game/cutscene_events.c) and the
+[attachment switch](../../../src/game/actor_attachments.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |

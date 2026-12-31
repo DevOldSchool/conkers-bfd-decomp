@@ -21,7 +21,7 @@ which side of the model is left or right.
 
 The two selectors using the Outside Molehole test are in
 [game_173D40.c](../../../src/game/game_173D40.c) and
-[game_118400.c](../../../src/game/game_118400.c). The latter can
+[shc_soldier_ground_decal.c](../../../src/game/shc_soldier_ground_decal.c). The latter can
 return 6 or 3. Neither implies a call to handler 13. The name of
 handler 13 below is based on its actual joint probe.
 
@@ -91,7 +91,7 @@ of 85 and 130 in the decal calls.
 
 The actor model identifies these handlers even when a selector
 ignores both its arguments. Other callers can also invoke a handler
-directly. For example the [cutscene event code](../../../src/game/game_50D80.c)
+directly. For example the [cutscene event code](../../../src/game/cutscene_events.c)
 calls both Haybot handlers.
 
 | Was | Name | Evidence |
@@ -109,7 +109,7 @@ calls both Haybot handlers.
 
 ## Marks on the ground and their arc callbacks
 
-[Buga](../../../src/game/game_F8590.c) and
+[Buga](../../../src/game/buga_ground_effects.c) and
 [the dinosaurs](../../../src/game/game_1DCA70.c) pass different
 second update indices to beam_effect_create_on_ground. They differ
 in how growth ends and when fading starts. Both use an extra eight
@@ -123,7 +123,7 @@ The texture 0x29 particles here are dust by their ground emission,
 outward motion, and the same sprite in
 [actor_joint_dust_pair_update](../../../src/game/game_1DEF60.c).
 Other effects also use that texture. The heavy footstep emits points
-5 and 6 in [game_E8090.c](../../../src/game/game_E8090.c).
+5 and 6 in [heavy_footstep.c](../../../src/game/heavy_footstep.c).
 The two Buga clouds are distinct despite the colour argument of
 the second call. Point 15 never reads that colour.
 

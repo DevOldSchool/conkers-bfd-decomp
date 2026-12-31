@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The nonintegral path of [math_pow](../../../src/game/game_778B0.c)
+The nonintegral path of [math_pow](../../../src/game/math_pow.c)
 takes the logarithm at 0x1504A4E4, multiplies the result by the exponent
 at 0x1504A4F0 and calls the exponential at 0x1504A4F4. Each call has
 one floating point input in f12. The functions and their constants
@@ -22,13 +22,13 @@ to obtain sine from the cosine table. The yaw and pitch outputs
 are in degrees. Normalization can write both length and reciprocal
 length and returns zero for a zero vector.
 
-The [matrix decomposition](../../../src/game/game_6B320.c) writes
+The [matrix decomposition](../../../src/game/detached_parts.c) writes
 the translation, the angles in degrees and then the signed row
-lengths. The [rigid inverse](../../../src/game/game_75FC0.c) uses
+lengths. The [rigid inverse](../../../src/game/vector_math.c) uses
 the translation and rotations. It receives all three scales in
 separate slots. The [heading helper](../../../src/game/game_83300.c)
 uses the low 16 bits for one turn. Its offset outputs are X, Z, Y
-in the order used by the [carrier](../../../src/game/game_DE5A0.c).
+in the order used by the [carrier](../../../src/game/actor_special_movement.c).
 
 ## Fractional powers
 

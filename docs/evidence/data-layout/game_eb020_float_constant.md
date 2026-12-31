@@ -13,6 +13,6 @@ zero alignment bytes, with no data relocations. The ROM is also zero at
 `0x8009FFF4..0x8009FFFF`. `config/game/us-rodata.ld` maps the pool as an INFO
 section at `0x8009FFF0` and asserts the 0x4 payload; `config/data/us.json`
 records the owner. The preceding constant, `0x8009FFE4`, is read by
-`game_E8C10.c` and is followed by eight zero bytes; the next one, `0x800A0000`,
+`shed_pieces_and_edge_trails.c` and is followed by eight zero bytes; the next one, `0x800A0000`,
 is read by `effects_sfx_w1_bee_cavern.c`. No reference assembly, compiler flag or verifier
 change is involved.

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-Each [task table](../../../src/game/game_C9EC0.c) entry
+Each [task table](../../../src/game/chapter_tasks.c) entry
 occupies 0x14 bytes. The pointer at 0x0C gives the dependencies
 that task_check_dependencies checks recursively. The pointer at
 0x10 gives tasks that task_complete_related marks complete. Both

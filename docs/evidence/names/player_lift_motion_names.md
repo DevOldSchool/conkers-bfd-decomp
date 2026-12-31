@@ -5,7 +5,7 @@
 These US names await review.
 
 Compare the [player update](../../../src/game/game_79F10.c),
-[lift motion](../../../src/game/game_7F710.c) and
+[lift motion](../../../src/game/player_lift_and_actor_motion.c) and
 [actor definitions](../../../include/types.h). Movement to a
 target, a ground-relative offset and rotation all affect the
 pose but use different state.
@@ -50,8 +50,8 @@ is scaled by one tenth of the signed multiplier.
 The aim helper receives the player's current action in
 one call and zero in [actor aiming](../../../src/game/game_83300.c).
 The pitch routine receives an angle, speed and rate from
-[game_EF410.c](../../../src/game/game_EF410.c) and
-[game_104AE0.c](../../../src/game/game_104AE0.c). Its sign test
+[cutscene_sprays_and_projectile_effects.c](../../../src/game/cutscene_sprays_and_projectile_effects.c) and
+[multiplayer_volcano_race.c](../../../src/game/multiplayer_volcano_race.c). Its sign test
 adds a quarter turn to the angle difference and tests bit 15.
 
 | Was | Name | Evidence |

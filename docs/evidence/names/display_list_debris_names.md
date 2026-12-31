@@ -34,10 +34,10 @@ the two values 12 and 21 at 0xF8 and 0xFC are the threshold and
 rate for the fade. Rotation, scale, velocity, spin, vertical
 acceleration and damping follow at 0x100. Compare the burst in
 [game_17CAF0](../../../src/game/game_17CAF0.c) with the
-[actor emitter](../../../src/game/game_E7970.c). Both put
+[actor emitter](../../../src/game/actor_debris_burst.c). Both put
 the random spin in X and Z and zero the Y component.
 
-The [0x0D helpers](../../../src/game/game_E4FF0.c) share the
+The [0x0D helpers](../../../src/game/model_0d_death_burst.c) share the
 center and size calculation. The debris helper uses fixed event
 key 0xFF and group 1. The sprite helper passes its arguments
 through.

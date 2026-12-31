@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Cutscene command 0x1B](../../../src/game/game_50D80.c), mode 0,
+[Cutscene command 0x1B](../../../src/game/cutscene_events.c), mode 0,
 takes two paths to [smoke_vent_create](../../../src/game/game_209B50.c).
 Value 3 enables both the initial burst and the three-entry color
 choice. Value 4 disables both. The creator keeps the switches
@@ -13,7 +13,7 @@ separate. It passes the scene index as the event key.
 ## Timed vapor and smoke
 
 [Timed callback slots](../../../src/game/game_1765E0.c) 91 and 32
-update the vent and [ground vapor](../../../src/game/game_DC6B0.c).
+update the vent and [ground vapor](../../../src/game/windmill_and_cutscene_effects.c).
 Each emits while its counter is strictly greater than one.
 Both use sprite update 22. Follow SpriteSway through
 [sprite_apply_horizontal_sway](../../../src/game/game_15D730.c)
@@ -36,8 +36,8 @@ but has no read in this path.
 
 Compare the vent with the two wound sprays, the
 [health pickup](../../../src/game/game_203E20.c),
-[joint 5](../../../src/game/game_127060.c) and both
-[cutscene spray sites](../../../src/game/game_EF410.c).
+[joint 5](../../../src/game/twin_jets_zone_lights_and_million_display.c) and both
+[cutscene spray sites](../../../src/game/cutscene_sprays_and_projectile_effects.c).
 The joint 5 declaration puts the angles in an array. Its old
 field numbers counted from the position.
 

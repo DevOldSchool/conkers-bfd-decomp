@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [projectile effect table](../../../src/game/game_97F90.c)
+The [projectile effect table](../../../src/game/projectile_effect_dispatch.c)
 reaches two [different trails](../../../src/game/game_1E37D0.c).
 Slot 8 launches the sprite and the actor trail separately. Slot 12
 uses a trail that creates its own sprite and updates its position.
@@ -38,9 +38,9 @@ distinguishes the three update slots from the draw and event slots.
 
 ## Scene command 0x1A
 
-[Scene playback](../../../src/game/game_50D80.c) takes the start
+[Scene playback](../../../src/game/cutscene_events.c) takes the start
 from the path and the destination from the track state, adding
-the track height to Y. In mode 1 the [launch](../../../src/game/game_DC6B0.c)
+the track height to Y. In mode 1 the [launch](../../../src/game/windmill_and_cutscene_effects.c)
 normalizes this vector and gives the model a 300 tick timer.
 The packet appended to the model holds the trail pointer, while
 the data copied into the trail points back to the model.

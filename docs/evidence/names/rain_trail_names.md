@@ -20,9 +20,9 @@ locate the impact of a particular falling drop.
 
 ## Camera rain
 
-The [Windmill update](../../../src/game/game_DC6B0.c) calls the
+The [Windmill update](../../../src/game/windmill_and_cutscene_effects.c) calls the
 controller for view zero. The [event dispatcher](../../../src/game/game_CA630.c)
-sets its mode. [Level callback 4](../../../src/game/game_10C140.c)
+sets its mode. [Level callback 4](../../../src/game/level_rain_and_timer.c)
 has the same call followed by a timer reset. The
 [level list](level_functions.md) records no scene for this slot.
 
@@ -70,7 +70,7 @@ state starts at +0x60. Its ripple test uses the lower endpoint.
 No liquid query sets that height.
 
 The Dog Fish initializer stores the flat quads separately. Compare
-the four writes with the [cleanup loop](../../../src/game/game_F21D0.c).
+the four writes with the [cleanup loop](../../../src/game/spin_wave_and_dog_fish_quads.c).
 The next address is used as an end pointer here.
 
 | Was | Name | Evidence |

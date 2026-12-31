@@ -105,7 +105,7 @@ Every table that was loaded was also read. How much each control covers differs:
   times each. `func_15096A68`, the reader the static record names for the floats at
   `0C`, `10` and `14`, never ran. Statically, nine instructions refer to the table
   pointer `D_800DC020` or its alias `D_800DC024`, all in `func_15005290`,
-  `game_C3E20.c` and `game_15BD90.c`.
+  `camera_point_views.c` and `game_15BD90.c`.
 - **bank16.** Seven title residues arrived in 2,048-byte stream buffers when a track
   reached its tag. `bcopy` (`10023A10`; loads at `10023A68..10023B8C`) copied parts of
   those buffers in 3,572 loads. In the pass that was reviewed, each copy ended at the `T`

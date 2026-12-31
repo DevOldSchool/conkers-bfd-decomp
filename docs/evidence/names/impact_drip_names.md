@@ -19,7 +19,7 @@ given the positive lifetime inputs here.
 
 ## Impact and spray
 
-The [paired spray](../../../src/game/game_F44D0.c) and
+The [paired spray](../../../src/game/mist_sprays.c) and
 [impact drip](../../../src/game/game_1DBC60.c) both store
 300 when passed duration zero and leave timing disabled.
 The [drip emitter](../../../src/game/game_1DBD40.c) skips
@@ -56,7 +56,7 @@ matches either the actor pointer in the message or the key byte.
 
 ## Grab
 
-[The grab callback](../../../src/game/game_981E0.c)
+[The grab callback](../../../src/game/actor_animation_events.c)
 checks the actor at gDebugActorIndex and the target through
 [the ID pair test](../../../src/game/game_1E3050.c).
 [The joint 2 constructor](../../../src/game/game_1E2490.c)

@@ -5,7 +5,7 @@
 These US names await review.
 
 [The actor array](../../../include/globals.h) has 26 elements.
-The regular [draw loop](../../../src/game/game_58F80.c) stops
+The regular [draw loop](../../../src/game/actor_draw_and_pose.c) stops
 before slot 25. In
 [game_83300.c](../../../src/game/game_83300.c), `area_attack_apply`
 resets this last actor, fills its fields, temporarily uses index
@@ -19,7 +19,7 @@ from one. The hit mask uses bit (target number minus one).
 
 ## Actor slots and attack fields
 
-See the [24-actor count](../../../src/game/game_120950.c).
+See the [24-actor count](../../../src/game/flying_carrier.c).
 For the ray origin, compare the stack point passed by
 [game_200930.c](../../../src/game/game_200930.c) with the
 `Vec3f` read through the actor field in `actor_test_attack`.

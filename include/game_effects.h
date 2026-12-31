@@ -49,7 +49,7 @@ typedef struct GroundVaporState {
 } GroundVaporState;           // size 0x10
 
 /*
- * Type 0x27, game_1104D0.c. A point that moves to a target; shots fly from
+ * Type 0x27, ground_fire_sweep.c. A point that moves to a target; shots fly from
  * source to the ground under the path of the point. gGroundFireSweeps holds up to
  * eight of these, and scripts name one by its index plus 1.
  */
@@ -1621,7 +1621,7 @@ typedef struct TrackRingValues {
     f32 *alpha;             // 0 to 255
 } TrackRingValues;
 
-/* The bursts of twin_jets_create_timed (game_127060) and twin_jets_create (game_1E9A30): a timed effect that lists two
+/* The bursts of twin_jets_create_timed (twin_jets_zone_lights_and_million_display) and twin_jets_create (game_1E9A30): a timed effect that lists two
  * flickering beams and two flares, and what each of those keeps. */
 typedef struct TwinJetState {
     void *owner;

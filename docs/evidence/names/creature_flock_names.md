@@ -20,7 +20,7 @@ stop the whole flock when the corresponding zone expires.
 ## Spawning and flight
 
 The player extension flag at 0x57 is named slamLanded.
-[Player input](../../../src/game/game_90840.c) sets action byte 0xA9
+[Player input](../../../src/game/player_aim_and_actions.c) sets action byte 0xA9
 to 2 and requests animation 0x4A. Only that case in
 [player_update_landing](../../../src/game/game_83300.c) starts
 animation 0x4B and sets the flag for player slots. The

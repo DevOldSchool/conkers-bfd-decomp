@@ -155,7 +155,7 @@ pairs at offsets 6/7 and 12/13, signed-byte-like values (0x01, 0xFE, 0xFF);
 2-6 differ only in bytes 0x09-0x1F, by 0x01/0xFE flips. Not texture sizes. No
 consumer found: none of the round-43 indexes names them, and small integers
 in GAME data are not evidence. One unexplored lead: `func_150311C4`
-(`src/game/game_5D2C0.c`) loads flat resources named by u16 fields at +0x18
+(`src/game/actor_attachments.c`) loads flat resources named by u16 fields at +0x18
 and +0x1A of runtime attachment objects into segment 6 (`DB060018`,
 `DB06001C`); where those fields come from was not traced. 184 also needs GNU
 gzip. One-byte entries 4018 (and 1035, 1036): unchanged since round 43; credited since

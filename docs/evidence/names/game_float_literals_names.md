@@ -16,7 +16,7 @@ No additional storage is defined.
 | --- | --- | --- |
 | `D_800959D0` | `gPlacedGroundMinY` | 0x150048E0 loads −10000 for the minimum Y passed to `collision_query_ground_in_range` by [placed_objects_init](../../../src/game/placed_object_loading.c). |
 | `D_800959D4` | `gPlacedGroundMaxY` | 0x150048F4 loads 20000 for the maximum Y in the same call. |
-| `D_80098928` | `gDetachedPartSpinRetention` | 0x1503ED1C loads 0.4 into the smaller scale. [detached_parts_bounce](../../../src/game/game_6B320.c) multiplies the Y spin by it. |
+| `D_80098928` | `gDetachedPartSpinRetention` | 0x1503ED1C loads 0.4 into the smaller scale. [detached_parts_bounce](../../../src/game/detached_parts.c) multiplies the Y spin by it. |
 | `D_8009892C` | `gDetachedPartHorizontalRetention` | 0x1503ED40 supplies 0.8 to scale X and Z velocity in the same bounce. |
 | `D_800994DC` | `gGravitySubstep` | 0x1505A7A8 supplies 0.1 to [actor_apply_gravity](../../../src/game/game_83300.c) for the velocity decrement and the step count. |
 | `D_800994E0` | `gGravityRemainderHalfStep` | 0x1505A7E4 loads 0.05 for position updates before the groups of four steps. The branch at 0x1505A830 skips the grouped loop when these steps finish the count. |
@@ -28,10 +28,10 @@ No additional storage is defined.
 | --- | --- | --- |
 | `D_8009DD20` | `gAirBubbleHeightWaveScale` | 0x150906D0 supplies −0.2 for the wave term in the height of the sprite drawn by [air_bubbles_draw](../../../src/game/game_BC510.c). |
 | `D_8009DD24` | `gAirBubbleWidthWaveScale` | 0x150906D8 supplies 0.2 to the corresponding width, so one dimension grows as the other shrinks. |
-| `D_800A041C` | `gBloodBubble4HorizontalScale` | 0x150C60E4 loads 0.2. [blood_drip_emit_bubbles_4](../../../src/game/game_F3270.c) multiplies the negated X and Z inputs by it. |
-| `D_800A045C` | `gBloodBubble5HorizontalScale` | 0x150C6A14 supplies the matching 0.2 in [blood_drip_emit_bubbles_5](../../../src/game/game_F3BA0.c). |
+| `D_800A041C` | `gBloodBubble4HorizontalScale` | 0x150C60E4 loads 0.2. [blood_drip_emit_bubbles_4](../../../src/game/actor_mark_8_and_drips_4.c) multiplies the negated X and Z inputs by it. |
+| `D_800A045C` | `gBloodBubble5HorizontalScale` | 0x150C6A14 supplies the matching 0.2 in [blood_drip_emit_bubbles_5](../../../src/game/actor_mark_9_and_drips_5.c). |
 | `D_800A8FF4` | `gSubmergedBubbleHorizontalScale` | 0x151AB3B0 supplies 0.2 in [blood_drip_emit_submerged_bubbles](../../../src/game/game_1D6E80.c) for the two horizontal velocity components. |
-| `D_800A1854` | `gLightningTrailWidth` | 0x150F0A2C supplies 14.88 for both `widthBase` and `widthRange` in [lightning_beam_emit_trails](../../../src/game/game_11D830.c). |
+| `D_800A1854` | `gLightningTrailWidth` | 0x150F0A2C supplies 14.88 for both `widthBase` and `widthRange` in [lightning_beam_emit_trails](../../../src/game/lightning_beam_and_actor_glow.c). |
 
 ## Flames
 

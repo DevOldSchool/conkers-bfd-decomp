@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Sound mode 4](../../../src/game/game_CC4A0.c) passes a sample, a
+[Sound mode 4](../../../src/game/event_sound.c) passes a sample, a
 12-bit spawn index, variant count, cooldown slot and paired flag.
 [The starter](../../../src/game/actor_event_sounds.c) checks the selected
 slot before resolving the spawn. It rejects an absent actor or a busy
@@ -25,7 +25,7 @@ The [actor](../../../include/types.h) has two 16-bit handles at
 0x8C and 0x8E. `sound_play_at_actor` and
 `sound_play_at_actor_channel2` store their results in those respective
 fields of the sound owner's view. The camera callback stops the old
-first handle before replacing it. [The surface sound event](../../../src/game/game_981E0.c)
+first handle before replacing it. [The surface sound event](../../../src/game/actor_animation_events.c)
 checks the second one's sound ID before using channel 2. Projectile
 creation also copies an attachment sound there when transferring its
 dynamic owner. The attachment word itself has other uses.

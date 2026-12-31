@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The four routines and their data](../../../src/game/game_6E770.c) use the [F3DEX2 commands](../../../lib/ultralib/include/PR/gbi.h) G_TEXRECT, G_RDPHALF_1 and G_RDPHALF_2. The screen coordinates use two fractional bits. The texture coordinates use five, with steps of eight texels horizontally and twelve vertically between glyph origins. Both increments in the last command are 1 << 10.
+[The four routines and their data](../../../src/game/font8x12.c) use the [F3DEX2 commands](../../../lib/ultralib/include/PR/gbi.h) G_TEXRECT, G_RDPHALF_1 and G_RDPHALF_2. The screen coordinates use two fractional bits. The texture coordinates use five, with steps of eight texels horizontally and twelve vertically between glyph origins. Both increments in the last command are 1 << 10.
 
 The render tile has format 4 and size 0. Its far corner 0x0FC, 0x1FC gives inclusive texel coordinates 63, 127. The code does not establish when this font was displayed.
 

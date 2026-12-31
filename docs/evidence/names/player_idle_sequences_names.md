@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Player idle playback](../../../src/game/game_AC030.c) has three
+[Player idle playback](../../../src/game/player_idle.c) has three
 levels of indexing. A candidate set holds sequence numbers. A
 sequence holds frame indices and ends in zero. A frame holds an
 animation ID and its playback settings. For example, set 7 selects
@@ -24,7 +24,7 @@ Sequences 17 and 18 enter history together.
 The [actor declarations](../../../include/types.h) give a stride
 of 0x32C and the model ID at offset 4. Thus 0x800B85A4 plus
 100 strides is 0x800CC2D4. Compare the other lookup in
-[game_90840.c](../../../src/game/game_90840.c).
+[player_aim_and_actions.c](../../../src/game/player_aim_and_actions.c).
 
 At offset 0x58 of the player extension, the idle state begins
 with a mode, a one-byte playback delay and an elapsed tick count.
