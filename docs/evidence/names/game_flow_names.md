@@ -382,7 +382,7 @@ Conker's versions are older than the file in `lib/ultralib`: they do not test
 | `func_15016690` | `respawn_load_points` | loads gRespawnPoints of a level, or makes one from the first spawn record |
 | `func_15017300` | `player_state_init` | appearance, health, lives and score of the players at the start |
 | `func_150175E0` | `player_reset_health_display` | 3 pieces before the first task is done, 6 after |
-| `func_150177F8` | `tasks_init` | clears tasks and event scripts for a new game |
+| `func_150177F8` | `tasks_init` | initializes [two task bytes](level_and_title_resets_names.md#task-initialization-and-level-loads) and clears the event scripts. `task_reset_all` clears the task bits separately. |
 | `func_15017868` | `task_start_level_scripts` | starts the task scripts of the level |
 | `func_15172C50` | `level_reset_entrances` | entrance of player 0, and 0 for the others |
 | `func_15008870` | `effect_lists_reset` | empties the effect lists of a group |

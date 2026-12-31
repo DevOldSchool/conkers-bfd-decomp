@@ -24,8 +24,8 @@ void tasks_init(void) {
     bzero(&gEventScripts, 0xC);
     event_counters_reset();
     gCameraSceneReturnYaw = 999.0f;
-    D_800D2E41 = 0xA;
-    D_800D2E42 = 6;
+    gTaskInitByte0 = 0xA;
+    gTaskInitByte1 = 6;
     gEventInterpreterFrame = 0;
     gSavingDisabled = 0;
 }

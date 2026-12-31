@@ -7,5 +7,5 @@
  */
 
 void text_reset_level_state(void) {
-    D_800CBD4C = 0;
+    gTextLevelResetByte = 0;
 }

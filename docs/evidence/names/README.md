@@ -289,7 +289,7 @@
 | Bot state shared with event scripts, waiting for review | [Script operands, match commands and the skill table in game_B4080.c](bot_script_state_names.md) |
 | Camera modes, effect cleanup and tuning defaults, waiting for review | [The camera update and view calls, three effect and cutscene hooks, and the default for a named define](camera_effect_entry_points_names.md) |
 | Level and controller initialization hooks, waiting for review | [Player masks, controller channels, level loading and per-frame calls](level_and_serial_hooks_names.md) |
-| Level, menu and player input resets, waiting for review | [Width adjustment, text state, idle ticks and Z movement](level_and_title_resets_names.md) |
+| Level, menu and player input resets, waiting for review | [Width adjustment, text and task state, idle ticks and Z movement](level_and_title_resets_names.md) |
 | Unread tables and a directional light preset, waiting for review | [Tables identified by their contents, including one exceptional tangent sample](unused_table_values_names.md) |
 | HUD and menu drawing and texture IDs, waiting for review | [Width measurement, display lists and texture IDs in screen and scene draws](runtime_texture_ids_names.md) |
 | ROM offsets and physical matrix addresses, waiting for review | [DMA sources, spawn prefixes, resource banks and RSP matrix commands](rom_and_physical_addresses_names.md) |
