@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[placed_objects_load](../../../src/game/game_30E90.c) copies the [type defaults](../../../src/game/data/game_data_800A26C0.c), clearing bit 3 of flags70. The type selects the same model from bank 03. The row count follows that bank and does not imply a bounds check in the loader. placed_object_fit_radius measures scaled vertices and uses the three counts to distinguish the dimension cases.
+[placed_objects_load](../../../src/game/placed_object_loading.c) copies the [type defaults](../../../src/game/data/game_data_800A26C0.c), clearing bit 3 of flags70. The type selects the same model from bank 03. The row count follows that bank and does not imply a bounds check in the loader. placed_object_fit_radius measures scaled vertices and uses the three counts to distinguish the dimension cases.
 
 Each [behavior row](../../../src/game/data/game_data_80088C90.c) has an update, a contact callback and an all-actors flag. The updates in [rows 22 and 55](../../../src/game/game_142560.c) and [row 71](../../../src/game/game_143870.c) all return immediately. Only row 22 has a separate address check in placed_objects_init.
 

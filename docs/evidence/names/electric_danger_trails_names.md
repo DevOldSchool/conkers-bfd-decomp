@@ -6,7 +6,7 @@ These US names await review.
 
 ## From the zone to the timer
 
-[zone_create_electric_danger](../../../src/game/game_40490.c) stores
+[zone_create_electric_danger](../../../src/game/zone_effect_setup.c) stores
 the zone, its area, the leaf at its center and a clear flag byte in
 16 bytes after a timed effect. The [tick and event tables](../../../src/game/game_1765E0.c)
 select slots 0x44 and 0x2F.

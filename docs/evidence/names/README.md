@@ -5,6 +5,7 @@
 | Read this for | Page |
 | --- | --- |
 | Names from the SDK and from ROM strings, and how the others were found | this page |
+| Current GAME files, their previous stems and call sites | [GAME source file names](game_source_files.md) |
 | Functions and globals named from what the code does | [Function names](function_names.md) |
 | Functions that belong to one level | [Level functions](level_functions.md) |
 | Functions and globals of the engine systems, waiting for review | [System names](system_names.md) |

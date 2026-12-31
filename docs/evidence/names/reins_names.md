@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[actor_start_effect_reins](../../../src/game/game_179F30.c) checks for Dino Arena. The [reins controller](../../../src/game/game_1DF510.c) pairs the initiating actor with actor key 1. State 1 requires the latter to be attached to joint 1 of the former. Changing state destroys the old pieces and builds the held or loose set.
+[actor_start_effect_reins](../../../src/game/game_179F30.c) checks for Dino Arena. The [reins controller](../../../src/game/reins.c) pairs the initiating actor with actor key 1. State 1 requires the latter to be attached to joint 1 of the former. Changing state destroys the old pieces and builds the held or loose set.
 
 Each call copies 0x38 bytes to offset 0x10 in the [rope](../../../src/game/effects/holtenrope.c). The width at 0x30 is 5. The radius at 0x38 sets the limit for the sag calculation. The two floats after it are gain and stiffness. The extra 0x30 bytes at 0x150 hold two 0x14 byte anchors, the controller address and a slot byte. The joint resolver and the [free callback](../../../src/game/game_1DFE00.c) read those same fields. The resolver sets both wait bits when either matrix array is missing. Once matrices are available it rejects an inactive actor or a stale key and otherwise clears the bit for the end it resolves.
 

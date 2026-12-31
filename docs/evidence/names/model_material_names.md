@@ -32,7 +32,7 @@ and post-draw callbacks separately. The [pair hook](../../../src/game/game_20431
 uses the alpha byte at 0x43. The [combined hook](../../../src/game/game_127060.c)
 calls both helpers in sequence. Its existing void declaration and the
 two void single-binding callbacks stay as found even though the
-callback tables use a cursor result. The [projection initializer](../../../src/game/game_3F820.c)
+callback tables use a cursor result. The [projection initializer](../../../src/game/projection_footsteps_and_sparks.c)
 uses half the viewport width and height as its orthographic limits.
 
 | Was | Name | Evidence |

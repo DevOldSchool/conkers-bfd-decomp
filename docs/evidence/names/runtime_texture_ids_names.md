@@ -14,7 +14,7 @@ Use the [runtime texture catalog](../../../scripts/texture_catalog.py)
 to look up a resource and check its stored and decoded bytes. The
 [menu draws](../../../src/game/game_215960.c) also supply the tile
 counts and the sequence for the larger images. The numbers on the
-sky tiles use the [draw loop's](../../../src/game/game_13D350.c)
+sky tiles use the [draw loop's](../../../src/game/sky_render.c)
 zero-based indices. Scene selection 1 puts face 2 at 0x162B with
 twelve tiles per column. Pausing in the Harbour keeps exactly the
 six positions where the return trip can replace those tiles.

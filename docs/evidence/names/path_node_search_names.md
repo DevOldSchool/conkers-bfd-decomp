@@ -10,7 +10,7 @@ See the [node loader and searches](../../../src/game/game_B3020.c),
 
 ## Reading the node graph
 
-The caller in `game_34F20.c` passes `gLevel`. The first header
+The caller in `level_start.c` passes `gLevel`. The first header
 halfword is the node count. The [navigation variants](../data-layout/us_navigation_variants.md)
 document the independent check for readers of the second halfword.
 The stored field name in the asset format stays the same.

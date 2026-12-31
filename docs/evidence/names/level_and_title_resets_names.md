@@ -31,13 +31,13 @@ of the earlier routine. No in-game execution of that path is claimed.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_15044370` | `collision_reset_actor_width_offset` | [level_load](../../../src/game/game_34F20.c) calls the reset at 0x15007DC8 just after `ground_sprites_reset`. The corresponding ECTS calls are at 0x15006D10 and 0x15006D18. The reset also immediately follows `matrix_translate_local` in both builds. |
+| `func_15044370` | `collision_reset_actor_width_offset` | [level_load](../../../src/game/level_start.c) calls the reset at 0x15007DC8 just after `ground_sprites_reset`. The corresponding ECTS calls are at 0x15006D10 and 0x15006D18. The reset also immediately follows `matrix_translate_local` in both builds. |
 | `D_800CBD9C` | `gActorCollisionWidthOffset` | The US store at 0x15044374 clears a word. Its ECTS counterpart at 0x150403D4 clears 0x800B393C. The load at 0x15040748 supplies a signed addition to actor width before doubling the result for the horizontal box dimensions. |
 
 ## Text state
 
-[Level loading](../../../src/game/game_34F20.c) calls the
-[reset](../../../src/game/game_42DC0.c) after lip sync and before
+[Level loading](../../../src/game/level_start.c) calls the
+[reset](../../../src/game/text_level_reset.c) after lip sync and before
 the actor joint chains. The call at 0x15007FE4 sets the frame tick
 count to two in its delay slot. The [debug and ECTS builds](../../beta-evidence.md)
 do the same at 0x15007F4C and 0x15006F40.
@@ -61,8 +61,8 @@ pointer. The icon phase and control code kept their input values.
 ## Task initialization and level loads
 
 The [main loop](../../../src/game/entrypoint.c) calls
-[`game_start_at_level`](../../../src/game/game_34F20.c) for level changes
-1, 2 and 5. Its call at 0x15007AF8 runs [`tasks_init`](../../../src/game/game_44C40.c)
+[`game_start_at_level`](../../../src/game/level_start.c) for level changes
+1, 2 and 5. Its call at 0x15007AF8 runs [`tasks_init`](../../../src/game/task_and_zone_setup.c)
 before the loop falls through to `level_load`. Change 3 goes straight to
 `level_load`. Change 4 skips both calls.
 
@@ -112,7 +112,7 @@ the menu changes state and clears the counter.
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `D_8008FE24` | `gMenuIdleTicks` | The store at 0x151DEDCC sits between the cutscene test and the `gMenuTicks < 0x546` skip check. The corresponding ECTS store at 0x151C4A1C clears 0x80077168. The earlier menu loop adds frame ticks there while the controller is idle. |
-| `func_151E562C` | `menu_reset_on_level_load` | [Level loading](../../../src/game/game_34F20.c) calls this before deciding whether to open the wipe. It clears the same byte as `menu_start_title`, and only if the byte is nonzero. |
+| `func_151E562C` | `menu_reset_on_level_load` | [Level loading](../../../src/game/level_start.c) calls this before deciding whether to open the wipe. It clears the same byte as `menu_start_title`, and only if the byte is nonzero. |
 
 ## Z input
 

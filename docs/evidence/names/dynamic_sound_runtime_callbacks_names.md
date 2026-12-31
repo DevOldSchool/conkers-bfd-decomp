@@ -8,7 +8,7 @@ These US names await review.
 
 ## Random intervals
 
-[The intro sources](../../../src/game/game_3E620.c) and [the action marker](../../../src/game/game_182C30.c) provide the call sites. The water test uses the first actor regardless of which of the three sound sources is updating. The dynamic record update passes addresses of the active flag, volume, pan, cents, effect mix and sample in that order. The second random choice writes the record's first halfword directly.
+[The intro sources](../../../src/game/level_init_horror_intro.c) and [the action marker](../../../src/game/game_182C30.c) provide the call sites. The water test uses the first actor regardless of which of the three sound sources is updating. The dynamic record update passes addresses of the active flag, volume, pan, cents, effect mix and sample in that order. The second random choice writes the record's first halfword directly.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

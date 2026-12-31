@@ -45,7 +45,7 @@ script 0x83 offset 0x64. The caption uses stage plus one.
 A missing script state or a result of zero clears the amount.
 One or two selects that many thirds. 255 adds 100.
 
-[Caption creation](../../../src/game/game_FD1D0.c) selects
+[Caption creation](../../../src/game/captions.c) selects
 draw slot 3 and event slot 1. The [draw handler](../../../src/game/game_204310.c)
 reads a 16-byte payload through the pointer at 0x48. The actor
 key is a byte at payload offset four, followed by the amount

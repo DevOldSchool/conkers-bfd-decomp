@@ -39,7 +39,7 @@ with a matching bus index and section zero.
 [The start routine](../../../src/main/init_EB00.c) passes the
 adjusted mix and selected bus as arguments six and seven of
 [`sndp_play_sound`](../../../lib/libultrare/src/libultrare/audio/n_sndplayer.c).
-The high bit of the mix survives saturation. [Lift Tunnel setup](../../../src/game/game_3E7E0.c)
+The high bit of the mix survives saturation. [Lift Tunnel setup](../../../src/game/level_init_lift_tunnel.c)
 sets the offset to 16. [The zone reader](../../../src/game/game_CDE80.c)
 can set it from a zone word. The bus is restored to 1 at the end of
 the mode 4 release or when replacing a cutscene selection of 3.

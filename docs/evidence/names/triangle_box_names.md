@@ -6,7 +6,7 @@ These US names await review.
 
 The [C wrapper and setters](../../../src/game/game_76710.c)
 and [box test](../../../src/game/game_D7980.s) share the same
-scratch values. The [callers](../../../src/game/game_2DF70.c)
+scratch values. The [callers](../../../src/game/level_geometry.c)
 pass `BoxTriangleVertices`, nine words containing the three
 XYZ triples relative to the box center. One checks for zero
 and another assigns the result to `rejected`.
@@ -38,7 +38,7 @@ In `collision_compute_triangle_plane` the edges are vertex
 zero minus vertex one and vertex zero minus vertex two, in
 that order. For a point on the plane, X times x plus Y times y
 plus Z times z equals the dot product. Compare the
-[height calculation](../../../src/game/game_36680.c), the
+[height calculation](../../../src/game/zone_lights_and_ground_sprites.c), the
 [normal with reversed sign](../../../src/game/game_111A00.c)
 and the [actor calculation](../../../src/game/game_83300.c)
 that uses only the change in height. The

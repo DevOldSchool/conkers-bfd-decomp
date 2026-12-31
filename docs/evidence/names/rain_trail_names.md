@@ -59,9 +59,9 @@ These flags are in the word at packet offset 0x80.
 
 ## Spray trails
 
-The [diameter constructor](../../../src/game/game_360A0.c),
-[Windmill](../../../src/game/game_3BA70.c) and
-[Dog Fish](../../../src/game/game_3C740.c) all supply the same
+The [diameter constructor](../../../src/game/spray_emitter_diameter.c),
+[Windmill](../../../src/game/level_effect_defaults.c) and
+[Dog Fish](../../../src/game/level_init_dog_fish.c) all supply the same
 sequence of values. The first two angles and their ranges take
 eight bytes. Six floats give the start and the displacement.
 One random fraction scales all three components of that displacement.

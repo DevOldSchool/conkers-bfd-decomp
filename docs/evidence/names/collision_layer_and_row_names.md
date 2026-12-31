@@ -4,14 +4,14 @@
 
 These US names await review.
 
-The [triangle reader](../../../src/game/game_2DF70.c) writes through
+The [triangle reader](../../../src/game/level_geometry.c) writes through
 pointers selected by [the layer switch](../../../src/game/game_D0F20.s).
 [Level construction](../../../src/game/game_305D0.c) uses layers 0 and 1
 for level lists and layer 2 for placed objects. The fourth slot is allocated
 in the tables. These names make no assumption about its use.
 
 The [view update](../../../src/game/game_13BB20.c) chooses a leaf with
-integer camera coordinates. Compare the [stream indexer](../../../src/game/game_45880.s)
+integer camera coordinates. Compare the [stream indexer](../../../src/game/visibility_row_index.s)
 and the [row decoder](../../../src/game/game_D36C0.s) to distinguish the
 compressed stream from the row starts and decoding tree.
 

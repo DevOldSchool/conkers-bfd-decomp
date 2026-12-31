@@ -36,7 +36,7 @@ override normal selection. The selector checks the sequence is
 below 33.
 
 Follow the request byte from
-[setup](../../../src/game/game_43B20.c) and
+[setup](../../../src/game/respawn_points_and_idle_reset.c) and
 [command 0x69](../../../src/game/game_C4DC0.c).
 The look check adds a candidate in phase 2 once its count reaches
 four. It compares squared distance strictly against 1,000,000.

@@ -20,9 +20,9 @@ on the evidence of that comparison alone.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800DC63A` | `gModelResourceUsersEnd` | [model_resources_reset](../../../src/game/game_39750.c) clears 233 halfwords from 0x800DC468, stopping at this address. |
+| `D_800DC63A` | `gModelResourceUsersEnd` | [model_resources_reset](../../../src/game/zone_model_and_sprite_spawns.c) clears 233 halfwords from 0x800DC468, stopping at this address. |
 | `D_800DCD23` | `gAmbientLightColorEnd` | [light_get_ambient_at](../../../src/game/game_18A8F0.c) scales the three bytes at 0x800DCD20 when no ambient zone covers the point. This is the address after blue. |
-| `D_800E0964` | `gEmissionPointUsersEnd` | [level_reset_effect_state](../../../src/game/game_3BA70.c) stops after clearing 20 bytes starting at 0x800E0950. |
+| `D_800E0964` | `gEmissionPointUsersEnd` | [level_reset_effect_state](../../../src/game/level_effect_defaults.c) stops after clearing 20 bytes starting at 0x800E0950. |
 
 ## Emitter cooldowns
 
@@ -46,5 +46,5 @@ the frame buffer index, with the first slot at index zero.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800BE9CC` | `gDisplayListBuffer1` | [display_list_alloc](../../../src/game/game_43330.c) puts the second display list at `gDisplayLists[1]`. [game_update_message](../../../src/game/game_45B80.c) frees element zero and then the pointer four bytes later at this address. |
-| `D_800C3E84` | `gActorMatrixBuffer1` | [actor_matrices_alloc](../../../src/game/game_322B0.c) allocates two buffers of 64 bytes per matrix. The second store goes four bytes past `gActorMatrices`. [actor_matrices_begin_frame](../../../src/game/game_58F80.c) reads the array by frame index. |
+| `D_800BE9CC` | `gDisplayListBuffer1` | [display_list_alloc](../../../src/game/display_list_allocation.c) puts the second display list at `gDisplayLists[1]`. [game_update_message](../../../src/game/game_main_loop.c) frees element zero and then the pointer four bytes later at this address. |
+| `D_800C3E84` | `gActorMatrixBuffer1` | [actor_matrices_alloc](../../../src/game/detached_parts_and_actor_matrices.c) allocates two buffers of 64 bytes per matrix. The second store goes four bytes past `gActorMatrices`. [actor_matrices_begin_frame](../../../src/game/game_58F80.c) reads the array by frame index. |

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Layout setup](../../../src/game/game_476D0.c)
+[Layout setup](../../../src/game/view_render_setup.c)
 halves each dimension and locates the four edges about
 the center. The bounds flag records whether those edges
 fit before clamping. The two base scales feed
@@ -21,7 +21,7 @@ zoomed sprite scales take the projection scale.
 The camera varies it while
 [adjusting the near plane](../../../src/game/camera/camera_camera.c).
 
-[The plane update](../../../src/game/game_476D0.c)
+[The plane update](../../../src/game/view_render_setup.c)
 uses half of each current angle. The X components
 of the left and right normals have opposite signs,
 as do the Y components of the top and bottom normals.

@@ -9,7 +9,7 @@ those uses.
 
 ## Reading the handler table
 
-The [loader](../../../src/game/game_30E90.c) reads the callback word
+The [loader](../../../src/game/placed_object_loading.c) reads the callback word
 at offset 0x14 of the placement record. Values below 0xFFFF index the
 [table at 0x80088C90](../../../src/game/data/game_data_80088C90.c).
 The loader copies the update pointer, contact pointer and
@@ -37,7 +37,7 @@ command](../../../src/game/game_CBDB0.c) can replace the handler
 during play. A placement count only describes the initial records.
 
 Slot numbers below are decimal. Level-specific names also use the
-level passed to the [placement loader](../../../src/game/game_34F20.c).
+level passed to the [placement loader](../../../src/game/level_start.c).
 For example, slots 46 and 47 occur in the front end, and the clock
 and pendulum updates read story time and drive the swinging angle,
 respectively.
@@ -199,7 +199,7 @@ Two packed words hold command indices and animation state separately.
 
 ## Wave surfaces
 
-The [bank initializer](../../../src/game/game_362B0.c) maps a
+The [bank initializer](../../../src/game/wave_surface_banks.c) maps a
 bank to a preset. The [simulation and mesh updater](../../../src/game/game_1AFC80.c)
 both use the bank to find the samples. The preset selects a placement,
 which can differ from the bank number. The mesh clamps the second
@@ -220,7 +220,7 @@ sample index at 39 so interpolation at the far end stays inside the bank.
 
 ## Scene groups and pickup effects
 
-The [group loader](../../../src/game/game_447B0.c) reads child 4
+The [group loader](../../../src/game/player_and_scene_setup.c) reads child 4
 after the placements. It adds the number of bank 0B placements to the
 child 2 references. This lets the [group operations](../../../src/game/game_B4080.c)
 and [update loop](../../../src/game/game_13F9D0.c) use the combined

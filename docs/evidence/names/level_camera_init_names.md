@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[camera_init](../../../src/game/game_32740.c) passes the view to the [dispatch function](../../../src/game/game_32F10.c). The byte at 0x0E of the scene header selects a row. Row 0 skips initialization by the level. This table has 27 entries. The separate camera update selector follows at 0x0F.
+[camera_init](../../../src/game/camera_setup.c) passes the view to the [dispatch function](../../../src/game/level_camera_callbacks.c). The byte at 0x0E of the scene header selects a row. Row 0 skips initialization by the level. This table has 27 entries. The separate camera update selector follows at 0x0F.
 
 The [level survey](level_functions.md#callback-tables) identified the rows used by the 67 US scene headers. A check of the reconstructed u8_0E fields finds no selection of rows 18, 19, 20 or 26. Their names describe the settings each applies. Rows 18 through 20 choose distance presets 1, 2 and 3 respectively. All three enable mask 0xF and select angle preset 1. Row 26 enables only bits 0 and 2, starts at distance preset 2 and sets bit 0x4000, which enables the actor depth test when the movement mode allows it.
 

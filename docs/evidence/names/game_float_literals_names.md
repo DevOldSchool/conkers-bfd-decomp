@@ -14,7 +14,7 @@ No additional storage is defined.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800959D0` | `gPlacedGroundMinY` | 0x150048E0 loads −10000 for the minimum Y passed to `collision_query_ground_in_range` by [placed_objects_init](../../../src/game/game_30E90.c). |
+| `D_800959D0` | `gPlacedGroundMinY` | 0x150048E0 loads −10000 for the minimum Y passed to `collision_query_ground_in_range` by [placed_objects_init](../../../src/game/placed_object_loading.c). |
 | `D_800959D4` | `gPlacedGroundMaxY` | 0x150048F4 loads 20000 for the maximum Y in the same call. |
 | `D_80098928` | `gDetachedPartSpinRetention` | 0x1503ED1C loads 0.4 into the smaller scale. [detached_parts_bounce](../../../src/game/game_6B320.c) multiplies the Y spin by it. |
 | `D_8009892C` | `gDetachedPartHorizontalRetention` | 0x1503ED40 supplies 0.8 to scale X and Z velocity in the same bounce. |

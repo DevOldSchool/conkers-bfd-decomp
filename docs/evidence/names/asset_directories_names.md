@@ -48,9 +48,9 @@ pass used by asset_load_relocated handles zero sizes separately.
 
 ## Reading into a caller buffer
 
-[Spawn loading](../../../src/game/game_43D00.c) uses the
+[Spawn loading](../../../src/game/spawn_data.c) uses the
 size query before allocation, then passes the address just
-past the prefix to the reader. [Ground sprites](../../../src/game/game_36680.c)
+past the prefix to the reader. [Ground sprites](../../../src/game/zone_lights_and_ground_sprites.c)
 pass the choice array and its size. The final transfer length
 rounds up to a multiple of 16, so the limit alone does not
 describe the number of bytes transferred.

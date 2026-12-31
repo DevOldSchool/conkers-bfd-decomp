@@ -5,7 +5,7 @@
 These US names await review.
 
 [Level model loading](../../../src/game/game_305D0.c) and
-[sky setup](../../../src/game/game_2DF70.c) both keep pointers for later
+[sky setup](../../../src/game/level_geometry.c) both keep pointers for later
 rendering work. The two tables are independent. The model slot number
 indexes the first one. The selected kind of sky decides what the second
 pointer addresses.
@@ -22,9 +22,9 @@ the C callers.
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `D_800B0E20` | `gLevelModelSecondaryRegions` | The loader adds the model base to a nonzero offset at +8, then saves the result by slot alongside the vertices and display lists. The [model evidence](../data-layout/us_unreferenced_model_normals.md) traces this second header pair and distinguishes the four saved pointers from their target data. |
-| `D_800DBE80` | `gSkyData` | [Sky selection](../../../src/game/game_13D350.c) frees the old allocation and loads folder 0xD into this pointer or generates a table of points there. The face renderer indexes tile bytes and [the gradient renderer](../../../src/game/game_FECC0.c) uses it as an image. |
+| `D_800DBE80` | `gSkyData` | [Sky selection](../../../src/game/sky_render.c) frees the old allocation and loads folder 0xD into this pointer or generates a table of points there. The face renderer indexes tile bytes and [the gradient renderer](../../../src/game/game_FECC0.c) uses it as an image. |
 | `D_800D35E8` | `gVisibilityVertexTests` | The [visibility pass](../../../src/game/game_D2570.s) advances by four bytes per loaded vertex. It writes the sign of X, the side-plane result and the in-front result at offsets zero through two. Triangles read all three tests for each corner. |
-| `D_800D3670` | `gVisibilityFarClipLimit` | Both [initial setup](../../../src/game/game_2D540.c) and [a clip plane change](../../../src/game/game_138520.c) store 100 minus the far distance. The assembly loads the result into $f29 and sets OUT_FAR for a coordinate at or below that limit. |
+| `D_800D3670` | `gVisibilityFarClipLimit` | Both [initial setup](../../../src/game/level_music_and_views.c) and [a clip plane change](../../../src/game/game_138520.c) store 100 minus the far distance. The assembly loads the result into $f29 and sets OUT_FAR for a coordinate at or below that limit. |
 
 ## Drawing visible geometry
 
@@ -41,7 +41,7 @@ the C callers.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_80095CC4` | `gGroundSpritePairDefaults` | The [constant data](../../../src/game/data/game_data_80095BE0.c) holds one byte for each of the 15 slots, all set to two. The [type initializer](../../../src/game/game_36680.c) reads the byte even when it skips texture setup. |
+| `D_80095CC4` | `gGroundSpritePairDefaults` | The [constant data](../../../src/game/data/game_data_80095BE0.c) holds one byte for each of the 15 slots, all set to two. The [type initializer](../../../src/game/zone_lights_and_ground_sprites.c) reads the byte even when it skips texture setup. |
 | `D_800DDC20` | `gGroundSpriteSlotPairs` | The same initializer writes the slot default to both bytes in its row. The texture ID goes into gGroundSpriteTextureIds separately. The later use of this pair is unknown. |
 | `D_8008CBF4` | `gParticleSquareUnusedValues` | [Square scatter](../../../src/game/game_19A8B0.c) copies three floats into a local beside the size ranges and palette. The copy goes unread. The code uses a literal 143 for the base size. |
 | `func_15161238` | `light_entry_passes_filter` | The [light unit](../../../src/game/effects/light.c) rejects a zero first word, a byte of 0xFF at +4 or the excluded entry itself. No caller establishes what those two fields mean. |

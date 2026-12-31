@@ -42,7 +42,7 @@ zone through the pointer at 0x31C.
 
 ## Level changes
 
-[Level changes](../../../src/game/game_49BE0.c) clear the saved
+[Level changes](../../../src/game/level_change_request.c) clear the saved
 count before the switch. Only the two copying arms preserve it.
 The [actor setup](../../../src/game/game_AEB40.c) reads the saved
 halfword for a player index other than 255.

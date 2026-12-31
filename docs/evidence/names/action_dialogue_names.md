@@ -29,7 +29,7 @@ of the actor buttons.
 
 ## Availability and selection
 
-The [indexer](../../../src/game/game_439B0.c) can reach byte 8 for
+The [indexer](../../../src/game/action_dialogue_setup.c) can reach byte 8 for
 nonempty entries 0x40 through 0x42. The original allocation size is
 [unresolved](../matching/done_declaration_fixes.md). The eight-byte
 declaration and the clear length are unchanged. The separate known

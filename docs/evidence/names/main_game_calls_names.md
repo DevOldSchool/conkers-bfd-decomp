@@ -24,7 +24,7 @@ the same instructions. The names refer to the existing GAME bodies.
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `func_85007830` | `game_main` | The [body](../../../src/game/entrypoint.c) at 0x15007830 is the [main thread](../../../src/main/init_1050.c) call at 0x80001404 after initialization. |
-| `func_85015FBC` | `views_set_layouts_main` | The [body](../../../src/game/game_433F0.c) at 0x15015FBC is `views_set_layouts`. The main map also lists its GAME address. The `_main` name selects the main call at 0x80003A68, which passes the screen width and height from [video setup](../../../src/main/init_39C0.c). |
+| `func_85015FBC` | `views_set_layouts_main` | The [body](../../../src/game/multiplayer_view_layouts.c) at 0x15015FBC is `views_set_layouts`. The main map also lists its GAME address. The `_main` name selects the main call at 0x80003A68, which passes the screen width and height from [video setup](../../../src/main/init_39C0.c). |
 | `func_85042D50` | `hud_init_layouts` | The [body](../../../src/game/game_70200.c) at 0x15042D50 clears the HUD layout head. [Temporary memory cleanup](../../../src/main/init_3C40.c) calls it at 0x80004334. |
 | `func_8515FDA0` | `colour_framebuffer_run_effects` | The [body](../../../src/game/effects/colourframebuffer.c) at 0x1515FDA0 takes the completed framebuffer from [the graphics scheduler](../../../src/main/init_49E0.c) at 0x8000505C. |
 
@@ -36,4 +36,4 @@ the same instructions. The names refer to the existing GAME bodies.
 | `func_850C851C` | `texture_swings_set_target` | The [body](../../../src/game/game_F5800.c) at 0x150C851C sets the target for the texture swings. [The music update](../../../src/main/init_B1B0.c) passes the cue value minus one at 0x8000BC98. |
 | `func_8510F8CC` | `material_get_kind` | The [body](../../../src/game/game_13BB20.c) at 0x1510F8CC returns the low five bits of the material. [Surface sound selection](../../../src/main/init_EB00.c) calls it at 0x80011ECC. |
 | `func_8502B9B4` | `asset_get_path_load_size` | The [body](../../../src/game/game_57FA0.c) at 0x1502B9B4 walks an asset path to get its load size. [Audio setup](../../../src/main/init_8180.c) asks for the size of path 0x17, 0 at 0x8000824C. |
-| `func_85016170` | `mp3_init_playback` | The [body](../../../src/game/game_43620.c) at 0x15016170 clears the playback state and allocates buffers from the heap passed by [voice setup](../../../src/main/init_12560.c) at 0x80012590. |
+| `func_85016170` | `mp3_init_playback` | The [body](../../../src/game/mp3_playback_init.c) at 0x15016170 clears the playback state and allocates buffers from the heap passed by [voice setup](../../../src/main/init_12560.c) at 0x80012590. |

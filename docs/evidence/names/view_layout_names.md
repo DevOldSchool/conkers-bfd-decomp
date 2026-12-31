@@ -4,10 +4,10 @@
 
 These US names await review.
 
-[Startup](../../../src/game/game_34F20.c)
-selects the view count. [The layout builder](../../../src/game/game_433F0.c)
+[Startup](../../../src/game/level_start.c)
+selects the view count. [The layout builder](../../../src/game/multiplayer_view_layouts.c)
 sets the last player index and fills the size and center arrays.
-[View setup](../../../src/game/game_476D0.c) allocates an
+[View setup](../../../src/game/view_render_setup.c) allocates an
 additional full layout for split screens. The player index
 and the last index in the renderer occupy different words.
 
@@ -59,7 +59,7 @@ by 32. The outputs stay together in the original
 The [main display list](../../../src/main/data/main_data_8002C930.c)
 is shared with GAME. Each frame starts with two segment commands,
 a call to that list, a depth-buffer command and a viewport command.
-[The loop](../../../src/game/game_45B80.c)
+[The loop](../../../src/game/game_main_loop.c)
 and [graphics task setup](../../../src/game/game_49D30.c)
 consume the pending flags separately.
 

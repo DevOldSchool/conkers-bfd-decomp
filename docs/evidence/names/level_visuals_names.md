@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [Cog Land initializer](../../../src/game/game_3CE80.c) copies the current lighting after making the ropes and placing the emitters. Each copy widens a byte to a float. These names describe the source and time of the copies. No direct C reader establishes a later use.
+The [Cog Land initializer](../../../src/game/level_init_cog_land.c) copies the current lighting after making the ropes and placing the emitters. Each copy widens a byte to a float. These names describe the source and time of the copies. No direct C reader establishes a later use.
 
 Timer expiry callback 1 reads the [drip payload](../../../src/game/game_1C0840.c) immediately after the 0x28-byte timer. The emitter has three signed coordinates, an impact height and a mode. Mode 1 requests a ripple on impact, while mode 2 also makes the falling sprite but skips the ripple. A height of -10000 overrides the mode and places the impact 200 units below the start.
 

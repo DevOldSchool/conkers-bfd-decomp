@@ -39,7 +39,7 @@ command type at the call. Both functions score `CURRENT (0)`. The other
 
 ## Column advance in func_15110CFC
 
-In [game_13D350.c](../../../src/game/game_13D350.c), the branch at
+In [sky_render.c](../../../src/game/sky_render.c), the branch at
 `0x15111230` skips drawing a tile and jumps to `0x15111660`. The image load
 still precedes the check. Moving the column advance into the loop update
 lets the skip use `continue` without missing any of the three increments.
@@ -326,7 +326,7 @@ Any row with either flag remains a candidate, even with a score of zero.
 | [`func_1510D0EC`](../../../src/game/game_139FC0.c#L187) | R17, NOTE | 15 | 35 | The real 0x3F request test has the same register difference as an aligned read length. |
 | [`func_1510D404`](../../../src/game/game_139FC0.c#L285) | R17, NOTE | 7 | 661 | Capturing only the new upper bound changes the result even with the sentinel check. |
 | [`func_1510E950`](../../../src/game/game_13BB20.c#L96) | R17, NOTE | 7 | 1633 | Using the free word for the upper bound changes the generated code, as does keeping the scale there. |
-| [`func_15110CFC`](../../../src/game/game_13D350.c#L320) | Matched | 9 | 0 | Advance the loop on an out-of-range row after loading the image and before writing vertices. |
+| [`func_15110CFC`](../../../src/game/sky_render.c#L321) | Matched | 9 | 0 | Advance the loop on an out-of-range row after loading the image and before writing vertices. |
 | [`func_15114A1C`](../../../src/game/game_13F9D0.c#L788) | R17, NOTE | 2 | 2537 | Freeing and clearing through a vertex slot still changes the code on the two paths. |
 | [`func_1511B51C`](../../../src/game/game_1483E0.c#L217) | Matched | 17 | 0 | Separate the stationary path and the acceleration path. Keep the stop test in the bounce path. |
 | [`func_15120158`](../../../src/game/game_14D110.c#L275) | NOTE | 11 | 2349 | Keeping the yaw comparison within the mode branch still changes the shared exit at `0x15120570`. |

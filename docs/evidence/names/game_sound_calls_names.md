@@ -16,7 +16,7 @@ pass a handle, volume, pitch, two control values, three coordinates and
 the near and far distances. For example, the [flamethrower sound
 callbacks](../../../src/game/effects/characterflamethrower.c) call the
 first entry at 0x15198D28 and 0x1519C054. The [start of the game
-frame](../../../src/game/game_45B80.c) calls the second at 0x150190F0.
+frame](../../../src/game/game_main_loop.c) calls the second at 0x150190F0.
 
 ## Sound sources and listeners
 

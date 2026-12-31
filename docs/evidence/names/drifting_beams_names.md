@@ -10,7 +10,7 @@ use the same header but different payloads.
 
 ## Dino Arena
 
-[Dino Arena setup](../../../src/game/game_3D2E0.c) starts
+[Dino Arena setup](../../../src/game/level_init_dino_arena.c) starts
 two timers. Only the second has tick 23 and the eight byte
 payload. The [texture speed setter](../../../src/game/game_F5800.c)
 shares its input with the rate setter. The

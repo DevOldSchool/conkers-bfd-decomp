@@ -5,7 +5,7 @@
 These US names await review.
 
 The [bank 1 loader](../../../src/game/game_6A3D0.c) and
-[batch builder](../../../src/game/game_2DF70.c) use different units.
+[batch builder](../../../src/game/level_geometry.c) use different units.
 Vertices occupy 16 bytes. A batch holds a vertex pointer, a vertex
 count and a matrix index. A triangle holds three byte offsets from
 the model vertex base. The [platform code](../../../src/game/game_58F80.c)
@@ -27,7 +27,7 @@ triangle index. The maintained assembly keeps its address labels.
 
 ## Vertex color
 
-The [ramp code](../../../src/game/game_48B10.c) selects the
+The [ramp code](../../../src/game/actor_vertex_colors.c) selects the
 active representation and frame at the offsets of representationIndex
 and representationVertices in [Actor](../../../include/types.h).
 The [texture update](../../../src/game/game_83300.c) passes four

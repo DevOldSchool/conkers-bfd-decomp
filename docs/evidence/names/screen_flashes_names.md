@@ -41,7 +41,7 @@ fifth argument of effect_create.
 
 ## Cutscene bands
 
-[The draw order](../../../src/game/game_45B80.c)
+[The draw order](../../../src/game/game_main_loop.c)
 places these bands after the flares and white overlay.
 The upper and lower edges use entries 12 and 13 of
 the shared texture table. A null pointer or zero progress

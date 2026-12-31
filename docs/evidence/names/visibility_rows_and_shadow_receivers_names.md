@@ -4,8 +4,8 @@
 
 These US names await review.
 
-The [visibility loader](../../../src/game/game_2DF70.c) passes a stream
-and its codebook to the assembly in [game_45880.s](../../../src/game/game_45880.s).
+The [visibility loader](../../../src/game/level_geometry.c) passes a stream
+and its codebook to the assembly in [visibility_row_index.s](../../../src/game/visibility_row_index.s).
 The stream, row starts and decode tree reappear together in
 [visibility_decode_row](../../../src/game/game_D36C0.s).
 

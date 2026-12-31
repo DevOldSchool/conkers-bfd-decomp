@@ -144,7 +144,7 @@ words, `research/scan_neighbours.txt`). For 3512:
   arithmetic, so no base constant just below the ID was found either. The
   nearest constants are five `li` of 3500 (`0x15018748`, `0x151185BC`,
   `0x15118610`, `0x1511C230`, `0x1511C31C`); in the C sources they read as a
-  store to the global `D_8002AC64` (`src/game/game_45B80.c:45`) and the
+  store to the global `D_8002AC64` (`src/game/game_main_loop.c:45`) and the
   second half of the sound-range argument pair `0x5DC, 0xDAC`
   (`src/game/game_144C70.c:442`, `game_1483E0.c:590`), not as resource
   bases.

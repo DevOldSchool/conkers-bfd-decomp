@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The zone tables](../../../src/game/game_40490.c)
+[The zone tables](../../../src/game/zone_effect_setup.c)
 have two routes to scatter effects. Type 3 subtype 4 chooses a
 callback with the word at zone offset 0x18. Type 18 takes its
 preset from the low byte of the next word. Its options preserve

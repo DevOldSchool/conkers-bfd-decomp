@@ -31,7 +31,7 @@ passed to effect_release_slots.
 [Haybot](../../../src/game/game_DF930.c) and
 [the joint 25 effect](../../../src/game/game_E0F60.c) choose random
 colours and individual speeds. For the walls,
-[barn_arena_create_sparking_walls](../../../src/game/game_3F820.c)
+[barn_arena_create_sparking_walls](../../../src/game/projection_footsteps_and_sparks.c)
 prepares three rows of ten possible points. The timed update skips
 points with a zero component. The sprite uses the texture table in
 [game_data_80090150.c](../../../src/game/data/game_data_80090150.c).

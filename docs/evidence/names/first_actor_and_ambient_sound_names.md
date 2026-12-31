@@ -14,7 +14,7 @@ The [Actor fields](../../../include/types.h) start at gActors (0x800CC2D0). The 
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800CC26E` | `gActorResetViewMode` | [actors_reset](../../../src/game/game_43760.c) saves gPlayerState.viewMode in this byte for modes 2, 3 and 4 and writes zero for every other value. Its later use is unknown. |
+| `D_800CC26E` | `gActorResetViewMode` | [actors_reset](../../../src/game/actor_reset.c) saves gPlayerState.viewMode in this byte for modes 2, 3 and 4 and writes zero for every other value. Its later use is unknown. |
 
 ## Actor array
 

@@ -119,13 +119,13 @@ skips both the range write and the timer updates.
 
 ## Zone lights and the spark model
 
-The [zone light table](../../../src/game/game_36680.c)
+The [zone light table](../../../src/game/zone_lights_and_ground_sprites.c)
 passes the table index as the second argument. The constructors
 subtract the first slot of each group. The cycle rising and
 falling callbacks set and clear bit 0 of the placed object word
 and send beam events 0x24 and 0x25 even if lookup failed.
 
-The [spark model](../../../src/game/game_3F670.c) uses model
+The [spark model](../../../src/game/spark_light_model.c) uses model
 index 33 and writes an identity into each of two matrices.
 [Its callbacks](../../../src/game/game_F4B20.c) also use the
 identity and fetch alpha from the linked light. The fixed leaf

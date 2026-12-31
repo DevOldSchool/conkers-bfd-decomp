@@ -27,7 +27,7 @@ part, death and beam/quad code keep their addresses.
 
 | US entry | Name | Evidence |
 | --- | --- | --- |
-| `func_150045BC` | `placed_object_loader_noop` | Inside the group containing the load, mesh pointer cache and initialization in `game_30E90.c`. |
+| `func_150045BC` | `placed_object_loader_noop` | Inside the group containing the load, mesh pointer cache and initialization in `placed_object_loading.c`. |
 | `func_15040A4C` | `display_list_unassigned_noop` | Between geometry mode and microcode in `game_6D800.c`. None of the [256 slots](display_list_shadow_names.md) selects it. |
 | `func_15040D90` | `framebuffer_noop` | The first member of `game_6E240.c`, in the same contribution as both framebuffer square drawers. Saves only `a0`. |
 | `func_15044658` | `collision_triangle_noop` | Ends the group containing `actor_collide_with_triangles` and `collision_transform_triangle` in `game_71820.c`. |

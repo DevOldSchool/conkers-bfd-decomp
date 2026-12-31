@@ -692,7 +692,7 @@ s32 drifting_models_take_request(void);
 void electric_arc_chain_destroy_on_4a(s32, s32, u8);
 void electric_arc_chain_destroy_on_4b(s32, s32, u8);
 struct SkyGradientCommand *sky_draw_gradient(struct SkyGradientCommand *, s32, s32, s32, f32, s32, f32);
-/* Scene callbacks in game_32F10's table gLevelCameraInitCallbacks. */
+/* Scene callbacks in level_camera_callbacks's table gLevelCameraInitCallbacks. */
 void level_w1_cog_land_camera_init(struct CogLandCamera *);
 void level_the_windmill_camera_init(s32);
 void level_w1_dog_fish_camera_init(s32);
@@ -719,7 +719,7 @@ void level_wmp_raptor_camera_init(Camera *);
 void level_w1_inside_safe_camera_init(struct SafeAndNurseryCamera *);
 void level_w1_dog_fish_nursery_part1_camera_init(struct SafeAndNurseryCamera *);
 void camera_init_presets_0_and_2(struct Presets0And2Camera *);
-/* Scene initializers in game_3B920's table gLevelInitCallbacks. */
+/* Scene initializers in level_effect_setup's table gLevelInitCallbacks. */
 void level_w1_training_init(void);
 void level_the_windmill_init(void);
 void level_w1_bee_cavern_init(void);
@@ -757,7 +757,7 @@ void level_reset_event_zones_and_sound_cooldowns(void);
 void level_wmp_beach_init(void);
 void level_wmp_volcano_race_init(void);
 void level_wmp_main_war_init(void);
-/* Callbacks of other units in game_40490's object-type tables. */
+/* Callbacks of other units in zone_effect_setup's object-type tables. */
 s32 spray_emitter_create_across_diameter(struct SpraySource *);
 void zone_spawn_from_nine_models(void *, f32);
 void zone_spawn_dark_bobbing_sprites(Zone *, f32);

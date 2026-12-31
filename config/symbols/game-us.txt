@@ -4481,7 +4481,7 @@ shadow_intersect_zero_y = 0x15185C6C; // type:func
 shadow_is_nonpositive_y = 0x15185D5C; // type:func
 
 // Event script tables, zones and tasks. Evidence: docs/evidence/names/event_zone_task_names.md
-// Zone tests and warps: game_CDE80.c, game_44C40.c and game_1A0100.c.
+// Zone tests and warps: game_CDE80.c, task_and_zone_setup.c and game_1A0100.c.
 zone_compute_bounds = 0x15017FA4; // type:func
 zone_cache_rotation = 0x150A0D14; // type:func
 zone_apply_camera_flags = 0x150A104C; // type:func
@@ -10123,7 +10123,7 @@ gFlareInitResetByte = 0x800DDD61;
 gMenuTitleAndLevelResetByte = 0x800E0A8C;
 gMatchHudInactiveResetHalfword = 0x800E0C78;
 
-// text_reset_level_state in game_42DC0.c and tasks_init in game_44C40.c.
+// text_reset_level_state in text_level_reset.c and tasks_init in task_and_zone_setup.c.
 // See docs/evidence/names/level_and_title_resets_names.md.
 gTextLevelResetByte = 0x800CBD4C;
 gTaskInitByte0 = 0x800D2E41;

@@ -45,7 +45,7 @@ different declarations.
 
 ## Sounds
 
-[Scene setup](../../../src/game/game_35EC0.c) resets the
+[Scene setup](../../../src/game/debris_and_fade_reset.c) resets the
 target and finds actor 1. The collision sounds sit beside
 the two actor pointers and target in [the shared data](../../../src/game/data/game_data_80088720.c).
 Sound 105 is stored with the tracking code.

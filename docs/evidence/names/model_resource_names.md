@@ -131,7 +131,7 @@ uses its own geometry.
 
 ## View tint
 
-[views_reset_tint](../../../src/game/game_2DDF0.c) loads the
+[views_reset_tint](../../../src/game/view_tint_reset.c) loads the
 [presets](../../../src/game/data/game_data_800A2CD0.c) for four views.
 [Zone events](../../../src/game/game_CDE80.c) can provide another target.
 The [update](../../../src/game/game_139FC0.c) adds the positive adjustment
@@ -156,7 +156,7 @@ color. Both channels are capped at 127.
 
 Event case 9 in [game_CDE80.c](../../../src/game/game_CDE80.c)
 calls the [zone dispatcher](../../../src/game/game_18A8F0.c). Slot 1
-selects an ambient callback. The [cavern initializer](../../../src/game/game_3C3D0.c)
+selects an ambient callback. The [cavern initializer](../../../src/game/level_init_bronto_cavern.c)
 seeds its state. The bound of the empty test in slot 2 is unproved,
 so that entry keeps its address name. The hit names retain the observed
 codes. The numbers do not identify the cause of a hit. See also

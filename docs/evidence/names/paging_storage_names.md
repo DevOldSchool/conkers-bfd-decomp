@@ -11,8 +11,8 @@ These US names await review.
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `func_80001420` | `paging_clear_table` | The US expansion of clear_bootstrap_region. Zeros 4064 bytes starting at 0x80043B40, exactly 508 two-word records. |
-| `func_80001444` | `paging_reset_for_level` | [game_run_level](../../../src/game/game_45B80.c) calls 0x10001444 before preparing the frame. The routine invalidates TLB entries, clears the page records, marks pool pages free and invalidates the instruction cache. |
-| `func_800014C4` | `paging_resize_pool` | [Level loading](../../../src/game/game_34F20.c) calls 0x100014C4. It frees the existing pool and bitmap, passes the requested page count to 0x80005B04 and resets the records and free bits. |
+| `func_80001444` | `paging_reset_for_level` | [game_run_level](../../../src/game/game_main_loop.c) calls 0x10001444 before preparing the frame. The routine invalidates TLB entries, clears the page records, marks pool pages free and invalidates the instruction cache. |
+| `func_800014C4` | `paging_resize_pool` | [Level loading](../../../src/game/level_start.c) calls 0x100014C4. It frees the existing pool and bitmap, passes the requested page count to 0x80005B04 and resets the records and free bits. |
 
 ## Archive and workspace
 

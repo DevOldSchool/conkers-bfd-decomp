@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [zone callback](../../../src/game/game_40490.c) passes
+The [zone callback](../../../src/game/zone_effect_setup.c) passes
 a number of lives. Both [cutscene dispatchers](../../../src/game/game_50D80.c)
 pass one and variant 2. The [pickup handler](../../../src/game/game_1EBFD0.c)
 passes this byte to [player_set_stat](../../../src/game/game_B2220.c).

@@ -6,9 +6,9 @@ These US names await review.
 
 The [spawn path](../../../src/game/game_AEB40.c) sets a byte for actors with bit 0x800000. [The culling test](../../../src/game/game_58F80.c) checks that bit before calling visibility_cull_actor. [The index scan](../../../src/game/game_6CCB0.c) checks the same mask. The index identifies a candidate, with no claim that the actor is visible.
 
-[View lighting](../../../src/game/game_487D0.c) keeps a pitch and a yaw per view. The smoothing rate is 0.1 when camera word 0x698 is nonzero. Otherwise a nonzero snap word gives rate 1 and the default is 0.03. Pausing skips both the angle changes and the vector write.
+[View lighting](../../../src/game/view_light_direction.c) keeps a pitch and a yaw per view. The smoothing rate is 0.1 when camera word 0x698 is nonzero. Otherwise a nonzero snap word gives rate 1 and the default is 0.03. Pausing skips both the angle changes and the vector write.
 
-The [level load sequence](../../../src/game/game_34F20.c) resets vertex effects and morph caches. [Vertex effects](../../../src/game/game_1A48C0.c) share object buffers by ID. With the low two flag bits equal to one, six arguments fill the color wave. The [wave renderer](../../../src/game/game_D4450.s) at 0x150A7360 reads these as base and range pairs. The even bytes supply red, green and blue at vertex offsets 12 through 14. It multiplies the wave value by the odd bytes.
+The [level load sequence](../../../src/game/level_start.c) resets vertex effects and morph caches. [Vertex effects](../../../src/game/game_1A48C0.c) share object buffers by ID. With the low two flag bits equal to one, six arguments fill the color wave. The [wave renderer](../../../src/game/game_D4450.s) at 0x150A7360 reads these as base and range pairs. The even bytes supply red, green and blue at vertex offsets 12 through 14. It multiplies the wave value by the odd bytes.
 
 ## Actor culling candidates
 

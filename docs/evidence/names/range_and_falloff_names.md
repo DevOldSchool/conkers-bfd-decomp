@@ -24,7 +24,7 @@ right by two. With bit 0x1000 set, all selected fields must
 match. Without it, any selected field suffices. With none
 selected those modes give the last entry and no entry respectively.
 
-[Damage stage creation](../../../src/game/game_3F1F0.c)
+[Damage stage creation](../../../src/game/level_init_war.c)
 passes 0x11A0 with kind 3, subtype 0x15 and the stage index
 at 0x18. A hit supplies X, Z and the half width. A miss leaves
 the zeroed centre and sets the radius to 10.

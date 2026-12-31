@@ -37,7 +37,7 @@ operation and extra arguments in consecutive words.
 
 The [actor check](../../../src/game/game_CDE80.c) treats zero as a hit,
 including a plane crossing. The script query and the stationary point
-wrapper convert hits to one. The [bounds builder](../../../src/game/game_44C40.c)
+wrapper convert hits to one. The [bounds builder](../../../src/game/task_and_zone_setup.c)
 splits the always-tested mask from volumes that can share an overlap mask.
 A cached bound narrows the search. The hit mask records its result.
 

@@ -64,7 +64,7 @@ The names describe the geometry without assigning a material.
 
 ## W2 Lab
 
-[The level initializer](../../../src/game/game_3DF10.c) creates six
+[The level initializer](../../../src/game/level_init_lab.c) creates six
 models. For entries 0, 2 and 5 it also requests a mesh and a light.
 The [two swing paths](../../../src/game/game_11F890.c) start with the
 same values. Light update 22 follows the model tilt.

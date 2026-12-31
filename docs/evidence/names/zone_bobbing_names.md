@@ -4,14 +4,14 @@
 
 These US names await review.
 
-The [zone dispatch tables](../../../src/game/game_40490.c)
+The [zone dispatch tables](../../../src/game/zone_effect_setup.c)
 select by kind, then by subtype. The bobbing branch reads a
-third index. Each [spawner](../../../src/game/game_39750.c)
+third index. Each [spawner](../../../src/game/zone_model_and_sprite_spawns.c)
 multiplies the [volume](../../../src/game/game_16EE20.c)
 by the density and a constant. The loop runs while the result
 is strictly above 1. At an exact integer of 2 it tries once.
 
-The [sampler](../../../src/game/game_357F0.c) reads the low
+The [sampler](../../../src/game/zone_sampling.c) reads the low
 two bits of [kindAndShape](../../../include/types.h). A cylinder
 and a box use the base and the base plus the height. A sphere
 uses the centre plus or minus the radius, independent of the
@@ -59,7 +59,7 @@ their local payload. The names leave that word unspecified.
 
 ## Other zone callbacks
 
-The same [dispatch unit](../../../src/game/game_40490.c)
+The same [dispatch unit](../../../src/game/zone_effect_setup.c)
 contains the subtype wrappers and the weighted list insertion.
 The table for type 12 subtype 9 uses the index directly.
 

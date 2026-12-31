@@ -35,7 +35,7 @@ See the [second reader](../../../src/game/game_197F20.c).
 
 The [entry](../../../include/game_objects.h) caches the
 stick speed at 0x48. Timing and camera selection both read
-that byte. See the [late camera pass](../../../src/game/game_45B80.c)
+that byte. See the [late camera pass](../../../src/game/game_main_loop.c)
 and [lap display](../../../src/game/game_BC510.c).
 
 | Was | Name | Evidence |

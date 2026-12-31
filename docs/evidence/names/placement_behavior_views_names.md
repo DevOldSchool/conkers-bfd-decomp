@@ -5,7 +5,7 @@
 These US names await review.
 
 The [behavior table](../../../src/game/data/game_data_80088C90.c)
-has 89 rows. [Level loading](../../../src/game/game_30E90.c) and
+has 89 rows. [Level loading](../../../src/game/placed_object_loading.c) and
 [the event command](../../../src/game/game_CBDB0.c) copy the update
 and contact pointers and the contact scope into the placement. The
 declaration names follow the 82 update and five contact functions.

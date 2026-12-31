@@ -32,7 +32,7 @@ sets it. The random value from 170 to 255 goes to the beam's alpha.
 
 ## Origins from zones
 
-[Zone type 3, entry 16](../../../src/game/game_40490.c) writes the
+[Zone type 3, entry 16](../../../src/game/zone_effect_setup.c) writes the
 two pointers as separate symbols. Start callback 1 reads them through
 one array. The declarations preserve both views of the same addresses.
 

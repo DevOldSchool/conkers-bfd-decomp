@@ -253,8 +253,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_14EE80 | 0x8 | 0x4 | 0x800A3430 | pool (func_15121C00) | `3C8EFA35` (0.017453292); extern read until 2026-12-24. The zero words `0x800A3428` and `0x800A342C` between the two ranges are read by no code and are not placed |
 | game_13F9D0 | 0x0 | 0x8 | 0x800A2F50 | pool (func_15112520) | `42652EE0 3DCCCCCD` (57.295776, 0.1; [record](game_13f9d0_float_constants.md)); the unit's whole placement until 2026-12-24 |
 | game_13F9D0 | 0x8 | 0x4 | 0x800A2F60 | pool (func_1511473C) | `43360B61` (182.04445); extern read until 2026-12-24. The zero words `0x800A2F58` and `0x800A2F5C` between the two ranges are read by no code and are not placed |
-| game_3F820 | 0x0 | 0x4 | 0x80096560 | pool (func_15012370) | `469C4000` (20000.0); extern read until 2026-12-24 |
-| game_3F820 | 0x4 | 0x4 | 0x80096570 | pool (func_150124A0) | `3F7851EC` (0.97; [record](game_3f820_float_constant.md)); the unit's whole placement until 2026-12-24. The zero words `0x80096564`..`0x8009656C` between the two ranges are read by no code and are not placed |
+| projection_footsteps_and_sparks | 0x0 | 0x4 | 0x80096560 | pool (func_15012370) | `469C4000` (20000.0); extern read until 2026-12-24 |
+| projection_footsteps_and_sparks | 0x4 | 0x4 | 0x80096570 | pool (func_150124A0) | `3F7851EC` (0.97; [record](game_3f820_float_constant.md)); the unit's whole placement until 2026-12-24. The zero words `0x80096564`..`0x8009656C` between the two ranges are read by no code and are not placed |
 
 The blood table hashes are SHA-256
 `d321edfcf0ef657c343364be6b03428e24a84df3a377f3acee9bfa8fee19b509` and
@@ -501,7 +501,7 @@ keep their runtime addresses.
   `0.02745098f` and `-0.3f`, the unit's object `.rodata` is the contiguous ROM range
   0x80098918..0x8009892F and is mapped as one section
   ([record](game_6b320_float_constants.md)).
-- **game_39750 (round-25):** the round-23 split (`.rodata.39750_0` and
+- **zone_model_and_sprite_spawns (round-25):** the round-23 split (`.rodata.39750_0` and
   `.rodata.39750_1c`) is retired. Once `func_1500C2F0`, `func_1500C8D0` and
   `func_1500DE88` use literals, the unit's object `.rodata` is the whole ROM
   range 0x800960F0..0x800961C3 in order, so it is mapped as one INFO section
@@ -850,7 +850,7 @@ byte.
   `.rodata` is one contiguous 0x114 payload, including the zero alignment word 0x800A6DC4 before the double `-90.0`, and
   the unit returned to a single whole-object placement (see [record](game_197f20_float_constants.md)).
 
-- **game_13D350 (no longer split, round-45):** its `func_151108C4` switch table and literals at
+- **sky_render (no longer split, round-45):** its `func_151108C4` switch table and literals at
   0x800A2E00..0x800A2F1F were separated from the `func_15111858` pool at 0x800A2F24 and the `func_15111AF4` switch
   table at 0x800A2F30 by the word 0x800A2F20 (`469C4000`, 20000.0) of `func_15110CFC`. Once that function matched with
   the literal `20000.0f`, the object `.rodata` is one contiguous 0x148 payload and the unit returned to a single
@@ -915,7 +915,7 @@ byte.
   0x800A331C, and the unit returned to a single whole-object placement, checked per object; no link has run on it
   yet (see [record](game_1483e0_jump_table.md)).
 
-- **game_40490 (no longer split, 2026-12-24):** its ranges at 0x80096580, 0x800965E4, 0x80096630 and 0x80096688
+- **zone_effect_setup (no longer split, 2026-12-24):** its ranges at 0x80096580, 0x800965E4, 0x80096630 and 0x80096688
   were separated by 18 words at 0x80096640 that six of its functions read through externs, and one more extern
   word followed at 0x800966B4 (`func_150151D4`). Written as literals, with the two `arg0->unk_20` reads of
   `func_150142EC` written directly, they leave every function's code as it was; the object `.rodata` is one
@@ -1033,7 +1033,7 @@ byte.
   alignment padding, read by no code, and are not placed. Checked per object; no link has run on it yet (see
   [record](game_13f9d0_float_constants.md)).
 
-- **game_3F820 (split, 2026-12-24):** the unit's extern float became a literal: `20000.0f` of `func_15012370`
+- **projection_footsteps_and_sparks (split, 2026-12-24):** the unit's extern float became a literal: `20000.0f` of `func_15012370`
   (0x80096560), its first function. No other reference code names the word and the function's code is unchanged.
   The object's `.rodata` is two words in one run: the new one and the `0.97f` of `func_150124A0`, the unit's last
   function, which the unit owned at 0x80096570. In the ROM twelve zero bytes stand between the two and both

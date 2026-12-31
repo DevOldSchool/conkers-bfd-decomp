@@ -8,7 +8,7 @@ These US names await review.
 
 ## Level paths
 
-Follow the pointer in [game_3E460.c](../../../src/game/game_3E460.c) and [game_120860.c](../../../src/game/game_120860.c). Trace the callback from [game_3DB30.c](../../../src/game/game_3DB30.c) through the [bullet hit path](../../../src/game/game_1EF500.c) to [game_117D90.c](../../../src/game/game_117D90.c).
+Follow the pointer in [level_init_haunted_house.c](../../../src/game/level_init_haunted_house.c) and [game_120860.c](../../../src/game/game_120860.c). Trace the callback from [level_init_outside_molehole.c](../../../src/game/level_init_outside_molehole.c) through the [bullet hit path](../../../src/game/game_1EF500.c) to [game_117D90.c](../../../src/game/game_117D90.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ In [game_147C70.c](../../../src/game/game_147C70.c) the phase advances by its st
 
 ## Empty hooks
 
-[The frame path](../../../src/game/game_45B80.c) and the placed object branches establish the calls into [game_14D0D0.c](../../../src/game/game_14D0D0.c). They do not establish what the hooks once drew.
+[The frame path](../../../src/game/game_main_loop.c) and the placed object branches establish the calls into [game_14D0D0.c](../../../src/game/game_14D0D0.c). They do not establish what the hooks once drew.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

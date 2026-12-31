@@ -49,7 +49,7 @@ independently checks the loader, consumer and asset ID table
 by address. Entry 447 is absent from this table.
 
 The 20 entries contain 1,963 points in total. The
-[initialisation loop](../../../src/game/game_3BA70.c)
+[initialisation loop](../../../src/game/level_effect_defaults.c)
 clears 20 user counts. A release at zero is a no-op.
 
 | Was | Name | Evidence |

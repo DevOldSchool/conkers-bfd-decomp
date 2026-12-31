@@ -41,7 +41,7 @@ The animation frame has two vectors, accounting for the
 ## Display state
 
 [Level draw](../../../src/game/game_138B40.c)
-and [the frame loop](../../../src/game/game_45B80.c)
+and [the frame loop](../../../src/game/game_main_loop.c)
 take the same buffer index. The camera indexes the fixed
 matrix by view as well. The LookAt vectors are written
 before the optional rotation and stretch. See also

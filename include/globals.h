@@ -404,7 +404,7 @@ extern void (*gLineEmitterEmitCallbacks[])(void *, Vec3f *, Vec3f *, Vec3f *, Ve
 /* src/game/game_121A20.c */
 extern ParticleChoices gDriftingModelChoices[];
 
-/* src/game/game_13D350.c */
+/* src/game/sky_render.c */
 extern s32 *gSkyFaceBases[];
 
 /* src/game/game_13F9D0.c */
@@ -622,7 +622,7 @@ extern s32 (*gFollowTrailUpdateCallbacks[])(void *);
 extern void (*gFollowTrailEventCallbacks[])(void *, s32, u8);
 extern s32 (*gFollowTrailChecks[])(void *);
 
-/* src/game/game_205C90.c */
+/* src/game/rumble_effects.c */
 extern void (*gRumbleEffectUpdateCallbacks[])(void *);
 
 /* src/game/game_2062D0.c */
@@ -646,27 +646,27 @@ extern s8 gSaveRequest;
 extern MatchSettings *gMatchSettings;
 extern u8 gSaveScanning;
 
-/* src/game/game_35D20.c */
+/* src/game/effect_reset_callbacks.c */
 extern void (*gEffectResetCallback1)(void);
 extern void (*gEffectResetCallback2)(void);
 
-/* src/game/game_36680.c */
+/* src/game/zone_lights_and_ground_sprites.c */
 extern const f32 *gGroundSpritePatterns[];
 
-/* src/game/game_3B920.c */
+/* src/game/level_effect_setup.c */
 extern void (*gLevelInitCallbacks[])(void);
 
-/* src/game/game_40490.c */
+/* src/game/zone_effect_setup.c */
 extern void (*gZoneInitCallbacks[])(Zone *, void *);
 extern s32 (*gZoneType12Callbacks[])(Zone *);
 extern s32 (*gZoneType3Callbacks[])(Zone *);
 extern s32 (*gZoneType12EffectCallbacks[])(Zone *);
 extern void (*gElectricZoneMakers[])(void);
 
-/* src/game/game_48B10.c */
+/* src/game/actor_vertex_colors.c */
 extern const ColorRgb *gVertexColorRamps[];
 
-/* src/game/game_48FD0.c */
+/* src/game/controller_rumble_and_saves.c */
 extern u8 gPlayerPads[4];
 extern u8 gEepromProbeResult;
 

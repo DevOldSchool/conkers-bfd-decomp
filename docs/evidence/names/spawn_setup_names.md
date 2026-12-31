@@ -4,8 +4,8 @@
 
 These US names await review.
 
-[Level loading](../../../src/game/game_34F20.c) supplies
-the level number to [spawn setup](../../../src/game/game_43D00.c).
+[Level loading](../../../src/game/level_start.c) supplies
+the level number to [spawn setup](../../../src/game/spawn_data.c).
 The fixed records occupy 0xF0 bytes in the default case and
 0x300 bytes for the eight listed multiplayer levels. At 48
 bytes per [record](../../../include/types.h) those prefixes

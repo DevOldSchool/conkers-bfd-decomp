@@ -169,7 +169,7 @@ lateral motion and a damping factor.
 
 ## Pending shots
 
-The [frame loop](../../../src/game/game_45B80.c) calls the
+The [frame loop](../../../src/game/game_main_loop.c) calls the
 [actor pass](../../../src/game/game_90840.c) once when work is pending.
 Bit 1 casts from the view, 4 and 8 trace the two joint configurations,
 and 2 processes the weapon action. Both views of the request byte

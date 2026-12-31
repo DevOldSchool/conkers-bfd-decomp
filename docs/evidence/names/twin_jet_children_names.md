@@ -72,7 +72,7 @@ fields in the shape.
 
 ## Underside beam
 
-[The single beam](../../../src/game/game_3E890.c)
+[The single beam](../../../src/game/level_init_throne_room.c)
 uses the same motion settings and vertex and update slots.
 [Its controller](../../../src/game/game_122B60.c)
 sets the scale targets to 4 and 8. The child has no

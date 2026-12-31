@@ -6,7 +6,7 @@ These US names await review.
 
 ## Creating a caption
 
-The [constructor](../../../src/game/game_FD1D0.c) copies a 0x28-byte
+The [constructor](../../../src/game/captions.c) copies a 0x28-byte
 initializer just after the [timed effect](../../../include/game_effects.h).
 The caption ID at the start of that block is compared with the first
 payload byte of event 0x51. The separate event key is passed to

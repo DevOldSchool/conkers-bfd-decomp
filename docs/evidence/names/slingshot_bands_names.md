@@ -51,7 +51,7 @@ The hand supplies color to the separate band geometry.
 
 ## Overlapping addresses
 
-Compare the stores in [game_32200.c](../../../src/game/game_32200.c)
+Compare the stores in [slingshot_band_init.c](../../../src/game/slingshot_band_init.c)
 with the signed halfword loads and stores in the updater. These
 views of memory overlap. The renderer returns before writing a
 position for any positive actor index. The extra pointers are not

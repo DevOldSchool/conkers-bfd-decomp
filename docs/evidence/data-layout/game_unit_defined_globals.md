@@ -164,7 +164,7 @@ the reviewed address and compares the complete unit with the ROM.
 
 | Unit | `.bss` | Globals | Statics | Gap |
 | --- | --- | --- | --- | --- |
-| `game_45B80` | `0x800BE5E0`, `0x34` bytes | `D_800BE5E0` (`u8`) | `func_15019F20`: `history` (`f32[10]`) at `0x800BE5E8`, `accumulated` (`u32`) at `0x800BE610` | 7 bytes at `0x800BE5E1` |
+| `game_main_loop` | `0x800BE5E0`, `0x34` bytes | `D_800BE5E0` (`u8`) | `func_15019F20`: `history` (`f32[10]`) at `0x800BE5E8`, `accumulated` (`u32`) at `0x800BE610` | 7 bytes at `0x800BE5E1` |
 | `game_157840` | `0x800DC1F0`, `0x10` bytes | `gCameraTargetScreenX`, `gCameraTargetScreenY`, `gCameraTargetDepth` (`f32`) | `func_1512AD54`: `height_offset` (`f32`) at `0x800DC1FC` | none |
 
 `game_157840` needs the three globals defined in the unit as well: alone, the
@@ -187,7 +187,7 @@ by the next directly referenced label.
 | Global | Size | Type | Units | Extent evidence |
 | --- | ---: | --- | --- | --- |
 | `D_800BE3D8` | 4 | `s8[4]` | `game_33990` | `func_15007778` stores `-1` to four bytes; `D_800BE3DC` (`s16`) follows. |
-| `D_800BE5E0` | 1 | `u8` | `game_45B80` | `func_150186D0` and `func_15019F20` access it with `sb`/`lbu` only; see [below](#entries-with-statics). |
+| `D_800BE5E0` | 1 | `u8` | `game_main_loop` | `func_150186D0` and `func_15019F20` access it with `sb`/`lbu` only; see [below](#entries-with-statics). |
 | `D_800C3600` | 56 | `CameraPacket` | `game_49D30` | `func_15020EC4` fills the record from offset 0 to the float at 0x34 and passes its address to `func_1512D560`; `D_800C3638` is the next referenced label. |
 | `D_800C3FE8` | 12 | `f32[3]` | `game_64120` | `func_1503A830` copies three floats into it from `D_800C3FD0` and passes its address to `func_150379DC`, which fills three floats; `D_800C3FF4` (`s16`) is the next referenced label. |
 | `D_800D2F60` | 80 | `s32[20]` | `game_C8950` | `func_1509BE40` and `func_1509BFB0` store a descriptor, a first argument and `count` further words; `D_800D2FB0` is the next referenced label. |
@@ -203,7 +203,7 @@ Every address the US code forms with a `lui` and a 16-bit displacement (also
 through one `addiu`), and every word of the GAME data and of the three code
 images, was searched for the ranges below.
 
-`game_45B80`, `0x800BE5E0`-`0x800BE613`. Apart from the `u8` at the start only
+`game_main_loop`, `0x800BE5E0`-`0x800BE613`. Apart from the `u8` at the start only
 `func_15019F20` refers to any of these bytes, and no data word points there.
 
 | Object | Address | References |

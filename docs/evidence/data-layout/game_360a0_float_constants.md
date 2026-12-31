@@ -21,6 +21,6 @@ differently); as literals the function is `CURRENT (0)`.
 The generated `game_360A0.o` has 0x20 bytes of `.rodata`: the six constants in load order and 8 zero alignment
 bytes, with no data relocations. `config/game/us-rodata.ld` maps it as an INFO section at `0x80095B40` with a
 0x20 extent assertion and a 0x18 payload; `config/data/us.json` records the owner. The informational alignment
-bytes cover `0x80095B58..0x80095B5F`, which are zero in ROM. `game_36680.c` declares `u8` arrays at
+bytes cover `0x80095B58..0x80095B5F`, which are zero in ROM. `zone_lights_and_ground_sprites.c` declares `u8` arrays at
 `D_80095B48`/`D_80095B4C`/`D_80095B50` for indexed byte reads; those references resolve by address and are
 unaffected by this mapping. No reference assembly, compiler flag or verifier change is involved.

@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[Level reset](../../../src/game/game_3B920.c) clears two independent
-rocket callbacks. [Tank Factory](../../../src/game/game_3DB60.c)
-installs the step test. [Canyon](../../../src/game/game_3DC30.c)
+[Level reset](../../../src/game/level_effect_setup.c) clears two independent
+rocket callbacks. [Tank Factory](../../../src/game/level_init_tank_factory.c)
+installs the step test. [Canyon](../../../src/game/level_init_warboss_canyon_and_machine_gun_nest.c)
 installs the impact handler. The
 [rocket update and hit paths](../../../src/game/game_1ED0F0.c)
 establish their different arguments and return conventions.

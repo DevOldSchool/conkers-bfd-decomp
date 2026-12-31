@@ -64,10 +64,10 @@ flat stream whose decoded size (5,632 or 8,064 bytes) covers at least one
 
 ## Bank 0D: backdrop tile formats
 
-`func_15000AD0` (`src/game/game_2DF70.c`, matched) handles scene header
+`func_15000AD0` (`src/game/level_geometry.c`, matched) handles scene header
 backdrop mode 4: it loads `[0x0D, selection]` into `D_800DBE80`
 (`0x15000BE4`) and preloads 360 (`0x168`) tile textures
-`*D_800891BC[selection] + i`. `func_1511172C` (`src/game/game_13D350.c`,
+`*D_800891BC[selection] + i`. `func_1511172C` (`src/game/sky_render.c`,
 `0x15111834`) reloads it when the selection changes. Each of the seven entries
 decodes to exactly 360 bytes.
 

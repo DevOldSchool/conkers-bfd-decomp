@@ -25,6 +25,6 @@ The generated `game_357F0.o` has 0x30 bytes of `.rodata`: the nine constants in 
 with no data relocations. `config/game/us-rodata.ld` maps it as an INFO section at `0x80095B10` with a 0x30 extent
 assertion and a 0x24 payload; `config/data/us.json` records the owner. The ROM words `0x80095B34..0x80095B3F` are also
 zero, and `0x80095B40` starts the [game_360A0 descriptor constants](game_360a0_float_constants.md). The preceding
-[game_34F20 switch table](game_34f20_jump_table.md) ends at `0x80095B04`. `func_15009A38` in `game_36680.c` reads bytes
+[game_34F20 switch table](game_34f20_jump_table.md) ends at `0x80095B04`. `func_15009A38` in `zone_lights_and_ground_sprites.c` reads bytes
 through the absolute base `D_80095B27[arg1]`; that is an index base for a table after this pool, not a reference to
 these literals, and it is unaffected. No reference assembly, compiler flag or verifier change is involved.

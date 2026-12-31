@@ -46,7 +46,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_2DF70.c"
+      "source": "src/game/level_geometry.c"
     },
     {
       "boundary_evidence": {
@@ -391,7 +391,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_32F10.c"
+      "source": "src/game/level_camera_callbacks.c"
     },
     {
       "boundary_evidence": {
@@ -413,7 +413,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_32F60.c"
+      "source": "src/game/camera_init_cog_land_and_windmill.c"
     },
     {
       "boundary_evidence": {
@@ -434,7 +434,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_32FB0.c"
+      "source": "src/game/camera_init_dog_fish.c"
     },
     {
       "boundary_evidence": {
@@ -455,7 +455,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_32FC0.c"
+      "source": "src/game/camera_init_tank_factory.c"
     },
     {
       "boundary_evidence": {
@@ -476,7 +476,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_33000.c"
+      "source": "src/game/camera_init_barn_outside.c"
     },
     {
       "boundary_evidence": {
@@ -497,7 +497,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_33010.c"
+      "source": "src/game/camera_init_dino_arena.c"
     },
     {
       "boundary_evidence": {
@@ -518,7 +518,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_33020.c"
+      "source": "src/game/camera_init_barn_inside.c"
     },
     {
       "boundary_evidence": {
@@ -539,7 +539,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_33080.c"
+      "source": "src/game/camera_init_heist.c"
     },
     {
       "boundary_evidence": {
@@ -560,7 +560,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_330E0.c"
+      "source": "src/game/camera_init_tunnels.c"
     },
     {
       "boundary_evidence": {
@@ -582,7 +582,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_33130.c"
+      "source": "src/game/camera_init_tank_and_canyon.c"
     },
     {
       "boundary_evidence": {
@@ -603,7 +603,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_331B0.c"
+      "source": "src/game/camera_init_war.c"
     },
     {
       "boundary_evidence": {
@@ -625,7 +625,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_33210.c"
+      "source": "src/game/camera_init_poo_cabin_and_warboss.c"
     },
     {
       "boundary_evidence": {
@@ -646,7 +646,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_33260.c"
+      "source": "src/game/camera_init_arena.c"
     },
     {
       "boundary_evidence": {
@@ -667,7 +667,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_332E0.c"
+      "source": "src/game/camera_init_volcano_race.c"
     },
     {
       "boundary_evidence": {
@@ -689,7 +689,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_33320.c"
+      "source": "src/game/camera_init_training_and_distance_reset.c"
     },
     {
       "boundary_evidence": {
@@ -710,7 +710,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_33390.c"
+      "source": "src/game/camera_init_distance_2_angle_1.c"
     },
     {
       "boundary_evidence": {
@@ -731,7 +731,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_333D0.c"
+      "source": "src/game/camera_init_distance_3_angle_1.c"
     },
     {
       "boundary_evidence": {
@@ -752,7 +752,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_33410.c"
+      "source": "src/game/camera_init_u_bend.c"
     },
     {
       "boundary_evidence": {
@@ -773,7 +773,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_33450.c"
+      "source": "src/game/camera_init_horror_intro.c"
     },
     {
       "boundary_evidence": {
@@ -794,7 +794,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_33460.c"
+      "source": "src/game/camera_init_raptor.c"
     },
     {
       "boundary_evidence": {
@@ -815,7 +815,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3D6F0.c"
+      "source": "src/game/level_init_volcano_race.c"
     },
     {
       "boundary_evidence": {
@@ -836,7 +836,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3D770.c"
+      "source": "src/game/level_init_rock_solid.c"
     },
     {
       "boundary_evidence": {
@@ -857,7 +857,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3DB30.c"
+      "source": "src/game/level_init_outside_molehole.c"
     },
     {
       "boundary_evidence": {
@@ -878,7 +878,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3DB50.c"
+      "source": "src/game/level_init_slot_7.c"
     },
     {
       "boundary_evidence": {
@@ -899,7 +899,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3DB60.c"
+      "source": "src/game/level_init_tank_factory.c"
     },
     {
       "boundary_evidence": {
@@ -920,7 +920,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3DB80.c"
+      "source": "src/game/zone_green_vapor.c"
     },
     {
       "boundary_evidence": {
@@ -941,7 +941,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3E5A0.c"
+      "source": "src/game/level_init_haunted_outhouse.c"
     },
     {
       "boundary_evidence": {
@@ -962,7 +962,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3E7E0.c"
+      "source": "src/game/level_init_lift_tunnel.c"
     },
     {
       "boundary_evidence": {
@@ -983,7 +983,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3E810.c"
+      "source": "src/game/level_init_bank_entrance.c"
     },
     {
       "boundary_evidence": {
@@ -1004,7 +1004,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3F0F0.c"
+      "source": "src/game/level_init_heist.c"
     },
     {
       "boundary_evidence": {
@@ -1025,7 +1025,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3F3D0.c"
+      "source": "src/game/ambient_bright_red_flicker.c"
     },
     {
       "boundary_evidence": {
@@ -1046,7 +1046,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3F450.c"
+      "source": "src/game/ambient_dim_red_flicker.c"
     },
     {
       "boundary_evidence": {
@@ -1067,7 +1067,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3F4D0.c"
+      "source": "src/game/zone_smoke_vent.c"
     },
     {
       "boundary_evidence": {
@@ -1088,7 +1088,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3FBD0.c"
+      "source": "src/game/level_default_liquid.c"
     },
     {
       "boundary_evidence": {
@@ -1109,7 +1109,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3FC20.c"
+      "source": "src/game/level_effect_reset_hook.c"
     },
     {
       "boundary_evidence": {
@@ -1130,7 +1130,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3FC30.c"
+      "source": "src/game/vertex_effect_reset.c"
     },
     {
       "boundary_evidence": {
@@ -1151,7 +1151,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_32720.c"
+      "source": "src/game/actor_cull_reset.c"
     },
     {
       "boundary_evidence": {
@@ -1172,7 +1172,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_33620.c"
+      "source": "src/game/camera_init_presets_0_and_2.c"
     },
     {
       "boundary_evidence": {
@@ -1193,7 +1193,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_35CF0.c"
+      "source": "src/game/ground_fire_reset.c"
     },
     {
       "boundary_evidence": {
@@ -1214,7 +1214,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_35E80.c"
+      "source": "src/game/particle_emitter_reset.c"
     },
     {
       "boundary_evidence": {
@@ -1235,7 +1235,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_36280.c"
+      "source": "src/game/model_morph_reset.c"
     },
     {
       "boundary_evidence": {
@@ -1529,7 +1529,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_34ED0.c"
+      "source": "src/game/game_bss_clear.c"
     },
     {
       "boundary_evidence": {
@@ -1613,7 +1613,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_43820.c"
+      "source": "src/game/player_size_reset.c"
     },
     {
       "boundary_evidence": {
@@ -1697,7 +1697,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_36600.c"
+      "source": "src/game/flare_init.c"
     },
     {
       "boundary_evidence": {
@@ -1718,7 +1718,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3C6C0.c"
+      "source": "src/game/level_init_bronto_throat.c"
     },
     {
       "boundary_evidence": {
@@ -1760,7 +1760,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_32200.c"
+      "source": "src/game/slingshot_band_init.c"
     },
     {
       "boundary_evidence": {
@@ -1781,7 +1781,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_323E0.c"
+      "source": "src/game/model_resource_tables.c"
     },
     {
       "boundary_evidence": {
@@ -1823,7 +1823,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_39690.c"
+      "source": "src/game/flock_reset.c"
     },
     {
       "boundary_evidence": {
@@ -1844,7 +1844,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_43760.c"
+      "source": "src/game/actor_reset.c"
     },
     {
       "boundary_evidence": {
@@ -1887,7 +1887,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_323B0.c"
+      "source": "src/game/actor_attachment_reset.c"
     },
     {
       "boundary_evidence": {
@@ -1932,7 +1932,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_36040.c"
+      "source": "src/game/buga_ground_init.c"
     },
     {
       "boundary_evidence": {
@@ -1977,7 +1977,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3F120.c"
+      "source": "src/game/level_init_beach_and_volcano_race.c"
     },
     {
       "boundary_evidence": {
@@ -1999,7 +1999,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_322B0.c"
+      "source": "src/game/detached_parts_and_actor_matrices.c"
     },
     {
       "boundary_evidence": {
@@ -2021,7 +2021,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3F560.c"
+      "source": "src/game/switched_light_and_body_drip.c"
     },
     {
       "boundary_evidence": {
@@ -2066,7 +2066,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3EFB0.c"
+      "source": "src/game/level_init_frontend.c"
     },
     {
       "boundary_evidence": {
@@ -2110,7 +2110,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_334C0.c"
+      "source": "src/game/camera_init_safe_and_nursery.c"
     },
     {
       "boundary_evidence": {
@@ -2132,7 +2132,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_35D20.c"
+      "source": "src/game/effect_reset_callbacks.c"
     },
     {
       "boundary_evidence": {
@@ -2154,7 +2154,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_439B0.c"
+      "source": "src/game/action_dialogue_setup.c"
     },
     {
       "boundary_evidence": {
@@ -2176,7 +2176,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_35EC0.c"
+      "source": "src/game/debris_and_fade_reset.c"
     },
     {
       "boundary_evidence": {
@@ -2198,7 +2198,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_44A90.c"
+      "source": "src/game/hud_reset.c"
     },
     {
       "boundary_evidence": {
@@ -2220,7 +2220,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3F1F0.c"
+      "source": "src/game/level_init_war.c"
     },
     {
       "boundary_evidence": {
@@ -2266,7 +2266,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3D9A0.c"
+      "source": "src/game/level_init_harbour_and_boiler_room.c"
     },
     {
       "boundary_evidence": {
@@ -2289,7 +2289,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3C230.c"
+      "source": "src/game/level_init_barn_arena.c"
     },
     {
       "boundary_evidence": {
@@ -2335,7 +2335,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_43B20.c"
+      "source": "src/game/respawn_points_and_idle_reset.c"
     },
     {
       "boundary_evidence": {
@@ -2379,7 +2379,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3D5C0.c"
+      "source": "src/game/level_init_poo_cabin.c"
     },
     {
       "boundary_evidence": {
@@ -2421,7 +2421,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3E460.c"
+      "source": "src/game/level_init_haunted_house.c"
     },
     {
       "boundary_evidence": {
@@ -2442,7 +2442,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_43620.c"
+      "source": "src/game/mp3_playback_init.c"
     },
     {
       "boundary_evidence": {
@@ -2484,7 +2484,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3B920.c"
+      "source": "src/game/level_effect_setup.c"
     },
     {
       "boundary_evidence": {
@@ -2547,7 +2547,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_2DDF0.c"
+      "source": "src/game/view_tint_reset.c"
     },
     {
       "boundary_evidence": {
@@ -2568,7 +2568,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3F670.c"
+      "source": "src/game/spark_light_model.c"
     },
     {
       "boundary_evidence": {
@@ -2589,7 +2589,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3E620.c"
+      "source": "src/game/level_init_horror_intro.c"
     },
     {
       "boundary_evidence": {
@@ -2610,7 +2610,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_360A0.c"
+      "source": "src/game/spray_emitter_diameter.c"
     },
     {
       "boundary_evidence": {
@@ -2652,7 +2652,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_32490.c"
+      "source": "src/game/target_points.c"
     },
     {
       "boundary_evidence": {
@@ -2694,7 +2694,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3C3D0.c"
+      "source": "src/game/level_init_bronto_cavern.c"
     },
     {
       "boundary_evidence": {
@@ -2716,7 +2716,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3D780.c"
+      "source": "src/game/level_init_poo_boss_and_u_bend.c"
     },
     {
       "boundary_evidence": {
@@ -2738,7 +2738,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_433F0.c"
+      "source": "src/game/multiplayer_view_layouts.c"
     },
     {
       "boundary_evidence": {
@@ -2760,7 +2760,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3BFE0.c"
+      "source": "src/game/level_init_barn_outside.c"
     },
     {
       "boundary_evidence": {
@@ -2783,7 +2783,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3DC30.c"
+      "source": "src/game/level_init_warboss_canyon_and_machine_gun_nest.c"
     },
     {
       "boundary_evidence": {
@@ -2808,7 +2808,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_447B0.c"
+      "source": "src/game/player_and_scene_setup.c"
     },
     {
       "boundary_evidence": {
@@ -2830,7 +2830,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_33660.c"
+      "source": "src/game/controller_init.c"
     },
     {
       "boundary_evidence": {
@@ -2852,7 +2852,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_362B0.c"
+      "source": "src/game/wave_surface_banks.c"
     },
     {
       "boundary_evidence": {
@@ -2875,7 +2875,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3F820.c"
+      "source": "src/game/projection_footsteps_and_sparks.c"
     },
     {
       "boundary_evidence": {
@@ -2946,7 +2946,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3E890.c"
+      "source": "src/game/level_init_throne_room.c"
     },
     {
       "boundary_evidence": {
@@ -3543,7 +3543,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_32740.c"
+      "source": "src/game/camera_setup.c"
     },
     {
       "boundary_evidence": {
@@ -3607,7 +3607,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_34F20.c"
+      "source": "src/game/level_start.c"
     },
     {
       "boundary_evidence": {
@@ -3628,7 +3628,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_357F0.c"
+      "source": "src/game/zone_sampling.c"
     },
     {
       "boundary_evidence": {
@@ -3730,7 +3730,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_36680.c"
+      "source": "src/game/zone_lights_and_ground_sprites.c"
     },
     {
       "boundary_evidence": {
@@ -3757,7 +3757,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_39750.c"
+      "source": "src/game/zone_model_and_sprite_spawns.c"
     },
     {
       "boundary_evidence": {
@@ -3783,7 +3783,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3BA70.c"
+      "source": "src/game/level_effect_defaults.c"
     },
     {
       "boundary_evidence": {
@@ -3804,7 +3804,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3DF10.c"
+      "source": "src/game/level_init_lab.c"
     },
     {
       "boundary_evidence": {
@@ -3856,7 +3856,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_40490.c"
+      "source": "src/game/zone_effect_setup.c"
     },
     {
       "boundary_evidence": {
@@ -3882,7 +3882,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_44C40.c"
+      "source": "src/game/task_and_zone_setup.c"
     },
     {
       "boundary_evidence": {
@@ -3913,7 +3913,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_476D0.c"
+      "source": "src/game/view_render_setup.c"
     },
     {
       "boundary_evidence": {
@@ -4722,7 +4722,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_30E90.c"
+      "source": "src/game/placed_object_loading.c"
     },
     {
       "boundary_evidence": {
@@ -4758,7 +4758,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_45B80.c"
+      "source": "src/game/game_main_loop.c"
     },
     {
       "boundary_evidence": {
@@ -4844,7 +4844,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_71240.c"
+      "source": "src/game/matrix_transforms.c"
     },
     {
       "boundary_evidence": {
@@ -5106,7 +5106,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_130CB0.c"
+      "source": "src/game/actor_event_sounds.c"
     },
     {
       "boundary_evidence": {
@@ -6567,7 +6567,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_FD1D0.c"
+      "source": "src/game/captions.c"
     },
     {
       "boundary_evidence": {
@@ -6599,7 +6599,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_13D350.c"
+      "source": "src/game/sky_render.c"
     },
     {
       "boundary_evidence": {
@@ -7220,7 +7220,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_1DF510.c"
+      "source": "src/game/reins.c"
     },
     {
       "boundary_evidence": {
@@ -7870,7 +7870,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_205C90.c"
+      "source": "src/game/rumble_effects.c"
     },
     {
       "boundary_evidence": {
@@ -8617,7 +8617,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_48FD0.c"
+      "source": "src/game/controller_rumble_and_saves.c"
     },
     {
       "boundary_evidence": {
@@ -9624,7 +9624,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3C740.c"
+      "source": "src/game/level_init_dog_fish.c"
     },
     {
       "boundary_evidence": {
@@ -9646,7 +9646,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3CE80.c"
+      "source": "src/game/level_init_cog_land.c"
     },
     {
       "boundary_evidence": {
@@ -9669,7 +9669,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3D2E0.c"
+      "source": "src/game/level_init_dino_arena.c"
     },
     {
       "boundary_evidence": {
@@ -9740,7 +9740,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_43D00.c"
+      "source": "src/game/spawn_data.c"
     },
     {
       "boundary_evidence": {
@@ -9852,7 +9852,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_42DD0.c"
+      "source": "src/game/font_loading.c"
     },
     {
       "boundary_evidence": {
@@ -10033,7 +10033,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3FC60.c"
+      "source": "src/game/level_vertex_colors.c"
     },
     {
       "boundary_evidence": {
@@ -10715,7 +10715,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_487D0.c"
+      "source": "src/game/view_light_direction.c"
     },
     {
       "boundary_evidence": {
@@ -13361,7 +13361,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_2D4B0.c"
+      "source": "src/game/music_init.c"
     },
     {
       "boundary_evidence": {
@@ -17134,7 +17134,7 @@
           "state": "raw_asm"
         }
       },
-      "source": "src/game/game_45880.c"
+      "source": "src/game/visibility_row_index.c"
     },
     {
       "boundary_evidence": {
@@ -17844,7 +17844,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_2D540.c"
+      "source": "src/game/level_music_and_views.c"
     },
     {
       "boundary_evidence": {
@@ -17930,7 +17930,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_49BE0.c"
+      "source": "src/game/level_change_request.c"
     },
     {
       "boundary_evidence": {
@@ -18371,7 +18371,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_48B10.c"
+      "source": "src/game/actor_vertex_colors.c"
     },
     {
       "boundary_evidence": {
@@ -18749,7 +18749,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_43880.c"
+      "source": "src/game/zone_pillars.c"
     },
     {
       "boundary_evidence": {
@@ -18875,7 +18875,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_43330.c"
+      "source": "src/game/display_list_allocation.c"
     },
     {
       "boundary_evidence": {
@@ -19043,7 +19043,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_40440.c"
+      "source": "src/game/shared_model_reset.c"
     },
     {
       "boundary_evidence": {
@@ -19106,7 +19106,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_42DC0.c"
+      "source": "src/game/text_level_reset.c"
     },
     {
       "boundary_evidence": {
@@ -19435,7 +19435,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_3BFD0.c"
+      "source": "src/game/level_init_barn_inside.c"
     },
     {
       "boundary_evidence": {

@@ -41,7 +41,7 @@ the second set of velocities is stored and read in order
 
 [Event 27](../../../src/game/game_CA630.c) uses
 [three zone slots](../../../src/game/game_129EE0.c)
-written by [the zone callback](../../../src/game/game_40490.c).
+written by [the zone callback](../../../src/game/zone_effect_setup.c).
 The spread packet starts with four halfwords of angle data.
 The fields after those match ParticleSpreadConfig.
 The shake uses the unadjusted center of slot zero, while the

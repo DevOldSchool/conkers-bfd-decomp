@@ -67,7 +67,7 @@ retained span and the unit's full 8,912 bytes in the native report.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_150A9B0C` | `matrix_set_scaled_rotation` | [The transform helper](../../../src/game/game_71240.c) supplies three angles followed by three scales. This entry rotates in X, Z, Y order and scales the three rows. It writes only the upper left three by three elements. |
+| `func_150A9B0C` | `matrix_set_scaled_rotation` | [The transform helper](../../../src/game/matrix_transforms.c) supplies three angles followed by three scales. This entry rotates in X, Z, Y order and scales the three rows. It writes only the upper left three by three elements. |
 | `D_8009F6D0` | `gMatrixScaledRotationRadiansPerDegree` | The scaled rotation multiplies each angle by this float before the sine and cosine calls. |
 | `D_8009F6B0` | `gMatrixFixedRotationRadiansPerDegree` | The [fixed-point rotation](../../../src/game/game_D52A0.s) loads its own copy of π/180. |
 | `D_8009F6C0` | `gMatrixRotationRadiansPerDegree` | The [float rotation](../../../src/game/game_D5500.s) multiplies its degree inputs by the copy at this address. |

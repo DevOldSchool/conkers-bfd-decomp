@@ -20,8 +20,8 @@ files record this name.
 ## Scene lists and shared texture IDs
 
 The [placed-object table](../../../src/game/data/game_data_80089320.c)
-points at entry 5 with a count of 3. [The reset](../../../src/game/game_3BA70.c)
-runs during [level setup](../../../src/game/game_3B920.c).
+points at entry 5 with a count of 3. [The reset](../../../src/game/level_effect_defaults.c)
+runs during [level setup](../../../src/game/level_effect_setup.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -81,10 +81,10 @@ phase step with the same five frames.
 
 ## Scrolling textures
 
-The texture indices used during [Haunted House setup](../../../src/game/game_3E460.c)
+The texture indices used during [Haunted House setup](../../../src/game/level_init_haunted_house.c)
 lead to four handles in [the update](../../../src/game/game_11FF10.c).
-[Haunted Outhouse](../../../src/game/game_3E5A0.c) and
-[Bee Cavern](../../../src/game/game_3BA70.c) supply fixed speeds.
+[Haunted Outhouse](../../../src/game/level_init_haunted_outhouse.c) and
+[Bee Cavern](../../../src/game/level_effect_defaults.c) supply fixed speeds.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

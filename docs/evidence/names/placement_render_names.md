@@ -8,13 +8,13 @@ writes a placement index and depth to a view's list. The renderer
 uses the placement index to address a matrix in the current frame
 buffer. A trail has its own indices into a history of those matrices.
 
-- **View.** The [loader](../../../src/game/game_30E90.c) allocates
+- **View.** The [loader](../../../src/game/placed_object_loading.c) allocates
   four bytes per placed object per view. At 0x80089240 the four
   references name the addresses of these pointers. The first
   declaration covers the array and the other three are interior labels.
 - **Frame.** Two allocations hold one 64-byte fixed-point matrix per
   placement. Initial setup writes both buffers. The [draw preparation
-  pass](../../../src/game/game_45B80.c) subsequently builds the matrices
+  pass](../../../src/game/game_main_loop.c) subsequently builds the matrices
   of visible objects. A placement with transform source 3 retains its
   initial transform.
 - **Sample.** The [object trail sampler](../../../src/game/game_1B5CC0.c)
@@ -68,7 +68,7 @@ combined C unit. The original device and source boundary remain open.
 | `D_80089250` | `gPlacedObjectMatrixBufferRefs` | Two addresses selected by the frame buffer index. Both the draw code and the motion trail sampler dereference them. |
 | `D_800DBEE0` | `gPlacedObjectMatrixBuffer0` | First allocation of 64 bytes per placement. |
 | `D_800DBEE4` | `gPlacedObjectMatrixBuffer1` | Second allocation of 64 bytes per placement. Initialization copies each eligible fixed-point matrix across. |
-| `D_800DBEFC` | `gPlacedObjectVertexFreeDelay` | [Loading](../../../src/game/game_30E90.c) allocates one byte per placement. [Vertex preparation](../../../src/game/game_D0F20.s) sets the indexed byte to three even on a cache hit. The delayed path of `placed_object_free_vertices` decrements a nonzero byte and frees on the next eligible call after zero. The immediate path bypasses it. |
+| `D_800DBEFC` | `gPlacedObjectVertexFreeDelay` | [Loading](../../../src/game/placed_object_loading.c) allocates one byte per placement. [Vertex preparation](../../../src/game/game_D0F20.s) sets the indexed byte to three even on a cache hit. The delayed path of `placed_object_free_vertices` decrements a nonzero byte and frees on the next eligible call after zero. The immediate path bypasses it. |
 | `D_800DBF08` | `gPlacedObjectSharedMatrix0` | The initializer calls `matrix_identity` here. Transform source 255 selects this matrix for frame buffer zero. The fixed-point conversion reads the same base plus the frame index times 64. |
 | `D_800DBF48` | `gPlacedObjectSharedMatrix1` | Second identity initialization and the 0x40-byte step in the shared transform branch for the other frame buffer. These are the shared inputs to conversion, distinct from the two output buffer pointers. |
 | `func_15004574` | `placed_object_cache_mesh_pointers` | Caches the command and source vertex pointers for the selected index unless it is 255. |
@@ -136,11 +136,11 @@ The list and matrix block have different lifetimes.
 
 ## Visibility and surface queries
 
-The [collision tree builder](../../../src/game/game_2DF70.c)
+The [collision tree builder](../../../src/game/level_geometry.c)
 returns node and leaf counts for layer 0. Each leaf supplies one
 [visibility row](../data-layout/us_visibility_reconstruction.md).
 The row has a bit for every node and is rounded up to 16 bytes.
-The [assembly index builder](../../../src/game/game_45880.s) takes
+The [assembly index builder](../../../src/game/visibility_row_index.s) takes
 the resulting stride and leaf count in that order.
 
 The [query wrappers](../../../src/game/game_13BB20.c) have similar
@@ -179,7 +179,7 @@ rule exception for the compiler-deleted test.
 
 ## Scenery textures
 
-The [Dino Arena initializer](../../../src/game/game_3D2E0.c)
+The [Dino Arena initializer](../../../src/game/level_init_dino_arena.c)
 creates both the ten texture swings and the single orbit record.
 The [orbit updater](../../../src/game/game_139410.c) computes the
 offsets inside the primary branch and reuses them in the secondary
@@ -205,7 +205,7 @@ The existing exception and code are unchanged in this respect.
 ## Ground sprite selection and drawing
 
 The six [method pairs](../../../src/game/game_1A89B0.c)
-give a role to three similar [triangle scatterers](../../../src/game/game_36680.c).
+give a role to three similar [triangle scatterers](../../../src/game/zone_lights_and_ground_sprites.c).
 Each uses the same interpolation weights. The stored animation length
 and the matching update function distinguish slots 2, 3 and 5.
 Slots 0 and 4 have no update function.

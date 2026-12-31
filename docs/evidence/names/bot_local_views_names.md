@@ -44,7 +44,7 @@ player's actor index. The first also sets bit 0x2000.
 
 ## Scene groups
 
-[The loader](../../../src/game/game_447B0.c) divides the byte count
+[The loader](../../../src/game/player_and_scene_setup.c) divides the byte count
 by 24. Its rebasing loop and the [lookup and removal routines](../../../src/game/game_B4080.c)
 use the halfword count at 2 and up to eight members at 8. Each member
 packs a kind in the high four bits and an index in the low twelve.

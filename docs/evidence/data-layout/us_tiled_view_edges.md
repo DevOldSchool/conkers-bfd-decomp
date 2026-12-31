@@ -29,7 +29,7 @@ fails closed cites this ruling.
 
 ### What references the tiles
 
-`func_15000AD0` (`src/game/game_2DF70.c:33`, matched) prepares mode 4 of
+`func_15000AD0` (`src/game/level_geometry.c:33`, matched) prepares mode 4 of
 the view state. At `0x15000BE0:0x15000BE4` it loads the per-selection format map
 with `func_1502B7F0(&D_800DBE80, 2, 0xD, selection)`. It then tests
 `D_80038080` (`0x15000BEC:0x15000BFC`) and, when nonzero, calls
@@ -61,7 +61,7 @@ loader. It reads the stored size from `D_80091D20[id]` and the decoded size
 from `D_800B87A0[id]`, copies the stored bytes from ROM and inflates them with `func_10006240`. That fixes the unit: one
 resource is one RZIP chunk with a table-defined extent.
 
-`func_1511172C` (`src/game/game_13D350.c:533`, matched) releases the same 360
+`func_1511172C` (`src/game/sky_render.c:533`, matched) releases the same 360
 IDs through `func_1510D694` (test at `0x151117C4:0x151117D0`, bound `0x168` at
 `0x151117CC`, call at `0x151117F4`), under the same `D_80038080` test.
 
@@ -79,14 +79,14 @@ reference the tiles, and the retail US game does not execute them.
 
 ### The renderer cannot reach them
 
-`func_15111AF4` (`src/game/game_13D350.c`, matched) draws up to six
+`func_15111AF4` (`src/game/sky_render.c`, matched) draws up to six
 faces. For each it reads a 16-byte row of `D_800A2DA0`, passes the row's first
 two halfwords as width and height (`0x15112228:0x1511225C`), tile size 60x30
 (`0x15112244`, `0x1511226C`) and the view base `record[face]`, with face 5
 mapped to view 0 (`0x15112208:0x15112224`), to `func_15110CFC`
 (`0x151122E8`). All six rows are 360x360.
 
-`func_15110CFC` (`src/game/game_13D350.c`, matched) loads
+`func_15110CFC` (`src/game/sky_render.c`, matched) loads
 `base + column * (height / 30) + row` (`0x15111160:0x15111198`, call at
 `0x15111204`), so only `base + 0..71`. It selects the tile format from the byte
 `D_800DBE80[view * 72 + column * 12 + row]` (`0x15111300:0x15111338`,

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The zone initializer](../../../src/game/game_3F1F0.c) gets a
+[The zone initializer](../../../src/game/level_init_war.c) gets a
 selector from the zone word at 0x1C. It uses one column of the
 [eight rows of object IDs](../../../src/game/data/game_data_800A1C00.c).
 It records the zone pointer at payload offset 0, selector at 4,

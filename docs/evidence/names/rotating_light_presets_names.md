@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Zone type 22](../../../src/game/game_40490.c) allocates six light
+[Zone type 22](../../../src/game/zone_effect_setup.c) allocates six light
 effects at one point. The timer gets a 0x48-byte record with the
 position at 0, three angles at 0x0C, three angular velocities at
 0x18 and six child pointers at 0x24. The last fields are the range

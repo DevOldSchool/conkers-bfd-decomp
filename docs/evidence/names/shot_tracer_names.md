@@ -113,7 +113,7 @@ packet after the link and key.
 
 The [triangle calculation](../../../src/game/game_76710.c) stores
 the plane at 0x800CC210 through 0x800CC21C. The Y calculation in
-[game_36680.c](../../../src/game/game_36680.c) also uses all four
+[zone_lights_and_ground_sprites.c](../../../src/game/zone_lights_and_ground_sprites.c) also uses all four
 coefficients. The [ground callback](../../../src/game/game_15F680.c)
 uses the normal to reflect the velocity.
 

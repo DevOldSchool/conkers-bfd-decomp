@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Actor dispatch](../../../src/game/game_77BE0.c) calls one of 43 callbacks by interaction_state. The names identify what each callback does. The [spawn loader](../../../src/game/game_43D00.c) can override a record's initial state, including state 21 for two player appearances.
+[Actor dispatch](../../../src/game/game_77BE0.c) calls one of 43 callbacks by interaction_state. The names identify what each callback does. The [spawn loader](../../../src/game/spawn_data.c) can override a record's initial state, including state 21 for two player appearances.
 
 ## Mounts
 

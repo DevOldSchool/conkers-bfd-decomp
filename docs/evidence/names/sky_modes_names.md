@@ -4,10 +4,10 @@
 
 These US names await review.
 
-[sky_init_level](../../../src/game/game_2DF70.c) interprets
+[sky_init_level](../../../src/game/level_geometry.c) interprets
 the scene header. The mode selects a drawing function and the
 selection identifies the tiled backdrop within mode 4.
-[sky_draw_view](../../../src/game/game_13D350.c) supplies
+[sky_draw_view](../../../src/game/sky_render.c) supplies
 the camera position, pitch, yaw, roll and the draw limit for the
 current view. The handlers consume different subsets of those
 arguments.

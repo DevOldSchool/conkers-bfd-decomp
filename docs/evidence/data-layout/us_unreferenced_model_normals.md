@@ -63,7 +63,7 @@ The extent is fixed twice.
    header `+0x10` to object `+0x44`. So word `+0x08` is a loader-owned pointer
    into the model, and it points at `0x268`.
 2. **By the consumed neighbours on both sides.** The region starts where the
-   display list ends: `func_150049A4` (`src/game/game_30E90.c`) walks the list
+   display list ends: `func_150049A4` (`src/game/placed_object_loading.c`) walks the list
    command by command until the `DF` terminator, which is the eight bytes
    before `0x268`. The region ends where the face table starts: header `+0x10`
    is `0x2A8`, the loader relocates it and, for slot 0 (this model),

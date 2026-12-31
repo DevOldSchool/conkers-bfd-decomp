@@ -7,7 +7,7 @@ uncompressed and contiguously.
 
 ## Native evidence
 
-`func_15016850` (`src/game/game_43D00.c`, matched) walks the scene's 48-byte
+`func_15016850` (`src/game/spawn_data.c`, matched) walks the scene's 48-byte
 actor placements, reads the actor type byte at `+4` and, for types below
 `0xBB` (187, the directory's record count), loads bank `0x12` entry `type`
 with `func_1502B7F0(&table, 2, 0x12, type)` (`0x15016920`). Loaded pointers go

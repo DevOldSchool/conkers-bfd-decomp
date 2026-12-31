@@ -6,7 +6,7 @@ These US names await review.
 
 [Sound mode 4](../../../src/game/game_CC4A0.c) passes a sample, a
 12-bit spawn index, variant count, cooldown slot and paired flag.
-[The starter](../../../src/game/game_130CB0.c) checks the selected
+[The starter](../../../src/game/actor_event_sounds.c) checks the selected
 slot before resolving the spawn. It rejects an absent actor or a busy
 primary channel. Sample 0x58D bypasses the cooldown check alone.
 
@@ -41,11 +41,11 @@ dynamic owner. The attachment word itself has other uses.
 
 ## Level entry points
 
-The [initialization table](../../../src/game/game_3B920.c) and
+The [initialization table](../../../src/game/level_effect_setup.c) and
 [update table](../../../src/game/game_1A1E50.c) retain these rows,
 although none of the 67 [US scene headers](level_functions.md) selects
 them. The names describe the operations in
-[the initializer](../../../src/game/game_3F120.c) and
+[the initializer](../../../src/game/level_init_beach_and_volcano_race.c) and
 [the update](../../../src/game/game_12A460.c) without assigning a level.
 
 | Was | Name | Evidence |

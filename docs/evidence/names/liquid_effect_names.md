@@ -24,8 +24,8 @@ the substances depicted.
   in slot order. Each word list stores one texture ID per word and the
   picker reads byte 3, the low byte on the target. The four drop textures
   of kind 12 instead occupy four consecutive bytes.
-- The [level default](../../../src/game/game_3FBD0.c) reaches
-  `gLevelLiquidKind` through [level setup](../../../src/game/game_3B920.c).
+- The [level default](../../../src/game/level_default_liquid.c) reaches
+  `gLevelLiquidKind` through [level setup](../../../src/game/level_effect_setup.c).
   In Bull Paddock, `liquid_get_level_kind` returns 10 when the
   zone test for actor 0 and index `0x1C` returns zero.
 

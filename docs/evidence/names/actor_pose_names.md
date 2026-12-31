@@ -36,7 +36,7 @@ at offset `0x324` and the camera at `0x318`. Camera access via
 `gActorCameraField` has actor stride `0x32C`. The
 [reviewed global](../../../config/game/us-defined-globals.json) for the
 three target coordinates keeps its unit, size and address.
-The [loader](../../../src/game/game_32490.c) allocates the level points
+The [loader](../../../src/game/target_points.c) allocates the level points
 from 24-byte records. [Removing a point](../../../src/game/game_6B280.c)
 can leave a hole in the array. Only removed entries at the end reduce
 the count.

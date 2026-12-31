@@ -5,7 +5,7 @@
 These US names await review.
 
 [Start effect 42](../../../src/game/game_179F30.c) makes a
-[300-tick timer](../../../src/game/game_3C230.c) with an eight-byte
+[300-tick timer](../../../src/game/level_init_barn_arena.c) with an eight-byte
 payload. It saves the actor and the unique key from offset 0x3B.
 [Tick 69](../../../src/game/game_E2E00.c) sets the timer to -1
 if the actor is inactive or its key has changed. When the actor

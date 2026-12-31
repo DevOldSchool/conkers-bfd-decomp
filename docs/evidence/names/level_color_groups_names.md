@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Level setup](../../../src/game/game_3B920.c) calls [the palette builder](../../../src/game/game_3FC60.c). [The blending code](../../../src/game/game_1A0E60.c) reads the saved colors when updating the live vertices.
+[Level setup](../../../src/game/level_effect_setup.c) calls [the palette builder](../../../src/game/level_vertex_colors.c). [The blending code](../../../src/game/game_1A0E60.c) reads the saved colors when updating the live vertices.
 
 ## Capturing the original colors
 

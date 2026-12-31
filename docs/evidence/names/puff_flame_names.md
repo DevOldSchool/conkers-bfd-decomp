@@ -81,7 +81,7 @@ halfwords at +0x20 and +0x22 bound frame speed. The timer is at
 two rates. Compare the [circle](../../../src/game/game_177B50.c),
 [disc](../../../src/game/game_EF410.c),
 [ground](../../../src/game/game_10C170.c) and
-[zone](../../../src/game/game_40490.c) constructors.
+[zone](../../../src/game/zone_effect_setup.c) constructors.
 
 The [beam tables](../../../src/game/game_169510.c) separate vertex,
 expiry and update indices. Below five ticks, growth and flicker
@@ -126,7 +126,7 @@ and ranges. The optional cue 0x4D handle at +0x44 is read as
 
 ## Flame column
 
-A [zone](../../../src/game/game_40490.c) starts disabled, with
+A [zone](../../../src/game/zone_effect_setup.c) starts disabled, with
 a timed trigger in callback set 0x2C. Event 0x35 checks a list
 of IDs and starts a column at an eligible zone. It stores the
 source actor from the message at +0x10 of the trigger payload.

@@ -793,7 +793,7 @@ typedef struct ModelListBurst {
     u8 groundCallback;
 } ModelListBurst;         // size 0x44
 
-/* Argument of rumble_effect_create, copied into the type 0x3F effect of game_205C90.c from `flags` on. */
+/* Argument of rumble_effect_create, copied into the type 0x3F effect of rumble_effects.c from `flags` on. */
 typedef struct RumbleEffectParams {
     u8 flags;               // bit 0: count the timer down
     u8 unk_01;
@@ -1479,7 +1479,7 @@ typedef struct JointEmitterEventKind {
     s32 value;
 } JointEmitterEventKind;
 
-/* gFlameEmitterTemplates: an emitter template of zone_create_flame_emitter (game_40490), 0x38 bytes; the level object's word 0x18 picks one. */
+/* gFlameEmitterTemplates: an emitter template of zone_create_flame_emitter (zone_effect_setup), 0x38 bytes; the level object's word 0x18 picks one. */
 typedef struct FlameEmitterTemplate {
     f32 density;
     f32 scaleRanges[4];

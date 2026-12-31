@@ -101,7 +101,7 @@ The three state starters below use effect selector 1 and attach
 kind 19. Their payload sizes differ. The 28-byte local has no
 explicit write to the word at offset 0x10 before the copy.
 
-The [body drip](../../../src/game/game_3F560.c) uses the actor
+The [body drip](../../../src/game/switched_light_and_body_drip.c) uses the actor
 key, life, flags and emitter offsets read in
 [the receiver](../../../src/game/game_1BDC20.c). The
 [model 0x7B dual lights](../../../src/game/game_11D830.c)

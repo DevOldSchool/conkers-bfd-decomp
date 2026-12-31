@@ -38,7 +38,7 @@ buffer index when the caller requests a swap. The scheduler in
 
 ## Graphics microcode
 
-In [game_45B80.c](../../../src/game/game_45B80.c), the data address
+In [game_main_loop.c](../../../src/game/game_main_loop.c), the data address
 precedes the 0xDD command when switching to the primary pair.
 [Level drawing](../../../src/game/game_138B40.c) sets and clears the
 selection flag. The [unit data record](../data-layout/game_unit_data.md)

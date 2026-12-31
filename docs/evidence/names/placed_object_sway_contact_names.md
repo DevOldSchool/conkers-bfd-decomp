@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The two readers are the [level loader](../../../src/game/game_30E90.c)
+The two readers are the [level loader](../../../src/game/placed_object_loading.c)
 and [script commands](../../../src/game/game_CBDB0.c). They read
 [89 records](../../../src/game/data/game_data_80088C90.c).
 [Update 40](../../../src/game/game_1483E0.c) checks the player

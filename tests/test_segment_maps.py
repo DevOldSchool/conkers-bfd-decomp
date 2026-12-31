@@ -683,7 +683,7 @@ class SegmentMapTests(unittest.TestCase):
     def test_named_us_splits_keep_identity_after_source_integration(self) -> None:
         entries = segment_subsegments(ROOT / "config" / "game" / "us.yaml", "game")
         names = {offset: name for offset, _, name in entries if name is not None}
-        self.assertEqual("game/game_3BFD0", names[0xEB20])
+        self.assertEqual("game/level_init_barn_inside", names[0xEB20])
         self.assertEqual("game/game_1765E0", names[0x149130])
         self.assertEqual("game/game_1A6300", names[0x178E50])
         self.assertEqual("game/game_1BFC70", names[0x1927C0])

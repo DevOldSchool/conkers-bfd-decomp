@@ -6,7 +6,7 @@ These US names await review.
 
 [text_draw and text_measure](../../../src/game/game_6EA90.c)
 share the character lookup and inline icon dimensions.
-The [font decoder](../../../src/game/game_42DD0.c) supplies the
+The [font decoder](../../../src/game/font_loading.c) supplies the
 four-byte metric records and bitmap slots used by both paths.
 The lookup tests 95 entries in order, so the first occurrence of
 a repeated byte wins. The names preserve the original fallback
