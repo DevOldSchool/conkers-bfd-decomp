@@ -717,33 +717,33 @@ void actor_set_fog_alpha(Actor *actor, s32 *color, s32 viewport) {
 void rom_read(s32, s32, s32, s32);
 void rom_read_direct(s32, s32, s32);
 
-typedef struct Game58F80AnimTrack {
+typedef struct AnimationFrameDescriptor {
     u8 unk_00[5];
-    u8 unk_05;
+    u8 frameStride;
     u8 unk_06[2];
-    u8 unk_08;
+    u8 frameIntervalMinusOne;
     u8 unk_09[0x1C7];
-} Game58F80AnimTrack;
+} AnimationFrameDescriptor;
 
-typedef struct Game58F80Anim {
+typedef struct AnimationFrameTracks {
     u8 unk_00[8];
-    f32 unk_08[2];
-    f32 unk_10[2];
-    f32 unk_18[2];
+    f32 animationTime[2];
+    f32 animationSpeed[2];
+    f32 duration[2];
     u8 unk_20[8];
-    s32 unk_28[2];
-    s32 unk_30[2];
-    u8 unk_38[2];
+    s32 frameRom[2];
+    s32 frameData[2];
+    u8 nextFrameOffset[2];
     u8 unk_3A[2];
-    s16 unk_3C;
+    s16 blendRemaining;
     u8 unk_3E[2];
-    Game58F80AnimTrack unk_40[2];
-} Game58F80Anim;
+    AnimationFrameDescriptor descriptors[2];
+} AnimationFrameTracks;
 
-void animation_read_frame_data(Game58F80Anim *model, Actor *actor, s32 output) {
+void animation_read_frame_data(AnimationFrameTracks *model, Actor *actor, s32 output) {
     s32 index;
     s32 wrap;
-    u32 width;
+    u32 frameStride;
     u32 length;
     s32 frame;
     s32 source;
@@ -755,55 +755,55 @@ void animation_read_frame_data(Game58F80Anim *model, Actor *actor, s32 output) {
         if (actor->animationId.uh == 0xFFFF) {
             actor_reset_animation(actor);
         }
-        model = (struct Game58F80Anim *)actor->animation;
+        model = (struct AnimationFrameTracks *)actor->animation;
     }
     if (model == NULL) {
         return;
     }
-    if (model->unk_3C > 0) {
+    if (model->blendRemaining > 0) {
         passes = 2;
     }
     for (index = 0; index < passes; index++) {
-        width = model->unk_40[index].unk_05;
+        frameStride = model->descriptors[index].frameStride;
         wrap = 0;
-        if (width == 0) {
-            model->unk_38[index] = 0;
+        if (frameStride == 0) {
+            model->nextFrameOffset[index] = 0;
             continue;
         }
-        if (model->unk_28[index] != 0) {
+        if (model->frameRom[index] != 0) {
             f32 position;
             f32 limit;
-            s32 divisor;
+            s32 frameInterval;
 
-            position = model->unk_08[index];
-            limit = model->unk_18[index];
+            position = model->animationTime[index];
+            limit = model->duration[index];
             frame = position;
             if (limit <= (f32)frame) {
                 frame = limit - 1.0f;
             }
-            divisor = model->unk_40[index].unk_08 + 1;
-            if (divisor >= 2) {
+            frameInterval = model->descriptors[index].frameIntervalMinusOne + 1;
+            if (frameInterval >= 2) {
                 if (limit - 1.0f <= (f32)frame) {
-                    frame = (limit - 1.0f + (f32)(divisor - 1)) / (f32)divisor;
+                    frame = (limit - 1.0f + (f32)(frameInterval - 1)) / (f32)frameInterval;
                 } else {
-                    frame /= divisor;
+                    frame /= frameInterval;
                 }
             }
-            source = model->unk_28[index] + width * frame;
+            source = model->frameRom[index] + frameStride * frame;
             offset = source & 3;
             source -= offset;
             if (limit <= position + 1) {
                 wrap = 1;
-                length = width;
+                length = frameStride;
             } else {
-                length = width * 2;
-                model->unk_38[index] = width;
+                length = frameStride * 2;
+                model->nextFrameOffset[index] = frameStride;
             }
             length += offset;
             output += 15;
             output = (u32)output >> 4;
             output <<= 4;
-            model->unk_30[index] = offset + output;
+            model->frameData[index] = offset + output;
             if (length < 200) {
                 rom_read_direct(source, output, length);
             } else {
@@ -811,19 +811,19 @@ void animation_read_frame_data(Game58F80Anim *model, Actor *actor, s32 output) {
             }
             output += length;
             if (wrap) {
-                source = model->unk_28[index];
+                source = model->frameRom[index];
                 output += 15;
                 output = (u32)output >> 4;
                 output <<= 4;
                 offset = source & 1;
                 source -= offset;
-                length = offset + width;
+                length = offset + frameStride;
                 if (length < 200) {
                     rom_read_direct(source, output, length);
                 } else {
                     rom_read(source, output, (length + 15) & ~15, 1);
                 }
-                model->unk_38[index] = output + offset - model->unk_30[index];
+                model->nextFrameOffset[index] = output + offset - model->frameData[index];
                 output += length;
             }
         }
@@ -920,7 +920,8 @@ void actor_build_joint_matrices(f32 *rootMatrix, s32 actorIndex) {
             height = 0;
         }
         animation_build_matrices((s32 *)&gActorMatrixNext, (s32)rootMatrix,
-                                 (struct Game58F80Anim *)gActors[actorIndex].animation, gModelJoints[model], size,
+                                 (struct AnimationFrameTracks *)gActors[actorIndex].animation,
+                                 gModelJoints[model], size,
                                  &commands[0].opcode, (s32)handlerNumbers, height);
     }
     gActors[actorIndex].modAngle = gAnimationFirstSlotYaw;
@@ -941,15 +942,15 @@ void actor_build_joint_matrices(f32 *rootMatrix, s32 actorIndex) {
         }
         if (gActors[actorIndex].animationRateControl & 0x40) {
             f32 speed;
-            Game58F80Anim *anim;
+            AnimationFrameTracks *anim;
 
-            anim = (struct Game58F80Anim *)gActors[actorIndex].animation;
+            anim = (struct AnimationFrameTracks *)gActors[actorIndex].animation;
             // RULE-EXCEPTION: reuse, every step sums into $fv0 (0x1502DEF0..0x1502DF00) and the frame has no home for a second f32; a separate ratio local gives frame 0x428 and scores 214
             speed = gAnimationClipTravel * 0.03125f;
             speed = gActors[actorIndex].xz_scale * speed;
-            speed /= anim->unk_18[0];
+            speed /= anim->duration[0];
             speed = gActors[actorIndex].xz_velocity / speed;
-            anim->unk_10[0] = speed * 0.5f;
+            anim->animationSpeed[0] = speed * 0.5f;
         }
     }
     gActorMatricesUsed += size;
@@ -1074,7 +1075,7 @@ void actor_build_pose(s32 actorIndex, s32 rootOnly) {
             mtx[3][1] = actor->y_position + actor->y_scale * actor->modelOffsetY;
             mtx[3][2] = actor->z_position;
         }
-        if (owner->animation != NULL && ((Game58F80Anim *)owner->animation)->unk_28[0] == 0) {
+        if (owner->animation != NULL && ((AnimationFrameTracks *)owner->animation)->frameRom[0] == 0) {
             mtx[3][1] += owner->rootOffsetY;
         }
     }

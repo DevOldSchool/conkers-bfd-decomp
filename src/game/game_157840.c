@@ -31,118 +31,118 @@ f32 fabsf(f32);
 #define CAMERA_MAX(a, b) ((a) < (b) ? (b) : (a))
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : (x) > (hi) ? (hi) : (x))
 
-typedef struct Game1512A390Target {
-    u8 pad00[0x18];
+typedef struct CameraFloorActor {
+    u8 unk_0[0x18];
     f32 yPosition;
-    u8 pad1C[0xC];
-    f32 height;
-    u8 pad2C[0x55];
+    u8 unk_1C[0xC];
+    f32 heightAboveGround;
+    u8 unk_2C[0x55];
     u8 unk_81;
-    u8 pad82[0x2B];
+    u8 unk_82[0x2B];
     u8 inWater;
-    u8 padAE[0x54];
+    u8 unk_AE[0x54];
     u8 unk_102;
-    u8 pad103[0x15];
+    u8 unk_103[0x15];
     f32 waterY;
-    u8 pad11C[0x1B];
+    u8 unk_11C[0x1B];
     u8 unk_137;
-    u8 pad138[0x44];
+    u8 unk_138[0x44];
     f32 ceilingY;
     f32 groundY;
-} Game1512A390Target;
+} CameraFloorActor;
 
-typedef struct Game1512A390Owner {
-    u8 pad00[0x4E];
-    u8 unk_4E;
-    u8 pad4F[0xC5];
-    s16 unk_114;
-} Game1512A390Owner;
+typedef struct CameraFloorExtension {
+    u8 unk_0[0x4E];
+    u8 transport;
+    u8 unk_4F[0xC5];
+    s16 height;
+} CameraFloorExtension;
 
-typedef struct Game1512A390Camera {
-    u8 pad000[0x2C];
+typedef struct CameraFloorState {
+    u8 unk_0[0x2C];
     s32 movementMode;
-    u8 pad030[0x54];
-    s32 unk_84;
-    u8 pad088[0x1B4];
+    u8 unk_30[0x54];
+    s32 availableModes;
+    u8 unk_88[0x1B4];
     u8 snapUpdates;
-    u8 pad23D[0x6B];
+    u8 unk_23D[0x6B];
     f32 focusY;
-    u8 pad2AC[8];
+    u8 unk_2AC[8];
     f32 previousActorPositionY;
-    u8 pad2B8[0x40];
+    u8 unk_2B8[0x40];
     f32 positionX;
     f32 positionY;
     f32 positionZ;
-    u8 pad304[4];
+    u8 unk_304[4];
     f32 previousPositionY;
-    u8 pad30C[0x3C];
+    u8 unk_30C[0x3C];
     f32 targetHeight;
     f32 defaultHeight;
-    u8 pad350[4];
+    u8 unk_350[4];
     f32 baseY;
-    u8 pad358[4];
-    f32 unk_35C;
+    u8 unk_358[4];
+    f32 floorY;
     f32 waterY;
     f32 waterYOverride;
-    u8 pad368[0x68];
-    Game1512A390Target *actor;
-    Game1512A390Owner *unk_3D4;
-    u8 pad3D8[0x218];
-    s32 unk_5F0;
-    u8 pad5F4[0x4C];
+    u8 unk_368[0x68];
+    CameraFloorActor *actor;
+    CameraFloorExtension *actorExtension;
+    u8 unk_3D8[0x218];
+    s32 specialFlags;
+    u8 unk_5F4[0x4C];
     s32 attributes;
     s16 *(*floorTriangle)[3];
     s16 floorVertices[3][3];
-    u8 pad65A[0x1A];
+    u8 unk_65A[0x1A];
     f32 targetFocusFollowFraction;
-    u8 pad678[0x50];
+    u8 unk_678[0x50];
     s32 zoneCommandApplied;
-    u8 pad6CC[0x64];
+    u8 unk_6CC[0x64];
     s16 zoneCameraHeight;
-    u8 pad732[0x82];
+    u8 unk_732[0x82];
     f32 timeStep;
-    u8 pad7B8[0x3C];
+    u8 unk_7B8[0x3C];
     u16 blend;
-    u8 pad7F6[0x52];
-    u8 unk_848;
-    u8 pad849[0x7B];
+    u8 unk_7F6[0x52];
+    u8 ropeFollowActive;
+    u8 unk_849[0x7B];
     f32 targetBaseYOffset;
     f32 baseYOffsetVelocity;
     f32 baseYOffset;
     s32 ropeDirection;
-    u8 pad8D4[0x54];
+    u8 unk_8D4[0x54];
     f32 railMagnitudeY;
     u8 pathActive;
-} Game1512A390Camera;
+} CameraFloorState;
 
-void camera_update_floor(Game1512A390Camera *camera) {
-    f32 targetHeight;
-    s32 hasOwner;
-    s16 rotX;
-    s16 rotY;
-    s16 rotZ;
-    f32 ownerYaw;
+void camera_update_floor(CameraFloorState *camera) {
+    f32 heightAboveGround;
+    s32 transport;
+    s16 sizeHeight;
+    s16 sizeWidth;
+    s16 sizeDepth;
+    f32 actorHeight;
     f32 height;
 
-    targetHeight = camera->actor->height;
-    if (camera->unk_3D4 != NULL) {
-        hasOwner = camera->unk_3D4->unk_4E;
-        ownerYaw = camera->unk_3D4->unk_114;
+    heightAboveGround = camera->actor->heightAboveGround;
+    if (camera->actorExtension != NULL) {
+        transport = camera->actorExtension->transport;
+        actorHeight = camera->actorExtension->height;
     } else {
-        hasOwner = 0;
-        actor_get_size(camera->actor, &rotX, &rotY, &rotZ);
-        ownerYaw = rotX;
+        transport = 0;
+        actor_get_size(camera->actor, &sizeHeight, &sizeWidth, &sizeDepth);
+        actorHeight = sizeHeight;
     }
-    if (!camera->unk_84 & 0x40) {
-        camera->unk_35C = camera->baseY = camera->actor->groundY;
+    if (!camera->availableModes & 0x40) {
+        camera->floorY = camera->baseY = camera->actor->groundY;
         return;
     }
-    if (camera->snapUpdates != 0 || (camera->unk_84 & 0x400000) || (camera->unk_5F0 & 0x40) ||
+    if (camera->snapUpdates != 0 || (camera->availableModes & 0x400000) || (camera->specialFlags & 0x40) ||
         collision_triangle_height(camera->positionX, camera->positionZ, (s32)camera->floorTriangle,
-                                  camera->floorVertices, &camera->unk_35C) == 0) {
-        collision_query_ground_with_fallback_mode(&camera->floorTriangle, camera->floorVertices, &camera->unk_35C,
+                                  camera->floorVertices, &camera->floorY) == 0) {
+        collision_query_ground_with_fallback_mode(&camera->floorTriangle, camera->floorVertices, &camera->floorY,
                                         &camera->waterY, &camera->attributes, NULL,
-                      camera->positionX, camera->unk_35C, camera->positionZ, camera->previousPositionY,
+                      camera->positionX, camera->floorY, camera->positionZ, camera->previousPositionY,
                       0, NULL, -10000.0f, camera->positionY, 1);
     }
     if (gLevel == LEVEL_W2_TANKTUNNEL) {
@@ -152,45 +152,45 @@ void camera_update_floor(Game1512A390Camera *camera) {
         camera->waterY = camera->waterYOverride;
     }
     camera_update_special_flags((u8 *)camera);
-    if (!(camera->unk_84 & 0x10)) {
+    if (!(camera->availableModes & 0x10)) {
         if (camera->actor->unk_102 == 0 && gCutsceneIsGeneric == 0 && camera->pathActive == 0 &&
-            camera->actor->ceilingY < camera->unk_35C) {
+            camera->actor->ceilingY < camera->floorY) {
             camera_place_on_actor((Camera *)camera, (Actor *)camera->actor);
         }
     }
-    if (camera->unk_35C == -10000.0f) {
+    if (camera->floorY == -10000.0f) {
         if (gMultiplayer != 0) {
-            camera->unk_35C = camera->actor->groundY;
+            camera->floorY = camera->actor->groundY;
         } else {
-            camera->unk_35C = 10000.0f;
-            camera->unk_84 |= 0x800000;
-            collision_query_ground_with_fallback_mode(&camera->floorTriangle, camera->floorVertices, &camera->unk_35C,
+            camera->floorY = 10000.0f;
+            camera->availableModes |= 0x800000;
+            collision_query_ground_with_fallback_mode(&camera->floorTriangle, camera->floorVertices, &camera->floorY,
                                             &camera->waterY, &camera->attributes, NULL,
                           camera->positionX, camera->positionY, camera->positionZ, camera->previousPositionY,
                           0, NULL, -10000.0f, camera->positionY, 1);
         }
     } else {
-        camera->unk_84 &= ~0x800000;
+        camera->availableModes &= ~0x800000;
     }
     if (camera->waterYOverride != -10000.0f) {
         camera->waterY = camera->waterYOverride;
     }
     // RULE-EXCEPTION: empty test (ruling of 2026-12-25), its wording is a guess; 2800 without it, volatile 1075
-    // rom-leftover: 0x1512A3B8 swc1 $ft0,0x7C($sp) stores the target height, which nothing reads
-    if (targetHeight == 0.0f) {
+    // rom-leftover: 0x1512A3B8 swc1 $ft0,0x7C($sp) stores the height above ground, which nothing reads
+    if (heightAboveGround == 0.0f) {
     }
     if (camera->actor->unk_137 != 0) {
-        camera->unk_35C = camera->baseY = camera->actor->yPosition;
+        camera->floorY = camera->baseY = camera->actor->yPosition;
     }
     if (gCutsceneIsGeneric != 0 || camera->blend != 0) {
-        camera->unk_35C = camera->baseY = camera->actor->groundY;
+        camera->floorY = camera->baseY = camera->actor->groundY;
         return;
     }
     if (((camera->movementMode & 0x100) || camera->movementMode != 0x80) &&
-        camera->unk_35C < (height = camera->waterY) && height < camera->positionY) {
-        camera->baseY = camera->unk_35C = height;
+        camera->floorY < (height = camera->waterY) && height < camera->positionY) {
+        camera->baseY = camera->floorY = height;
     } else {
-        camera->baseY = camera->unk_35C;
+        camera->baseY = camera->floorY;
     }
     if (camera->pathActive != 0) {
         if ((camera->baseY == -10000.0f &&
@@ -198,22 +198,22 @@ void camera_update_floor(Game1512A390Camera *camera) {
             camera->railMagnitudeY < fabsf(camera->baseY - camera->actor->groundY)) {
             camera->baseY = camera->actor->groundY;
         }
-    } else if (gCutsceneIsGeneric == 0 && !(camera->unk_84 & 0x20000000)) {
-        if ((camera->unk_84 & 0x10000000) &&
+    } else if (gCutsceneIsGeneric == 0 && !(camera->availableModes & 0x20000000)) {
+        if ((camera->availableModes & 0x10000000) &&
             camera->baseY < camera->actor->groundY) {
-            camera->unk_35C = camera->baseY = camera->actor->groundY;
+            camera->floorY = camera->baseY = camera->actor->groundY;
         }
         if (camera->movementMode != 0x80 ||
-            ((camera->unk_5F0 & 0x80) && camera->actor->unk_81 != 0) ||
-            (camera->unk_84 & 0x800)) {
+            ((camera->specialFlags & 0x80) && camera->actor->unk_81 != 0) ||
+            (camera->availableModes & 0x800)) {
             if (camera->baseY < camera->focusY) {
                 camera->baseY = camera->focusY;
             }
         }
     }
-    if (!(camera->unk_84 & 0x10000000) && camera->movementMode != 0x80) {
-        if ((camera->unk_5F0 & 1) && hasOwner != 0) {
-            camera->unk_35C = camera->actor->waterY;
+    if (!(camera->availableModes & 0x10000000) && camera->movementMode != 0x80) {
+        if ((camera->specialFlags & 1) && transport != 0) {
+            camera->floorY = camera->actor->waterY;
         }
         if (camera->movementMode == 0x80) {
             if (camera->positionY < camera->baseY + 30.0f) {
@@ -228,16 +228,16 @@ void camera_update_floor(Game1512A390Camera *camera) {
             camera->targetHeight = camera->defaultHeight;
         }
     } else {
-        camera->baseY = camera->unk_35C;
+        camera->baseY = camera->floorY;
     }
-    camera->baseY = camera->unk_35C + (camera->baseY - camera->unk_35C);
-    if (!(camera->unk_84 & 0x4000) || camera_test_actor_depth(camera) == 0) {
+    camera->baseY = camera->floorY + (camera->baseY - camera->floorY);
+    if (!(camera->availableModes & 0x4000) || camera_test_actor_depth(camera) == 0) {
         if (camera->actor->inWater == 1 && camera->movementMode != 0x80 &&
             camera->waterY != -10000.0f) {
             camera->baseY = camera->waterY + 50.0f;
         }
     }
-    if ((camera->unk_5F0 & 0x40) && camera->actor->unk_137 == 0) {
+    if ((camera->specialFlags & 0x40) && camera->actor->unk_137 == 0) {
         f32 delta;
 
         delta = camera->focusY - camera->previousActorPositionY;
@@ -254,32 +254,32 @@ void camera_update_floor(Game1512A390Camera *camera) {
         camera->targetBaseYOffset = CLAMP(camera->targetBaseYOffset, -300.0f, 300.0f);
         math_spring_to_target(&camera->baseYOffset, camera->targetBaseYOffset, &camera->baseYOffsetVelocity,
                               1.0f, 1.5f, camera->timeStep);
-        camera->baseY = (camera->focusY + camera->baseYOffset) + ownerYaw * 0.85f;
+        camera->baseY = (camera->focusY + camera->baseYOffset) + actorHeight * 0.85f;
         camera->baseY = CAMERA_MAX(camera->baseY, camera->actor->groundY + camera->targetHeight);
-        camera->baseY = CAMERA_MAX(camera->baseY, camera->unk_35C + 50.0f);
+        camera->baseY = CAMERA_MAX(camera->baseY, camera->floorY + 50.0f);
         camera->baseY = CAMERA_MAX(camera->baseY, camera->waterY + 50.0f);
         camera->targetFocusFollowFraction = 0.0f;
-        camera->unk_84 |= 0x10000000;
-        camera->unk_848 = 1;
-    } else if (camera->unk_848 != 0) {
+        camera->availableModes |= 0x10000000;
+        camera->ropeFollowActive = 1;
+    } else if (camera->ropeFollowActive != 0) {
         camera->targetFocusFollowFraction = 1.0f;
-        camera->unk_84 &= ~0x10000000;
+        camera->availableModes &= ~0x10000000;
         camera->ropeDirection = 0;
-        camera->unk_848 = 0;
+        camera->ropeFollowActive = 0;
     }
     if (camera->movementMode != 0x100 && camera->actor->unk_137 == 0) {
-        if (camera->positionY < camera->unk_35C + 40.0f) {
-            camera->positionY = camera->unk_35C + 40.0f;
+        if (camera->positionY < camera->floorY + 40.0f) {
+            camera->positionY = camera->floorY + 40.0f;
         }
     }
 }
 
-typedef struct Game157840Record {
-    s16 unk_00;
-    s16 unk_02;
-    s16 unk_04;
-    s16 unk_06;
-} Game157840Record;
+typedef struct CameraDepthSettings {
+    s16 radius;
+    s16 unk_2;
+    s16 threshold;
+    s16 alternateThreshold;
+} CameraDepthSettings;
 
 void bzero(void *, s32);
 /* This unit's .data section, 0x80089590-0x800895B4 plus end-of-object padding
@@ -287,30 +287,30 @@ void bzero(void *, s32);
  * camera_camera also reads gCameraKeepOutDistance.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game157840Record gCameraDepthScanDefaults[] = {
+CameraDepthSettings gCameraDepthScanDefaults[] = {
     { 35, 45, 400, 300 },
     { 35, 45, 300, 300 },
     { 35, 45, 250, 300 },
     { 35, 45, 530, 300 },
 };
 f32 gCameraKeepOutDistance = 0.0f;
-typedef struct Game1512B730Slot {
+typedef struct CameraDepthHit {
     u8 state;
-    u8 unk_01;              // 0 when value grows
-    u8 unk_02;              // unk_01 of the last call
-    u8 pad03;
-    s32 value;
-    s32 unk_08;
-} Game1512B730Slot;
+    u8 offsetDidNotGrow;
+    u8 previousOffsetDidNotGrow;
+    u8 unk_3;
+    s32 offset;
+    s32 depthDelta;
+} CameraDepthHit;
 
-typedef struct Game1512B730Entry {
-    Game1512B730Slot slots[4];
+typedef struct CameraViewHits {
+    CameraDepthHit slots[4];
     u8 side;
-    u8 pad31[0x1B];
-} Game1512B730Entry;
+    u8 unk_31[0x1B];
+} CameraViewHits;
 
-extern Game1512B730Entry gCameraDepthHits[4];
-extern Game157840Record gCameraDepthScanSettings[4][4];
+extern CameraViewHits gCameraDepthHits[4];
+extern CameraDepthSettings gCameraDepthScanSettings[4][4];
 
 void camera_init_depth_scan(void) {
     u8 row;
@@ -321,37 +321,37 @@ void camera_init_depth_scan(void) {
         while (column < 4) {
             gCameraDepthScanSettings[row][column] = gCameraDepthScanDefaults[column];
             if ((gViewLastIndex > 0) && (gViewLastIndex < 4)) {
-                gCameraDepthScanSettings[row][column].unk_00 = gCameraDepthScanSettings[row][column].unk_00 * 0.5f;
-                gCameraDepthScanSettings[row][column].unk_02 = gCameraDepthScanSettings[row][column].unk_02 * 0.5f;
+                gCameraDepthScanSettings[row][column].radius = gCameraDepthScanSettings[row][column].radius * 0.5f;
+                gCameraDepthScanSettings[row][column].unk_2 = gCameraDepthScanSettings[row][column].unk_2 * 0.5f;
             }
             if ((gLevel == LEVEL_W2_LIFTTUNNEL) || (gLevel == LEVEL_W2_FLAMETUNNEL)) {
-                gCameraDepthScanSettings[row][column].unk_00 = gCameraDepthScanSettings[row][column].unk_00 * 0.75f;
-                gCameraDepthScanSettings[row][column].unk_02 = gCameraDepthScanSettings[row][column].unk_02 * 0.75f;
+                gCameraDepthScanSettings[row][column].radius = gCameraDepthScanSettings[row][column].radius * 0.75f;
+                gCameraDepthScanSettings[row][column].unk_2 = gCameraDepthScanSettings[row][column].unk_2 * 0.75f;
             }
             column++;
         }
     }
     bzero(&gCameraDepthHits, 0x130);
 }
-typedef struct Game157840ModeInfo {
-    u8 unk_00[0xAD];
-    u8 unk_AD;
+typedef struct CameraDepthActor {
+    u8 unk_0[0xAD];
+    u8 inWater;
     u8 unk_AE[0xCE];
-    f32 unk_17C;
-    f32 unk_180;
-} Game157840ModeInfo;
+    f32 ceilingY;
+    f32 groundY;
+} CameraDepthActor;
 
-typedef struct Game157840Controller {
-    u8 unk_000[0x120];
-    u8 unk_120;
-} Game157840Controller;
+typedef struct CameraDepthExtension {
+    u8 unk_0[0x120];
+    u8 deathStage;
+} CameraDepthExtension;
 
-typedef struct Game157840Owner {
-    u8 unk_000[0x2C];
+typedef struct CameraDepthState {
+    u8 unk_0[0x2C];
     s32 movementMode;
-    u8 unk_030[0x54];
-    s32 unk_084;
-    u8 unk_088[0x12C];
+    u8 unk_30[0x54];
+    s32 availableModes;
+    u8 unk_88[0x12C];
     s16 distancePreset;
     u8 unk_1B6[0x86];
     u8 snapUpdates;
@@ -371,8 +371,8 @@ typedef struct Game157840Owner {
     u8 unk_370[4];
     f32 targetDistance;
     u8 unk_378[0x58];
-    Game157840ModeInfo *actor;
-    Game157840Controller *unk_3D4;
+    CameraDepthActor *actor;
+    CameraDepthExtension *actorExtension;
     u8 unk_3D8[0x14];
     f32 swingAngle;
     s16 closeUpTicks;
@@ -396,11 +396,11 @@ typedef struct Game157840Owner {
     u8 unk_8B9;
     s16 depthRow;
     u16 *rowDepths;
-} Game157840Owner;
+} CameraDepthState;
 
 s32 camera_clear_depth(Camera *);
-void camera_scan_depth(Game157840Owner *, s32, s32, s32);
-s32 camera_get_swing_angle(Game157840Owner *, f32 *, f32 *);
+void camera_scan_depth(CameraDepthState *, s32, s32, s32);
+s32 camera_get_swing_angle(CameraDepthState *, f32 *, f32 *);
 void view_project_to_viewport(s16, f32, f32, f32, f32 *, f32 *, f32 *);
 void vector_rotate_about_point(f32 *, f32 *, f32, f32 *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
@@ -411,7 +411,7 @@ f32 gCameraTargetScreenX;
 f32 gCameraTargetScreenY;
 f32 gCameraTargetDepth;
 
-void camera_swing_past_obstacle(Game157840Owner *camera) {
+void camera_swing_past_obstacle(CameraDepthState *camera) {
     /* 0x800DC1FC. Only this function references it, and camera_get_swing_angle ignores the pointer, so no known code
      * writes it. As an extern or a file-scope definition the float registers at the end differ. */
     static f32 height_offset;
@@ -425,10 +425,10 @@ void camera_swing_past_obstacle(Game157840Owner *camera) {
     if (camera_clear_depth((Camera *)camera) != 0) {
         return;
     }
-    if (!(camera->unk_084 & 0x10)) {
-        if (camera->actor->unk_180 < camera->actor->unk_17C) {
-            if (camera->actor->unk_17C - 40.0f <= height) {
-                height = camera->actor->unk_17C - 40.0f;
+    if (!(camera->availableModes & 0x10)) {
+        if (camera->actor->groundY < camera->actor->ceilingY) {
+            if (camera->actor->ceilingY - 40.0f <= height) {
+                height = camera->actor->ceilingY - 40.0f;
             }
         }
     }
@@ -497,7 +497,7 @@ void camera_update_obstacle_scan(Camera *camera) {
             if ((flags & 8) && !(flags & 0x200) && (base->snapUpdates == 0)) {
                 flags = base->specialFlags;
                 if (!(flags & 0x80) && !(flags & 0x40)) {
-                    camera_swing_past_obstacle((Game157840Owner *)camera);
+                    camera_swing_past_obstacle((CameraDepthState *)camera);
                     return;
                 }
             }
@@ -509,19 +509,19 @@ void camera_update_obstacle_scan(Camera *camera) {
 }
 s32 camera_depth_hit_test(void *, u8 *, s32, s32, s32, s32);
 
-void camera_scan_depth(Game157840Owner *camera, s32 x, s32 y, s32 z) {
+void camera_scan_depth(CameraDepthState *camera, s32 x, s32 y, s32 z) {
     s16 radius;
     s32 depths[640];
     s32 index;
-    Game157840Record *record;
+    CameraDepthSettings *record;
     s32 targetY;
     u16 packed;
     s32 start;
     s32 hit;
 
     record = &gCameraDepthScanSettings[camera->viewIndex][camera->distancePreset];
-    radius = record->unk_00;
-    targetY = record->unk_02;
+    radius = record->radius;
+    targetY = record->unk_2;
     camera->depthScanRadius += ((f32)radius - camera->depthScanRadius) * 0.05f;
     radius = (s16)camera->depthScanRadius + 0.5f;
     camera->unk_610 += ((f32)targetY - camera->unk_610) * 0.05f;
@@ -575,27 +575,27 @@ s32 camera_clear_depth(Camera *camera) {
     return 0;
 }
 void camera_depth_hit_store(void *slot, s32 offset, s32 depthDelta) {
-    ((Game1512B730Slot *)slot)->unk_02 = ((Game1512B730Slot *)slot)->unk_01;
-    if (((Game1512B730Slot *)slot)->value < offset) {
-        ((Game1512B730Slot *)slot)->unk_01 = 0U;
+    ((CameraDepthHit *)slot)->previousOffsetDidNotGrow = ((CameraDepthHit *)slot)->offsetDidNotGrow;
+    if (((CameraDepthHit *)slot)->offset < offset) {
+        ((CameraDepthHit *)slot)->offsetDidNotGrow = 0U;
     } else {
-        ((Game1512B730Slot *)slot)->unk_01 = 1U;
+        ((CameraDepthHit *)slot)->offsetDidNotGrow = 1U;
     }
-    ((Game1512B730Slot *)slot)->unk_08 = depthDelta;
-    ((Game1512B730Slot *)slot)->value = offset;
+    ((CameraDepthHit *)slot)->depthDelta = depthDelta;
+    ((CameraDepthHit *)slot)->offset = offset;
 }
 
 s32 camera_depth_hit_test(void *camera, u8 *slot, s32 depthDelta, s32 offset, s32 boundary, s32 alternateThreshold) {
     s16 threshold;
 
     if (alternateThreshold == 0) {
-        threshold = gCameraDepthScanSettings[((Game157840Owner *)camera)->viewIndex]
-                    [((Game157840Owner *)camera)->distancePreset].unk_04;
+        threshold = gCameraDepthScanSettings[((CameraDepthState *)camera)->viewIndex]
+                    [((CameraDepthState *)camera)->distancePreset].threshold;
     } else {
-        threshold = gCameraDepthScanSettings[((Game157840Owner *)camera)->viewIndex]
-                    [((Game157840Owner *)camera)->distancePreset].unk_06;
+        threshold = gCameraDepthScanSettings[((CameraDepthState *)camera)->viewIndex]
+                    [((CameraDepthState *)camera)->distancePreset].alternateThreshold;
     }
-    if (((Game157840Owner *)camera)->unk_084 & 0x8000) {
+    if (((CameraDepthState *)camera)->availableModes & 0x8000) {
         threshold *= 2;
     }
     if ((threshold < depthDelta) && (offset < boundary)) {
@@ -610,11 +610,11 @@ s32 camera_depth_hit_test(void *camera, u8 *slot, s32 depthDelta, s32 offset, s3
     }
     slot[1] = 0;
     slot[0] = 0;
-    ((Game1512B730Slot *)slot)->unk_08 = 0xFFFC;
+    ((CameraDepthHit *)slot)->depthDelta = 0xFFFC;
     return 0;
 }
 
-s32 camera_get_swing_angle(Game157840Owner *camera, f32 *angleOut, f32 *heightOffsetOut) {
+s32 camera_get_swing_angle(CameraDepthState *camera, f32 *angleOut, f32 *heightOffsetOut) {
     s32 result;
     u8 first;
     u8 second;
@@ -628,8 +628,8 @@ s32 camera_get_swing_angle(Game157840Owner *camera, f32 *angleOut, f32 *heightOf
     second = gCameraDepthHits[camera->viewIndex].slots[1].state;
     third = gCameraDepthHits[camera->viewIndex].slots[2].state;
     fourth = gCameraDepthHits[camera->viewIndex].slots[3].state;
-    low = (f32)gCameraDepthHits[camera->viewIndex].slots[0].value + 1.0f;
-    high = (f32)gCameraDepthHits[camera->viewIndex].slots[1].value + 1.0f;
+    low = (f32)gCameraDepthHits[camera->viewIndex].slots[0].offset + 1.0f;
+    high = (f32)gCameraDepthHits[camera->viewIndex].slots[1].offset + 1.0f;
     if ((first == 2) && (second != 2)) {
         gCameraDepthHits[camera->viewIndex].side = 0;
     } else if ((first != 2) && (second == 2)) {
@@ -641,10 +641,10 @@ s32 camera_get_swing_angle(Game157840Owner *camera, f32 *angleOut, f32 *heightOf
         gCameraDepthHits[camera->viewIndex].side = 3;
     }
     if ((first == 2) || (second == 2)) {
-        f32 base = (f32)(gCameraDepthScanSettings[camera->viewIndex][camera->distancePreset].unk_00 + 1);
+        f32 base = (f32)(gCameraDepthScanSettings[camera->viewIndex][camera->distancePreset].radius + 1);
         if ((first == 2) && (second == 2)) {
-            if (camera->actor->unk_AD != 1) {
-                if (camera->unk_3D4->unk_120 == 0) {
+            if (camera->actor->inWater != 1) {
+                if (camera->actorExtension->deathStage == 0) {
                     camera->blockedTicksLeft -= gFrameTicks;
                     if (camera->blockedTicksLeft < 0) {
                         camera->blockedTicksLeft = 0;
@@ -654,11 +654,11 @@ s32 camera_get_swing_angle(Game157840Owner *camera, f32 *angleOut, f32 *heightOf
             if (camera->movementMode != 0x80) {
                 camera->closeUpTicks = 0x1E;
             }
-            if (gCameraDepthHits[camera->viewIndex].slots[1].value <
-                gCameraDepthHits[camera->viewIndex].slots[0].value) {
+            if (gCameraDepthHits[camera->viewIndex].slots[1].offset <
+                gCameraDepthHits[camera->viewIndex].slots[0].offset) {
                 *angleOut = base - low;
-            } else if (gCameraDepthHits[camera->viewIndex].slots[0].value <
-                gCameraDepthHits[camera->viewIndex].slots[1].value) {
+            } else if (gCameraDepthHits[camera->viewIndex].slots[0].offset <
+                gCameraDepthHits[camera->viewIndex].slots[1].offset) {
                 *angleOut = high - base;
             } else if (gCameraDepthHits[camera->viewIndex].side == 0) {
                 *angleOut = base - low;
@@ -671,15 +671,15 @@ s32 camera_get_swing_angle(Game157840Owner *camera, f32 *angleOut, f32 *heightOf
             if (gCameraDepthHits[camera->viewIndex].slots[0].state == 2) {
                 // RULE-EXCEPTION: redundant test, the reference tests snapUpdates (0x1512B96C lbu $t9,0x23C($a0); 0x1512B970 beql $t9,$zero) and both arms compute base - (value + 1.0f); one plain assignment scores 6588 with an 8-byte frame
                 if (camera->snapUpdates != 0) {
-                    *angleOut = base - ((f32)gCameraDepthHits[camera->viewIndex].slots[0].value + 1.0f);
+                    *angleOut = base - ((f32)gCameraDepthHits[camera->viewIndex].slots[0].offset + 1.0f);
                 } else {
-                    *angleOut = base - ((f32)gCameraDepthHits[camera->viewIndex].slots[0].value + 1.0f);
+                    *angleOut = base - ((f32)gCameraDepthHits[camera->viewIndex].slots[0].offset + 1.0f);
                 }
             // RULE-EXCEPTION: redundant test, the reference tests snapUpdates again (0x1512B9B8 lbu $t8,0x23C($a0); 0x1512B9BC beql $t8,$zero) and both arms compute (value + 1.0f) - base; a plain else scores 2620
             } else if (camera->snapUpdates != 0) {
-                *angleOut = ((f32)gCameraDepthHits[camera->viewIndex].slots[1].value + 1.0f) - base;
+                *angleOut = ((f32)gCameraDepthHits[camera->viewIndex].slots[1].offset + 1.0f) - base;
             } else {
-                *angleOut = ((f32)gCameraDepthHits[camera->viewIndex].slots[1].value + 1.0f) - base;
+                *angleOut = ((f32)gCameraDepthHits[camera->viewIndex].slots[1].offset + 1.0f) - base;
             }
         }
         result = 1;
@@ -710,25 +710,25 @@ s32 camera_get_swing_angle(Game157840Owner *camera, f32 *angleOut, f32 *heightOf
     return result;
 }
 
-typedef struct Game1512BB10Probe {
-    s32 type;
-    u8 pad04[0x10];
+typedef struct CameraCollisionProbe {
+    s32 interactionState;
+    u8 unk_4[0x10];
     f32 x;
     f32 y;
     f32 z;
     f32 yVelocity;
-    u8 pad24[4];
+    u8 unk_24[4];
     f32 heightAboveGround;
-    u8 pad2C[0x14];
+    u8 unk_2C[0x14];
     f32 yaw;
-    u8 pad44[0x13C];
-    f32 floor180;
-    u8 pad184[4];
+    u8 unk_44[0x13C];
+    f32 groundY;
+    u8 unk_184[4];
     s32 groundTriangle;
-    u8 pad18C[0x18C];
+    u8 unk_18C[0x18C];
     Camera *owner;
-    u8 pad31C[0x10];
-} Game1512BB10Probe;
+    u8 unk_31C[0x10];
+} CameraCollisionProbe;
 
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void camera_update_special_flags(u8 *);
@@ -737,7 +737,7 @@ s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 void camera_resolve_collision(Camera *camera) {
     s32 savedPushTest;
     s32 flag;
-    Game1512BB10Probe probe;
+    CameraCollisionProbe probe;
     s32 flags;
     s32 savedLayer2;
     s32 savedLayer1;
@@ -791,7 +791,7 @@ void camera_resolve_collision(Camera *camera) {
             math_spring_to_target(&camera->unk_960, camera->unk_950, &camera->unk_958, 4.0f, 6.0f,
                           camera->timeStep);
         }
-        probe.type = 0x2D;
+        probe.interactionState = 0x2D;
         probe.owner = camera;
         probe.x = camera->position.x;
         if (camera->specialFlags & 0x800) {
@@ -802,7 +802,7 @@ void camera_resolve_collision(Camera *camera) {
         probe.z = camera->position.z;
         probe.groundTriangle = camera->floorTriangle;
         probe.heightAboveGround = probe.y - camera->baseY;
-        probe.floor180 = camera->baseY;
+        probe.groundY = camera->baseY;
         probe.yVelocity = 0.0f;
         probe.yaw = camera->yaw;
         if ((camera->availableModes & 0x80000000) || gLevel == LEVEL_W1_U_BEND) {
@@ -918,68 +918,68 @@ void camera_ease_control_yaw(Camera *camera) {
 void camera_before_swim_mode_noop(s32 camera) {
 
 }
-typedef union GameC20CVector {
+typedef union CameraKeepOutVector {
     f32 value[3];
     u32 bits[3];
-} GameC20CVector;
+} CameraKeepOutVector;
 
-typedef struct GameC20CActor {
-    u8 pad0[0x2A4];
-    GameC20CVector previous;
-    u8 pad2B0[0x48];
-    GameC20CVector current;
-    u8 pad304[0x78];
-    f32 fallback_angle;
-    u8 pad380[0x5B0];
-    f32 angle;
-    u8 pad934[4];
-    f32 radius;
-    GameC20CVector anchor;
-    u8 pending;
-} GameC20CActor;
+typedef struct CameraKeepOutState {
+    u8 unk_0[0x2A4];
+    CameraKeepOutVector focus;
+    u8 unk_2B0[0x48];
+    CameraKeepOutVector position;
+    u8 unk_304[0x78];
+    f32 yaw;
+    u8 unk_380[0x5B0];
+    f32 keepOutYaw;
+    u8 unk_934[4];
+    f32 keepOutRadius;
+    CameraKeepOutVector keepOutCenter;
+    u8 keepOutActive;
+} CameraKeepOutState;
 
 void math_wrap_degrees_in_place(f32 *);
 void vector_scale(void *, f32, void *);
 void vector_get_direction(void *, void *, void *);
 void vector_rotate_about_point(f32 *, f32 *, f32, f32 *);
 
-void camera_apply_keep_out(GameC20CActor *camera) {
+void camera_apply_keep_out(CameraKeepOutState *camera) {
 
-    if (camera->pending) {
+    if (camera->keepOutActive) {
         f32 distance;
-        GameC20CVector point;
-        GameC20CVector direction;
-        GameC20CVector unused;
+        CameraKeepOutVector point;
+        CameraKeepOutVector direction;
+        CameraKeepOutVector unused;
         f32 delta;
-        GameC20CVector previous;
+        CameraKeepOutVector focus;
         f32 opposite;
 
-        distance = sqrtf((camera->current.value[2] - camera->anchor.value[2])
-                         * (camera->current.value[2] - camera->anchor.value[2])
-                         + (camera->current.value[0] - camera->anchor.value[0])
-                         * (camera->current.value[0] - camera->anchor.value[0]));
-        point = camera->current;
-        if (distance < camera->radius) {
+        distance = sqrtf((camera->position.value[2] - camera->keepOutCenter.value[2])
+                         * (camera->position.value[2] - camera->keepOutCenter.value[2])
+                         + (camera->position.value[0] - camera->keepOutCenter.value[0])
+                         * (camera->position.value[0] - camera->keepOutCenter.value[0]));
+        point = camera->position;
+        if (distance < camera->keepOutRadius) {
             f32 angle;
 
-            previous = camera->previous;
-            previous.value[1] = 0.0f;
+            focus = camera->focus;
+            focus.value[1] = 0.0f;
             point.value[1] = 0.0f;
-            camera->anchor.value[1] = 0.0f;
-            vector_get_direction(&camera->anchor, &point, &direction);
+            camera->keepOutCenter.value[1] = 0.0f;
+            vector_get_direction(&camera->keepOutCenter, &point, &direction);
             opposite = vector_get_yaw_degrees(direction.value) - 180.0f;
             math_wrap_degrees_in_place(&opposite);
-            vector_get_direction(&previous, &point, &unused);
-            vector_scale(&direction, camera->radius, &direction);
-            point.value[0] = direction.value[0] + camera->anchor.value[0];
+            vector_get_direction(&focus, &point, &unused);
+            vector_scale(&direction, camera->keepOutRadius, &direction);
+            point.value[0] = direction.value[0] + camera->keepOutCenter.value[0];
             point.value[1] = 0.0f;
-            point.value[2] = direction.value[2] + camera->anchor.value[2];
-            distance = sqrtf((previous.value[2] - point.value[2]) * (previous.value[2] - point.value[2]) +
-                             (previous.value[0] - point.value[0]) * (previous.value[0] - point.value[0]));
-            vector_subtract(&point, &previous, &direction);
+            point.value[2] = direction.value[2] + camera->keepOutCenter.value[2];
+            distance = sqrtf((focus.value[2] - point.value[2]) * (focus.value[2] - point.value[2]) +
+                             (focus.value[0] - point.value[0]) * (focus.value[0] - point.value[0]));
+            vector_subtract(&point, &focus, &direction);
             angle = vector_get_yaw_degrees(direction.value);
             math_wrap_degrees_in_place(&angle);
-            camera->angle = angle;
+            camera->keepOutYaw = angle;
             delta = math_angle_difference(opposite, angle);
             if (fabsf(delta) < 35.0f) {
                 if (delta <= 0.0f) {
@@ -987,20 +987,20 @@ void camera_apply_keep_out(GameC20CActor *camera) {
                 } else {
                     delta = -5.0f;
                 }
-                vector_rotate_about_point(point.value, camera->anchor.value, delta, point.value);
+                vector_rotate_about_point(point.value, camera->keepOutCenter.value, delta, point.value);
             }
             gCameraKeepOutDistance = distance;
-            point.value[1] = camera->current.value[1];
-            camera->current = point;
+            point.value[1] = camera->position.value[1];
+            camera->position = point;
         } else {
             gCameraKeepOutDistance = 0.0f;
-            camera->angle = camera->fallback_angle;
+            camera->keepOutYaw = camera->yaw;
         }
     } else {
         gCameraKeepOutDistance = 0.0f;
-        camera->angle = 0.0f;
+        camera->keepOutYaw = 0.0f;
     }
-    camera->pending = 0;
+    camera->keepOutActive = 0;
 }
 
 s32 camera_distance_timer_stub(s32 cameraAddress) {

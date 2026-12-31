@@ -32,7 +32,7 @@ typedef struct {
     f32 value;
     u8 type;
     u8 pad9[3];
-} Game3C230PacketWithValue;
+} ElectricRingParams;
 
 void *memcpy(void *, const void *, u32);
 
@@ -49,14 +49,14 @@ void actor_spark_bursts_create(SparkBurstActor *owner, s32 arg1, s32 arg2) {
 }
 
 void zone_create_electric_ring(void *owner) {
-    Game3C230PacketWithValue packet;
-    TimedEffect *temp_v0;
+    ElectricRingParams packet;
+    TimedEffect *effect;
 
     packet.owner = owner;
     packet.value = 0.0f;
     packet.type = ((Zone *)owner)->disabled;
-    temp_v0 = timer_callback_object_create(0x12C, -1, 0x46, -1, 0, 0x39, 0xC, 0xFF, 1);
-    if (temp_v0 != 0) {
-        memcpy(temp_v0 + 1, &packet, 0xC);
+    effect = timer_callback_object_create(0x12C, -1, 0x46, -1, 0, 0x39, 0xC, 0xFF, 1);
+    if (effect != 0) {
+        memcpy(effect + 1, &packet, 0xC);
     }
 }

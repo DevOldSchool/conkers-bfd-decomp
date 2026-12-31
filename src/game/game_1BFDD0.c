@@ -9,29 +9,29 @@
  */
 
 void *memcpy(void *, const void *, u32);
-typedef struct Game1BFDD0Packet {
+typedef struct ActorDustPacket {
     Actor *owner;
-    u8 type;
-    u8 pad5[3];
-    f32 value;
-} Game1BFDD0Packet;
+    u8 actorKey;
+    u8 unk_05[3];
+    f32 pending;
+} ActorDustPacket;
 
 void actor_feet_dust_create(void *owner) {
     TimedEffect *result;
-    Game1BFDD0Packet packet;
+    ActorDustPacket packet;
 
     if (owner == 0) {
         return;
     }
     packet.owner = owner;
-    packet.type = ((Actor *)owner)->unique_id;
-    packet.value = 0.0f;
+    packet.actorKey = ((Actor *)owner)->unique_id;
+    packet.pending = 0.0f;
     result = timer_callback_object_create_without_draw_callback(0x23, -1, 0x14, 1, 0x10, 0xC, 0xFF, 1);
     if (result != 0) {
         memcpy(result + 1, &packet, 0xC);
     }
 }
-typedef struct Game1BFDD0Emitter {
+typedef struct FeetDustSpritePrefix {
     s32 geometrySet;
     s32 geometryClear;
     s16 modes;
@@ -41,34 +41,34 @@ typedef struct Game1BFDD0Emitter {
     u8 red, green, blue, colorAlpha;
     u8 red2, green2, blue2, alpha;
     u8 intensity, texture;
-    s16 fadeTime, fadeRate, unk_22;
-    f32 unk_24, halfWidth, halfHeight;
+    s16 fadeTime, fadeRate, resizeTime;
+    f32 resizeRate, halfWidth, halfHeight;
     f32 x, y, z;
-    u8 pad3C[0xC];
+    u8 unk_3C[0xC];
     f32 velocityX, velocityY, velocityZ;
     f32 gravity;
     s32 flags;
-    u8 pad5C[4];
-    u8 unk_60, unk_61, updateCallback;
+    u8 unk_5C[4];
+    u8 primMode, envMode, updateCallback;
     s8 expiredCallback;
-} Game1BFDD0Emitter;
+} FeetDustSpritePrefix;
 
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 f32 random_fraction(void);
 
-void actor_feet_dust_update(TimedEffect *arg0) {
+void actor_feet_dust_update(TimedEffect *effect) {
     SpriteEffect *result;
     u8 side;
     f32 scale;
     f32 speed;
-    Game1BFDD0Emitter emitter;
-    Game1BFDD0Packet *packet;
+    FeetDustSpritePrefix emitter;
+    ActorDustPacket *packet;
     f32 extra;
     Vec3f *velocity;
 
-    packet = (Game1BFDD0Packet *)(arg0 + 1);
-    packet->value += (312.0f + random_fraction() * 599.0f) * 0.001f * gFrameTimeStep;
-    if ((packet->value > 1.0f) && (actor_get_reverse_velocity((void *)packet->owner, (u8 **)&velocity) != 0)) {
+    packet = (ActorDustPacket *)(effect + 1);
+    packet->pending += (312.0f + random_fraction() * 599.0f) * 0.001f * gFrameTimeStep;
+    if ((packet->pending > 1.0f) && (actor_get_reverse_velocity((void *)packet->owner, (u8 **)&velocity) != 0)) {
         emitter.texture = 0x29;
         emitter.modes = 0xE03;
         emitter.geometrySet = 0x200005;
@@ -83,16 +83,16 @@ void actor_feet_dust_update(TimedEffect *arg0) {
         emitter.frameSpeed = 0;
         emitter.colorAlpha = 0xFF;
         emitter.intensity = 0xFF;
-        emitter.unk_60 = 3;
-        emitter.unk_61 = 3;
+        emitter.primMode = 3;
+        emitter.envMode = 3;
         emitter.flags = 0xE05;
         emitter.updateCallback = 0xA;
         emitter.expiredCallback = -1;
         emitter.fadeTime = 0x14;
         emitter.fadeRate = 0xC;
-        emitter.unk_22 = 0x23;
+        emitter.resizeTime = 0x23;
         emitter.gravity = 0.0f;
-        emitter.unk_24 = 1.04f;
+        emitter.resizeRate = 1.04f;
         extra = 0.95000005f;
         scale = -1.516f;
         do {
@@ -121,27 +121,28 @@ void actor_feet_dust_update(TimedEffect *arg0) {
             emitter.velocityX = velocity->x * scale;
             emitter.velocityY = velocity->y * scale;
             emitter.velocityZ = velocity->z * scale;
-            result = sprite_effect_create((SpriteEffectParams *)&emitter, 1, 4, arg0->eventKey, arg0->link.group);
+            result = sprite_effect_create((SpriteEffectParams *)&emitter, 1, 4, effect->eventKey, effect->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &extra, 4);
             }
-            packet->value -= 1.0f;
-        } while (packet->value > 1.0f);
+            packet->pending -= 1.0f;
+        } while (packet->pending > 1.0f);
     }
 }
 
 
-s32 actor_side_dust_create(Actor *owner, s16 initialTimer, u8 arg2, s32 group) {
+s32 actor_side_dust_create(Actor *owner, s16 initialTimer, u8 eventKey, s32 group) {
     TimedEffect *result;
-    Game1BFDD0Packet packet;
+    ActorDustPacket packet;
 
     if (owner == 0) {
         return 0;
     }
     packet.owner = owner;
-    packet.type = owner->unique_id;
-    packet.value = 0.0f;
-    result = timer_callback_object_create_without_draw_callback(initialTimer, -1, 0x18, 1, 0x16, 0xC, (s32)arg2, group);
+    packet.actorKey = owner->unique_id;
+    packet.pending = 0.0f;
+    result = timer_callback_object_create_without_draw_callback(initialTimer, -1, 0x18, 1, 0x16,
+                                                                0xC, (s32)eventKey, group);
     if (result != 0) {
         memcpy(result + 1, &packet, 0xC);
     }

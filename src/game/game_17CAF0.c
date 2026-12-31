@@ -138,36 +138,36 @@ void particle_streams_emit_about_axis(ParticleEmitter *emitter, u8 eventKey, s32
                       eventKey, group);
     }
 }
-void particle_streams_emit_from_triangle(ParticleSurfaceEmitter *arg0, u8 arg1, s32 arg2) {
+void particle_streams_emit_from_triangle(ParticleSurfaceEmitter *emitter, u8 eventKey, s32 group) {
     struct {
-        f32 out_2C;
-        f32 out_30;
+        f32 inverseNormalLength;
+        f32 normalLength;
         Vec3f third;
-        f32 out_40;
-        f32 out_44;
+        f32 inverseEdgeLength;
+        f32 edgeLength;
         Vec3f second;
-        f32 out_54;
-        f32 out_58;
+        f32 inverseTangentLength;
+        f32 tangentLength;
         Vec3f first;
     } locals;
 
-    if (triangle_get_normal(arg0->triangle.values, &locals.first, &locals.second, &locals.third)) {
-        vector_normalize(&locals.first.x, &locals.first.x, &locals.out_58, &locals.out_54);
-        vector_normalize(&locals.second.x, &locals.second.x, &locals.out_44, &locals.out_40);
-        vector_normalize(&locals.third.x, &locals.third.x, &locals.out_30, &locals.out_2C);
-        if (vec3f_dot(&locals.third, &arg0->axis) < 0.0f) {
+    if (triangle_get_normal(emitter->triangle.values, &locals.first, &locals.second, &locals.third)) {
+        vector_normalize(&locals.first.x, &locals.first.x, &locals.tangentLength, &locals.inverseTangentLength);
+        vector_normalize(&locals.second.x, &locals.second.x, &locals.edgeLength, &locals.inverseEdgeLength);
+        vector_normalize(&locals.third.x, &locals.third.x, &locals.normalLength, &locals.inverseNormalLength);
+        if (vec3f_dot(&locals.third, &emitter->axis) < 0.0f) {
             locals.third.x = -locals.third.x;
             locals.third.y = -locals.third.y;
             locals.third.z = -locals.third.z;
         }
         particle_streams_emit_in_cone(
-            &arg0->config,
+            &emitter->config,
             &locals.third,
             &locals.first,
             &locals.second,
-            arg0->spread,
-            arg1,
-            arg2);
+            emitter->spread,
+            eventKey,
+            group);
     }
 }
 typedef struct {
@@ -523,7 +523,7 @@ void model_effect_emit_each(ModelListBurst *burst, const s32 *models, const f32 
         count--;
     }
 }
-typedef struct Game150D1CConfig {
+typedef struct LiquidSplatRays {
     s32 countBase, countRange;
     Vec3f origin;
     s16 angleBase, angleRange, pitchBase, pitchRange;
@@ -531,13 +531,13 @@ typedef struct Game150D1CConfig {
     f32 sizeBase, sizeRange;
     s16 lifeBase, lifeRange;
     u8 kind;
-} Game150D1CConfig;
+} LiquidSplatRays;
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 s32 placed_object_allows_surface_mark(s32);
 void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
-void liquid_splat_emit_by_rays(Game150D1CConfig *arg0, u8 arg1, s32 group) {
+void liquid_splat_emit_by_rays(LiquidSplatRays *rays, u8 eventKey, s32 group) {
     s32 count;
     Vec3f direction;
     s16 triangle[9];
@@ -545,20 +545,20 @@ void liquid_splat_emit_by_rays(Game150D1CConfig *arg0, u8 arg1, s32 group) {
     f32 distance;
     s32 surface;
 
-    count = (random_u32() % (u32)(arg0->countRange + 1)) + arg0->countBase;
+    count = (random_u32() % (u32)(rays->countRange + 1)) + rays->countBase;
     if (count != 0) {
         do {
-            math_spherical_to_vector((s16)((random_u32() % (u32)(arg0->angleRange + 1)) + arg0->angleBase),
-                (s16)((random_u32() % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase),
+            math_spherical_to_vector((s16)((random_u32() % (u32)(rays->angleRange + 1)) + rays->angleBase),
+                (s16)((random_u32() % (u32)(rays->pitchRange + 1)) + rays->pitchBase),
                 100.0f, &direction);
-            if (collision_cast_ray(arg0->origin.x, arg0->origin.y, arg0->origin.z,
+            if (collision_cast_ray(rays->origin.x, rays->origin.y, rays->origin.z,
                     direction.x, direction.y, direction.z, 0, triangle,
                     &point.x, &point.y, &point.z, &distance, &surface, 0, 0.0f) != 0 &&
-                placed_object_allows_surface_mark(surface) != 0 && distance < arg0->maxDistance) {
-                liquid_splat_create(arg0->kind, random_fraction() * arg0->sizeRange + arg0->sizeBase,
+                placed_object_allows_surface_mark(surface) != 0 && distance < rays->maxDistance) {
+                liquid_splat_create(rays->kind, random_fraction() * rays->sizeRange + rays->sizeBase,
                     (random_u32() % 156U) + 100, triangle, &point.x,
-                    (random_u32() % (u32)(arg0->lifeRange + 1)) + arg0->lifeBase,
-                    1, 1, 1, arg1, group);
+                    (random_u32() % (u32)(rays->lifeRange + 1)) + rays->lifeBase,
+                    1, 1, 1, eventKey, group);
             }
             count--;
         } while (count != 0);
@@ -871,7 +871,8 @@ void trail_motion_emit(TrailBurstConfig *config, u8 eventKey, s32 group) {
 
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-void model_effect_emit_from_surface(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2, u32 arg3, u8 arg4, s32 group) {
+void model_effect_emit_from_surface(SurfaceModelBurst *burst, s32 *models, f32 *scales, u32 modelCount,
+                                    u8 eventKey, s32 group) {
     s32 count;
     ModelEffectParams packet;
     Vec3f basis1;
@@ -885,13 +886,13 @@ void model_effect_emit_from_surface(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2
     f32 speed;
     u32 random;
 
-    if (triangle_get_normal(arg0->triangle.values, &basis1, &basis2, &basis3) == 0) {
+    if (triangle_get_normal(burst->triangle.values, &basis1, &basis2, &basis3) == 0) {
         return;
     }
     vector_normalize(&basis1.x, &basis1.x, &magnitude1, &inverse1);
     vector_normalize(&basis2.x, &basis2.x, &magnitude2, &inverse2);
     vector_normalize(&basis3.x, &basis3.x, &magnitude3, &inverse3);
-    if (vec3f_dot(&basis3, &arg0->normal) < 0.0f) {
+    if (vec3f_dot(&basis3, &burst->normal) < 0.0f) {
         basis3.x = -basis3.x;
         basis3.y = -basis3.y;
         basis3.z = -basis3.z;
@@ -904,10 +905,10 @@ void model_effect_emit_from_surface(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2
     packet.scale.x = 1.0f;
     packet.scale.y = 1.0f;
     packet.scale.z = 1.0f;
-    packet.position = arg0->position;
+    packet.position = burst->position;
     packet.rotationSpeed.y = 0.0f;
     packet.flags = 0x29E8;
-    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
+    count = random_u32() % (u32)(burst->countRange + 1) + burst->countBase;
     packet.callbackSet = 0;
     packet.visibility = 0;
     packet.alpha = 0xFF;
@@ -926,9 +927,9 @@ void model_effect_emit_from_surface(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2
     packet.fadeRate = 21;
     if (count != 0) {
         do {
-            speed = random_fraction() * arg0->speedRange + arg0->speedBase;
+            speed = random_fraction() * burst->speedRange + burst->speedBase;
             random = random_u32();
-            math_polar_to_xy((s16)(random & 0xFF), random_fraction() * arg0->spread, &first, &second);
+            math_polar_to_xy((s16)(random & 0xFF), random_fraction() * burst->spread, &first, &second);
             packet.velocity.x = (basis1.x * first + basis2.x * second + basis3.x) * speed;
             packet.velocity.y = (basis1.y * first + basis2.y * second + basis3.y) * speed;
             packet.velocity.z = (basis1.z * first + basis2.z * second + basis3.z) * speed;
@@ -938,16 +939,16 @@ void model_effect_emit_from_surface(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2
             {
                 u32 index;
 
-                index = random_u32() % arg3;
-                packet.modelIndex = arg1[index];
-                packet.yScale = (arg0->sizeBase + random_fraction() * arg0->sizeRange) * arg2[index];
+                index = random_u32() % modelCount;
+                packet.modelIndex = models[index];
+                packet.yScale = (burst->sizeBase + random_fraction() * burst->sizeRange) * scales[index];
                 packet.xzScale = packet.yScale;
             }
-            packet.rotationSpeed.x = random_fraction() * (2.0f * arg0->spinRange) - arg0->spinRange;
-            packet.rotationSpeed.z = random_fraction() * (2.0f * arg0->spinRange) - arg0->spinRange;
-            packet.gravity = random_fraction() * arg0->gravityRange + arg0->gravityBase;
-            packet.timer = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            model_effect_create(&packet, 3, 0xFF, 0, arg4, group);
+            packet.rotationSpeed.x = random_fraction() * (2.0f * burst->spinRange) - burst->spinRange;
+            packet.rotationSpeed.z = random_fraction() * (2.0f * burst->spinRange) - burst->spinRange;
+            packet.gravity = random_fraction() * burst->gravityRange + burst->gravityBase;
+            packet.timer = random_u32() % (u32)(burst->lifeRange + 1) + burst->lifeBase;
+            model_effect_create(&packet, 3, 0xFF, 0, eventKey, group);
             count--;
         } while (count != 0);
     }
@@ -1574,11 +1575,12 @@ void line_effect_emit(LineEmission *emission, u8 eventKey) {
 void particle_cone_from_surface(s32, u8 *);
 void liquid_trail_emit_in_cone(void *, LiquidTrailEmission *, void *, u8, s32);
 
-void liquid_trail_emit_from_surface(void *arg0, LiquidTrailEmission *arg1, void *arg2, u8 arg3, s32 group) {
-    u8 sp24[0x30];
+void liquid_trail_emit_from_surface(void *surface, LiquidTrailEmission *emission, void *ground,
+                                    u8 eventKey, s32 group) {
+    u8 coneBuffer[0x30];
 
-    particle_cone_from_surface((s32)arg0, sp24 + 4);
-    liquid_trail_emit_in_cone(sp24 + 4, arg1, arg2, arg3, group);
+    particle_cone_from_surface((s32)surface, coneBuffer + 4);
+    liquid_trail_emit_in_cone(coneBuffer + 4, emission, ground, eventKey, group);
 }
 
 void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, void *, s16, s16, s32, u8, s32);
@@ -1637,17 +1639,17 @@ void liquid_trail_emit(LiquidTrailAngles *angles, LiquidTrailEmission *emission,
 typedef struct {
     f32 elapsed, duration, size, alpha, decay;
     u8 mode;
-    u8 pad15[3];
-} Game1541B8Extra;
+    u8 unk_15[3];
+} ExpandingModelExtra;
 
 void *memcpy(void *, const void *, u32);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-void *model_effect_create_expanding(void *arg0, f32 duration, f32 arg2, f32 alpha,
-                    f32 arg4, u8 arg5, s32 group) {
+void *model_effect_create_expanding(void *position, f32 duration, f32 size, f32 alpha,
+                    f32 fixedYScale, u8 eventKey, s32 group) {
     ModelEffect *result;
     ModelEffectParams descriptor;
-    Game1541B8Extra extra;
+    ExpandingModelExtra extra;
     s8 mode;
 
     if (duration <= 0.0f) {
@@ -1655,26 +1657,26 @@ void *model_effect_create_expanding(void *arg0, f32 duration, f32 arg2, f32 alph
     }
     extra.elapsed = 0.0f;
     extra.duration = duration;
-    extra.size = arg2;
+    extra.size = size;
     extra.alpha = alpha;
     extra.decay = alpha / (duration * duration);
-    if (arg4) {
+    if (fixedYScale) {
         mode = 1;
     } else {
         mode = 0;
     }
     extra.mode = mode;
     descriptor.xzScale = 0.0f;
-    descriptor.yScale = arg4;
+    descriptor.yScale = fixedYScale;
     descriptor.groundOffset = 1.0f;
     descriptor.bounce = 1.0f;
-    if (arg4) {
+    if (fixedYScale) {
         descriptor.rotation.x = 0.0f;
     } else {
         descriptor.rotation.x = random_fraction() * 360.0f;
     }
     descriptor.rotation.y = random_fraction() * 360.0f;
-    if (arg4) {
+    if (fixedYScale) {
         descriptor.rotation.z = 0.0f;
     } else {
         descriptor.rotation.z = random_fraction() * 360.0f;
@@ -1682,21 +1684,21 @@ void *model_effect_create_expanding(void *arg0, f32 duration, f32 arg2, f32 alph
     descriptor.scale.x = 1.0f;
     descriptor.scale.y = 1.0f;
     descriptor.scale.z = 1.0f;
-    descriptor.position = *(Vec3f *)arg0;
+    descriptor.position = *(Vec3f *)position;
     descriptor.velocity.x = 0.0f;
     descriptor.velocity.y = 0.0f;
     descriptor.velocity.z = 0.0f;
-    if (arg4) {
+    if (fixedYScale) {
         descriptor.rotationSpeed.x = 0.0f;
     } else {
         descriptor.rotationSpeed.x = random_fraction() * 8.512f + -4.256f;
     }
-    if (arg4) {
+    if (fixedYScale) {
         descriptor.rotationSpeed.y = random_fraction() * 8.512f + -4.256f;
     } else {
         descriptor.rotationSpeed.y = 0.0f;
     }
-    if (arg4) {
+    if (fixedYScale) {
         descriptor.rotationSpeed.z = 0.0f;
     } else {
         descriptor.rotationSpeed.z = random_fraction() * 8.512f + -4.256f;
@@ -1721,7 +1723,7 @@ void *model_effect_create_expanding(void *arg0, f32 duration, f32 arg2, f32 alph
     descriptor.fadeTime = 1;
     descriptor.fadeRate = 0xFF;
     descriptor.timer = 0x12C;
-    result = model_effect_create(&descriptor, 0, 0, 0x18, arg5, group);
+    result = model_effect_create(&descriptor, 0, 0, 0x18, eventKey, group);
     if (result != 0) {
         memcpy((u8 *)(result + 1), &extra, 0x18U);
     }
@@ -1732,9 +1734,9 @@ f32 sqrtf(f32);
 
 s32 model_effect_update_expanding(ModelEffect *effect) {
     f32 currentScale;
-    Game1541B8Extra *expansion;
+    ExpandingModelExtra *expansion;
 
-    expansion = (Game1541B8Extra *)(effect + 1);
+    expansion = (ExpandingModelExtra *)(effect + 1);
     currentScale = expansion->size * sqrtf(expansion->elapsed);
     effect->xzScale = currentScale;
     if (!(expansion->mode & 1)) {
@@ -1806,26 +1808,26 @@ void stuffing_emit_sprites(s16 *countBase, u8 eventKey, s32 group) {
 void *memcpy(void *, const void *, u32);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-typedef struct Game17CAF0Pulse {
+typedef struct PulsingModelExtra {
     f32 timer;
     f32 size;
     f32 alpha;
     f32 angle;
     f32 angleSpeed;
-} Game17CAF0Pulse;
+} PulsingModelExtra;
 
-void *model_effect_create_pulse(Vec3f *arg0, f32 timer, f32 arg2,
-                    f32 alpha, u8 arg4, s32 group) {
+void *model_effect_create_pulse(Vec3f *position, f32 timer, f32 size,
+                    f32 alpha, u8 eventKey, s32 group) {
     ModelEffect *result;
     ModelEffectParams descriptor;
-    Game17CAF0Pulse payload;
+    PulsingModelExtra payload;
     f32 random;
 
     if (timer <= 0.0f) {
         return 0;
     }
     payload.timer = timer;
-    payload.size = arg2;
+    payload.size = size;
     payload.angle = 0.0f;
     descriptor.xzScale = 0.0f;
     descriptor.yScale = 0.0f;
@@ -1840,7 +1842,7 @@ void *model_effect_create_pulse(Vec3f *arg0, f32 timer, f32 arg2,
     descriptor.scale.y = 1.0f;
     descriptor.scale.z = 1.0f;
     descriptor.rotation.z = random * 360.0f;
-    descriptor.position = *arg0;
+    descriptor.position = *position;
     descriptor.velocity.x = 0.0f;
     descriptor.velocity.y = 0.0f;
     descriptor.velocity.z = 0.0f;
@@ -1868,7 +1870,7 @@ void *model_effect_create_pulse(Vec3f *arg0, f32 timer, f32 arg2,
     descriptor.fadeTime = 1;
     descriptor.fadeRate = 0xFF;
     descriptor.timer = 0x12C;
-    result = model_effect_create(&descriptor, 0, 0, 0x14, arg4, group);
+    result = model_effect_create(&descriptor, 0, 0, 0x14, eventKey, group);
     if (result != 0) {
         memcpy(result + 1, &payload, 0x14);
     }
@@ -1879,9 +1881,9 @@ f32 sinf(f32);
 
 s32 model_effect_update_pulse(ModelEffect *effect) {
     f32 scale;
-    Game17CAF0Pulse *pulse;
+    PulsingModelExtra *pulse;
 
-    pulse = (Game17CAF0Pulse *)(effect + 1);
+    pulse = (PulsingModelExtra *)(effect + 1);
     scale = sinf(pulse->angle);
     effect->xzScale = effect->yScale = pulse->size * scale;
     effect->alpha = (u32)(((u32)pulse->alpha & 0xFF) * scale);

@@ -42,21 +42,21 @@ void player_state_reset(void) {
     bzero(&gPlayerState, 0x20C);
 }
 
-typedef struct Game447B0Record {
-    u16 unk0;
+typedef struct SceneGroupLoadRecord {
+    u16 unk_0;
     u16 count;
-    s32 unk4;
+    s32 unk_4;
     u16 entries[8];
-} Game447B0Record;
+} SceneGroupLoadRecord;
 
 void scene_groups_rebase_objects(s32 objectBase) {
     s32 i;
     s32 j;
 
     for (i = 0; i < gSceneGroupCount; i++) {
-        for (j = 0; j < ((Game447B0Record *)gSceneGroups)[i].count; j++) {
-            if ((((Game447B0Record *)gSceneGroups)[i].entries[j] >> 12) == 2) {
-                ((Game447B0Record *)gSceneGroups)[i].entries[j] += objectBase;
+        for (j = 0; j < ((SceneGroupLoadRecord *)gSceneGroups)[i].count; j++) {
+            if ((((SceneGroupLoadRecord *)gSceneGroups)[i].entries[j] >> 12) == 2) {
+                ((SceneGroupLoadRecord *)gSceneGroups)[i].entries[j] += objectBase;
             }
         }
     }

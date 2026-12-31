@@ -348,7 +348,7 @@ s32 collision_find_level_surfaces(s32, s32);
 void collision_select_layer(s32);
 s32 collision_find_actor_surfaces(s32, s32);
 
-s32 collision_search_level_ceiling(Vec3f *position, f32 maxY, Game71820Hit *hit) {
+s32 collision_search_level_ceiling(Vec3f *position, f32 maxY, CollisionSurfaceHit *hit) {
     s32 count;
     s32 best;
     s32 scanIndex;
@@ -396,11 +396,11 @@ s32 collision_search_level_ceiling(Vec3f *position, f32 maxY, Game71820Hit *hit)
         }
         {
             s32 diff = candidate->tri - gCollisionTriangles;
-            hit->object = (s32)gCollisionSurfaceFlags[diff];
+            hit->surfaceFlags = (s32)gCollisionSurfaceFlags[diff];
         }
         hit->flags |= 5;
         hit->active = 1;
-        hit->field20 = 0;
+        hit->placedObject = 0;
         if (hit->height <= maxY) {
             hit->flags |= 2;
             return 1;
@@ -410,7 +410,7 @@ s32 collision_search_level_ceiling(Vec3f *position, f32 maxY, Game71820Hit *hit)
     hit->flags &= ~2;
     return 0;
 }
-s32 collision_search_level_ground(Vec3f *position, f32 minY, Game71820Hit *hit) {
+s32 collision_search_level_ground(Vec3f *position, f32 minY, CollisionSurfaceHit *hit) {
     s32 count;
     s32 best;
     s32 scanIndex;
@@ -464,13 +464,13 @@ s32 collision_search_level_ground(Vec3f *position, f32 minY, Game71820Hit *hit) 
         objects = gCollisionSurfaceFlags;
         if (objects) {
             s32 diff = candidate->tri - gCollisionTriangles;
-            hit->object = objects[diff];
+            hit->surfaceFlags = objects[diff];
         } else {
-            hit->object = 0;
+            hit->surfaceFlags = 0;
         }
         hit->flags |= 7;
         hit->active = 1;
-        hit->field20 = 0;
+        hit->placedObject = 0;
         if (minY <= hit->height) {
             hit->flags |= 2;
             return 1;
@@ -480,10 +480,10 @@ s32 collision_search_level_ground(Vec3f *position, f32 minY, Game71820Hit *hit) 
     hit->flags &= ~2;
     return 0;
 }
-s32 collision_search_level_ceiling(Vec3f *, f32, Game71820Hit *); /* extern */
-s32 collision_test_known_ceiling_triangle(Vec3f *, f32, struct Game71820Hit *);             /* extern */
+s32 collision_search_level_ceiling(Vec3f *, f32, CollisionSurfaceHit *); /* extern */
+s32 collision_test_known_ceiling_triangle(Vec3f *, f32, struct CollisionSurfaceHit *);             /* extern */
 
-s32 collision_find_level_ceiling(Vec3f *position, f32 maxY, Game71820Hit *hit) {
+s32 collision_find_level_ceiling(Vec3f *position, f32 maxY, CollisionSurfaceHit *hit) {
     /* collision_test_known_ceiling_triangle returns only 0, 1, or 2. */
     switch (collision_test_known_ceiling_triangle(position, maxY, hit)) {
     case 0:
@@ -494,7 +494,7 @@ s32 collision_find_level_ceiling(Vec3f *position, f32 maxY, Game71820Hit *hit) {
         return 1;
     }
 }
-s32 collision_search_actor_ceiling(Vec3f *position, f32 maxY, Game71820Hit *hit) {
+s32 collision_search_actor_ceiling(Vec3f *position, f32 maxY, CollisionSurfaceHit *hit) {
     s32 count;
     s32 best;
     s32 scanIndex;
@@ -541,10 +541,10 @@ s32 collision_search_actor_ceiling(Vec3f *position, f32 maxY, Game71820Hit *hit)
             hit->points[copyIndex * 3 + 1] = point[1];
             hit->points[copyIndex * 3 + 2] = point[2];
         }
-        hit->object = 0;
+        hit->surfaceFlags = 0;
         hit->flags |= 6;
         hit->active = 4;
-        hit->field20 = 0;
+        hit->placedObject = 0;
         if (hit->height <= maxY) {
             hit->flags |= 2;
             return 1;
@@ -554,7 +554,7 @@ s32 collision_search_actor_ceiling(Vec3f *position, f32 maxY, Game71820Hit *hit)
     hit->flags &= ~2;
     return 0;
 }
-s32 collision_search_actor_ground(Vec3f *position, f32 minY, Game71820Hit *hit) {
+s32 collision_search_actor_ground(Vec3f *position, f32 minY, CollisionSurfaceHit *hit) {
     s32 count;
     s32 best;
     s32 scanIndex;
@@ -601,10 +601,10 @@ s32 collision_search_actor_ground(Vec3f *position, f32 minY, Game71820Hit *hit) 
             hit->points[copyIndex * 3 + 1] = point[1];
             hit->points[copyIndex * 3 + 2] = point[2];
         }
-        hit->object = 0;
+        hit->surfaceFlags = 0;
         hit->flags |= 6;
         hit->active = 4;
-        hit->field20 = 0;
+        hit->placedObject = 0;
         if (minY <= hit->height) {
             hit->flags |= 2;
             return 1;
@@ -622,9 +622,9 @@ void collision_list_objects_at_point(Vec3f *position, u16 skipIndexPlusOne, s32 
     *firstCount = collision_list_objects_at_xz((s16)(s32)position->x, (s16)(s32)position->z,
                                                 secondCountAddress, skipIndexPlusOne);
 }
-s32 collision_scan_second_list_ground(Vec3f *, f32, void *, Game71820Hit *); /* extern */
+s32 collision_scan_second_list_ground(Vec3f *, f32, void *, CollisionSurfaceHit *); /* extern */
 
-s32 collision_search_second_list_ground(Vec3f *position, u16 skipIndexPlusOne, f32 minY, Game71820Hit *hit) {
+s32 collision_search_second_list_ground(Vec3f *position, u16 skipIndexPlusOne, f32 minY, CollisionSurfaceHit *hit) {
     s32 firstCount;
     s32 secondCount;
 
@@ -635,10 +635,10 @@ s32 collision_search_second_list_ground(Vec3f *position, u16 skipIndexPlusOne, f
     collision_list_objects_at_point(position, skipIndexPlusOne, &firstCount, (s32) &secondCount);
     return collision_scan_second_list_ground(position, minY, &secondCount, hit);
 }
-s32 collision_search_second_list_ground(Vec3f *, u16, f32, Game71820Hit *); /* extern */
-s32 collision_test_known_triangle(Vec3f *, f32, struct Game71820Hit *);             /* extern */
+s32 collision_search_second_list_ground(Vec3f *, u16, f32, CollisionSurfaceHit *); /* extern */
+s32 collision_test_known_triangle(Vec3f *, f32, struct CollisionSurfaceHit *);             /* extern */
 
-s32 collision_find_second_list_ground(Vec3f *position, u16 skipIndexPlusOne, f32 minY, Game71820Hit *hit) {
+s32 collision_find_second_list_ground(Vec3f *position, u16 skipIndexPlusOne, f32 minY, CollisionSurfaceHit *hit) {
     /* collision_test_known_triangle returns only 0, 1, or 2. */
     switch (collision_test_known_triangle(position, minY, hit)) {
     case 0:
@@ -652,7 +652,7 @@ s32 collision_find_second_list_ground(Vec3f *position, u16 skipIndexPlusOne, f32
 s32 collision_find_placed_object_surfaces(s32, s32, s32, void *);
 void placed_object_build_vertices(s32, void *, s32);
 
-u8 collision_scan_first_list_ceiling(Vec3f *position, f32 maxY, s32 *objectCount, Game71820Hit *hit) {
+u8 collision_scan_first_list_ceiling(Vec3f *position, f32 maxY, s32 *objectCount, CollisionSurfaceHit *hit) {
     s32 count;
     s32 best;
     s32 scanIndex;
@@ -695,13 +695,13 @@ u8 collision_scan_first_list_ceiling(Vec3f *position, f32 maxY, s32 *objectCount
             hit->points[copyIndex * 3 + 2] = point[2];
         }
         surface_index = candidate->id;
-        hit->field20 = &gPlacedObjects[surface_index];
-        materials = hit->field20->materials;
+        hit->placedObject = &gPlacedObjects[surface_index];
+        materials = hit->placedObject->materials;
         if (materials != 0) {
-            s32 triangle_index = tri - gCollisionTriangles - hit->field20->firstTriangle;
-            hit->object = materials[triangle_index];
+            s32 triangle_index = tri - gCollisionTriangles - hit->placedObject->firstTriangle;
+            hit->surfaceFlags = materials[triangle_index];
         } else {
-            hit->object = hit->field20->material;
+            hit->surfaceFlags = hit->placedObject->material;
         }
         hit->flags |= 6;
         {
@@ -722,7 +722,7 @@ u8 collision_scan_first_list_ceiling(Vec3f *position, f32 maxY, s32 *objectCount
     return 0;
 }
 
-u8 collision_scan_first_list_ground(Vec3f *position, f32 minY, s32 *objectCount, Game71820Hit *hit) {
+u8 collision_scan_first_list_ground(Vec3f *position, f32 minY, s32 *objectCount, CollisionSurfaceHit *hit) {
     s32 count;
     s32 best;
     s32 scanIndex;
@@ -765,13 +765,13 @@ u8 collision_scan_first_list_ground(Vec3f *position, f32 minY, s32 *objectCount,
             hit->points[copyIndex * 3 + 2] = point[2];
         }
         surface_index = candidate->id;
-        hit->field20 = &gPlacedObjects[surface_index];
-        materials = hit->field20->materials;
+        hit->placedObject = &gPlacedObjects[surface_index];
+        materials = hit->placedObject->materials;
         if (materials != 0) {
-            s32 triangle_index = tri - gCollisionTriangles - hit->field20->firstTriangle;
-            hit->object = materials[triangle_index];
+            s32 triangle_index = tri - gCollisionTriangles - hit->placedObject->firstTriangle;
+            hit->surfaceFlags = materials[triangle_index];
         } else {
-            hit->object = hit->field20->material;
+            hit->surfaceFlags = hit->placedObject->material;
         }
         hit->flags |= 6;
         {
@@ -792,7 +792,7 @@ u8 collision_scan_first_list_ground(Vec3f *position, f32 minY, s32 *objectCount,
     return 0;
 }
 
-s32 collision_scan_second_list_ceiling(Vec3f *position, f32 maxY, s32 *objectCount, Game71820Hit *hit) {
+s32 collision_scan_second_list_ceiling(Vec3f *position, f32 maxY, s32 *objectCount, CollisionSurfaceHit *hit) {
     s32 count;
     s32 best;
     s32 scanIndex;
@@ -835,16 +835,16 @@ s32 collision_scan_second_list_ceiling(Vec3f *position, f32 maxY, s32 *objectCou
             hit->points[copyIndex * 3 + 2] = point[2];
         }
         surface_index = candidate->id;
-        hit->field20 = &gPlacedObjects[surface_index];
-        materials = hit->field20->materials;
+        hit->placedObject = &gPlacedObjects[surface_index];
+        materials = hit->placedObject->materials;
         if (materials != 0) {
-            s32 triangle_index = tri - gCollisionTriangles - hit->field20->firstTriangle;
-            hit->object = materials[triangle_index];
+            s32 triangle_index = tri - gCollisionTriangles - hit->placedObject->firstTriangle;
+            hit->surfaceFlags = materials[triangle_index];
         } else {
-            hit->object = hit->field20->material;
+            hit->surfaceFlags = hit->placedObject->material;
         }
         hit->flags |= 6;
-        if ((hit->field20->viewMask & 0x80) == 0x80) {
+        if ((hit->placedObject->viewMask & 0x80) == 0x80) {
             hit->flags |= 1;
         }
         hit->active = 3;
@@ -858,7 +858,7 @@ s32 collision_scan_second_list_ceiling(Vec3f *position, f32 maxY, s32 *objectCou
     return 0;
 }
 
-s32 collision_scan_second_list_ground(Vec3f *position, f32 minY, void *objectCount, Game71820Hit *hit) {
+s32 collision_scan_second_list_ground(Vec3f *position, f32 minY, void *objectCount, CollisionSurfaceHit *hit) {
     s32 count;
     s32 best;
     s32 scanIndex;
@@ -901,16 +901,16 @@ s32 collision_scan_second_list_ground(Vec3f *position, f32 minY, void *objectCou
             hit->points[copyIndex * 3 + 2] = point[2];
         }
         surface_index = candidate->id;
-        hit->field20 = &gPlacedObjects[surface_index];
-        materials = hit->field20->materials;
+        hit->placedObject = &gPlacedObjects[surface_index];
+        materials = hit->placedObject->materials;
         if (materials != 0) {
-            s32 triangle_index = tri - gCollisionTriangles - hit->field20->firstTriangle;
-            hit->object = materials[triangle_index];
+            s32 triangle_index = tri - gCollisionTriangles - hit->placedObject->firstTriangle;
+            hit->surfaceFlags = materials[triangle_index];
         } else {
-            hit->object = hit->field20->material;
+            hit->surfaceFlags = hit->placedObject->material;
         }
         hit->flags |= 6;
-        if ((hit->field20->viewMask & 0x80) == 0x80) {
+        if ((hit->placedObject->viewMask & 0x80) == 0x80) {
             hit->flags |= 1;
         }
         hit->active = 3;
@@ -923,14 +923,14 @@ s32 collision_scan_second_list_ground(Vec3f *position, f32 minY, void *objectCou
     hit->flags &= ~2;
     return 0;
 }
-u8 collision_scan_first_list_ceiling(Vec3f *, f32, s32 *, Game71820Hit *);
-s32 collision_scan_second_list_ceiling(Vec3f *, f32, s32 *, Game71820Hit *);
+u8 collision_scan_first_list_ceiling(Vec3f *, f32, s32 *, CollisionSurfaceHit *);
+s32 collision_scan_second_list_ceiling(Vec3f *, f32, s32 *, CollisionSurfaceHit *);
 
-s32 collision_search_placed_object_ceiling(Vec3f *position, u16 skipIndexPlusOne, f32 maxY, Game71820Hit *hit) {
+s32 collision_search_placed_object_ceiling(Vec3f *position, u16 skipIndexPlusOne, f32 maxY, CollisionSurfaceHit *hit) {
     s32 firstCount;
     s32 secondCount;
-    Game71820Hit firstHit;
-    Game71820Hit secondHit;
+    CollisionSurfaceHit firstHit;
+    CollisionSurfaceHit secondHit;
     u8 firstResult;
     u8 secondResult;
 
@@ -967,19 +967,19 @@ s32 collision_search_placed_object_ceiling(Vec3f *position, u16 skipIndexPlusOne
     hit->flags &= ~2;
     return 0;
 }
-u8 collision_scan_first_list_ground(Vec3f *, f32, s32 *, Game71820Hit *);
+u8 collision_scan_first_list_ground(Vec3f *, f32, s32 *, CollisionSurfaceHit *);
 
-s32 collision_search_placed_object_ground(Vec3f *position, u16 skipIndexPlusOne, f32 minY, Game71820Hit *hit) {
+s32 collision_search_placed_object_ground(Vec3f *position, u16 skipIndexPlusOne, f32 minY, CollisionSurfaceHit *hit) {
     s32 firstCount;
     s32 secondCount;
-    Game71820Hit firstHit;
-    Game71820Hit secondHit;
+    CollisionSurfaceHit firstHit;
+    CollisionSurfaceHit secondHit;
     u8 firstResult;
     u8 secondResult;
 
     if (position->y < minY) {
         hit->active = 0;
-        hit->field20 = 0;
+        hit->placedObject = 0;
         hit->flags &= ~2;
         return 0;
     }
@@ -1012,11 +1012,11 @@ s32 collision_search_placed_object_ground(Vec3f *position, u16 skipIndexPlusOne,
     hit->flags &= ~2;
     return 0;
 }
-s32 collision_search_placed_object_ceiling(Vec3f *, u16, f32, Game71820Hit *);
+s32 collision_search_placed_object_ceiling(Vec3f *, u16, f32, CollisionSurfaceHit *);
 
-s32 collision_search_ceiling(Vec3f *position, u16 skipIndexPlusOne, f32 maxY, Game71820Hit *hit) {
-    Game71820Hit firstHit;
-    Game71820Hit secondHit;
+s32 collision_search_ceiling(Vec3f *position, u16 skipIndexPlusOne, f32 maxY, CollisionSurfaceHit *hit) {
+    CollisionSurfaceHit firstHit;
+    CollisionSurfaceHit secondHit;
     u8 firstResult;
     u8 secondResult;
 
@@ -1052,12 +1052,12 @@ s32 collision_search_ceiling(Vec3f *position, u16 skipIndexPlusOne, f32 maxY, Ga
     hit->flags &= ~2;
     return 0;
 }
-s32 collision_search_placed_object_ground(Vec3f *, u16, f32, Game71820Hit *);
-s32 collision_search_level_ground(Vec3f *, f32, Game71820Hit *);
+s32 collision_search_placed_object_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);
+s32 collision_search_level_ground(Vec3f *, f32, CollisionSurfaceHit *);
 
-s32 collision_search_ground(Vec3f *position, u16 skipIndexPlusOne, f32 minY, Game71820Hit *hit) {
-    Game71820Hit firstHit;
-    Game71820Hit secondHit;
+s32 collision_search_ground(Vec3f *position, u16 skipIndexPlusOne, f32 minY, CollisionSurfaceHit *hit) {
+    CollisionSurfaceHit firstHit;
+    CollisionSurfaceHit secondHit;
     u8 firstResult;
     u8 secondResult;
 
@@ -1093,9 +1093,9 @@ s32 collision_search_ground(Vec3f *position, u16 skipIndexPlusOne, f32 minY, Gam
     hit->flags &= ~2;
     return 0;
 }
-s32 collision_search_ceiling(Vec3f *, u16, f32, Game71820Hit *);              /* extern */
+s32 collision_search_ceiling(Vec3f *, u16, f32, CollisionSurfaceHit *);              /* extern */
 
-s32 collision_find_ceiling(Vec3f *position, u16 skipIndexPlusOne, f32 maxY, Game71820Hit *hit) {
+s32 collision_find_ceiling(Vec3f *position, u16 skipIndexPlusOne, f32 maxY, CollisionSurfaceHit *hit) {
     /* collision_test_known_ceiling_triangle returns only 0, 1, or 2. */
     switch (collision_test_known_ceiling_triangle(position, maxY, hit)) {
     case 0:
@@ -1106,9 +1106,9 @@ s32 collision_find_ceiling(Vec3f *position, u16 skipIndexPlusOne, f32 maxY, Game
         return 1;
     }
 }
-s32 collision_search_ground(Vec3f *, u16, f32, Game71820Hit *);              /* extern */
+s32 collision_search_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);              /* extern */
 
-s32 collision_find_ground(Vec3f *position, u16 skipIndexPlusOne, f32 minY, Game71820Hit *hit) {
+s32 collision_find_ground(Vec3f *position, u16 skipIndexPlusOne, f32 minY, CollisionSurfaceHit *hit) {
     /* collision_test_known_triangle returns only 0, 1, or 2. */
     switch (collision_test_known_triangle(position, minY, hit)) {
     case 0:
@@ -1119,9 +1119,9 @@ s32 collision_find_ground(Vec3f *position, u16 skipIndexPlusOne, f32 minY, Game7
         return 1;
     }
 }
-s32 collision_search_ground_with_actors(Vec3f *position, u16 skipIndexPlusOne, f32 minY, Game71820Hit *hit) {
-    Game71820Hit firstHit;
-    Game71820Hit secondHit;
+s32 collision_search_ground_with_actors(Vec3f *position, u16 skipIndexPlusOne, f32 minY, CollisionSurfaceHit *hit) {
+    CollisionSurfaceHit firstHit;
+    CollisionSurfaceHit secondHit;
     u8 firstResult;
     u8 secondResult;
 
@@ -1157,9 +1157,9 @@ s32 collision_search_ground_with_actors(Vec3f *position, u16 skipIndexPlusOne, f
     hit->flags &= ~2;
     return 0;
 }
-s32 collision_search_ground_with_actors(Vec3f *, u16, f32, Game71820Hit *);              /* extern */
+s32 collision_search_ground_with_actors(Vec3f *, u16, f32, CollisionSurfaceHit *);              /* extern */
 
-s32 collision_find_ground_with_actors(Vec3f *position, u16 skipIndexPlusOne, f32 minY, Game71820Hit *hit) {
+s32 collision_find_ground_with_actors(Vec3f *position, u16 skipIndexPlusOne, f32 minY, CollisionSurfaceHit *hit) {
     /* collision_test_known_triangle returns only 0, 1, or 2. */
     switch (collision_test_known_triangle(position, minY, hit)) {
     case 0:
@@ -1172,7 +1172,7 @@ s32 collision_find_ground_with_actors(Vec3f *position, u16 skipIndexPlusOne, f32
 }
 extern s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
 
-s32 collision_test_known_triangle(Vec3f *position, f32 minY, Game71820Hit *hit) {
+s32 collision_test_known_triangle(Vec3f *position, f32 minY, CollisionSurfaceHit *hit) {
     f32 height;
 
     if ((hit->flags & 4) &&
@@ -1186,7 +1186,7 @@ s32 collision_test_known_triangle(Vec3f *position, f32 minY, Game71820Hit *hit) 
     }
     return 0;
 }
-s32 collision_test_known_ceiling_triangle(Vec3f *position, f32 maxY, Game71820Hit *hit) {
+s32 collision_test_known_ceiling_triangle(Vec3f *position, f32 maxY, CollisionSurfaceHit *hit) {
     f32 height;
 
     if ((hit->flags & 4) &&
@@ -1200,82 +1200,84 @@ s32 collision_test_known_ceiling_triangle(Vec3f *position, f32 maxY, Game71820Hi
     }
     return 0;
 }
-typedef struct Game71820Triangle {
+typedef struct GroundTrianglePoints {
     s16 points[9];
-} Game71820Triangle;
+} GroundTrianglePoints;
 
-typedef struct Game71820CollisionState {
-    u8 pad0[0x14];
+typedef struct ActorGroundState {
+    u8 unk_0[0x14];
     f32 x;
     f32 y;
     f32 z;
-    u8 pad20[0xD8];
+    u8 unk_20[0xD8];
     s32 flags;
-    u8 padFC[0x84];
-    f32 height;
-    s32 object;
-    u8 pad188[4];
-    Game71820Triangle triangle;
-    u8 pad19E[2];
-    u16 index;
-} Game71820CollisionState;
+    u8 unk_FC[0x84];
+    f32 groundY;
+    s32 groundMaterial;
+    u8 unk_188[4];
+    GroundTrianglePoints groundVertices;
+    u8 unk_19E[2];
+    u16 groundObjectIndexPlusOne;
+} ActorGroundState;
 
 s32 placed_object_allows_surface_mark(s32);
 
-void collision_get_actor_ground(Game71820Hit *arg0, Game71820CollisionState *arg1) {
-    s32 index;
-    u16 id;
+void collision_get_actor_ground(CollisionSurfaceHit *hit, ActorGroundState *actor) {
+    s32 objectIndex;
+    u16 indexPlusOne;
 
-    arg0->height = arg1->height;
-    if (arg1->flags & 0x200000) {
+    hit->height = actor->groundY;
+    if (actor->flags & 0x200000) {
         s16 x;
         s16 y;
         s16 z;
 
-        x = arg1->x;
-        y = arg1->height;
-        z = arg1->z;
-        arg0->points[0] = x + 1000;
-        arg0->points[1] = y;
-        arg0->points[2] = z + 1000;
-        arg0->points[3] = x - 1000;
-        arg0->points[4] = y;
-        arg0->points[5] = z;
-        arg0->points[6] = x + 1000;
-        arg0->points[7] = y;
-        arg0->points[8] = z - 1000;
+        x = actor->x;
+        y = actor->groundY;
+        z = actor->z;
+        hit->points[0] = x + 1000;
+        hit->points[1] = y;
+        hit->points[2] = z + 1000;
+        hit->points[3] = x - 1000;
+        hit->points[4] = y;
+        hit->points[5] = z;
+        hit->points[6] = x + 1000;
+        hit->points[7] = y;
+        hit->points[8] = z - 1000;
     } else {
-        *(Game71820Triangle *)arg0->points = arg1->triangle;
+        *(GroundTrianglePoints *)hit->points = actor->groundVertices;
     }
-    arg0->object = arg1->object;
-    arg0->flags = 6;
-    id = arg1->index;
-    index = id - 1;
-    if (id != 0) {
-        s32 active;
+    hit->surfaceFlags = actor->groundMaterial;
+    hit->flags = 6;
+    indexPlusOne = actor->groundObjectIndexPlusOne;
+    objectIndex = indexPlusOne - 1;
+    if (indexPlusOne != 0) {
+        s32 allowsMark;
 
-        arg0->active = 2;
-        arg0->field20 = &gPlacedObjects[index];
-        if (placed_object_allows_surface_mark(index) != 0) {
-            active = 1;
+        hit->active = 2;
+        hit->placedObject = &gPlacedObjects[objectIndex];
+        if (placed_object_allows_surface_mark(objectIndex) != 0) {
+            allowsMark = 1;
         } else {
-            active = 0;
+            allowsMark = 0;
         }
-        arg0->flags |= active;
+        hit->flags |= allowsMark;
     } else {
-        arg0->active = 1;
-        arg0->field20 = NULL;
-        arg0->flags |= 1;
+        hit->active = 1;
+        hit->placedObject = NULL;
+        hit->flags |= 1;
     }
 }
-typedef struct Game71820HalfBlock18 { u16 h[9]; } Game71820HalfBlock18;
-void collision_hit_from_ray(Game71820Hit *surfaceHit, ShotPath *rayHit) {
+typedef struct RaySurfacePoints {
+    u16 points[9];
+} RaySurfacePoints;
+void collision_hit_from_ray(CollisionSurfaceHit *surfaceHit, ShotPath *rayHit) {
     surfaceHit->height = rayHit->hit.y;
-    *(Game71820HalfBlock18 *)surfaceHit->points = *(Game71820HalfBlock18 *)rayHit->surface;
-    surfaceHit->object = rayHit->surfaceFlags;
+    *(RaySurfacePoints *)surfaceHit->points = *(RaySurfacePoints *)rayHit->surface;
+    surfaceHit->surfaceFlags = rayHit->surfaceFlags;
     surfaceHit->flags = ((rayHit->type == 1) ? 1 : 0) | ((rayHit->type == 1) ? 2 : 0) | ((rayHit->type == 1) ? 4 : 0);
     surfaceHit->active = (rayHit->type == 1) ? 1 : 0;
-    surfaceHit->field20 = rayHit->placedObject;
+    surfaceHit->placedObject = rayHit->placedObject;
 }
 typedef struct LookAtViewMatrix {
     f32 elements[16];

@@ -59,7 +59,7 @@ void bite_blood_burst_create(Actor *owner, Actor *profileActor) {
     LiquidTrailEmission config;
     LiquidTrailAngles angles;
     u8 shade;
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
     s32 effectProfileIndex;
 
     if ((owner != NULL) && (owner->jointMatrices != NULL) && ((owner->hiddenViews & 0xF) != 0xF)) {
@@ -107,7 +107,7 @@ typedef struct WideSplatterSource {
     u8 unk_0[0x14];
     Vec3f position;
 } WideSplatterSource;
-s32 collision_search_ground(f32 *, s32, f32, Game71820Hit *);
+s32 collision_search_ground(f32 *, s32, f32, CollisionSurfaceHit *);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void *ground_stain_create_growing(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
 void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
@@ -115,13 +115,13 @@ void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 void actor_create_wide_splatter(WideSplatterSource *source, u8 eventKey, s32 group) {
     LiquidTrailEmission config;
     LiquidTrailAngles angles;
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
     s32 count;
-    Game71820Hit probe;
+    CollisionSurfaceHit probe;
     Vec3f top;
     Vec3f pos;
     Vec3f base;
-    Game71820Hit baseProbe;
+    CollisionSurfaceHit baseProbe;
 
     if (source == NULL) {
         return;
@@ -155,10 +155,10 @@ void actor_create_wide_splatter(WideSplatterSource *source, u8 eventKey, s32 gro
     config.chance = 0.5f;
     liquid_trail_emit(&angles, &config, (s32)&hit, 0xFF, 1);
     count = random_u32() % 6U + 0xC;
-    probe.object = 0;
+    probe.surfaceFlags = 0;
     probe.flags = 0;
     probe.active = 0;
-    probe.field20 = NULL;
+    probe.placedObject = NULL;
     probe.height = -10000.0f;
     top.y = source->position.y + 100.0f;
     if (count != 0) {
@@ -192,10 +192,10 @@ void actor_create_wide_splatter(WideSplatterSource *source, u8 eventKey, s32 gro
     base.x = source->position.x;
     base.y = source->position.y;
     base.z = source->position.z;
-    baseProbe.field20 = NULL;
+    baseProbe.placedObject = NULL;
     baseProbe.active = 0;
     baseProbe.flags = 0;
-    baseProbe.object = 0;
+    baseProbe.surfaceFlags = 0;
     baseProbe.height = -10000.0f;
     {
         Vec3f baseTop;

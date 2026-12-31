@@ -24,7 +24,7 @@ The beam's vector at 0x40 receives the previous attachment
 position. The tilt depends on its difference from position.
 The hit at offset 0x38 of the payload matches the height,
 start of triangle data and active byte of
-[Game71820Hit](../../../include/game_collision.h).
+[CollisionSurfaceHit](../../../include/game_collision.h).
 
 | Was | Name | Evidence |
 | --- | --- | --- |

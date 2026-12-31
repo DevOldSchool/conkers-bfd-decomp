@@ -21,7 +21,7 @@ void underside_beam_destroy_children(TimedEffect *);
 void *memcpy(void *, const void *, u32);
 
 s32 attachment_update_texture_frame(ActorAttachment *attachment, Actor *actor) {
-    struct197 *animation;
+    AnimationPlayback *animation;
     f32 weight;
     s32 frame;
 
@@ -80,7 +80,7 @@ typedef struct Game122B60Command {
 } Game122B60Command;
 
 s32 attachment_animate_first_tile(ActorAttachment *attachment, Actor *actor) {
-    struct197 *animation;
+    AnimationPlayback *animation;
     Game122B60Command *commands;
     s32 remaining;
     s32 flag;

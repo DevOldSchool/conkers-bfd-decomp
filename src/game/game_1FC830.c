@@ -155,7 +155,7 @@ void ribbon_trail_event(TrailEffect *trail, s32 event, u8 kind) {
 f32 random_fraction(void);
 f32 sinf(f32);
 f32 cosf(f32);
-s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
+s32 collision_find_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);
 f32 camera_get_view_yaw(s32);
 Vec3f *camera_get_position(s32);
 void *memcpy(void *, const void *, u32);
@@ -220,7 +220,7 @@ void math_spherical_to_vector(s16, s16, f32, void *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void trail_motion_emit(Model25TrailBurst *, u8, s32);
 void liquid_splat_emit_by_rays(Game1FC830ImpactBurst *, u8, s32);
-void collision_get_actor_ground(Game71820Hit *, void *);
+void collision_get_actor_ground(CollisionSurfaceHit *, void *);
 void ground_points_run_callback(f32 *, f32, f32, f32 *, s32, u8, s32, u8, s32);
 
 void actor_death_model_25_burst(Actor *owner, u8 eventKey, s32 group) {
@@ -346,7 +346,7 @@ void actor_death_model_25_burst(Actor *owner, u8 eventKey, s32 group) {
             liquid_splat_emit_by_rays(&burst, eventKey, group);
         }
         {
-            Game71820Hit hit;
+            CollisionSurfaceHit hit;
             u8 mode;
 
             collision_get_actor_ground(&hit, owner);
@@ -639,7 +639,7 @@ typedef struct JointSpraySprite {
 } JointSpraySprite;
 
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
-void collision_get_actor_ground(Game71820Hit *, void *);
+void collision_get_actor_ground(CollisionSurfaceHit *, void *);
 void liquid_drop_emit_in_cone(void *, JointSprayDrops *, s32, u8, s32);
 void liquid_trail_emit_in_cone(void *, JointSprayTrails *, void *, u8, s32);
 s32 particle_cone_normalize(void *);
@@ -649,7 +649,7 @@ void *trail_create_from_actor_or_sprite(void *, s32, u8, u8, s32);
 void actor_create_joint_2_spray(Actor *actor, u8 eventKey, s32 group) {
     Vec3f position;
     Vec3f direction;
-    Game71820Hit ground;
+    CollisionSurfaceHit ground;
     JointSprayCone emitter;
 
     if (actor->jointMatrices != NULL) {

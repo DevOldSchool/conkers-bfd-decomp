@@ -384,44 +384,47 @@ void explosion_light_create(f32 *arg0, u8 arg1, s32 group) {
 f32 math_atan2(f32, f32);
 void actor_get_size(void *, s16 *, s16 *, s16 *);
 
-void explosion_hit_actors(Vec3f *arg0, Vec3f *arg1, Actor *arg2, void *actor,
-                   s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
+void explosion_hit_actors(Vec3f *position, Vec3f *direction, Actor *attackOwner, void *actor,
+                          s32 unused, s32 firstAttack, s32 secondAttack, s32 carrier) {
     u16 angle;
-    Vec3f point;
+    Vec3f rayOrigin;
     s16 height;
 
-    if (arg1 != NULL) {
-        angle = math_atan2(arg1->x, arg1->z) * 10430.378f;
+    if (direction != NULL) {
+        angle = math_atan2(direction->x, direction->z) * 10430.378f;
         angle = (angle - 0x4000) | 1;
-        point.x = arg0->x + arg1->x * -90.0f;
-        point.y = arg0->y + arg1->y * -90.0f;
-        point.z = arg0->z + arg1->z * -90.0f;
+        rayOrigin.x = position->x + direction->x * -90.0f;
+        rayOrigin.y = position->y + direction->y * -90.0f;
+        rayOrigin.z = position->z + direction->z * -90.0f;
     } else {
-        point = *arg0;
+        rayOrigin = *position;
         if (actor != NULL) {
             actor_get_size(actor, &height, NULL, NULL);
-            point.y += height >> 1;
+            rayOrigin.y += height >> 1;
         }
         angle = 0;
     }
-    area_attack_apply(arg0->x, arg0->y, arg0->z, arg5, arg2 - gActors, angle, arg7, (s32)&point);
-    area_attack_apply(arg0->x, arg0->y, arg0->z, arg6, arg2 - gActors, angle, arg7, (s32)&point);
+    area_attack_apply(position->x, position->y, position->z, firstAttack,
+                      attackOwner - gActors, angle, carrier, (s32)&rayOrigin);
+    area_attack_apply(position->x, position->y, position->z, secondAttack,
+                      attackOwner - gActors, angle, carrier, (s32)&rayOrigin);
 }
 
 f32 math_atan2(f32, f32);
 
-void explosion_hit_actors_once(Vec3f *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    f32 f;
-    u16 var_v0;
+void explosion_hit_actors_once(Vec3f *position, void *direction, s32 attackOwner,
+                               s32 unused, s32 attackFlags) {
+    f32 radians;
+    u16 angle;
 
-    if (arg1 != 0) {
-        f = math_atan2(((Vec3f *)arg1)->x, ((Vec3f *)arg1)->z);
-        var_v0 = (u16)(f * 10430.378f) - 0x4000 | 1;
+    if (direction != 0) {
+        radians = math_atan2(((Vec3f *)direction)->x, ((Vec3f *)direction)->z);
+        angle = (u16)(radians * 10430.378f) - 0x4000 | 1;
     } else {
-        var_v0 = 0;
+        angle = 0;
     }
-    area_attack_apply(arg0->x, arg0->y, arg0->z, arg4,
-                  (arg2 - (s32)gActors) / 0x32C, var_v0, 0, 0);
+    area_attack_apply(position->x, position->y, position->z, attackFlags,
+                  (attackOwner - (s32)gActors) / 0x32C, angle, 0, 0);
 }
 void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 random_fraction(void);

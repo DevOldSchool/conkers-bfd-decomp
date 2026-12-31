@@ -217,16 +217,16 @@ void model_effect_free(void *effect) {
 }
 void memory_set_tag(void *, s32);
 
-void model_effect_release_lights(ModelEffect *arg0) {
+void model_effect_release_lights(ModelEffect *effect) {
     s32 i;
 
     for (i = 0; i <= gViewLastIndex; i++) {
-        if ((s32)arg0->lights.lights[i] != 0) {
-            memory_set_tag((void *)(s32)arg0->lights.lights[i], 4);
+        if ((s32)effect->lights.lights[i] != 0) {
+            memory_set_tag((void *)(s32)effect->lights.lights[i], 4);
         }
     }
-    if ((s32)arg0->lights.ambient != 0) {
-        memory_set_tag((void *)(s32)arg0->lights.ambient, 4);
+    if ((s32)effect->lights.ambient != 0) {
+        memory_set_tag((void *)(s32)effect->lights.ambient, 4);
     }
 }
 typedef struct ModelGroundHit {
@@ -641,10 +641,10 @@ s32 model_effect_build_scaled_matrix(void *matrix, ModelEffectState *state) {
     return 1;
 }
 void swinging_beam_lamp_start_ramp(void *);
-typedef void (*Game15F680EventCallback)(void *, void *, u8);
+typedef void (*ModelEffectEventCallback)(void *, void *, u8);
 
 void model_effect_call_event(ModelEffect *effect, EffectEvent *packet, u8 eventId) {
-    Game15F680EventCallback callback;
+    ModelEffectEventCallback callback;
     s32 index;
 
     if (eventId == 0x1B && effect->modelIndex == 0x22) {
@@ -751,27 +751,27 @@ s8 model_effect_move_and_test_ground(ModelEffectState *state) {
     }
     return result;
 }
-s32 model_effect_bounce(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
-    f32 temp_fv0;
+s32 model_effect_bounce(ModelEffect *effect, s32 priorX, s32 priorY, s32 priorZ, f32 groundHeight) {
+    f32 bounce;
 
-    arg0->position.y = (arg0->groundOffset + arg4);
-    temp_fv0 = arg0->bounce;
-    arg0->velocity.x = (arg0->velocity.x * temp_fv0);
-    arg0->velocity.y = (arg0->velocity.y * -temp_fv0);
-    arg0->velocity.z = (arg0->velocity.z * temp_fv0);
-    arg0->rotationSpeed.x = (arg0->rotationSpeed.x * temp_fv0);
-    arg0->rotationSpeed.y = (arg0->rotationSpeed.y * temp_fv0);
-    arg0->rotationSpeed.z = (arg0->rotationSpeed.z * temp_fv0);
+    effect->position.y = (effect->groundOffset + groundHeight);
+    bounce = effect->bounce;
+    effect->velocity.x = (effect->velocity.x * bounce);
+    effect->velocity.y = (effect->velocity.y * -bounce);
+    effect->velocity.z = (effect->velocity.z * bounce);
+    effect->rotationSpeed.x = (effect->rotationSpeed.x * bounce);
+    effect->rotationSpeed.y = (effect->rotationSpeed.y * bounce);
+    effect->rotationSpeed.z = (effect->rotationSpeed.z * bounce);
     return 1;
 }
-s32 model_effect_stop_on_ground(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
-    arg0->position.y = arg0->groundOffset + arg4;
-    arg0->velocity.x = 0.0f;
-    arg0->velocity.y = 0.0f;
-    arg0->velocity.z = 0.0f;
-    arg0->rotationSpeed.x = 0.0f;
-    arg0->rotationSpeed.y = 0.0f;
-    arg0->rotationSpeed.z = 0.0f;
+s32 model_effect_stop_on_ground(ModelEffect *effect, s32 priorX, s32 priorY, s32 priorZ, f32 groundHeight) {
+    effect->position.y = effect->groundOffset + groundHeight;
+    effect->velocity.x = 0.0f;
+    effect->velocity.y = 0.0f;
+    effect->velocity.z = 0.0f;
+    effect->rotationSpeed.x = 0.0f;
+    effect->rotationSpeed.y = 0.0f;
+    effect->rotationSpeed.z = 0.0f;
     return 1;
 }
 void matrix_to_fixed(void *, s32);
@@ -813,39 +813,40 @@ s32 model_effect_copy_joint_matrix(void *destMatrix, ModelEffect *effect) {
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 model_effect_bounce_until_slow(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
-    f32 temp_ft1;
-    f32 temp_ft5;
+s32 model_effect_bounce_until_slow(ModelEffect *effect, f32 priorX, f32 priorY, f32 priorZ,
+                                   f32 groundHeight, s32 points) {
+    f32 verticalSpeed;
+    f32 bounce;
 
-    temp_ft5 = arg0->bounce;
-    arg0->position.y = (arg0->groundOffset + arg4);
-    arg0->velocity.x = (arg0->velocity.x * temp_ft5);
-    arg0->velocity.y = (arg0->velocity.y * -temp_ft5);
-    arg0->velocity.z = (arg0->velocity.z * temp_ft5);
-    arg0->rotationSpeed.x = (arg0->rotationSpeed.x * temp_ft5);
-    arg0->rotationSpeed.y = (arg0->rotationSpeed.y * temp_ft5);
-    arg0->rotationSpeed.z = (arg0->rotationSpeed.z * temp_ft5);
-    temp_ft1 = fabsf(arg0->velocity.y);
-    if (temp_ft1 < 4.0f) {
-        arg0->velocity.x = 0.0f;
-        arg0->flags = (arg0->flags & ~0x69);
-        arg0->velocity.y = 0.0f;
-        arg0->velocity.z = 0.0f;
-        arg0->rotationSpeed.x = 0.0f;
-        arg0->rotationSpeed.y = 0.0f;
-        arg0->rotationSpeed.z = 0.0f;
-        arg0->gravity = 0.0f;
+    bounce = effect->bounce;
+    effect->position.y = (effect->groundOffset + groundHeight);
+    effect->velocity.x = (effect->velocity.x * bounce);
+    effect->velocity.y = (effect->velocity.y * -bounce);
+    effect->velocity.z = (effect->velocity.z * bounce);
+    effect->rotationSpeed.x = (effect->rotationSpeed.x * bounce);
+    effect->rotationSpeed.y = (effect->rotationSpeed.y * bounce);
+    effect->rotationSpeed.z = (effect->rotationSpeed.z * bounce);
+    verticalSpeed = fabsf(effect->velocity.y);
+    if (verticalSpeed < 4.0f) {
+        effect->velocity.x = 0.0f;
+        effect->flags = (effect->flags & ~0x69);
+        effect->velocity.y = 0.0f;
+        effect->velocity.z = 0.0f;
+        effect->rotationSpeed.x = 0.0f;
+        effect->rotationSpeed.y = 0.0f;
+        effect->rotationSpeed.z = 0.0f;
+        effect->gravity = 0.0f;
     }
     return 1;
 }
 s32 model_effect_bounce_until_slow(ModelEffect *, f32, f32, f32, f32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
-s32 model_effect_bounce_with_sound(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
-    model_effect_bounce_until_slow(arg0, arg1, arg2, arg3, arg4, arg5);
+s32 model_effect_bounce_with_sound(void *effect, f32 priorX, f32 priorY, f32 priorZ, f32 groundHeight, s32 points) {
+    model_effect_bounce_until_slow(effect, priorX, priorY, priorZ, groundHeight, points);
     if (random_u32() & 1) {
         sound_play((random_u32() % 9U) + 0x2DE, 0x2EE0U, 0, 0, 0,
-                      arg1, arg2, arg3, 0x1F4, 0x3E8);
+                      priorX, priorY, priorZ, 0x1F4, 0x3E8);
     }
     return 1;
 }
@@ -961,7 +962,7 @@ s32 model_effect_bind_texture_list(s32 gdl, ModelEffect *effect, s32 viewport) {
 }
 
 typedef s32 (*ModelWallCallback)(void *, void *, f32, f32, f32);
-typedef void (*Game15F680Hook)(void);
+typedef void (*ModelEffectFreeCallback)(void);
 
 s32 model_effect_move_with_gravity_and_spin(ModelEffect *);
 s32 ground_impact_fragment_update(ModelEffect *);
@@ -1102,35 +1103,35 @@ ModelEffectDrawCallback gModelEffectDrawCallbacks[] = {
     (ModelEffectDrawCallback)model_effect_bind_texture_list,
 };
 void (*gModelEffectFreeLaterCallbacks[])(void) = {
-    (Game15F680Hook)model_effect_free_later,
-    (Game15F680Hook)rocket_free_later,
-    (Game15F680Hook)model_effect_free_later,
-    (Game15F680Hook)model_effect_free_later,
-    (Game15F680Hook)model_effect_free_later,
-    (Game15F680Hook)model_effect_free_later,
-    (Game15F680Hook)model_effect_free_later,
-    (Game15F680Hook)cutscene_model_with_trail_free_later,
-    (Game15F680Hook)model_effect_free_later,
+    (ModelEffectFreeCallback)model_effect_free_later,
+    (ModelEffectFreeCallback)rocket_free_later,
+    (ModelEffectFreeCallback)model_effect_free_later,
+    (ModelEffectFreeCallback)model_effect_free_later,
+    (ModelEffectFreeCallback)model_effect_free_later,
+    (ModelEffectFreeCallback)model_effect_free_later,
+    (ModelEffectFreeCallback)model_effect_free_later,
+    (ModelEffectFreeCallback)cutscene_model_with_trail_free_later,
+    (ModelEffectFreeCallback)model_effect_free_later,
 };
 void (*gModelEffectFreeCallbacks[])(void) = {
-    (Game15F680Hook)model_effect_free,
-    (Game15F680Hook)rocket_free,
-    (Game15F680Hook)model_effect_free,
-    (Game15F680Hook)model_effect_free,
-    (Game15F680Hook)model_effect_free,
-    (Game15F680Hook)model_effect_free,
-    (Game15F680Hook)model_effect_free,
-    (Game15F680Hook)cutscene_model_with_trail_free,
-    (Game15F680Hook)model_effect_free,
+    (ModelEffectFreeCallback)model_effect_free,
+    (ModelEffectFreeCallback)rocket_free,
+    (ModelEffectFreeCallback)model_effect_free,
+    (ModelEffectFreeCallback)model_effect_free,
+    (ModelEffectFreeCallback)model_effect_free,
+    (ModelEffectFreeCallback)model_effect_free,
+    (ModelEffectFreeCallback)model_effect_free,
+    (ModelEffectFreeCallback)cutscene_model_with_trail_free,
+    (ModelEffectFreeCallback)model_effect_free,
 };
 void (*gModelEffectEventCallbacks[])(void *, void *, u8) = {
     NULL,
-    (Game15F680EventCallback)rocket_receive_event,
+    (ModelEffectEventCallback)rocket_receive_event,
     NULL,
     NULL,
     NULL,
-    (Game15F680EventCallback)model_effect_destroy_with_actor_event,
-    (Game15F680EventCallback)fragment_model_event,
+    (ModelEffectEventCallback)model_effect_destroy_with_actor_event,
+    (ModelEffectEventCallback)fragment_model_event,
     NULL,
-    (Game15F680EventCallback)drifting_model_event,
+    (ModelEffectEventCallback)drifting_model_event,
 };

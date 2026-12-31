@@ -287,7 +287,7 @@ void tank_update(Actor *tank) {
             }
             if (gControllerPressed[fireSlot] & 0x2000) {
                 tank->scriptTimer = 0;
-                tank->scriptCommand = (struct216 *)actor_find_script_command(0, 2);
+                tank->scriptCommand = (ActorScriptCommand *)actor_find_script_command(0, 2);
             }
         }
         if (tank->disable_run) {

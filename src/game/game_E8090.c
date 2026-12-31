@@ -25,7 +25,7 @@ void actor_create_heavy_footstep(Actor *arg0, u8 arg1, u8 arg2) {
     f32 position[3];
     s32 type;
     s32 angle;
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
     f32 probe[3];
     QuadEffectParams packet;
     QuadEffect *created;

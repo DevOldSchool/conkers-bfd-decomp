@@ -317,6 +317,25 @@
 | Audio calls into GAME trigonometry, waiting for review | [The GAME sine in the sound filter and lookup angles used for panning](audio_trigonometry_calls_names.md) |
 | Sequence player readers, waiting for review | [SDK state and tempo queries](sequence_player_readers_names.md) |
 | Collision branch targets, waiting for review | [Shared triangle bounds and ledge frame restoration](collision_shared_branches_names.md) |
+| Actor actions and move reactions, waiting for review | [Animation identifiers, phase clocks, hit flags and reaction parameters](actor_action_records_names.md) |
+| Impact callbacks and their actor views, waiting for review | [The hit handler table, actor arguments and action byte](impact_handler_arguments_names.md) |
+| Surface model and particle bursts, waiting for review | [Fragment choices, triangle normals and ray casts](surface_bursts_names.md) |
+| Electric danger trails, waiting for review | [The danger zone timer and the colored trail payload](electric_danger_trails_names.md) |
+| Bot danger areas, waiting for review | [The eight circles and their exit nodes](bot_danger_areas_names.md) |
+| Timed effect callbacks, waiting for review | [Timer allocation, release, countdown and event dispatch](timed_effect_callbacks_names.md) |
+| Sprite and model callbacks, waiting for review | [Sprite dispatch, draw tests and model ground responses](sprite_model_callbacks_names.md) |
+| Collision surface hits, waiting for review | [Ground, ceiling, actor and ray results](collision_surface_hit_names.md) |
+| Placed mesh views, waiting for review | [Placed object rotation, scrolling textures and moving vertices](placed_mesh_views_names.md) |
+| Placement behavior views, waiting for review | [Door panels, clock hands, animated meshes and linked tile coordinates](placement_behavior_views_names.md) |
+| Animation playback and stored frames, waiting for review | [Frame reads, blend state and end callbacks](animation_playback_names.md) |
+| Actor script commands and labels, waiting for review | [Five-byte commands, one-byte labels and handler arguments](actor_script_commands_names.md) |
+| Native event arguments, waiting for review | [Swarm creation and movement, spring state, effect requests and music commands](native_event_arguments_names.md) |
+| World vectors, hit cylinders and explosion rays, waiting for review | [How the vector components, hit distances and attack inputs are used](world_vectors_names.md) |
+| Dust emission and trail rendering, waiting for review | [Dust packets, trail vertices, colours and motion callbacks](dust_and_trail_views_names.md) |
+| Walk heading and object contact scale, waiting for review | [Actor script commands 0x3B and 0x7B and the two fields they set](walk_heading_names.md) |
+| Bot inputs, race cameras and scene groups, waiting for review | [The fields used for sight, aiming, item ownership and camera control](bot_local_views_names.md) |
+| Camera height, depth hits and keep-out zones, waiting for review | [The local camera and actor views in the floor, depth and collision updates](camera_depth_views_names.md) |
+| Caption lines and style state, waiting for review | [How the caption constructor, line events and draw callbacks share their state](caption_lines_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -620,7 +639,7 @@ The units compare `gLevel` and `gNextLevel` with the level constants and pass th
 
 ## Tuning values
 
-`func_150B3188` in `effects/pipeexplode.c` passes a label for each value to
+`arc_point_tuned_pipe_fragment` in `effects/pipeexplode.c` passes a label for each value to
 `tuning_value_get`, and its locals follow the labels: `gravityBase` (`min grav`),
 `scaleBase` (`min scale`), `angleXZ` (`xz angle`) and `angleYZ` (`yz angle`).
 
@@ -646,7 +665,7 @@ Generic names (`value`, `index`, `state`) were left out, and a name was dropped
 where a value also goes somewhere that contradicts it.
 
 Two functions take the word order of a string that they pass to
-`func_1518D1C0`: `effect_character_body_fire_to_smoke` and
+`joint_emitter_create_preset`: `effect_character_body_fire_to_smoke` and
 `effect_character_tail_fire_to_smoke`.
 
 ### Packets and their effects
@@ -660,48 +679,53 @@ and its members carry the names of the effect's members. The one difference is
 | Effect | Constructor | Packet type | Copy |
 | --- | --- | --- | --- |
 | `SpriteEffect` | `sprite_effect_create_with_ground`, `sprite_effect_create` | `SpriteEffectParams` | 0x70 bytes to `0x10` |
-| `ModelEffect` | `func_1513264C`, `func_15132A4C` | `ModelEffectParams` | 0x7C bytes to `0x10` |
-| `BeamEffect` | `beam_effect_create_with_colors`, `beam_effect_create`, `func_1513D594`, `func_151407D0` (`arg2`) | `BeamEffectParams` | 0x58 bytes to `0x18` |
-| `QuadEffect` | `func_1513C350`, `func_1513C650`, `func_1513C73C` | `QuadEffectParams` | 0x28 bytes to `0x18` |
+| `ModelEffect` | `model_effect_create_with_params`, `model_effect_create` | `ModelEffectParams` | 0x7C bytes to `0x10` |
+| `BeamEffect` | `beam_effect_create_with_colors`, `beam_effect_create`, `beam_effect_create_on_ground_with_lights`, `flare_beam_effect_create` (`params`) | `BeamEffectParams` | 0x58 bytes to `0x18` |
+| `QuadEffect` | `quad_effect_create`, `quad_effect_create_on_triangle_with_lights`, `quad_effect_create_on_triangle` | `QuadEffectParams` | 0x28 bytes to `0x18` |
 | `ScreenEffect` | `screen_effect_create` | `ScreenEffectParams` | 0x58 bytes to `0x10` |
-| `TrailEffect` | `trail_effect_create`, `trail_effect_create_with_motion`, `func_1515C2F0` | `TrailEffectParams` | 0x1C bytes to `0x10` |
-| `TrailMotion` | `trail_effect_create_with_motion` (`arg1`) | `TrailMotionParams` | 0x20 bytes to `0x0` |
-| `TrailMotion` render flags | `trail_effect_create_with_motion` (`arg11`) | `TrailRenderParams` | 0x20 bytes to `0x28` |
-| `Game1944C0MovingEffect` | `func_15167D84` | `Game1944C0MovingEffectParams` | 0x38 bytes to `0x10` |
-| `Game205C90Effect` | `func_151D8868` | `Game205C90EffectParams` | 8 bytes to `0xE` |
-| - | `func_15152190` | `RandomModelBurst` | each member is used as `rand % (range + 1) + base` |
-| - | `func_15152B38` | `ColoredTrailEmission` | each member is used as `rand % (range + 1) + base` |
-| - | `func_15153F18` (`arg0`) | `Game17CAF0AngleRanges` | each member is used as `rand % (range + 1) + base` |
-| - | `func_15153F18` (`arg1`) | `Game153CCCConfig` | each member is used as `rand % (range + 1) + base` |
-| - | `func_15151D6C` | `Game151D6CConfig` | each member is used as `rand * range + base` |
-| - | `func_1515080C` | `ModelListBurst` | each member is used as `rand % (range + 1) + base` |
+| `TrailEffect` | `trail_effect_create`, `trail_effect_create_with_motion`, `colored_trail_create` | `TrailEffectParams` | 0x1C bytes to `0x10` |
+| `TrailMotion` | `trail_effect_create_with_motion` (`motionParams`) | `TrailMotionParams` | 0x20 bytes to `0x0` |
+| `TrailMotion` render flags | `trail_effect_create_with_motion` (`render`) | `TrailRenderParams` | 0x20 bytes to `0x28` |
+| `MovingEffect` | `moving_effect_create` | `MovingEffectParams` | 0x38 bytes to `0x10` |
+| `RumbleEffect` | `rumble_effect_create` | `RumbleEffectParams` | 8 bytes to `0xE` |
+| - | `model_effect_emit` | `RandomModelBurst` | each member is used as `rand % (range + 1) + base` |
+| - | `colored_trail_emit` | `ColoredTrailEmission` | each member is used as `rand % (range + 1) + base` |
+| - | `liquid_trail_emit` (`angles`) | `LiquidTrailAngles` | each member is used as `rand % (range + 1) + base` |
+| - | `liquid_trail_emit` (`emission`) | `LiquidTrailEmission` | each member is used as `rand % (range + 1) + base` |
+| - | `model_effect_emit_from_surface` | `SurfaceModelBurst` | each member is used as `rand * range + base` |
+| - | `model_effect_emit_each` | `ModelListBurst` | each member is used as `rand % (range + 1) + base` |
 
-`ModelEffect.modelIndex` got its name here: `func_1513264C` gives it to
-`model_resource_load_by_lookup_selector`.
+The [model constructor](../../../src/game/game_15F680.c) passes
+`ModelEffectParams.modelIndex` to `model_resource_load_by_lookup_selector`
+when loading a model. The packet copy puts that index in `ModelEffect.modelIndex`.
+See [model effects](game_flow_names.md) and [quad effects](effect_names.md)
+for the constructor names and [event keys](effect_event_keys_names.md)
+for the byte shared with child effects.
 
-The callers' own structs are gone except for these. Their members have the
-shared names, and the call casts them. With the shared type the object changes.
+These callers retain local structs because substituting the shared
+type changed the object. [Feet dust](dust_and_trail_views_names.md)
+shows how an abbreviated packet lines up with the shared type.
 
 | Struct | Unit | Size | Why it stays |
 | --- | --- | --- | --- |
 | `CharacterFlamethrowerJetSpawn` | `effects/characterflamethrower.c` | 0x18 of 0x1C | the full size changes the stack frame |
-| `Game131F30Spawn` | `game_131F30.c` | 0x18 of 0x1C | the same |
+| `ElectricTrailSpawn` | `game_131F30.c` | 0x18 of 0x1C | the same |
 | `ColoredTrailSpawnPrefix` | `game_17CAF0.c` | 0x18 of 0x1C | the same |
-| `Game175250PrimaryPacket` | `game_175250.c` | 0x18 of 0x1C | the same |
+| `CutsceneTrailParams` | `game_175250.c` | 0x18 of 0x1C | the same |
 | `CharacterFlamethrowerSparkPacket` | `effects/characterflamethrower.c` | 0x4C of 0x58 | the same |
 | `ShotgunSparkPrefix` | `game_12CCF0.c` | 0x68 of 0x70 | the same |
-| `Game1BFDD0Emitter` | `game_1BFDD0.c` | 0x64 of 0x70 | the same |
+| `FeetDustSpritePrefix` | `game_1BFDD0.c` | 0x64 of 0x70 | the same |
 | `HeavyFootstepDustParams` | `game_E8090.c` | 0x64 of 0x70 | the same |
-| `Game1E6260Particle` | `game_1E6260.c` | 0x78 of 0x7C | the same |
+| `SwingingBeamLampModelPrefix` | `game_1E6260.c` | 0x78 of 0x7C | the same |
 | `LifePickupModelPrefix` | `game_1EC390.c` | 0x78 of 0x7C | the same |
 | `ShotModelParams` | `game_200930.c` | 0x78 of 0x7C | the same |
 | `RockGroundModelParams` | `game_EEE70.c` | 0x78 of 0x7C | the same |
-| `Game1BA670Packet` | `game_1BA670.c` | 0x58 | the shared type changes the stack frame |
+| `JointParticleBeamParams` | `game_1BA670.c` | 0x58 | the shared type changes the stack frame |
 | `MuzzleFlashBeamParams` | `game_12FDD0.c` | 0x58 | `width` and `height` are copied as one struct |
 | `FadingBeamInit` | `game_FA360.c` | 0x58 | `width` and `height` are copied as one struct |
 | `SparkingWallSprite` | `game_183640.c` | 0x70 | `halfWidth` and `halfHeight` are copied as one struct |
 | `ScreenImpactRectangle` | `game_113D60.c` | 0x58 | `x` and `y` are copied as one struct |
-| `GameFC9E0SpawnPacket` | `game_FC9E0.c` | 0x58 | `x` and `y` are copied as one struct |
+| `CutsceneMarkerParticleParams` | `game_FC9E0.c` | 0x58 | `x` and `y` are copied as one struct |
 | `TracerMarkDescriptor` | `game_1136E0.c` | 0x30 | the shared type and 8 more bytes that the frame needs |
 | `ZoneExplosionFragment` | `game_E8C10.c` | 0x80 | the shared type and 4 more bytes that the frame needs |
 | `StompFragmentPacket` | `game_F5D80.c` | 0x80 | the same |
@@ -712,9 +736,10 @@ source had. They mark functions whose locals are not the original ones yet: five
 others of this kind took the shared type once their locals were declared in
 another order.
 
-These units have a pending function and keep their own structs until it is
-settled. `screen_effect_create` and `func_15167D84` are defined in two of them
-(`game_182140.c`, `game_1944C0.c`), so their prototypes still take `void *`.
+The original pass left the following packet views local while
+functions in these units were pending. [screen_effect_create](../../../src/game/game_182140.c)
+and [moving_effect_create](../../../src/game/game_1944C0.c) still
+take a `void *` for the packet.
 
 | Packet type | Units |
 | --- | --- |
@@ -726,16 +751,16 @@ settled. `screen_effect_create` and `func_15167D84` are defined in two of them
 | `TrailEffectParams` | `game_1B9210.c`, `game_1CC440.c`, `game_1E37D0.c`, `game_1E73B0.c` |
 | `TrailMotionParams`, `TrailRenderParams` | `game_1B9210.c` |
 | `MovingEffectParams` | `game_1CE2F0.c` |
-| `Game205C90EffectParams` | `game_16EE20.c` |
+| `RumbleEffectParams` | `game_16EE20.c` |
 | `RandomModelBurst` | `effects/blood.c`, `game_1E73B0.c` |
 | `ColoredTrailEmission` | `game_1CE2F0.c` |
 | `LiquidTrailEmission`, `LiquidTrailAngles` | `effects/blood.c`, `game_16EE20.c`, `game_1DC150.c` |
-| `Game151D6CConfig` | `game_1E73B0.c` |
+| `SurfaceModelBurst` | `game_1E73B0.c` |
 | `ModelListBurst` | `effects/blood.c` |
 
-`flags34` of `SparkParams` and `OutwardSparkParams` keeps its old
-name, because those structs use `flags` for another member. In `func_1515FBC4`,
-`arg0` stays because a local is called `actor`.
+In [the spark packets](../../../src/game/game_1CE2F0.c), both
+`SparkParams` and `OutwardSparkParams` use `flags` at 0x34.
+The word at 0x04 is `renderModes`.
 
 ## Main and GAME allocator addresses
 
@@ -749,15 +774,8 @@ to allocate the free page bitmap.
 | Member | Name | Reason |
 | --- | --- | --- |
 | `ActorExtension.unk38` | none | the debug ROM labels it `old_keys` (`0x1960B4`), but no US code reads it, and `previousButtons` is at `0x88` |
-| `Game79F10ActorState.unk_34` | none | `player_update` copies it to `wantedHeading` when the two are close, so it is a second heading; what sets it is not known |
 
 ## Not decided
 
 - `lib/libultrare` names for the audio functions (`sndp_*`, `mp3_*`, `osc_*`,
   `alSurround_*`, `n_al*`, `n_eqpower`) stay out of the game code.
-
-## Unclear, placeholder kept
-
-- `func_1513264C`, `func_15132A4C`, `func_1513C350`: effect constructors. The
-  packet is known (see above), the other arguments are not
-  identified.

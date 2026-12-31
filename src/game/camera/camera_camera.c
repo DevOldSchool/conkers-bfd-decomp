@@ -179,12 +179,12 @@ void camera_update(Camera *arg0) {
 
 void camera_update_relative_yaw(Camera *camera) {
     f32 relativeYaw;
-    struct17 tmp;
+    WorldVector direction;
 
     if ((camera->zoneCommandApplied != 0) && ((camera->zoneSubtype == 10) || (camera->zoneSubtype == 14))) {
         f32 hi = 360.0f;
-        vector_subtract(&camera->facedPoint, &camera->focus, &tmp);
-        camera->relativeYaw = camera->yaw - vector_get_yaw_degrees(&tmp.unk0);
+        vector_subtract(&camera->facedPoint, &camera->focus, &direction);
+        camera->relativeYaw = camera->yaw - vector_get_yaw_degrees(&direction.x);
     } else {
         relativeYaw = (camera->actor->yaw - camera->yaw) - 180.0f;
         if (relativeYaw < 0.0f) {

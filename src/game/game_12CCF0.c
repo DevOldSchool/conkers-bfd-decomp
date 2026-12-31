@@ -135,7 +135,7 @@ void shotgun_hit_from_muzzle(void *shooter, void *muzzle, void *direction, void 
 }
 void actor_apply_shot_part_damage(void *, u16, u8);
 
-void actor_impact_damage_part_4(s32 arg0, Actor *target, s32 arg2) {
+void actor_impact_damage_part_4(s32 attacker, Actor *target, s32 outAction) {
     u8 actorId;
 
     actorId = target->id;

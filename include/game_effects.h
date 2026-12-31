@@ -70,7 +70,7 @@ typedef struct SweepEffect {
     u16 soundHandle;        // from sound_start_dynamic, 0 for none
     f32 shotRemainder;      // shots due but not fired yet, a fraction between updates
     f32 flashRemainder;             // the same count for the calls of muzzle_flash_sprite_create at source
-    Game71820Hit ground;    // under the last shot
+    CollisionSurfaceHit ground;    // under the last shot
     Vec3f *targetPosition;  // target follows this while targetActor is NULL
     s16 timer;              // time left, in 1/60 s; -0x63 for no limit
 } SweepEffect;              // size 0x80
@@ -97,7 +97,7 @@ typedef struct TrailEffect {
     u8 unk_32[2];
     EffectLights lights;
     Vec3f lightPosition;    // position passed to effect_draw_lights
-    Game71820Hit ground;
+    CollisionSurfaceHit ground;
     void *buffers[4];
     void *points;           // the ring, `capacity` entries, after the payload
     void *data;             // the payload, `effect + 1`
@@ -237,7 +237,7 @@ typedef struct BeamEffect {
     u8 vertexCallback;      // row of gBeamEffectVertexCallbacks
     u8 unk_74;
     u8 unk_75[3];
-    Game71820Hit ground;
+    CollisionSurfaceHit ground;
     EffectLights lights;
     u8 unk_BC[4];
     u8 templateVertices[0x40];
@@ -326,7 +326,7 @@ typedef struct ModelEffect {
     s32 soundHandle;
     void *resourceNode;
     u8 matrices[2][0x40];
-    Game71820Hit ground;
+    CollisionSurfaceHit ground;
     Vec3f origin;
     f32 speed;
     f32 inverseImpactSpeed;
@@ -382,7 +382,7 @@ typedef struct SpriteEffect {
     s16 minSize;
     u8 unk_7A[2];
     f32 maxSize;
-    Game71820Hit ground;
+    CollisionSurfaceHit ground;
     u8 unk_A4[4];
 } SpriteEffect;             // size 0xA8
 
@@ -401,7 +401,7 @@ typedef struct ActorStateEffect {
     u8 state[5];
     u8 flags;
     u8 unk_32[2];
-    Game71820Hit ground;    // what lies under the actor
+    CollisionSurfaceHit ground;    // what lies under the actor
 } ActorStateEffect;         // size 0x58
 
 /* Argument of mesh_effect_create, which copies it into the effect. */
@@ -768,7 +768,7 @@ typedef struct LiquidTrailEmission {
 } LiquidTrailEmission;         // size 0x44
 
 /* Argument of model_effect_emit_from_surface. */
-typedef struct Game151D6CConfig {
+typedef struct SurfaceModelBurst {
     s32 countBase, countRange;
     Vec3f position;
     Vec3f normal;
@@ -777,7 +777,7 @@ typedef struct Game151D6CConfig {
     f32 speedBase, speedRange, gravityBase, gravityRange;
     s16 lifeBase, lifeRange;
     f32 sizeBase, sizeRange, spinRange;
-} Game151D6CConfig;         // size 0x58
+} SurfaceModelBurst;         // size 0x58
 
 /* Argument of model_effect_emit_each. */
 typedef struct ModelListBurst {
@@ -1690,22 +1690,22 @@ typedef struct RisingBeamMotion {
 } RisingBeamMotion;
 
 /* The payload of the text effects that caption_create makes. */
-typedef struct GameFD1D0TextCursor {
-    u8 field_0;
-    u8 pad1[7];
+typedef struct CaptionTextCursor {
+    u8 captionId;
+    u8 unk_1[7];
     u8 flags;
-    u8 pad9[3];
-    s32 field_C;            // the string that caption_copy_line copies from
+    u8 unk_9[3];
+    s32 lineStart;            // the string that caption_copy_line copies from
     u8 *cursor;
-    u8 width;
+    u8 lineLength;
     u8 page;
-    u8 pad16[2];
+    u8 unk_16[2];
     u8 *buffers[2];
     void *state;
-    s8 handler;
-    u8 mode;
-    u8 pad26[2];
-} GameFD1D0TextCursor;
+    s8 drawIndex;
+    u8 eventIndex;
+    u8 unk_26[2];
+} CaptionTextCursor;
 
 /* The first argument of pipe_stream_create. */
 typedef struct PipeStreamParams {

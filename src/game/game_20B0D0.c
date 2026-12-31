@@ -731,7 +731,7 @@ void menu_update_options(void) {
                 actor->scriptKey = animation;
                 gActorCurrent = actor;
                 gDebugActorIndex = gActorCurrent - gActors;
-                actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
+                actor->scriptCommand = (ActorScriptCommand *)actor_find_script_command(0, actor->scriptKey);
                 actor->scriptTimer = 0;
                 actor->firstJointRange = 0x14;
             }

@@ -13,7 +13,7 @@ s32 music_set_channel_volume(s32, s32, s32, s32);
 void sound_stop_dynamic_at(s32, s16, s16, s16, s32);
 void zone_activate_sound(Zone *);
 
-void zone_update_all(s32 arg0) {
+void zone_update_all(s32 frameTicks) {
     u32 index;
     s32 remaining;
 
@@ -618,8 +618,8 @@ void zone_activate_sound(Zone *entry) {
 }
 s32 creature_flock_spawn(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-void zone_spawn_creatures(Zone *arg0, s32 arg1) {
-    Zone *zone = arg0;
+void zone_spawn_creatures(Zone *spawnZone, s32 playerIndex) {
+    Zone *zone = spawnZone;
     s32 mode;
     s32 low18;
     s32 half18;
@@ -630,7 +630,7 @@ void zone_spawn_creatures(Zone *arg0, s32 arg1) {
     s32 result;
     s32 count;
 
-    if (arg1 == 0xFF) {
+    if (playerIndex == 0xFF) {
         return;
     }
     if ((zone->unk_1C.w & 0xFF) == 0 || zone->subType == 9) {
@@ -641,7 +641,8 @@ void zone_spawn_creatures(Zone *arg0, s32 arg1) {
         byte1C = zone->unk_1C.ub[0];
         byte1D = zone->unk_1C.ub[1];
         state = zone->unk_20;
-        result = creature_flock_spawn(zone->x, zone->y + byte1D * 16, zone->z, low18, mode, zone->halfWidth, arg1, half18, byte1A, byte1C, state);
+        result = creature_flock_spawn(zone->x, zone->y + byte1D * 16, zone->z, low18, mode, zone->halfWidth,
+                                      playerIndex, half18, byte1A, byte1C, state);
         if (result != -1 && zone->subType != 9) {
             zone->unk_1C.w = (result << 8) | 0xF0 | (zone->unk_1C.w & 0xFFFF0000);
         }

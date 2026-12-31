@@ -334,14 +334,14 @@ void player_respawn(Actor *actor) {
     s8 respawnIndex;
     s8 lastTeamRespawnIndex;
     s8 savedTeamPlusOne;
-    s8 mode;
+    s8 savedContactScale;
     s32 choice;
     s32 slot;
 
     saved = actor->extension->attackCount;
     lastTeamRespawnIndex = actor->extension->lastTeamRespawnIndex;
     savedTeamPlusOne = actor->teamPlusOne;
-    mode = actor->extension->unk_1AF;
+    savedContactScale = actor->extension->swayContactScale;
     if (gMultiplayer != 0) {
         respawnIndex = actor->extension->respawnIndex;
     } else {
@@ -365,7 +365,7 @@ void player_respawn(Actor *actor) {
     gRespawnAfterDeath = 1;
     actor_spawn(&gSpawnRecords[slot], slot, 0, 0, 0);
     actor->extension->lastTeamRespawnIndex = lastTeamRespawnIndex;
-    actor->extension->unk_1AF = mode;
+    actor->extension->swayContactScale = savedContactScale;
     actor->teamPlusOne = savedTeamPlusOne;
     if (gViewLastIndex >= slot) {
         camera_init(&gCameras[slot], slot, gLevelLowHalf, (s8)respawnIndex);

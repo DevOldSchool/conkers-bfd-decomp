@@ -24,15 +24,15 @@ typedef struct {
     /* 0x24 */ LightEffect *light;
     /* 0x28 */ BeamEffect *glow;
     /* 0x2C */ f32 pendingSparks;
-    /* 0x30 */ Game71820Hit hit;
+    /* 0x30 */ CollisionSurfaceHit hit;
     /* 0x54 */ s16 soundHandle;
     /* 0x56 */ u8 unk_56[2];
     /* 0x58 */ u8 impactStarted;
     /* 0x59 */ u8 grounded;
 } ActorStrikeBeamState;
 
-void collision_get_actor_ground(Game71820Hit *, void *);
-s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
+void collision_get_actor_ground(CollisionSurfaceHit *, void *);
+s32 collision_find_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);
 s32 actor_take_hit(void *, s32, u16, s32);
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
@@ -40,7 +40,7 @@ void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8
 void *beam_effect_create_on_ground_with_lights(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 
 void actor_strike_beam_create(Actor *actor, u8 eventKey, s32 group) {
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
     Vec3f pos;
     u8 grounded;
     s8 groundFlag;

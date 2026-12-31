@@ -35,7 +35,7 @@ if either basis calculation fails.
 BeamDrawState expands the ground record at 0x78. Its height,
 object, flags, active byte and placed object correspond to the
 fields at 0, 0x18, 0x1C, 0x1D and 0x20 of
-[Game71820Hit](../../../include/game_collision.h).
+[CollisionSurfaceHit](../../../include/game_collision.h).
 [BeamEffect](../../../include/game_effects.h) also locates the
 light data at 0x9C and the vertex template at 0xC0.
 

@@ -19,7 +19,7 @@ typedef struct SmokeVentScatterParams {
 
 void *scatter_effect_create(void *, s16, s32, u8, s32);
 
-void zone_create_smoke_vent_scatter(s32 zone, s32 arg1) {
+void zone_create_smoke_vent_scatter(s32 zone, s32 slot) {
     SmokeVentScatterParams descriptor;
 
     descriptor.flags = 7;

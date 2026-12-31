@@ -66,8 +66,8 @@ typedef struct Game79F10ActorState {
     f32 unk_2C;
     s8 unk_30;
     u8 unk_31;
-    u16 unk_32;
-    u16 unk_34;
+    u16 walkAttributes;
+    u16 walkSnapHeading;
     u8 unk_36;
     u8 pad37[0x1];
     s32 unk_38;
@@ -296,7 +296,7 @@ void player_update(Actor *arg0) {
     if ((arg0->stunned != 0) && (arg0->health != 0)) {
         if (((arg0->extension->breakStun & 1) && (gActorButtonsPressed & 0x8000)) ||
             ((arg0->extension->breakStun & 2) && (controller_stick_magnitude(gActorPad) > 15.0f))) {
-            arg0->unk10C = 0;
+            arg0->actionPhaseTime = 0;
             arg0->actionPhase = 3;
             actor_update_stunned((u8 *) arg0, 0.05f);
         }
@@ -663,11 +663,13 @@ void player_update(Actor *arg0) {
         if (speed > 0.0f) {
             arg0->extension->wantedHeading = heading + gActorCameraYaw;
             if (arg0->extension->walkAttributes & 2) {
-                if (!((((Game79F10ActorState *)arg0->extension)->unk_34 - arg0->extension->wantedHeading + 0x2000) & 0xC000)) {
-                    arg0->extension->wantedHeading = ((Game79F10ActorState *)arg0->extension)->unk_34;
+                if (!((((Game79F10ActorState *)arg0->extension)->walkSnapHeading -
+                       arg0->extension->wantedHeading + 0x2000) & 0xC000)) {
+                    arg0->extension->wantedHeading = ((Game79F10ActorState *)arg0->extension)->walkSnapHeading;
                 }
-                if (!((((Game79F10ActorState *)arg0->extension)->unk_34 - arg0->extension->wantedHeading + 0xA000) & 0xC000)) {
-                    arg0->extension->wantedHeading = ((Game79F10ActorState *)arg0->extension)->unk_34 + 0x8000;
+                if (!((((Game79F10ActorState *)arg0->extension)->walkSnapHeading -
+                       arg0->extension->wantedHeading + 0xA000) & 0xC000)) {
+                    arg0->extension->wantedHeading = ((Game79F10ActorState *)arg0->extension)->walkSnapHeading + 0x8000;
                 }
                 heading = arg0->extension->wantedHeading - gActorCameraYaw;
             }
@@ -984,13 +986,14 @@ void player_update(Actor *arg0) {
                 arg0->gravity = 0.0f;
                 arg0->noShoveFlags |= 0x01008000;
             }
-            if (!(arg0->unk10B & 1) && (arg0->xz_velocity < 2.0f) && (arg0->stunned < 210) && (arg0->heightAboveGround < 10.0f) && (arg0->y_velocity < 0.5f)) {
+            if (!(arg0->hitActionFlags & 1) && (arg0->xz_velocity < 2.0f) && (arg0->stunned < 210) &&
+                (arg0->heightAboveGround < 10.0f) && (arg0->y_velocity < 0.5f)) {
                 arg0->stunned = 1;
-                arg0->unk10C = 1;
+                arg0->actionPhaseTime = 1;
                 arg0->actionPhase = 3;
             }
             actor_update_stunned((u8 *) arg0, 0.1f);
-            if (arg0->unk10B & 0x40) {
+            if (arg0->hitActionFlags & 0x40) {
                 f32 drop;
 
                 drop = arg0->y_position - gHitPullOriginY;
@@ -1012,18 +1015,18 @@ void player_update(Actor *arg0) {
                     arg0->extension->pullZ = dropZ + gHitPullOriginZ;
                     arg0->extension->pullTicks = 2;
                 } else {
-                    arg0->unk10B &= 0xFFBF;
+                    arg0->hitActionFlags &= 0xFFBF;
                     arg0->xz_velocity = 30.0f;
                     arg0->y_velocity = 90.0f;
                     arg0->gravity = 4.0f;
                 }
             }
-            if (arg0->unk10B & 0x80) {
+            if (arg0->hitActionFlags & 0x80) {
                 arg0->inputBlockTime = 0;
                 arg0->immune = 0x5A;
                 if ((arg0->heightAboveGround == 0.0f) && (arg0->y_velocity < 24.0f)) {
-                    arg0->unk10C = 0;
-                    if (arg0->unk10B & 0x20) {
+                    arg0->actionPhaseTime = 0;
+                    if (arg0->hitActionFlags & 0x20) {
                         arg0->extension->bitten = 4000;
                     }
                 }
@@ -1511,7 +1514,7 @@ void player_update(Actor *arg0) {
     }
     if ((arg0->heightAboveGround == 0.0f) && (arg0->extension->transport != 2) && (arg0->health != 0) && ((arg0->groundMaterial & 0x1F) == 0xE)) {
         actor_take_hit(arg0, 1, arg0->facingAngle, -1);
-        arg0->unk10B |= 0x80;
+        arg0->hitActionFlags |= 0x80;
     }
     if ((arg0->groundY < -9000.0f) && (arg0->y_velocity < -120.0f)) {
         arg0->extension->overEdge += gFrameSteps;

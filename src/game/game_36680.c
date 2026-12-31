@@ -144,11 +144,11 @@ void zone_setup_light(u32 index) {
     }
 }
 
-void zone_light_start_swing_50(PointLight *light, u8 arg1) {
+void zone_light_start_swing_50(PointLight *light, u8 slot) {
     light_effect_create_swing_50(light, 0xFF, 1);
 }
 
-void zone_light_start_flicker_20(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_20(PointLight *light, u8 slot) {
     light_effect_create_flicker_20(light, 0xFF, 1);
 }
 typedef struct {
@@ -168,7 +168,7 @@ void zone_light_start_event_set(PointLight *light, s32 slot) {
     light_effect_create_with_light(&descriptor, light, 0, 0xFF, 1);
 }
 
-void zone_light_start_follow_object(PointLight *light, u8 arg1) {
+void zone_light_start_follow_object(PointLight *light, u8 slot) {
     light_effect_create_on_placed_object(light, 0xFF, 1);
 }
 typedef struct {
@@ -189,16 +189,16 @@ void zone_light_start_event_set_2(PointLight *light, s32 slot) {
 }
 
 
-void zone_light_start_swing_127(PointLight *light, u8 arg1) {
+void zone_light_start_swing_127(PointLight *light, u8 slot) {
     light_effect_create_swing_127(light, 0xFF, 1);
 }
 LightEffect *light_effect_create_sparks();
 
-void zone_light_start_sparks_row_0(PointLight *light, u8 arg1) {
+void zone_light_start_sparks_row_0(PointLight *light, u8 slot) {
     light_effect_create_sparks(light, 0, 0, 0xE, 0xFF, 1);
 }
 
-void zone_light_start_swing_28(PointLight *light, u8 arg1) {
+void zone_light_start_swing_28(PointLight *light, u8 slot) {
     light_effect_create_swing_28(light, 0xFF, 1);
 }
 void spark_light_create_model(LightEffect *arg0);
@@ -213,33 +213,33 @@ void zone_light_start_sparks_with_model(PointLight *light, s32 slot) {
 }
 void swinging_beam_lamp_create(PointLight *arg0, u8 arg1, u8 arg2, s32 arg3);
 
-void zone_light_start_swinging_beam_lamp_0(PointLight *light, u8 arg1) {
+void zone_light_start_swinging_beam_lamp_0(PointLight *light, u8 slot) {
     swinging_beam_lamp_create(light, 0, 0xFF, 1);
 }
-void zone_light_start_swinging_beam_lamp_1(PointLight *light, u8 arg1) {
+void zone_light_start_swinging_beam_lamp_1(PointLight *light, u8 slot) {
     swinging_beam_lamp_create(light, 1, 0xFF, 1);
 }
 void swinging_lamp_create(PointLight *arg0);
 
-void zone_light_start_swinging_lamp(PointLight *light, s32 arg1) {
+void zone_light_start_swinging_lamp(PointLight *light, s32 slot) {
     swinging_lamp_create(light);
 }
-void zone_light_start_loud_sparks_row_0(PointLight *light, u8 arg1) {
+void zone_light_start_loud_sparks_row_0(PointLight *light, u8 slot) {
     light_effect_create_sparks(light, 1, 0, 0xE, 0xFF, 1);
 }
 LightEffect *light_effect_create_flicker_22(PointLight *arg0, u8 arg1, s32 arg2);
 
-void zone_light_start_flicker_22(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_22(PointLight *light, u8 slot) {
     light_effect_create_flicker_22(light, 0xFF, 1);
 }
 LightEffect *light_effect_create_color_pulse(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s8 arg4, s16 arg5, u8 arg6, s32 arg7);
 
-void zone_light_start_color_pulse_row_1(PointLight *light, u8 arg1) {
+void zone_light_start_color_pulse_row_1(PointLight *light, u8 slot) {
     light_effect_create_color_pulse(light, 1, 0x16, 0, -1, 0x12C, 0xFF, 1);
 }
 LightEffect *light_effect_create_flicker(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s8 arg5, u8 arg6, s32 arg7);
 
-void zone_light_start_flicker_row_1(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_1(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 1, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 void *memcpy(void *, const void *, u32);
@@ -275,16 +275,16 @@ void zone_light_start_owned_without_update(PointLight *light, s32 slot) {
 }
 LightEffect *light_effect_create_flashes(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s8 arg5, u8 arg6, s32 arg7);
 
-void zone_light_start_flashes_row_1(PointLight *light, u8 arg1) {
+void zone_light_start_flashes_row_1(PointLight *light, u8 slot) {
     light_effect_create_flashes(light, 1, 0, 2, 0x12C, 0xD, 0xFF, 1);
 }
-void zone_light_start_flicker_row_2(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_2(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 2, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void zone_light_start_flicker_row_20(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_20(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 0x14, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void zone_light_start_flicker_row_3(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_3(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 3, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 typedef struct Game36680LightParameters {
@@ -297,7 +297,7 @@ s32 pulse_track_add(s32, f32, u8, u8, u8, u8, u8, u8);
 /* These callers consume the allocation pointer left by light_effect_create_with_light. */
 LightEffect *light_effect_create_with_settings(PointLight *, u8, s8, s16, u8, s32, u8, s32);
 
-void zone_light_start_pulse_track_90(PointLight *light, s32 arg1) {
+void zone_light_start_pulse_track_90(PointLight *light, s32 slot) {
     LightEffect *result;
     Game36680LightParameters parameters;
 
@@ -309,7 +309,7 @@ void zone_light_start_pulse_track_90(PointLight *light, s32 arg1) {
         memcpy(result + 1, &parameters, 12);
     }
 }
-void zone_light_start_pulse_track_50(PointLight *light, s32 arg1) {
+void zone_light_start_pulse_track_50(PointLight *light, s32 slot) {
     LightEffect *result;
     Game36680LightParameters parameters;
 
@@ -323,22 +323,22 @@ void zone_light_start_pulse_track_50(PointLight *light, s32 arg1) {
 }
 LightEffect *light_effect_create_swing(PointLight *arg0, u8 arg1, u8 arg2, s16 arg3, u8 arg4, s32 arg5, u8 arg6, s32 arg7);
 
-void zone_light_start_swing_row_1(PointLight *light, u8 arg1) {
+void zone_light_start_swing_row_1(PointLight *light, u8 slot) {
     light_effect_create_swing(light, 1, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void zone_light_start_swing_row_2(PointLight *light, u8 arg1) {
+void zone_light_start_swing_row_2(PointLight *light, u8 slot) {
     light_effect_create_swing(light, 2, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void zone_light_start_flicker_row_4(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_4(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 4, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void zone_light_start_flicker_row_5(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_5(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 5, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void zone_light_start_loud_sparks_row_1(PointLight *light, u8 arg1) {
+void zone_light_start_loud_sparks_row_1(PointLight *light, u8 slot) {
     light_effect_create_sparks(light, 1, 1, 0xE, 0xFF, 1);
 }
-void zone_light_start_swing_row_3(PointLight *light, u8 arg1) {
+void zone_light_start_swing_row_3(PointLight *light, u8 slot) {
     light_effect_create_swing(light, 3, 5, 0x12C, 0, 0, 0xFF, 1);
 }
 void light_effect_create_without_update(PointLight *, u8, u8, s32);
@@ -346,13 +346,13 @@ void light_effect_create_without_update(PointLight *, u8, u8, s32);
 void zone_light_start_without_update_32(PointLight *light, u8 slot) {
     light_effect_create_without_update(light, 0x20, 0xFF, 1);
 }
-void zone_light_start_switched_sparks_row_3(PointLight *light, u8 arg1) {
+void zone_light_start_switched_sparks_row_3(PointLight *light, u8 slot) {
     light_effect_create_sparks(light, 1, 3, 0x23, 0xFF, 1);
 }
-void zone_light_start_switched_swing_row_4(PointLight *light, u8 arg1) {
+void zone_light_start_switched_swing_row_4(PointLight *light, u8 slot) {
     light_effect_create_swing(light, 4, 0x24, 0x12C, 0, 0, 0xFF, 1);
 }
-void zone_light_start_pulse_track_60(PointLight *light, s32 arg1) {
+void zone_light_start_pulse_track_60(PointLight *light, s32 slot) {
     LightEffect *result;
     Game36680LightParameters parameters;
 
@@ -364,31 +364,31 @@ void zone_light_start_pulse_track_60(PointLight *light, s32 arg1) {
         memcpy(result + 1, &parameters, 12);
     }
 }
-void zone_light_start_swing_row_5(PointLight *light, u8 arg1) {
+void zone_light_start_swing_row_5(PointLight *light, u8 slot) {
     light_effect_create_swing(light, 5, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void zone_light_start_swing_row_6(PointLight *light, u8 arg1) {
+void zone_light_start_swing_row_6(PointLight *light, u8 slot) {
     light_effect_create_swing(light, 6, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void zone_light_start_flicker_row_7(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_7(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 7, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void zone_light_start_flicker_row_9(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_9(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 9, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void zone_light_start_flicker_row_10(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_10(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 0xA, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void zone_light_start_flicker_row_11(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_11(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 0xB, 0x26, 0, 0x12C, 2, 0xFF, 1);
 }
-void zone_light_start_loud_sparks_row_4(PointLight *light, u8 arg1) {
+void zone_light_start_loud_sparks_row_4(PointLight *light, u8 slot) {
     light_effect_create_sparks(light, 1, 4, 0xE, 0xFF, 1);
 }
-void zone_light_start_swing_row_7(PointLight *light, u8 arg1) {
+void zone_light_start_swing_row_7(PointLight *light, u8 slot) {
     light_effect_create_swing(light, 7, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void zone_light_start_flashes_row_2(PointLight *light, u8 arg1) {
+void zone_light_start_flashes_row_2(PointLight *light, u8 slot) {
     light_effect_create_flashes(light, 2, 0, 2, 0x12C, 0xD, 0xFF, 1);
 }
 
@@ -406,43 +406,43 @@ void zone_light_start_fade(PointLight *light, s32 slot) {
     presets = gZoneLightFadePresets;
     light_effect_create_fade(light, *((u8 *)&presets + slot - 0x38), 0xFF, 1);
 }
-void zone_light_start_swing_row_8(PointLight *light, u8 arg1) {
+void zone_light_start_swing_row_8(PointLight *light, u8 slot) {
     light_effect_create_swing(light, 8, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void zone_light_start_swing_row_9(PointLight *light, u8 arg1) {
+void zone_light_start_swing_row_9(PointLight *light, u8 slot) {
     light_effect_create_swing(light, 9, 0x28, 0x12C, 0, 0, 0xFF, 1);
 }
-void zone_light_start_flicker_row_15(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_15(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 0xF, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void zone_light_start_swing_row_10(PointLight *light, u8 arg1) {
+void zone_light_start_swing_row_10(PointLight *light, u8 slot) {
     light_effect_create_swing(light, 0xA, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void zone_light_start_sparks_row_5(PointLight *light, u8 arg1) {
+void zone_light_start_sparks_row_5(PointLight *light, u8 slot) {
     light_effect_create_sparks(light, 0, 5, 0xE, 0xFF, 1);
 }
-void zone_light_start_swing_row_11(PointLight *light, u8 arg1) {
+void zone_light_start_swing_row_11(PointLight *light, u8 slot) {
     light_effect_create_swing(light, 0xB, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void zone_light_start_swing_row_12(PointLight *light, u8 arg1) {
+void zone_light_start_swing_row_12(PointLight *light, u8 slot) {
     light_effect_create_swing(light, 0xC, 0x29, 0x12C, 0, 0, 0xFF, 1);
 }
-void zone_light_start_swing_row_13(PointLight *light, u8 arg1) {
+void zone_light_start_swing_row_13(PointLight *light, u8 slot) {
     light_effect_create_swing(light, 0xD, 0x29, 0x12C, 0, 0, 0xFF, 1);
 }
-void zone_light_start_color_pulse_row_1_again(PointLight *light, u8 arg1) {
+void zone_light_start_color_pulse_row_1_again(PointLight *light, u8 slot) {
     light_effect_create_color_pulse(light, 1, 0x16, 0, -1, 0x12C, 0xFF, 1);
 }
-void zone_light_start_flicker_row_17(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_17(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 0x11, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void zone_light_start_flicker_row_18(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_18(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 0x12, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void zone_light_start_flicker_row_19(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_19(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 0x13, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void zone_light_start_flicker_row_21(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_21(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 0x15, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 typedef struct PendulumObjectIds {
@@ -480,7 +480,7 @@ void zone_light_start_pendulum(PointLight *light, s32 slot) {
         }
     }
 }
-void zone_light_start_flicker_row_22(PointLight *light, u8 arg1) {
+void zone_light_start_flicker_row_22(PointLight *light, u8 slot) {
     light_effect_create_flicker(light, 0x16, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 typedef struct PendulumObjectPosition {
@@ -516,27 +516,27 @@ void zone_light_start_long_pendulum(PointLight *light, s32 slot) {
         }
     }
 }
-void zone_light_start_sparks_row_6(PointLight *light, u8 arg1) {
+void zone_light_start_sparks_row_6(PointLight *light, u8 slot) {
     light_effect_create_sparks(light, 0, 6, 0xE, 0xFF, 1);
 }
-void zone_light_start_loud_sparks(PointLight *light, s32 arg1) {
-    light_effect_create_sparks(light, 1, (arg1 - 0x50) & 0xFF, 0xE, 0xFF, 1);
+void zone_light_start_loud_sparks(PointLight *light, s32 slot) {
+    light_effect_create_sparks(light, 1, (slot - 0x50) & 0xFF, 0xE, 0xFF, 1);
 }
-typedef void (*Func1500A94CCallback)(PointLight *arg0, s32 arg1);
+typedef void (*ZoneLightEffectCallback)(PointLight *light, s32 slot);
 
-void zone_light_start_effect(PointLight *arg0, s32 arg1) {
-    Func1500A94CCallback temp_v0;
+void zone_light_start_effect(PointLight *light, s32 slot) {
+    ZoneLightEffectCallback callback;
 
-    if ((arg1 > 0) && (arg1 < 0x59)) {
-        temp_v0 = gZoneLightEffectCallbacks[arg1];
-        if (temp_v0 != 0) {
-            temp_v0(arg0, arg1);
+    if ((slot > 0) && (slot < 0x59)) {
+        callback = gZoneLightEffectCallbacks[slot];
+        if (callback != 0) {
+            callback(light, slot);
         }
     }
 }
 s32 osGetCount(void);
 
-void zone_ambient_start_color_cycle(s32 arg0) {
+void zone_ambient_start_color_cycle(s32 slot) {
     f32 parameters[12];
     f32 fraction;
     s32 seed;
@@ -565,15 +565,15 @@ void zone_ambient_start_color_cycle(s32 arg0) {
         memcpy(result + 1, parameters, 0x30);
     }
 }
-typedef void (*Func1500AB5CCallback)(s32 arg0);
+typedef void (*ZoneAmbientEffectCallback)(s32 slot);
 
-void zone_ambient_start_effect(s32 arg0) {
-    Func1500AB5CCallback temp_v0;
+void zone_ambient_start_effect(s32 slot) {
+    ZoneAmbientEffectCallback callback;
 
-    if ((arg0 > 0) && (arg0 < 6)) {
-        temp_v0 = gZoneAmbientEffectCallbacks[arg0];
-        if (temp_v0 != 0) {
-            temp_v0(arg0);
+    if ((slot > 0) && (slot < 6)) {
+        callback = gZoneAmbientEffectCallbacks[slot];
+        if (callback != 0) {
+            callback(slot);
         }
     }
 }
@@ -942,54 +942,59 @@ ZoneLightEventSets gZoneLightEventSets = { { 1, 2, 3, 4 } };
 ZoneLightEventSets2 gZoneLightEventSets2 = { { 10, 9, 12, 11, 13 } };
 PendulumObjectIds gLightPendulumObjectIds = { { 7, 8, 9, 8, 9, 10 } };
 PendulumObjectIds gLongLightPendulumObjectIds = { { 2, 3, 4, 5, 6, 7 } };
-void (*gZoneLightEffectCallbacks[])(PointLight *arg0, s32 arg1) = {
-    NULL, (Func1500A94CCallback)zone_light_start_swing_50,
-    (Func1500A94CCallback)zone_light_start_flicker_20, zone_light_start_event_set,
+void (*gZoneLightEffectCallbacks[])(PointLight *light, s32 slot) = {
+    NULL, (ZoneLightEffectCallback)zone_light_start_swing_50,
+    (ZoneLightEffectCallback)zone_light_start_flicker_20, zone_light_start_event_set,
     zone_light_start_event_set, zone_light_start_event_set,
-    zone_light_start_event_set, (Func1500A94CCallback)zone_light_start_follow_object,
+    zone_light_start_event_set, (ZoneLightEffectCallback)zone_light_start_follow_object,
     zone_light_start_event_set_2, zone_light_start_event_set_2,
     zone_light_start_event_set_2, zone_light_start_event_set_2,
-    zone_light_start_event_set_2, (Func1500A94CCallback)zone_light_start_swing_127,
-    (Func1500A94CCallback)zone_light_start_sparks_row_0, (Func1500A94CCallback)zone_light_start_swing_28,
-    zone_light_start_sparks_with_model, (Func1500A94CCallback)zone_light_start_swinging_beam_lamp_0,
-    (Func1500A94CCallback)zone_light_start_swinging_beam_lamp_1, zone_light_start_swinging_lamp,
-    (Func1500A94CCallback)zone_light_start_loud_sparks_row_0, (Func1500A94CCallback)zone_light_start_flicker_22,
-    (Func1500A94CCallback)zone_light_start_color_pulse_row_1, (Func1500A94CCallback)zone_light_start_flicker_row_1,
+    zone_light_start_event_set_2, (ZoneLightEffectCallback)zone_light_start_swing_127,
+    (ZoneLightEffectCallback)zone_light_start_sparks_row_0, (ZoneLightEffectCallback)zone_light_start_swing_28,
+    zone_light_start_sparks_with_model, (ZoneLightEffectCallback)zone_light_start_swinging_beam_lamp_0,
+    (ZoneLightEffectCallback)zone_light_start_swinging_beam_lamp_1, zone_light_start_swinging_lamp,
+    (ZoneLightEffectCallback)zone_light_start_loud_sparks_row_0, (ZoneLightEffectCallback)zone_light_start_flicker_22,
+    (ZoneLightEffectCallback)zone_light_start_color_pulse_row_1,
+    (ZoneLightEffectCallback)zone_light_start_flicker_row_1,
     zone_light_start_cycle, zone_light_start_cycle,
     zone_light_start_cycle, zone_light_start_cycle,
-    (Func1500A94CCallback)zone_light_start_flashes_row_1, (Func1500A94CCallback)zone_light_start_flicker_row_2,
-    (Func1500A94CCallback)zone_light_start_flicker_row_3, zone_light_start_pulse_track_90,
-    zone_light_start_pulse_track_50, (Func1500A94CCallback)zone_light_start_swing_row_1,
-    (Func1500A94CCallback)zone_light_start_swing_row_2, (Func1500A94CCallback)zone_light_start_flicker_row_4,
-    (Func1500A94CCallback)zone_light_start_flicker_row_5, (Func1500A94CCallback)zone_light_start_loud_sparks_row_1,
-    (Func1500A94CCallback)zone_light_start_swing_row_3, (Func1500A94CCallback)zone_light_start_without_update_32,
-    (Func1500A94CCallback)zone_light_start_switched_sparks_row_3, (Func1500A94CCallback)zone_light_start_switched_swing_row_4,
-    zone_light_start_pulse_track_60, (Func1500A94CCallback)zone_light_start_swing_row_5,
-    (Func1500A94CCallback)zone_light_start_swing_row_6, (Func1500A94CCallback)zone_light_start_flicker_row_7,
-    (Func1500A94CCallback)zone_light_start_flicker_row_9, (Func1500A94CCallback)zone_light_start_flicker_row_10,
-    (Func1500A94CCallback)zone_light_start_flicker_row_11, (Func1500A94CCallback)zone_light_start_loud_sparks_row_4,
-    (Func1500A94CCallback)zone_light_start_swing_row_7, zone_light_start_swinging_beam_lamp,
+    (ZoneLightEffectCallback)zone_light_start_flashes_row_1, (ZoneLightEffectCallback)zone_light_start_flicker_row_2,
+    (ZoneLightEffectCallback)zone_light_start_flicker_row_3, zone_light_start_pulse_track_90,
+    zone_light_start_pulse_track_50, (ZoneLightEffectCallback)zone_light_start_swing_row_1,
+    (ZoneLightEffectCallback)zone_light_start_swing_row_2, (ZoneLightEffectCallback)zone_light_start_flicker_row_4,
+    (ZoneLightEffectCallback)zone_light_start_flicker_row_5,
+    (ZoneLightEffectCallback)zone_light_start_loud_sparks_row_1,
+    (ZoneLightEffectCallback)zone_light_start_swing_row_3, (ZoneLightEffectCallback)zone_light_start_without_update_32,
+    (ZoneLightEffectCallback)zone_light_start_switched_sparks_row_3,
+    (ZoneLightEffectCallback)zone_light_start_switched_swing_row_4,
+    zone_light_start_pulse_track_60, (ZoneLightEffectCallback)zone_light_start_swing_row_5,
+    (ZoneLightEffectCallback)zone_light_start_swing_row_6, (ZoneLightEffectCallback)zone_light_start_flicker_row_7,
+    (ZoneLightEffectCallback)zone_light_start_flicker_row_9, (ZoneLightEffectCallback)zone_light_start_flicker_row_10,
+    (ZoneLightEffectCallback)zone_light_start_flicker_row_11,
+    (ZoneLightEffectCallback)zone_light_start_loud_sparks_row_4,
+    (ZoneLightEffectCallback)zone_light_start_swing_row_7, zone_light_start_swinging_beam_lamp,
     zone_light_start_swinging_beam_lamp, zone_light_start_swinging_beam_lamp,
-    zone_light_start_swinging_beam_lamp, (Func1500A94CCallback)zone_light_start_flashes_row_2,
+    zone_light_start_swinging_beam_lamp, (ZoneLightEffectCallback)zone_light_start_flashes_row_2,
     zone_light_start_fade, zone_light_start_fade,
-    (Func1500A94CCallback)zone_light_start_swing_row_8, (Func1500A94CCallback)zone_light_start_swing_row_9,
-    (Func1500A94CCallback)zone_light_start_flicker_row_15, (Func1500A94CCallback)zone_light_start_swing_row_10,
-    (Func1500A94CCallback)zone_light_start_sparks_row_5, (Func1500A94CCallback)zone_light_start_swing_row_11,
-    (Func1500A94CCallback)zone_light_start_swing_row_12, (Func1500A94CCallback)zone_light_start_color_pulse_row_1_again,
-    (Func1500A94CCallback)zone_light_start_flicker_row_17, (Func1500A94CCallback)zone_light_start_flicker_row_18,
-    (Func1500A94CCallback)zone_light_start_flicker_row_19, zone_light_start_owned_without_update,
+    (ZoneLightEffectCallback)zone_light_start_swing_row_8, (ZoneLightEffectCallback)zone_light_start_swing_row_9,
+    (ZoneLightEffectCallback)zone_light_start_flicker_row_15, (ZoneLightEffectCallback)zone_light_start_swing_row_10,
+    (ZoneLightEffectCallback)zone_light_start_sparks_row_5, (ZoneLightEffectCallback)zone_light_start_swing_row_11,
+    (ZoneLightEffectCallback)zone_light_start_swing_row_12,
+    (ZoneLightEffectCallback)zone_light_start_color_pulse_row_1_again,
+    (ZoneLightEffectCallback)zone_light_start_flicker_row_17, (ZoneLightEffectCallback)zone_light_start_flicker_row_18,
+    (ZoneLightEffectCallback)zone_light_start_flicker_row_19, zone_light_start_owned_without_update,
     zone_light_start_owned_without_update, zone_light_start_owned_without_update,
     zone_light_start_owned_without_update, zone_light_start_pendulum,
     zone_light_start_pendulum, zone_light_start_pendulum,
-    (Func1500A94CCallback)zone_light_start_flicker_row_20, (Func1500A94CCallback)zone_light_start_swing_row_13,
-    (Func1500A94CCallback)zone_light_start_flicker_row_21, (Func1500A94CCallback)zone_light_start_flicker_row_22,
+    (ZoneLightEffectCallback)zone_light_start_flicker_row_20, (ZoneLightEffectCallback)zone_light_start_swing_row_13,
+    (ZoneLightEffectCallback)zone_light_start_flicker_row_21, (ZoneLightEffectCallback)zone_light_start_flicker_row_22,
     zone_light_start_long_pendulum, zone_light_start_long_pendulum,
     zone_light_start_long_pendulum, zone_light_start_long_pendulum,
     zone_light_start_long_pendulum, zone_light_start_long_pendulum,
-    (Func1500A94CCallback)zone_light_start_sparks_row_6, zone_light_start_loud_sparks,
+    (ZoneLightEffectCallback)zone_light_start_sparks_row_6, zone_light_start_loud_sparks,
     zone_light_start_loud_sparks,
 };
-void (*gZoneAmbientEffectCallbacks[])(s32 arg0) = {
+void (*gZoneAmbientEffectCallbacks[])(s32 slot) = {
     NULL, ambient_light_create_pulse, zone_ambient_start_color_cycle, zone_ambient_start_bright_red_flicker,
     zone_ambient_start_switched_light, zone_ambient_start_dim_red_flicker, NULL, NULL,
 };

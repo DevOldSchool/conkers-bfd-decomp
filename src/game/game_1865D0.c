@@ -564,7 +564,7 @@ void *bubble_create_with_ground(f32 *position, f32 *velocity, f32 gravity, f32 s
         motion.limit = -99999.9f;
     } else {
         if (ground != 0) collision = *ground;
-        else ((Game71820Hit *)&collision)->flags = 0;
+        else ((CollisionSurfaceHit *)&collision)->flags = 0;
         if (vector_is_in_world(position) != 0) {
             if (collision_find_ceiling(position, 0, 19500.0, (u8 *)&collision) != 0) {
                 ground = &collision;

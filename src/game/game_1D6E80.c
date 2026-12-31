@@ -99,7 +99,7 @@ typedef struct ActorSurfaceEffects {
     u8 *submergedDrips;
 } ActorSurfaceEffects;
 
-void actor_state_create_drip_on_ground_flag(Actor *, Game71820Hit *);
+void actor_state_create_drip_on_ground_flag(Actor *, CollisionSurfaceHit *);
 
 void actor_state_splash_air_to_deep(ActorStateEffect *effect) {
     Actor *object;
@@ -150,7 +150,7 @@ void actor_state_splash_animation_to_shallow(ActorStateEffect *effect) {
         }
     }
 }
-void actor_state_create_drip_on_ground_flag(Actor *, Game71820Hit *);
+void actor_state_create_drip_on_ground_flag(Actor *, CollisionSurfaceHit *);
 
 void actor_state_splash_animation_to_deep(ActorStateEffect *effect) {
     Actor *object;
@@ -257,7 +257,7 @@ void actor_state_start_wake_on_motion(ActorStateEffect *effect) {
     wake_trails_start(effect);
 }
 
-void actor_state_create_drip_on_ground_flag(Actor *actor, Game71820Hit *ground) {
+void actor_state_create_drip_on_ground_flag(Actor *actor, CollisionSurfaceHit *ground) {
     struct {
         s32 field00;
         s32 field04;

@@ -376,7 +376,7 @@ f32 random_fraction(void);
 
 void actor_create_joint_5_splash(Actor *actor, u8 offsetIndex, u8 eventKey, s32 group) {
     Vec3f position;
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
 
     if (!actor->jointMatrices) {
         return;

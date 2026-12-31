@@ -1256,20 +1256,20 @@ differs from the table's type:
 
 | Table, entry | Function | Definition |
 | --- | --- | --- |
-| `D_80088420[7]` | `func_1509DD50` | `s32 (s32, GameCB1C0Record *)` |
-| `D_80088420[13]` | `func_1509D180` | `s32 (s32, GameCA630Command *)` |
-| `D_80088420[14]` | `func_1509DF20` | `void (s32, GameCB3D0Record *)` |
+| `D_80088420[7]` | `func_1509DD50` | `s32 (s32, SwarmCreateArgs *)` |
+| `D_80088420[13]` | `func_1509D180` | `s32 (s32, EffectCreateArgs *)` |
+| `D_80088420[14]` | `func_1509DF20` | `void (s32, EventSpringInitArgs *)` |
 | `D_8008845C[7]` | `func_1509DDC4` | `s32 (s32, u16)` |
 | `D_8008845C[14]` | `func_1509DFB4` | `void (s32, s32 *)` |
-| `D_80088498[2]` | `func_1509ED74` | `s32 (s32, s32, GameCBDB0Query *)` |
-| `D_80088498[3]` | `func_150A04D8` | `s32 (s32, u32, GameCD860Query *)` |
-| `D_80088498[7]` | `func_1509DEC4` | `s32 (s32, s32, struct215 *)` |
-| `D_80088498[14]` | `func_1509E3DC` | `s32 (s32, u32, GameCB3D0Query *)` |
-| `D_800884D4[2]` | `func_1509E900` | `s32 (s32, s32, GameCBDB0Query *)` |
-| `D_800884D4[7]` | `func_1509DDFC` | `s32 (s32, s32, struct215 *)` |
-| `D_800884D4[9]` | `func_1509E730` | `s32 (s32, u32, GameCBBE0Args *)` |
-| `D_800884D4[13]` | `func_1509D8FC` | `s32 (s32, s32, GameCA630Input *)` |
-| `D_800884D4[14]` | `func_1509DFC4` | `s32 (s32, u32, GameCB3D0Query *)` |
+| `D_80088498[2]` | `func_1509ED74` | `s32 (s32, s32, PlacedObjectEventArgs *)` |
+| `D_80088498[3]` | `func_150A04D8` | `s32 (s32, u32, EventZoneQuery *)` |
+| `D_80088498[7]` | `func_1509DEC4` | `s32 (s32, s32, SwarmEventArgs *)` |
+| `D_80088498[14]` | `func_1509E3DC` | `s32 (s32, u32, MatchAndSpringArgs *)` |
+| `D_800884D4[2]` | `func_1509E900` | `s32 (s32, s32, PlacedObjectEventArgs *)` |
+| `D_800884D4[7]` | `func_1509DDFC` | `s32 (s32, s32, SwarmEventArgs *)` |
+| `D_800884D4[9]` | `func_1509E730` | `s32 (s32, u32, MusicEventArgs *)` |
+| `D_800884D4[13]` | `func_1509D8FC` | `s32 (s32, s32, EffectCommandArgs *)` |
+| `D_800884D4[14]` | `func_1509DFC4` | `s32 (s32, u32, MatchAndSpringArgs *)` |
 
 Twelve of them take a struct of their own unit laid over the argument words;
 these were not rewritten. `func_1509DDC4` assigns the descriptor to its `u16`

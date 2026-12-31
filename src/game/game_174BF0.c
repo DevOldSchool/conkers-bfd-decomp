@@ -178,7 +178,7 @@ void *trail_effect_create(TrailEffectParams *params, s32 dataSize, s32 pointSize
     if (ground != NULL) {
         allocation->ground = *ground;
     } else {
-        ((Game71820Hit *)&allocation->ground)->flags = 0;
+        ((CollisionSurfaceHit *)&allocation->ground)->flags = 0;
     }
     allocation->maxLights = maxLights;
     allocation->lightMask = lightMask;

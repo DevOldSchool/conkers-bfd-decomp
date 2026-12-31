@@ -19,7 +19,7 @@ void buga_emit_ground_burst(Actor *actor, u8 eventKey, s32 arg2) {
         return;
     }
     {
-        Game71820Hit hit;
+        CollisionSurfaceHit hit;
 
         collision_get_actor_ground(&hit.height, actor);
         position[0] = actor->x_position;

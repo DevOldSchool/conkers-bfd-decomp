@@ -18,7 +18,7 @@ typedef struct AnimationPlaybackPrefix {
     u8 unk_1C[4];
     f32 start;
     u8 unk_24[4];
-    s32 id;
+    s32 frameRom;
     u8 unk_2C[0xE];
     s16 blendStep;
     s16 blendRemaining;
@@ -31,12 +31,12 @@ void animation_advance(AnimationPlaybackPrefix *playback, f32 timeStep, Actor *a
     s32 flags;
     u8 restarted;
     f32 frameDelta;
-    s32 id;
+    s32 oldFrameRom;
     f32 eventTime;
     f32 limit;
     s32 turnStep;
 
-    if (playback->id == 0) {
+    if (playback->frameRom == 0) {
         return;
     }
     if (actor != NULL) {
@@ -79,16 +79,16 @@ void animation_advance(AnimationPlaybackPrefix *playback, f32 timeStep, Actor *a
     if (playback->speed >= 0.0f) {
         limit = playback->end - 1.0f;
         if (limit <= time && playback->time < limit && playback->endCallback != NULL) {
-            id = playback->id;
+            oldFrameRom = playback->frameRom;
             if (actor != NULL && (actor->movementControl & 8)) {
-                actor->unk10C = 0;
+                actor->actionPhaseTime = 0;
                 actor->events = 0;
                 playback->speed = 0.0f;
             }
             if (gCutsceneState[0] == 0) {
                 playback->endCallback(time);
             }
-            if (id != playback->id) {
+            if (oldFrameRom != playback->frameRom) {
                 time = playback->time;
                 restarted = 1;
             }
@@ -123,7 +123,7 @@ void animation_advance(AnimationPlaybackPrefix *playback, f32 timeStep, Actor *a
                 }
             }
             if (actor != NULL && (actor->movementControl & 8)) {
-                actor->unk10C = 0;
+                actor->actionPhaseTime = 0;
                 actor->events = 0;
                 playback->speed = 0.0f;
             }
@@ -173,8 +173,8 @@ void actors_advance_visible_animations(s32 sceneSlot) {
 }
 void actor_sync_child_animation_time(Actor *child, Actor *parent) {
     f32 lastFrame;
-    struct197 *childAnimation;
-    struct197 *parentAnimation;
+    AnimationPlayback *childAnimation;
+    AnimationPlayback *parentAnimation;
 
     childAnimation = child->animation;
     parentAnimation = parent->animation;

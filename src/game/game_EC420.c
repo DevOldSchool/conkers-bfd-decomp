@@ -108,38 +108,38 @@ typedef struct {
     s16 x;
     s16 y;
     s16 z;
-    u8 pad6[0xA];
-} Game150BF21CVtx;
+    u8 unk_6[0xA];
+} CavernMotionVertex;
 
-typedef struct Game150BF21CObj {
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 padC[4];
-    s16 rx;
-    s16 ry;
-    s16 rz;
+typedef struct CavernMotionMesh {
+    f32 angleX;
+    f32 angleY;
+    f32 angleZ;
+    u8 unk_C[4];
+    s16 x;
+    s16 y;
+    s16 z;
     u16 count;
-    u8 pad18[8];
-    Game150BF21CVtx *dst[2];
-    Game150BF21CVtx *src;
-    f32 sx;
-    f32 sy;
-    f32 sz;
-    u8 pad38[4];
+    u8 unk_18[8];
+    CavernMotionVertex *dst[2];
+    CavernMotionVertex *src;
+    f32 scaleX;
+    f32 scaleY;
+    f32 scaleZ;
+    u8 unk_38[4];
     s32 target;
-    u8 pad40[0x33];
-    u8 flags;
-    u16 unk74;
-    u8 pad76[6];
-    f32 pos;
+    u8 unk_40[0x33];
+    u8 state;
+    u16 sound;
+    u8 unk_76[6];
+    f32 height;
     f32 phase;
-    f32 vel;
-    u8 pad88[0x54];
-    s32 unkDC;
-    u8 padE0[0x44];
-    f32 unk124;
-} Game150BF21CObj;
+    f32 velocity;
+    u8 unk_88[0x54];
+    s32 unk_DC;
+    u8 unk_E0[0x44];
+    f32 unk_124;
+} CavernMotionMesh;
 
 void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
 void placed_object_set_sound_volume_and_pitch(s32, s32, s32);
@@ -152,13 +152,13 @@ void matrix_scale_rotate_translate(void *, f32, f32, f32, f32, f32, f32, f32, f3
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void placed_object_update_cavern_mesh_motion(Game150BF21CObj *object) {
-    Game150BF21CVtx *dst;
-    Game150BF21CVtx *src;
+void placed_object_update_cavern_mesh_motion(CavernMotionMesh *object) {
+    CavernMotionVertex *dst;
+    CavernMotionVertex *src;
     f32 diff;
-    f32 spE8;
-    f32 spE4;
-    f32 spE0;
+    f32 transformedX;
+    f32 y;
+    f32 transformedZ;
     f32 vel;
     f32 step;
     f32 scale;
@@ -168,7 +168,7 @@ void placed_object_update_cavern_mesh_motion(Game150BF21CObj *object) {
     s32 i;
     s32 skip;
     step = 0.05f;
-    spE4 = object->pos;
+    y = object->height;
     scale = 0.0f;
     rate = step;
     if (gCutsceneState[0] == 0) {
@@ -179,15 +179,15 @@ void placed_object_update_cavern_mesh_motion(Game150BF21CObj *object) {
         skip = 1;
     }
     if (gLevelStartKind != 0) {
-        spE4 = object->target;
-        object->pos = spE4;
+        y = object->target;
+        object->height = y;
     }
     if (skip == 0) {
-        diff = object->target - spE4;
+        diff = object->target - y;
         if (diff == 0.0f) {
             object->phase += step;
-            object->vel = 0.0f;
-            scale = ((spE4 / 1500.0f) + 1.0f) * gFrameTimeStep;
+            object->velocity = 0.0f;
+            scale = ((y / 1500.0f) + 1.0f) * gFrameTimeStep;
             if (scale < 0.0f) {
                 scale = 0.0f;
             }
@@ -195,7 +195,7 @@ void placed_object_update_cavern_mesh_motion(Game150BF21CObj *object) {
         } else {
             rate = 0.2f;
             object->phase = 0.0f;
-            vel = object->vel;
+            vel = object->velocity;
             if (diff < 0.0f) {
                 if (vel > -60.0f) {
                     vel -= 5.0f;
@@ -206,51 +206,51 @@ void placed_object_update_cavern_mesh_motion(Game150BF21CObj *object) {
                 }
                 placed_object_play_sound(object, 0xB9, 0x7D00, 0x1F4, 0x7D0, 1);
             }
-            object->vel = vel;
+            object->velocity = vel;
             if (fabsf(vel) < fabsf(diff)) {
-                spE4 += vel * gFrameTimeStep;
+                y += vel * gFrameTimeStep;
                 if (vel < -25.0f) {
-                    object->unk124 = -10.0f;
+                    object->unk_124 = -10.0f;
                 } else {
-                    object->unk124 = vel * 0.4f;
+                    object->unk_124 = vel * 0.4f;
                 }
-                object->unkDC = 0x7D00;
-                object->flags &= ~3;
-                object->flags |= 2;
-                if (object->unk74 == 0) {
+                object->unk_DC = 0x7D00;
+                object->state &= ~3;
+                object->state |= 2;
+                if (object->sound == 0) {
                     placed_object_play_sound(object, 0xB9, 0x3E80, 0x3E8, 0xFA0, 0);
                 }
                 placed_object_set_sound_volume_and_pitch((s32)object, 0x3E80, vel * 500.0f);
             } else {
-                spE4 = object->target;
+                y = object->target;
                 if (vel < 0.0f) {
-                    object->unkDC = 0x80;
+                    object->unk_DC = 0x80;
                 }
-                object->unk124 = 0.0f;
-                object->flags &= ~3;
-                object->flags |= 3;
+                object->unk_124 = 0.0f;
+                object->state &= ~3;
+                object->state |= 3;
                 placed_object_play_sound(object, -1, 0, 0, 0, 0);
             }
-            object->pos = spE4;
-            object->vel = vel;
+            object->height = y;
+            object->velocity = vel;
         }
-        object->x += (scale * 3.0f * sinf(object->phase) - object->x) * rate;
-        object->y += (scale * 4.0f * sinf(object->phase * 1.1f) - object->y) * rate;
-        object->z += (scale * 3.0f * cosf(object->phase) - object->z) * rate;
+        object->angleX += (scale * 3.0f * sinf(object->phase) - object->angleX) * rate;
+        object->angleY += (scale * 4.0f * sinf(object->phase * 1.1f) - object->angleY) * rate;
+        object->angleZ += (scale * 3.0f * cosf(object->phase) - object->angleZ) * rate;
     } else {
-        spE4 = 0.0f;
+        y = 0.0f;
     }
-    matrix_translate(mtx1, 0.0f, spE4, 0.0f);
-    matrix_scale_rotate_translate(mtx2, object->x, object->y, object->z, object->sx, object->sy, object->sz,
-                                  object->rx, object->ry, object->rz);
+    matrix_translate(mtx1, 0.0f, y, 0.0f);
+    matrix_scale_rotate_translate(mtx2, object->angleX, object->angleY, object->angleZ,
+                                  object->scaleX, object->scaleY, object->scaleZ, object->x, object->y, object->z);
     matrix_multiply(mtx1, mtx2, mtx1);
     src = object->src;
     dst = object->dst[gFrameBufferIndex];
     for (i = 0; i < object->count; i++) {
-        matrix_transform_point(mtx1, src->x, src->y, src->z, &spE8, &spE4, &spE0);
-        dst->x = spE8;
-        dst->y = spE4;
-        dst->z = spE0;
+        matrix_transform_point(mtx1, src->x, src->y, src->z, &transformedX, &y, &transformedZ);
+        dst->x = transformedX;
+        dst->y = y;
+        dst->z = transformedZ;
         src++;
         dst++;
     }
@@ -265,7 +265,7 @@ void placed_object_update_cavern_angle(void *);
 
 void placed_object_update_cavern_rotation_and_scroll(u8 *object) {
     Actor *actor;
-    struct197 *motion;
+    AnimationPlayback *motion;
     s32 mode;
     s32 index;
     f32 ratio = 0.0f;

@@ -1831,7 +1831,7 @@ void actor_event_loop_in_air(void) {
     }
 }
 void actor_event_hold_last_frame(void) {
-    struct197 *entry = gActorCurrent->animation;
+    AnimationPlayback *entry = gActorCurrent->animation;
 
     entry->animationId |= 0x8000;
 }
@@ -1915,47 +1915,47 @@ void actor_event_stop_tile_motion(void) {
 }
 s32 actor_shed_piece_ahead(u8 *);
 
-void actor_callback_shed_piece_ahead(s32 arg0) {
+void actor_callback_shed_piece_ahead(s32 selector) {
     if (gActorCurrent->id != 0x8C) {
         actor_shed_piece_ahead((u8 *)gActorCurrent);
     }
 }
 s32 actor_shed_piece_aside(u8 *arg0);
 
-void actor_callback_shed_piece_aside(s32 arg0) {
+void actor_callback_shed_piece_aside(s32 selector) {
     actor_shed_piece_aside((u8 *)gActorCurrent);
 }
 
-void actor_callback_debris_burst(s32 arg0) {
+void actor_callback_debris_burst(s32 selector) {
     actor_debris_burst_create(gActorCurrent, 0xFF, 0);
 }
 s32 actor_start_liquid_stream(Actor *, s16, u8, s32);
 
-void actor_callback_liquid_stream_50(s32 arg0) {
+void actor_callback_liquid_stream_50(s32 selector) {
     actor_start_liquid_stream(gActorCurrent, 0x32, 0xFF, 1);
 }
-void actor_callback_liquid_stream(s32 arg0) {
+void actor_callback_liquid_stream(s32 selector) {
     actor_start_liquid_stream(gActorCurrent, -1, 0xFF, 1);
 }
 void heavy_step_effect_create(u8 *arg0, u8 arg1);
 
-void actor_callback_heavy_step_left(s32 arg0) {
+void actor_callback_heavy_step_left(s32 selector) {
     heavy_step_effect_create((u8 *)gActorCurrent, 0);
 }
-void actor_callback_heavy_step_right(s32 arg0) {
+void actor_callback_heavy_step_right(s32 selector) {
     heavy_step_effect_create((u8 *)gActorCurrent, 1);
 }
 void actor_create_heavy_footstep(u8 *arg0, u8 arg1, u8 arg2);
 
-void actor_callback_heavy_footstep_0(s32 arg0) {
+void actor_callback_heavy_footstep_0(s32 selector) {
     actor_create_heavy_footstep((u8 *)gActorCurrent, 0, 0xFF);
 }
-void actor_callback_heavy_footstep_1(s32 arg0) {
+void actor_callback_heavy_footstep_1(s32 selector) {
     actor_create_heavy_footstep((u8 *)gActorCurrent, 1, 0xFF);
 }
 void actor_create_trail_ring_burst(void *arg0, u8 arg1);
 
-void actor_callback_trail_ring_burst(s32 arg0) {
+void actor_callback_trail_ring_burst(s32 selector) {
     actor_create_trail_ring_burst(gActorCurrent, 0xFF);
 }
 /* The provider copies descriptor ranges [0x04,0x50), [0x58,0x9C),
@@ -2060,7 +2060,7 @@ typedef struct Game981E0FlameDescriptor {
 
 void *flamethrower_trail_create(s32, Game981E0FlameDescriptor *, u8, s32);
 
-void actor_callback_flamethrower_joint_12(s32 arg0) {
+void actor_callback_flamethrower_joint_12(s32 selector) {
     Game981E0FlameDescriptor descriptor;
 
     descriptor.field_004 = (u8 *)gActorCurrent;
@@ -2156,10 +2156,10 @@ void actor_callback_flamethrower_joint_12(s32 arg0) {
 }
 void flame_jet_stop();
 
-void actor_callback_stop_flame_jet(s32 arg0) {
+void actor_callback_stop_flame_jet(s32 selector) {
     flame_jet_stop(gActorCurrent);
 }
-void actor_callback_flamethrower_joint_13(s32 arg0) {
+void actor_callback_flamethrower_joint_13(s32 selector) {
     Game981E0FlameDescriptor descriptor;
 
     descriptor.field_004 = (u8 *)gActorCurrent;
@@ -2296,45 +2296,45 @@ u8 player_get_matrix_physics(void);
 void twin_gun_fire_slow_bullet(u8 *, u8, u8, s32);
 void *twin_gun_fire(u8 *, s32, u8, s32, s16, u8, s32);
 
-void actor_callback_fire_twin_gun(s32 arg0) {
+void actor_callback_fire_twin_gun(s32 selector) {
     if (player_get_matrix_physics() != 0) {
-        twin_gun_fire_slow_bullet((u8 *)gActorCurrent, arg0 - 0x13, 0xFF, 0);
+        twin_gun_fire_slow_bullet((u8 *)gActorCurrent, selector - 0x13, 0xFF, 0);
         return;
     }
-    twin_gun_fire((u8 *)gActorCurrent, (arg0 - 0x13) & 0xFF, 0, 0, -1, 0xFF, 0);
+    twin_gun_fire((u8 *)gActorCurrent, (selector - 0x13) & 0xFF, 0, 0, -1, 0xFF, 0);
 }
 void ground_bits_ring_create(Actor *, s16, u8, s32);
 
-void actor_callback_ground_bits_ring_70(s32 arg0) {
+void actor_callback_ground_bits_ring_70(s32 selector) {
     ground_bits_ring_create(gActorCurrent, 0x46, 0xFF, 0);
 }
-void actor_callback_ground_bits_ring_40(s32 arg0) {
+void actor_callback_ground_bits_ring_40(s32 selector) {
     ground_bits_ring_create(gActorCurrent, 0x28, 0xFF, 0);
 }
-void actor_callback_joint_trail_pair_stop(s32 arg0) {
+void actor_callback_joint_trail_pair_stop(s32 selector) {
     joint_trail_pair_stop();
 }
 void joint_trail_pair_watch_animation(u8 *arg0);
 
-void actor_callback_joint_trail_pair_watch(s32 arg0) {
+void actor_callback_joint_trail_pair_watch(s32 selector) {
     joint_trail_pair_watch_animation((u8 *)gActorCurrent);
 }
 void actor_create_joint_25_impact();
 
-void actor_callback_joint_25_impact(s32 arg0) {
+void actor_callback_joint_25_impact(s32 selector) {
     actor_create_joint_25_impact(gActorCurrent, 0xFF);
 }
 void *flame_jet_create(void *arg0, s32 arg1, u8 arg2, s32 arg3);
 
-void actor_callback_flame_jet_6(s32 arg0) {
+void actor_callback_flame_jet_6(s32 selector) {
     flame_jet_create(gActorCurrent, 6, 0xFF, 0);
 }
-void actor_callback_flame_jet_5(s32 arg0) {
+void actor_callback_flame_jet_5(s32 selector) {
     flame_jet_create(gActorCurrent, 5, 0xFF, 0);
 }
 f32 random_fraction(void);
 
-void actor_callback_tracer_joint_1(s32 arg0) {
+void actor_callback_tracer_joint_1(s32 selector) {
     register f32 random;
 
     random = random_fraction();
@@ -2347,29 +2347,29 @@ void actor_callback_tracer_joint_1(s32 arg0) {
 }
 void actor_create_foot_ripple(u8 *arg0, s32 arg1);
 
-void actor_callback_foot_ripple_0(s32 arg0) {
+void actor_callback_foot_ripple_0(s32 selector) {
     actor_create_foot_ripple((u8 *)gActorCurrent, 0);
 }
-void actor_callback_foot_ripple_1(s32 arg0) {
+void actor_callback_foot_ripple_1(s32 selector) {
     actor_create_foot_ripple((u8 *)gActorCurrent, 1);
 }
 
-void actor_callback_four_foot_ripple_0(s32 arg0) {
+void actor_callback_four_foot_ripple_0(s32 selector) {
     actor_create_foot_ripple((u8 *)gActorCurrent, 0);
 }
 /* Call context: actor_create_foot_ripple: unique active project prototype */
 
-void actor_callback_four_foot_ripple_1(s32 arg0) {
+void actor_callback_four_foot_ripple_1(s32 selector) {
     actor_create_foot_ripple((u8 *)gActorCurrent, 1);
 }
 /* Call context: actor_create_foot_ripple: unique active project prototype */
 
-void actor_callback_four_foot_ripple_2(s32 arg0) {
+void actor_callback_four_foot_ripple_2(s32 selector) {
     actor_create_foot_ripple((u8 *)gActorCurrent, 2);
 }
 /* Call context: actor_create_foot_ripple: unique active project prototype */
 
-void actor_callback_four_foot_ripple_3(s32 arg0) {
+void actor_callback_four_foot_ripple_3(s32 selector) {
     actor_create_foot_ripple((u8 *)gActorCurrent, 3);
 }
 /* Call context: actor_callback_41_42_noop: unique active project prototype */
@@ -2384,53 +2384,53 @@ void actor_callback_42_pass_one(s32 parameter) {
     actor_callback_41_42_noop((s32) gActorCurrent, 1);
 }
 
-void actor_callback_liquid_spray(s32 arg0) {
+void actor_callback_liquid_spray(s32 selector) {
     actor_liquid_spray_create(gActorCurrent);
 }
 void actor_create_ground_impact(void *arg0, u8 arg1, s32 arg2, u8 arg3);
 
-void actor_callback_ground_impact_0(s32 arg0) {
+void actor_callback_ground_impact_0(s32 selector) {
     actor_create_ground_impact(gActorCurrent, 0, 1, 0xFF);
 }
-void actor_callback_ground_impact_1(s32 arg0) {
+void actor_callback_ground_impact_1(s32 selector) {
     actor_create_ground_impact(gActorCurrent, 1, 1, 0xFF);
 }
-void actor_callback_ground_impact_2(s32 arg0) {
+void actor_callback_ground_impact_2(s32 selector) {
     actor_create_ground_impact(gActorCurrent, 2, 1, 0xFF);
 }
 void actor_create_stomp(Actor *arg0);
 
-void actor_callback_stomp(s32 arg0) {
+void actor_callback_stomp(s32 selector) {
     actor_create_stomp(gActorCurrent);
 }
 void bite_blood_burst_create(void *, void *);
 void *bite_blood_create(void *, u8 *, s16, u8, s32);
 
-void actor_callback_bite_blood(s32 arg0) {
+void actor_callback_bite_blood(s32 selector) {
     bite_blood_burst_create(gActorCurrent, 0);
     bite_blood_create(gActorCurrent, 0, 0x3E8, 0xFF, 0);
 }
 void actor_create_ground_splatter(Actor *, u8, s32);
 
-void actor_callback_ground_splatter(s32 arg0) {
+void actor_callback_ground_splatter(s32 selector) {
     actor_create_ground_splatter(gActorCurrent, 0xFF, 1);
 }
 void actor_create_wide_splatter(u8 *arg0, s32 arg1, s32 arg2);
 
-void actor_callback_wide_splatter(s32 arg0) {
+void actor_callback_wide_splatter(s32 selector) {
     actor_create_wide_splatter((u8 *)gActorCurrent, 0xFF, 1);
 }
 void actor_create_joint_10_pieces(u8 *arg0, u8 arg1, s32 arg2);
 
-void actor_callback_joint_10_pieces(s32 arg0) {
+void actor_callback_joint_10_pieces(s32 selector) {
     actor_create_joint_10_pieces((u8 *)gActorCurrent, 0xFF, 1);
 }
 
-void actor_callback_joint_0_blood_spray(s32 arg0) {
+void actor_callback_joint_0_blood_spray(s32 selector) {
     actor_create_joint_0_blood_spray(gActorCurrent, 0xFF, 1);
 }
 void rocket_create(u8 *, s32, s32 *, u8, u8, s32);
-void actor_callback_fire_rocket(s32 arg0) {
+void actor_callback_fire_rocket(s32 selector) {
     struct { s32 ignoredCount; u8 *owner; s32 zero8; s32 zeroC; } packet;
     s32 kind;
     u8 *owner;
@@ -2450,16 +2450,16 @@ void actor_callback_fire_rocket(s32 arg0) {
 }
 void attached_gun_fire(void *arg0, u8 arg1, s32 arg2);
 
-void actor_callback_fire_attached_gun(s32 arg0) {
+void actor_callback_fire_attached_gun(s32 selector) {
     attached_gun_fire(gActorCurrent, 0xFF, 1);
 }
 void actor_create_explosion(Actor *arg0, u8 arg1, s32 arg2);
 
-void actor_callback_explosion(s32 arg0) {
+void actor_callback_explosion(s32 selector) {
     actor_create_explosion(gActorCurrent, 0xFF, 1);
 }
 
-void actor_callback_flicker_light(s32 arg0) {
+void actor_callback_flicker_light(s32 selector) {
     LightSettings descriptor;
     s32 position[3];
 
@@ -2495,7 +2495,7 @@ typedef struct Game981E0NestedState {
     u8 unk_197;
 } Game981E0NestedState;
 
-void actor_callback_launch_rocket(s32 arg0) {
+void actor_callback_launch_rocket(s32 selector) {
     u8 active;
     Actor *owner;
     u8 mode;
@@ -2599,7 +2599,7 @@ void actor_callback_stop_lightning_beam(s32 selector) {
 }
 void *actor_fire_side_bullet(Actor *, s32, s32, s32);
 
-void actor_callback_fire_side_bullets(s32 arg0) {
+void actor_callback_fire_side_bullets(s32 selector) {
     s32 hiddenParts;
     Actor *actor;
 
@@ -2616,30 +2616,30 @@ void actor_callback_fire_side_bullets(s32 arg0) {
 }
 s32 actor_fire_scattered_bullet(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 
-void actor_callback_fire_scattered_bullet_0(s32 arg0) {
+void actor_callback_fire_scattered_bullet_0(s32 selector) {
     actor_fire_scattered_bullet((u8 *)gActorCurrent, 0, 0xFF, 1);
 }
-void actor_callback_fire_scattered_bullet_1(s32 arg0) {
+void actor_callback_fire_scattered_bullet_1(s32 selector) {
     actor_fire_scattered_bullet((u8 *)gActorCurrent, 1, 0xFF, 1);
 }
 
-void actor_callback_fire_gun_slot_3(s32 arg0) {
+void actor_callback_fire_gun_slot_3(s32 selector) {
     gun_slot_3_fire(gActorCurrent, 0xFF, 1);
 }
 
-void actor_callback_blast_gun_slot_3(s32 arg0) {
+void actor_callback_blast_gun_slot_3(s32 selector) {
     gun_slot_3_blast(gActorCurrent, 0xFF, 1, 0, 0);
 }
 
-void actor_callback_fire_gun_slot_2(s32 arg0) {
+void actor_callback_fire_gun_slot_2(s32 selector) {
     gun_slot_2_fire(gActorCurrent, 0xFF, 1);
 }
 
-void actor_callback_blast_gun_slot_2(s32 arg0) {
+void actor_callback_blast_gun_slot_2(s32 selector) {
     gun_slot_2_blast(gActorCurrent, 0xFF, 1, 0, 0);
 }
 
-void actor_callback_flamethrower_joint_9(s32 arg0) {
+void actor_callback_flamethrower_joint_9(s32 selector) {
     Game981E0FlameDescriptor descriptor;
 
     descriptor.field_004 = (u8 *)gActorCurrent;
@@ -2735,35 +2735,35 @@ void actor_callback_flamethrower_joint_9(s32 arg0) {
 }
 void flamethrower_trail_stop();
 
-void actor_callback_stop_flamethrower(s32 arg0) {
+void actor_callback_stop_flamethrower(s32 selector) {
     flamethrower_trail_stop(gActorCurrent);
 }
-void actor_explode_as_missile(u8 arg0);
+void actor_explode_as_missile(u8 hitMode);
 
-void missile_explode(Actor *, Actor *, struct17 *, u8, s32, s32, s32);
+void missile_explode(Actor *, Actor *, WorldVector *, u8, s32, s32, s32);
 
-void actor_explode_as_missile(u8 arg0) {
-    struct17 tmp;
-    Actor *a1 = gActorCurrent;
+void actor_explode_as_missile(u8 hitMode) {
+    WorldVector position;
+    Actor *missile = gActorCurrent;
 
-    tmp.unk0 = a1->x_position;
-    tmp.unk4 = a1->y_position;
-    tmp.unk8 = a1->z_position;
+    position.x = missile->x_position;
+    position.y = missile->y_position;
+    position.z = missile->z_position;
     missile_explode(
-        a1->owner ? &gActors[a1->owner - 1] : a1,
-        a1, &tmp, arg0, 0, 0xFF, 0);
+        missile->owner ? &gActors[missile->owner - 1] : missile,
+        missile, &position, hitMode, 0, 0xFF, 0);
 }
-void actor_callback_explode_as_missile_1(s32 arg0) {
+void actor_callback_explode_as_missile_1(s32 selector) {
     actor_explode_as_missile(1);
 }
-void actor_callback_explode_as_missile_0(s32 arg0) {
+void actor_callback_explode_as_missile_0(s32 selector) {
     actor_explode_as_missile(0);
 }
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
-void actor_callback_muzzle_flash(s32 arg0) {
+void actor_callback_muzzle_flash(s32 selector) {
     Vec3f flashStart;
     Vec3f flashEnd;
     f32 ranges[2];
@@ -2838,21 +2838,21 @@ void actor_create_twin_muzzle_flash(s32 firstJoint) {
                       0.0009871669f, 5, 0xFF, 0);
     }
 }
-void actor_callback_twin_muzzle_flash_joint_2(s32 arg0) {
+void actor_callback_twin_muzzle_flash_joint_2(s32 selector) {
     actor_create_twin_muzzle_flash(0);
 }
-void actor_callback_twin_muzzle_flash_joint_1(s32 arg0) {
+void actor_callback_twin_muzzle_flash_joint_1(s32 selector) {
     actor_create_twin_muzzle_flash(1);
 }
 void actor_gunfire_create(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3);
 
-void actor_callback_start_gunfire(s32 arg0) {
+void actor_callback_start_gunfire(s32 selector) {
     actor_gunfire_create(gActorCurrent, 0, 1, gActorCurrent->animationId.ub[1]);
 }
 void gun_slot_5_fire(u8 *, s32, s32);
 void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
-void actor_callback_fire_gun_slot_5(s32 arg0) {
+void actor_callback_fire_gun_slot_5(s32 selector) {
     RumbleEffectParams packet;
 
     gun_slot_5_fire((u8 *)gActorCurrent, 0xFF, 1);
@@ -2869,7 +2869,7 @@ u8 player_get_matrix_physics(void);
 void actor_gun_fire_bullet(u8 *, s32, s32);
 void actor_gun_fire_slow_bullet(u8 *, s32, s32);
 
-void actor_callback_fire_carried_gun(s32 arg0) {
+void actor_callback_fire_carried_gun(s32 selector) {
     RumbleEffectParams packet;
 
     if (player_get_matrix_physics() != 0) {
@@ -2888,33 +2888,33 @@ void actor_callback_fire_carried_gun(s32 arg0) {
 }
 void shotgun_fire(Actor *, u8, u8, u8, s32);
 
-void actor_callback_shotgun_far(s32 arg0) {
+void actor_callback_shotgun_far(s32 selector) {
     shotgun_fire(gActorCurrent, 1, 0, 0xFF, 1);
 }
-void actor_callback_shotgun(s32 arg0) {
+void actor_callback_shotgun(s32 selector) {
     shotgun_fire(gActorCurrent, 0, 0, 0xFF, 1);
 }
-void actor_callback_shotgun_last(s32 arg0) {
+void actor_callback_shotgun_last(s32 selector) {
     shotgun_fire(gActorCurrent, 0, 1, 0xFF, 1);
 }
 void shell_casing_create_at_joint(void *, void *, void *, u8, f32, u8, s32);
 
-void actor_callback_shotgun_casing(s32 arg0) {
+void actor_callback_shotgun_casing(s32 selector) {
     shell_casing_create_at_joint(gActorCurrent, &gShotgunCasingOffset, &gShotgunCasingEndOffset, gShotgunJoint,
                                  1.0f, 0xFF, 1);
 }
 extern void gun_smoke_stop(void *arg0);
 void gun_smoke_create(u8 *, u8, s16, u8, s32);
 
-void actor_callback_gun_smoke_4(s32 arg0) {
+void actor_callback_gun_smoke_4(s32 selector) {
     gun_smoke_stop(gActorCurrent);
     gun_smoke_create((u8 *)gActorCurrent, 4, 0x78, 0xFF, 1);
 }
-void actor_callback_gun_smoke_2(s32 arg0) {
+void actor_callback_gun_smoke_2(s32 selector) {
     gun_smoke_stop(gActorCurrent);
     gun_smoke_create((u8 *)gActorCurrent, 2, 0x78, 0xFF, 1);
 }
-void actor_callback_gun_smoke_3(s32 arg0) {
+void actor_callback_gun_smoke_3(s32 selector) {
     gun_smoke_stop(gActorCurrent);
     gun_smoke_create((u8 *)gActorCurrent, 3, 0x78, 0xFF, 1);
 }
@@ -2926,13 +2926,13 @@ void actor_callback_start_joint_strand(s32 code) {
     joint_strand_create(gActorCurrent, code - 0x55, 0xFF, 1);
 }
 
-void actor_callback_stop_joint_strands(s32 arg0) {
+void actor_callback_stop_joint_strands(s32 selector) {
     joint_strands_stop(gActorCurrent);
 }
 void actor_get_joint_5_point(void *, f32 *);
 void spark_trail_burst_create_large();
 
-void actor_callback_large_spark_trail_burst(s32 arg0) {
+void actor_callback_large_spark_trail_burst(s32 selector) {
     f32 position[3];
 
     if ((gActorCurrent->jointMatrices != 0) && ((gActorCurrent->hiddenViews & 0xF) != 0xF)) {
@@ -2942,7 +2942,7 @@ void actor_callback_large_spark_trail_burst(s32 arg0) {
 }
 
 
-void actor_callback_rumble(s32 arg0) {
+void actor_callback_rumble(s32 selector) {
     Vec3f position;
     Actor *source;
 
@@ -2956,7 +2956,7 @@ void *actor_find_by_id(u8);
 void actor_create_glow(void *);
 void actor_mist_trail_create(void *);
 
-void actor_callback_start_glow_of_actor_18(s32 arg0) {
+void actor_callback_start_glow_of_actor_18(s32 selector) {
     void *object;
 
     object = actor_find_by_id(0x12);
@@ -2967,7 +2967,7 @@ void actor_callback_start_glow_of_actor_18(s32 arg0) {
     }
 }
 
-void actor_callback_stop_glow_of_actor_18(s32 arg0) {
+void actor_callback_stop_glow_of_actor_18(s32 selector) {
     struct {
         Actor *actor;
         u8 actorKey;
@@ -2986,23 +2986,23 @@ void actor_callback_stop_glow_of_actor_18(s32 arg0) {
 }
 void twin_jets_create_timed(u8 *arg0, u8 arg1, s32 arg2);
 
-void actor_callback_twin_jets(s32 arg0) {
+void actor_callback_twin_jets(s32 selector) {
     twin_jets_create_timed((u8 *)gActorCurrent, 0xFF, 1);
 }
 void actor_stop_particle_emitters(void *arg0);
 
-void actor_callback_stop_particle_emitters(s32 arg0) {
+void actor_callback_stop_particle_emitters(s32 selector) {
     actor_stop_particle_emitters(gActorCurrent);
 }
 
-void actor_callback_small_casing(s32 arg0) {
+void actor_callback_small_casing(s32 selector) {
     shell_casing_create_at_joint(gActorCurrent, &gSmallCasingOffset, &gSmallCasingEndOffset, gSmallCasingJoint,
                                  0.7f, 0xFF, 1);
 }
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void spark_burst_create(f32 *, u8, s32);
 
-void actor_callback_sparks_at_foot(s32 arg0) {
+void actor_callback_sparks_at_foot(s32 selector) {
     f32 vector[3];
     const u8 joints[4] = { 13, 16, 24, 27 };
 
@@ -3022,25 +3022,25 @@ const s32 gActorWoundPieceModels[6] = { 57, 17, 18, 19, 20, 21 };
 const f32 gActorWoundPieceScales[6] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 void actor_create_joint_5_splash(u8 *arg0, u8 arg1, u8 arg2, s32 arg3);
 
-void actor_callback_joint_5_splash_0(s32 arg0) {
+void actor_callback_joint_5_splash_0(s32 selector) {
     actor_create_joint_5_splash((u8 *)gActorCurrent, 0, 0xFF, 1);
 }
-void actor_callback_joint_5_splash_1(s32 arg0) {
+void actor_callback_joint_5_splash_1(s32 selector) {
     actor_create_joint_5_splash((u8 *)gActorCurrent, 1, 0xFF, 1);
 }
-void actor_callback_joint_5_splash_2(s32 arg0) {
+void actor_callback_joint_5_splash_2(s32 selector) {
     actor_create_joint_5_splash((u8 *)gActorCurrent, 2, 0xFF, 1);
 }
 void actor_create_joint_2_spray(u8 *arg0, u8 arg1, s32 arg2);
 
-void actor_callback_joint_2_spray(s32 arg0) {
+void actor_callback_joint_2_spray(s32 selector) {
     actor_create_joint_2_spray((u8 *)gActorCurrent, 0xFF, 1);
 }
 void collision_get_actor_ground(void *, void *);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void liquid_wound_spray_create_small(f32 *, void *, u8, u8, s32);
 
-void actor_callback_drip_over_stunned_player(s32 arg0) {
+void actor_callback_drip_over_stunned_player(s32 selector) {
     struct {
         u8 packet[0x24];
         f32 result;
@@ -3061,7 +3061,7 @@ void actor_callback_drip_over_stunned_player(s32 arg0) {
 void liquid_wound_spray_create(f32 *, void *, u8, u8, s32);
 void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32, u8, u8, s32);
 
-void actor_callback_wound_spray_and_pieces(s32 arg0) {
+void actor_callback_wound_spray_and_pieces(s32 selector) {
     Vec3f point;
     u8 collision[0x24];
 
@@ -3102,7 +3102,7 @@ void actor_callback_wound_spray_and_pieces(s32 arg0) {
     }
 }
 
-void actor_callback_joint_19_spark_burst(s32 arg0) {
+void actor_callback_joint_19_spark_burst(s32 selector) {
     actor_create_joint_19_spark_burst(gActorCurrent, 0xFF, 1);
 }
 
@@ -3166,7 +3166,7 @@ void actor_event_skip_in_cutscene(void) {
 }
 void actor_event_end_action_phase_on_ground(void) {
     if (gActorCurrent->heightAboveGround == 0.0f) {
-        gActorCurrent->unk10C = 0;
+        gActorCurrent->actionPhaseTime = 0;
     }
 }
 /* Call context: actor_play_animation: unique active project prototype */
@@ -3596,21 +3596,21 @@ void actor_event_remove_attachment_set(void) {
     }
 }
 void actor_event_set_action_time(void) {
-    gActorCurrent->unk10C = (s16)gActorEventParameter;
+    gActorCurrent->actionPhaseTime = (s16)gActorEventParameter;
 }
 
 void actor_event_scale_animation_speed(void) {
-    struct197 *animation;
+    AnimationPlayback *animation;
 
     animation = gActorCurrent->animation;
     animation->animationSpeed = animation->animationSpeed * gActorEventParameterFloat;
 }
 void actor_event_end_action_phase_at_slow_animation(void) {
-    struct197 *animation;
+    AnimationPlayback *animation;
 
     animation = gActorCurrent->animation;
     if (animation->animationSpeed < gActorEventParameterFloat) {
-        gActorCurrent->unk10C = 0;
+        gActorCurrent->actionPhaseTime = 0;
     }
 }
 void actor_event_set_stunned(void) {
@@ -3954,7 +3954,7 @@ void actor_event_set_bounce_factor(void) {
     gActorCurrent->bounceFactor = (s8)gActorEventParameter;
 }
 void actor_event_clear_action_flags(void) {
-    gActorCurrent->unk10B = (u8) (gActorCurrent->unk10B & ~gActorEventParameter);
+    gActorCurrent->hitActionFlags = (u8) (gActorCurrent->hitActionFlags & ~gActorEventParameter);
 }
 s32 attachment_update_dynamic_sound(void *, s32, s32 *, s32, s32, s32, s16 *);
 s32 sound_callback_follow_actor_runtime(void *, s32, s32 *, s32, s32, s32 *, s32);
@@ -4330,32 +4330,32 @@ void actor_impact_rule_5_debris(s32 attacker, ImpactRuleTarget *target, s32 acti
 f32 math_atan2(f32, f32);
 void expanding_quad_create_rotated(s32, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-void actor_impact_thrown_object(Actor *arg0, Actor *arg1, s32 arg2) {
+void actor_impact_thrown_object(Actor *attacker, Actor *victim, s32 outAction) {
     s32 effect;
 
-    if (arg0->unk278 == 0x11) {
-        actor_impact_wound_spray_small((s32)arg0, (s32)arg1, arg2);
+    if (attacker->unk278 == 0x11) {
+        actor_impact_wound_spray_small((s32)attacker, (s32)victim, outAction);
     }
-    if ((arg0->unk278 == 2) || (arg0->unk278 == 0x12) || (arg0->unk278 == 3) || (arg0->unk278 == 6)) {
-        if (arg1->health == 0) {
-            if (arg0->unk278 == 2) {
+    if ((attacker->unk278 == 2) || (attacker->unk278 == 0x12) || (attacker->unk278 == 3) || (attacker->unk278 == 6)) {
+        if (victim->health == 0) {
+            if (attacker->unk278 == 2) {
                 effect = 0x2A;
-            } else if (arg0->unk278 == 0x12) {
+            } else if (attacker->unk278 == 0x12) {
                 effect = 0x2F;
-            } else if (arg0->unk278 == 3) {
+            } else if (attacker->unk278 == 3) {
                 effect = 0x39;
             } else {
                 effect = 0x51;
             }
-            attachment_create_from_actor_transform(arg0, arg1, effect, 0xC, 1, 0);
+            attachment_create_from_actor_transform(attacker, victim, effect, 0xC, 1, 0);
         }
-        arg0->health = 0;
+        attacker->health = 0;
     }
-    if (arg1->interaction_state == 0x19) {
-        expanding_quad_create_rotated((s32)(256.0f - (math_atan2(arg0->y_velocity,
-                                      arg0->xz_velocity) * 40.743664f)), 0xC0 - ((s32)arg0->moveAngle >> 8),
-                                      (s32)arg0->x_position, (s32)arg0->y_position, (s32)arg0->z_position, 0x10,
-                                      0x14, 0, 0xFF, 0);
+    if (victim->interaction_state == 0x19) {
+        expanding_quad_create_rotated((s32)(256.0f - (math_atan2(attacker->y_velocity,
+                                      attacker->xz_velocity) * 40.743664f)), 0xC0 - ((s32)attacker->moveAngle >> 8),
+                                      (s32)attacker->x_position, (s32)attacker->y_position, (s32)attacker->z_position,
+                                      0x10, 0x14, 0, 0xFF, 0);
     }
 }
 void actor_impact_set_attacker_word_1(Actor *attacker, s32 target, s32 action) {
@@ -4364,42 +4364,42 @@ void actor_impact_set_attacker_word_1(Actor *attacker, s32 target, s32 action) {
 void particle_emitter_create_impact_pair(s32, s32, u8, s32);
 void *joint_emitter_create_preset(void *, s16, s16, u8, u8, s32, const void *);
 
-void actor_impact_smoke_create(s32 arg0, void *owner, s32 arg2) {
+void actor_impact_smoke_create(s32 attacker, void *owner, s32 outAction) {
     particle_emitter_create_impact_pair((Actor *)owner - gActors, 0xB4, 0xFF, 0);
     joint_emitter_create_preset(owner, 0xB, 0, 1, 0xFF, 0, "mvmt_imp_set_up_smoke");
 }
 
-typedef struct Game981E0EventObject {
-    s32 kind;
-    u8 pad4[0x121];
+typedef struct ImpactGrabActor {
+    s32 interactionState;
+    u8 unk_4[0x121];
     u8 immune;
-} Game981E0EventObject;
+} ImpactGrabActor;
 
 void actor_impact_start_bite_blood();
 
-void actor_impact_bite_and_grab(Game981E0EventObject *arg0, Game981E0EventObject *arg1, s32 arg2) {
-    s8 sp1F = 0;
+void actor_impact_bite_and_grab(ImpactGrabActor *attacker, ImpactGrabActor *victim, s32 outAction) {
+    s8 biteAction = 0;
 
-    actor_impact_start_bite_blood(arg0, arg1, &sp1F);
-    if (arg1->kind == 1) {
-        arg0->immune = 0xFF;
-        arg1->immune = 0xC8;
+    actor_impact_start_bite_blood(attacker, victim, &biteAction);
+    if (victim->interactionState == 1) {
+        attacker->immune = 0xFF;
+        victim->immune = 0xC8;
         gActorEventParameter = 0x60000;
         actor_event_attach_target();
     }
 }
 
-void actor_impact_grab_joint_7(u8 *arg0, u8 *arg1, s32 arg2) {
-    if (*(s32 *)arg1 == 1) {
-        arg0[0x125] = 0xFF;
-        arg1[0x125] = 0xC8;
+void actor_impact_grab_joint_7(u8 *attacker, u8 *victim, s32 outAction) {
+    if (*(s32 *)victim == 1) {
+        attacker[0x125] = 0xFF;
+        victim[0x125] = 0xC8;
         gActorEventParameter = 0x70000;
         actor_event_attach_target();
     }
 }
-void actor_impact_set_attacker_script(Actor *arg0, Actor *arg1, s32 arg2) {
-    arg0->scriptKey = arg1->unk109;
-    arg0->scriptCommand = 0;
+void actor_impact_set_attacker_script(Actor *attacker, Actor *victim, s32 outAction) {
+    attacker->scriptKey = victim->hitReactionParam;
+    attacker->scriptCommand = 0;
 }
 /* Call context: math_heading: unique active project prototype */
 /* Call context: actor_impact_create_drip_and_trails: unique active project prototype */
@@ -4407,37 +4407,37 @@ u16 math_heading(f32, f32, s32);
 void actor_impact_create_drip_and_trails(s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void actor_impact_throw_to_spot(Actor *arg0, Actor *arg1, s32 arg2) {
-    f32 temp_fa0;
-    f32 temp_fa1;
+void actor_impact_throw_to_spot(Actor *attacker, Actor *victim, s32 outAction) {
+    f32 deltaX;
+    f32 deltaZ;
 
-    temp_fa0 = -2641.0f - arg0->x_position;
-    temp_fa1 = arg0->z_position - 3039.0f;
-    arg1->moveAngle = math_heading(temp_fa0, temp_fa1, 0);
-    arg1->xz_velocity = (f32) (sqrtf((temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1)) * 0.03f);
-    actor_impact_create_drip_and_trails((s32)arg0, (s32)arg1);
+    deltaX = -2641.0f - attacker->x_position;
+    deltaZ = attacker->z_position - 3039.0f;
+    victim->moveAngle = math_heading(deltaX, deltaZ, 0);
+    victim->xz_velocity = (f32) (sqrtf((deltaX * deltaX) + (deltaZ * deltaZ)) * 0.03f);
+    actor_impact_create_drip_and_trails((s32)attacker, (s32)victim);
 }
 /* Call context: actor_event_attach_target: unique active project prototype */
 
-void actor_impact_grab(Actor *arg0, Actor *arg1, s32 arg2) {
-    if (arg1->interaction_state == 1) {
-        arg0->immune = 0xFF;
-        arg1->immune = 0xC8;
+void actor_impact_grab(Actor *attacker, Actor *victim, s32 outAction) {
+    if (victim->interaction_state == 1) {
+        attacker->immune = 0xFF;
+        victim->immune = 0xC8;
         gActorEventParameter = 0x60000;
-        if (arg0->id == 0x8E) {
+        if (attacker->id == 0x8E) {
             gActorEventParameter = 0x140000;
         }
         actor_event_attach_target();
     }
-    actor_impact_wound_spray((s32)arg0, (s32)arg1, arg2);
+    actor_impact_wound_spray((s32)attacker, (s32)victim, outAction);
 }
-void actor_impact_recoil(Actor *arg0, s32 arg1, s32 arg2) {
-    arg0->pitch = 5.0f;
-    if (arg0->xz_velocity > 0.0f) {
-        arg0->pitch = -5.0f;
+void actor_impact_recoil(Actor *attacker, s32 victim, s32 outAction) {
+    attacker->pitch = 5.0f;
+    if (attacker->xz_velocity > 0.0f) {
+        attacker->pitch = -5.0f;
     }
-    arg0->gravity = 5.0f;
-    arg0->y_velocity = 12.0f;
+    attacker->gravity = 5.0f;
+    attacker->y_velocity = 12.0f;
 }
 void actor_impact_set_gravity_5(f32 *attacker, s32 target, s32 action) {
     attacker[9] = 5.0f;
@@ -4445,16 +4445,16 @@ void actor_impact_set_gravity_5(f32 *attacker, s32 target, s32 action) {
 /* Call context: actor_hide_body: unique active project prototype */
 void actor_hide_body(u8 *);
 
-void actor_impact_kill(Actor *arg0, Actor *arg1, s8 *arg2) {
-    if ((arg1->id == 0x88) && (arg0->hasHit < 0x37)) {
-        arg0->specialCounter = arg0->specialCounter + 3;
+void actor_impact_kill(Actor *attacker, Actor *victim, s8 *outAction) {
+    if ((victim->id == 0x88) && (attacker->hasHit < 0x37)) {
+        attacker->specialCounter = attacker->specialCounter + 3;
     }
-    actor_impact_start_bite_blood(arg0, arg1, arg2);
-    if (arg1->id != 0x53) {
-        actor_hide_body((u8 *)arg1);
-        arg1->health = 0;
-        player_die(arg1, 8);
-        *arg2 = 0x27;
+    actor_impact_start_bite_blood(attacker, victim, outAction);
+    if (victim->id != 0x53) {
+        actor_hide_body((u8 *)victim);
+        victim->health = 0;
+        player_die(victim, 8);
+        *outAction = 0x27;
     }
 }
 

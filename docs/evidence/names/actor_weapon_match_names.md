@@ -333,7 +333,7 @@ count for actors without a camera; one with a camera plays the sound without the
 | `func_15073DA4` | `actor_event_throw_object_row_2_or_18` | throws an object ahead at speed 150 with thrown_object_create, row 18 of D_80099AD8 if the event has a parameter and row 2 if not; both rows start at the same place of joint 9, and gravity begins after 60 ticks |
 | `func_15073E2C` | `actor_event_throw_object_row_11` | throws an object of row 11 at speed 80; flags 0xE aim it at player 0 with a random turn |
 | `func_15073EA4` | `actor_event_throw_object_row_12` | the same with row 12, at speed 60 |
-| `func_15073F78` | `actor_event_clear_action_flags` | clears bits of unk10B, the flags of the hit action |
+| `func_15073F78` | `actor_event_clear_action_flags` | clears bits of `hitActionFlags`, the flags of the hit action |
 | `func_15073FA0` | `actor_event_spawn_projectile` | spawns the projectile actor with the event's id at the joint of the owner's gun |
 | `func_15074644` | `actor_event_set_action_stage` | sets actionStage |
 | `func_15074664` | `actor_event_set_sound_filter` | turns sound filter 5 of the actor on or off |

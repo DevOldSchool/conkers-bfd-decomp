@@ -1136,7 +1136,7 @@ s32 blood_screen_splat_update(ScreenEffect *sprite) {
     }
     return inBounds;
 }
-s32 collision_search_placed_object_ground(Vec3f *, u16, f32, Game71820Hit *);
+s32 collision_search_placed_object_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *liquid_mist_create(u8, void *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
@@ -1148,17 +1148,17 @@ void blood_create_along_direction(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 g
     Vec3f direction;
     s32 drops;
     Vec3f position;
-    Game71820Hit hit;
+    CollisionSurfaceHit hit;
     s32 count;
     Vec3f velocity;
     f32 speed;
     s16 life;
     u32 angle;
 
-    hit.object = 0;
+    hit.surfaceFlags = 0;
     hit.flags = 0;
     hit.active = 0;
-    hit.field20 = 0;
+    hit.placedObject = 0;
     hit.height = -10000.0f;
     direction.x = arg1[0] - arg0[0];
     direction.y = arg1[1] - arg0[1];

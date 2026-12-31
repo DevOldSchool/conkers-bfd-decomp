@@ -282,27 +282,27 @@ typedef struct Game40490BeamPacket {
     f32 field30;
 } Game40490BeamPacket;
 
-s32 zone_create_bubble_column(Zone *arg0) {
+s32 zone_create_bubble_column(Zone *zone) {
     s32 result;
     Game40490BeamPacket packet;
     f32 matrix[4][4];
 
-    if (arg0->height != 0) {
+    if (zone->height != 0) {
         f32 inverse;
         s16 height;
 
-        packet.height = 2.0f * (f32)arg0->height;
+        packet.height = 2.0f * (f32)zone->height;
         inverse = 1.0f / packet.height;
-        packet.width = (f32)arg0->halfWidth;
-        packet.rotation[0] = arg0->pitch;
-        packet.rotation[1] = arg0->yaw;
+        packet.width = (f32)zone->halfWidth;
+        packet.rotation[0] = zone->pitch;
+        packet.rotation[1] = zone->yaw;
         packet.zero = 0.0f;
         packet.field2C = 0.20019999f;
         packet.field30 = 0.049999997f;
-        packet.position[0] = (f32)arg0->x;
-        packet.position[1] = (f32)arg0->y;
-        packet.position[2] = (f32)arg0->z;
-        matrix_rotate((f32 *)matrix, arg0->pitch, arg0->yaw, 0.0f);
+        packet.position[0] = (f32)zone->x;
+        packet.position[1] = (f32)zone->y;
+        packet.position[2] = (f32)zone->z;
+        matrix_rotate((f32 *)matrix, zone->pitch, zone->yaw, 0.0f);
         matrix_transform_point(matrix, 0.0f, packet.height, 0.0f,
                       &packet.direction[0], &packet.direction[1], &packet.direction[2]);
         packet.direction[0] *= inverse;
@@ -312,9 +312,9 @@ s32 zone_create_bubble_column(Zone *arg0) {
         if (result != 0) {
             memcpy((void *)(result + 0x28), &packet, 0x34);
         }
-        height = arg0->height;
-        sound_start_dynamic(0x67C, arg0->x,
-                      (s16)(arg0->y + height), arg0->z,
+        height = zone->height;
+        sound_start_dynamic(0x67C, zone->x,
+                      (s16)(zone->y + height), zone->z,
                       0x2EE0, height * 2, height / 2, sound_callback_stop_when_silent_runtime, 0, 0, 8, 0);
     }
     return 1;
@@ -546,17 +546,17 @@ s32 zone_run_type_12_effect(Zone *zone) {
     return 1;
 }
 
-s32 zone_store_flamethrower_zone(Zone *arg0) {
+s32 zone_store_flamethrower_zone(Zone *zone) {
     s32 index;
 
-    index = arg0->unk_1C.w;
+    index = zone->unk_1C.w;
     if (index < 0) {
         return 1;
     }
     if (index >= 6) {
         return 1;
     }
-    gFlamethrowerZones[index] = arg0;
+    gFlamethrowerZones[index] = zone;
     return 1;
 }
 
@@ -593,7 +593,7 @@ typedef struct Game4049014094Packet {
 
 s32 zone_create_ground_beam_emitter(Zone *zone) {
     Game4049014094Packet packet;
-    u8 *temp_v0;
+    u8 *effect;
 
     zone->flags |= 4;
     packet.owner = zone;
@@ -602,9 +602,9 @@ s32 zone_create_ground_beam_emitter(Zone *zone) {
     collision_select_layer(0);
     packet.region = spatial_tree_find_leaf(zone->x, zone->z);
     packet.flag = 0;
-    temp_v0 = timer_callback_object_create(0x12C, -1, 0x21, -1, 0, 0, 0x34, 0xFF, 1);
-    if (temp_v0 != NULL) {
-        memcpy(temp_v0 + 0x28, &packet, 0x34);
+    effect = timer_callback_object_create(0x12C, -1, 0x21, -1, 0, 0, 0x34, 0xFF, 1);
+    if (effect != NULL) {
+        memcpy(effect + 0x28, &packet, 0x34);
     }
     // RULE-EXCEPTION: falling off the end, the reference never sets $v0 on the path from beqz $v0 at 0x1501411C to jr $ra; the visible trace is the s32 return copy or $v1,$v0 at 0x15014120 (register-level, tier B), and sibling callbacks return s32; the void form scores 205
 }
@@ -775,48 +775,48 @@ typedef struct Game40490PlanePacket {
     s8 bytes[4];
 } Game40490PlanePacket;
 
-s32 zone_create_moving_light_emitter(Zone *arg) {
+s32 zone_create_moving_light_emitter(Zone *sourceZone) {
     Game40490PlanePacket packet;
     TimedEffect *result;
     Game40490PlanePoint corners[4];
     f32 s;
     f32 c;
     f32 z;
-    Zone *arg0;
+    Zone *zone;
     f32 x;
 
     // RULE-EXCEPTION: copy, a pointer local puts x at 56(sp) (swc1 $f14,56($sp)); with the parameter it is at 60(sp)
-    arg0 = arg;
-    arg0->flags |= 4;
-    x = arg0->x;
-    z = arg0->z;
-    s = sinf(arg0->yaw * 0.017453292f);
-    c = cosf(arg0->yaw * 0.017453292f);
-    corners[0].x = (arg0->halfWidth * c + x) + arg0->halfDepth * s;
-    corners[0].z = arg0->halfDepth * c + z - arg0->halfWidth * s;
-    corners[1].x = (arg0->halfWidth * c + x) + -arg0->halfDepth * s;
-    corners[1].z = -arg0->halfDepth * c + z - arg0->halfWidth * s;
-    corners[2].x = (-arg0->halfWidth * c + x) + -arg0->halfDepth * s;
-    corners[2].z = -arg0->halfDepth * c + z - -arg0->halfWidth * s;
-    corners[3].x = (-arg0->halfWidth * c + x) + arg0->halfDepth * s;
-    corners[3].z = arg0->halfDepth * c + z - -arg0->halfWidth * s;
+    zone = sourceZone;
+    zone->flags |= 4;
+    x = zone->x;
+    z = zone->z;
+    s = sinf(zone->yaw * 0.017453292f);
+    c = cosf(zone->yaw * 0.017453292f);
+    corners[0].x = (zone->halfWidth * c + x) + zone->halfDepth * s;
+    corners[0].z = zone->halfDepth * c + z - zone->halfWidth * s;
+    corners[1].x = (zone->halfWidth * c + x) + -zone->halfDepth * s;
+    corners[1].z = -zone->halfDepth * c + z - zone->halfWidth * s;
+    corners[2].x = (-zone->halfWidth * c + x) + -zone->halfDepth * s;
+    corners[2].z = -zone->halfDepth * c + z - -zone->halfWidth * s;
+    corners[3].x = (-zone->halfWidth * c + x) + zone->halfDepth * s;
+    corners[3].z = zone->halfDepth * c + z - -zone->halfWidth * s;
     packet.start = corners[1];
     packet.end = corners[2];
     packet.edge[0] = corners[0].x - corners[1].x;
     packet.edge[1] = corners[0].z - corners[1].z;
     packet.edge[2] = corners[3].x - corners[2].x;
     packet.edge[3] = corners[3].z - corners[2].z;
-    packet.top = arg0->y + arg0->height;
-    packet.bottom = arg0->y;
-    packet.scaleX = (f32)(arg0->unk_1C.w & 0xFF) * 0.00390625f * 0.5f;
-    packet.scaleZ = (f32)((arg0->unk_1C.w >> 8) & 0xFF) * 0.00390625f * 0.5f;
+    packet.top = zone->y + zone->height;
+    packet.bottom = zone->y;
+    packet.scaleX = (f32)(zone->unk_1C.w & 0xFF) * 0.00390625f * 0.5f;
+    packet.scaleZ = (f32)((zone->unk_1C.w >> 8) & 0xFF) * 0.00390625f * 0.5f;
     packet.unk30 = 0.0f;
-    packet.unk34 = (f32)((arg0->unk_1C.w >> 16) & 0xFF) * 0.00390625f * 250.0f;
-    packet.unk38 = (f32)((arg0->unk_1C.w >> 24) & 0xFF) * 0.00390625f * 250.0f;
-    packet.bytes[0] = arg0->unk_18.w & 0xFF;
-    packet.bytes[1] = (arg0->unk_18.w >> 8) & 0xFF;
-    packet.bytes[2] = (arg0->unk_18.w >> 16) & 0xFF;
-    packet.bytes[3] = (arg0->unk_18.w >> 24) & 0xFF;
+    packet.unk34 = (f32)((zone->unk_1C.w >> 16) & 0xFF) * 0.00390625f * 250.0f;
+    packet.unk38 = (f32)((zone->unk_1C.w >> 24) & 0xFF) * 0.00390625f * 250.0f;
+    packet.bytes[0] = zone->unk_18.w & 0xFF;
+    packet.bytes[1] = (zone->unk_18.w >> 8) & 0xFF;
+    packet.bytes[2] = (zone->unk_18.w >> 16) & 0xFF;
+    packet.bytes[3] = (zone->unk_18.w >> 24) & 0xFF;
     result = timer_callback_object_create(0x12C, -1, 0x2C, -1, 0, 0, 0x40, 0xFF, 0);
     if (result != NULL) {
         memcpy(result + 1, &packet, 0x40);
@@ -897,7 +897,7 @@ typedef struct {
 
 void matrix_rotate(f32 *, f32, f32, f32);
 
-s32 zone_create_beam_fan_emitter(Zone *arg0) {
+s32 zone_create_beam_fan_emitter(Zone *zone) {
     typedef struct {
         Zone *unk0;
         s32 unk4;
@@ -912,23 +912,23 @@ s32 zone_create_beam_fan_emitter(Zone *arg0) {
     TimedEffect *v0;
     s32 v;
 
-    arg0->flags |= 4;
-    p.unk51 = arg0->unk_20;
+    zone->flags |= 4;
+    p.unk51 = zone->unk_20;
     v = 0;
-    if (arg0->unk_1C.w & 1) {
+    if (zone->unk_1C.w & 1) {
         v = 1;
     } else {
         v = 0;
     }
     p.unk50 = v;
-    p.unk0 = arg0;
-    p.unk4 = arg0->unk_18.w & 0xFFFF;
-    p.unk8 = (arg0->unk_18.w >> 16) & 0xFFFF;
+    p.unk0 = zone;
+    p.unk4 = zone->unk_18.w & 0xFFFF;
+    p.unk8 = (zone->unk_18.w >> 16) & 0xFFFF;
     p.unkC = p.unk4 + (random_u32() % (u32) (p.unk8 + 1));
-    matrix_rotate((f32 *)p.mtx, arg0->pitch, arg0->yaw, 0.0f);
-    p.mtx[3][0] = (f32) arg0->x;
-    p.mtx[3][1] = (f32) arg0->y;
-    p.mtx[3][2] = (f32) arg0->z;
+    matrix_rotate((f32 *)p.mtx, zone->pitch, zone->yaw, 0.0f);
+    p.mtx[3][0] = (f32) zone->x;
+    p.mtx[3][1] = (f32) zone->y;
+    p.mtx[3][2] = (f32) zone->z;
     v0 = timer_callback_object_create(0x12C, -1, 0x31, -1, 0, 0x2A, 0x54, 0xFF, 0);
     if (v0 != NULL) {
         memcpy(v0 + 1, &p, 0x54);
@@ -1010,44 +1010,44 @@ typedef struct Game40490LargeSpawnPacket {
     s32 value44;
 } Game40490LargeSpawnPacket;
 
-s32 zone_create_electric_arc_emitter(Zone *arg0) {
+s32 zone_create_electric_arc_emitter(Zone *zone) {
     Game40490LargeSpawnPacket packet;
     TimedEffect *result;
 
-    arg0->flags |= 4;
-    arg0->disabled = 1;
-    packet.object = arg0;
+    zone->flags |= 4;
+    zone->disabled = 1;
+    packet.object = zone;
     packet.minusOne8 = -1;
     packet.zero4 = 0.0f;
-    packet.coordinates[0] = (f32)arg0->x;
-    packet.coordinates[1] = (f32)arg0->y;
-    packet.coordinates[2] = (f32)arg0->z;
-    packet.coordinates[3] = (f32)arg0->halfWidth;
-    packet.coordinates[4] = (f32)arg0->height;
+    packet.coordinates[0] = (f32)zone->x;
+    packet.coordinates[1] = (f32)zone->y;
+    packet.coordinates[2] = (f32)zone->z;
+    packet.coordinates[3] = (f32)zone->halfWidth;
+    packet.coordinates[4] = (f32)zone->height;
     packet.zero40 = 0;
     packet.zero3D = 0;
     packet.zero3C = 0;
     packet.zero38 = 0;
     packet.constant20 = -10000.0f;
     collision_select_layer(0);
-    packet.value44 = spatial_tree_find_leaf(arg0->x, arg0->z, arg0);
+    packet.value44 = spatial_tree_find_leaf(zone->x, zone->z, zone);
     result = timer_callback_object_create(0x12C, -1, 0x3C, -1, 0, 0x2D, 0x48, 0xFF, 0);
     if (result != NULL) {
         memcpy(result + 1, &packet, sizeof(packet));
     }
     return 1;
 }
-s32 zone_create_electric_effect(Zone *arg0) {
-    void (*temp_v1)(void);
-    s32 temp_v0;
+s32 zone_create_electric_effect(Zone *zone) {
+    void (*makeEffect)(void);
+    s32 index;
 
-    temp_v0 = arg0->unk_1C.w;
-    if ((temp_v0 < 0) || (temp_v0 >= 2)) {
+    index = zone->unk_1C.w;
+    if ((index < 0) || (index >= 2)) {
         return 1;
     }
-    temp_v1 = gElectricZoneMakers[temp_v0];
-    if (temp_v1 != 0) {
-        temp_v1();
+    makeEffect = gElectricZoneMakers[index];
+    if (makeEffect != 0) {
+        makeEffect();
     }
     return 1;
 }
@@ -1120,20 +1120,20 @@ void zone_create_electric_rectangle(Zone *zone) {
 }
 
 
-s32 zone_create_electric_danger(Zone *arg0, void *arg1) {
-    struct { void *owner; f32 value; s32 index; s8 flag; } packet;
-    TimedEffect *temp_v0;
+s32 zone_create_electric_danger(Zone *zone, void *arg1) {
+    struct { void *zone; f32 area; s32 leaf; s8 flags; } danger;
+    TimedEffect *effect;
 
-    arg0->flags |= 4;
-    arg0->disabled = 1;
-    packet.owner = arg0;
-    packet.value = zone_get_area(arg0, arg1);
+    zone->flags |= 4;
+    zone->disabled = 1;
+    danger.zone = zone;
+    danger.area = zone_get_area(zone, arg1);
     collision_select_layer(0);
-    packet.index = spatial_tree_find_leaf(arg0->x, arg0->z, arg0);
-    packet.flag = 0;
-    temp_v0 = timer_callback_object_create(0x12C, -1, 0x44, -1, 0, 0x2F, 0x10, 0xFF, 0);
-    if (temp_v0 != NULL) {
-        memcpy(temp_v0 + 1, &packet, 0x10);
+    danger.leaf = spatial_tree_find_leaf(zone->x, zone->z, zone);
+    danger.flags = 0;
+    effect = timer_callback_object_create(0x12C, -1, 0x44, -1, 0, 0x2F, 0x10, 0xFF, 0);
+    if (effect != NULL) {
+        memcpy(effect + 1, &danger, 0x10);
     }
     return 1;
 }

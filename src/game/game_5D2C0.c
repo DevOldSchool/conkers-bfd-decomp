@@ -983,7 +983,7 @@ s32 attachment_cycle_texture(ActorAttachment *attachment, Actor *actor) {
 }
 
 s32 attachment_animate_fourth_tile(ActorAttachment *attachment, Actor *actor) {
-    struct197 *object;
+    AnimationPlayback *object;
     Game5D2C0Command *commands;
     f32 factor;
     u32 index;
@@ -1024,10 +1024,10 @@ s32 attachment_animate_fourth_tile(ActorAttachment *attachment, Actor *actor) {
     return 0;
 }
 
-void animation_save_for_blend(struct197 *);
+void animation_save_for_blend(AnimationPlayback *);
 
 s32 attachment_select_animation(ActorAttachment *attachment, Actor *actor) {
-    struct197 *linked;
+    AnimationPlayback *linked;
     s32 id;
     s32 kind;
     s32 anim;
@@ -2233,7 +2233,7 @@ s32 attachment_select_animation(ActorAttachment *attachment, Actor *actor) {
         head = attachment->model;
         // rom-evidence: beqz t1 at 0x15033144 tests copy before the unk_39/previousFrameStride tests
         if (!copy) { // RULE-EXCEPTION: empty test, the ROM keeps id in a2 and head in a3; 2903 with `copy && (...)`
-        } else if (head->animation.unk_39 != 0 || head->animation.previousFrameStride == 0) {
+        } else if (head->animation.previousNextFrameOffset != 0 || head->animation.previousFrameStride == 0) {
             head->animation.blendStep = linked->blendStep;
             attachment->model->animation.blendRemaining = linked->blendRemaining;
             head = attachment->model;
@@ -2247,7 +2247,7 @@ s32 attachment_select_animation(ActorAttachment *attachment, Actor *actor) {
 }
 
 s32 attachment_sync_animation_time(ActorAttachment *attachment, Actor *actor) {
-    struct197 *animation;
+    AnimationPlayback *animation;
     AttachedModel *state;
     s32 temp_t7;
     f32 duration;

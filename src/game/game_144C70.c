@@ -178,24 +178,24 @@ typedef struct HingePlayerExtension {
     s16 liftTargetZ;
 } HingePlayerExtension;
 
-typedef struct Game144C70MotionState {
-    f32 angle;
-    u8 pad4[0x28];
+typedef struct ProximityHinge {
+    f32 angleX;
+    u8 unk_4[0x28];
     f32 scaleX;
     f32 scaleY;
     f32 scaleZ;
-    u8 pad38[4];
-    s32 packed;
-    u8 pad40[0xF];
+    u8 unk_38[4];
+    s32 settings;
+    u8 unk_40[0xF];
     u8 flags;
-    u8 pad50[0x23];
-    u8 motion;
+    u8 unk_50[0x23];
+    u8 state;
     u16 sound;
-    u8 pad76[6];
-    s32 unk7C;
-    f32 unk80;
-    f32 unk84;
-} Game144C70MotionState;
+    u8 unk_76[6];
+    s32 timerAndFlags;
+    f32 acceleration;
+    f32 speed;
+} ProximityHinge;
 
 void placed_object_contact_lift(PlacedObject *object, Actor *actor) {
     s32 lo;
@@ -246,7 +246,7 @@ void placed_object_transform_hinge_point(PlacedObject *object, f32 offsetX, f32 
 void actor_play_sound(s32, void *);
 void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
 
-void placed_object_update_proximity_hinge(Game144C70MotionState *object) {
+void placed_object_update_proximity_hinge(ProximityHinge *object) {
     f32 open;
     s32 i;
     f32 speed;
@@ -277,9 +277,9 @@ void placed_object_update_proximity_hinge(Game144C70MotionState *object) {
     open = 40;
     radius = 40000.0f;
     sound = 0x4B8;
-    state = object->motion & 3;
-    flag4 = object->motion & 4;
-    flag8 = object->motion & 8;
+    state = object->state & 3;
+    flag4 = object->state & 4;
+    flag8 = object->state & 8;
     switch (gLevel) {
         case LEVEL_W1_BARN_INSIDE:
         case LEVEL_W1_TRAINING:
@@ -355,16 +355,16 @@ void placed_object_update_proximity_hinge(Game144C70MotionState *object) {
     scale = object->scaleZ;
     z *= scale;
     radius *= scale * scale;
-    if (object->unk7C == 0) {
-        object->unk7C = 2;
+    if (object->timerAndFlags == 0) {
+        object->timerAndFlags = 2;
         if (state == 3) {
-            object->angle = open;
+            object->angleX = open;
         }
     }
-    timer = (object->unk7C >> 8) & 0xFF;
-    started = object->unk7C & 1;
-    accel = object->unk80;
-    speed = object->unk84;
+    timer = (object->timerAndFlags >> 8) & 0xFF;
+    started = object->timerAndFlags & 1;
+    accel = object->acceleration;
+    speed = object->speed;
     placed_object_transform_hinge_point((PlacedObject *)object, x, y, z, pos);
     found = NULL;
     if (state != 3 && state != 1) {
@@ -441,9 +441,9 @@ void placed_object_update_proximity_hinge(Game144C70MotionState *object) {
                 if (accel > 0.2f && object->sound == 0) {
                     placed_object_play_sound(object, sound, 0x7D00, 0x5DC, 0xDAC, 0);
                 }
-                object->angle += speed;
-                if (object->angle >= open) {
-                    object->angle = open;
+                object->angleX += speed;
+                if (object->angleX >= open) {
+                    object->angleX = open;
                     state = 3;
                     started = 0;
                     speed = 0.0f;
@@ -490,7 +490,7 @@ void placed_object_update_proximity_hinge(Game144C70MotionState *object) {
             ((HingePlayerExtension *)found->extension)->liftTargetZ = pos[2];
         }
     } else if (!flag8 || state == 1) {
-        if (object->angle > 0.0f) {
+        if (object->angleX > 0.0f) {
             if (!started) {
                 started++;
                 accel = 0.1f;
@@ -501,9 +501,9 @@ void placed_object_update_proximity_hinge(Game144C70MotionState *object) {
                 speed = 30.0f;
             }
             accel += 0.05f;
-            object->angle -= speed;
-            if (object->angle <= 0.0f) {
-                object->angle = 0.0f;
+            object->angleX -= speed;
+            if (object->angleX <= 0.0f) {
+                object->angleX = 0.0f;
                 started = 0;
                 state = 0;
                 accel = 0.0f;
@@ -514,13 +514,13 @@ void placed_object_update_proximity_hinge(Game144C70MotionState *object) {
             found->extension->liftMode = 0;
         }
     }
-    object->motion &= ~3;
-    object->motion |= state;
-    object->unk7C &= 0xFE;
-    object->unk7C |= timer << 8;
-    object->unk7C |= started;
-    object->unk80 = accel;
-    object->unk84 = speed;
+    object->state &= ~3;
+    object->state |= state;
+    object->timerAndFlags &= 0xFE;
+    object->timerAndFlags |= timer << 8;
+    object->timerAndFlags |= started;
+    object->acceleration = accel;
+    object->speed = speed;
     object->flags &= ~0x60;
     // RULE-EXCEPTION: self-assigning ternary; the reference reloads and stores flags on the false path (+0xa14 lbu t6,79(s0) / +0xa18 sb t6,79(s0)); likewise f32 open keeps its int literals (open = 40 etc.), float literals change the bytes
     object->flags = (state == 2 || (state == 0 && timer != 0)) ? object->flags | 0x20 : object->flags;
@@ -830,27 +830,27 @@ void placed_object_update_vertical_door(PlacedObject *object) {
 typedef struct {
     s16 x, y, z;
     u16 group;
-    u8 pad8[8];
-} Game144C70Vertex;
+    u8 unk_8[8];
+} GroupedObjectVertex;
 
-typedef struct Game144C70VertexState {
-    u8 pad0[4];
-    f32 unk4;
-    u8 pad8[8];
+typedef struct VertexGroupMesh {
+    u8 unk_0[4];
+    f32 angleY;
+    u8 unk_8[8];
     s16 x, y, z;
     u16 count;
-    u8 pad18[4];
+    u8 unk_18[4];
     Gfx *commands;
-    Game144C70Vertex *outputs[2];
-    Game144C70Vertex *vertices;
+    GroupedObjectVertex *outputs[2];
+    GroupedObjectVertex *vertices;
     f32 scaleX, scaleY, scaleZ;
-    u8 pad38[0x1C];
-    u16 kind;
-    u8 pad56[0x26];
+    u8 unk_38[0x1C];
+    u16 modelIndex;
+    u8 unk_56[0x26];
     s32 timer;
     f32 phase;
     s32 active;
-} Game144C70VertexState;
+} VertexGroupMesh;
 
 void placed_object_mark_vertex_group(void *mesh, void *seed, s32 thresholdSquared, s32 group) {
     Gfx *cmd;
@@ -859,10 +859,10 @@ void placed_object_mark_vertex_group(void *mesh, void *seed, s32 thresholdSquare
     s32 found;
     u32 i;
     u32 bits;
-    Game144C70Vertex *v;
+    GroupedObjectVertex *v;
     s32 z, x;
 
-    cmd = ((Game144C70VertexState *)mesh)->commands;
+    cmd = ((VertexGroupMesh *)mesh)->commands;
     while (*(s8 *)cmd != -0x21) {
         switch (*(s8 *)cmd) {
         case 1:
@@ -872,9 +872,9 @@ void placed_object_mark_vertex_group(void *mesh, void *seed, s32 thresholdSquare
             word = cmd->words.w1;
             found = 0;
             for (bits = word, i = 0; i < 3; i++) {
-                v = &((Game144C70VertexState *)mesh)->vertices[(bits & 0xFF) / 10 + base];
-                if (((Game144C70Vertex *)seed)->x == v->x && ((Game144C70Vertex *)seed)->y == v->y &&
-                    ((Game144C70Vertex *)seed)->z == v->z) {
+                v = &((VertexGroupMesh *)mesh)->vertices[(bits & 0xFF) / 10 + base];
+                if (((GroupedObjectVertex *)seed)->x == v->x && ((GroupedObjectVertex *)seed)->y == v->y &&
+                    ((GroupedObjectVertex *)seed)->z == v->z) {
                     found = 1;
                     v->group = group;
                 } else {
@@ -883,7 +883,7 @@ void placed_object_mark_vertex_group(void *mesh, void *seed, s32 thresholdSquare
             }
             if (found) {
                 for (bits = word, i = 0; i != 3; i++) {
-                    v = &((Game144C70VertexState *)mesh)->vertices[(bits & 0xFF) / 10 + base];
+                    v = &((VertexGroupMesh *)mesh)->vertices[(bits & 0xFF) / 10 + base];
                     if (v->group == 0) {
                         x = v->x;
                         z = v->z;
@@ -903,9 +903,9 @@ void placed_object_mark_vertex_group(void *mesh, void *seed, s32 thresholdSquare
 void placed_object_mark_vertex_group(void *, void *, s32, s32);
 f32 math_atan2(f32, f32);
 
-void placed_object_init_vertex_groups(Game144C70VertexState *mesh) {
-    Game144C70Vertex *vertex;
-    Game144C70Vertex *base;
+void placed_object_init_vertex_groups(VertexGroupMesh *mesh) {
+    GroupedObjectVertex *vertex;
+    GroupedObjectVertex *base;
     s32 threshold;
     s32 group;
     s32 index;
@@ -920,7 +920,7 @@ void placed_object_init_vertex_groups(Game144C70VertexState *mesh) {
 
     vertex = mesh->vertices;
     threshold = 100;
-    if (mesh->kind == 0x21 || mesh->kind == 0x22) {
+    if (mesh->modelIndex == 0x21 || mesh->modelIndex == 0x22) {
         threshold = 400;
     }
     mesh->active = 1;
@@ -976,10 +976,10 @@ void placed_object_init_vertex_groups(Game144C70VertexState *mesh) {
 s32 guRandom(void);
 Actor *actor_find_by_player_index(s32);
 
-void placed_object_animate_vertex_transform(Game144C70VertexState *object) {
+void placed_object_animate_vertex_transform(VertexGroupMesh *object) {
     f32 dist;
-    Game144C70Vertex *vertex;
-    Game144C70Vertex *out;
+    GroupedObjectVertex *vertex;
+    GroupedObjectVertex *out;
     s32 offset;
     s32 i;
     f32 *pair;
@@ -1008,7 +1008,7 @@ void placed_object_animate_vertex_transform(Game144C70VertexState *object) {
     scaleX = object->scaleX;
     scaleY = object->scaleY;
     scaleZ = object->scaleZ;
-    offset = object->unk4 * 0.7111111f;
+    offset = object->angleY * 0.7111111f;
     if (object->active == 0) {
         placed_object_init_vertex_groups(object);
     }

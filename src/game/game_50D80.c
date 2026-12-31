@@ -1320,8 +1320,8 @@ void func_151F2BE8(void);
 void func_151F2C4C(void);
 void func_151F2D6C(s32, s32);
 
-s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);      /* extern */
-void collision_get_actor_ground(Game71820Hit *, void *);
+s32 collision_find_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);      /* extern */
+void collision_get_actor_ground(CollisionSurfaceHit *, void *);
 f32 random_fraction();                                /* extern */
 void cutscene_launch_model_with_trail(Vec3f *, Vec3f *, u8, s32);
 void *actor_create_mosaic_filter(void *, s16, u8, s32);
@@ -1833,7 +1833,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 {
                     Vec3f target;
                     Vec3f probe;
-                    Game71820Hit hit;
+                    CollisionSurfaceHit hit;
                     s32 found;
 
                     target.x = gCutsceneTrackStates[sceneSlot][track].x;
@@ -2081,7 +2081,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             case 0:
                 if (trackActor != NULL) {
                     Vec3f probe;
-                    Game71820Hit hit;
+                    CollisionSurfaceHit hit;
 
                     collision_get_actor_ground(&hit, trackActor);
                     probe.x = trackActor->x_position;

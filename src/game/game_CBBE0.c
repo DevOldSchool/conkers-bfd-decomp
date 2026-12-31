@@ -6,13 +6,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_descriptor_callback_families.md
  */
 
-typedef struct GameCBBE0Args {
-    s32 pad0;
-    s32 pad4;
+typedef struct MusicEventArgs {
+    s32 descriptor;
+    s32 command;
     s32 value0;
     s32 value1;
     s32 value2;
-} GameCBBE0Args;
+} MusicEventArgs;
 
 void music_change(s32, s32, s32);
 void music_set_volume(s32, s32, s32);
@@ -21,7 +21,7 @@ s32 music_set_channel_volume(s32, s32, s32, s32);
 s32 music_jump_to_marker(s32, s32, s32, s32);
 void music_pause_tune(s32, s32);
 
-s32 event_command_music(s32 tune, u32 kind, GameCBBE0Args *args) {
+s32 event_command_music(s32 tune, u32 kind, MusicEventArgs *args) {
     s32 value;
     s32 mode;
 

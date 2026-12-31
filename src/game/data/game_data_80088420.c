@@ -32,27 +32,27 @@
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-typedef struct GameCA630Command GameCA630Command;
-typedef struct GameCA630Input GameCA630Input;
-typedef struct GameCB1C0Record GameCB1C0Record;
-typedef struct GameCB3D0Query GameCB3D0Query;
-typedef struct GameCB3D0Record GameCB3D0Record;
-typedef struct GameCBBE0Args GameCBBE0Args;
+typedef struct EffectCreateArgs EffectCreateArgs;
+typedef struct EffectCommandArgs EffectCommandArgs;
+typedef struct SwarmCreateArgs SwarmCreateArgs;
+typedef struct MatchAndSpringArgs MatchAndSpringArgs;
+typedef struct EventSpringInitArgs EventSpringInitArgs;
+typedef struct MusicEventArgs MusicEventArgs;
 typedef struct PlacedObjectEventArgs PlacedObjectEventArgs;
 typedef struct EventZoneQuery EventZoneQuery;
-typedef struct struct215 struct215;
+typedef struct SwarmEventArgs SwarmEventArgs;
 
 s32 event_spawn_actor(s32 arg0, s32 *arg1);
 s32 event_play_sound(s32 arg0, s32 *arg1);
-s32 event_create_swarm(s32 arg0, GameCB1C0Record *arg1);
+s32 event_create_swarm(s32 descriptor, SwarmCreateArgs *args);
 s32 event_create_counter(s32 arg0, s32 *arg1);
-s32 event_create_effect(s32 arg0, GameCA630Command *arg1);
-void event_init_spring(s32 arg0, GameCB3D0Record *arg1);
+s32 event_create_effect(s32 effectId, EffectCreateArgs *command);
+void event_init_spring(s32 descriptor, EventSpringInitArgs *record);
 
 s32 event_remove_actor(s32 arg0, s32 *arg1);
 s32 event_stop_sound(s32 arg0, s32 *arg1);
-s32 event_destroy_swarm(s32 arg0, u16 arg1);
-s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1);
+s32 event_destroy_swarm(s32 descriptor, u16 swarmId);
+s32 event_dispatch_effect_native_4(s32 effectId, s32 *args);
 void event_native_4_class_15_noop(s32 arg0, s32 *arg1);
 
 s32 event_query_cutscene(s32 arg0, s32 arg1, s32 *arg2);
@@ -62,13 +62,13 @@ s32 event_query_zone(s32 arg0, u32 arg1, EventZoneQuery *arg2);
 s32 event_query_task(s32 arg0, s32 arg1, s32 *arg2);
 s32 event_query_voice(s32 arg0, s32 arg1, s32 *arg2);
 s32 event_query_sound(s32 arg0, s32 arg1, s32 *arg2);
-s32 event_query_swarm(s32 arg0, s32 arg1, struct215 *arg2);
+s32 event_query_swarm(s32 swarmId, s32 query, SwarmEventArgs *args);
 s32 event_query_camera(s32 arg0, s32 arg1, s32 *arg2);
 s32 event_query_music(s32 arg0, s32 arg1, s32 *arg2);
 s32 event_query_counter(s32 arg0, s32 arg1, s32 *arg2);
 s32 event_query_class_12_stub(s32 arg0, s32 arg1, s32 *arg2);
-s32 event_query_effect(s32 arg0, s32 arg1, s32 *arg2);
-s32 event_query_match_and_spring(s32 arg0, u32 arg1, GameCB3D0Query *arg2);
+s32 event_query_effect(s32 effectId, s32 query, s32 *args);
+s32 event_query_match_and_spring(s32 descriptor, u32 query, MatchAndSpringArgs *args);
 
 s32 event_command_cutscene(s32 arg0, s32 arg1, s32 *arg2);
 s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2);
@@ -77,13 +77,13 @@ s32 event_command_zone(s32 arg0, s32 arg1, s32 *arg2);
 s32 task_command(s32 arg0, s32 arg1, s32 *arg2);
 s32 event_command_voice(s32 arg0, s32 arg1, s32 *arg2);
 s32 event_command_sound(s32 arg0, s32 arg1, s32 *arg2);
-s32 event_command_swarm(s32 arg0, s32 arg1, struct215 *arg2);
+s32 event_command_swarm(s32 swarmId, s32 command, SwarmEventArgs *args);
 s32 event_command_camera(s32 arg0, s32 arg1, s32 *arg2);
-s32 event_command_music(s32 arg0, u32 kind, GameCBBE0Args *args);
+s32 event_command_music(s32 tune, u32 kind, MusicEventArgs *args);
 s32 event_command_counter(s32 arg0, s32 arg1, s32 *arg2);
 s32 event_command_class_12_syscall(s32 arg0, s32 arg1, s32 *arg2);
-s32 event_command_effect(s32 arg0, s32 arg1, GameCA630Input *arg2);
-s32 event_command_match_and_spring(s32 arg0, u32 arg1, GameCB3D0Query *arg2);
+s32 event_command_effect(s32 effectId, s32 command, EffectCommandArgs *args);
+s32 event_command_match_and_spring(s32 descriptor, u32 command, MatchAndSpringArgs *args);
 
 /* The handlers of the script's native functions 3 and 4, by descriptor class 1 to 15. game_DAFA0 calls an
  * entry with the descriptor without its class and the address of the script's argument words, and gives the

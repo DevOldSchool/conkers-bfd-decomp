@@ -8,23 +8,23 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  */
 
-typedef struct GameAEB40NestedState {
-    u8 pad0[0x56];
-    u8 field_56;
-    u8 pad57[0x2D];
-    u8 unk_84;
-    u8 pad85[0x115];
-    u8 unk_19A;
-    u8 pad19B[0xF];
-    s16 field_1AA;
-    u8 pad1AC;
-    u8 field_1AD;
-    u8 pad1AE;
-    u8 unk_1AF;
+typedef struct ActorCombatExtension {
+    u8 unk_0[0x56];
+    u8 unk_56;
+    u8 unk_57[0x2D];
+    u8 computerControlled;
+    u8 unk_85[0x115];
+    u8 grenadeCount;
+    u8 unk_19B[0xF];
+    s16 attackCount;
+    u8 onFire;
+    u8 unk_1AD;
+    u8 ammoCount;
+    u8 swayContactScale;
     s8 lastTeamRespawnIndex;
-    u8 pad1B1[7];
-    f32 unk_1B8;
-} GameAEB40NestedState;
+    u8 unk_1B1[7];
+    f32 turretPitch;
+} ActorCombatExtension;
 
 typedef struct GameAEB40Blend {
     f32 unk_00;
@@ -369,11 +369,11 @@ s32 shot_apply_hit(Actor *shooter, ShotRayHit *shot, u32 attackIndex) {
             far = 1;
         }
         if (shot->priority == 10 && (actor->extension == NULL ||
-             ((GameAEB40NestedState *)actor->extension)->field_1AD == 0) && far == 0) {
+             ((ActorCombatExtension *)actor->extension)->unk_1AD == 0) && far == 0) {
             if (attackIndex != 2 && attackIndex != 0x12 && attackIndex != 0xB && attackIndex != 0xC) {
                 actor_hide_head(actor);
                 if (actor->extension != NULL) {
-                    ((GameAEB40NestedState *)actor->extension)->field_1AD = 1;
+                    ((ActorCombatExtension *)actor->extension)->unk_1AD = 1;
                 }
                 if (actor->id == 0x80 && shot->sphereIndex == 0 && shot->normal.y < shot->hit.y - 5.5f) {
                     actor_play_voice_sound((random_u32() & 7) + 0x2E3, actor);
@@ -541,7 +541,7 @@ void spawns_update(s32 level, s32 arg1, s32 prefix) {
 void actor_init_no_shove_flags(Actor *actor) {
     actor->noShoveFlags &= 0xF7FFFFFD;
     actor->noShoveFlags |= 4;
-    if ((actor->extension != 0) && (((GameAEB40NestedState *)actor->extension)->field_56 == 0)) {
+    if ((actor->extension != 0) && (((ActorCombatExtension *)actor->extension)->unk_56 == 0)) {
         switch (gLevel) {
             case LEVEL_W1_BULL_PADDOCK:
             case LEVEL_W2_BOILERROOM:
@@ -628,7 +628,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
     if ((index < gPlayerCountWithBots) || (model == 0x98) || (model == 0x28)) {
         actor->extension = (ActorExtension *)memory_alloc(0x1C0, 1, 0, 0);
         bzero(actor->extension, 0x1C0);
-        ((GameAEB40NestedState *)actor->extension)->unk_1B8 = 5.0f;
+        ((ActorCombatExtension *)actor->extension)->turretPitch = 5.0f;
     }
     actor->unique_id = spawnRecord->id;
     actor->wantedBlendTime = 2;
@@ -664,8 +664,8 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
         if (actor->playerIndex != 0xFF) {
             actor->team = player_get_team(actor->playerIndex);
             actor->extension->grenade_count = gStartingGrenades;
-            ((GameAEB40NestedState *)actor->extension)->unk_1AF = 0x40;
-            ((GameAEB40NestedState *)actor->extension)->lastTeamRespawnIndex = -1;
+            ((ActorCombatExtension *)actor->extension)->swayContactScale = 0x40;
+            ((ActorCombatExtension *)actor->extension)->lastTeamRespawnIndex = -1;
         }
         actor->health = spawnRecord->healthAndFlags & 0xF;
         actor->moveTurnStep = spawnRecord->moveTurnStep;
@@ -1580,7 +1580,7 @@ void model_update_release_timers(void) {
 void actor_randomize_model_94_animation(Actor *actor) {
     struct {
         u32 unk_0;
-        struct197 *animation;
+        AnimationPlayback *animation;
     } local;
     f32 animationTime;
 

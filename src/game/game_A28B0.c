@@ -23,38 +23,38 @@ const u8 gActorDefaultScript[25] = {
     0x08, 0x00, 0x00, 0x00, 0x00,
 };
 
-typedef struct GameA28B0NestedState {
+typedef struct ActorScriptExtension {
     u8 unk_00[8];
-    s16 unk_08;
+    s16 drunkenness;
     u8 unk_0A[0xC];
-    u8 unk_16;
+    u8 hangover;
     u8 unk_17[0x5E];
-    u8 field_75;
+    u8 availableAction;
     u8 unk_76[2];
-    u8 unk_78;
+    u8 currentAction;
     u8 unk_79[4];
-    u8 unk_7D;
-} GameA28B0NestedState;
+    u8 matrixPhysics;
+} ActorScriptExtension;
 
 void actor_script_begin_move(void);
 void actor_script_go_to_path_point(void);
 void actor_remove_attachment_set(void *arg0, s32 arg1);
 
-void actor_script_skip_to(s32 arg0) {
+void actor_script_skip_to(s32 countOrLabel) {
     u8 count;
-    u8 temp;
+    u8 label;
 
-    if (arg0 < 0xF7) {
-        gActorCurrent->scriptCommand += arg0;
+    if (countOrLabel < 0xF7) {
+        gActorCurrent->scriptCommand += countOrLabel;
         return;
     }
     for (count = 0; count < 100; count++) {
-        if (gActorCurrent->scriptCommand->unk0 < 0xF7) {
+        if (gActorCurrent->scriptCommand->opcode < 0xF7) {
             gActorCurrent->scriptCommand += 1;
         } else {
-            temp = *(u8 *)gActorCurrent->scriptCommand;
+            label = *(u8 *)gActorCurrent->scriptCommand;
             *(u8 **)&gActorCurrent->scriptCommand += 1;
-            if (arg0 == temp) {
+            if (countOrLabel == label) {
                 gActorCurrent->scriptCommand -= 1;
                 return;
             }
@@ -206,7 +206,7 @@ void actor_script_skip_by_path_point(void) {
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 void actor_script_move_unless_at_point(void) {
-    f32 absolute_x;
+    f32 absX;
     f32 x;
     f32 z;
     GameSpatialPoint *point;
@@ -215,8 +215,8 @@ void actor_script_move_unless_at_point(void) {
     point = &gSpawnPaths[gActorCurrent->spawnIndex][gActorScriptArgument1];
     x = (f32) point->x - gActorCurrent->x_position;
     z = (f32) point->z - gActorCurrent->z_position;
-    absolute_x = fabsf(x);
-    if (fabsf(z) + absolute_x < 40.0f) {
+    absX = fabsf(x);
+    if (fabsf(z) + absX < 40.0f) {
         gActorCurrent->scriptTimer = 0;
         gActorCurrent->xz_velocity = 0.0f;
     }
@@ -287,7 +287,7 @@ void actor_script_jump_to_script(void) {
     if (gActorScriptArgument3 != 0) {
         gActorCurrent->scriptKey = gActorScriptArgument3;
     }
-    gActorCurrent->scriptCommand = (struct216 *)actor_find_script_command(0, gActorScriptArgument1);
+    gActorCurrent->scriptCommand = (ActorScriptCommand *)actor_find_script_command(0, gActorScriptArgument1);
     gActorCurrent->scriptCommand -= 1;
 }
 void actor_script_flee(void) {
@@ -331,23 +331,23 @@ void actor_script_set_hop(void) {
 void actor_script_begin_move(void);
 
 void actor_script_jump_to_path_point(void) {
-    f32 temp_fa0;
-    f32 temp_fv1;
-    f32 var_fa1;
-    GameSpatialPoint *temp_v1;
+    f32 dz;
+    f32 dx;
+    f32 jumpTicks;
+    GameSpatialPoint *point;
 
     actor_script_begin_move();
     gActorCurrent->pathPointIndex = gActorScriptArgument1;
-    temp_v1 = &gSpawnPaths[gActorCurrent->spawnIndex][gActorScriptArgument1];
-    temp_fv1 = (f32) temp_v1[1].x - gActorCurrent->x_position;
-    temp_fa0 = (f32) temp_v1[1].z - gActorCurrent->z_position;
-    var_fa1 = 2.0f * (sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0)) / gActorCurrent->stickSpeed);
-    if (var_fa1 < 12.0f) {
-        gActorCurrent->stickSpeed *= var_fa1 * 0.083333f;
-        var_fa1 = 12.0f;
+    point = &gSpawnPaths[gActorCurrent->spawnIndex][gActorScriptArgument1];
+    dx = (f32) point[1].x - gActorCurrent->x_position;
+    dz = (f32) point[1].z - gActorCurrent->z_position;
+    jumpTicks = 2.0f * (sqrtf((dx * dx) + (dz * dz)) / gActorCurrent->stickSpeed);
+    if (jumpTicks < 12.0f) {
+        gActorCurrent->stickSpeed *= jumpTicks * 0.083333f;
+        jumpTicks = 12.0f;
     }
-    gActorCurrent->scriptTimer = (s16) (u32) (var_fa1 * 100.0f);
-    gActorCurrent->y_velocity = (f32) (gActorCurrent->gravity * var_fa1 * 0.5f);
+    gActorCurrent->scriptTimer = (s16) (u32) (jumpTicks * 100.0f);
+    gActorCurrent->y_velocity = (f32) (gActorCurrent->gravity * jumpTicks * 0.5f);
     gActorCurrent->moveMode = 4;
 }
 void actor_script_orbit_path_point(void) {
@@ -514,17 +514,17 @@ void actor_script_find_target(void) {
     f32 nearest;
     Actor *selected;
     s32 index;
-    s32 current_index;
+    s32 currentIndex;
     s32 width;
     u8 direction;
     ModelDescriptor *record;
 
     nearest = gActorScriptArgument0 * 8;
     gActorCurrent->unkA8 = 0;
-    current_index = gActorCurrent - gActors;
+    currentIndex = gActorCurrent - gActors;
     for (index = 0; index < 25; index++) {
         if ((gActors[index].interaction_state != 0) && (gActors[index].health != 0) &&
-            (gActors[index].noShoveFlags & 0x20) && (index != current_index) &&
+            (gActors[index].noShoveFlags & 0x20) && (index != currentIndex) &&
             ((gActorScriptArgument1 != 0) || (gActors[index].id != gActorCurrent->id))) {
             if (fabsf(gActorCurrent->y_position - gActors[index].y_position) > 50.0f) {
                 continue;
@@ -544,7 +544,7 @@ void actor_script_find_target(void) {
         }
     }
     if (gActorCurrent->unkA8 != 0) {
-        gActorCurrent->scriptCommand = (struct216 *)actor_find_script_command(0, gActorScriptArgument3);
+        gActorCurrent->scriptCommand = (ActorScriptCommand *)actor_find_script_command(0, gActorScriptArgument3);
         gActorCurrent->scriptCommand -= 1;
         if (gActorScriptArgument2 != 0) {
             s32 slot = gActorCurrent->unkA8 & 0x7F;
@@ -552,7 +552,7 @@ void actor_script_find_target(void) {
             selected = &gActors[slot];
             selected->scriptCommand = NULL;
             selected->scriptKey = gActorScriptArgument2;
-            selected->scriptTarget = current_index;
+            selected->scriptTarget = currentIndex;
         }
     }
 }
@@ -749,17 +749,17 @@ void actor_script_set_movement_rates(void) {
 
 void actor_script_change_animation_rate(void) {
     if (gActorScriptArgument3 != 0) {
-        s16 var_v0;
+        s16 rate;
         s16 delta;
 
-        var_v0 = ((gActorCurrent->animationRateControl & 0x1F) << 8) + gActorCurrent->animationRateControlLow;
+        rate = ((gActorCurrent->animationRateControl & 0x1F) << 8) + gActorCurrent->animationRateControlLow;
         delta = (gActorScriptArgument1 << 8) + gActorScriptArgument2;
-        var_v0 += delta * gFrameTicks;
-        if (var_v0 < 0) {
-            var_v0 = 0;
+        rate += delta * gFrameTicks;
+        if (rate < 0) {
+            rate = 0;
         }
-        gActorCurrent->animationRateControl = (var_v0 >> 8) | 0x80;
-        gActorCurrent->animationRateControlLow = (u8) var_v0;
+        gActorCurrent->animationRateControl = (rate >> 8) | 0x80;
+        gActorCurrent->animationRateControlLow = (u8) rate;
     } else {
         gActorCurrent->animationRateControl = gActorScriptArgument0;
     }
@@ -923,16 +923,18 @@ void actor_script_go_to_path_point_mode_11(void) {
 }
 
 void actor_script_skip_if_near(void) {
-    Actor *temp_a1;
-    u8 var_v0;
+    Actor *target;
+    u8 targetIndex;
     f32 distance;
     f32 threshold;
 
-    var_v0 = 0;
+    targetIndex = 0;
     if (gActorScriptArgument2 != 0) {
-        var_v0 = gActorCurrent->scriptTarget;
+        targetIndex = gActorCurrent->scriptTarget;
     }
-    if ((var_v0 != *(u8 *) &gDebugActorIndex) && ((temp_a1 = &gActors[var_v0], (temp_a1->interaction_state != 1)) || (temp_a1->parentIndexPlusOne == 0)) && ((distance = actor_distance_xz(gActorCurrent, temp_a1)) < (threshold = (f32) (gActorScriptArgument3 * 8)))) {
+    if ((targetIndex != *(u8 *) &gDebugActorIndex) &&
+        ((target = &gActors[targetIndex], (target->interaction_state != 1)) || (target->parentIndexPlusOne == 0)) &&
+        ((distance = actor_distance_xz(gActorCurrent, target)) < (threshold = (f32) (gActorScriptArgument3 * 8)))) {
         actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
@@ -962,11 +964,11 @@ void actor_script_add_task_attributes(void) {
 Actor *actor_find_active_by_id(s32);
 
 void actor_script_set_script_by_id(void) {
-    Actor *temp_v0;
+    Actor *target;
 
-    temp_v0 = actor_find_active_by_id(gActorScriptArgument1);
-    temp_v0->scriptCommand = 0;
-    temp_v0->scriptKey = (u8) gActorScriptArgument0;
+    target = actor_find_active_by_id(gActorScriptArgument1);
+    target->scriptCommand = 0;
+    target->scriptKey = (u8) gActorScriptArgument0;
 }
 void actor_script_clear_task_attributes(void) {
     s32 mask;
@@ -1060,13 +1062,14 @@ void actor_script_turn_to_path_point(void) {
 }
 
 void actor_script_skip_if_any_near(void) {
-    f32 temp_fs0;
-    s32 var_s0;
-    Actor *var_s1;
+    f32 radius;
+    s32 index;
+    Actor *actor;
 
-    temp_fs0 = (f32) (gActorScriptArgument3 * 8);
-    for (var_s0 = 0, var_s1 = gActors; var_s0 < 0x19; var_s0++, var_s1 = (var_s1 + 1)) {
-        if ((var_s1->interaction_state != 0) && (var_s0 != gDebugActorIndex) && (actor_distance_xz(gActorCurrent, var_s1) < temp_fs0)) {
+    radius = (f32) (gActorScriptArgument3 * 8);
+    for (index = 0, actor = gActors; index < 0x19; index++, actor = (actor + 1)) {
+        if ((actor->interaction_state != 0) && (index != gDebugActorIndex) &&
+            (actor_distance_xz(gActorCurrent, actor) < radius)) {
             actor_script_skip_to((s32) gActorScriptArgument0);
             return;
         }
@@ -1113,32 +1116,33 @@ void actor_script_skip_by_unique_id(void) {
 }
 
 void actor_script_target_actor_id(void) {
-    s32 temp_v0;
+    s32 targetIndex;
 
-    temp_v0 = actor_find_index_by_id(gActorScriptArgument0);
-    gActorCurrent->scriptTarget = temp_v0;
-    if (temp_v0 == -1) {
+    targetIndex = actor_find_index_by_id(gActorScriptArgument0);
+    gActorCurrent->scriptTarget = targetIndex;
+    if (targetIndex == -1) {
         gActorCurrent->scriptTarget = 0;
     }
 }
 
 void actor_script_skip_by_target_distance(void) {
-    f32 var_fv0;
-    f32 var_fv1;
+    f32 distance;
+    f32 threshold;
 
     if (gActorScriptArgument2 == 0) {
-        var_fv0 = actor_distance_xz(gActorCurrent, &gActors[gActorCurrent->scriptTarget]);
+        distance = actor_distance_xz(gActorCurrent, &gActors[gActorCurrent->scriptTarget]);
     } else if (gActorScriptArgument2 == 1) {
-        var_fv0 = actor_distance(gActorCurrent, &gActors[gActorCurrent->scriptTarget]);
+        distance = actor_distance(gActorCurrent, &gActors[gActorCurrent->scriptTarget]);
     } else {
-        var_fv0 = fabsf(gActorCurrent->y_position -
+        distance = fabsf(gActorCurrent->y_position -
                          *(f32 *)((u8 *)&gFirstActorY + gActorCurrent->scriptTarget * 0x32C));
     }
-    var_fv1 = (f32) (gActorScriptArgument3 * 8);
+    threshold = (f32) (gActorScriptArgument3 * 8);
     if (gActorScriptArgument3 == 0xFF) {
-        var_fv1 = (f32) (gActorCurrent->sightRange * 8);
+        threshold = (f32) (gActorCurrent->sightRange * 8);
     }
-    if (((gActorScriptArgument1 == 0) && (var_fv0 < var_fv1)) || ((gActorScriptArgument1 == 1) && (var_fv1 < var_fv0))) {
+    if (((gActorScriptArgument1 == 0) && (distance < threshold)) ||
+        ((gActorScriptArgument1 == 1) && (threshold < distance))) {
         actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
@@ -1191,9 +1195,9 @@ void actor_script_set_path_point_from_target(void) {
 
 void actor_script_skip_by_target_animation_time(void) {
     f32 animationTime;
-    struct197 *state;
+    AnimationPlayback *state;
 
-    state = *(struct197 **)((u8 *)&gFirstActorAnimation + gActorCurrent->scriptTarget * 0x32C);
+    state = *(AnimationPlayback **)((u8 *)&gFirstActorAnimation + gActorCurrent->scriptTarget * 0x32C);
     animationTime = state->animationTime;
     if (((gActorScriptArgument2 == 0) && (animationTime < (f32)(u32)gActorScriptArgument1)) ||
         ((gActorScriptArgument2 == 1) && ((f32)(u32)gActorScriptArgument1 < animationTime))) {
@@ -1226,37 +1230,37 @@ void actor_script_skip_by_target_state(void) {
 }
 
 void actor_script_copy_target_animation_time(void) {
-    struct197 *temp_a0;
-    struct197 *animation;
+    AnimationPlayback *target;
+    AnimationPlayback *animation;
 
     animation = gActorCurrent->animation;
-    temp_a0 = *(struct197 **)((u8 *)&gFirstActorAnimation + (gActorCurrent->scriptTarget * 0x32C));
-    animation->animationTime = temp_a0->animationTime;
-    animation->previousAnimationTime = temp_a0->previousAnimationTime;
+    target = *(AnimationPlayback **)((u8 *)&gFirstActorAnimation + (gActorCurrent->scriptTarget * 0x32C));
+    animation->animationTime = target->animationTime;
+    animation->previousAnimationTime = target->previousAnimationTime;
 }
 
-s32 actor_script_test_value(s32 arg0) {
+s32 actor_script_test_value(s32 actorIndex) {
     s32 value;
 
     // RULE-EXCEPTION: uninitialised read, an out-of-range gActorScriptArgument2 skips the switch (0x15078A74 beqz $at,.L15078F58) and the comparison still loads value's home (0x15078F60 lw $a2,0x24($sp)), which only the cases store; value = 0 scores 7381 and a default case 7750
     switch (gActorScriptArgument2) {
     case 0:
-        value = gActors[arg0].xz_velocity;
+        value = gActors[actorIndex].xz_velocity;
         break;
     case 1:
-        value = gActors[arg0].unk2E4.w;
+        value = gActors[actorIndex].unk2E4.w;
         break;
     case 2:
-        value = gActors[arg0].unk2E8;
+        value = gActors[actorIndex].unk2E8;
         break;
     case 3:
-        value = gActors[arg0].unk2EC;
+        value = gActors[actorIndex].unk2EC;
         break;
     case 4:
-        value = gActors[arg0].y_position;
+        value = gActors[actorIndex].y_position;
         break;
     case 5:
-        value = gActors[arg0].stickSpeed;
+        value = gActors[actorIndex].stickSpeed;
         break;
     case 6: {
         f32 dx;
@@ -1265,7 +1269,7 @@ s32 actor_script_test_value(s32 arg0) {
         Actor *other;
         s32 difference;
 
-        other = &gActors[arg0];
+        other = &gActors[actorIndex];
         // RULE-EXCEPTION: in-place update, heading -= 0x40 as its own statement; (facingAngle >> 8) - 0x40 in one expression scores 2420 against the 170 relocation-only baseline (0x15078AC4 mfc1 $a2 becomes $a1)
         heading = other->facingAngle >> 8;
         heading -= 0x40;
@@ -1279,23 +1283,23 @@ s32 actor_script_test_value(s32 arg0) {
         break;
     }
     case 7:
-        value = gActors[arg0].carriedActor;
+        value = gActors[actorIndex].carriedActor;
         break;
     case 8:
-        value = gActors[arg0].stunned;
+        value = gActors[actorIndex].stunned;
         break;
     case 9: {
-        GameA28B0NestedState *nested;
+        ActorScriptExtension *extension;
 
-        nested = (GameA28B0NestedState *)gActors[arg0].extension;
+        extension = (ActorScriptExtension *)gActors[actorIndex].extension;
         value = 0;
-        if (nested->unk_08 != 0 && nested->unk_16 != 0) {
+        if (extension->drunkenness != 0 && extension->hangover != 0) {
             value = 2;
         }
         break;
     }
     case 10:
-        value = gActors[arg0].heightAboveGround;
+        value = gActors[actorIndex].heightAboveGround;
         break;
     case 11:
         value = gActors[0].extension->currentAction;
@@ -1313,13 +1317,13 @@ s32 actor_script_test_value(s32 arg0) {
         value = gActors[gActorCurrent->scriptTarget].id;
         break;
     case 16:
-        value = gActors[arg0].health;
+        value = gActors[actorIndex].health;
         break;
     case 17:
         value = gActors[gActorCurrent->scriptTarget].scriptKey;
         break;
     case 18:
-        value = gActors[arg0].disable_run;
+        value = gActors[actorIndex].disable_run;
         break;
     }
     if (((gActorScriptArgument1 == 0) && (value == gActorScriptArgument3)) ||
@@ -1344,7 +1348,7 @@ s32 actor_find_script_command(s32, s32);                         /* extern */
 
 void actor_script_jump_if_player_value(void) {
     if (actor_script_test_value(0U) != 0) {
-        gActorCurrent->scriptCommand = (struct216 *)actor_find_script_command(0, gActorScriptArgument0);
+        gActorCurrent->scriptCommand = (ActorScriptCommand *)actor_find_script_command(0, gActorScriptArgument0);
         gActorCurrent->scriptCommand -= 1;
     }
 }
@@ -1358,7 +1362,7 @@ s32 actor_find_script_command(s32, s32);
 
 void actor_script_jump_if_value(void) {
     if (actor_script_test_value(gDebugActorIndex) != 0) {
-        gActorCurrent->scriptCommand = (struct216 *)actor_find_script_command(0, gActorScriptArgument0);
+        gActorCurrent->scriptCommand = (ActorScriptCommand *)actor_find_script_command(0, gActorScriptArgument0);
         gActorCurrent->scriptCommand -= 1;
     }
 }
@@ -1398,19 +1402,19 @@ u16 math_heading(f32, f32, s32);
 s32 actor_take_hit();
 
 void actor_script_take_hit_from_zone(void) {
-    f32 f0;
-    f32 f2;
-    s32 temp_v1;
-    s32 a2;
+    f32 zoneX;
+    f32 zoneZ;
+    s32 heading;
+    s32 hitAngle;
 
-    f0 = gZones[gActorCurrent->scriptState].x;
-    f2 = gZones[gActorCurrent->scriptState].z;
-    temp_v1 = math_heading(gActorCurrent->x_position - f0, f2 - gActorCurrent->z_position, 0);
-    a2 = temp_v1 & 0xFFFF;
-    if (temp_v1 == 0) {
-        a2 = 1;
+    zoneX = gZones[gActorCurrent->scriptState].x;
+    zoneZ = gZones[gActorCurrent->scriptState].z;
+    heading = math_heading(gActorCurrent->x_position - zoneX, zoneZ - gActorCurrent->z_position, 0);
+    hitAngle = heading & 0xFFFF;
+    if (heading == 0) {
+        hitAngle = 1;
     }
-    actor_take_hit(gActorCurrent, gActorScriptArgument0, a2, -1);
+    actor_take_hit(gActorCurrent, gActorScriptArgument0, hitAngle, -1);
     gActorCurrent->scriptCommand -= 1;
     gActorCurrent->scriptTimer = 1;
 }
@@ -1422,28 +1426,28 @@ void actor_script_set_look_mode(void) {
     gActorCurrent->lookAndAnimationFlags = (u16) (gActorCurrent->lookAndAnimationFlags | gActorScriptArgument0);
 }
 void actor_script_set_found_actor_script(void) {
-    Actor *temp_v1;
-    u32 temp_v0;
+    Actor *target;
+    u32 selection;
 
-    temp_v0 = gActorCurrent->unkA8;
-    if (temp_v0 != 0) {
-        temp_v1 = &gActors[temp_v0 & 0x7F];
-        temp_v1->scriptCommand = 0;
-        temp_v1->scriptKey = (u8) gActorScriptArgument0;
+    selection = gActorCurrent->unkA8;
+    if (selection != 0) {
+        target = &gActors[selection & 0x7F];
+        target->scriptCommand = 0;
+        target->scriptKey = (u8) gActorScriptArgument0;
     }
 }
 /* Raw callee sign-extends arg1 to 16 bits and returns its result in v0. */
 extern s32 actor_control_attached_effects(void *arg0, s16 arg1, s32 arg2, s32 arg3);
 
 void actor_script_control_attached_effects(void) {
-    s32 temp_v0;
-    s32 second;
-    s32 third;
+    s32 kind;
+    s32 command;
+    s32 value;
 
-    temp_v0 = gActorScriptArgument0;
-    second = gActorScriptArgument1;
-    third = gActorScriptArgument2;
-    actor_control_attached_effects(gActorCurrent, temp_v0, second, third);
+    kind = gActorScriptArgument0;
+    command = gActorScriptArgument1;
+    value = gActorScriptArgument2;
+    actor_control_attached_effects(gActorCurrent, kind, command, value);
 }
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 
@@ -1484,16 +1488,16 @@ void actor_script_place_path_point_near_player(void) {
 }
 
 void actor_script_jump_at_target(void) {
-    f32 temp_fv0;
-    f32 temp_fv1;
+    f32 distance;
+    f32 jumpTicks;
 
-    temp_fv0 = actor_distance_xz(gActorCurrent, &gActors[gActorCurrent->scriptTarget]);
+    distance = actor_distance_xz(gActorCurrent, &gActors[gActorCurrent->scriptTarget]);
     gActorCurrent->stickSpeed = (f32) gActorCurrent->xz_velocity;
-    temp_fv1 = 2.0f * (temp_fv0 / gActorCurrent->stickSpeed);
-    gActorCurrent->y_velocity = (f32) (gActorCurrent->gravity * temp_fv1 * 0.5f);
+    jumpTicks = 2.0f * (distance / gActorCurrent->stickSpeed);
+    gActorCurrent->y_velocity = (f32) (gActorCurrent->gravity * jumpTicks * 0.5f);
     gActorCurrent->y_velocity +=
         2.0f * ((*(f32 *) ((u8 *) &gFirstActorY + gActorCurrent->scriptTarget * 0x32C) -
-                gActorCurrent->y_position) / temp_fv1);
+                gActorCurrent->y_position) / jumpTicks);
 }
 void actor_script_set_script_of_actor(void) {
     s32 index;
@@ -1537,15 +1541,15 @@ void actor_script_place_fire_imp(void) {
 /* Call context: actor_script_begin_move: unique active project prototype */
 
 void actor_script_begin_move_at_player_speed(void) {
-    s32 var_v0;
+    s32 speed;
 
-    var_v0 = (s32) (*(f32 *)&gFirstActorXzVelocity + (f32) (s8) gActorScriptArgument2);
-    if (var_v0 < (s32) gActorScriptArgument1) {
-        var_v0 = (s32) gActorScriptArgument1;
-    } else if (var_v0 >= 0xFB) {
-        var_v0 = 0xFA;
+    speed = (s32) (*(f32 *)&gFirstActorXzVelocity + (f32) (s8) gActorScriptArgument2);
+    if (speed < (s32) gActorScriptArgument1) {
+        speed = (s32) gActorScriptArgument1;
+    } else if (speed >= 0xFB) {
+        speed = 0xFA;
     }
-    gActorScriptArgument2 = (u8) var_v0;
+    gActorScriptArgument2 = (u8) speed;
     actor_script_begin_move();
 }
 void actor_script_skip_by_path_point_distance(void);
@@ -1572,13 +1576,13 @@ void actor_script_set_default_expression(void) {
     actor_set_default_expression(gActorCurrent, (s32) gActorScriptArgument0);
 }
 void actor_script_play_random_sound(void) {
-    s32 var_a0;
+    s32 sound;
 
-    var_a0 = (gActorScriptArgument0 << 8) + gActorScriptArgument1;
+    sound = (gActorScriptArgument0 << 8) + gActorScriptArgument1;
     if (gActorScriptArgument2 != 0) {
-        var_a0 += random_u32(var_a0) % (u8) gActorScriptArgument2;
+        sound += random_u32(sound) % (u8) gActorScriptArgument2;
     }
-    actor_play_sound(var_a0, gActorCurrent);
+    actor_play_sound(sound, gActorCurrent);
 }
 void actor_script_set_fall_action(void) {
     gActorCurrent->fallAction = gActorScriptArgument0;
@@ -1592,14 +1596,14 @@ void actor_script_set_respawn_delay(void) {
 /* Call context: math_heading: unique active declaration in the allowed source */
 u16 math_heading(f32, f32, s32);
 
-s32 actor_script_heading_to_path_start(s32 arg0) {
-    GameSpatialPoint *temp_v0;
-    Actor *temp_v1;
+s32 actor_script_heading_to_path_start(s32 actorIndex) {
+    GameSpatialPoint *path;
+    Actor *actor;
 
-    temp_v0 = gSpawnPaths[gActorCurrent->spawnIndex];
-    temp_v1 = &gActors[arg0];
-    return math_heading((f32)temp_v0->x - temp_v1->x_position,
-                  temp_v1->z_position - (f32)temp_v0->z,
+    path = gSpawnPaths[gActorCurrent->spawnIndex];
+    actor = &gActors[actorIndex];
+    return math_heading((f32)path->x - actor->x_position,
+                  actor->z_position - (f32)path->z,
                   0);
 }
 
@@ -1640,7 +1644,7 @@ void actor_script_change_value(void) {
         gDebugActorIndex = index;
         if (gActorCurrent->scriptKey != gActorScriptArgument0) {
             gActorCurrent->scriptKey = gActorScriptArgument0;
-            gActorCurrent->scriptCommand = (struct216 *)actor_find_script_command(0, gActorCurrent->scriptKey);
+            gActorCurrent->scriptCommand = (ActorScriptCommand *)actor_find_script_command(0, gActorCurrent->scriptKey);
             gActorCurrent->scriptTimer = 0;
         }
         gDebugActorIndex = saved_index;
@@ -1722,7 +1726,7 @@ void actor_script_run_with_player(void) {
     if ((gActors[0].parentIndexPlusOne == 0) ||
         (gActors[0].stickSpeed < 5.0f)) {
         gActorCurrent->scriptKey = gActorScriptArgument1;
-        gActorCurrent->scriptCommand = (struct216 *)actor_find_script_command(0, gActorCurrent->scriptKey);
+        gActorCurrent->scriptCommand = (ActorScriptCommand *)actor_find_script_command(0, gActorCurrent->scriptKey);
         gActorCurrent->scriptCommand -= 1;
         return;
     }
@@ -1749,20 +1753,20 @@ void actor_script_set_path_point_coordinate(void) {
 }
 
 void actor_script_match_player_speed(void) {
-    s32 var_v0;
-    s32 var_v1;
+    s32 speed;
+    s32 bound;
 
-    var_v0 = (s32) (*(f32 *) &gFirstActorXzVelocity + (f32) (s8) gActorScriptArgument2);
-    var_v1 = gActorScriptArgument1;
-    if (var_v0 < var_v1) {
-        var_v0 = var_v1;
+    speed = (s32) (*(f32 *) &gFirstActorXzVelocity + (f32) (s8) gActorScriptArgument2);
+    bound = gActorScriptArgument1;
+    if (speed < bound) {
+        speed = bound;
     } else {
-        var_v1 = gActorScriptArgument0;
-        if (var_v1 < var_v0) {
-            var_v0 = var_v1;
+        bound = gActorScriptArgument0;
+        if (bound < speed) {
+            speed = bound;
         }
     }
-    gActorCurrent->stickSpeed = (f32) var_v0;
+    gActorCurrent->stickSpeed = (f32) speed;
     if (gActorCurrent->stickSpeed == 1.0f) {
         gActorCurrent->stickSpeed = 0.5f;
     }
@@ -1827,9 +1831,9 @@ void actor_script_hide_parts(void) {
     gActorCurrent->hiddenParts |= tmp;
 }
 void actor_script_set_path_direction(void) {
-    s32 var_a1;
-    s8 temp_v1;
-    s32 var_a0;
+    s32 nextPoint;
+    s8 step;
+    s32 pointCount;
 
     if (gActorScriptArgument0 == 0) {
         gActorCurrent->pathStep = gActorScriptArgument1;
@@ -1840,21 +1844,21 @@ void actor_script_set_path_direction(void) {
         return;
     }
     if (gActorScriptArgument0 == 2) {
-        var_a0 = gActorScriptArgument2 ? gActorScriptArgument2 : gSpawnPathLengths[gActorCurrent->spawnIndex] - 1;
+        pointCount = gActorScriptArgument2 ? gActorScriptArgument2 : gSpawnPathLengths[gActorCurrent->spawnIndex] - 1;
         gActorCurrent->pathStep = -gActorCurrent->pathStep;
-        temp_v1 = gActorCurrent->pathStep;
-        var_a1 = gActorCurrent->pathPointIndex + temp_v1;
-        if (temp_v1 > 0) {
-            var_a1 += gActorScriptArgument3;
+        step = gActorCurrent->pathStep;
+        nextPoint = gActorCurrent->pathPointIndex + step;
+        if (step > 0) {
+            nextPoint += gActorScriptArgument3;
         } else {
-            var_a1 -= gActorScriptArgument3;
+            nextPoint -= gActorScriptArgument3;
         }
-        if (var_a1 >= (s32) var_a0) {
-            var_a1 -= var_a0;
-        } else if (var_a1 < 0) {
-            var_a1 += var_a0;
+        if (nextPoint >= (s32) pointCount) {
+            nextPoint -= pointCount;
+        } else if (nextPoint < 0) {
+            nextPoint += pointCount;
         }
-        gActorCurrent->pathPointIndex = (u8) var_a1;
+        gActorCurrent->pathPointIndex = (u8) nextPoint;
     }
 }
 /* Call context: math_heading: unique active declaration in the allowed source */
@@ -1878,8 +1882,8 @@ void actor_script_skip_by_heading(void) {
     }
 }
 
-u16 actor_script_get_pad_buttons(s32 arg0) {
-    return gControllerPads[arg0].button;
+u16 actor_script_get_pad_buttons(s32 controller) {
+    return gControllerPads[controller].button;
 }
 void actor_script_skip_if_buttons(void) {
     s32 flags;
@@ -1937,18 +1941,18 @@ void actor_script_skip_by_target_id(void) {
 void *actor_find_by_id(u8);
 
 void actor_script_attach_to_actor(void) {
-    void *temp_v0;
+    void *parent;
 
     if (gActorScriptArgument0 != 0) {
-        temp_v0 = actor_find_by_id(gActorScriptArgument0);
-        if (temp_v0 != 0) {
+        parent = actor_find_by_id(gActorScriptArgument0);
+        if (parent != 0) {
             if (gActorScriptArgument2 == 0) {
                 gActorCurrent->unk101 |= 4;
             }
             if (gActorScriptArgument3 != 0) {
                 gActorCurrent->unk101 |= 0x40;
             }
-            gActorCurrent->parentIndexPlusOne = ((s32) ((Actor *)temp_v0 - gActors)) + 1;
+            gActorCurrent->parentIndexPlusOne = ((s32) ((Actor *)parent - gActors)) + 1;
             gActorCurrent->parentJoint = (s32) gActorScriptArgument1;
         }
     } else {
@@ -2031,24 +2035,24 @@ void actor_script_clear_movement_control(void) {
 void actor_script_set_face_turn_time(void) {
     s32 previous;
     s32 current;
-    s32 var_a1;
-    s32 temp_lo;
+    s32 angleDifference;
+    s32 turnStep;
 
     previous = gActorCurrent->facingAngle;
     current = gActorCurrent->targetAngle;
-    var_a1 = current - previous;
-    if (var_a1 < 0) {
-        var_a1 = -var_a1;
+    angleDifference = current - previous;
+    if (angleDifference < 0) {
+        angleDifference = -angleDifference;
     }
-    if (var_a1 >= 0x8001) {
-        var_a1 += 0xFFFF0000;
+    if (angleDifference >= 0x8001) {
+        angleDifference += 0xFFFF0000;
     }
-    if (var_a1 < 0) {
-        var_a1 = -var_a1;
+    if (angleDifference < 0) {
+        angleDifference = -angleDifference;
     }
-    temp_lo = var_a1 / (s32) gActorScriptArgument0;
-    gActorCurrent->faceTurnStep = (u8) (temp_lo >> 8);
-    gActorCurrent->faceTurnStepLow = temp_lo & 0xFF;
+    turnStep = angleDifference / (s32) gActorScriptArgument0;
+    gActorCurrent->faceTurnStep = (u8) (turnStep >> 8);
+    gActorCurrent->faceTurnStepLow = turnStep & 0xFF;
 }
 void actor_script_set_sight_height_alt(void) {
     gActorCurrent->sightHeight = gActorScriptArgument0;
@@ -2077,11 +2081,11 @@ void actor_fade(Actor *, u8, u8, u8, u8);
 s32 actor_find_script_command(s32, s32);
 
 void actor_script_control_child(void) {
-    Actor *sp24;
-    s32 sp20;
+    Actor *savedActor;
+    s32 savedIndex;
 
-    sp24 = gActorCurrent;
-    sp20 = (s32) gDebugActorIndex;
+    savedActor = gActorCurrent;
+    savedIndex = (s32) gDebugActorIndex;
     gActorCurrent = actor_find_child(gActorCurrent, 0);
     gDebugActorIndex = (u8) ((s32) ((u8 *) gActorCurrent - (u8 *) gActors) / 812);
     if (gActorCurrent != 0) {
@@ -2092,13 +2096,13 @@ void actor_script_control_child(void) {
         case 1:
             gActorCurrent->scriptKey = gActorScriptArgument1;
         case 2:
-            gActorCurrent->scriptCommand = (struct216 *)actor_find_script_command(0, gActorScriptArgument1);
+            gActorCurrent->scriptCommand = (ActorScriptCommand *)actor_find_script_command(0, gActorScriptArgument1);
             gActorCurrent->scriptTimer = 0;
             break;
         }
     }
-    gDebugActorIndex = (u8) sp20;
-    gActorCurrent = sp24;
+    gDebugActorIndex = (u8) savedIndex;
+    gActorCurrent = savedActor;
 }
 void actor_script_set_disable_jump(void) {
     gActorCurrent->disable_jump = gActorScriptArgument0;
@@ -2109,18 +2113,18 @@ void actor_set_collision_radius(void *, f32);
 void actor_set_collision_half_height(void *, f32);
 
 void actor_script_set_collision_size(void) {
-    s16 temp_v1;
+    s16 size;
 
-    temp_v1 = (gActorScriptArgument1 << 8) | gActorScriptArgument0;
+    size = (gActorScriptArgument1 << 8) | gActorScriptArgument0;
     if (gActorScriptArgument3 == 2) {
-        gActorCurrent->collisionCenterY = (s16) (s32) ((f32) temp_v1 * gActorCurrent->y_scale);
+        gActorCurrent->collisionCenterY = (s16) (s32) ((f32) size * gActorCurrent->y_scale);
         return;
     }
     if (gActorScriptArgument3 == 1) {
-        actor_set_collision_half_height(gActorCurrent, (f32) temp_v1);
+        actor_set_collision_half_height(gActorCurrent, (f32) size);
         return;
     }
-    actor_set_collision_radius(gActorCurrent, (f32) temp_v1);
+    actor_set_collision_radius(gActorCurrent, (f32) size);
 }
 /* Call context: actor_event_play_channel1: unique active project prototype */
 /* Call context: actor_event_resolve_sound: unique active project prototype */
@@ -2238,14 +2242,14 @@ void actor_script_skip_by_available_action(void) {
     }
 }
 void actor_script_press_b(void) {
-    GameA28B0NestedState *extension;
+    ActorScriptExtension *extension;
 
     if ((gActorCurrent->disable_run == 0) && (gActorCurrent->heightAboveGround == 0.0f)) {
         if (gActorCurrent->extension->currentAction != 0) {
             gActorScriptArgument0 ^= 1;
         }
         if (gActorScriptArgument0 != 0) {
-            extension = (GameA28B0NestedState *)gActorCurrent->extension;
+            extension = (ActorScriptExtension *)gActorCurrent->extension;
             ((ActorExtension *)extension)->pressedButtons = (u16) (((ActorExtension *)extension)->pressedButtons | 0x4000);
             gActorCurrent->extension->pressedButtonsTicks = 0;
         }
@@ -2261,15 +2265,15 @@ void actor_script_wait_until_ready(void) {
     }
 }
 void actor_script_press_buttons(void) {
-    s32 temp_t9;
+    s32 buttons;
 
-    temp_t9 = ((gActorScriptArgument0 << 8) | gActorScriptArgument1) & 0xFFFF;
+    buttons = ((gActorScriptArgument0 << 8) | gActorScriptArgument1) & 0xFFFF;
     if (gActorScriptArgument3 != 0) {
-        gActorCurrent->extension->pressedButtons = temp_t9;
+        gActorCurrent->extension->pressedButtons = buttons;
         gActorCurrent->extension->pressedButtonsTicks = gActorScriptArgument2;
         return;
     }
-    gActorCurrent->extension->heldButtons = temp_t9;
+    gActorCurrent->extension->heldButtons = buttons;
     gActorCurrent->extension->heldButtonsTicks = gActorScriptArgument2;
 }
 void actor_script_zigzag(void) {
@@ -2277,32 +2281,32 @@ void actor_script_zigzag(void) {
     gActorCurrent->moveMode = 0x11;
 }
 void actor_script_skip_by_target_down(void) {
-    Actor *temp_v0;
+    Actor *target;
 
-    temp_v0 = &gActors[gActorCurrent->scriptTarget];
-    if ((temp_v0->stunned != 0) || (temp_v0->health == 0)) {
+    target = &gActors[gActorCurrent->scriptTarget];
+    if ((target->stunned != 0) || (target->health == 0)) {
         gActorScriptArgument1 ^= 1;
     }
     if (gActorScriptArgument1 != 0) {
         actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
-typedef void (*GameA28B0Callback)(s32);
+typedef void (*ActorScriptCallback)(s32);
 
 void actor_script_run_callback(void) {
-    Actor *saved_state;
-    s32 saved_index;
+    Actor *savedActor;
+    s32 savedIndex;
     u8 selector;
-    GameA28B0Callback callback;
+    ActorScriptCallback callback;
 
     selector = gActorScriptArgument0;
     callback = gActorCallbacks[selector];
     if (callback != 0) {
-        saved_state = gActorCurrent;
-        saved_index = gDebugActorIndex;
+        savedActor = gActorCurrent;
+        savedIndex = gDebugActorIndex;
         callback(selector);
-        gActorCurrent = saved_state;
-        gDebugActorIndex = saved_index;
+        gActorCurrent = savedActor;
+        gDebugActorIndex = savedIndex;
     }
 }
 void actor_script_skip_if_computer_player(void) {
@@ -2316,15 +2320,15 @@ void actor_script_set_float_weight(void) {
     gActorCurrent->floatWeight = gActorScriptArgument0;
 }
 void actor_script_skip_by_path_point_value(void) {
-    Actor *var_v1;
+    Actor *actor;
     s32 parentIndexPlusOne;
 
     parentIndexPlusOne = gActorCurrent->parentIndexPlusOne;
-    var_v1 = gActorCurrent;
+    actor = gActorCurrent;
     if (parentIndexPlusOne != 0) {
-        var_v1 = (Actor *) ((parentIndexPlusOne * 0x32C - 0x32C) + (u8 *)gActors);
+        actor = (Actor *) ((parentIndexPlusOne * 0x32C - 0x32C) + (u8 *)gActors);
     }
-    if (gActorScriptArgument1 == gSpawnPaths[var_v1->spawnIndex][var_v1->pathPointIndex + gActorScriptArgument3].unk_6) {
+    if (gActorScriptArgument1 == gSpawnPaths[actor->spawnIndex][actor->pathPointIndex + gActorScriptArgument3].unk_6) {
         gActorScriptArgument2 ^= 1;
     }
     if (gActorScriptArgument2 != 0) {
@@ -2353,7 +2357,7 @@ void actor_script_set_impact_sound(void) {
 void actor_script_noop_108(void) {
 }
 typedef struct ActorScriptEntry {
-    u8 *value;
+    u8 *bytecode;
     u8 key;
     u8 unk_5[3];
 } ActorScriptEntry;
@@ -2374,20 +2378,20 @@ s32 actor_find_script_command(s32 arg0, s32 scriptKey) {
         return (s32)gActorDefaultScript;
     }
     for (index = 0; scriptKey != entries[index].key; index++) {
-        if (entries[index].value == 0) {
+        if (entries[index].bytecode == 0) {
             index = 0;
             entries = gActorFallbackScriptEntries;
             while (scriptKey != entries[index].key) {
-                if (entries[index].value == 0) {
+                if (entries[index].bytecode == 0) {
                     for (;;) {
                     }
                 }
                 index++;
             }
-            return (s32)entries[index].value;
+            return (s32)entries[index].bytecode;
         }
     }
-    return (s32)entries[index].value;
+    return (s32)entries[index].bytecode;
 }
 
 typedef struct ActorScriptState {
@@ -2511,7 +2515,7 @@ void (*gActorScriptCommands[])(void) = {
     actor_script_hide_parts, actor_script_attach_to_actor, actor_script_choose_path_node, actor_script_skip_at_goal_node,
     actor_script_set_hidden, actor_script_run_callback,
 };
-/* Key 1 and 0xFA both select the script gActorDefaultScript; a NULL value ends the table. */
+/* Key 1 and 0xFA both select the script gActorDefaultScript; a NULL bytecode pointer ends the table. */
 ActorScriptEntry gActorFallbackScriptEntries[] = {
     { (u8 *)gActorDefaultScript, 1 },
     { (u8 *)gActorDefaultScript, 0xFA },

@@ -14,13 +14,13 @@ void matrix_transform_offset(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 f32 random_fraction(void);
 
-typedef struct Game1C02A0Payload {
+typedef struct SideDustPayload {
     EffectOwner owner;
     f32 pending;            // particles to make
-} Game1C02A0Payload;
+} SideDustPayload;
 
-void actor_side_dust_update(TimedEffect *arg0) {
-    Game1C02A0Payload *data;
+void actor_side_dust_update(TimedEffect *effect) {
+    SideDustPayload *data;
     SpriteEffectParams packet;
     Actor *owner;
     f32 factor;
@@ -30,7 +30,7 @@ void actor_side_dust_update(TimedEffect *arg0) {
     s16 angle;
     s16 base;
 
-    data = (Game1C02A0Payload *)(arg0 + 1);
+    data = (SideDustPayload *)(effect + 1);
     data->pending += (792.0f + random_fraction() * 1202.0f) * 0.001f * gFrameTimeStep;
     if (data->pending > 1.0f) {
         owner = *(Actor **)data;
@@ -89,7 +89,7 @@ void actor_side_dust_update(TimedEffect *arg0) {
                 if (random_u32() & 1) {
                     packet.flags |= 0x80;
                 }
-                spawned = sprite_effect_create(&packet, 1, 4, arg0->eventKey, arg0->link.group);
+                spawned = sprite_effect_create(&packet, 1, 4, effect->eventKey, effect->link.group);
                 if (spawned != NULL) {
                     memcpy(spawned + 1, &factor, 4);
                 }

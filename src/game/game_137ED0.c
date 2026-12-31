@@ -13,13 +13,13 @@ void level_frontend_update(s32 arg0) {
 /* Call context: placed_object_play_sound: unique active declaration in the allowed source */
 void placed_object_play_sound(s32, s32, s32, s16, s32, s32);
 
-typedef struct Game137ED0Clock {
+typedef struct FrontEndClockHands {
     u8 unk_0[0x8];
     f32 minuteAngle;
     u8 unk_C[0x3C - 0xC];
     s32 time;
     u8 unk_40[0x68 - 0x40];
-    f32 unk_68;
+    f32 minuteSpinZ;
     u8 unk_6C[0x7C - 0x6C];
     s32 chimes;
     s32 lastChimeSecond;
@@ -27,10 +27,10 @@ typedef struct Game137ED0Clock {
     u8 unk_88[0xA8 - 0x88];
     f32 hourAngle;
     u8 unk_AC[0x108 - 0xAC];
-    f32 unk_108;
-} Game137ED0Clock;
+    f32 hourSpinZ;
+} FrontEndClockHands;
 
-void placed_object_update_frontend_clock(Game137ED0Clock *clock) {
+void placed_object_update_frontend_clock(FrontEndClockHands *clock) {
     s32 lastMinute;
     s32 minute;
     s32 seconds;
@@ -80,8 +80,8 @@ void placed_object_update_frontend_clock(Game137ED0Clock *clock) {
         clock->chimes -= 1;
         placed_object_play_sound((s32)clock, 0x4CC, 0x7FFF, 0xC8, 0x3E8, 0xC);
     }
-    clock->unk_68 = 5.0f;
-    clock->unk_108 = 5.0f;
+    clock->minuteSpinZ = 5.0f;
+    clock->hourSpinZ = 5.0f;
     clock->minuteAngle = -((f32)minute * 6.0f);
     clock->hourAngle = -angle;
 }

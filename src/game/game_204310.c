@@ -90,7 +90,7 @@ void effect_follow_owner_event(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4
 void caption_follow_owner_event(void *caption, EffectEvent *event, u8 code) {
     s32 state;
 
-    state = (s32)((GameFD1D0TextCursor *)((TimedEffect *)caption + 1))->state;
+    state = (s32)((CaptionTextCursor *)((TimedEffect *)caption + 1))->state;
     effect_follow_owner_event(event, (s32) code, state, state + 4, (s32) caption);
 }
 s32 model_effect_bind_texture(s32, u16, u8, s32);

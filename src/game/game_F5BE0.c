@@ -13,7 +13,7 @@ void *thrown_sprite_create(void *, s32, s32, f32, f32, f32, f32, f32, f32, f32, 
 
 s32 attachment_throw_sprite(ActorAttachment *attachment, Actor *actor) {
     s32 kind;
-    struct197 *state;
+    AnimationPlayback *state;
     s32 base;
     u8 flag;
     Actor *object;

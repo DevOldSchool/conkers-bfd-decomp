@@ -876,8 +876,8 @@ LightEffect *light_effect_create_flicker_22(PointLight *light, u8 arg1, s32 grou
     return result;
 }
 
-void ambient_light_create_pulse(s32 arg0) {
-    TimedEffect *temp_v0;
+void ambient_light_create_pulse(s32 slot) {
+    TimedEffect *effect;
     struct {
         f32 values[8];
     } payload;
@@ -890,9 +890,9 @@ void ambient_light_create_pulse(s32 arg0) {
     payload.values[0] = 42.5f;
     payload.values[3] = 37.5f;
     payload.values[7] = 0.0761f;
-    temp_v0 = timer_callback_object_create(0x12C, -1, 0x1E, -1, 0, 0, 0x20, 0xFF, 1);
-    if (temp_v0 != 0) {
-        memcpy(temp_v0 + 1, payload.values, 0x20);
+    effect = timer_callback_object_create(0x12C, -1, 0x1E, -1, 0, 0, 0x20, 0xFF, 1);
+    if (effect != 0) {
+        memcpy(effect + 1, payload.values, 0x20);
     }
 }
 f32 sinf(f32);

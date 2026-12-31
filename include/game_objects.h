@@ -212,7 +212,7 @@ typedef struct AttachmentPlacement {
 
 /* Skinned model of an ActorAttachment, 0x3F8 bytes; attached_model_create allocates it. */
 typedef struct AttachedModel {
-    struct197 animation;
+    AnimationPlayback animation;
     f32 *parentMatrix[2];  // one per frame, in both arrays
     f32 (*matrices[2])[4][4];
     /* 0x3F0 */ s32 joints;  // jointCount entries of 16 bytes
@@ -896,33 +896,33 @@ typedef struct AttachmentSetEntry {
  * switch to, and the sets loaded with an actor. From src/game/game_83300.c, which reads them. */
 typedef struct {
     u8 action;
-    u8 pad1[3];
+    u8 unk_1[3];
     s32 sound;
     u8 handler;
     u8 length;
     u8 width;
-    u8 padB;
+    u8 unk_B;
     s16 height;
     u8 reach;
-    u8 flags;
+    u8 damageAndFlags;
     u8 angle;
-    u8 pad11[3];
+    u8 unk_11[3];
     f32 forward;
     f32 lift;
-    f32 side;
-    u8 field_20;
-    u8 pad21;
-    u8 field_22;
-    u8 pad23;
+    f32 gravity;
+    u8 reactionParam;      // speed adjustment in stun and script key in impact handler 13
+    u8 unk_21;
+    u8 immunityOverride;   // bit 7 sets immune to the low six bits
+    u8 unk_23;
     u16 traits;
-    u8 pad26[2];
-} Game83300Move;
+    u8 unk_26[2];
+} ActorMove;
 
 /* What stands before the animation routes of a model (gModelAnimationRoutes). */
 typedef struct ModelRouteHeader {
     void *entries;  // ActorScriptEntry entries, NULL for none
-    Game83300Move *moves;  // the model's moves, NULL for none; actor_get_moves returns it
-    void *records;  // Game83300AnimationRecord entries, NULL for none
+    ActorMove *moves;  // the model's moves, NULL for none; actor_get_moves returns it
+    void *records;  // ActorActionRecord entries, NULL for none
     s32 recordsSize;  // in bytes
 } ModelRouteHeader;
 

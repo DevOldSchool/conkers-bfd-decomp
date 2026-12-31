@@ -9,15 +9,15 @@
 
 void *memcpy(void *, const void *, u32);
 
-void zone_ambient_start_bright_red_flicker(s32 arg0) {
-    f32 sp34[3];
-    TimedEffect *temp_v0;
+void zone_ambient_start_bright_red_flicker(s32 slot) {
+    f32 parameters[3];
+    TimedEffect *effect;
 
-    sp34[0] = 50.0f;
-    sp34[1] = 50.0f;
-    sp34[2] = 0.0f;
-    temp_v0 = timer_callback_object_create(0x12C, -1, 0x47, -1, 0, 0, 0xC, 0xFF, 1);
-    if (temp_v0 != 0) {
-        memcpy(temp_v0 + 1, sp34, 0xC);
+    parameters[0] = 50.0f;
+    parameters[1] = 50.0f;
+    parameters[2] = 0.0f;
+    effect = timer_callback_object_create(0x12C, -1, 0x47, -1, 0, 0, 0xC, 0xFF, 1);
+    if (effect != 0) {
+        memcpy(effect + 1, parameters, 0xC);
     }
 }
