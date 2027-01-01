@@ -668,7 +668,7 @@ GameCommand *model_7b_append_joint_angles(GameCommand *commands, s32 actorIndex)
     s32 value;
     s32 i;
 
-    if (*(u16 *)((u8 *)&gFirstActorAnimationId + actorIndex * 0x32C) == 0x21) {
+    if (gActors[actorIndex].animationId.uh == 0x21) {
         decreasing = 1;
     } else {
         decreasing = 0;

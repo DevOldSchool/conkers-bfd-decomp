@@ -103,7 +103,7 @@ void actor_check_chain_suppression(JointChainPose *actor) {
 s32 actor_chain_is_enabled(s32 actorIndex, ActorJointChain *chain) {
     s32 poseFlags;
 
-    poseFlags = *(u8 *)((u8 *)&gFirstActorPoseFlags + (actorIndex * 0x32C));
+    poseFlags = gActors[actorIndex].poseFlags;
     if (poseFlags & 2) {
         chain->blendTicks = 0;
         return 0;

@@ -8,16 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-typedef struct GameFC5F0Surface {
-    f32 height;
-    s16 vertices[9];
-    u8 pad16[2];
-    s32 value18;
-    u8 flags, kind, pad1E[2];
-    void *object;
-} GameFC5F0Surface;
-
-void collision_get_actor_ground(GameFC5F0Surface *, void *);
+void collision_get_actor_ground(CollisionSurfaceHit *, void *);
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
@@ -32,13 +23,13 @@ void actor_body_drops_update(u8 *arg0) {
     Actor *owner;
     Vec3f origin;
     f32 radius;
-    GameFC5F0Surface surface;
+    CollisionSurfaceHit surface;
     f32 upper, lower;
     Vec3f position, direction;
     GameFC5F0Payload *state;
 
-    owner = ((GameFC5F0Payload *)((TimedEffect *)arg0 + 1))->owner.actor;
     state = (GameFC5F0Payload *)((TimedEffect *)arg0 + 1);
+    owner = state->owner.actor;
     if (owner->interaction_state == 0 || owner->unique_id != state->owner.actorKey) {
         ((TimedEffect *)arg0)->timer = -1;
         return;
@@ -59,7 +50,8 @@ void actor_body_drops_update(u8 *arg0) {
             liquid_drop_create(&position.x, &direction.x, 5, random_fraction() * 0.286f + -0.78700006f,
                            (random_u32() % 21U) + 0x1E, (random_u32() % 156U) + 0x64,
                            random_fraction() * 50.0f + 48.0f, 1, 1.0f, 1.0f,
-                           0, &surface, 1, 0, arg0[0xC], arg0[1]);
+                           0, &surface, 1, 0, ((TimedEffect *)arg0)->eventKey,
+                           ((TimedEffect *)arg0)->link.group);
             state->pending -= 1.0f;
         }
     }

@@ -9,10 +9,10 @@
 
 s32 action_has_dialogue(s32);
 
-void player_set_context_action(u8 *actor, Zone *zone, s32 slot, s32 action, s32 arg4) {
+void player_set_context_action(Actor *actor, Zone *zone, s32 slot, s32 action, s32 arg4) {
     ActorExtension *extension;
 
-    if ((actor != 0) && (((Actor *)actor)->interaction_state != 0) && (((Actor *)actor)->playerIndex != 0xFF)) {
+    if ((actor != 0) && (actor->interaction_state != 0) && (actor->playerIndex != 0xFF)) {
         if ((action == 0x2B) || (action == 0x2C)) {
             gActionDialogueId = action;
             gActionDialogueZone = zone;
@@ -26,15 +26,15 @@ void player_set_context_action(u8 *actor, Zone *zone, s32 slot, s32 action, s32 
             }
         }
         if (slot == 0) {
-            extension = ((Actor *)actor)->extension;
+            extension = actor->extension;
             if (!(extension->contextA & 0x80)) {
                 extension->contextA = action;
             }
         } else {
-            extension = ((Actor *)actor)->extension;
+            extension = actor->extension;
             if (!(extension->availableAction & 0x80)) {
                 extension->availableAction = action;
-                ((Actor *)actor)->extension->contextZoneIndex = zone - gZones;
+                actor->extension->contextZoneIndex = zone - gZones;
             }
         }
     }
@@ -45,30 +45,24 @@ void player_force_context_action(s32 actorIndex, s32 slot, s32 action, s32 arg3)
         action |= 0x80;
     }
     if (slot == 0) {
-        (*(ActorExtension **)((u8 *)&gFirstActorExtension + actorIndex * 0x32C))->contextA = action;
+        gActors[actorIndex].extension->contextA = action;
         return;
     }
-    (*(ActorExtension **)((u8 *)&gFirstActorExtension + actorIndex * 0x32C))->availableAction = action;
+    gActors[actorIndex].extension->availableAction = action;
 }
-typedef struct PlayerContextActions {
-    u8 unk_0[0x74];
-    u8 contextA;
-    u8 availableAction;
-} PlayerContextActions;
-
 void player_clear_zone_actions(s32 actorIndex) {
     Actor *actor;
-    PlayerContextActions *actions;
+    ActorExtension *actions;
     u8 contextA;
     u8 availableAction;
 
     actor = &gActors[actorIndex];
-    actions = (PlayerContextActions *)actor->extension;
+    actions = actor->extension;
     contextA = actions->contextA;
     if ((contextA != 0) && !(contextA & 0x80)) {
         actions->contextA = 0;
     }
-    actions = (PlayerContextActions *)actor->extension;
+    actions = actor->extension;
     availableAction = actions->availableAction;
     if ((availableAction != 0) && !(availableAction & 0x80)) {
         actions->availableAction = 0;

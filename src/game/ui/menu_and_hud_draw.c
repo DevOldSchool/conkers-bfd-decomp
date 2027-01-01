@@ -83,12 +83,6 @@ u8 gHudDigitRows[4] = { 0, 8, 16, 0 };
 s32 gHudDigitTextureIds[10] = { 0x8B2, 0x890, 0x8AB, 0x8A8, 0x882, 0x881, 0x8A2, 0x8A1, 0x880, 0x88F };
 HudDecimalPowers gHudDigitPowers = { { 1, 10, 100, 1000, 10000, 100000, 1000000 } };
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
-#undef MIN
-#define MIN(a, b) (((a) < (b)) ? (a) : (b))
-#undef MAX
-#define MAX(a, b) (((a) > (b)) ? (a) : (b))
-
 HudCommand *menu_draw_fade(HudCommand *);
 
 void *menu_draw(void *gdl) {
@@ -170,7 +164,7 @@ HudCommand *hud_draw_texture_rect(HudCommand *gdl, s32 xl, s32 yl, s32 xh, s32 y
         dsdx /= sx;
         dtdy /= sy;
     }
-    { HudCommand *command = gdl++; command->w0 = (_SHIFTL(0xE4, 24, 8) | _SHIFTL(MAX((s16)(xh), 0), 12, 12) | _SHIFTL(MAX((s16)(yh), 0), 0, 12)); command->w1 = (_SHIFTL((tile), 24, 3) | _SHIFTL(MAX((s16)(xl), 0), 12, 12) | _SHIFTL(MAX((s16)(yl), 0), 0, 12)); { HudCommand *command = gdl++; command->w0 = _SHIFTL(0xE1, 24, 8); command->w1 = (u32)((_SHIFTL(((sStart) - (((s16)(xl) < 0) ? (((s16)(dsdx) < 0) ? (MAX((((s16)(xl) * (s16)(dsdx)) >> 7), 0)) : (MIN((((s16)(xl) * (s16)(dsdx)) >> 7), 0))) : 0)), 16, 16) | _SHIFTL(((tStart) - (((yl) < 0) ? (((s16)(dtdy) < 0) ? (MAX((((s16)(yl) * (s16)(dtdy)) >> 7), 0)) : (MIN((((s16)(yl) * (s16)(dtdy)) >> 7), 0))) : 0)), 0, 16))); } { HudCommand *command = gdl++; command->w0 = _SHIFTL(0xF1, 24, 8); command->w1 = (u32)((_SHIFTL((dsdx), 16, 16) | _SHIFTL((dtdy), 0, 16))); } }
+    gSPScisTextureRectangle(gdl++, xl, yl, xh, yh, tile, sStart, tStart, dsdx, dtdy);
     return gdl;
 }
 
@@ -715,7 +709,7 @@ HudCommand *hud_draw_result_table(HudCommand *gdl, s32 baseY, s32 opacity, s32 p
                 gdl = hud_draw_texture_rect(gdl, (x + 8) << 2, (y - 2) << 2, (x + 0x18) << 2, (y + 0xE) << 2,
                                             0, (frame & 1) << 9, (frame >> 1) << 9, 0x400, 0x400);
                 if (paused != 0) {
-                    total = (*(ActorExtension **)((u8 *)&gFirstActorExtension + i * 0x32C))->attackCount;
+                    total = gActors[i].extension->attackCount;
                 } else {
                     total = gMenuState->players[i].attackCount;
                 }
@@ -757,8 +751,7 @@ HudCommand *hud_draw_result_table(HudCommand *gdl, s32 baseY, s32 opacity, s32 p
         }
     }
     if (gMatchHudFlags & 0x6340) {
-        // RULE-EXCEPTION: layout, splitting the statement changes the bytes
-        { HudCommand *command = gdl++; command->w0 = 0xDE000000; command->w1 = (u32)gHudDrawSetup; }
+        gSPDisplayList(gdl++, gHudDrawSetup);
         gDPSetCombine(gdl++, 0x12FE25, 0xFFFFF3F9);
         gdl = hud_draw_team_scores(gdl, 0x320, teams);
     }
@@ -878,7 +871,7 @@ HudCommand *hud_draw(HudCommand *gdl) {
     if (gHudFade >= 0x100) {
         gHudFade = 0xFF;
     }
-    { HudCommand *command = gdl++; command->w0 = 0xDE000000; command->w1 = (u32)gHudDrawSetup; }
+    gSPDisplayList(gdl++, gHudDrawSetup);
     gDPSetEnvColor(gdl++, 255, 255, 255, gHudFade);
     gHudImage.image.id = (u32)gPauseHeadingFirstId;
     {
@@ -939,7 +932,7 @@ HudCommand *hud_draw(HudCommand *gdl) {
             gPauseScoreModel = ui_model_create(0xA4, 0x17, 0, 1.0f);
             gPauseLivesModel = ui_model_create(0xA2, 8, 0, 1.0f);
         }
-        { HudCommand *command = gdl++; command->w0 = 0xD9FFFFFF; command->w1 = 0x220404; }
+        gSPSetGeometryMode(gdl++, G_SHADE | G_CULL_BACK | G_LIGHTING | G_SHADING_SMOOTH);
         gDPSetEnvColor(gdl++, 255, 255, 255, 255);
         gdl = hud_draw_health(gdl, 1);
         guOrtho(gHudProjection, -(gViews->width * 0.5f), gViews->width * 0.5f, -(gViews->height * 0.5f), gViews->height * 0.5f, 1.0f, 20000.0f, 1.0f);
@@ -958,7 +951,7 @@ HudCommand *hud_draw(HudCommand *gdl) {
         if (gPauseLivesModel != NULL && showTimer != 0) {
             gdl = (HudCommand *)ui_model_draw((Gfx *)gdl, gPauseLivesModel, 70.0f, 80.0f, 0.3f);
         }
-        { HudCommand *command = gdl++; command->w0 = 0xDE000000; command->w1 = (u32)gHudDrawSetup; }
+        gSPDisplayList(gdl++, gHudDrawSetup);
         gDPSetOtherMode(gdl++, 0x2C3F, 0x504244);
         if (showTimer != 0) {
             s32 timer = player_get_stat(0, 3);
@@ -1066,15 +1059,16 @@ HudCommand *menu_draw_boot_logos(HudCommand *arg0) {
     if (alpha >= 0x100) {
         alpha = 0xFF;
     }
-    { HudCommand *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { HudCommand *command = arg0++; command->w0 = 0xEF082C3F; command->w1 = 0x504340; }
-    { HudCommand *command = arg0++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFEFB7D; }
-    { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = 0xFF; }
+    gDPPipeSync(arg0++);
+    gDPSetOtherMode(arg0++, 0x082C3F, 0x504340);
+    gDPSetCombineLERP(arg0++, 0, 0, 0, ENVIRONMENT, 0, 0, 0, ENVIRONMENT,
+                      0, 0, 0, ENVIRONMENT, 0, 0, 0, ENVIRONMENT);
+    gDPSetEnvColor(arg0++, 0, 0, 0, 255);
     arg0 = render_fill_rect(arg0, 0, 0, gScreenWidth, gScreenHeight);
     if (osTvType == 0) {
         return arg0;
     }
-    { HudCommand *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)gHudDrawSetup; }
+    gSPDisplayList(arg0++, gHudDrawSetup);
     if (gMenuTicks < 0xF0) {
         f32 scale;
         alpha = 0xFF - ((gMenuTicks - 0xB4) << 3);
@@ -1107,11 +1101,11 @@ HudCommand *menu_draw_boot_logos(HudCommand *arg0) {
                 alpha = 0xFF;
             }
         }
-        { HudCommand *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-        { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha >> 2, 0, 8); }
+        gDPPipeSync(arg0++);
+        gDPSetEnvColor(arg0++, 255, 255, 255, alpha >> 2);
         arg0 = image_draw_blocks(arg0, &gBootMainImage, 0x92, 0x67, 5, 6, 1.0f, 0);
-        { HudCommand *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-        { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha, 0, 8); }
+        gDPPipeSync(arg0++);
+        gDPSetEnvColor(arg0++, 255, 255, 255, alpha);
         arg0 = image_draw_blocks(arg0, &gBootTopImage, 0x92, 0x1C, 2, 1, 1.0f, 0);
         hud_set_primary_rgba(0xFF, 0xFF, 0xFF, alpha);
         hud_queue_layout_at(0x94, 0x9D, 1, gMenuTexts[0x204 / 4]);
@@ -1129,8 +1123,8 @@ HudCommand *menu_draw_boot_logos(HudCommand *arg0) {
         hud_queue_layout_at(0x94, 0x7D, 1, gMenuTexts[0x230 / 4]);
         hud_queue_layout_at(0x94, 0x87, 1, gMenuTexts[0x234 / 4]);
         hud_set_layout_scale(1.0f);
-        { HudCommand *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-        { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha, 0, 8); }
+        gDPPipeSync(arg0++);
+        gDPSetEnvColor(arg0++, 255, 255, 255, alpha);
         gHudImage.image.id = (u32)gBootRareLogoId;
         gHudImage.width = 0x10;
         gHudImage.height = 0x10;
@@ -1152,7 +1146,7 @@ HudCommand *menu_draw_boot_logos(HudCommand *arg0) {
                 alpha = 0xFF;
             }
         }
-        { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(0, 16, 8) | _SHIFTL(0, 8, 8) | _SHIFTL(alpha, 0, 8); }
+        gDPSetEnvColor(arg0++, 255, 0, 0, alpha);
         gHudImage.format = 4;
         gHudImage.size = 1;
         gHudImage.image.id = (u32)gBootNintendoLogoFirstId;
@@ -1190,7 +1184,7 @@ HudCommand *menu_draw_demo(HudCommand *arg0) {
     s32 alpha;
 
     if (gLevel == LEVEL_WFRONTEND_TABLE) return arg0;
-    { HudCommand *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)gHudDrawSetup; }
+    gSPDisplayList(arg0++, gHudDrawSetup);
     alpha = gMenuTicks;
     if (alpha >= 301) {
         alpha = 428 - alpha;
@@ -1201,13 +1195,14 @@ HudCommand *menu_draw_demo(HudCommand *arg0) {
         if (alpha >= 256) alpha = 255;
     }
     if (alpha != 0) {
-        { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha, 0, 8); }
+        gDPSetEnvColor(arg0++, 255, 255, 255, alpha);
         arg0 = image_draw_blocks(arg0, &gBootMainImage, 146, 99, 5, 6, 1.0f, 0);
     }
-    { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(255, 0, 8); }
+    gDPSetEnvColor(arg0++, 255, 255, 255, 255);
     arg0 = image_draw_blocks(arg0, &gDemoBottomColorImage, 146, 203, 5, 2, 1.0f, 0);
-    { HudCommand *command = arg0++; command->w0 = 0xFCFFD3FF; command->w1 = 0xFFA6FF7F; }
-    { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(0x20, 24, 8) | _SHIFTL(0xFF, 16, 8) | _SHIFTL(0x20, 8, 8) | _SHIFTL(gMenuPulse, 0, 8); }
+    gDPSetCombineLERP(arg0++, 0, 0, 0, ENVIRONMENT, ENVIRONMENT, 0, TEXEL0, 0,
+                      0, 0, 0, ENVIRONMENT, ENVIRONMENT, 0, TEXEL0, 0);
+    gDPSetEnvColor(arg0++, 0x20, 0xFF, 0x20, gMenuPulse);
     arg0 = sprite_draw_end(image_draw_blocks(arg0, &gDemoBottomIntensityImage, 146, 203, 5, 2, 1.0f, 0));
     alpha = 490 - gDemoFrame;
     if (alpha < 0) alpha = 0;
@@ -1237,7 +1232,7 @@ HudCommand *menu_draw_title(HudCommand *arg0) {
         alpha = 0xFF;
     }
     fade = alpha;
-    { HudCommand *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)gHudDrawSetup; }
+    gSPDisplayList(arg0++, gHudDrawSetup);
     if (gMenuState->mode == 1) {
         return menu_draw_join(arg0);
     }
@@ -1261,8 +1256,8 @@ HudCommand *menu_draw_title(HudCommand *arg0) {
                     alpha = 0xFF;
                 }
             }
-            { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0xFF, 16, 8) | _SHIFTL(0xFF, 8, 8) | _SHIFTL(alpha, 0, 8); }
-            { HudCommand *command = arg0++; command->w0 = 0xEF002C3F; command->w1 = 0x504244; }
+            gDPSetEnvColor(arg0++, 0xFF, 0xFF, 0xFF, alpha);
+            gDPSetOtherMode(arg0++, 0x2C3F, 0x504244);
             gHudImage.image.id = gTitlePageImages[gMenuState->page];
             arg0 = image_draw_blocks(arg0, &gHudImage, 0x94, 0x1E, 3, 1, 1.0f, 0);
         }
@@ -1318,7 +1313,7 @@ HudCommand *menu_draw_join(HudCommand *gdl) {
     alpha = (s32)((gMenuState->turn - 0.5f) * 512.0f);
     if (alpha < 0) alpha = -alpha;
     if (alpha >= 0x100) alpha = 0xFF;
-    { HudCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+    gDPPipeSync(gdl++);
     if (gMenuState->travel == 0.0f && gMenuState->travelSpeed == 0.0f) {
         sJoinImagePage = gMenuState->page;
     } else if (gMenuState->page == 0 && gMenuState->travelSpeed < 0.0f) {
@@ -1338,7 +1333,7 @@ HudCommand *menu_draw_join(HudCommand *gdl) {
     }
     if (gMenuState->drawnSetupScreen != 3) {
         if (fade > 0 && gMatchPageImages[sJoinImagePage] != NULL) {
-            { HudCommand *command = gdl++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(fade, 0, 8); }
+            gDPSetEnvColor(gdl++, 255, 255, 255, fade);
             width = 2;
             if (sJoinImagePage == 4) {
                 scale = 0.8f;
@@ -1353,8 +1348,8 @@ HudCommand *menu_draw_join(HudCommand *gdl) {
         }
         fade = 0xFF - (s32)(gMenuState->travel * 300.0f);
         if (fade > 0) {
-            { HudCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-            { HudCommand *command = gdl++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(fade, 0, 8); }
+            gDPPipeSync(gdl++);
+            gDPSetEnvColor(gdl++, 255, 255, 255, fade);
             gHudImage.image.id = (u32)gJoinMultiFirstId;
             gdl = image_draw_blocks(gdl, &gHudImage, 0x94, 0x1E, 3, 1, 1.0f, 0);
         }
@@ -1378,8 +1373,8 @@ HudCommand *menu_draw_join(HudCommand *gdl) {
                 nextY = 0x7E - (s32)(cosf(angle) * 52.0f);
                 if (prevY < nextY) {
                     rows = nextY - prevY;
-                    { HudCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-                    { HudCommand *command = gdl++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(shade, 0, 8); }
+                    gDPPipeSync(gdl++);
+                    gDPSetEnvColor(gdl++, 255, 255, 255, shade);
                     centerY = (rows >> 1) + prevY;
                     scale = rows * 0.03125f;
                     gHudImage.image.id = gMatchRuleImages[slot];
@@ -1391,7 +1386,7 @@ HudCommand *menu_draw_join(HudCommand *gdl) {
                         alpha = glow + glow + glow + 0x3F;
                         glow = (shade * alpha) >> 8;
                         if (glow >= 0x100) glow = 0xFF;
-                        { HudCommand *command = gdl++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(glow, 0, 8); }
+                        gDPSetEnvColor(gdl++, 255, 255, 255, glow);
                         gHudImage.image.id = gMatchRuleImages[slot] + 2;
                         gdl = image_draw_blocks(gdl, &gHudImage, 0x53, centerY, 2, 1, scale, -1);
                     }
@@ -1452,22 +1447,22 @@ HudCommand *menu_draw_join(HudCommand *gdl) {
                 fade = 0;
             }
             gMenuJoinFades[i] = fade;
-            { HudCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-            { HudCommand *command = gdl++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(gMenuPageFade, 0, 8); }
+            gDPPipeSync(gdl++);
+            gDPSetEnvColor(gdl++, 255, 255, 255, gMenuPageFade);
             /* Both values are asset IDs. Storing them as pointers keeps their loads in the loop.
              * With u32 the compiler moves them out. */
             gHudImage.image.table = (u32 *)(gBootRareLogoId + 2);
             gdl = image_draw_blocks(gdl, &gHudImage, x, 0x8C - (s32)(fade * (1.0f / 7.0f)), 1, 1, 1.0f, 0);
             if (fade > 0) {
-                { HudCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-                { HudCommand *command = gdl++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(pulse, 0, 8); }
+                gDPPipeSync(gdl++);
+                gDPSetEnvColor(gdl++, 255, 255, 255, pulse);
                 gdl = image_draw_blocks(gdl, &gHudImage, x, 0x8C - (s32)(fade * (1.0f / 7.0f)), 1, 1, 1.0f, 1);
             }
             if (fade > 0) {
-                { HudCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+                gDPPipeSync(gdl++);
                 fade = (gMenuPageFade * fade) >> 8;
                 if (fade >= 0xFE) fade = 0xFF;
-                { HudCommand *command = gdl++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(fade, 0, 8); }
+                gDPSetEnvColor(gdl++, 255, 255, 255, fade);
                 gHudImage.image.table = (u32 *)gJoinPurpleMarkerId;
                 gdl = image_draw_blocks(gdl, &gHudImage, x, 0x82, 1, 1, 1.0f, 0);
             }
@@ -1495,14 +1490,15 @@ HudCommand *image_draw_blocks(HudCommand *, TextureSource *, s32, s32, s32, s32,
 HudCommand *menu_draw_end_picture(HudCommand *arg0) {
     s32 alpha;
 
-    { HudCommand *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)gHudDrawSetup; }
+    gSPDisplayList(arg0++, gHudDrawSetup);
     alpha = gMenuTicks * 4;
     if (alpha >= 256) alpha = 255;
-    { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha, 0, 8); }
+    gDPSetEnvColor(arg0++, 255, 255, 255, alpha);
     arg0 = image_draw_blocks(arg0, &gEndPictureColorImage, 146, 108, 8, 3, 1.0f, 0);
-    { HudCommand *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { HudCommand *command = arg0++; command->w0 = 0xFCFFD3FF; command->w1 = 0xFFA6FF7F; }
-    { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0x80, 16, 8) | _SHIFTL(0x20, 8, 8) | _SHIFTL((gMenuPulse * (alpha + 1)) >> 8, 0, 8); }
+    gDPPipeSync(arg0++);
+    gDPSetCombineLERP(arg0++, 0, 0, 0, ENVIRONMENT, ENVIRONMENT, 0, TEXEL0, 0,
+                      0, 0, 0, ENVIRONMENT, ENVIRONMENT, 0, TEXEL0, 0);
+    gDPSetEnvColor(arg0++, 0xFF, 0x80, 0x20, (gMenuPulse * (alpha + 1)) >> 8);
     return sprite_draw_end(image_draw_blocks(arg0, &gEndPictureIntensityImage, 146, 108, 8, 3, 1.0f, 0));
 }
 void *render_fill_rect(void *, s32, s32, s32, s32);
@@ -1511,14 +1507,11 @@ HudCommand *menu_draw_fade(HudCommand *gdl) {
     if (gMenuFade == 0) {
         return gdl;
     }
-    { HudCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { HudCommand *command = gdl++; command->w0 = 0xEF082C3F; command->w1 = 0x00504340; }
-    { HudCommand *command = gdl++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFEFB7D; }
-    {
-        HudCommand *command = gdl++;
-        command->w0 = 0xFB000000;
-        command->w1 = _SHIFTL(0, 24, 8) | _SHIFTL(0, 16, 8) | _SHIFTL(0, 8, 8) | _SHIFTL(gMenuFade, 0, 8);
-    }
+    gDPPipeSync(gdl++);
+    gDPSetOtherMode(gdl++, 0x082C3F, 0x504340);
+    gDPSetCombineLERP(gdl++, 0, 0, 0, ENVIRONMENT, 0, 0, 0, ENVIRONMENT,
+                      0, 0, 0, ENVIRONMENT, 0, 0, 0, ENVIRONMENT);
+    gDPSetEnvColor(gdl++, 0, 0, 0, gMenuFade);
     return render_fill_rect(gdl, 0, 0, gScreenWidth, gScreenHeight);
 }
 
@@ -1546,13 +1539,9 @@ void *image_set_tile(Gfx *gdl, TextureSource *texture, s32 *blockSizeOut) {
     gDPSetTile(gdl++, fmt, texture->size, ((texture->width * gTextureTileLineFactors[texture->size]) + 7) >> 3, 0,
                G_TX_RENDERTILE, 0,
                G_TX_CLAMP, maskt, G_TX_NOLOD, G_TX_CLAMP, masks, G_TX_NOLOD);
-    {
-        Gfx *tileSize = gdl++;
-
-        tileSize->words.w0 = _SHIFTL(G_SETTILESIZE, 24, 8);
-        tileSize->words.w1 = _SHIFTL((texture->width - 1) << G_TEXTURE_IMAGE_FRAC, 12, 12) |
-                             _SHIFTL((texture->height - 1) << G_TEXTURE_IMAGE_FRAC, 0, 12);
-    }
+    gDPSetTileSize(gdl++, G_TX_RENDERTILE, 0, 0,
+                   (texture->width - 1) << G_TEXTURE_IMAGE_FRAC,
+                   (texture->height - 1) << G_TEXTURE_IMAGE_FRAC);
     return gdl;
 }
 void *image_set_tile(Gfx *, TextureSource *, s32 *);
@@ -1600,7 +1589,8 @@ HudCommand *image_draw_blocks(HudCommand *gdl, TextureSource *source, s32 x, s32
                 gDPPipeSync(gdl++);
                 gDPSetTextureImage(gdl++, source->format, gTextureLoadTexelSizes[source->size], 1, address);
                 gDPLoadBlock(gdl++, G_TX_LOADTILE, 0, 0, blockSize - 1, 0);
-                { HudCommand *command = gdl++; command->w0 = (_SHIFTL(0xE4, 24, 8) | _SHIFTL(MAX((s16)(((x + width) << 2)), 0), 12, 12) | _SHIFTL(MAX((s16)(((y + height) << 2)), 0), 0, 12)); command->w1 = (_SHIFTL((0), 24, 3) | _SHIFTL(MAX((s16)((x << 2)), 0), 12, 12) | _SHIFTL(MAX((s16)((y << 2)), 0), 0, 12)); { HudCommand *command = gdl++; command->w0 = _SHIFTL(0xE1, 24, 8); command->w1 = (u32)((_SHIFTL(((0) - (((s16)((x << 2)) < 0) ? (((s16)(dsdx) < 0) ? (MAX((((s16)((x << 2)) * (s16)(dsdx)) >> 7), 0)) : (MIN((((s16)((x << 2)) * (s16)(dsdx)) >> 7), 0))) : 0)), 16, 16) | _SHIFTL(((0) - ((((y << 2)) < 0) ? (((s16)(dtdy) < 0) ? (MAX((((s16)((y << 2)) * (s16)(dtdy)) >> 7), 0)) : (MIN((((s16)((y << 2)) * (s16)(dtdy)) >> 7), 0))) : 0)), 0, 16))); } { HudCommand *command = gdl++; command->w0 = _SHIFTL(0xF1, 24, 8); command->w1 = (u32)((_SHIFTL((dsdx), 16, 16) | _SHIFTL((dtdy), 0, 16))); } }
+                gSPScisTextureRectangle(gdl++, x << 2, y << 2, (x + width) << 2, (y + height) << 2,
+                                        G_TX_RENDERTILE, 0, 0, dsdx, dtdy);
             }
             y += height;
             if (remaining > 0x1000) {
@@ -1745,17 +1735,18 @@ Gfx *ui_model_draw(Gfx *gdl, UiModel *model,
     *(f32 *)((u8 *)model + (gFrameBufferIndex << 6) + 0x3C) = scale;
     *(f32 *)((u8 *)model + (gFrameBufferIndex << 6) + 0x50) = scale;
     attached_model_build_matrices(model->actor);
-    { Gfx *command = gdl++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }
-    { Gfx *command = gdl++; command->words.w0 = 0xDA380007; command->words.w1 = (u32)gHudProjection; }
-    { Gfx *command = gdl++; command->words.w0 = 0xDE000000; command->words.w1 = (u32)gUiModelTextureOn; }
-    { Gfx *command = gdl++; command->words.w0 = 0xFC12FE25; command->words.w1 = 0xFFFFFBFD; }
-    { Gfx *command = gdl++; command->words.w0 = 0xD9000000; command->words.w1 = 0; }
-    { Gfx *command = gdl++; command->words.w0 = 0xD9FFFFFF; command->words.w1 = 0x200404; }
-    { Gfx *command = gdl++; command->words.w0 = 0xFA000000; command->words.w1 = 0xFFFFFFFF; }
-    { Gfx *command = gdl++; command->words.w0 = 0xFB000000; command->words.w1 = (gHudModelAlpha & 0xFF) | 0xFFFFFF00; }
-    { Gfx *command = gdl++; command->words.w0 = 0xF8000000; command->words.w1 = 0xFF; }
-    { Gfx *command = gdl++; command->words.w0 = 0xDB06000C; command->words.w1 = (u32)model->actor->matrices[gFrameBufferIndex]; }
-    { Gfx *command = gdl++; command->words.w0 = 0xDB060004; command->words.w1 = (u32)model->vertices; }
+    gSPMatrix(gdl++, &gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPMatrix(gdl++, gHudProjection, G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPDisplayList(gdl++, gUiModelTextureOn);
+    gDPSetCombineLERP(gdl++, TEXEL0, 0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT,
+                      TEXEL0, 0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT);
+    gSPClearGeometryMode(gdl++, 0xFFFFFFFF);
+    gSPSetGeometryMode(gdl++, G_SHADE | G_CULL_BACK | G_SHADING_SMOOTH);
+    gDPSetPrimColor(gdl++, 0, 0, 255, 255, 255, 255);
+    gDPSetEnvColor(gdl++, 255, 255, 255, gHudModelAlpha);
+    gDPSetFogColor(gdl++, 0, 0, 0, 255);
+    gSPSegment(gdl++, 3, model->actor->matrices[gFrameBufferIndex]);
+    gSPSegment(gdl++, 1, model->vertices);
     if (model == gPauseScoreModel) {
         if (--model->textureTimer == 0) {
             model->textureTimer = (random_u32() & 0x7F) + 15;
@@ -1764,13 +1755,13 @@ Gfx *ui_model_draw(Gfx *gdl, UiModel *model,
         else resource = (s32)gPauseScoreEyesOpenId;
         texture = flat_asset_load(resource, 0, 3, 0);
         if (texture == (s32)0x80000000) return original;
-        { Gfx *command = gdl++; command->words.w0 = 0xDB060018; command->words.w1 = texture; }
-        { Gfx *command = gdl++; command->words.w0 = 0xDB06001C; command->words.w1 = texture; }
+        gSPSegment(gdl++, 6, texture);
+        gSPSegment(gdl++, 7, texture);
     }
     for (index = 0; index < (s32)model->count; index++) {
-        { Gfx *command = gdl++; command->words.w0 = 0xDE000000; command->words.w1 = (u32)model->copies[index]; }
+        gSPDisplayList(gdl++, model->copies[index]);
     }
-    { Gfx *command = gdl++; command->words.w0 = 0xDE000000; command->words.w1 = (u32)gUiModelTextureOff; }
+    gSPDisplayList(gdl++, gUiModelTextureOff);
     return gdl;
 }
 /* The 0x1A8 owner contains two text banks and thirty 12-byte resources. */

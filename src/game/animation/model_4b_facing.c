@@ -16,6 +16,6 @@ FacingAngleCommand *model_4b_append_facing_angle(FacingAngleCommand *commands, s
         return commands;
     }
     commands->opcode = 0x1A;
-    commands->value = *(u16 *)((u8 *)&gFirstActorFacingAngle + actorIndex * 0x32C);
+    commands->value = gActors[actorIndex].facingAngle;
     return commands + 1;
 }

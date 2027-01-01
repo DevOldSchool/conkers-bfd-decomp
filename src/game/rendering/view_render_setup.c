@@ -53,27 +53,29 @@ void views_init(s32 lastIndex, s32 arg1) {
     views_set_clip_planes(arg1);
 }
 
+/* Write both segment resets at the start of each five-command display list header. */
 void display_list_write_header(void) {
     s32 i;
     Gfx *gdl;
 
     for (i = 0; i < 2; i++) {
         gdl = gDisplayLists[i];
-        { Gfx *command = gdl++; command->words.w0 = 0xDB060000; command->words.w1 = 0; }
-        { Gfx *command = gdl++; command->words.w0 = 0xDB060000; command->words.w1 = 0; }
-        { Gfx *command = gdl++; command->words.w0 = 0xDE000000; command->words.w1 = (u32)&gViewSetupDL; }
-        { Gfx *command = gdl++; command->words.w0 = 0xFE000000; command->words.w1 = (u32)gDepthBuffer; }
-        { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[0].viewports[i]; }
+        gSPSegment(gdl++, 0, 0);
+        gSPSegment(gdl++, 0, 0);
+        gSPDisplayList(gdl++, gViewSetupDL);
+        gDPSetDepthImage(gdl++, gDepthBuffer);
+        gSPViewport(gdl++, &gViews[0].viewports[i]);
         gDisplayListStarts[i] = gdl;
     }
 }
 /* Call context: view_clamp_screen_rect: unique active project prototype */
 void view_clamp_screen_rect(f32 *, f32 *, f32 *, f32 *);
 
+/* View 0xFF uses the full screen height with two-pixel margins on the left and right. */
 Gfx *view_set_scissor(Gfx *gdl, s16 view, s32 arg2, s32 arg3, s32 maxY, s32 mode) {
-    { Gfx *command = gdl++; command->words.w0 = 0xE7000000; command->words.w1 = 0; }
+    gDPPipeSync(gdl++);
     if (view == 0xFF) {
-        { Gfx *command = gdl++; command->words.w0 = _SHIFTL(0xED, 24, 8) | _SHIFTL((s32)((f32)(2) * 4.0f), 12, 12) | _SHIFTL((s32)((f32)(0) * 4.0f), 0, 12); command->words.w1 = _SHIFTL(mode, 24, 2) | _SHIFTL((s32)((f32)(gScreenWidth - 2) * 4.0f), 12, 12) | _SHIFTL((s32)((f32)(gScreenHeight) * 4.0f), 0, 12); }
+        gDPSetScissor(gdl++, mode, 2, 0, gScreenWidth - 2, gScreenHeight);
     } else {
         f32 ulx;
         f32 lrx;
@@ -93,18 +95,14 @@ Gfx *view_set_scissor(Gfx *gdl, s16 view, s32 arg2, s32 arg3, s32 maxY, s32 mode
             lry = gViews[view].bottom;
         }
         view_clamp_screen_rect(&ulx, &uly, &lrx, &lry);
-        { Gfx *command = gdl++; command->words.w0 = _SHIFTL(0xED, 24, 8) | _SHIFTL((s32)((f32)(ulx) * 4.0f), 12, 12) | _SHIFTL((s32)((f32)(uly) * 4.0f), 0, 12); command->words.w1 = _SHIFTL(mode, 24, 2) | _SHIFTL((s32)((f32)(lrx) * 4.0f), 12, 12) | _SHIFTL((s32)((f32)(lry) * 4.0f), 0, 12); }
+        gDPSetScissor(gdl++, mode, ulx, uly, lrx, lry);
     }
     return gdl;
 }
 
+/* Point drawing back at the current frame buffer. */
 Gfx *render_set_color_image(Gfx *gdl) {
-    {
-        Gfx *command = gdl++;
-
-        command->words.w0 = ((gScreenWidth - 1) & 0xFFF) | 0xFF100000;
-        command->words.w1 = (u32)gFrameBuffers[gFrameBufferIndex];
-    }
+    gDPSetColorImage(gdl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, gScreenWidth, gFrameBuffers[gFrameBufferIndex]);
     return gdl;
 }
 
@@ -121,7 +119,7 @@ Gfx *render_fill_rect(Gfx *gdl, s32 ulx, s32 uly, s32 lrx, s32 lry) {
     if (lry >= gScreenHeight) {
         lry = gScreenHeight;
     }
-    { Gfx *command = gdl++; command->words.w0 = _SHIFTL(0xF6, 24, 8) | _SHIFTL(lrx, 14, 10) | _SHIFTL(lry, 2, 10); command->words.w1 = _SHIFTL(ulx, 14, 10) | _SHIFTL(uly, 2, 10); }
+    gDPFillRectangle(gdl++, ulx, uly, lrx, lry);
     return gdl;
 }
 void matrix_transform_point_w(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);

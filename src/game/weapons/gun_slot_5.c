@@ -16,7 +16,7 @@ const Vec3f gGunSlot5FlashEndOffset = { 10.0f, -151.0f, 105.0f };
 const Vec3f gGunSlot5CasingOffset = { -1.0f, -38.0f, 38.0f };
 const Vec3f gGunSlot5CasingEndOffset = { -26.0f, -23.0f, 51.0f };
 
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
+void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 
 f32 random_fraction(void);
 void gun_create_short_flash(void *, s32, void *, void *, void *, s32, s32);
@@ -43,16 +43,16 @@ void gun_slot_5_fire(Actor *owner, s32 eventKey, s32 group) {
     actor_use_round(owner);
     actor_get_aim_vectors(owner, &direction, &pitchAxis, &tiltedAxis, 0.81100005f);
     if (owner->jointMatrices != NULL) {
-        s32 sources[3];
-        s32 destinations[3];
+        const f32 *sources[3];
+        f32 *destinations[3];
 
         matrix = (s32)&owner->jointMatrices[gGunSlot5Joint];
-        sources[0] = (s32)&gGunSlot5MuzzleOffset;
-        sources[1] = (s32)&gGunSlot5CasingOffset;
-        sources[2] = (s32)&gGunSlot5CasingEndOffset;
-        destinations[0] = (s32)&position;
-        destinations[1] = (s32)&casingPosition;
-        destinations[2] = (s32)&casingDirection;
+        sources[0] = &gGunSlot5MuzzleOffset.x;
+        sources[1] = &gGunSlot5CasingOffset.x;
+        sources[2] = &gGunSlot5CasingEndOffset.x;
+        destinations[0] = &position.x;
+        destinations[1] = &casingPosition.x;
+        destinations[2] = &casingDirection.x;
         matrix_transform_offsets(sources, destinations, matrix, 3);
         casingDirection.x -= casingPosition.x;
         casingDirection.y -= casingPosition.y;
@@ -91,12 +91,12 @@ void gun_slot_5_fire(Actor *owner, s32 eventKey, s32 group) {
 }
 void gun_smoke_get_position_5(Actor *actor, s32 attachment, s32 position) {
     s32 matrix;
-    s32 source;
-    s32 destination;
+    const f32 *source;
+    f32 *destination;
 
     matrix = (s32)&actor->jointMatrices[gGunSlot5Joint];
-    source = (s32) &gGunSlot5MuzzleOffset;
-    destination = position;
+    source = &gGunSlot5MuzzleOffset.x;
+    destination = (f32 *)position;
     matrix_transform_offsets(&source, &destination, matrix, 1);
 }
 f32 random_fraction(void);

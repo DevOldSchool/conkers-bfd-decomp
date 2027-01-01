@@ -104,12 +104,13 @@ s32 animated_model_bind_texture_pair(AnimatedModelSegmentCommand *gdl, u8 *effec
                                      s8 *proceed) {
     s32 next;
 
-    if (effect[0x43] < 0xFF) {
-        { AnimatedModelSegmentCommand *command = gdl++; command->w0 = 0xDB060020; command->w1 = (u32)gModelEffectFadedRenderLists; }
+    if (((AnimatedModelEffect *)effect)->alpha < 0xFF) {
+        gSPSegment(gdl++, 8, gModelEffectFadedRenderLists);
     } else {
-        { AnimatedModelSegmentCommand *command = gdl++; command->w0 = 0xDB060020; command->w1 = (u32)gModelEffectFullAlphaRenderLists; }
+        gSPSegment(gdl++, 8, gModelEffectFullAlphaRenderLists);
     }
-    next = model_effect_bind_texture(model_effect_bind_texture((s32)gdl, 0xC3, 6, 3), 0xC3, 7, 3);
+    next = model_effect_bind_texture((s32)gdl, 0xC3, 6, 3);
+    next = model_effect_bind_texture(next, 0xC3, 7, 3);
     *proceed = 1;
     return next;
 }

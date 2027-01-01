@@ -921,14 +921,12 @@ void *animated_effect_draw_state(Game1944C0Command *gdl, AnimatedModelDrawState 
                                         effect->fieldA4,
                    effect->valuesC0[0], effect->valuesC0[1], effect->valuesC0[2],
                    effect->values90[0], effect->values90[1], effect->values90[2]);
-    { Game1944C0Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { Game1944C0Command *command = gdl++; command->w0 = 0xFA000000; command->w1 = _SHIFTL(0, 24, 8) | _SHIFTL(0, 16, 8) | _SHIFTL(0, 8, 8) | _SHIFTL(effect->alpha, 0, 8); }
+    gDPPipeSync(gdl++);
+    gDPSetPrimColor(gdl++, 0, 0, 0, 0, 0, effect->alpha);
     gRenderPrimAlpha = effect->alpha;
-    gRenderPrimBlue = 0;
-    gRenderPrimGreen = gRenderPrimBlue;
-    gRenderPrimRed = gRenderPrimGreen;
-    { Game1944C0Command *command = gdl++; command->w0 = 0xFB000000; command->w1 = 0; }
-    { Game1944C0Command *command = gdl++; command->w0 = _SHIFTL(0xF2, 24, 8) | _SHIFTL(2, 12, 12) | _SHIFTL(effect->tile, 0, 12); command->w1 = 0x7E0FE; }
+    gRenderPrimRed = gRenderPrimGreen = gRenderPrimBlue = 0;
+    gDPSetEnvColor(gdl++, 0, 0, 0, 0);
+    gDPSetTileSize(gdl++, G_TX_RENDERTILE, 2, effect->tile, 126, 254);
     switch (effect->kind) {
     case 1: texture = 0x552230; break;
     case 2: texture = 0x504A50; break;
@@ -937,10 +935,11 @@ void *animated_effect_draw_state(Game1944C0Command *gdl, AnimatedModelDrawState 
     result = (Game1944C0Command *)render_set_other_mode((Gfx *)gdl, 0x8ACA0, texture, &loaded);
     gdl = result;
     if (effect->mode == 1) {
-        { Game1944C0Command *command = gdl++; command->w0 = 0xFC123824; command->w1 = 0xFF73FFFF; }
+        gDPSetCombineLERP(gdl++, TEXEL0, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0,
+                          TEXEL0, 0, SHADE, 0, PRIMITIVE, 0, SHADE, 0);
     }
-    { Game1944C0Command *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)effect->matrices[gFrameBufferIndex]; }
-    { Game1944C0Command *command = gdl++; command->w0 = 0xDE000000; command->w1 = effect->displayList; }
+    gSPMatrix(gdl++, effect->matrices[gFrameBufferIndex], G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPDisplayList(gdl++, effect->displayList);
     return gdl;
 }
 void display_list_relocate_pointer(s32 *arg0, s32 arg1) {

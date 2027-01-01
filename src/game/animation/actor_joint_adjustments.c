@@ -21,7 +21,7 @@ s16 *model_append_paired_angles(s16 *commands, s32 actorIndex) {
     return commands + 4;
 }
 void actor_update_chain_for_model(s32 actorIndex) {
-    switch ((&gFirstActorModelId)[actorIndex * 0x32C]) {
+    switch (gActors[actorIndex].id) {
     case 0:
     case 1:
     case 2:

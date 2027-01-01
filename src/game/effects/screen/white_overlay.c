@@ -17,23 +17,20 @@ Game1A0420Command *white_overlay_draw(Game1A0420Command *cursor) {
     s32 alpha = gWhiteOverlayAlpha;
 
     if (alpha != 0) {
-        { Game1A0420Command *command = cursor++; command->word0 = 0xD9E0FFFE; command->word1 = 0; }
-        { Game1A0420Command *command = cursor++; command->word0 = 0xD9FFFFFF; command->word1 = 0x00200004; }
-        { Game1A0420Command *command = cursor++; command->word0 = 0xE7000000; command->word1 = 0; }
-        { Game1A0420Command *command = cursor++; command->word0 = 0xE3000A01; command->word1 = 0; }
-        { Game1A0420Command *command = cursor++; command->word0 = 0xFA000000; command->word1 = 0xFFFFFF00 | (alpha & 0xFF); }
-        { Game1A0420Command *command = cursor++; command->word0 = 0xE200001C; command->word1 = 0x00504340; }
-        { Game1A0420Command *command = cursor++; command->word0 = 0xE3000C00; command->word1 = 0; }
-        { Game1A0420Command *command = cursor++; command->word0 = 0xE3000F00; command->word1 = 0; }
-        { Game1A0420Command *command = cursor++; command->word0 = 0xFCFFFFFF; command->word1 = 0xFFFDF6FB; }
+        gSPClearGeometryMode(cursor++, G_ZBUFFER | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD);
+        gSPSetGeometryMode(cursor++, G_SHADING_SMOOTH | G_SHADE);
+        gDPPipeSync(cursor++);
+        gDPSetCycleType(cursor++, G_CYC_1CYCLE);
+        gDPSetPrimColor(cursor++, 0, 0, 255, 255, 255, alpha);
+        gDPSetRenderMode(cursor++, G_RM_CLD_SURF, G_RM_CLD_SURF2);
+        gDPSetTexturePersp(cursor++, G_TP_NONE);
+        gDPSetTextureLOD(cursor++, G_TL_TILE);
+        gDPSetCombineMode(cursor++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
         {
-            Game1A0420Command *command = cursor++;
-            command->word0 = 0xF6000000 |
-                (((u32)gViews->bottom & 0x3FF) << 2) |
-                (((u32)gViews->right & 0x3FF) << 14);
-            command->word1 =
-                (((u32)gViews->top & 0x3FF) << 2) |
-                (((u32)gViews->left & 0x3FF) << 14);
+            Game1A0420Command *fill = cursor++;
+
+            fill->word0 = _SHIFTL(G_FILLRECT, 24, 8) | _SHIFTL(gViews->bottom, 2, 10) | _SHIFTL(gViews->right, 14, 10);
+            fill->word1 = _SHIFTL(gViews->top, 2, 10) | _SHIFTL(gViews->left, 14, 10);
         }
     }
     return cursor;

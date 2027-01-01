@@ -245,18 +245,6 @@ void race_entries_create(s32 arg0, s32 arg1, s32 arg2) {
     gRaceNextPlace = 1;
 }
 
-typedef struct BotActorExtension {
-    u8 unk_0[0x84];
-    u8 computerControlled;
-    u8 unk_85[0x115];
-    u8 grenadeCount;
-    u8 unk_19B[0xF];
-    s16 attackCount;
-    u8 onFire;
-    u8 unk_1AD[2];
-    u8 swayContactScale;
-} BotActorExtension;
-
 void bcopy(void *, void *, s32);
 s32 race_entry_advance(RaceEntry *, f32);
 void race_entry_get_curve(RaceEntry *, f32 *, f32 *, f32 *);
@@ -731,7 +719,7 @@ void *race_entry_find_nearest_in_direction(s32 arg0, s32 arg1, f32 *arg2, s32 *a
         sign = 1.0f;
     }
     // RULE-EXCEPTION: reuse, arg0 holds the own actor's address after the entry index is consumed (0x1508844C addu $a0,$t4,$t8 builds it in arg0's register); a separate actor pointer scores 20, reusing arg1 190, i 145
-    arg0 = (s32)((u8 *)gActors + entry->actor * 0x32C);
+    arg0 = (s32)(gActors + entry->actor);
     group = entry->group;
     self = ((Actor *)arg0)->owner - 1;
     // RULE-EXCEPTION: reuse, x and z hold the own actor's position here and each candidate's in the loop (0x15088450/0x150884C8 lwc1 $fv1 and 0x15088454/0x150884CC lwc1 $fa0 share registers); separate candidate locals change the frame to 0x28 and score 2373
@@ -746,14 +734,14 @@ void *race_entry_find_nearest_in_direction(s32 arg0, s32 arg1, f32 *arg2, s32 *a
         // RULE-EXCEPTION: reuse, entry moves from the caller's entry to each candidate (0x15088498 addu $v1,$t2,$t7 rebuilds it in the prologue entry's register); a separate candidate pointer scores 200
         entry = &gRaceEntries[i];
         if (self != entry->actor && (group == 0 || group == entry->group)) {
-            x = ((Actor *)((u8 *)gActors + entry->actor * 0x32C))->x_position;
-            z = ((Actor *)((u8 *)gActors + entry->actor * 0x32C))->z_position;
+            x = (gActors + entry->actor)->x_position;
+            z = (gActors + entry->actor)->z_position;
             distance = dx * x + dz * z + baseline;
             if (distance > 0.0f && distance < best) {
                 best = distance;
                 *arg2 = entry->trackSide;
                 *arg3 = entry->group;
-                winner = (Actor *)((u8 *)gActors + entry->actor * 0x32C);
+                winner = gActors + entry->actor;
             }
         }
     }
@@ -1801,7 +1789,7 @@ s32 bot_table_update(void) {
                 aiStates[i] = 0;
                 resets[i] = 1;
             }
-            if (((BotActorExtension *)actor->extension)->onFire != 0) {
+            if (actor->extension->onFire != 0) {
                 stateTimers[i] = 20;
             }
         } else {
@@ -3390,7 +3378,7 @@ s32 player_take_over_bot(s32 player, s32 bot) {
             actor->extension->computerControlled = 0;
             actor->immune = 0x5A;
             actor->extension->attackCount = savedAttackCount;
-            ((BotActorExtension *)actor->extension)->swayContactScale = 0x40;
+            actor->extension->swayContactScale = 0x40;
             camera_place_on_actor(actor->camera, actor);
             gPlayersAlive++;
         }
@@ -3402,19 +3390,19 @@ s32 event_script_command(s32, s32, s32, ...);
 void player_run_script_command(s32 player, s32 command, s32 value) {
     u8 spawnIndex;
 
-    spawnIndex = (&gActorFirstSpawnIndex)[player * 0x32C];
+    spawnIndex = gActors[player].spawnIndex;
     event_script_command(1, spawnIndex | 0x2000, command, value);
 }
 void player_set_script_key_command(s32 player, s32 key) {
     u8 spawnIndex;
 
-    spawnIndex = (&gActorFirstSpawnIndex)[player * 0x32C];
+    spawnIndex = gActors[player].spawnIndex;
     event_script_command(1, spawnIndex | 0x2000, 0x14, key);
 }
 void player_set_pressed_buttons_command(s32 player, s32 buttons) {
     u8 spawnIndex;
 
-    spawnIndex = (&gActorFirstSpawnIndex)[player * 0x32C];
+    spawnIndex = gActors[player].spawnIndex;
     event_script_command(1, spawnIndex | 0x2000, 0x61, buttons);
 }
 

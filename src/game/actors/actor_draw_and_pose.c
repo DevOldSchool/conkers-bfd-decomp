@@ -269,8 +269,8 @@ void actor_matrices_begin_frame(void) {
 u8 actor_get_sprite_texture(s32 actorIndex) {
     u8 textureIndex;
 
-    textureIndex = gActorSpriteTextureIndex[actorIndex * 0x32C];
-    if ((s32)textureIndex >= 0x46) {
+    textureIndex = gActors[actorIndex].unk_136;
+    if (textureIndex >= 0x46) {
         textureIndex = 0xB;
     }
     return textureIndex;
@@ -366,7 +366,7 @@ void actor_update_distance_representation(s32 arg0, s16 arg1, s32 arg2) {
     u8 modelId;
     Actor *actor;
 
-    actor = (Actor *)((u32)gActors + arg0 * 0x32C);
+    actor = (Actor *)((u32)gActors + arg0 * sizeof(Actor));
     view = gCameras + arg1;
     if (actor->representationOverride == 0 && actor->drawType != 7) {
         ranges[0] = 500.0f;
@@ -1381,7 +1381,7 @@ void actor_get_tint(Actor *actor, s32 *red, s32 *green, s32 *blue, s32 *outAlpha
 }
 
 s32 actor_get_blink_step(s32 actorIndex, s32 channel) {
-    s32 control = gActorBlinkControl[(actorIndex * 0x32C) + channel];
+    s32 control = gActors[actorIndex].blinkControl[channel];
     s32 step;
     if (control >= 2) {
         if (control >= 4) {

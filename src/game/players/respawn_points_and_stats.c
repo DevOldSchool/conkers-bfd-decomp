@@ -7,23 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/game_object_seams.md
  */
 
-typedef struct RespawnActorExtension {
-    u8 unk_0[0x23];
-    u8 doorWalkTimer;
-    u8 unk_24[0x54];
-    u8 unk_78;
-    u8 unk_79[0x9B];
-    s16 height;
-    s16 width;
-    s16 depth;
-    u8 unk_11A;
-    u8 respawnIndex;
-    u8 unk_11C[0x7F];
-    u8 unk_19B;
-    u8 unk_19C[0x14];
-    s8 lastTeamRespawnIndex;
-} RespawnActorExtension;
-
 f32 random_fraction(void);
 f32 cosf(f32);
 f32 sinf(f32);
@@ -38,7 +21,7 @@ s32 respawn_choose_point(s32 actorIndex, s32 pointIndex, s32 arg2, s16 *arg3, f3
     s32 j;
     f32 minDist;
     f32 bestDist;
-    RespawnActorExtension *inner;
+    ActorExtension *inner;
     s32 spawn;
 
     update = 1;
@@ -51,10 +34,10 @@ s32 respawn_choose_point(s32 actorIndex, s32 pointIndex, s32 arg2, s16 *arg3, f3
     }
     if (actorIndex != 0xFF) {
         if (pointIndex == -1) {
-            pointIndex = ((RespawnActorExtension *)gActors[actorIndex].extension)->respawnIndex;
+            pointIndex = gActors[actorIndex].extension->respawnIndex;
         }
         if (update != 0) {
-            ((RespawnActorExtension *)gActors[actorIndex].extension)->respawnIndex = 0;
+            gActors[actorIndex].extension->respawnIndex = 0;
         }
     }
     pointIndex &= 0xFFF;
@@ -71,7 +54,7 @@ s32 respawn_choose_point(s32 actorIndex, s32 pointIndex, s32 arg2, s16 *arg3, f3
             u8 candidates[24];
 
             team = gActors[actorIndex].team;
-            inner = (RespawnActorExtension *)gActors[actorIndex].extension;
+            inner = gActors[actorIndex].extension;
             count = 0;
             best = 0;
             if (team == 0) {
@@ -107,7 +90,7 @@ s32 respawn_choose_point(s32 actorIndex, s32 pointIndex, s32 arg2, s16 *arg3, f3
                     }
                 }
             }
-            inner = (RespawnActorExtension *)gActors[actorIndex].extension;
+            inner = gActors[actorIndex].extension;
             if (gMenuState->rules != 0 || gMatchTimeLimitMinutes == 0) {
                 pointIndex = candidates[best];
             }
@@ -157,17 +140,17 @@ s32 respawn_choose_point(s32 actorIndex, s32 pointIndex, s32 arg2, s16 *arg3, f3
             arg3[2] += offset;
         }
         if (actorIndex != 0xFF && update != 0) {
-            ((RespawnActorExtension *)gActors[actorIndex].extension)->respawnIndex = pointIndex;
+            gActors[actorIndex].extension->respawnIndex = pointIndex;
         }
         return 0;
     }
     return 1;
 }
 void actor_set_respawn_index(Actor *actor, s32 index) {
-    ((RespawnActorExtension *)actor->extension)->respawnIndex = index;
+    actor->extension->respawnIndex = index;
 }
 u8 actor_get_respawn_index(Actor *actor) {
-    return ((RespawnActorExtension *)actor->extension)->respawnIndex;
+    return actor->extension->respawnIndex;
 }
 f32 actor_run_animation_events(void *, f32, u8);
 void actor_get_size(void *, s16 *, s16 *, s16 *);
@@ -215,9 +198,7 @@ void player_place_at_respawn(Actor *actor, s32 pointIndex, s32 arg2) {
     actor->heightAboveGround = 0.0f;
     actor->groundY = actor->y_position;
     if (actor->extension != NULL) {
-        actor_get_size(actor, &((RespawnActorExtension *)actor->extension)->height,
-                       &((RespawnActorExtension *)actor->extension)->width,
-                       &((RespawnActorExtension *)actor->extension)->depth);
+        actor_get_size(actor, &actor->extension->height, &actor->extension->width, &actor->extension->depth);
     }
     actor->fallStartY = actor->y_position;
     actor->lookAndAnimationFlags &= ~0x10;
@@ -227,7 +208,7 @@ void player_place_at_respawn(Actor *actor, s32 pointIndex, s32 arg2) {
     actor->extraVelocity2X = 0.0f;
     actor->extraVelocity2Z = 0.0f;
     if (actor->playerIndex != 0xFF) {
-        ((RespawnActorExtension *)actor->extension)->doorWalkTimer = doorWalkTicks;
+        actor->extension->doorWalkTimer = doorWalkTicks;
         if (gMultiplayer != 0 && gRespawnAfterDeath != 0) {
             actor_collide_with_actors((u8 *)actor, actor - gActors);
         }

@@ -2220,7 +2220,7 @@ s32 cutscene_controls_actor(Actor *actor) {
     }
     parentIndexPlusOne = actor->parentIndexPlusOne;
     if (parentIndexPlusOne != 0) {
-        actorId = *(u8 *)((u32)&gActorParentUniqueIdBase + parentIndexPlusOne * 0x32C);
+        actorId = gActors[parentIndexPlusOne - 1].unique_id;
     } else {
         actorId = actor->unique_id;
     }

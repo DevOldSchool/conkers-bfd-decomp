@@ -985,15 +985,11 @@ void tripwire_beam_send_command(s32 command, void *zone) {
     beam_effect_send_event(&event.target, 0x3A, zone);
 }
 
-typedef struct EffectsSightTransform {
-    u8 bytes[0x24];
-} EffectsSightTransform;
-
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *scorch_mark_create(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 f32 random_fraction(void);
 s32 collision_find_ground(f32 *, u16, f32, void *);
-void collision_get_actor_ground(EffectsSightTransform *, Actor *);
+void collision_get_actor_ground(CollisionSurfaceHit *, Actor *);
 void smoke_column_create(void *, s16, u8, s32);
 void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
 void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
@@ -1006,10 +1002,7 @@ void actor_create_explosion(Actor *arg0, u8 arg1, s32 group) {
     u8 hit;
     u8 airborne;
     Vec3f query;
-    union {
-        EffectsSightTransform transform;
-        f32 values[9];
-    } collision;
+    CollisionSurfaceHit collision;
 
     if (arg0 == NULL) {
         return;
@@ -1023,16 +1016,16 @@ void actor_create_explosion(Actor *arg0, u8 arg1, s32 group) {
         query.x = origin.x;
         query.y = origin.y;
         query.z = origin.z;
-        collision_get_actor_ground(&collision.transform, arg0);
-        if (collision_find_ground(&query.x, 0, origin.y - 200.0f, &collision.transform) != 0 &&
-            (collision.transform.bytes[0x1C] & 1)) {
+        collision_get_actor_ground(&collision, arg0);
+        if (collision_find_ground(&query.x, 0, origin.y - 200.0f, &collision) != 0 &&
+            (collision.flags & 1)) {
             impact.x = query.x;
             hit = 1;
-            impact.y = collision.values[0];
+            impact.y = collision.height;
             impact.z = query.z;
             scorch_mark_create(random_fraction() * 125.0f + 204.0f,
                 (random_u32() % 101U + 0x9B) & 0xFF,
-                (s32)&collision.values[1], (s32)&impact,
+                (s32)collision.points, (s32)&impact,
                 random_u32() % 302U + 0x1F4, 0, 1, 0, 0, 0, arg1, 0);
         }
     }
@@ -1054,18 +1047,18 @@ void actor_create_explosion(Actor *arg0, u8 arg1, s32 group) {
 }
 
 
-void collision_get_actor_ground(EffectsSightTransform *, Actor *);
-void surface_splash_create(Vec3f *, EffectsSightTransform *, s32, s32, s32);
+void collision_get_actor_ground(CollisionSurfaceHit *, Actor *);
+void surface_splash_create(Vec3f *, CollisionSurfaceHit *, s32, s32, s32);
 
 void actor_create_water_splash(Actor *arg0, u8 arg1, s32 group) {
     Vec3f position;
-    EffectsSightTransform transform;
+    CollisionSurfaceHit ground;
 
     position.x = arg0->x_position;
     position.y = arg0->groundY + 2.0f;
     position.z = arg0->z_position;
-    collision_get_actor_ground(&transform, arg0);
-    surface_splash_create(&position, &transform, 2, arg1, group);
+    collision_get_actor_ground(&ground, arg0);
+    surface_splash_create(&position, &ground, 2, arg1, group);
 }
 s32 light_effect_joint_test_neutral_expression(LightEffect *effect) {
     Actor *actor = ((LightOwner *)(effect + 1))->actor;

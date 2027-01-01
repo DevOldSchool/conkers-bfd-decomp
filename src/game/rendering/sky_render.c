@@ -59,9 +59,9 @@ SkyViewCommand *sky_draw_view(SkyViewCommand *gdl, s32 level) {
     gView3EnvironmentRed = 0;
     gView3EnvironmentGreen = 0;
     gView3EnvironmentBlue = 0;
-    { SkyViewCommand *command = gdl++; command->w0 = 0xD9FFF9FF; command->w1 = 0; }
+    gSPClearGeometryMode(gdl++, G_CULL_BOTH);
     gdl = (SkyViewCommand *)sky_clear_depth((struct SkyCommand *)gdl);
-    { SkyViewCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+    gDPPipeSync(gdl++);
     if (gSkyClearBlack != 0) {
         gdl = (SkyViewCommand *)sky_fill_rect((struct SkyCommand *)gdl, 0, 0, gScreenWidth, gScreenHeight, 0, 0, 0);
     }
@@ -105,7 +105,7 @@ SkyViewCommand *sky_draw_view(SkyViewCommand *gdl, s32 level) {
                roll, limit);
     }
     gdl = view_set_scissor(gdl, gViewCurrent, 0, 0, 0, 0);
-    { SkyViewCommand *command = gdl++; command->w0 = 0xD9FFFFFF; command->w1 = 0x400; }
+    gSPSetGeometryMode(gdl++, G_CULL_BACK);
     return gdl;
 }
 void matrix_rotate(void *, f32, f32, f32);
@@ -144,9 +144,9 @@ SkyCommand *sky_draw_solid(SkyCommand *gdl, s32 arg1, s32 arg2, s32 arg3) {
                          (s32)gViews[gViewCurrent].bottom,
                          gSkyFillColor[0], gSkyFillColor[1], gSkyFillColor[2]);
     if (gViewLastIndex != 0 && gViewCurrent == 0) {
-        { SkyCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+        gDPPipeSync(gdl++);
         gdl = view_set_scissor(gdl, 0xFF, 0, 0, 0, 0);
-        { SkyCommand *command = gdl++; command->w0 = 0xF7000000; command->w1 = 0x10001; }
+        gDPSetFillColor(gdl++, 0x00010001);
         gdl = render_fill_rect(gdl, 0, (gScreenHeight >> 1) - 6, gScreenWidth, (gScreenHeight >> 1) + 6);
         if (gViewLastIndex != 1) {
             gdl = render_fill_rect(gdl, (gScreenWidth >> 1) - 1, 0, (gScreenWidth >> 1) + 1, gScreenHeight);
@@ -158,13 +158,15 @@ SkyCommand *sky_draw_solid(SkyCommand *gdl, s32 arg1, s32 arg2, s32 arg3) {
 void *render_set_color_image(void *);
 void *render_fill_rect(void *, s32, s32, s32, s32);
 
-#define GPACK_RGBA5551(r, g, b, a) ((((r) << 8) & 0xF800) | (((g) << 3) & 0x7C0) | (((b) >> 2) & 0x3E) | ((a) & 0x1))
 SkyCommand *sky_fill_rect(SkyCommand *gdl, s32 ulx, s32 uly, s32 lrx,
                                  s32 lry, s32 red, s32 green, u8 blue) {
-    { SkyCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { SkyCommand *command = gdl++; command->w0 = 0xEF302C0F; command->w1 = 4; }
+    u32 color;
+
+    gDPPipeSync(gdl++);
+    gDPSetOtherMode(gdl++, G_CYC_FILL | G_TF_BILERP | G_TC_FILT | 0xF, G_ZS_PRIM);
     gdl = render_set_color_image(gdl);
-    { SkyCommand *command = gdl++; command->w0 = 0xF7000000; command->w1 = (GPACK_RGBA5551((u8)red, (u8)green, blue, 1) << 16) | GPACK_RGBA5551((u8)red, (u8)green, blue, 1); }
+    color = GPACK_RGBA5551((u8)red, (u8)green, blue, 1);
+    gDPSetFillColor(gdl++, (color << 16) | color);
     return render_fill_rect(gdl, ulx, uly, lrx, lry);
 }
 
@@ -187,19 +189,19 @@ void *render_fill_rect(void *, s32, s32, s32, s32);    /* extern */
 
 SkyCommand *sky_clear_depth(SkyCommand *gdl) {
     if (gViewCurrent == 0) {
-        { SkyCommand *command = gdl++; command->w0 = _SHIFTL(0xE7, 24, 8); command->w1 = 0; }
-        { SkyCommand *command = gdl++; command->w0 = 0xEF302C0F; command->w1 = 4; }
-        { SkyCommand *command = gdl++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFE793C; }
-        { SkyCommand *command = gdl++; command->w0 = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(gScreenWidth - 1, 0, 12); command->w1 = (u32)gDepthBuffer; }
-        { SkyCommand *command = gdl++; command->w0 = 0xF7000000; command->w1 = 0xFFFCFFFC; }
+        gDPPipeSync(gdl++);
+        gDPSetOtherMode(gdl++, G_CYC_FILL | G_TF_BILERP | G_TC_FILT | 0xF, G_ZS_PRIM);
+        gDPSetCombineMode(gdl++, G_CC_SHADE, G_CC_SHADE);
+        gDPSetColorImage(gdl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, gScreenWidth, gDepthBuffer);
+        gDPSetFillColor(gdl++, ((u32)GPACK_ZDZ(G_MAXFBZ, 0) << 16) | GPACK_ZDZ(G_MAXFBZ, 0));
         gdl = view_set_scissor(gdl, 0xFF, 0, 0, 0, 0);
-        { SkyCommand *command = gdl++; command->w0 = _SHIFTL(0xF6, 24, 8) | _SHIFTL(gScreenWidth - 2, 14, 10) | _SHIFTL(gScreenHeight, 2, 10); command->w1 = _SHIFTL(2, 14, 10) | _SHIFTL(0, 2, 10); }
-        { SkyCommand *command = gdl++; command->w0 = _SHIFTL(0xE7, 24, 8); command->w1 = 0; }
+        gDPFillRectangle(gdl++, 2, 0, gScreenWidth - 2, gScreenHeight);
+        gDPPipeSync(gdl++);
         gdl = render_set_color_image(gdl);
         if (gViewLastIndex != 0) {
-            { SkyCommand *command = gdl++; command->w0 = _SHIFTL(0xE7, 24, 8); command->w1 = 0; }
+            gDPPipeSync(gdl++);
             gdl = view_set_scissor(gdl, 0xFF, 0, 0, 0, 0);
-            { SkyCommand *command = gdl++; command->w0 = 0xF7000000; command->w1 = 0x10001; }
+            gDPSetFillColor(gdl++, 0x00010001);
             gdl = render_fill_rect(gdl, 0, (gScreenHeight >> 1) - 6, gScreenWidth, (gScreenHeight >> 1) + 6);
             if (gViewLastIndex != 1) {
                 gdl = render_fill_rect(gdl, (gScreenWidth >> 1) - 1, 0, (gScreenWidth >> 1) + 1, gScreenHeight);
@@ -676,7 +678,7 @@ SkyCommand *sky_draw_tiled(SkyCommand *gdl, f32 arg1, f32 arg2, f32 arg3, f32 pi
     u8 paletteCounts[2] = { 0xFF, 0x0F };
     u8 tileIds[2] = { 0, 1 };
 
-    { SkyCommand *command = gdl++; command->w0 = 0xD7000002; command->w1 = -1; }
+    gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gdl = view_set_scissor(gdl, gViewCurrent, 0, 0, 0, 0);
     gdl = render_set_color_image(gdl);
     if (gViewLastIndex != 1) {
@@ -698,26 +700,30 @@ SkyCommand *sky_draw_tiled(SkyCommand *gdl, f32 arg1, f32 arg2, f32 arg3, f32 pi
     color[0] = gSceneHeader->color[0];
     color[1] = gSceneHeader->color[1];
     color[2] = gSceneHeader->color[2];
-    { SkyCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+    gDPPipeSync(gdl++);
     if (color[0] + color[1] + color[2] == 0x2FD) {
-        { SkyCommand *command = gdl++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFCF279; }
+        gDPSetCombineMode(gdl++, G_CC_DECALRGBA, G_CC_DECALRGBA);
     } else {
-        { SkyCommand *command = gdl++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(color[0], 24, 8) | _SHIFTL(color[1], 16, 8) | _SHIFTL(color[2], 8, 8) | _SHIFTL(0xFF, 0, 8); }
-        { SkyCommand *command = gdl++; command->w0 = 0xFC129A25; command->w1 = 0xFF37FFFF; }
+        gDPSetEnvColor(gdl++, color[0], color[1], color[2], 0xFF);
+        gDPSetCombineLERP(gdl++, TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0, ENVIRONMENT, 0,
+                          TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0, ENVIRONMENT, 0);
     }
-    { SkyCommand *command = gdl++; command->w0 = 0xEF08AC0F; command->w1 = 0x0F0A4004; }
-    { SkyCommand *command = gdl++; command->w0 = 0xF5500000; command->w1 = 0x07000000; }
-    { SkyCommand *command = gdl++; command->w0 = 0xF5481000; command->w1 = 0x00080200; }
-    { SkyCommand *command = gdl++; command->w0 = 0xF2000000; command->w1 = 0x000F407C; }
-    { SkyCommand *command = gdl++; command->w0 = 0xF5400800; command->w1 = 0x01080200; }
-    { SkyCommand *command = gdl++; command->w0 = 0xF2000000; command->w1 = 0x010F407C; }
-    { SkyCommand *command = gdl++; command->w0 = 0xF5000100; command->w1 = 0x06000000; }
+    gDPSetOtherMode(gdl++, 0x08AC0F, 0x0F0A4004);
+    gDPSetTile(gdl++, G_IM_FMT_CI, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, 0, 0, 0, 0, 0, 0);
+    gDPSetTile(gdl++, G_IM_FMT_CI, G_IM_SIZ_8b, 8, 0, G_TX_RENDERTILE, 0,
+               G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD);
+    gDPSetTileSize(gdl++, G_TX_RENDERTILE, 0, 0, 61 << G_TEXTURE_IMAGE_FRAC, 31 << G_TEXTURE_IMAGE_FRAC);
+    gDPSetTile(gdl++, G_IM_FMT_CI, G_IM_SIZ_4b, 4, 0, 1, 0,
+               G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD);
+    gDPSetTileSize(gdl++, 1, 0, 0, 61 << G_TEXTURE_IMAGE_FRAC, 31 << G_TEXTURE_IMAGE_FRAC);
+    gDPSetTile(gdl++, G_IM_FMT_RGBA, G_IM_SIZ_4b, 0, 256, 6, 0, 0, 0, 0, 0, 0, 0);
     sky_build_rotation(rotation, pitch, yaw, roll);
     matrix_multiply(rotation, gViews[gViewCurrent].matrix, viewMatrix);
     matrix_to_fixed(viewMatrix, (s32)(gSkyMatrices + ((gViewCurrent * 2 + gFrameBufferIndex) << 6)));
-    { SkyCommand *command = gdl++; command->w0 = 0xDA380007; command->w1 = (u32)(gSkyMatrices + ((gViewCurrent * 2 + gFrameBufferIndex) << 6)); }
-    { SkyCommand *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)&gMatrixIdentity; }
-    { SkyCommand *command = gdl++; command->w0 = 0xDB0E0000; command->w1 = gViews[gViewCurrent].normalization; }
+    gSPMatrix(gdl++, gSkyMatrices + ((gViewCurrent * 2 + gFrameBufferIndex) << 6),
+              G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPMatrix(gdl++, &gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPPerspNormalize(gdl++, gViews[gViewCurrent].normalization);
     textures = gSkyFaceBases[gSceneHeader->selection];
     vertexCount = 0;
     vertexBase = 0;
@@ -776,22 +782,22 @@ SkyCommand *sky_draw_tiled(SkyCommand *gdl, f32 arg1, f32 arg2, f32 arg3, f32 pi
                                  tileIds, slot);
     }
     if (vertexCount != 0) {
-        { SkyCommand *command = gdl++; command->w0 = _SHIFTL(0x01, 24, 8) | _SHIFTL(vertexCount, 12, 8) | _SHIFTL(vertexCount, 1, 7); command->w1 = (u32)&vertices[vertexBase]; }
+        gSPVertex(gdl++, &vertices[vertexBase], vertexCount, 0);
         for (j = 0; j < vertexCount; j += 4) {
             s32 tile = slots[j >> 2].index;
 
-            { SkyCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-            { SkyCommand *command = gdl++; command->w0 = 0xFD100000; command->w1 = slots[j >> 2].image; }
-            { SkyCommand *command = gdl++; command->w0 = 0xF3000000; command->w1 = 0x077FF000; }
-            { SkyCommand *command = gdl++; command->w0 = 0xFD100000; command->w1 = slots[j >> 2].image + paletteOffsets[tile]; }
-            { SkyCommand *command = gdl++; command->w0 = 0xE6000000; command->w1 = 0; }
-            { SkyCommand *command = gdl++; command->w0 = 0xF0000000; command->w1 = _SHIFTL(6, 24, 3) | _SHIFTL(paletteCounts[tile], 14, 10); }
+            gDPPipeSync(gdl++);
+            gDPSetTextureImage(gdl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, slots[j >> 2].image);
+            gDPLoadBlock(gdl++, G_TX_LOADTILE, 0, 0, 2047, 0);
+            gDPSetTextureImage(gdl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, slots[j >> 2].image + paletteOffsets[tile]);
+            gDPLoadSync(gdl++);
+            gDPLoadTLUTCmd(gdl++, 6, paletteCounts[tile]);
             if (tile != lastTile) {
                 lastTile = tile;
-                { SkyCommand *command = gdl++; command->w0 = _SHIFTL(0xD7, 24, 8) | _SHIFTL(0, 16, 8) | _SHIFTL(0, 11, 3) | _SHIFTL(tileIds[tile], 8, 3) | _SHIFTL(1, 1, 7); command->w1 = -1; }
+                gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, tileIds[tile], G_ON);
             }
-            { SkyCommand *command = gdl++; command->w0 = ((((j + 2) * 2) & 0xFF) << 16) | (((j * 2) & 0xFF) << 8) | (((j + 1) * 2) & 0xFF) | 0x05000000; command->w1 = 0; }
-            { SkyCommand *command = gdl++; command->w0 = ((((j + 3) * 2) & 0xFF) << 16) | (((j * 2) & 0xFF) << 8) | (((j + 2) * 2) & 0xFF) | 0x05000000; command->w1 = 0; }
+            gSP1Triangle(gdl++, j + 2, j, j + 1, 0);
+            gSP1Triangle(gdl++, j + 3, j, j + 2, 0);
         }
     }
     return gdl;

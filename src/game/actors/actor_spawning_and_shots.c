@@ -1177,21 +1177,23 @@ s32 spawn_find_index_by_id(u8 arg0) {
     return -1;
 }
 
+/* Zero is reserved. Only active actors can match a unique ID. */
 void *actor_find_by_id(u8 arg0) {
-    u8 *actor;
+    Actor *actor;
     s32 i;
 
     if (arg0 == 0) {
-        return 0;
+        return NULL;
     }
-    actor = (u8 *)gActors;
-    for (i = 0; i < 0x1A; i++, actor += 0x32C) {
-        if ((*(s32 *)actor != 0) && (arg0 == actor[0x3B])) {
+    actor = gActors;
+    for (i = 0; i < 26; i++, actor++) {
+        if (actor->interaction_state != 0 && actor->unique_id == arg0) {
             return actor;
         }
     }
-    return 0;
+    return NULL;
 }
+
 /* Call context: actor_find_by_id: unique active project prototype */
 void *actor_find_by_id(u8 arg0);
 
@@ -1206,15 +1208,17 @@ s32 actor_find_index_by_id(u8 arg0) {
 }
 extern s32 *actor_find_by_spawn_index(s32 arg0);
 
+/* Convert the live actor for this spawn record to a slot in the actor array. */
 s32 actor_slot_from_spawn_index(s32 spawnIndex) {
-    s32 *actor;
+    Actor *actor;
 
-    actor = actor_find_by_spawn_index(spawnIndex);
+    actor = (Actor *)actor_find_by_spawn_index(spawnIndex);
     if (actor != 0) {
-        return (s32) ((u8 *) actor - (u8 *) gActors) / 0x32C;
+        return actor - gActors;
     }
     return -1;
 }
+
 void memory_free(s32);
 void bcopy(void *, void *, s32);
 

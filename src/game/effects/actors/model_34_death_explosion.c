@@ -11,16 +11,6 @@ typedef struct Model34DeathActor {
     u8 unk_0[0x14];
     Vec3f position;
 } Model34DeathActor;
-typedef struct Game10DD20Hit {
-    f32 height;
-    s16 vertices[3][3];
-    u8 pad16[2];
-    s32 owner;
-    u8 flags, kind;
-    u8 pad1E[2];
-    void *record;
-} Game10DD20Hit;
-
 void sound_play_at_actor_overlap(u16, void *, s32, s16, u16);
 s32 collision_find_ground(void *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
@@ -49,7 +39,7 @@ void actor_death_model_34_explosion(Model34DeathActor *actor, u8 eventKey, s32 g
         hitValid = 0;
         {
             Vec3f top;
-            Game10DD20Hit hit;
+            CollisionSurfaceHit hit;
 
             top.x = origin.x;
             top.y = origin.y + 100.0f;
@@ -61,7 +51,7 @@ void actor_death_model_34_explosion(Model34DeathActor *actor, u8 eventKey, s32 g
                 impact.y = hit.height;
                 impact.z = top.z;
                 scorch_mark_create(random_fraction() * 125.0f + 204.0f, (random_u32() % 101U + 0x9B) & 0xFF,
-                              hit.vertices, &impact, random_u32() % 302U + 500, 0, 1, 0, 0, 0, eventKey, 0);
+                              hit.points, &impact, random_u32() % 302U + 500, 0, 1, 0, 0, 0, eventKey, 0);
             }
         }
         explosion_rumble_create(&origin, 506.0f, 1013.0f, 0.0009871669f, 15, 20, eventKey, group);

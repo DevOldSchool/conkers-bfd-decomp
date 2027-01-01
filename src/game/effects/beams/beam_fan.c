@@ -24,7 +24,7 @@ typedef struct BeamFanTimer {
 void beam_fan_emitter_update(TimedEffect *effect) {
     BeamFanTimer *state = (BeamFanTimer *)(effect + 1);
 
-    if (((BeamFanTimer *)(effect + 1))->flags & 1) {
+    if (state->flags & 1) {
         if ((state->countdown -= gFrameTicks) < 0) {
             beam_fan_create(state->record, state->matrix, effect->eventKey, effect->link.group);
             state->countdown = state->baseDelay + (random_u32() % (u32)(state->delayRange + 1));
@@ -33,39 +33,6 @@ void beam_fan_emitter_update(TimedEffect *effect) {
 }
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
-
-void beam_fan_create(s32 record, void *matrix, u8 eventKey, s32 group) {
-    u8 packet[0x60];
-    u8 *object;
-
-    *(s32 *)(packet + 0) = record;
-    *(f32 *)(packet + 4) = (2.0f * random_fraction()) * 3.1415927f;
-    *(f32 *)(packet + 8) = (random_fraction() * 0.4f) + 0.3f;
-    *(f32 *)(packet + 0xC) = 1.0f / *(f32 *)(packet + 8);
-    *(f32 *)(packet + 0x10) = (random_fraction() * 0.13000001f) + 0.3f;
-    if (random_u32() & 1) {
-        *(f32 *)(packet + 0x10) = -*(f32 *)(packet + 0x10);
-    }
-    *(f32 *)(packet + 0x14) = 0.0f;
-    *(f32 *)(packet + 0x18) = 0.0f;
-    memcpy(packet + 0x1C, matrix, 0x40);
-    {
-        const u8 choices[9] = { 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0xFF, 0x00 };
-
-        object = (u8 *)choices + (((random_u32() % 3U) & 0xFF) * 3);
-        packet[0x5C] = object[0];
-        packet[0x5D] = object[1];
-        packet[0x5E] = object[2];
-    }
-    object = timer_callback_object_create((s16)((random_u32() % 101U) + 0x64), -1,
-                           0x32, -1, 1, 0, 0x60, eventKey, group);
-    if (object != 0) {
-        memcpy(object + 0x28, packet, 0x60);
-    }
-}
-void math_polar_to_xz(f32, f32, f32 *, f32 *);
-void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 typedef struct BeamFanEmitter {
     s16 *record;
@@ -78,6 +45,41 @@ typedef struct BeamFanEmitter {
     u8 matrix[0x40];
     u8 color[3];
 } BeamFanEmitter;
+
+void beam_fan_create(s32 record, void *matrix, u8 eventKey, s32 group) {
+    BeamFanEmitter packet;
+    TimedEffect *effect;
+    s16 lifetime;
+
+    packet.record = (s16 *)record;
+    packet.angle = (2.0f * random_fraction()) * 3.1415927f;
+    packet.rate = (random_fraction() * 0.4f) + 0.3f;
+    packet.fade = 1.0f / packet.rate;
+    packet.spin = (random_fraction() * 0.13000001f) + 0.3f;
+    if (random_u32() & 1) {
+        packet.spin = -packet.spin;
+    }
+    packet.counter = 0.0f;
+    packet.age = 0.0f;
+    memcpy(packet.matrix, matrix, sizeof(packet.matrix));
+    {
+        const u8 choices[3][3] = { { 0xFF, 0xFF, 0xFF }, { 0xFF, 0, 0 }, { 0, 0xFF, 0 } };
+        u8 choice = random_u32() % 3U;
+
+        packet.color[0] = choices[choice][0];
+        packet.color[1] = choices[choice][1];
+        packet.color[2] = choices[choice][2];
+    }
+    lifetime = (random_u32() % 101U) + 100;
+    effect = timer_callback_object_create(lifetime, -1, 0x32, -1, 1, 0, sizeof(packet), eventKey, group);
+    if (effect != NULL) {
+        memcpy(effect + 1, &packet, sizeof(packet));
+    }
+}
+void math_polar_to_xz(f32, f32, f32 *, f32 *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+
 
 typedef struct BeamFanSpark {
     f32 endS;

@@ -98,9 +98,9 @@ void framebuffer_pulse_draw_tiles(FramebufferPulseCommand *gdl, FramebufferPulse
     s32 height;
     u8 sync;
 
-    { FramebufferPulseCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { FramebufferPulseCommand *command = gdl++; command->w0 = 0xFC119623; command->w1 = 0xFF2FFFFF; }
-    { FramebufferPulseCommand *command = gdl++; command->w0 = _SHIFTL(0xFA, 24, 8) | _SHIFTL(1, 8, 8) | _SHIFTL(0, 0, 8); command->w1 = _SHIFTL((u8)effect->red, 24, 8) | _SHIFTL((u8)effect->green, 16, 8) | _SHIFTL((u8)effect->blue, 8, 8) | _SHIFTL(0xFF, 0, 8); }
+    gDPPipeSync(gdl++);
+    gDPSetCombineMode(gdl++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
+    gDPSetPrimColor(gdl++, 1, 0, (u8)effect->red, (u8)effect->green, (u8)effect->blue, 0xFF);
     view_set_scissor(gdl, player, 0, 0, 0, 3);
     sync = 0;
     gdl = render_set_other_mode(gdl, 0xC00, 0x0F0A4004, &sync);
@@ -124,19 +124,20 @@ void framebuffer_pulse_draw_tiles(FramebufferPulseCommand *gdl, FramebufferPulse
             if (gViews[(u8)effect->view].top + height < y + rows) {
                 rows = gViews[(u8)effect->view].top + height - y;
             }
-            { FramebufferPulseCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-            { FramebufferPulseCommand *command = gdl++; command->w0 = _SHIFTL(0xFD, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(gScreenWidth - 1, 0, 12); command->w1 = (u32)gFrameBuffers[gFrameBufferIndex]; }
-            { FramebufferPulseCommand *command = gdl++; command->w0 = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(((columns * 2) + 7) >> 3, 9, 9) | _SHIFTL(0, 0, 9); command->w1 = _SHIFTL(7, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(2, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(2, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); }
-            { FramebufferPulseCommand *command = gdl++; command->w0 = _SHIFTL(0xF4, 24, 8) | _SHIFTL(left << 2, 12, 12) | _SHIFTL(y << 2, 0, 12); command->w1 = _SHIFTL(7, 24, 3) | _SHIFTL((left + columns - 1) << 2, 12, 12) | _SHIFTL(((y + rows) - 1) << 2, 0, 12); }
-            { FramebufferPulseCommand *command = gdl++; command->w0 = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(((columns * 2) + 7) >> 3, 9, 9) | _SHIFTL(0, 0, 9); command->w1 = _SHIFTL(0, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(2, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(2, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); }
-            { FramebufferPulseCommand *command = gdl++; command->w0 = _SHIFTL(0xF2, 24, 8) | _SHIFTL(0, 12, 12) | _SHIFTL(0, 0, 12); command->w1 = _SHIFTL(0, 24, 3) | _SHIFTL(columns << 2, 12, 12) | _SHIFTL(rows << 2, 0, 12); }
-            { FramebufferPulseCommand *command = gdl++; command->w0 = _SHIFTL(0xE4, 24, 8) | _SHIFTL((left + columns) << 2, 12, 12) | _SHIFTL((y + rows) << 2, 0, 12); command->w1 = _SHIFTL(0, 24, 3) | _SHIFTL(left << 2, 12, 12) | _SHIFTL(y << 2, 0, 12); }
-            { FramebufferPulseCommand *command = gdl++; command->w0 = _SHIFTL(0xE1, 24, 8); command->w1 = _SHIFTL(0, 16, 16) | _SHIFTL(0, 0, 16); }
-            { FramebufferPulseCommand *command = gdl++; command->w0 = _SHIFTL(0xF1, 24, 8); command->w1 = _SHIFTL(1 << 10, 16, 16) | _SHIFTL(1 << 10, 0, 16); }
+            gDPPipeSync(gdl++);
+            gDPSetTextureImage(gdl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, gScreenWidth, gFrameBuffers[gFrameBufferIndex]);
+            gDPSetTile(gdl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, (columns * 2 + 7) >> 3, 0, G_TX_LOADTILE, 0,
+                       G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD);
+            gDPLoadTile(gdl++, G_TX_LOADTILE, left << 2, y << 2, (left + columns - 1) << 2, (y + rows - 1) << 2);
+            gDPSetTile(gdl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, (columns * 2 + 7) >> 3, 0, G_TX_RENDERTILE, 0,
+                       G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOLOD);
+            gDPSetTileSize(gdl++, G_TX_RENDERTILE, 0, 0, columns << 2, rows << 2);
+            gSPTextureRectangle(gdl++, left << 2, y << 2, (left + columns) << 2, (y + rows) << 2,
+                                G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
             y += rows;
         }
     }
-    { FramebufferPulseCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+    gDPPipeSync(gdl++);
     render_set_other_mode(gdl, 0x2C00, 0x0F0A4004, &sync);
 }
 

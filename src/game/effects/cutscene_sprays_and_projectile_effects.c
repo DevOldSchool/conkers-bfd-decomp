@@ -607,39 +607,31 @@ s32 distant_flame_check_view(void *flame) {
     }
     return 1;
 }
-Gfx *actor_scroll_tile_four(Gfx *gdl, Actor *actor)
-{
-  s32 tileEndS;
-  f32 progress;
-  s32 tileStartS;
-  s32 scrollS;
-  s32 scrollT;
-  s32 duration;
-  duration = actor->unk2E8;
-  if (duration != 0)
-  {
-    progress = ((f32)actor->unk2E4.w) / ((f32) duration);
-  }
-  else
-  {
-    progress = 1.0f;
-  }
-  progress = 1.0f - progress;
-  scrollS = (s32) ((500.0f * progress) + 2.0f);
-  scrollT = 2 - actor->unk2EC;
-  tileStartS = scrollS;
-  actor->unk2EC = tileStartS / 3;
-  while (scrollT < 0)
-  {
-    scrollT += 0x40;
-  }
 
- { Gfx *_g = (Gfx *) (gdl++); _g->words.w0 = ((0xF2 << 24) | ((tileStartS & 0xFFF) << 12)) | (scrollT & 0xFFF);
-    tileEndS = 0x1FE;
-    _g->words.w1 = ((4 << 24) | (tileEndS << 12)) | 0x3E;
-  }
-  return gdl;
+/* Scroll tile 4 using the current progress and the previous horizontal offset. */
+Gfx *actor_scroll_tile_four(Gfx *gdl, Actor *actor) {
+    f32 progress;
+    s32 scrollS;
+    s32 scrollT;
+    s32 duration;
+
+    duration = actor->unk2E8;
+    if (duration != 0) {
+        progress = (f32)actor->unk2E4.w / duration;
+    } else {
+        progress = 1.0f;
+    }
+    progress = 1.0f - progress;
+    scrollS = (s32)(500.0f * progress + 2.0f);
+    scrollT = 2 - actor->unk2EC;
+    actor->unk2EC = scrollS / 3;
+    while (scrollT < 0) {
+        scrollT += 0x40;
+    }
+    gDPSetTileSize(gdl++, 4, scrollS, scrollT, 0x1FE, 0x3E);
+    return gdl;
 }
+
 void actor_move(void *);
 void actor_apply_gravity(void *);
 void actor_update_ground(u8 *, f32);
@@ -917,9 +909,9 @@ void memory_free(void *);
 s32 osPiReadIo(u32, u32 *);
 void particle_sprite_scatter_upward(s32, s32, s32, s32, f32, u8, s32);
 void model_fragment_scatter(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
-void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                             s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                             s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
+void particle_emitter_create(s16, s16, s16, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, s32, u8, s32, u8, u8, u8,
+                             s32, s32, u8, u8, u8, u8, u8, u8, s16, s16, s16, s16, s32, s32, s32, s32, u8,
+                             s16, u16, s32, u8, u8, u8, u8, u8, s32, s32, u8, u8, s32);
 
 void projectile_emit_impact(Actor *actor) {
     u32 check;

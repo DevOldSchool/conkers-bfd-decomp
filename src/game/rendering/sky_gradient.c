@@ -39,10 +39,10 @@ SkyGradientCommand *sky_draw_gradient(SkyGradientCommand *gdl, s32 arg1, s32 arg
     gradient.format = 0;
     gradient.size = 3;
     gradient.frames = 0;
-    { SkyGradientCommand *command = gdl++; command->w0 = 0xD7000002; command->w1 = 0xFFFFFFFF; }
-    { SkyGradientCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { SkyGradientCommand *command = gdl++; command->w0 = 0xEF082C0F; command->w1 = 0x0F0A4004; }
-    { SkyGradientCommand *command = gdl++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFCF279; }
+    gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPPipeSync(gdl++);
+    gDPSetOtherMode(gdl++, 0x082C0F, 0x0F0A4004);
+    gDPSetCombineMode(gdl++, G_CC_DECALRGBA, G_CC_DECALRGBA);
     gdl = view_set_scissor(gdl, gViewCurrent, 0, 0, 0, 0);
     gdl = render_set_color_image(gdl);
     gdl = (SkyGradientCommand *) texture_load_resolved((s32) gdl, &gradient, 0, 0, 0, 0, 2, 0x100, 0x100, 3);
@@ -50,15 +50,16 @@ SkyGradientCommand *sky_draw_gradient(SkyGradientCommand *gdl, s32 arg1, s32 arg
     matrix_multiply(rotation, gViews[gViewCurrent].matrix, viewMatrix);
     matrix_to_fixed(viewMatrix, (s32) (gSkyMatrices + (((gViewCurrent * 2) + gFrameBufferIndex) << 6)));
     scroll = (s32) (pitch * 81.0f);
-    { SkyGradientCommand *command = gdl++; command->w0 = 0xDA380007; command->w1 = (u32) (gSkyMatrices + (((gViewCurrent * 2) + gFrameBufferIndex) << 6)); }
-    { SkyGradientCommand *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32) &gMatrixIdentity; }
-    { SkyGradientCommand *command = gdl++; command->w0 = 0xDB0E0000; command->w1 = gViews[gViewCurrent].normalization; }
+    gSPMatrix(gdl++, gSkyMatrices + ((gViewCurrent * 2 + gFrameBufferIndex) << 6),
+              G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPMatrix(gdl++, &gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPPerspNormalize(gdl++, gViews[gViewCurrent].normalization);
     vertices = gSkyVertices[gViewCurrent][gFrameBufferIndex];
     vertices[1].v.tc[1] = ((topOffset + 0x100) << 5) + scroll;
     vertices[0].v.tc[1] = ((topOffset + 0x100) << 5) + scroll;
     vertices[3].v.tc[1] = ((bottomOffset + 0x1FF) << 5) + scroll;
     vertices[2].v.tc[1] = ((bottomOffset + 0x1FF) << 5) + scroll;
-    { SkyGradientCommand *command = gdl++; command->w0 = 0x01004008; command->w1 = (u32) vertices; }
-    { SkyGradientCommand *command = gdl++; command->w0 = 0x06000204; command->w1 = 0x406; }
+    gSPVertex(gdl++, vertices, 4, 0);
+    gSP2Triangles(gdl++, 0, 1, 2, 0, 0, 2, 3, 0);
     return gdl;
 }

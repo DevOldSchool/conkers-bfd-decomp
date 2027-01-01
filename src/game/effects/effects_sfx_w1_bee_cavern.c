@@ -219,14 +219,6 @@ typedef struct BeeCavernBounds {
     u8 pad0[0x14C];
     f32 lower, upper;
 } BeeCavernBounds;
-typedef struct BeeCavernHit {
-    f32 height;
-    s16 vertices[9];
-    u8 pad16[2];
-    s32 field18;
-    u8 field1C, field1D, pad1E[2];
-    void *field20;
-} BeeCavernHit;
 void collision_get_actor_ground(void *, void *);
 void model_effect_emit_each(ModelListBurst *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32,
                             u8, u8, u8, s32);
@@ -238,7 +230,7 @@ void actor_death_model_79_burst(void *actor, u8 eventKey, s32 group) {
     f32 upper;
     f32 lower;
     f32 radius;
-    BeeCavernHit hit;
+    CollisionSurfaceHit hit;
     ModelListBurst primary;
     RandomModelBurst secondary;
 

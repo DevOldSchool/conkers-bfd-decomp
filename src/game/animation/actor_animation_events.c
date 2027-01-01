@@ -1248,34 +1248,24 @@ void actor_event_set_expression(void) {
         actor_set_timed_expression(gActorCurrent, channel1, channel2, packed, 0);
     }
 }
-void actor_event_set_underwater_expression(void)
-{
-  f32 waterY;
-  unsigned short var_v0;
-  Actor *v0;
-  Actor *new_var;
-  new_var = gActorCurrent;
-  v0 = new_var;
-  waterY = v0->waterY;
-  if (v0->waterY == -10000.0f)
-  {
-    return;
-  }
-  if (waterY < ((f32) v0->boxFrontY))
-  {
-    return;
-  }
-  if (((s32) v0->health) >= 2)
-  {
-    var_v0 = 0x2C;
-  }
-  else
-  {
-    var_v0 = 0x29;
-  }
-  *(&gActorEventParameter) = ((var_v0 << 10) << 14) | ((*(&gActorEventParameter)) & 0xFFFF);
-  actor_event_set_expression();
+
+/* Choose the underwater expression at priority zero and preserve the duration. */
+void actor_event_set_underwater_expression(void) {
+    Actor *actor = gActorCurrent;
+    u16 expression;
+
+    if (actor->waterY == -10000.0f || actor->waterY < actor->boxFrontY) {
+        return;
+    }
+    if (actor->health >= 2) {
+        expression = 0x2C;
+    } else {
+        expression = 0x29;
+    }
+    gActorEventParameter = _SHIFTL(expression, 24, 8) | (gActorEventParameter & 0xFFFF);
+    actor_event_set_expression();
 }
+
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 
 void actor_event_finish_climb_up(void) {
@@ -2614,13 +2604,13 @@ void actor_callback_fire_side_bullets(s32 selector) {
         actor_fire_side_bullet(actor, 1, 0xFF, 1);
     }
 }
-s32 actor_fire_scattered_bullet(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 actor_fire_scattered_bullet(Actor *, s32, u8, s32);
 
 void actor_callback_fire_scattered_bullet_0(s32 selector) {
-    actor_fire_scattered_bullet((u8 *)gActorCurrent, 0, 0xFF, 1);
+    actor_fire_scattered_bullet(gActorCurrent, 0, 0xFF, 1);
 }
 void actor_callback_fire_scattered_bullet_1(s32 selector) {
-    actor_fire_scattered_bullet((u8 *)gActorCurrent, 1, 0xFF, 1);
+    actor_fire_scattered_bullet(gActorCurrent, 1, 0xFF, 1);
 }
 
 void actor_callback_fire_gun_slot_3(s32 selector) {
@@ -2740,10 +2730,10 @@ void actor_callback_stop_flamethrower(s32 selector) {
 }
 void actor_explode_as_missile(u8 hitMode);
 
-void missile_explode(Actor *, Actor *, WorldVector *, u8, s32, s32, s32);
+void missile_explode(Actor *, Actor *, Vec3f *, u8, s32, u8, s32);
 
 void actor_explode_as_missile(u8 hitMode) {
-    WorldVector position;
+    Vec3f position;
     Actor *missile = gActorCurrent;
 
     position.x = missile->x_position;
@@ -2849,13 +2839,13 @@ void actor_gunfire_create(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3);
 void actor_callback_start_gunfire(s32 selector) {
     actor_gunfire_create(gActorCurrent, 0, 1, gActorCurrent->animationId.ub[1]);
 }
-void gun_slot_5_fire(u8 *, s32, s32);
+void gun_slot_5_fire(Actor *, s32, s32);
 void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
 void actor_callback_fire_gun_slot_5(s32 selector) {
     RumbleEffectParams packet;
 
-    gun_slot_5_fire((u8 *)gActorCurrent, 0xFF, 1);
+    gun_slot_5_fire(gActorCurrent, 0xFF, 1);
     if (gActorCurrent->camera != 0) {
         packet.flags = 1;
         packet.timer = (s16) ((random_u32() % 7U) + 0xA);
@@ -3041,21 +3031,18 @@ void matrix_transform_offset(const f32 *, f32 *, s32);
 void liquid_wound_spray_create_small(f32 *, void *, u8, u8, s32);
 
 void actor_callback_drip_over_stunned_player(s32 selector) {
-    struct {
-        u8 packet[0x24];
-        f32 result;
-        u8 pad[8];
-    } locals;
+    Vec3f position;
+    CollisionSurfaceHit ground;
 
     if (!(random_u32() & 1) &&
         (gActorCurrent->jointMatrices != 0) &&
         ((gActorCurrent->hiddenViews & 0xF) != 0xF) &&
         (gActors[0].stunned != 0) &&
         (gActors[0].health > 0)) {
-        collision_get_actor_ground(locals.packet, gActorCurrent);
-        matrix_transform_offset(gActorStunnedDripOffset, &locals.result,
-                      (s32)&gActorCurrent->jointMatrices[15]);
-        liquid_wound_spray_create_small(&locals.result, locals.packet, 0, 0xFF, 1);
+        collision_get_actor_ground(&ground, gActorCurrent);
+        matrix_transform_offset(gActorStunnedDripOffset, &position.x,
+                                (s32)&gActorCurrent->jointMatrices[15]);
+        liquid_wound_spray_create_small(&position.x, &ground, 0, 0xFF, 1);
     }
 }
 void liquid_wound_spray_create(f32 *, void *, u8, u8, s32);
@@ -3063,18 +3050,18 @@ void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32,
 
 void actor_callback_wound_spray_and_pieces(s32 selector) {
     Vec3f point;
-    u8 collision[0x24];
+    CollisionSurfaceHit collision;
 
     if ((gActorCurrent->jointMatrices != 0) &&
         ((gActorCurrent->hiddenViews & 0xF) != 0xF)) {
         matrix_transform_offset(gWoundSprayAndPiecesOffsets[random_u32() % 3U], &point.x,
                       (s32)&gActorCurrent->jointMatrices[7]);
-        collision_get_actor_ground(collision, gActorCurrent);
+        collision_get_actor_ground(&collision, gActorCurrent);
         if (random_u32() & 1) {
             if (random_u32() & 1) {
-                liquid_wound_spray_create(&point.x, collision, 0, 0xFF, 1);
+                liquid_wound_spray_create(&point.x, &collision, 0, 0xFF, 1);
             } else {
-                liquid_wound_spray_create_small(&point.x, collision, 0, 0xFF, 1);
+                liquid_wound_spray_create_small(&point.x, &collision, 0, 0xFF, 1);
             }
         }
         if (random_u32() & 1) {
@@ -3881,8 +3868,7 @@ void animation_end_play_idle(void) {
 void animation_end_noop_50(void) {
 }
 void actor_event_fly_at_target_height(void) {
-    gActorCurrent->unk224 = (s16) (s32) (*(f32 *)((u8 *) &gFirstActorY + (gActorCurrent->scriptTarget * 0x32C)) +
-                                             (f32) gActorEventParameter);
+    gActorCurrent->unk224 = (s16)(s32)(gActors[gActorCurrent->scriptTarget].y_position + gActorEventParameter);
 }
 /* Call context: actor_find_active_by_id: unique active project prototype */
 Actor *actor_find_active_by_id(s32);
@@ -4317,14 +4303,14 @@ void impact_create_splitting_debris(void *, s32, s32, u8, u8, s32);
 
 void actor_impact_rule_5_debris(s32 attacker, ImpactRuleTarget *target, s32 action) {
     f32 position[3];
-    u8 ground[0x24];
+    CollisionSurfaceHit ground;
 
     if ((target->hitRuleSet & 0x7F) == 5) {
-        collision_get_actor_ground(ground, target);
+        collision_get_actor_ground(&ground, target);
         position[0] = gActorHitPositionX;
         position[1] = gActorHitPositionY;
         position[2] = gActorHitPositionZ;
-        impact_create_splitting_debris(position, (s32) ground, 0x16, 1, 0xFF, 0);
+        impact_create_splitting_debris(position, (s32)&ground, 0x16, 1, 0xFF, 0);
     }
 }
 f32 math_atan2(f32, f32);
@@ -4458,14 +4444,16 @@ void actor_impact_kill(Actor *attacker, Actor *victim, s8 *outAction) {
     }
 }
 
+/* The attachment stores the parent slot plus one. Search all 26 slots for its rider. */
 s32 *actor_find_rider(s32 arg0) {
-    u8 *p;
+    Actor *rider;
     s32 i;
 
-    p = (u8 *)gActors;
-    for (i = 0; i < 26; i++, p += 0x32C) {
-        if ((*(s32 *)p != 0) && (p[4] != 0xFF) && ((((arg0 - (s32)gActors) / 0x32C) + 1) == p[0x65])) {
-            return (s32 *)p;
+    rider = gActors;
+    for (i = 0; i < 26; i++, rider++) {
+        if (rider->interaction_state != 0 && rider->id != 0xFF &&
+            rider->parentIndexPlusOne == ((Actor *)arg0 - gActors) + 1) {
+            return (s32 *)rider;
         }
     }
     return NULL;

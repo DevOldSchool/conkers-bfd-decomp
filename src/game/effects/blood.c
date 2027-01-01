@@ -414,27 +414,41 @@ void blood_drip_emit_none(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
 
 }
 
-void *blood_trail_create(void *arg0, s32 arg1, u8 arg2, s32 group) {
-    void *v0;
-    f32 **pp;
-    f32 f0;
-    f32 f18;
+typedef struct BloodTrailParams {
+    f32 *x;
+    f32 *y;
+    f32 *z;
+    f32 radius;
+    f32 rate;
+    s16 lifetime;
+    u8 flags;
+    u8 emitter;
+    u8 callbackSet;
+    s8 callback;
+    u8 unk_1A[2];
+} BloodTrailParams;
 
-    v0 = effect_create(0x2A, group, arg1 + 0x40, 1, arg2, 1);
-    if (v0 == 0) {
+/* Seed the trail at its current position before the first update. */
+void *blood_trail_create(void *arg0, s32 arg1, u8 arg2, s32 group) {
+    BloodTrailEffect *trail;
+    BloodTrailParams *params = arg0;
+    f32 radius;
+    f32 inverseDiameter;
+
+    trail = effect_create(0x2A, group, arg1 + sizeof(BloodTrailEffect), 1, arg2, 1);
+    if (trail == 0) {
         return 0;
     }
-    *((u8 *)(((s32)arg0) + 0x16)) |= 2;
-    memcpy(((u8 *)v0) + 0x10, arg0, 0x1C);
-    f0 = *((f32 *)(((u8 *)v0) + 0x1C));
-    pp = (f32 **)(((u8 *)v0) + 0x10);
-    f18 = 1.0f / (f0 + f0);
-    *((f32 *)(((u8 *)v0) + 0x2C)) = *pp[0];
-    *((f32 *)(((u8 *)v0) + 0x30)) = *pp[1];
-    *((f32 *)(((u8 *)v0) + 0x34)) = *pp[2];
-    *((f32 *)(((u8 *)v0) + 0x38)) = f18;
-    *((f32 *)(((u8 *)v0) + 0x3C)) = 0.0f;
-    return v0;
+    params->flags |= 2;
+    memcpy(&trail->x, params, sizeof(*params));
+    radius = trail->radius;
+    inverseDiameter = 1.0f / (radius + radius);
+    trail->previous.x = *trail->x;
+    trail->previous.y = *trail->y;
+    trail->previous.z = *trail->z;
+    trail->inverseDiameter = inverseDiameter;
+    trail->accumulator = 0.0f;
+    return trail;
 }
 
 f32 random_fraction(void);
@@ -534,32 +548,32 @@ s32 blood_screen_drip_update(ScreenEffect *sprite) {
     sprite->env[3] = (u8) temp_v1;
     return 1;
 }
-/* Call context: memcpy: unique active declaration in the allowed source */
-/* Call context: effect_create: unique active declaration in the allowed source */
-void *blood_spray_create(void *arg0, s32 arg1) {
-    void *v1;
-    void *v0;
-    void *t8;
-    s16 t9;
-    f32 f0;
 
-    v1 = effect_create(0x29, 0, arg1 + 0x80, 1, 0xFF, 1);
-    if (v1 == 0) {
+typedef struct BloodSprayParams {
+    u8 unk_0[0x28];
+    s16 offTime;
+    u8 unk_2A[0x12];
+} BloodSprayParams;
+
+/* Start at the end of the off interval so the next tick can begin a spray cycle. */
+void *blood_spray_create(void *arg0, s32 arg1) {
+    BloodSprayEffect *spray;
+    BloodSprayParams *params = arg0;
+
+    spray = effect_create(0x29, 0, arg1 + sizeof(BloodSprayEffect), 1, 0xFF, 1);
+    if (spray == 0) {
         return 0;
     }
-    memcpy((void *)((s32)v1 + 0x18), arg0, 0x3C);
-    t8 = arg0;
-    v0 = v1;
-    f0 = 0.0f;
-    t9 = ((((((((((*((s16 *)(((s32)t8) + 0x28))) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF);
-    *((s16 *)(((s32)v0) + 0x54)) = -t9;
-    *((s32 *)(((s32)v0) + 0x10)) = 1;
-    *((s32 *)(((s32)v0) + 0x14)) = 0;
-    *((f32 *)(((s32)v0) + 0x70)) = f0;
-    *((f32 *)(((s32)v0) + 0x74)) = f0;
-    *((f32 *)(((s32)v0) + 0x78)) = f0;
-    return v0;
+    memcpy(&spray->actorKey, params, sizeof(*params));
+    spray->cycleTimer = -params->offTime;
+    spray->flags = 1;
+    spray->unk_14 = 0;
+    spray->accumulator = 0.0f;
+    spray->power = 0.0f;
+    spray->sampleAge = 0.0f;
+    return spray;
 }
+
 typedef struct BloodSpray {
     u8 unk_0[0x10];
     s32 flags;
@@ -1224,31 +1238,15 @@ void blood_create_along_direction(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 g
 }
 
 
-typedef struct Blood364Actor {
-    u8 unknown0[0x14];
-    Vec3f position;
-} Blood364Actor;
-
-typedef struct Blood364Hit {
-    f32 height;
-    s16 vertices[9];
-    u8 unknown16[2];
-    s32 handle;
-    u8 flags;
-    u8 type;
-    u8 unknown1E[2];
-    void *surface;
-} Blood364Hit;
-
 void collision_get_actor_ground(void *, void *);
 void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 f32 random_fraction(void);
 
-void blood_splat_around_actor(Blood364Actor *actor, f32 radius, u8 kind, s32 mode) {
+void blood_splat_around_actor(Actor *actor, f32 radius, u8 kind, s32 mode) {
     f32 scale;
     f32 count;
-    Blood364Hit hit;
+    CollisionSurfaceHit hit;
     Vec3f probe;
     Vec3f output;
 
@@ -1258,15 +1256,15 @@ void blood_splat_around_actor(Blood364Actor *actor, f32 radius, u8 kind, s32 mod
         collision_get_actor_ground(&hit, actor);
         while (count > 1.0f) {
             math_polar_to_xy(random_u32() & 0xFF, random_fraction() * radius, &probe.x, &probe.z);
-            probe.x += actor->position.x;
-            probe.z += actor->position.z;
-            probe.y = actor->position.y + 500.0f;
-            if ((collision_find_ground(&probe.x, 0, actor->position.y - 5000.0f, &hit) != 0) && (hit.type != 3)) {
+            probe.x += actor->x_position;
+            probe.z += actor->z_position;
+            probe.y = actor->y_position + 500.0f;
+            if ((collision_find_ground(&probe.x, 0, actor->y_position - 5000.0f, &hit) != 0) && (hit.active != 3)) {
                 output.x = probe.x;
                 output.y = hit.height;
                 output.z = probe.z;
                 liquid_splat_create(0, random_fraction() * 20.0f + 10.0f, (random_u32() % 101U) + 100,
-                              hit.vertices, &output.x, (random_u32() % 201U) + 400,
+                              hit.points, &output.x, (random_u32() % 201U) + 400,
                               1, 1, 0, kind, mode);
             }
             count -= 1.0f;
@@ -1496,11 +1494,6 @@ typedef struct Blood36C3CActor {
     f32 yScale;
 } Blood36C3CActor;
 
-typedef struct Blood36C3CHit {
-    f32 height;
-    u8 geometry[0x20];
-} Blood36C3CHit;
-
 typedef struct Blood36C3CSpray {
     s32 countBase;
     s32 countRange;
@@ -1530,7 +1523,7 @@ void actor_burst_into_parts(Actor *actor, u8 emitSplats, u8 emitGroundPoints, u8
     f32 unused0;
     f32 unused1;
     f32 meanScale;
-    Blood36C3CHit hit;
+    CollisionSurfaceHit hit;
     s32 profile;
     Blood36C3CSpray spray;
     s8 heavy;
@@ -1781,13 +1774,6 @@ void actor_create_hit_effects(Actor *arg0, Vec3f *arg1, Vec3f *arg2,
             return;
     }
 }
-typedef struct Blood3783CHit {
-    f32 height;
-    u8 geometry[0x18];
-    u8 flags;
-    u8 pad1D[7];
-} Blood3783CHit;
-
 typedef void *(*Blood3783CSpawn)(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32,
                                  s32, s32, s32, f32, s32, s32, s32, s32);
 
@@ -1802,7 +1788,7 @@ void player_burst_on_ground(Blood36C3CActor *actor, u8 eventKey, s32 group) {
     f32 unused1;
     f32 meanScale;
     Vec3f probe;
-    Blood3783CHit hit;
+    CollisionSurfaceHit hit;
     s32 profile;
     u8 heavy;
     Vec3f origin;
@@ -1848,7 +1834,7 @@ void player_burst_on_ground(Blood36C3CActor *actor, u8 eventKey, s32 group) {
                           ((random_fraction() * 106.0f) + 75.0f) * 0.00001f,
                           (random_u32() % 101U) + 0x9B,
                           (random_u32() % 101U) + 0x64,
-                          (random_u32() % 56U) + 0xCB, (s32)hit.geometry,
+                          (random_u32() % 56U) + 0xCB, (s32)hit.points,
                           &probe, 1, 1, eventKey, group);
             if (random_u32() & 1) {
                 spawn = pulsing_model_2_create;
@@ -2289,26 +2275,22 @@ void actor_create_head_trail_burst(f32 *, s32, void *, u8, s32);
 void actor_throw_head(Actor *, f32 *, s32, void *, u8, s32);
 
 void actor_create_head_loss(s32 actor, u8 eventKey, s32 group) {
-    s32 position[4];
-    u8 sp28[0x20];
     s32 profile;
-    u8 *key = &eventKey;
+    Vec3f position;
+    u8 valid;
+    CollisionSurfaceHit hit;
+
     profile = actor_get_fragment_effect_profile_index((Actor *)actor);
     if (profile != 0x63) {
-        sp28[0x1F] = actor_transform_effect_profile_offset((Actor *)actor, profile, (f32 *)position);
+        valid = actor_transform_effect_profile_offset((Actor *)actor, profile, &position.x);
         actor_create_neck_spray((Actor *)actor, profile, 1);
-        if (sp28[0x1F] != 0) {
-            collision_get_actor_ground(sp28 - 8, (void *)actor);
-            actor_create_head_trail_burst((f32 *)position, profile, (void *)(sp28 - 8), *key, group);
-            actor_throw_head((Actor *)actor, (f32 *)position, profile, sp28 - 8, *key, group);
+        if (valid != 0) {
+            collision_get_actor_ground(&hit, (Actor *)actor);
+            actor_create_head_trail_burst(&position.x, profile, &hit, eventKey, group);
+            actor_throw_head((Actor *)actor, &position.x, profile, &hit, eventKey, group);
         }
     }
 }
-typedef struct {
-    f32 height;
-    u8 geometry[0x20];
-} HeadBurstGround;
-
 void collision_get_actor_ground(void *, void *);
 void actor_create_head_trail_burst(f32 *, s32, void *, u8, s32);
 void head_burst_create_profile_3_5_6(Actor *, f32 *, u8, void *, u8, s32);
@@ -2323,7 +2305,7 @@ void actor_create_head_burst(Actor *actor, u8 eventKey, s32 group) {
     s32 profile;
     Vec3f position;
     u8 valid;
-    HeadBurstGround hit;
+    CollisionSurfaceHit hit;
 
     profile = actor_get_fragment_effect_profile_index(actor);
     if (profile != 0x63) {

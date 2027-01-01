@@ -1281,9 +1281,9 @@ void matrix_transform_offset(const f32 *, f32 *, s32);
 void cutscene_create_angled_trail(u8, f32, f32, f32, s32, s32, s32, f32, s16, f32, f32, u8);
 s32 attached_effect_kind_includes(s16, s16);
 void animated_effect_create(void *, u8, s32);
-void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                             s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                             s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
+void particle_emitter_create(s16, s16, s16, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, s32, u8, s32, u8, u8, u8,
+                             s32, s32, u8, u8, u8, u8, u8, u8, s16, s16, s16, s16, s32, s32, s32, s32, u8,
+                             s16, u16, s32, u8, u8, u8, u8, u8, s32, s32, u8, u8, s32);
 void particle_emitter_create_at_track_position(u32, s32, s32, u8, s32);
 void particle_emitter_create_for_model_58(s32, s32, u8, s32);
 void particle_emitter_create_ground_single(s32, s32, u8, s32);
