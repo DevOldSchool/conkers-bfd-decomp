@@ -2856,16 +2856,16 @@ void actor_callback_fire_gun_slot_5(s32 selector) {
     }
 }
 u8 player_get_matrix_physics(void);
-void actor_gun_fire_bullet(u8 *, s32, s32);
-void actor_gun_fire_slow_bullet(u8 *, s32, s32);
+void actor_gun_fire_bullet(Actor *, u8, s32);
+void actor_gun_fire_slow_bullet(Actor *, u8, s32);
 
 void actor_callback_fire_carried_gun(s32 selector) {
     RumbleEffectParams packet;
 
     if (player_get_matrix_physics() != 0) {
-        actor_gun_fire_slow_bullet((u8 *)gActorCurrent, 0xFF, 1);
+        actor_gun_fire_slow_bullet(gActorCurrent, 0xFF, 1);
     } else {
-        actor_gun_fire_bullet((u8 *)gActorCurrent, 0xFF, 1);
+        actor_gun_fire_bullet(gActorCurrent, 0xFF, 1);
     }
     if (gActorCurrent->camera != 0) {
         packet.flags = 1;

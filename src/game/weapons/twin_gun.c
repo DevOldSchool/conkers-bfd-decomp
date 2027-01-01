@@ -54,7 +54,8 @@ void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void twin_gun_muzzle_flash_create(s32, u8, s32, s16, u8, s32);
 void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void actor_use_round(void *);
-void gun_project_view_aim(void *, void *, void *, void *, void *, void *, void *, void **, void **, void *);
+void gun_project_view_aim(Actor *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *,
+                          Vec3f **, Vec3f **, Vec3f *);
 void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *,
                     u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
@@ -73,8 +74,8 @@ void *twin_gun_fire(Actor *owner, u8 hand, u8 aimFromGun, void *attachment, s16 
     Vec3f ejection;
     s32 jointMatrix;
     s32 jointMatrices;
-    void *aimOrigin;
-    void *aimDirection;
+    Vec3f *aimOrigin;
+    Vec3f *aimDirection;
     Vec3f tiltedAxis;
 
     if (owner == NULL) {

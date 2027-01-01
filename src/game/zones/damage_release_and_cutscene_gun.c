@@ -63,31 +63,28 @@ void cutscene_create_joint_23_flash(Actor *actor, u8 eventKey, s32 group) {
                    RAND_RANGE(400.0f, 300.0f),
                    (s32)position, 0xFF, 0, -1, eventKey, group);
 }
-typedef struct SceneGunPoints {
-    f32 vectors[5][3];
-    u8 unused[0x3C];
-} SceneGunPoints;
 
-s32 carried_gun_find_attachment(void *);
-void carried_gun_create_flash_rays(void *, void *, u8, s32);
-s32 carried_gun_transform_points(void *, void *, void *, void *, void *, void *, s32);
-void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
+ActorAttachment *carried_gun_find_attachment(Actor *);
+void carried_gun_create_flash_rays(Vec3f *, Vec3f *, u8, s32);
+s32 carried_gun_transform_points(Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Actor *, ActorAttachment *);
+void shell_casing_create(void *, Vec3f *, s32, Actor *, f32, s32, s32);
 
 void cutscene_fire_carried_gun(Actor *owner, u8 eventKey, s32 group) {
-    SceneGunPoints workspace;
-    u8 *attachment;
+    Vec3f flashPoints[6];
+    Vec3f muzzle;
+    Vec3f casingPosition;
+    Vec3f casingDirection;
+    Vec3f shotPosition;
+    ActorAttachment *attachment;
 
-    attachment = (u8 *)carried_gun_find_attachment(owner);
-    if (attachment != 0) {
-        if (carried_gun_transform_points(workspace.vectors[4], workspace.vectors[3],
-                          workspace.vectors[2], workspace.vectors[1],
-                          workspace.vectors[0], owner, (s32)attachment) != 0) {
-            muzzle_flash_light_create((Vec3f *)workspace.vectors[3], eventKey, group);
-            shell_casing_create(workspace.vectors[2], workspace.vectors[1],
-                          (s32)owner->jointMatrices[attachment[2]], owner,
-                          1.0f, eventKey, group);
-            carried_gun_create_flash_rays(workspace.vectors[3], workspace.vectors[4], eventKey,
-                          group);
+    attachment = carried_gun_find_attachment(owner);
+    if (attachment != NULL) {
+        if (carried_gun_transform_points(flashPoints, &muzzle, &casingPosition, &casingDirection,
+                                         &shotPosition, owner, attachment) != 0) {
+            muzzle_flash_light_create(&muzzle, eventKey, group);
+            shell_casing_create(&casingPosition, &casingDirection, (s32)owner->jointMatrices[attachment->joint],
+                                owner, 1.0f, eventKey, group);
+            carried_gun_create_flash_rays(&muzzle, flashPoints, eventKey, group);
         }
     }
 }

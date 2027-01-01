@@ -770,11 +770,11 @@ void actor_use_round(Actor *arg0) {
 }
 void vec3f_cross(void *, void *, void *);
 
-void gun_project_view_aim(void *shooter, void *muzzle, void *direction, void *pitchAxis, void *tiltedAxis,
-                   void *projectedOrigin, void *projectedDirection, void **outOrigin, void **outDirection,
-                       void *reference) {
-    if (((Actor *)shooter)->jointMatrices != 0 && ((Actor *)shooter)->extension != 0 &&
-        (((Actor *)shooter)->extension->aimState == 2 || ((Actor *)shooter)->extension->computerControlled != 0)) {
+void gun_project_view_aim(Actor *shooter, Vec3f *muzzle, Vec3f *direction, Vec3f *pitchAxis, Vec3f *tiltedAxis,
+                          Vec3f *projectedOrigin, Vec3f *projectedDirection, Vec3f **outOrigin,
+                          Vec3f **outDirection, Vec3f *reference) {
+    if (shooter->jointMatrices != 0 && shooter->extension != 0 &&
+        (shooter->extension->aimState == 2 || shooter->extension->computerControlled != 0)) {
         Vec3f *viewOrigin;
         Vec3f side;
         Vec3f planeNormal;
@@ -783,28 +783,28 @@ void gun_project_view_aim(void *shooter, void *muzzle, void *direction, void *pi
         f32 dz;
         f32 scale;
 
-        viewOrigin = &((Actor *)shooter)->extension->viewOrigin;
+        viewOrigin = &shooter->extension->viewOrigin;
         vec3f_cross(direction, pitchAxis, &side);
         vec3f_cross(&side, tiltedAxis, &planeNormal);
         if (reference != 0) {
-            dx = ((Vec3f *)reference)->x - viewOrigin->x;
-            dy = ((Vec3f *)reference)->y - viewOrigin->y;
-            dz = ((Vec3f *)reference)->z - viewOrigin->z;
+            dx = reference->x - viewOrigin->x;
+            dy = reference->y - viewOrigin->y;
+            dz = reference->z - viewOrigin->z;
         } else {
-            dx = ((Vec3f *)muzzle)->x - viewOrigin->x;
-            dy = ((Vec3f *)muzzle)->y - viewOrigin->y;
-            dz = ((Vec3f *)muzzle)->z - viewOrigin->z;
+            dx = muzzle->x - viewOrigin->x;
+            dy = muzzle->y - viewOrigin->y;
+            dz = muzzle->z - viewOrigin->z;
         }
         scale = (planeNormal.x * dx + planeNormal.y * dy + planeNormal.z * dz) /
-                (planeNormal.x * ((Actor *)shooter)->extension->viewDirection.x +
-                 planeNormal.y * ((Actor *)shooter)->extension->viewDirection.y +
-                 planeNormal.z * ((Actor *)shooter)->extension->viewDirection.z);
-        ((Vec3f *)projectedOrigin)->x = viewOrigin->x + scale * ((Actor *)shooter)->extension->viewDirection.x;
-        ((Vec3f *)projectedOrigin)->y = viewOrigin->y + scale * ((Actor *)shooter)->extension->viewDirection.y;
-        ((Vec3f *)projectedOrigin)->z = viewOrigin->z + scale * ((Actor *)shooter)->extension->viewDirection.z;
-        ((Vec3f *)projectedDirection)->x = ((Actor *)shooter)->extension->viewDirection.x;
-        ((Vec3f *)projectedDirection)->y = ((Actor *)shooter)->extension->viewDirection.y;
-        ((Vec3f *)projectedDirection)->z = ((Actor *)shooter)->extension->viewDirection.z;
+                (planeNormal.x * shooter->extension->viewDirection.x +
+                 planeNormal.y * shooter->extension->viewDirection.y +
+                 planeNormal.z * shooter->extension->viewDirection.z);
+        projectedOrigin->x = viewOrigin->x + scale * shooter->extension->viewDirection.x;
+        projectedOrigin->y = viewOrigin->y + scale * shooter->extension->viewDirection.y;
+        projectedOrigin->z = viewOrigin->z + scale * shooter->extension->viewDirection.z;
+        projectedDirection->x = shooter->extension->viewDirection.x;
+        projectedDirection->y = shooter->extension->viewDirection.y;
+        projectedDirection->z = shooter->extension->viewDirection.z;
         *outOrigin = projectedOrigin;
         *outDirection = projectedDirection;
     } else {
@@ -978,7 +978,6 @@ void shell_casing_create_at_joint(Actor *owner, const Vec3f *start, const Vec3f 
     }
     shell_casing_create(&position, &direction, matrix, owner, scale, eventKey, group);
 }
-void gun_project_view_aim(void *, void *, void *, void *, void *, void *, void *, void **, void **, void *);
 void gun_get_muzzle_and_aim(Actor *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32, u8);
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
@@ -996,8 +995,7 @@ void gun_trace_muzzle_aim(void *shooter, s32 variant) {
     gun_get_muzzle_and_aim(shooter, &position, &direction, &pitchAxis, &tiltedAxis,
                   gGunAimOffsets[(u8)variant], *gGunAimJoints[(u8)variant]);
     gun_project_view_aim(shooter, &position, &direction, &pitchAxis, &tiltedAxis,
-                  &projectedOrigin, &projectedDirection, (void **)&aimOrigin,
-                  (void **)&aimDirection, 0);
+                         &projectedOrigin, &projectedDirection, &aimOrigin, &aimDirection, NULL);
     ((ShotPath *)((Actor *)shooter)->extension->unk_B0)->type = 1;
     if (aimOrigin == 0) {
         aimOrigin = &position;
