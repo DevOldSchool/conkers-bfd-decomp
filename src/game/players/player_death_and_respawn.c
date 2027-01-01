@@ -316,7 +316,7 @@ s32 event_script_command(s32, s32, s32, ...);
 void player_run_script_command_three(s32 player, s32 command, s32 first, s32 second, s32 third) {
     u8 spawnIndex;
 
-    spawnIndex = (&gActorFirstSpawnIndex)[player * 0x32C];
+    spawnIndex = gActors[player].spawnIndex;
     event_script_command(3, spawnIndex | 0x2000, command, first, second, third);
 }
 void camera_init(Camera *, u32, s16, s32);

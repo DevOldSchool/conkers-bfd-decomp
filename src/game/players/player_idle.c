@@ -423,7 +423,7 @@ void player_play_carry_idle(Actor *actor) {
 
     carriedIndex = actor->carriedActor;
     if (carriedIndex >= 0x64) {
-        switch (gCarriedActorModelIds[carriedIndex * 0x32C]) {
+        switch (gActors[carriedIndex - 100].id) {
         default:
             animationId = 0xD8;
             break;

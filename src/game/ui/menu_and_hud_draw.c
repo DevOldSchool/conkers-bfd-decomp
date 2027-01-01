@@ -709,7 +709,7 @@ HudCommand *hud_draw_result_table(HudCommand *gdl, s32 baseY, s32 opacity, s32 p
                 gdl = hud_draw_texture_rect(gdl, (x + 8) << 2, (y - 2) << 2, (x + 0x18) << 2, (y + 0xE) << 2,
                                             0, (frame & 1) << 9, (frame >> 1) << 9, 0x400, 0x400);
                 if (paused != 0) {
-                    total = (*(ActorExtension **)((u8 *)&gFirstActorExtension + i * 0x32C))->attackCount;
+                    total = gActors[i].extension->attackCount;
                 } else {
                     total = gMenuState->players[i].attackCount;
                 }

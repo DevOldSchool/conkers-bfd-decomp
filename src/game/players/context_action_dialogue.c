@@ -45,10 +45,10 @@ void player_force_context_action(s32 actorIndex, s32 slot, s32 action, s32 arg3)
         action |= 0x80;
     }
     if (slot == 0) {
-        (*(ActorExtension **)((u8 *)&gFirstActorExtension + actorIndex * 0x32C))->contextA = action;
+        gActors[actorIndex].extension->contextA = action;
         return;
     }
-    (*(ActorExtension **)((u8 *)&gFirstActorExtension + actorIndex * 0x32C))->availableAction = action;
+    gActors[actorIndex].extension->availableAction = action;
 }
 typedef struct PlayerContextActions {
     u8 unk_0[0x74];
