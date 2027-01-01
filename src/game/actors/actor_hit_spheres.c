@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_functions.h"
 #include "game_vec.h"
 #include "globals.h"
 
@@ -16,7 +17,6 @@ typedef struct ActorHitSphere {
 
 f32 cosf(f32);
 f32 sinf(f32);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void area_attack_apply(f32, f32, f32, s32, s32, u16, s32, s32);
 typedef struct ActorHitSphereModel {
     u16 model;
@@ -253,7 +253,7 @@ s32 actor_test_forward_sphere_attack(Actor *attacker, Actor *target, s32 sphereS
         local[0] = spheres[index].x;
         local[1] = spheres[index].y;
         local[2] = spheres[index].z;
-        matrix_transform_offset(local, world, (s32)transform[spheres[index].joint]);
+        matrix_transform_offset(local, world, transform[spheres[index].joint]);
         dx = position[0] - world[0];
         dy = position[1] - world[1];
         dz = position[2] - world[2];
@@ -328,7 +328,7 @@ s32 shot_intersect_joint_spheres(Actor *actor, void *origin, void *direction, Ve
         local[0] = spheres[i].x;
         local[1] = spheres[i].y;
         local[2] = spheres[i].z;
-        matrix_transform_offset(local, &pos.x, (s32)transform[spheres[i].joint]);
+        matrix_transform_offset(local, &pos.x, transform[spheres[i].joint]);
         if (ray_intersect_sphere(origin, direction, &pos, spheres[i].radius * actor->xz_scale, &hit, &secondPoint,
              &t, &t2) == 0) {
             continue;

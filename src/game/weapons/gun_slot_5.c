@@ -19,7 +19,6 @@ const Vec3f gGunSlot5CasingEndOffset = { -26.0f, -23.0f, 51.0f };
 f32 random_fraction(void);
 void gun_create_short_flash(void *, s32, void *, void *, void *, s32, s32);
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
-void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void actor_use_round(void *);
 void *bullet_create(void *, void *, void *, void *, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 f32 fabsf(f32);
@@ -36,7 +35,7 @@ void gun_slot_5_fire(Actor *owner, s32 eventKey, s32 group) {
     Vec3f casingDirection;
     f32 sideX;
     f32 sideZ;
-    s32 matrix;
+    void *matrix;
 
     actor_use_round(owner);
     actor_get_aim_vectors(owner, &direction, &pitchAxis, &tiltedAxis, 0.81100005f);
@@ -44,7 +43,7 @@ void gun_slot_5_fire(Actor *owner, s32 eventKey, s32 group) {
         const f32 *sources[3];
         f32 *destinations[3];
 
-        matrix = (s32)&owner->jointMatrices[gGunSlot5Joint];
+        matrix = &owner->jointMatrices[gGunSlot5Joint];
         sources[0] = &gGunSlot5MuzzleOffset.x;
         sources[1] = &gGunSlot5CasingOffset.x;
         sources[2] = &gGunSlot5CasingEndOffset.x;
@@ -59,7 +58,7 @@ void gun_slot_5_fire(Actor *owner, s32 eventKey, s32 group) {
         f32 x = direction.x;
         f32 z = direction.z;
 
-        matrix = 0;
+        matrix = NULL;
         if (0.0001f < fabsf(x) || 0.0001f < fabsf(z)) {
             f32 length = sqrtf(x * x + z * z);
             f32 inverse = 1.0f / length;
@@ -88,11 +87,11 @@ void gun_slot_5_fire(Actor *owner, s32 eventKey, s32 group) {
     }
 }
 void gun_smoke_get_position_5(Actor *actor, s16 attachment, Vec3f *position) {
-    s32 matrix;
+    void *matrix;
     const f32 *source;
     f32 *destination;
 
-    matrix = (s32)&actor->jointMatrices[gGunSlot5Joint];
+    matrix = &actor->jointMatrices[gGunSlot5Joint];
     source = &gGunSlot5MuzzleOffset.x;
     destination = &position->x;
     matrix_transform_offsets(&source, &destination, matrix, 1);

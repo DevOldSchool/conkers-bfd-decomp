@@ -186,7 +186,6 @@ void follow_trail_event_actor_point(TimedEffect *owner, EffectEvent *event, u8 c
         effect_forward_owner_event((s32) event, code, (s32) source, (s32) &source->actorKey, (s32) owner);
     }
 }
-void matrix_transform_offset(const f32 *, f32 *, s32);
 
 s32 follow_trail_update_actor_point(void *owner) {
     FollowTrailActor *packet;
@@ -213,8 +212,8 @@ s32 follow_trail_update_actor_point(void *owner) {
         link->flags &= ~1;
         return 1;
     }
-    matrix_transform_offset((f32 *)gFollowTrailPointOffsets[packet->point], &link->position.x,
-                  (s32)&actor->jointMatrices[gFollowTrailPointJoints[packet->point]]);
+    matrix_transform_offset(gFollowTrailPointOffsets[packet->point], &link->position.x,
+                  &actor->jointMatrices[gFollowTrailPointJoints[packet->point]]);
     link->flags |= 1;
     if (packet->check != -1) {
         return gFollowTrailChecks[packet->check](owner);

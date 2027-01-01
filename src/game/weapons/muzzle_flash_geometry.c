@@ -42,7 +42,7 @@ s32 muzzle_flash_update_endpoints(void *effect) {
         }
     } else {
         // matrixOffset is in bytes, 0x40 for each joint.
-        matrix_transform_offsets(sources, targets, (s32)owner->jointMatrices + link->matrixOffset, 2);
+        matrix_transform_offsets(sources, targets, (u8 *)owner->jointMatrices + link->matrixOffset, 2);
     }
     link->flags |= 1;
     return 1;

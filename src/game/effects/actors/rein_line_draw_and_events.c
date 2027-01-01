@@ -44,7 +44,6 @@ typedef struct ReinLineEffect {
 } ReinLineEffect;
 
 void double_buffer_get(void *, s16, s32, void **, u8 *);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
@@ -64,7 +63,7 @@ Gfx *rein_line_draw(Gfx *gdl, ReinLineEffect *line, s16 view) {
     Vec3f start;
     Vec3f end;
     Vec3f normal;
-    s32 matrix;
+    void *matrix;
     f32 scale;
 
     done = 0;
@@ -77,7 +76,7 @@ Gfx *rein_line_draw(Gfx *gdl, ReinLineEffect *line, s16 view) {
         if (vtx == NULL) {
             return gdl;
         }
-        matrix = (s32)&link->target->jointMatrices[link->jointIndex];
+        matrix = &link->target->jointMatrices[link->jointIndex];
         matrix_transform_offset((f32 *)&link->start, (f32 *)&start, matrix);
         matrix_transform_offset((f32 *)&link->end, (f32 *)&end, matrix);
         flag = 1;

@@ -162,10 +162,8 @@ void detached_parts_release(s32 actorIndex) {
     }
 }
 /* Call context: bcopy: unique active project prototype */
-/* Call context: matrix_decompose: unique active declaration in the allowed source */
 /* Call context: matrix_multiply: unique active declaration in the allowed source */
 void bcopy(void *, void *, s32);
-void matrix_decompose(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void matrix_multiply(void *, void *, void *);
 
 void matrix_invert_affine(void *, void *);
@@ -199,9 +197,9 @@ void detached_part_capture_transform(s32 actorIndex, s32 partIndex, s32 jointOff
         matrix[3][3] = 1.0f;
         matrix_multiply((u8 *)matrix, inverse, (u8 *)matrix);
     }
-    matrix_decompose((u8 *)matrix, (s32)&part->startPos[0], (s32)&part->startPos[1], (s32)&part->startPos[2],
-                  (s32)&part->startRot[0], (s32)&part->startRot[1], (s32)&part->startRot[2],
-                  (s32)&part->startScale[0], (s32)&part->startScale[1], (s32)&part->startScale[2]);
+    matrix_decompose(matrix, &part->startPos[0], &part->startPos[1], &part->startPos[2],
+                  &part->startRot[0], &part->startRot[1], &part->startRot[2],
+                  &part->startScale[0], &part->startScale[1], &part->startScale[2]);
     part->pos[1] = part->startPos[1];
     part->pos[2] = part->startPos[2];
     part->rot[0] = part->startRot[0];
@@ -234,9 +232,9 @@ void vector_cross(f32 *, f32 *, f32 *);
 f32 vector_dot(f32 *, f32 *);
 f32 vector_magnitude(f32 *);
 
-void matrix_decompose(u8 *source, s32 outX, s32 outY, s32 outZ,
-                   s32 outAngleX, s32 outAngleY, s32 outAngleZ, s32 outScaleX,
-                   s32 outScaleY, s32 outScaleZ) {
+void matrix_decompose(void *source, f32 *outX, f32 *outY, f32 *outZ,
+                   f32 *outAngleX, f32 *outAngleY, f32 *outAngleZ, f32 *outScaleX,
+                   f32 *outScaleY, f32 *outScaleZ) {
     f32 matrix[4][4];
     s32 i;
     f32 cross[3];
@@ -248,9 +246,9 @@ void matrix_decompose(u8 *source, s32 outX, s32 outY, s32 outZ,
     f32 degreesPerRadian;
 
     bcopy(source, matrix, 0x40);
-    *(f32 *)outX = matrix[3][0];
-    *(f32 *)outY = matrix[3][1];
-    *(f32 *)outZ = matrix[3][2];
+    *outX = matrix[3][0];
+    *outY = matrix[3][1];
+    *outZ = matrix[3][2];
     epsilon = 0.0001f;
     for (i = 0; i < 3; i++) {
         length = vector_magnitude(matrix[i]);
@@ -258,19 +256,19 @@ void matrix_decompose(u8 *source, s32 outX, s32 outY, s32 outZ,
             length = epsilon;
         }
         if (i == 0) {
-            *(f32 *)outScaleX = length;
+            *outScaleX = length;
         } else if (i == 1) {
-            *(f32 *)outScaleY = length;
+            *outScaleY = length;
         } else {
-            *(f32 *)outScaleZ = length;
+            *outScaleZ = length;
         }
         vector_scale(matrix[i], 1.0f / length, matrix[i]);
     }
     vector_cross(matrix[1], matrix[2], cross);
     if (vector_dot(matrix[0], cross) < 0.0f) {
-        *(f32 *)outScaleX = -*(f32 *)outScaleX;
-        *(f32 *)outScaleY = -*(f32 *)outScaleY;
-        *(f32 *)outScaleZ = -*(f32 *)outScaleZ;
+        *outScaleX = -*outScaleX;
+        *outScaleY = -*outScaleY;
+        *outScaleZ = -*outScaleZ;
         for (i = 0; i < 3; i++) {
             matrix[i][0] = -matrix[i][0];
             matrix[i][1] = -matrix[i][1];
@@ -286,9 +284,9 @@ void matrix_decompose(u8 *source, s32 outX, s32 outY, s32 outZ,
         angleZ = 0.0f;
     }
     degreesPerRadian = 57.295776f;
-    *(f32 *)outAngleX = angleX * degreesPerRadian;
-    *(f32 *)outAngleY = angleY * degreesPerRadian;
-    *(f32 *)outAngleZ = angleZ * degreesPerRadian;
+    *outAngleX = angleX * degreesPerRadian;
+    *outAngleY = angleY * degreesPerRadian;
+    *outAngleZ = angleZ * degreesPerRadian;
 }
 /* Call context: matrix_scale_translate: matched US definition in src/game/math/matrix_transforms.c */
 /* Call context: matrix_multiply: unique active project prototype */
@@ -571,19 +569,19 @@ void detached_parts_update_until_release(s32 actorIndex) {
     }
 }
 void *memcpy(void *, const void *, u32);
-void guMtxL2F(void *, s32);
-void matrix_decompose(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void guMtxL2F(f32 [4][4], Mtx *);
 
-void actor_matrix_decompose(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
-                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
-    u8 sp30[0x40];
+void actor_matrix_decompose(void *source, f32 *outX, f32 *outY, f32 *outZ,
+                            f32 *outAngleX, f32 *outAngleY, f32 *outAngleZ,
+                            f32 *outScaleX, f32 *outScaleY, f32 *outScaleZ) {
+    f32 matrix[4][4];
 
     if (gActorMatricesFixed != 0) {
-        guMtxL2F(sp30, arg0);
+        guMtxL2F(matrix, source);
     } else {
-        memcpy(sp30, (void *)arg0, 0x40U);
+        memcpy(matrix, source, sizeof(matrix));
     }
-    matrix_decompose(sp30, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
+    matrix_decompose(matrix, outX, outY, outZ, outAngleX, outAngleY, outAngleZ, outScaleX, outScaleY, outScaleZ);
 }
 
 /*

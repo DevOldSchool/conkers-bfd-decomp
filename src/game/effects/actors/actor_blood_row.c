@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_functions.h"
 #include "globals.h"
 
 /*
@@ -6,7 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
 f32 random_fraction(void);
 void blood_create_along_direction(f32 *, f32 *, f32, u8, s32);
 
@@ -53,7 +53,7 @@ static const JointLine sBloodJointLines[27] = {
 void actor_create_blood_from_row(Actor *actor, u8 row, u8 eventKey, s32 group) {
     f32 start[3];
     f32 end[3];
-    s32 jointMatrix;
+    void *jointMatrix;
     f32 (*jointMatrices)[4][4];
     const JointLine *line;
 
@@ -61,9 +61,9 @@ void actor_create_blood_from_row(Actor *actor, u8 row, u8 eventKey, s32 group) {
         jointMatrices = actor->jointMatrices;
         if ((jointMatrices != NULL) && ((actor->hiddenViews & 0xF) != 0xF)) {
             line = &sBloodJointLines[row];
-            jointMatrix = (s32)jointMatrices[line->joint];
-            matrix_transform_offset((f32 *)line->start, start, jointMatrix);
-            matrix_transform_offset((f32 *)line->end, end, jointMatrix);
+            jointMatrix = jointMatrices[line->joint];
+            matrix_transform_offset(line->start, start, jointMatrix);
+            matrix_transform_offset(line->end, end, jointMatrix);
             blood_create_along_direction(start, end,
                           ((random_fraction() * 170.0f) + 71.0f) * 0.01f,
                           eventKey, group);

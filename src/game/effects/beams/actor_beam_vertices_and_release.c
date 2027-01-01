@@ -161,7 +161,6 @@ void double_buffer_get(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 
 typedef struct ActorBeamSurface {
     u8 unk_0[0x34];
@@ -258,7 +257,7 @@ s8 actor_beam_update_endpoints(ActorBeamEffect *beam) {
         if (owner->jointMatrices != NULL && (gCutsceneState[0] != 1 || (owner->hiddenViews & 0xF) != 0xF)) {
             f32 (*matrix)[4][4] = &owner->jointMatrices[state->joint];
 
-            matrix_transform_offset(&state->start.x, &beam->start.x, (s32)matrix);
+            matrix_transform_offset(&state->start.x, &beam->start.x, matrix);
             if (state->flags & 2) {
                 hitType = ((ShotPath *)owner->extension->unk_B0)->type;
                 if (hitType != 0) {
@@ -283,7 +282,7 @@ s8 actor_beam_update_endpoints(ActorBeamEffect *beam) {
                 Vec3f end;
                 s32 surface;
 
-                matrix_transform_offset(&state->end.x, &end.x, (s32)matrix);
+                matrix_transform_offset(&state->end.x, &end.x, matrix);
                 end.x -= beam->start.x;
                 end.y -= beam->start.y;
                 end.z -= beam->start.z;

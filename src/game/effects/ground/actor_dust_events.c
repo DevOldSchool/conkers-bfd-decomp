@@ -10,7 +10,6 @@
 
 void *memcpy(void *, const void *, u32);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 f32 random_fraction(void);
 
@@ -78,7 +77,7 @@ void actor_side_dust_update(TimedEffect *effect) {
                 packet.timer = (random_u32() % 11U) + 0x1E;
                 packet.alpha = (random_u32() % 101U) + 0x64;
                 packet.halfWidth = packet.halfHeight = random_fraction() * 150.0f + 100.0f;
-                matrix_transform_offset(offset, &packet.position.x, (s32)&data->owner.actor->jointMatrices[1]);
+                matrix_transform_offset(offset, &packet.position.x, &data->owner.actor->jointMatrices[1]);
                 random = random_u32();
                 math_spherical_to_vector(angle, (s16)((random % 28U) - 0x19),
                               random_fraction() * 3998.0f * 0.001f, &packet.velocity.x);

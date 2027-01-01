@@ -6,7 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void spark_burst_create(f32 *, u8, s32);
 
 void actor_create_joint_19_spark_burst(Actor *arg0, u8 arg1, s32 group) {
@@ -23,6 +22,6 @@ void actor_create_joint_19_spark_burst(Actor *arg0, u8 arg1, s32 group) {
     math_polar_to_xy((s16)(random_u32() & 0xFF), 100.0f,
                   &vector[0], &vector[2]);
     matrix_transform_offset(&vector[0], &transformed[0],
-                  (s32)&arg0->jointMatrices[0x13]);
+                  &arg0->jointMatrices[0x13]);
     spark_burst_create(&transformed[0], arg1, group);
 }

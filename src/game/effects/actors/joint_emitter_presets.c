@@ -259,7 +259,6 @@ typedef struct JointEmitterState {
 
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 typedef void (*JointParticleSetupCallback)(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
@@ -364,7 +363,7 @@ void joint_emitter_update(void *effect) {
                     } else {
                         matrix_transform_offset(&emitter->points[index].offset.x,
                                       &slot->effect->position.x,
-                                      (s32)&state->owner->jointMatrices[emitter->points[index].bone]);
+                                      &state->owner->jointMatrices[emitter->points[index].bone]);
                     }
                     slot->timer -= gFrameTicks;
                     if (slot->timer < 0) {
@@ -504,7 +503,7 @@ void joint_emitter_update(void *effect) {
                             } else {
                                 matrix_transform_offset(&emitter->points[cursor - state->slots].offset.x,
                                     &cursor->effect->position.x,
-                                    (s32)&state->owner->jointMatrices[emitter->points[cursor - state->slots].bone]);
+                                    &state->owner->jointMatrices[emitter->points[cursor - state->slots].bone]);
                             }
                             cursor->effect->previous = cursor->effect->position;
                             cursor->timer = random_u32() % (emitter->holdRange + 1) + emitter->holdMin;

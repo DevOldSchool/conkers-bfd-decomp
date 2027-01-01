@@ -457,7 +457,6 @@ typedef struct JointLightningBolt {
 } JointLightningBolt;
 
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 placed_object_allows_surface_mark(s32);
 s32 vector_get_perpendiculars(void *, void *, void *);
 
@@ -473,7 +472,7 @@ s32 lightning_bolt_update_at_joint(JointLightningBolt *bolt) {
     if (owner->jointMatrices != NULL) {
         Vec3f delta;
 
-        matrix_transform_offset(&data->jointOffset.x, &bolt->position.x, (s32)&owner->jointMatrices[data->joint]);
+        matrix_transform_offset(&data->jointOffset.x, &bolt->position.x, &owner->jointMatrices[data->joint]);
         if (!(data->endpointFlags & 1)) {
             s32 hit;
             f32 dx;

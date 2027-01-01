@@ -96,7 +96,6 @@ typedef struct ActorMosaicEffect {
     ActorMosaicState remap;
 } ActorMosaicEffect;
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 view_project_point(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
 
 s32 actor_mosaic_project(ActorMosaicEffect *effect) {
@@ -116,7 +115,7 @@ s32 actor_mosaic_project(ActorMosaicEffect *effect) {
     if (remap->actor->jointMatrices == NULL) {
         remap->flags &= 0xFFFE;
     } else {
-        matrix_transform_offset(gActorMosaicJointOffset, transformed, (s32)&remap->actor->jointMatrices[52]);
+        matrix_transform_offset(gActorMosaicJointOffset, transformed, &remap->actor->jointMatrices[52]);
         if (view_project_point(transformed, remap->center, &projectedZ, &projectedW, &scale, gViewCurrent)) {
             f32 width = remap->halfWidth * scale;
             f32 height = remap->halfHeight * scale;

@@ -7,7 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_continued.md
  */
 
-void matrix_decompose(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void guMtxL2F(void *, s32);
 void *thrown_sprite_create(void *, s32, s32, f32, f32, f32, f32, f32, f32, f32, s32);
 
@@ -23,9 +22,9 @@ s32 attachment_throw_sprite(ActorAttachment *attachment, Actor *actor) {
     f32 out0;
     f32 out1;
     f32 out2;
-    s32 extra0;
-    s32 extra1;
-    s32 extra2;
+    f32 extra0;
+    f32 extra1;
+    f32 extra2;
     f32 out3;
     f32 out4;
     f32 out5;
@@ -46,9 +45,9 @@ s32 attachment_throw_sprite(ActorAttachment *attachment, Actor *actor) {
         m[7] = 0.0f;
         m[11] = 0.0f;
         m[15] = 1.0f;
-        matrix_decompose(transform, (s32)&out0, (s32)&out1, (s32)&out2,
-                       (s32)&out3, (s32)&out4, (s32)&out5,
-                       (s32)&extra0, (s32)&extra1, (s32)&extra2);
+        matrix_decompose(transform, &out0, &out1, &out2,
+                       &out3, &out4, &out5,
+                       &extra0, &extra1, &extra2);
         object = thrown_sprite_create(actor, -1, 0x4E, 0.0f, 0.0f, 0.0f, 0.0f,
                                 42.8f, 49.9f, 2.9f, 0xC8);
         object->x_position = out0;

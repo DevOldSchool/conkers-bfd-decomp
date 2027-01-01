@@ -797,7 +797,7 @@ void twin_jets_update(TimedEffect *effect) {
         outputs[1] = &starts[1].x;
         outputs[2] = &ends[0].x;
         outputs[3] = &ends[1].x;
-        matrix_transform_offsets(inputs, outputs, (s32)&owner->jointMatrices[1], 4);
+        matrix_transform_offsets(inputs, outputs, &owner->jointMatrices[1], 4);
         for (i = 0; i < 2; i++) {
             if (data->sparks[i] != NULL) {
                 BeamEffect *sparkObject = data->sparks[i];

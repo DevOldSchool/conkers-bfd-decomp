@@ -42,7 +42,7 @@ f32 random_fraction(void);
 
 void cutscene_create_joint_23_flash(Actor *actor, u8 eventKey, s32 group) {
     f32 position[3];
-    s32 matrix;
+    void *matrix;
     f32 dimensions[2];
     const f32 *source;
     f32 *target;
@@ -52,7 +52,7 @@ void cutscene_create_joint_23_flash(Actor *actor, u8 eventKey, s32 group) {
     }
     source = &gSceneFlashMuzzleOffset.x;
     target = position;
-    matrix = (s32)actor->jointMatrices[gSceneFlashJoint];
+    matrix = actor->jointMatrices[gSceneFlashJoint];
     matrix_transform_offsets(&source, &target, matrix, 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
@@ -66,7 +66,6 @@ void cutscene_create_joint_23_flash(Actor *actor, u8 eventKey, s32 group) {
 ActorAttachment *carried_gun_find_attachment(Actor *);
 void carried_gun_create_flash_rays(Vec3f *, Vec3f *, u8, s32);
 s32 carried_gun_transform_points(Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Actor *, ActorAttachment *);
-void shell_casing_create(void *, Vec3f *, s32, Actor *, f32, s32, s32);
 
 void cutscene_fire_carried_gun(Actor *owner, u8 eventKey, s32 group) {
     Vec3f flashPoints[6];
@@ -81,7 +80,7 @@ void cutscene_fire_carried_gun(Actor *owner, u8 eventKey, s32 group) {
         if (carried_gun_transform_points(flashPoints, &muzzle, &casingPosition, &casingDirection,
                                          &shotPosition, owner, attachment) != 0) {
             muzzle_flash_light_create(&muzzle, eventKey, group);
-            shell_casing_create(&casingPosition, &casingDirection, (s32)owner->jointMatrices[attachment->joint],
+            shell_casing_create(&casingPosition, &casingDirection, owner->jointMatrices[attachment->joint],
                                 owner, 1.0f, eventKey, group);
             carried_gun_create_flash_rays(&muzzle, flashPoints, eventKey, group);
         }

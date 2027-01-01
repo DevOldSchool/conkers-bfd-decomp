@@ -338,7 +338,6 @@ s32 player_update_held_aim_yaw(Actor *actor, s32 held, s32 mask) {
 }
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 void actor_dispatch_projectile_effect(void *, s32, void *);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 
 typedef struct HeldGrenadePacket {
     Actor *actor;
@@ -358,7 +357,7 @@ void player_explode_held_grenade(Actor *actor) {
     }
     if (actor_find_attachment(actor, attachmentSet, 0) != 0) {
         if (actor->jointMatrices != NULL) {
-            matrix_transform_offset(0, packet.position, (s32)&actor->jointMatrices[4]);
+            matrix_transform_offset(NULL, packet.position, &actor->jointMatrices[4]);
         } else {
             packet.position[0] = actor->x_position;
             packet.position[1] = actor->y_position;

@@ -761,8 +761,6 @@ s32 respawn_find_checkpoint(s32 arg0) {
     return sp5C + 1;
 }
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
-
 void actor_get_camera_look_point(Actor *actor, f32 *x, f32 *y, f32 *z) {
     if (actor->jointMatrices != 0) {
         f32 (*jointMatrices)[4][4];
@@ -778,7 +776,7 @@ void actor_get_camera_look_point(Actor *actor, f32 *x, f32 *y, f32 *z) {
         } else if (actor->interaction_state == 0x1E) {
             jointMatrices += 3;
         }
-        matrix_transform_offset(&input.x, &output.x, (s32)jointMatrices);
+        matrix_transform_offset(&input.x, &output.x, jointMatrices);
         *x = output.x;
         *y = output.y;
         *z = output.z;

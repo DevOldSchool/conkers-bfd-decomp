@@ -204,7 +204,7 @@ void actor_joint_5_smoke_update(TimedEffect *arg0) {
             sources[1] = &gJoint5SmokeEnd.x;
             targets[0] = &start.x;
             targets[1] = &end.x;
-            matrix_transform_offsets(sources, targets, (s32)&actor->jointMatrices[0x5], 2);
+            matrix_transform_offsets(sources, targets, &actor->jointMatrices[0x5], 2);
             packet.texture = 0x6C;
             packet.modes = 0x5103;
             packet.geometrySet = 0x200005;
@@ -297,7 +297,7 @@ void underside_beam_update(TimedEffect *effect) {
         source[1] = &gUndersideBeamEnd.x;
         target[0] = &start.x;
         target[1] = &end.x;
-        matrix_transform_offsets(source, target, (s32)actor->jointMatrices, 2);
+        matrix_transform_offsets(source, target, actor->jointMatrices, 2);
         if (entry->effect != 0) {
             BeamEffect *beam = entry->effect;
             ((JetSparkState *)(beam + 1))->flags |= 1;

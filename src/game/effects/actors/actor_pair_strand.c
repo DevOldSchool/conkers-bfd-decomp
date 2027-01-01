@@ -67,7 +67,6 @@ typedef struct {
 } ActorPairStrandSwap;
 
 f32 sinf(f32);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
@@ -111,8 +110,8 @@ Gfx *actor_pair_strand_draw(Gfx *gdl, TimedEffect *effect, s16 view) {
         failed = 1;
     }
     if (!failed && state->first->jointMatrices != NULL && state->second->jointMatrices != NULL) {
-        matrix_transform_offset(gPairStrandStart, &start.x, (s32)&state->first->jointMatrices[gPairStrandStartJoint]);
-        matrix_transform_offset(gPairStrandEnd, &end.x, (s32)&state->second->jointMatrices[gPairStrandEndJoint]);
+        matrix_transform_offset(gPairStrandStart, &start.x, &state->first->jointMatrices[gPairStrandStartJoint]);
+        matrix_transform_offset(gPairStrandEnd, &end.x, &state->second->jointMatrices[gPairStrandEndJoint]);
         changed = 1;
         vtx = state->vertices[gFrameBufferIndex];
         pos = &gCameras[view].position;

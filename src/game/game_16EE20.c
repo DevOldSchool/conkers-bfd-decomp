@@ -888,29 +888,29 @@ u32 texture_get_image(s32 source, s32 index, s32 frame, u8 mode) {
     return image;
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void guMtxL2F(void *, s32);
+void guMtxL2F(f32 [4][4], Mtx *);
 
-void matrix_transform_offset(const f32 *offset, f32 *position, s32 matrix) {
+void matrix_transform_offset(const f32 *offset, f32 *position, void *matrix) {
     gMatrixOffsetStage = 1;
-    if (offset != 0 && (offset[0] != 0.0f || offset[1] != 0.0f || offset[2] != 0.0f)) {
+    if (offset != NULL && (offset[0] != 0.0f || offset[1] != 0.0f || offset[2] != 0.0f)) {
         gMatrixOffsetStage = 2;
         gMatrixOffsetX = offset[0];
         gMatrixOffsetY = offset[1];
         gMatrixOffsetZ = offset[2];
         if (gActorMatricesFixed != 0) {
-            u8 transform[0x40];
+            f32 transform[4][4];
 
             gMatrixOffsetStage = 3;
-            gMatrixOffsetSourceMatrix = matrix;
+            gMatrixOffsetSourceMatrix = (s32)matrix;
             guMtxL2F(transform, matrix);
             matrix_transform_point(transform, offset[0], offset[1], offset[2],
-                          &position[0], &position[1], &position[2]);
+                                   &position[0], &position[1], &position[2]);
             gMatrixOffsetStage = 4;
         } else {
             gMatrixOffsetStage = 5;
-            gMatrixOffsetSourceMatrix = matrix;
-            matrix_transform_point((void *)matrix, offset[0], offset[1], offset[2],
-                          &position[0], &position[1], &position[2]);
+            gMatrixOffsetSourceMatrix = (s32)matrix;
+            matrix_transform_point(matrix, offset[0], offset[1], offset[2],
+                                   &position[0], &position[1], &position[2]);
             gMatrixOffsetStage = 6;
         }
     } else {
@@ -2199,7 +2199,7 @@ void placed_object_transform_points(PlacedObject *object, Vec3f *offsets, Vec3f 
         count--;
     }
 }
-void matrix_transform_offsets(const f32 **offsets, f32 **positions, s32 matrix, s32 count) {
+void matrix_transform_offsets(const f32 **offsets, f32 **positions, void *matrix, s32 count) {
     const f32 *input;
     f32 transform[4][4];
     f32 *output;
@@ -2233,7 +2233,7 @@ void matrix_transform_offsets(const f32 **offsets, f32 **positions, s32 matrix, 
                 input = *inputs;
                 if (input != NULL && (input[0] != 0.0f || input[1] != 0.0f || input[2] != 0.0f)) {
                     output = *outputs;
-                    matrix_transform_point((void *)matrix, input[0], input[1], input[2], output, output + 1,
+                    matrix_transform_point(matrix, input[0], input[1], input[2], output, output + 1,
                                            output + 2);
                 } else {
                     matrix_get_position(matrix, 0, *outputs);
@@ -2436,11 +2436,11 @@ s32 attachment_transform_points(Actor *actor, ActorAttachment *attachment, s32 j
     } else if (attachment->matrices != 0) {
         matrix = (s32)attachment->matrices + (gFrameBufferIndex << 6);
     } else {
-        matrix_transform_offsets(offsets, positions, (s32)base[attachment->joint], count);
+        matrix_transform_offsets(offsets, positions, base[attachment->joint], count);
         return 1;
     }
     if (matrix != 0) {
-        guMtxL2F(transform, matrix);
+        guMtxL2F(transform, (Mtx *)matrix);
         for (i = 0; i < count; i++) {
             matrix_transform_point(transform, offsets[i][0], offsets[i][1], offsets[i][2],
                           positions[i], positions[i] + 1, positions[i] + 2);

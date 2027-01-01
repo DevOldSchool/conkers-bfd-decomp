@@ -84,7 +84,7 @@ s32 actor_fire_side_bullet(Actor *actor, u8 side, u8 eventKey, s32 group) {
         inputs[1] = &gSideBulletAimOffsets[side].x;
         outputs[0] = &position.x;
         outputs[1] = &direction.x;
-        matrix_transform_offsets(inputs, outputs, (s32)&actor->jointMatrices[gSideBulletJoints[side]], 2);
+        matrix_transform_offsets(inputs, outputs, &actor->jointMatrices[gSideBulletJoints[side]], 2);
     }
     direction.x -= position.x;
     direction.y -= position.y;
@@ -573,7 +573,7 @@ void actor_create_side_muzzle_flash(Actor *actor, u8 side, u8 row, u8 eventKey, 
 
         inputs[0] = &gSideFlashMuzzleOffsets[variant][row][side].x;
         outputs[0] = position;
-        matrix_transform_offsets(inputs, outputs, (s32)&actor->jointMatrices[gSideFlashJoints[variant][side]], 1);
+        matrix_transform_offsets(inputs, outputs, &actor->jointMatrices[gSideFlashJoints[variant][side]], 1);
     }
     {
         LightSettings light;

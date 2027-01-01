@@ -143,8 +143,6 @@ typedef struct LightningBeamBolt {
     LightningBoltParent *parent;
 } LightningBeamBolt;
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
-
 s32 lightning_beam_bolt_update(LightningBeamBolt *bolt) {
     LightningBoltParent *parent;
     LightningBoltBeam *beam;
@@ -165,7 +163,7 @@ s32 lightning_beam_bolt_update(LightningBeamBolt *bolt) {
             bolt->distance = link->distance;
             bolt->inverse = link->inverse;
             matrix_transform_offset(gLightningBoltOffsets[slot], &bolt->offset.x,
-                          (s32)&actor->jointMatrices[gLightningBeamJoints[slot]]);
+                          &actor->jointMatrices[gLightningBeamJoints[slot]]);
             bolt->offset.x -= bolt->start.x;
             bolt->offset.y -= bolt->start.y;
             bolt->flags |= 2;

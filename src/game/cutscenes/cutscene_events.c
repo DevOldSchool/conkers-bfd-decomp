@@ -1277,7 +1277,6 @@ void * actor_twin_smoke_create(void *, s16, u8, s32);
 void * sprite_effect_create_cutscene_flash(void *, f32, u8, s32);
 void * ground_stain_create_growing(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
 void blood_trail_create_with_drops(s32, s32, s32, s16, u8, s32);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void cutscene_create_angled_trail(u8, f32, f32, f32, s32, s32, s32, f32, s16, f32, f32, u8);
 s32 attached_effect_kind_includes(s16, s16);
 void animated_effect_create(void *, u8, s32);
@@ -2206,7 +2205,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                         break;
                     }
                     matrix_transform_offset((f32 *) offset, &pos.x,
-                                            (s32)&trackActor->jointMatrices[joints[command->variant]]);
+                                            &trackActor->jointMatrices[joints[command->variant]]);
                     spark_burst_create(&pos.x, sceneIndex, 1);
                 }
                 break;
@@ -2288,7 +2287,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     const Vec3f offsets[2] = { { -65.0f, 172.0f, 9.0f }, { 15.0f, 63.0f, 9.0f } };
 
                     matrix_transform_offset((f32 *) &offsets[command->variant], &pos.x,
-                                            (s32) trackActor->jointMatrices);
+                                            trackActor->jointMatrices);
                     sprite_effect_create_cutscene_flash(&pos, 0.646f, sceneIndex, 0);
                 }
                 break;
@@ -2303,7 +2302,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
 
                     point = &points[command->variant];
                     matrix_transform_offset((f32 *) point, &pos.x,
-                                            (s32)&trackActor->jointMatrices[bones[command->variant]]);
+                                            &trackActor->jointMatrices[bones[command->variant]]);
                     sprite_effect_create_cutscene_flash(&pos, 6.9900002f, sceneIndex, 0);
                 }
                 break;

@@ -966,11 +966,9 @@ s32 electric_arc_follow_joint(ElectricArcInstance *arc, s8 *moved) {
     }
     return 1;
 }
-/* Call context: matrix_transform_offset: unique active project prototype */
-void matrix_transform_offset(const f32 *, f32 *, s32);
 
 void electric_arc_joint_position(Actor *actor, u8 joint, f32 *offset, f32 *position) {
-    matrix_transform_offset(offset, position, (s32)&actor->jointMatrices[joint]);
+    matrix_transform_offset(offset, position, &actor->jointMatrices[joint]);
 }
 void electric_arc_joint_event(ElectricArcInstance *arc, EffectEvent *event, u8 eventId) {
     s32 holder;

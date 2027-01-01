@@ -124,7 +124,6 @@ void actor_fuse_effect_create(Actor *owner, s16 lifetime, u8 eventKey, s32 group
     }
 }
 s32 zone_test_actor_by_index(u32, u32);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 s32 sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 struct ActorAttachment *actor_find_attachment(Actor *, s32, s32);
@@ -203,7 +202,7 @@ void actor_fuse_effect_update(TimedEffect *effect) {
         offset.x = gFuseJointOffsets[index].x * scale;
         offset.y = gFuseJointOffsets[index].y * scale;
         offset.z = gFuseJointOffsets[index].z * scale;
-        matrix_transform_offset(&offset.x, &pos.x, (s32)&owner->jointMatrices[gFuseJoints[index]]);
+        matrix_transform_offset(&offset.x, &pos.x, &owner->jointMatrices[gFuseJoints[index]]);
     }
     if (state->child != NULL) {
         state->child->drawCallback = -1;

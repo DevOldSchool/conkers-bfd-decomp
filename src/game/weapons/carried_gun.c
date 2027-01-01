@@ -40,7 +40,6 @@ void carried_gun_get_aim(Actor *, Vec3f *, Vec3f *, Vec3f *);
 void carried_gun_prepare_shot(u8 *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *,
                               Vec3f *, Vec3f *, Vec3f **, Vec3f **, Vec3f *, Actor *, ActorAttachment *);
 void carried_gun_create_flash_rays(Vec3f *, Vec3f *, u8, s32);
-void shell_casing_create(void *, Vec3f *, s32, Actor *, f32, s32, s32);
 void actor_use_round(void *);
 void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8,
                     Actor *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
@@ -100,7 +99,7 @@ void actor_gun_fire_bullet(Actor *owner, u8 eventKey, s32 group) {
                      directionSign, 0, eventKey, group);
         if (valid != 0) {
             muzzle_flash_light_create(&position, eventKey, group);
-            shell_casing_create(&casingPosition, &casingDirection, (s32)owner->jointMatrices[attachment->joint],
+            shell_casing_create(&casingPosition, &casingDirection, owner->jointMatrices[attachment->joint],
                                 owner, 1.0f, eventKey, group);
             carried_gun_create_flash_rays(&position, flashPoints, eventKey, group);
         }
@@ -167,7 +166,7 @@ void actor_gun_fire_slow_bullet(Actor *owner, u8 eventKey, s32 group) {
                         eventKey, group);
         if (valid != 0) {
             muzzle_flash_light_create(&position, eventKey, group);
-            shell_casing_create(&casingPosition, &casingDirection, (s32)owner->jointMatrices[attachment->joint],
+            shell_casing_create(&casingPosition, &casingDirection, owner->jointMatrices[attachment->joint],
                                 owner, 1.0f, eventKey, group);
             carried_gun_create_flash_rays(&position, flashPoints, eventKey, group);
         }

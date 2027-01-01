@@ -112,7 +112,6 @@ void *actor_joint_9_line_emitter_create(Actor *actor, s16 initialTimer, s8 postC
     return result;
 }
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 vector_normalize(void *, void *, f32 *, f32 *);
 f32 random_fraction(void);
 
@@ -135,7 +134,7 @@ void actor_joint_9_line_emitter_update(JointLineEmitter *effect) {
     f32 random;
     s32 index;
     const Vec3f *segment;
-    s32 transform;
+    void *transform;
     JointLineEmitterState *state;
     f32 remaining;
 
@@ -160,7 +159,7 @@ void actor_joint_9_line_emitter_update(JointLineEmitter *effect) {
                 local.x = ((segment[1].x - segment->x) * random) + segment->x;
                 local.y = ((segment[1].y - segment->y) * random) + segment->y;
                 local.z = ((segment[1].z - segment->z) * random) + segment->z;
-                transform = (s32)&source->jointMatrices[9];
+                transform = &source->jointMatrices[9];
                 matrix_transform_offset(&local.x, &position.x, transform);
                 matrix_transform_offset(&segment->x, &first.x, transform);
                 matrix_transform_offset(&segment[1].x, &second.x, transform);
@@ -518,7 +517,7 @@ void actor_twin_smoke_update(TimedEffect *effect) {
     Actor *source;
     Vec3f origins[2];
     Vec3f directions[2];
-    s32 transform;
+    void *transform;
     SpriteEffectParams spawn;
     f32 damping;
     u8 index;
@@ -534,7 +533,7 @@ void actor_twin_smoke_update(TimedEffect *effect) {
     }
     state->emissionRemainder += (state->rateBase + random_fraction() * state->rateRange) * gFrameTimeStep;
     if (state->emissionRemainder > 1.0f && source->jointMatrices != NULL) {
-        transform = (s32)&source->jointMatrices[9];
+        transform = &source->jointMatrices[9];
         matrix_transform_offset(&gTwinSmokeOrigin0.x, &origins[0].x, transform);
         matrix_transform_offset(&gTwinSmokeOrigin1.x, &origins[1].x, transform);
         matrix_transform_offset(&gTwinSmokeTarget0.x, &directions[0].x, transform);

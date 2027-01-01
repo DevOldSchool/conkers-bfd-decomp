@@ -82,10 +82,8 @@ typedef struct ListedParticleState {
     Vec3i lastPosition;
 } ListedParticleState;
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
-
 void listed_particle_update(ListedParticleState *particle) {
-    s32 matrix;
+    void *matrix;
     Vec3i position;
     Actor *source;
 
@@ -95,7 +93,7 @@ void listed_particle_update(ListedParticleState *particle) {
         effect_destroy(particle);
         return;
     }
-    matrix = (s32)&source->jointMatrices[particle->joint];
+    matrix = &source->jointMatrices[particle->joint];
     matrix_transform_offset(particle->offset, (f32 *)&position, matrix);
     if (particle->flags & 1) {
         particle->timer = (s16)(particle->timer - gFrameTicks);

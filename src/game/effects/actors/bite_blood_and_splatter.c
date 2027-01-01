@@ -42,7 +42,6 @@ s32 arc_point_liquid_trail(s32 arcMode, s32 pointIndex, f32 x, f32 y, f32 z,
 }
 void collision_get_actor_ground(void *, void *);
 s32 actor_get_fragment_effect_profile_index(void *);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, s32, u8, s32);
 
 /* The point of bite_blood_burst_create's effect in the space of its joint.
@@ -70,7 +69,7 @@ void bite_blood_burst_create(Actor *owner, Actor *profileActor) {
         if (effectProfileIndex != 0x63) {
             if (gFragmentProfiles[effectProfileIndex].variant != 2) {
                 shade = (owner->facingAngle >> 8) + 0x40;
-                matrix_transform_offset(sBiteBloodBurstOffset, &config.position, (s32)&owner->jointMatrices[6]);
+                matrix_transform_offset(sBiteBloodBurstOffset, &config.position, &owner->jointMatrices[6]);
                 config.countBase = 0xA;
                 config.countRange = 0x14;
                 angles.yawBase = shade - 0x68;
@@ -375,8 +374,8 @@ void bite_blood_update(TimedEffect *effect) {
                                                                      : &sBiteBloodMounts[i].offset,
                                   &node->beam->position,
                                   list->owner->id == 0x36
-                                      ? (s32)&list->owner->jointMatrices[sBiteBloodModel36Mounts[i].joint]
-                                      : (s32)&list->owner->jointMatrices[sBiteBloodMounts[i].joint]);
+                                      ? &list->owner->jointMatrices[sBiteBloodModel36Mounts[i].joint]
+                                      : &list->owner->jointMatrices[sBiteBloodMounts[i].joint]);
                     node->timer -= gFrameTicks;
                     if (node->timer < 0) {
                         Vec3f *velocity = &((BiteBloodMotion *)(node->beam + 1))->velocity;
@@ -454,7 +453,7 @@ void bite_blood_update(TimedEffect *effect) {
                         motion.heightStep = random_u32() % 5 + 4;
                         motion.gravity = (random_fraction() * 506.0f + -703.0f) * 0.001f;
                         matrix_transform_offset(&sBiteBloodMounts[index].offset, &packet.position,
-                            (s32)&list->owner->jointMatrices[sBiteBloodMounts[index].joint]);
+                            &list->owner->jointMatrices[sBiteBloodMounts[index].joint]);
                         packet.unk_28 = packet.position;
                         result = beam_effect_create(&packet, 0x11, 0, 0, 0x10, ((random_u32() % 1) ? 1 : 0) | 2,
                             0x28, effect->eventKey, effect->link.group);

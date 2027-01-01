@@ -54,7 +54,6 @@ const Vec3f gSideFlashEndOffsets[2][4][2] = {
 const u8 gSideFlashJoints[2][2] = { { 22, 26 }, { 9, 6 } };
 const EffectBytePair gSideFlashHiddenParts = { 0x0402 };
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
 typedef struct LightningCaster {
     u8 unk_0[0x3B];
     u8 actorKey;
@@ -74,7 +73,7 @@ void actor_fire_lightning_beam(Actor *actor, u8 slot) {
         lightning_beam_create((LightningCaster *)actor, slot, 0xFF, 1);
         if (actor->jointMatrices != 0) {
             matrix_transform_offset(&gLightningBeamStartOffsets[slot].x, work.transformed,
-                           (s32)&actor->jointMatrices[gLightningBeamJoints[slot]]);
+                           &actor->jointMatrices[gLightningBeamJoints[slot]]);
             work.descriptor.flags = 3;
             work.descriptor.updateCallback = -1;
             work.descriptor.timer = (random_u32() % 3U) + 4;
@@ -294,7 +293,7 @@ s32 lightning_beam_update(LightningBeam *beam) {
     link->flags &= ~1;
     if (actor->jointMatrices != NULL) {
         matrix_transform_offset(&gLightningBeamStartOffsets[link->slot].x, &beam->start.x,
-                      (s32)&actor->jointMatrices[gLightningBeamJoints[link->slot]]);
+                      &actor->jointMatrices[gLightningBeamJoints[link->slot]]);
         beam->end.x = target->x_position;
         beam->end.y = target->y_position;
         beam->end.z = target->z_position;

@@ -63,7 +63,7 @@ s32 actor_fire_scattered_bullet(Actor *actor, s32 side, u8 eventKey, s32 group) 
     inputs[1] = gScatteredShotRayEnd;
     outputs[0] = &start.x;
     outputs[1] = &direction.x;
-    matrix_transform_offsets(inputs, outputs, (s32)&actor->jointMatrices[2], 2);
+    matrix_transform_offsets(inputs, outputs, &actor->jointMatrices[2], 2);
     direction.x -= start.x;
     direction.y -= start.y;
     direction.z -= start.z;
@@ -73,9 +73,10 @@ s32 actor_fire_scattered_bullet(Actor *actor, s32 side, u8 eventKey, s32 group) 
         value = ((u8 *)&side)[3];
         input = &gScatteredShotMuzzles[value].x;
         output = &position.x;
+        // RULE-EXCEPTION: variable reuse, a separate matrix local grows the frame from 0x110 to 0x118.
         scratch = (u32)&actor->jointMatrices[gScatteredShotJoints[value]];
         bone = &gScatteredShotJoints[value];
-        matrix_transform_offsets(&input, &output, scratch, 1);
+        matrix_transform_offsets(&input, &output, (void *)scratch, 1);
         if (collision_cast_ray(start.x, start.y, start.z, direction.x, direction.y, direction.z, NULL,
                           NULL, &hit.x, &hit.y, &hit.z, NULL, NULL, NULL, 0.0f) != 0) {
             void math_polar_to_xy(s16, f32, f32 *, f32 *);

@@ -685,8 +685,6 @@ typedef struct JointTrailTransform {
     f32 position[3];
 } JointTrailTransform;
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
-
 s32 joint_trail_get_point(JointTrailTransform *transform, f32 *result,
                     f32 fromX, f32 fromY, f32 fromZ, f32 blend) {
     f32 transformed[3];
@@ -696,7 +694,7 @@ s32 joint_trail_get_point(JointTrailTransform *transform, f32 *result,
     if (matrix == NULL) {
         return 0;
     }
-    matrix_transform_offset(transform->position, transformed, (s32)matrix + (transform->index << 6));
+    matrix_transform_offset(transform->position, transformed, matrix[transform->index]);
     result[0] = ((transformed[0] - fromX) * blend) + fromX;
     result[1] = ((transformed[1] - fromY) * blend) + fromY;
     result[2] = ((transformed[2] - fromZ) * blend) + fromZ;

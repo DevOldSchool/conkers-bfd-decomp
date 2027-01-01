@@ -2565,7 +2565,7 @@ void actor_callback_launch_rocket(s32 selector) {
         startPointer = &flashStart.x;
         positionPointer = transformed;
         matrix_transform_offsets(&startPointer, &positionPointer,
-                      (s32)&gActorCurrent->jointMatrices[4], 1);
+                      &gActorCurrent->jointMatrices[4], 1);
         firstRandom = random_u32();
         secondRandom = random_u32();
         muzzle_flash_create((s32)gActorCurrent, 4, (s32)&flashStart, (s32)&flashEnd,
@@ -2749,7 +2749,6 @@ void actor_callback_explode_as_missile_0(s32 selector) {
     actor_explode_as_missile(0);
 }
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
 void actor_callback_muzzle_flash(s32 selector) {
@@ -2767,7 +2766,7 @@ void actor_callback_muzzle_flash(s32 selector) {
         ranges[0] = random_fraction() * 101.0f + 151.0f;
         ranges[1] = random_fraction() * 4.0f + 4.0f;
         matrix_transform_offset(&flashStart.x, transformed,
-                      (s32)&gActorCurrent->jointMatrices[1]);
+                      &gActorCurrent->jointMatrices[1]);
         muzzle_flash_create((s32)gActorCurrent, 1, (s32)&flashStart, (s32)&flashEnd,
                       ranges, random_u32() % 6U + 5,
                       random_u32() % 156U + 100,
@@ -2803,8 +2802,8 @@ void actor_create_twin_muzzle_flash(s32 firstJoint) {
         ((gActorCurrent->hiddenViews & 0xF) != 0xF)) {
         ranges[0] = random_fraction() * 180.0f + 150.0f;
         ranges[1] = 2.0f * random_fraction() + 2.5f;
-        matrix_transform_offset(&flashStart.x, (f32 *)&transformed,
-                      (s32)&gActorCurrent->jointMatrices[((u8 *)&firstJoint)[3] != 0 ? 1 : 2]);
+        matrix_transform_offset(&flashStart.x, &transformed.x,
+                      &gActorCurrent->jointMatrices[((u8 *)&firstJoint)[3] != 0 ? 1 : 2]);
         muzzle_flash_create((s32)gActorCurrent, ((u8 *)&firstJoint)[3] != 0 ? 1 : 2,
                       (s32)&flashStart, (s32)&flashEnd, ranges,
                       random_u32() % 5U + 5,
@@ -2988,7 +2987,6 @@ void actor_callback_small_casing(s32 selector) {
     shell_casing_create_at_joint(gActorCurrent, &gSmallCasingOffset, &gSmallCasingEndOffset, gSmallCasingJoint,
                                  0.7f, 0xFF, 1);
 }
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void spark_burst_create(f32 *, u8, s32);
 
 void actor_callback_sparks_at_foot(s32 selector) {
@@ -2998,7 +2996,7 @@ void actor_callback_sparks_at_foot(s32 selector) {
     if ((gActorCurrent->jointMatrices != 0) ||
         ((gActorCurrent->hiddenViews & 0xF) == 0xF)) {
         matrix_transform_offset(&gVectorZero.x, vector,
-                      (s32)&gActorCurrent->jointMatrices[joints[random_u32() & 3]]);
+                      &gActorCurrent->jointMatrices[joints[random_u32() & 3]]);
         vector[1] = gActorCurrent->groundY + 20.0f;
         spark_burst_create(vector, 0xFF, 1);
     }
@@ -3026,7 +3024,6 @@ void actor_callback_joint_2_spray(s32 selector) {
     actor_create_joint_2_spray((u8 *)gActorCurrent, 0xFF, 1);
 }
 void collision_get_actor_ground(void *, void *);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void liquid_wound_spray_create_small(f32 *, void *, u8, u8, s32);
 
 void actor_callback_drip_over_stunned_player(s32 selector) {
@@ -3040,7 +3037,7 @@ void actor_callback_drip_over_stunned_player(s32 selector) {
         (gActors[0].health > 0)) {
         collision_get_actor_ground(&ground, gActorCurrent);
         matrix_transform_offset(gActorStunnedDripOffset, &position.x,
-                                (s32)&gActorCurrent->jointMatrices[15]);
+                                &gActorCurrent->jointMatrices[15]);
         liquid_wound_spray_create_small(&position.x, &ground, 0, 0xFF, 1);
     }
 }
@@ -3054,7 +3051,7 @@ void actor_callback_wound_spray_and_pieces(s32 selector) {
     if ((gActorCurrent->jointMatrices != 0) &&
         ((gActorCurrent->hiddenViews & 0xF) != 0xF)) {
         matrix_transform_offset(gWoundSprayAndPiecesOffsets[random_u32() % 3U], &point.x,
-                      (s32)&gActorCurrent->jointMatrices[7]);
+                      &gActorCurrent->jointMatrices[7]);
         collision_get_actor_ground(&collision, gActorCurrent);
         if (random_u32() & 1) {
             if (random_u32() & 1) {
@@ -4008,7 +4005,7 @@ void actor_event_spawn_projectile(void) {
         }
         if (useDefault == 0) {
             {
-                s32 transform = (s32)&actor->jointMatrices[bone];
+                void *transform = &actor->jointMatrices[bone];
 
                 matrix_transform_offset(NULL, &gActors[index].x_position, transform);
             }

@@ -2401,7 +2401,6 @@ s32 attachment_scroll_tile(ActorAttachment *attachment, Actor *actor) {
     }
     return 0;
 }
-void matrix_decompose(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void matrix_invert_rigid(u8 *, void *);
 void matrix_multiply(void *, void *, void *);
 void matrix_set_scaled_rotation(void *, f32, f32, f32, f32, f32, f32);
@@ -2418,9 +2417,9 @@ void *attachment_create_from_actor_transform(Actor *sourceActor, Actor *targetAc
     f32 sp60;
     f32 sp5C;
     f32 sp58;
-    u32 sp54;
-    u32 sp50;
-    u32 sp4C;
+    f32 sp54;
+    f32 sp50;
+    f32 sp4C;
     f32 sp48;
     f32 sp44;
     f32 sp40;
@@ -2453,7 +2452,7 @@ void *attachment_create_from_actor_transform(Actor *sourceActor, Actor *targetAc
         spA4[11] = 0.0f;
         spA4[15] = 1.0f;
         matrix_multiply(spA4, spE4, sp64);
-        matrix_decompose(sp64, (s32) &sp60, (s32) &sp5C, (s32) &sp58, (s32) &sp48, (s32) &sp44, (s32) &sp40, (s32) &sp54, (s32) &sp50, (s32) &sp4C);
+        matrix_decompose(sp64, &sp60, &sp5C, &sp58, &sp48, &sp44, &sp40, &sp54, &sp50, &sp4C);
         if (arg5 != 0) {
             sp58 = 0.0f;
             sp5C = 0.0f;
