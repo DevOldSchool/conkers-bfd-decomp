@@ -538,9 +538,9 @@ void attachment_set_placement(ActorAttachment *attachment, f32 x, f32 y, f32 z, 
 }
 /* Call context: actor_find_by_id: unique active project prototype */
 void * actor_find_by_id(u8);
-s32 attachment_draw(Gfx *, ActorAttachment *, Actor *, s32, s32);
+Gfx *attachment_draw(Gfx *, ActorAttachment *, Actor *, s32, s32);
 
-s32 attachment_draw_all(s32 gdl, s32 viewport, s32 arg2) {
+Gfx *attachment_draw_all(Gfx *gdl, s32 viewport, s32 arg2) {
     s32 temp_v0_2;
     s32 temp_v1;
     ActorAttachment *temp_s2;
@@ -576,14 +576,14 @@ s32 attachment_draw_all(s32 gdl, s32 viewport, s32 arg2) {
                 continue;
             }
         }
-        gdl = attachment_draw((Gfx *)gdl, var_s0, temp_v0, viewport, 0);
+        gdl = attachment_draw(gdl, var_s0, temp_v0, viewport, 0);
         var_s0 = temp_s2;
     }
     return gdl;
 }
 /* Call context: attachment_draw: unique active project prototype */
 
-s32 attachment_draw_for_actor(s32 gdl, Actor *arg1, s32 viewport, s32 arg3) {
+Gfx *attachment_draw_for_actor(Gfx *gdl, Actor *arg1, s32 viewport, s32 arg3) {
     ActorAttachment *temp_s1;
     ActorAttachment *var_s0;
 
@@ -597,7 +597,7 @@ s32 attachment_draw_for_actor(s32 gdl, Actor *arg1, s32 viewport, s32 arg3) {
             var_s0 = temp_s1;
             continue;
         }
-        gdl = attachment_draw((Gfx *)gdl, var_s0, arg1, viewport, arg3);
+        gdl = attachment_draw(gdl, var_s0, arg1, viewport, arg3);
         var_s0 = temp_s1;
     }
     return gdl;
@@ -644,7 +644,7 @@ Gfx *lights_draw_nearest(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightO
 Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
 Gfx *attachment_draw_reflections(Gfx *, ActorAttachment *, s32, s32, s32);
 
-s32 attachment_draw(Gfx *dl, ActorAttachment *arg1, Actor *arg2, s32 viewport, s32 arg4) {
+Gfx *attachment_draw(Gfx *dl, ActorAttachment *arg1, Actor *arg2, s32 viewport, s32 arg4) {
     s32 matrix;
     s32 parent;
     s32 scale;
@@ -659,14 +659,14 @@ s32 attachment_draw(Gfx *dl, ActorAttachment *arg1, Actor *arg2, s32 viewport, s
     s32 exceeded;
     s32 color[4];
     s32 created;
-    s32 original;
+    Gfx *original;
     s32 flags;
     s32 i;
     s32 segment;
 
-    original = (s32)dl;
+    original = dl;
     if (arg1->matrixReady == 0) {
-        return (s32)dl;
+        return dl;
     }
     gDPPipeSync(dl++);
     alpha = arg1->opacity;
@@ -680,7 +680,7 @@ s32 attachment_draw(Gfx *dl, ActorAttachment *arg1, Actor *arg2, s32 viewport, s
         gSPSegment(dl++, 8, gActorFullAlphaRenderLists);
     }
     if (attachment_resolve_matrices(arg1, arg2, &matrix, &parent) == 0) {
-        return (s32)dl;
+        return dl;
     }
     actor_get_draw_rgb(arg2 - gActors, color);
     if (gSceneHeader->fogEnd != 0) {
@@ -759,7 +759,7 @@ s32 attachment_draw(Gfx *dl, ActorAttachment *arg1, Actor *arg2, s32 viewport, s
     if (exceeded) {
         return original;
     }
-    return (s32)dl;
+    return dl;
 }
 ActorAttachment *actor_find_attachment(Actor *arg0, s32 arg1, s32 arg2);
 

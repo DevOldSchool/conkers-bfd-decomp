@@ -331,17 +331,12 @@ s32 shadow_get_caster_distance_and_extents(s32 actorIndex, s32 view, f32 *extent
     }
     return distance;
 }
-typedef struct ShadowCommand {
-    u32 w0;
-    u32 w1;
-} ShadowCommand;
-
 void *view_set_scissor(void *, s16, s32, s32, s32, s32);
 void *render_set_color_image(void *);
-void *actor_draw_model(void *, s32, s32, f32 (*)[4][4], s32, s32 *, s32, s32);
+Gfx *actor_draw_model(Gfx *, s32, s32, s32, s32, s32 *, s32, s32);
 void *view_load_matrices(void *, s32);
 
-void *shadow_draw_actor_to_texture(ShadowCommand *gdl, s32 actorIndex, s32 slot, s32 viewport) {
+Gfx *shadow_draw_actor_to_texture(Gfx *gdl, s32 actorIndex, s32 slot, s32 viewport) {
     s32 detailIndex;
     s32 bounds[3];
 
@@ -359,7 +354,7 @@ void *shadow_draw_actor_to_texture(ShadowCommand *gdl, s32 actorIndex, s32 slot,
               G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
     gSPMatrix(gdl++, &gMatrixIdentityPhysical, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
     bounds[0] = bounds[1] = bounds[2] = 0;
-    gdl = actor_draw_model(gdl, actorIndex, viewport, gActors[actorIndex].jointMatrices,
+    gdl = actor_draw_model(gdl, actorIndex, viewport, (s32)gActors[actorIndex].jointMatrices,
                            actor_get_view_opacity(&gActors[actorIndex], viewport), bounds, 3, 1);
     gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPPipeSync(gdl++);
@@ -840,7 +835,7 @@ Gfx *shadow_draw_all(Gfx *gdl, s32 view) {
             if (receiverVertexCount == 0) {
                 continue;
             }
-            gdl = shadow_draw_actor_to_texture((ShadowCommand *)gdl, i, drawn, view);
+            gdl = shadow_draw_actor_to_texture(gdl, i, drawn, view);
             if (gActors[i].playerIndex != 0xFF && gActors[i].representationIndex < 2) {
                 split = 1;
             } else if (gActors[gActors[i].owner].parentIndexPlusOne == i + 1 &&

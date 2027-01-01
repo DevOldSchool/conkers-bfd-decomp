@@ -402,11 +402,11 @@ void motion_trail_release_actor_buffer(MotionTrail *item) {
 void motion_trail_release_object_buffer(MotionTrail *item) {
     memory_set_tag(item->buffer, 2, item);
 }
-s32 actor_draw(s32, s32, s32, s32, s32);
+Gfx *actor_draw(Gfx *, s32, s32, s32, s32);
 s32 actor_prepare_representation_model(void *, s32, s32, s32);
 u8 actor_get_override_or_last_automatic_model(void *, s32 *);
 
-s32 motion_trail_draw_actor(s32 gdl, void *trail, s16 viewport) {
+void *motion_trail_draw_actor(void *gdl, void *trail, s16 viewport) {
     // RULE-EXCEPTION: once-used copy, the handler views its void * argument as the item; using the parameter directly, typed or cast, scores 1853 (the reference stores gActorMotionTrailMatrices through $at at 0x15189720 and keeps &gActorMotionTrailAlpha in $s5; the direct parameter hoists &gActorMotionTrailMatrices into $s5)
     MotionTrail *item = trail;
     s32 filled;
@@ -498,7 +498,6 @@ void motion_trail_set_hidden_parts(s32 actor, s32 hiddenParts) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 void motion_trail_sample_object(u8 *);
-s32 motion_trail_draw_actor(s32, void *, s16);
 s32 motion_trail_draw_object(s32, MotionTrail *, s16);
 
 void (*gMotionTrailSampleCallbacks[])(MotionTrail *) = {
@@ -510,6 +509,6 @@ void (*gMotionTrailReleaseCallbacks[])(MotionTrail *) = {
     motion_trail_release_object_buffer,
 };
 void *(*gMotionTrailDrawCallbacks[])(void *, void *, s16) = {
-    (void *(*)(void *, void *, s16))motion_trail_draw_actor,
+    motion_trail_draw_actor,
     (void *(*)(void *, void *, s16))motion_trail_draw_object,
 };

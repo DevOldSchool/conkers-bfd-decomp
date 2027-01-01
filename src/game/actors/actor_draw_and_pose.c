@@ -14,18 +14,17 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  */
 
-typedef struct Game58F80Command { u32 first, second; } Game58F80Command;
 Gfx *actor_draw_sprite(Gfx *, s32);
-s32 actor_draw(s32, s32, s32, s32, s32);
+Gfx *actor_draw(Gfx *, s32, s32, s32, s32);
 void *slingshot_draw_bands(s32, s32, s32);
-s32 attachment_draw_all(s32, s32, s32);
+Gfx *attachment_draw_all(Gfx *, s32, s32);
 
-Game58F80Command *actor_draw_all(Game58F80Command *commands, s32 mode, s16 viewport) {
+Gfx *actor_draw_all(Gfx *commands, s32 mode, s16 viewport) {
     Actor *actor;
     s32 index;
     s32 active;
 
-    { Game58F80Command *opening = commands++; opening->first = 0xDE000000; opening->second = (u32)gActorDrawSetupDL; }
+    gSPDisplayList(commands++, gActorDrawSetupDL);
     actor = gActors;
     for (index = 0; index != 25; index++, actor++) {
         gLastActivity = (index & 0xFFFFFF) | 0x01000000;
@@ -46,17 +45,21 @@ Game58F80Command *actor_draw_all(Game58F80Command *commands, s32 mode, s16 viewp
             if (actor->drawType == 0 && actor_get_view_opacity(actor, viewport) == 0xFF) continue;
         }
         if (actor->drawType == 2) {
-            commands = (Game58F80Command *)actor_draw_sprite((Gfx *)commands, index);
+            commands = actor_draw_sprite(commands, index);
         } else {
-            commands = (Game58F80Command *)actor_draw((s32)commands, index, viewport, mode, 0);
+            commands = actor_draw(commands, index, viewport, mode, 0);
             if (index == 0) commands = slingshot_draw_bands((s32)commands, index, viewport);
         }
     }
     gLastActivity = 0x01FFFFFF;
-    if (mode == 1) commands = (Game58F80Command *)attachment_draw_all((s32)commands, viewport, 0);
-    else if (mode == 2) commands = (Game58F80Command *)attachment_draw_all((s32)commands, viewport, 1);
-    else if (mode == 6) commands = (Game58F80Command *)attachment_draw_all((s32)commands, viewport, 2);
-    { Game58F80Command *closing = commands++; closing->first = 0xDE000000; closing->second = (u32)gActorDrawCleanupDL; }
+    if (mode == 1) {
+        commands = attachment_draw_all(commands, viewport, 0);
+    } else if (mode == 2) {
+        commands = attachment_draw_all(commands, viewport, 1);
+    } else if (mode == 6) {
+        commands = attachment_draw_all(commands, viewport, 2);
+    }
+    gSPDisplayList(commands++, gActorDrawCleanupDL);
     gLastActivity = 0;
     return commands;
 }
@@ -426,28 +429,28 @@ void actor_update_distance_representation(s32 arg0, s16 arg1, s32 arg2) {
 void actor_update_distance_representation(s32, s16, s32);
 void actor_get_draw_rgb(s32, void *);
 void actor_set_fog_alpha(Actor *, s32 *, s32);
-void *actor_draw_model(Game58F80Command *, s32, void *, s32, s32, s32 *, s32, s32);
+Gfx *actor_draw_model(Gfx *, s32, s32, s32, s32, s32 *, s32, s32);
 u8 actor_get_override_or_last_automatic_model(void *, s32 *);
 
-s32 actor_draw(s32 gdl, s32 arg1, s32 viewport, s32 arg3, s32 arg4) {
+Gfx *actor_draw(Gfx *gdl, s32 arg1, s32 viewport, s32 arg3, s32 arg4) {
     s32 selected;
     s32 opacity;
     s32 color[4];
     s32 mask;
     s32 model;
-    s32 original;
+    Gfx *original;
     s32 exceeded;
 
     original = gdl;
     if (gCutsceneActorsOnly != 0 && gCutsceneDrawAllActors[0] == 0 &&
-        cutscene_controls_actor((&gActors[arg1])) == 0) {
+        cutscene_controls_actor(&gActors[arg1]) == 0) {
         return gdl;
     }
     mask = 1 << viewport;
     if (mask == (gActors[arg1].hiddenViews & mask)) {
         return gdl;
     }
-    if (actor_get_view_opacity((&gActors[arg1]), viewport) == 0) {
+    if (actor_get_view_opacity(&gActors[arg1], viewport) == 0) {
         return gdl;
     }
     if (gActors[arg1].jointMatrices == 0) {
@@ -457,15 +460,15 @@ s32 actor_draw(s32 gdl, s32 arg1, s32 viewport, s32 arg3, s32 arg4) {
         actor_update_distance_representation(arg1, viewport, arg3);
         selected = gActors[arg1].representationIndex;
     } else {
-        actor_get_override_or_last_automatic_model((&gActors[arg1]), &selected);
+        actor_get_override_or_last_automatic_model(&gActors[arg1], &selected);
     }
     actor_get_draw_rgb(arg1, color);
     if (gSceneHeader->fogEnd != 0) {
-        actor_set_fog_alpha((&gActors[arg1]), color, viewport);
+        actor_set_fog_alpha(&gActors[arg1], color, viewport);
     } else {
         color[3] = 0xFF;
     }
-    opacity = actor_get_view_opacity((&gActors[arg1]), viewport);
+    opacity = actor_get_view_opacity(&gActors[arg1], viewport);
     if (opacity < 0xFF && gActors[arg1].camera != NULL && gActors[arg1].camera->movementMode == 0x100 &&
         viewport != gActors[arg1].playerIndex) {
         opacity = 0xFF;
@@ -476,8 +479,8 @@ s32 actor_draw(s32 gdl, s32 arg1, s32 viewport, s32 arg3, s32 arg4) {
     } else {
         model = (s32)gActors[arg1].jointMatrices;
     }
-    gdl = (s32)actor_draw_model((void *)gdl, arg1, (void *)viewport, model, opacity, color, arg3, arg4);
-    exceeded = (gDisplayListLimit < (Gfx *)gdl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
+    gdl = actor_draw_model(gdl, arg1, viewport, model, opacity, color, arg3, arg4);
+    exceeded = (gDisplayListLimit < gdl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
     if (exceeded) {
         return original;
     }
@@ -513,18 +516,17 @@ void actor_get_draw_colors(Actor *actor, s32 viewport, s32 arg2, s32 *color, s32
  * Also performs render-state setup and actor/model usage updates.
  * See docs/evidence/assets/naming/actor_model_display_list_semantics.md.
  */
-#define SHL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 s32 actor_prepare_representation_model(void *, s32, s32, s32);
-void *actor_set_texture_segments(Game58F80Command *, s32);
-void *actor_emit_tile_sizes(Game58F80Command *, s32);
+Gfx *actor_set_texture_segments(Gfx *, s32);
+Gfx *actor_emit_tile_sizes(Gfx *, s32);
 void model_refresh_release_timer(void *);
-s32 attachment_draw_for_actor(s32, void *, s32, s32);
+Gfx *attachment_draw_for_actor(Gfx *, Actor *, s32, s32);
 struct Game18A8F0LightOutput;
 Gfx *lights_draw_nearest(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightOutput *, s32,
                    Ambient *, u8 *, s32, u8 *, s32, PointLight **);
 void guMtxIdent(void *);
 
-void *actor_draw_model(Game58F80Command *dl, s32 arg1, void *viewport, s32 arg3, s32 arg4, s32 *arg5, s32 arg6, s32 arg7) {
+Gfx *actor_draw_model(Gfx *dl, s32 arg1, s32 viewport, s32 arg3, s32 arg4, s32 *arg5, s32 arg6, s32 arg7) {
     Actor *actor;
     s32 i;
     s32 lod;
@@ -554,48 +556,47 @@ void *actor_draw_model(Game58F80Command *dl, s32 arg1, void *viewport, s32 arg3,
         return dl;
     }
     if (arg7 != 0) {
-        { Game58F80Command *g = dl++; g->first = 0xDE000000; g->second = (u32)gActorDrawSetupDL; }
+        gSPDisplayList(dl++, gActorDrawSetupDL);
     } else {
-        { Game58F80Command *g = dl++; g->first = 0xE7000000; g->second = 0; }
+        gDPPipeSync(dl++);
     }
     dl = actor_emit_tile_sizes(actor_set_texture_segments(dl, arg1), arg1);
-    { Game58F80Command *g = dl++; g->first = 0xDB06000C; g->second = arg3; }
-    { Game58F80Command *g = dl++; g->first = 0xDB060004; g->second =
-        (s32)actor->representationVertices[lod][view] - 0x38; }
-    actor_get_draw_colors(actor, (s32)viewport, arg4, arg5, &primR, &primG, &primB, &envR, &envG, &envB, &fogR,
+    gSPSegment(dl++, 3, arg3);
+    gSPSegment(dl++, 1, (u32)actor->representationVertices[lod][view] - 0x38);
+    actor_get_draw_colors(actor, viewport, arg4, arg5, &primR, &primG, &primB, &envR, &envG, &envB, &fogR,
                           &fogG, &fogB, &fogA);
     if (arg6 == 5) {
-        { Game58F80Command *g = dl++; g->first = 0xDB060020; g->second = (u32)gActorNoDepthRenderLists; }
+        gSPSegment(dl++, 8, gActorNoDepthRenderLists);
     } else if (arg6 == 3) {
-        { Game58F80Command *g = dl++; g->first = 0xDB060020; g->second = (u32)gActorNoDepthRenderLists; }
+        gSPSegment(dl++, 8, gActorNoDepthRenderLists);
     } else if (arg4 < 0xFF) {
-        { Game58F80Command *g = dl++; g->first = 0xDB060020; g->second = (u32)gActorFadedRenderLists; }
+        gSPSegment(dl++, 8, gActorFadedRenderLists);
     } else {
-        { Game58F80Command *g = dl++; g->first = 0xDB060020; g->second = (u32)gActorFullAlphaRenderLists; }
+        gSPSegment(dl++, 8, gActorFullAlphaRenderLists);
     }
-    { Game58F80Command *g = dl++; g->first = 0xD9FFF9FF; g->second = 0; }
+    gSPClearGeometryMode(dl++, G_CULL_BOTH);
     if (arg6 == 0) {
-        { Game58F80Command *g = dl++; g->first = 0xD9FFFFFF; g->second = 0x200; }
+        gSPSetGeometryMode(dl++, G_CULL_FRONT);
     } else {
-        { Game58F80Command *g = dl++; g->first = 0xD9FFFFFF; g->second = 0x400; }
+        gSPSetGeometryMode(dl++, G_CULL_BACK);
     }
     enabled = 1;
     fogMode = gSceneHeader->fogEnd;
     kind = actor->drawFlags & 0xC;
     if (kind == 0xC) {
-        { Game58F80Command *g = dl++; g->first = 0xD9FFFFFF; g->second = 0x20000; }
-        { Game58F80Command *g = dl++; g->first = 0xD9BFFFFF; g->second = 0; }
+        gSPSetGeometryMode(dl++, G_LIGHTING);
+        gSPClearGeometryMode(dl++, 0x400000);
     } else if (kind != 8) {
-        { Game58F80Command *g = dl++; g->first = 0xD9BDFFFF; g->second = 0; }
+        gSPClearGeometryMode(dl++, G_LIGHTING | 0x400000);
         enabled = 0;
     } else if (gAmbientLightChanged != 0) {
-        { Game58F80Command *g = dl++; g->first = 0xD9FFFFFF; g->second = 0x420000; }
+        gSPSetGeometryMode(dl++, G_LIGHTING | 0x400000);
     } else {
-        { Game58F80Command *g = dl++; g->first = 0xD9BDFFFF; g->second = 0; }
+        gSPClearGeometryMode(dl++, G_LIGHTING | 0x400000);
         enabled = 0;
     }
     if (arg6 == 3) {
-        { Game58F80Command *g = dl++; g->first = 0xD9BDFFFF; g->second = 0; }
+        gSPClearGeometryMode(dl++, G_LIGHTING | 0x400000);
         enabled = 0;
     }
     if (enabled) {
@@ -603,9 +604,9 @@ void *actor_draw_model(Game58F80Command *dl, s32 arg1, void *viewport, s32 arg3,
         if (gStrobeLightCount != 0) {
             flags |= 8;
         }
-        dl = (Game58F80Command *)lights_draw_nearest((Gfx *)dl, (s32)viewport, (s32)actor->x_position,
+        dl = lights_draw_nearest(dl, viewport, (s32)actor->x_position,
             (s32)actor->y_position, (s32)actor->z_position, actor->groundMaterial,
-            actor->viewLights[(s32)viewport], actor->lightCounts[0], (Ambient *)actor->ambientLight + gFrameBufferIndex,
+            actor->viewLights[viewport], actor->lightCounts[0], (Ambient *)actor->ambientLight + gFrameBufferIndex,
             &actor->lightCounts[1], 2, actor->ambientColor, flags, gLevelLights);
     }
     mode = -1;
@@ -613,45 +614,45 @@ void *actor_draw_model(Game58F80Command *dl, s32 arg1, void *viewport, s32 arg3,
         if (!(actor->hiddenParts & (1 << i))) {
             if (!(actor->pad98 & (1 << i))) {
                 if (mode != 0) {
-                    { Game58F80Command *g = dl++; g->first = 0xE7000000; g->second = 0; }
+                    gDPPipeSync(dl++);
                     mode = 0;
                     if (fogMode == 0) {
-                        { Game58F80Command *g = dl++; g->first = 0xF8000000; g->second = (SHL(fogR, 24, 8) | SHL(fogG, 16, 8) | SHL(fogB, 8, 8) | SHL(fogA, 0, 8)); }
+                        gDPSetFogColor(dl++, fogR, fogG, fogB, fogA);
                     } else {
-                        { Game58F80Command *g = dl++; g->first = 0xF8000000; g->second = (SHL(gFogColor[0], 24, 8) | SHL(gFogColor[1], 16, 8) | SHL(gFogColor[2], 8, 8) | SHL(fogA, 0, 8)); }
+                        gDPSetFogColor(dl++, gFogColor[0], gFogColor[1], gFogColor[2], fogA);
                     }
-                    { Game58F80Command *g = dl++; g->first = 0xFA00F200; g->second = (SHL(primR, 24, 8) | SHL(primG, 16, 8) | SHL(primB, 8, 8) | SHL(0, 0, 8)); }
-                    { Game58F80Command *g = dl++; g->first = 0xFB000000; g->second = (SHL(envR, 24, 8) | SHL(envG, 16, 8) | SHL(envB, 8, 8) | SHL(arg4, 0, 8)); }
+                    gDPSetPrimColor(dl++, 0xF2, 0, primR, primG, primB, 0);
+                    gDPSetEnvColor(dl++, envR, envG, envB, arg4);
                 }
             } else if (mode != 1) {
-                { Game58F80Command *g = dl++; g->first = 0xE7000000; g->second = 0; }
-                { Game58F80Command *g = dl++; g->first = 0xF8000000; g->second = 0xFF; }
-                { Game58F80Command *g = dl++; g->first = 0xFA00F200; g->second = 0; }
-                { Game58F80Command *g = dl++; g->first = 0xFB000000; g->second = 0xFF; }
+                gDPPipeSync(dl++);
+                gDPSetFogColor(dl++, 0, 0, 0, 255);
+                gDPSetPrimColor(dl++, 0xF2, 0, 0, 0, 0, 0);
+                gDPSetEnvColor(dl++, 0, 0, 0, 255);
                 mode = 1;
             }
             if (arg6 == 3) {
                 if (gModelAltDisplayLists[model] != 0) {
-                    { Game58F80Command *g = dl++; g->first = 0xDE000000; g->second = (u32)gModelAltDisplayLists[model][i]; }
+                    gSPDisplayList(dl++, gModelAltDisplayLists[model][i]);
                     continue;
                 }
             } else {
                 guMtxIdent(gActorModelIdentityMatrix);
-                { Game58F80Command *g = dl++; g->first = 0xDA380003; g->second = (u32)gActorModelIdentityPhysical; }
-                { Game58F80Command *g = dl++; g->first = 0xDE000000; g->second = (u32)gModelDisplayLists[model][i]; }
+                gSPMatrix(dl++, gActorModelIdentityPhysical, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+                gSPDisplayList(dl++, gModelDisplayLists[model][i]);
             }
         }
     }
     model_refresh_release_timer(actor);
     actor->unk_2FE = 1;
     if (arg6 == 0) {
-        dl = (Game58F80Command *)attachment_draw_for_actor((s32)dl, actor, (s32)viewport, 1);
+        dl = attachment_draw_for_actor(dl, actor, viewport, 1);
     }
     if (arg7 != 0) {
-        { Game58F80Command *g = dl++; g->first = 0xDE000000; g->second = (u32)gActorDrawCleanupDL; }
+        gSPDisplayList(dl++, gActorDrawCleanupDL);
     }
     if (arg6 == 0) {
-        { Game58F80Command *g = dl++; g->first = 0xD9FFFDFF; g->second = 0x400; }
+        gSPGeometryMode(dl++, G_CULL_FRONT, G_CULL_BACK);
     }
     return dl;
 }
@@ -1426,7 +1427,7 @@ typedef struct Game58F80TileCommand {
 
 ModelExpression *actor_get_expression_record(Actor *, s32);
 
-void *actor_set_texture_segments(Game58F80Command *dl, s32 actorIndex) {
+Gfx *actor_set_texture_segments(Gfx *dl, s32 actorIndex) {
     ModelTexture *tiles;
     u8 selected[2];
     Actor *actor;
@@ -1465,10 +1466,10 @@ void *actor_set_texture_segments(Game58F80Command *dl, s32 actorIndex) {
     }
     tiles = gModelTextures[actor->id];
     if (tiles) {
-        { Game58F80Command *g = dl++; g->first = 0xDB060018; g->second = tiles[selected[0]].address; }
-        { Game58F80Command *g = dl++; g->first = 0xDB06001C; g->second = tiles[selected[1]].address; }
-        { Game58F80Command *g = dl++; g->first = 0xDB060028; g->second = tiles[actor->textureIndex[0]].address; }
-        { Game58F80Command *g = dl++; g->first = 0xDB06002C; g->second = tiles[actor->textureIndex[1]].address; }
+        gSPSegment(dl++, 6, tiles[selected[0]].address);
+        gSPSegment(dl++, 7, tiles[selected[1]].address);
+        gSPSegment(dl++, 10, tiles[actor->textureIndex[0]].address);
+        gSPSegment(dl++, 11, tiles[actor->textureIndex[1]].address);
     }
     return dl;
 }
@@ -1656,7 +1657,7 @@ void actor_save_platform_matrices(Actor *actor) {
 }
 void *actor_scroll_tile_four(void *, void *);
 
-void *actor_emit_tile_sizes(Game58F80Command *dl, s32 actorIndex) {
+Gfx *actor_emit_tile_sizes(Gfx *dl, s32 actorIndex) {
     Actor *actor;
     ModelTexture **table;
     ModelTexture *extent;
@@ -1689,10 +1690,10 @@ void *actor_emit_tile_sizes(Game58F80Command *dl, s32 actorIndex) {
         for (i = 0; i != 2; i++) {
             extent = &(*table)[tile];
             uls = (u16)(gActors[actorIndex].tileOffsets[i] + 2);
-            ult = (u16)((&gActors[actorIndex].tileOffsets[2])[i] + 2);
+            ult = (u16)(gActors[actorIndex].tileOffsets[2 + i] + 2);
             lrs = (u16)(extent->width * 4 - 2);
             lrt = (u16)(extent->height * 4 - 2);
-            { Game58F80Command *g = dl++; g->first = (((u16)uls & 0xFFF) << 12) | 0xF2000000 | ((u16)ult & 0xFFF); g->second = (((5 - i) & 7) << 24) | (((u16)lrs & 0xFFF) << 12) | ((u16)lrt & 0xFFF); }
+            gDPSetTileSize(dl++, 5 - i, (u16)uls, (u16)ult, (u16)lrs, (u16)lrt);
         }
     }
     return dl;
