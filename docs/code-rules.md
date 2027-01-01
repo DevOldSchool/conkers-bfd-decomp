@@ -371,6 +371,29 @@ evidence.
 The ruling covers these three functions only. A shared register alone is still not
 enough for any other function.
 
+## Ruling of 2027-01-01
+
+The maintainer accepted the empty `if (active)` in the `G_MTX` case of
+`func_15040A78` (`display_list_call_handlers_in_range`). ECTS tests the
+dispatch flag there. A [reconstruction of the ECTS walker](evidence/matching/pending_functions_20270101.md#matrix-command-in-func_15040a78)
+reproduces all 156 instructions and all six switch destinations. The US
+compiler deletes the test. The `rom-evidence:` note explicitly identifies
+the ECTS instruction. This decision covers only that test and leaves the
+checker and the rule for other functions unchanged.
+
+The maintainer also accepted the disabled yaw lock in
+`func_15122440` (`camera_move_swim`). The [ECTS reconstruction](evidence/matching/pending_functions_20270101.md#swim-camera-yaw-in-func_15122440)
+reproduces the movement, button and actor tests and both yaw paths.
+US always takes the update path. The leading `1 ||` is an inference about
+how the lock was disabled. This ruling is specific to this branch.
+
+In `func_1519FE6C` (`wake_trail_draw`) the maintainer accepted the
+empty texture-wrap test and the copy of the next S coordinate under
+the twin-function ruling. The [comparison with missile smoke](evidence/matching/pending_functions_20270101.md#texture-wrap-in-func_1519fe6c)
+identifies both operations in the corresponding strip loop. Here the
+`rom-evidence:` note names the twin. Neither operation survives in the
+wake loop itself.
+
 ## Clearing MATCH-PENDING functions
 
 A [match] finding is a clue to the real source, not something to hide:

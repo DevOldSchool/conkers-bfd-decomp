@@ -239,8 +239,10 @@ At `0x1503CAB0` the branch on zero has a `nop` delay slot and targets
 `0x1503CAB8`. Fallthrough reaches that same instruction. Both paths then
 advance the command by eight bytes. Debug and US advance directly. The
 ECTS branch supports the source location and operand but cannot establish
-the exact US source. The [current ruling](../../code-rules.md#ruling-of-2026-12-26)
-requires a separate decision, so this function stays pending.
+the exact US source. The [2026-12-26 ruling](../../code-rules.md#ruling-of-2026-12-26)
+required a separate decision. The maintainer accepted this test on
+[2027-01-01](../../code-rules.md#ruling-of-2027-01-01) after the
+[ECTS reconstruction](pending_functions_20270101.md#matrix-command-in-func_15040a78).
 
 ## The loop bound and the selected id in func_15099C14
 
@@ -355,7 +357,7 @@ Any row with either flag remains a candidate, even with a score of zero.
 | [`func_15114A1C`](../../../src/game/game_13F9D0.c#L788) | R17, NOTE | 2 | 2537 | Freeing and clearing through a vertex slot still changes the code on the two paths. |
 | [`func_1511B51C`](../../../src/game/placed_objects/placed_object_mesh_and_sway.c#L217) | Matched | 17 | 0 | Separate the stationary path and the acceleration path. Keep the stop test in the bounce path. |
 | [`func_15120158`](../../../src/game/camera/camera_aim.c#L275) | NOTE | 11 | 2349 | Keeping the yaw comparison within the mode branch still changes the shared exit at `0x15120570`. |
-| [`func_15122440`](../../../src/game/game_14F8F0.c#L82) | NOTE | 2 | 2161 | Scoping the yaw calculation separately does not recover the ECTS guard in US. |
+| [`func_15122440`](../../../src/game/game_14F8F0.c#L82) | NOTE | 2 | 2161 | Scoping the yaw calculation separately did not recover the ECTS guard. The [restored branch](pending_functions_20270101.md#swim-camera-yaw-in-func_15122440) was accepted on 2027-01-01. |
 | [`func_15135480`](../../../src/game/effects/blood.c#L771) | Matched | 44 | 0 | Binding the removal record only for event zero gives the correct loads and comparison without the test. |
 | [`func_15145740`](../../../src/game/game_16EE20.c#L1994) | NOTE | 4 | 3780 | Moving the signed pitch conversion out of the test still changes the code. |
 | [`func_15154D80`](../../../src/game/game_182140.c#L67) | R17, NOTE | 23 | 40 | Keeping the gradients in the visible arm leaves width and height tied at priority 0.75. Their registers still swap. |
@@ -365,7 +367,7 @@ Any row with either flag remains a candidate, even with a score of zero.
 | [`func_151700D8`](../../../src/game/game_19A8B0.c#L1051) | R17, NOTE | 7 | 1634 | Indexing both endpoints in the interpolation loop still drops the reload and spill at `0x15170334` and `0x15170348`. |
 | [`func_151733D8`](../../../src/game/game_1A0790.c#L55) | R17, NOTE | 2 | 60 | One return puts the move before `jr` and leaves a nop in its delay slot. A named cursor produces the same result. |
 | [`func_1518BD60`](../../../src/game/game_1B9210.c#L73) | R17, NOTE | 11 | 470 | Widening the joint number keeps the link index in `$s4` but moves the copy before the timer branch and uses `$s4` in the position calculation. |
-| [`func_1519FE6C`](../../../src/game/game_1CC440.c#L578) | R17, NOTE | 5 | 4438 | Reading the texture at the strip boundary preserves the initial three vertices but changes the code. |
+| [`func_1519FE6C`](../../../src/game/game_1CC440.c#L578) | R17, NOTE | 5 | 4438 | Reading the texture at the strip boundary preserves the initial three vertices but changes the code. The [twin comparison](pending_functions_20270101.md#texture-wrap-in-func_1519fe6c) supported the ruling on 2027-01-01. |
 | [`func_151A1010`](../../../src/game/game_1CE2F0.c#L37) | NOTE | 24 | 50 | Taking the outer scale directly reverses five multiply operands. The unsequenced argument accesses remain. |
 | [`func_151AECA0`](../../../src/game/game_1DC150.c#L25) | NOTE | 6 | 7472 | Six vectors with all twenty tests removed grow the frame to `0x178`. The deleted debug path replaced the tests, and the ruling of 2026-12-28 accepted it. |
 | [`func_151B7328`](../../../src/game/game_1E37D0.c#L627) | R17, NOTE | 16 | 15 | Copying into the stored payload pointer changes three instructions at `0x151B73FC`. Initializing the flag also scores 15. |

@@ -84,7 +84,7 @@ records that distinction without assigning a command.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_15040A78` | `display_list_call_handlers_in_range` | Walks from the list start, follows nested lists and dispatches from the first selected command through the last. The pending matrix case remains open. |
+| `func_15040A78` | `display_list_call_handlers_in_range` | Walks from the list start, follows nested lists and dispatches from the first selected command through the last. The [matrix test](../matching/pending_functions_20270101.md#matrix-command-in-func_15040a78) survives in ECTS. |
 | `D_800848B0` | `gDisplayListCheckTextureImage` | Saves word 1 of G_SETTIMG for the cached asset lookup after dispatch. |
 | `D_800C68A0` | `gDisplayListCheckPipeSyncPending` | Drawing commands set it. G_RDPPIPESYNC clears it. A state change while set triggers diagnostics. |
 | `D_800C68A1` | `gDisplayListCheckDepth` | Counts nested G_DL visits and trips the limit at 20. |

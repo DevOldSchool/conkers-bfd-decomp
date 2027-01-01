@@ -27,7 +27,7 @@ later accepted `func_15168118`, `func_15099C14` and `func_151AECA0`.
 | `func_1516D738` | Accepted | The empty test is now a dead image lookup, which `func_151720C4` runs before it draws, to compare the image with the last one drawn. |
 | `func_15167C58` | Accepted | The empty test is now the image lookup that `func_15168118` runs before the same call. |
 | `func_15168118` | Pending: the index is a guess | One dead copy of its own image lookup replaces three guessed tests. The index 0 in the copy is a guess. |
-| `func_15122440` | Pending | The ECTS build has a real test where the source needs `if (1)` (0x151141D8): halfword 0x290, `*arg0->field36C & 0x10` or `arg0->owner->unk102`, around the same three statements in the same order. |
+| `func_15122440` | Pending then, [accepted 2027-01-01](pending_functions_20270101.md#swim-camera-yaw-in-func_15122440) | The ECTS build has a real test where the source needs `if (1)` (0x151141D8): halfword 0x290, `*arg0->field36C & 0x10` or `arg0->owner->unk102`, around the same three statements in the same order. |
 | `func_150379DC` | Pending | The ROM sets `state` to 3 (0x15037FD8) and never tests for it, so an arm for state 3 existed. The empty arm also explains the branch at 0x15038074. |
 | `func_150A7CB0` | Pending | Probably assembly. It stores `$a1` to `$a3` raw although its callers pass floats, and 384 plain C forms, with `-O1` and `-O2` and without `-g3`, do not give its last three instructions. |
 
@@ -65,7 +65,7 @@ later accepted `func_15168118`, `func_15099C14` and `func_151AECA0`.
 | `func_151700D8` | 548 | |
 | `func_151733D8` | 60 | 26 layouts. Plain `return arg0;` matches without `-g3`, but the function sits inside a `-g3` unit and its end is not 16-byte aligned |
 | `func_1518BD60` | 143 | |
-| `func_1519FE6C` | - | The debug build differs here; the note's sibling `func_1519D9F4` is still the only support |
+| `func_1519FE6C` | - | The debug build differs here. At the time only `func_1519D9F4` supported the note. See the [2027-01-01 ruling](pending_functions_20270101.md#texture-wrap-in-func_1519fe6c). |
 | `func_151A1010` | 1138 | 2,400 forms. Plain expressions as arguments are the best form; the ROM narrows four `s32` values to `s16` |
 | `func_151AECA0` | 1890 | The unused stack equals two records of `func_151B03B8`, which leaves the 20 empty tests unexplained |
 | `func_151B7328` | 15 | One reload register is left (0x151B73FC) |

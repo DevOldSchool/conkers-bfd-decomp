@@ -770,10 +770,9 @@ Gfx *wake_trail_draw(WakeTrail *trail, Gfx *gdl, s16 view) {
                 gSP1Triangle(gdl++, 0, 4, 1, 0);
                 gSP1Triangle(gdl++, 1, 4, 5, 0);
                 gSP1Triangle(gdl++, 1, 5, 2, 0);
-                // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
-                // here, so its wording and position are a guess (`!=` and `>` give the same bytes); the form follows sibling
-                // joint_trail_draw, which compares its two shades at the same place. Without it curTexture is not kept in $t2
-                // through the loop and the diff is 4428.
+                // RULE-EXCEPTION: deleted wrap test (maintainer ruling 2027-01-01). Inferred from the two-vertex
+                // trails. Wake uses three vertices per row and raw s16 S coordinates. No wrap branch survives here.
+                // rom-evidence: missile_smoke_trail_draw compares the two S values at 0x151A4214 and branches at 0x151A4444.
                 if (curTexture < nextTexture) {
                 }
                 previous = index;
@@ -788,8 +787,9 @@ Gfx *wake_trail_draw(WakeTrail *trail, Gfx *gdl, s16 view) {
                     next.z = points[index].z;
                     dx = next.x - cur.x;
                     dz = next.z - cur.z;
-                    // RULE-EXCEPTION: compiler-deleted copy (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM has no
-                    // instruction for it, only a skipped temporary before 0x151A07A8 (lh $t8,0x10($v0)); without it 6350.
+                    // RULE-EXCEPTION: deleted S copy (maintainer ruling 2027-01-01). The same tail check guards
+                    // the copy at 0x151A44E0 in missile_smoke_trail_draw. Wake reloads S at 0x151A07C0 but shows
+                    // no copy. Omitting it changes the temporary at 0x151A07A8.
                     curTexture = nextTexture;
                     nextTexture = points[index].textureS;
                     nextAlpha = (points[index].opacity * points[index].alpha) >> 8;
