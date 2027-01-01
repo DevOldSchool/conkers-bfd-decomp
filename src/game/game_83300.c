@@ -2011,16 +2011,11 @@ typedef struct Game83300ActorState {
     s8 unk_1AC;
 } Game83300ActorState;
 
-typedef struct {
-    u8 pad_0[0x318];
-    void *field_318;
-} Game83300DispatchState;
-
 void player_begin_shrinking_death(Actor *);
 void actor_create_ground_puff(u8, s32, s32, s32, s32, s32, s32, s32, s32);
 void player_die(void *, s32);
 void actor_play_landing_sound(u16, s32);
-void actor_play_voice_sound(s32, Game83300DispatchState *);
+void actor_play_voice_sound(s32, Actor *);
 void player_burst_on_ground(void *, u8, s32);
 
 void player_update_landing(Actor *actor, f32 floor) {
@@ -2240,7 +2235,7 @@ void player_update_landing(Actor *actor, f32 floor) {
                             actor->extension->slamLanded = 1;
                         }
                         if (!woken) {
-                            actor_play_voice_sound(0x19, (Game83300DispatchState *)actor);
+                            actor_play_voice_sound(0x19, actor);
                         }
                     } break;
                     default: {
@@ -2450,7 +2445,7 @@ void actor_update_landing(Actor *arg0, f32 groundY) {
         }
     }
 }
-void sound_play_at_actor_overlap(u16, Game83300DispatchState *, s32, s32, s32);
+void sound_play_at_actor_overlap(u16, void *, u32, s16, u16);
 
 typedef struct {
     void *actor;
@@ -2584,13 +2579,13 @@ void actor_apply_hit(Actor *attacker, Actor *victim, const ActorMove *moves, con
     if (moves[moveIndex].sound != 0) {
         gActorEventParameter = moves[moveIndex].sound;
         if (actor_event_resolve_sound(victim, &gActorEventParameter, 0) != 0) {
-            sound_play_at_actor_overlap(gActorEventParameterLowHalf, (Game83300DispatchState *)victim, 0x6D60,
+            sound_play_at_actor_overlap(gActorEventParameterLowHalf, victim, 0x6D60,
                                         0x12C, 0x708);
         }
     } else if (reactions[moveIndex].sound != 0) {
         gActorEventParameter = reactions[moveIndex].sound;
         if (actor_event_resolve_sound(victim, &gActorEventParameter, 0) != 0) {
-            sound_play_at_actor_overlap(gActorEventParameterLowHalf, (Game83300DispatchState *)victim, 0x6D60,
+            sound_play_at_actor_overlap(gActorEventParameterLowHalf, victim, 0x6D60,
                                         0x12C, 0x708);
         }
     }
@@ -2676,7 +2671,7 @@ const ActorMove *actor_get_moves(Actor *actor) {
     return result;
 }
 
-void actor_play_voice_sound_at_volume(s32, Game83300DispatchState *, s32);
+void actor_play_voice_sound_at_volume(s32, Actor *, s32);
 
 s32 actor_receive_attack(Actor *attacker, Actor *victim, const ActorMove *moves, s32 moveIndex,
                          s32 targetNumber, s32 hitMask, s32 damageMask) {
@@ -2814,7 +2809,7 @@ s32 actor_receive_attack(Actor *attacker, Actor *victim, const ActorMove *moves,
                     if (victim->hitVoice != 0) {
                         target = victim->hitVoice;
                         if (actor_event_resolve_sound(attacker, &target, 1) != 0) {
-                            actor_play_voice_sound_at_volume(target, (Game83300DispatchState *)victim, 0x5DC0);
+                            actor_play_voice_sound_at_volume(target, victim, 0x5DC0);
                         }
                     }
                     hitMask |= 1U << (targetNumber - 1);
@@ -3716,8 +3711,7 @@ u32 actor_find_action_by_kind(s32 kind, Actor *actor) {
     }
     return 0U;
 }
-void actor_play_sound(s32, Game83300DispatchState *);
-void actor_play_voice_sound_at_volume(s32, Game83300DispatchState *, s32);
+void actor_play_sound(s32, Actor *);
 void view_flash_start(s32, s32, s32, s32, s32, s32);
 void actor_event_play_channel1_to_1800(void);
 
@@ -3754,9 +3748,9 @@ void actor_start_action_phase(s32 actorIndex, void *actorPtr) {
             sound = records[(s32)animation].sound;
             if (actor_event_resolve_sound(actor, &sound, 1) != 0) {
                 if (sound != 0x33) {
-                    actor_play_sound(sound, (Game83300DispatchState *)actor);
+                    actor_play_sound(sound, actor);
                 } else {
-                    actor_play_voice_sound_at_volume(sound, (Game83300DispatchState *)actor, 0x5DC0);
+                    actor_play_voice_sound_at_volume(sound, actor, 0x5DC0);
                 }
             }
         }
@@ -4273,7 +4267,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
         }
         if (started) {
             if (sound != 0 && actor_event_resolve_sound(actor, &sound, 1) != 0) {
-                actor_play_sound(sound, (Game83300DispatchState *)actor);
+                actor_play_sound(sound, actor);
             }
             sp77 = 0;
             if (kind != 0) {
@@ -4425,7 +4419,7 @@ dispatch:
         actor_play_animation(actor, anim, rate, speed, 0.0f, 0.0f, 0);
     }
     if (sound != 0) {
-        actor_play_sound(sound, (Game83300DispatchState *)actor);
+        actor_play_sound(sound, actor);
     }
     if ((actor->counter3 & 7) == 2 && !(input->button & A_BUTTON)) {
         actor->counter3--;
@@ -4522,37 +4516,37 @@ u16 sound_start_at_position(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s3
 u16 sound_start(u16, s32, s32, s32, s32, s32, s32);
 s32 sound_get_id(u16);
 
-void actor_play_sound_on_channel(s32 arg0, Game83300DispatchState *arg1, u16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+void actor_play_sound_on_channel(s32 arg0, Actor *arg1, u16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     s32 channel;
     u32 handle;
     u16 *slot;
 
     handle = 0;
-    slot = 0;
+    slot = NULL;
     if (arg6 & 8) {
         channel = 0;
     } else {
-        channel = (*(u32 *)&arg1->pad_0[0x184] >> 3) & 0x30;
+        channel = (arg1->groundMaterial >> 3) & 0x30;
     }
     switch (arg6 & 3) {
     case 1:
-        slot = (u16 *)&arg1->pad_0[0x8C];
-        handle = *(u16 *)&arg1->pad_0[0x8C];
+        slot = &arg1->soundHandle;
+        handle = *slot;
         break;
     case 2:
     case 3:
-        slot = (u16 *)&arg1->pad_0[0x8E];
-        handle = *(u16 *)&arg1->pad_0[0x8E];
+        slot = &arg1->soundHandle2;
+        handle = *slot;
         if ((arg6 & 3) == 2) {
             break;
         }
+        /* The game masks the result of the comparison (xor, sltiu, andi at 0x1506082C). */
         if ((sound_get_id(handle) == arg0) & 0x7FFF) {
             if (arg6 & 4) {
                 sound_update_position(handle, (u16)(arg2 + channel * 50),
-                              (s16)(arg1->pad_0[0x13F] * 10 + arg3), channel & 0xFF, 0,
-                              (s32)*(f32 *)&arg1->pad_0[0x14],
-                              (s32)*(f32 *)&arg1->pad_0[0x18],
-                              (s32)*(f32 *)&arg1->pad_0[0x1C], arg4, arg5);
+                                      (s16)(arg1->spawnIndex * 10 + arg3), channel & 0xFF, 0,
+                                      (s32)arg1->x_position, (s32)arg1->y_position, (s32)arg1->z_position,
+                                      arg4, arg5);
             } else {
                 sound_set_parameter(handle, 0x10, arg3);
                 sound_set_parameter(handle, 8, arg2 + channel * 50);
@@ -4564,41 +4558,37 @@ void actor_play_sound_on_channel(s32 arg0, Game83300DispatchState *arg1, u16 arg
     }
     if (arg6 & 4) {
         handle = sound_start_at_position(handle, arg0, (u16)(arg2 + channel * 50),
-                              (s16)arg3, channel, 0,
-                              (s32)*(f32 *)&arg1->pad_0[0x14],
-                              (s32)*(f32 *)&arg1->pad_0[0x18],
-                              (s32)*(f32 *)&arg1->pad_0[0x1C], arg4, arg5);
+                                         (s16)arg3, channel, 0,
+                                         (s32)arg1->x_position, (s32)arg1->y_position, (s32)arg1->z_position,
+                                         arg4, arg5);
     } else {
         handle = sound_start(handle, arg0, (u16)(arg2 + channel * 50),
                               0x40, arg3, channel, 1);
     }
-    if (slot != 0) {
+    if (slot != NULL) {
         *slot = handle;
     }
 }
 
-/* Call context: sound_play_at_actor: unique active project prototype */
-s32 sound_play_at_actor(s32, s32, u32, s16, s32);
-void sound_play_at_actor_overlap(u16, Game83300DispatchState *, s32, s32, s32);
-void actor_play_sound_on_channel(s32, Game83300DispatchState *, u16, s32, s32, s32, s32);
+s32 sound_play_at_actor(u16, void *, u32, s16, u16);
 
-void actor_play_sound(s32 arg0, Game83300DispatchState *arg1) {
-    if (arg1->field_318 == 0) {
-        sound_play_at_actor((u16)arg0, (s32)arg1, 0x6D60U, 0x1F4, 0x9C4);
+void actor_play_sound(s32 arg0, Actor *arg1) {
+    if (arg1->camera == NULL) {
+        sound_play_at_actor((u16)arg0, arg1, 0x6D60U, 0x1F4, 0x9C4);
         return;
     }
     actor_play_sound_on_channel(arg0, arg1, 0x5DC0, 0, 0x1F4, 0x9C4, 1);
 }
 
-void actor_play_voice_sound(s32 arg0, Game83300DispatchState *arg1) {
-    if (arg1->field_318 == 0) {
+void actor_play_voice_sound(s32 arg0, Actor *arg1) {
+    if (arg1->camera == NULL) {
         sound_play_at_actor_overlap((u16)arg0, arg1, 0x5DC0, 0x1F4, 0x9C4);
         return;
     }
     actor_play_sound_on_channel(arg0, arg1, 0x5DC0, 0, 0x1F4, 0x9C4, 0);
 }
-void actor_play_voice_sound_at_volume(s32 arg0, Game83300DispatchState *arg1, s32 arg2) {
-    if (arg1->field_318 == 0) {
+void actor_play_voice_sound_at_volume(s32 arg0, Actor *arg1, s32 arg2) {
+    if (arg1->camera == NULL) {
         sound_play_at_actor_overlap((u16)arg0, arg1, arg2, 0x1F4, 0x9C4);
         return;
     }
