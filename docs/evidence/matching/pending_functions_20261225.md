@@ -28,7 +28,7 @@ later accepted `func_15168118`, `func_15099C14` and `func_151AECA0`.
 | `func_15167C58` | Accepted | The empty test is now the image lookup that `func_15168118` runs before the same call. |
 | `func_15168118` | Pending: the index is a guess | One dead copy of its own image lookup replaces three guessed tests. The index 0 in the copy is a guess. |
 | `func_15122440` | Pending then, [accepted 2027-01-01](pending_functions_20270101.md#swim-camera-yaw-in-func_15122440) | The ECTS build has a real test where the source needs `if (1)` (0x151141D8): halfword 0x290, `*arg0->field36C & 0x10` or `arg0->owner->unk102`, around the same three statements in the same order. |
-| `func_150379DC` | Pending | The ROM sets `state` to 3 (0x15037FD8) and never tests for it, so an arm for state 3 existed. The empty arm also explains the branch at 0x15038074. |
+| `func_150379DC` | Pending | The ROM sets `state` to 3 (0x15037FD8), superseding any earlier selection. An empty arm explains the branch at 0x15038074. [The exact comparison is inferred.](pending_functions_20270101.md#effect-selection-in-func_150379dc) |
 | `func_150A7CB0` | Pending | Probably assembly. It stores `$a1` to `$a3` raw although its callers pass floats, and 384 plain C forms, with `-O1` and `-O2` and without `-g3`, do not give its last three instructions. |
 
 ## No natural form found

@@ -182,3 +182,256 @@ the copy changes the choice of temporary at `0x151A07A8`. The
 [maintainer ruling](../../code-rules.md#ruling-of-2027-01-01) accepts the
 test and copy as inferences from these twins. The wake renderer has no
 vertex duplication or 0x4000 adjustment.
+
+## Effect selection in func_150379DC
+
+The [selector](../../../src/game/game_64120.c) distinguishes an actor
+(state 1), a level point (2) and an effect (3). After a successful
+effect test it sets `$s7` to 3. That also supersedes any earlier
+selection. The last two comparisons still test only 1 and 2.
+
+| Build | Selector | Set state 3 | Branch after point call | Target index stub |
+|---|---|---|---|---|
+| US | `0x150379DC` | `0x15037FD8` | `0x15038074` | `0x1507E9E8` |
+| Debug | `0x150371C4` | `0x150377B8` | `0x15037854` | `0x1507E29C` |
+| ECTS | `0x150338EC` | `0x15033EE0` | `0x15033F7C` | `0x15079A4C` |
+
+In each case, the last call in the state 2 arm goes to a four-word
+stub that saves its two arguments and returns. The branch skips a
+reload of `$ra` from `sp+0x84`. The delay slot does that same reload.
+The extra branch is evidence for a further arm. It cannot identify
+the deleted comparison by itself.
+
+To reproduce the debug control, start from the US body in a private
+`./conker probe func_150379DC --unit --asm` variant. Use a 0x328 actor
+stride, change the last entry in the eight-element local list and the
+corresponding effect comparison from 72 to 73, and traverse each list
+with a `while` loop. Save `EffectLink *next = node->next;` inside each
+iteration before testing the effect and finish the iteration with
+`node = next;`. Moving the temporary to the outer scope changes the
+branch delay slot. Compare the list at debug `0x8005CA60` with ECTS
+`0x8006A598`.
+
+Account for six layout differences at byte offsets from the start.
+The camera pointer displacement at +0xB8 is four bytes smaller, the
+four camera member offsets at +0xD4, +0xE0, +0xEC and +0xF4 are twelve
+bytes smaller and the effect-list stride at +0x624 is 0x19C. Its
+two-row end addend is 0x338. Resolve the 46 relocation fields, checking
+repeated destinations and comparing the literals and list contents.
+The data and read-only data bases for the unit are `0x8005CA00` and
+`0x80070EE8`, and the effect lists start at `0x800BD870`. All 439
+words then agree.
+
+Removing only the empty arm gives 437 words. The branch at +0x690 and
+its delay slot at +0x694 disappear. Exactly eight earlier branches
+shorten by eight bytes, at +0x80, +0x94, +0x110, +0x12C, +0x220,
++0x64C, +0x658 and +0x680. Everything else in the two unlinked function
+bodies agrees. The state 3 test remains an inference.
+
+## Previous path direction in func_15077508
+
+In the [node chooser](../../../src/game/game_A28B0.c), the US shift
+at `0x15077664` uses `$t9`. The previous-node byte is loaded at
+`0x15077674` and compared with 0xFF at `0x15077684`. After the delay
+slot both paths reach the same instruction. The next new temporary
+is `$t7` at `0x150776A8`. Debug `0x15077178` and ECTS `0x1507281C`
+have the same 250-word length as US `0x15077508` and the same
+instruction upper halves throughout.
+
+Run `./conker ugen-trace show func_15077508 --frees`. Between the
+branch and the next temporary the pre-assembly trace explains all
+seven skipped registers. Records 79–80 shift the previous index by
+four into `$t0` and form its address in `$v0`. Records 81–83 load
+signed halfwords at offset 0 into `$t1` and `$t2` and subtract into
+`$t3`. Records 86–88 repeat that at offset 4 with `$t4` through
+`$t6`. The trace includes the length calculation through `sqrt.s`.
+It already lacks the divisions and the zero assignments. Even the
+square root is gone after assembly. The register gap supports two
+coordinate differences but cannot prove normalization or its guard.
+
+The later offset block has four live floats. In all three builds
+the shift at +0x290 follows the path-node store at +0x288. The branch at
++0x2F4 has a `nop` slot and the call to the random generator preserves
+length, Z delta, X delta and width at `sp+0x40`, `+0x44`, `+0x48`
+and `+0x4C`. ECTS still uses those four offsets even though its frame
+is 0x98 instead of 0x88. The same function tests the later length
+against 1. Using that threshold for the earlier calculation, with
+either two divisions or a reciprocal and two multiplies and no short
+edge assignments, gives a 0x90 US frame and a score of 5388.
+
+## Floor selection in func_1510E950
+
+Both earlier builds remember whether an accepted floor was below a
+limit. Debug initializes the flag at `0x15115190`, forms the limit
+at `0x151155FC` and tests it after accepting a surface at
+`0x151156FC`. ECTS has the corresponding operations at `0x15100A9C`,
+`0x15100F6C` and `0x15101134`. This is separate from choosing the
+highest candidate.
+
+In [US](../../../src/game/game_13BB20.c) the height ranking changed.
+Keeping just the old flag update after the normal check, using
+`height < referenceY + margin`, gives `referenceY` the right register
+but loses the shared margin load at `0x1510EEDC` (probe 1023).
+Computing the upper bound before ranking and testing it after the
+normal check grows the frame from 0x148 to 0x150 (1934). Neither
+comparison establishes the deleted gap test. Keep it pending.
+
+## Heading update in func_1504BE2C
+
+The [movement routine](../../../src/game/game_77BE0.c) reads a cycle byte
+at extension offset 0x0B, multiplies it by 2π/256 and calls `math_sin`.
+US writes the current heading to the angle at 0x10 on the path through
+`0x1504BF20`. After the call it advances the cycle by two. The returned
+sine is unused. The first save of the heading pointer at `0x1504BE98`
+has a matching load at `0x1504BEA8`. The second save, in the delay slot
+of the sine call, has no matching load.
+
+| Build | Movement routine | Second save to sp+0x2C | Sine in the bitten path | Angle store in that path |
+|---|---|---|---|---|
+| US | `0x1504BE2C` | `0x1504BF2C` | `0x1504D8C4` | `0x1504D8F8` |
+| Debug | `0x1504C9B8` | `0x1504CAB8` | `0x1504E4E0` | `0x1504E514` |
+| ECTS | `0x15048D74` | `0x15048E74` | `0x1504B290` | `0x1504B2C4` |
+
+In all three builds, the [caller's bitten path](../../../src/game/game_79F10.c)
+uses a different phase source, the low byte of 12 times the update
+counter. It calls the same sine routine with the same radians per step,
+multiplies the result by 10240, increments the cycle byte by 16 and
+writes a truncated swing to the angle halfword. In
+[`actor_move`](../../../src/game/game_83300.c), `0x15059CEC` skips the
+addition when the bitten timer is nonpositive. The load, addition and
+halfword stores at `0x15059CF4` through `0x15059D04` apply the swing.
+
+Try the caller's signed swing in the disabled heading update. Both
+multiplying before the disabled arm and writing
+`*heading += (s16)(sway * 10240.0f);` inside it give a zero US probe
+score and leave the other 15 functions unchanged. The extra save supports
+an intended use of the pointer across the call. No build establishes the
+amplitude, the write or the way the update was disabled.
+
+## Edge index in func_151700D8
+
+The [square emitter](../../../src/game/game_19A8B0.c) walks four edges,
+emitting one particle per inner iteration. The loop reloads the edge
+index into `$a1` and stores it back unchanged. Only four floating-point
+instructions separate the load from the store. Later, `mfc1` overwrites
+`$a1` for the Y argument at US `0x151703DC`. The inner branch at
+`0x1517049C` returns to `0x1517031C`. On exit `0x151704A4` takes the
+next edge index from a different slot at `sp+0x104`.
+
+| Build | Function | Save at sp+0x18C | Reload | Store back |
+|---|---|---|---|---|
+| US | `0x151700D8` | `0x15170310` | `0x15170334` | `0x15170348` |
+| Debug | `0x15173F40` | `0x15174178` | `0x1517419C` | `0x151741B0` |
+| ECTS | `0x1515F0A0` | `0x1515F2D8` | `0x1515F2FC` | `0x1515F310` |
+
+Run `./conker ugen-trace show func_151700D8 --frees`. The branch is
+already absent. Records 116, 117 and 136 are the three accesses, 151
+overwrites the register and 211 loads the successor. Remove just the
+empty `if (i)` in a private variant. The three literal accesses disappear
+and the final instruction count falls from 266 to 261.
+
+For a comparison, scan the registered US GAME spans and the two beta
+GAME indexes. Look for `lw` followed by `sw` to the same displacement
+off `$sp`, using the same GPR other than zero, `$sp` or `$ra`. Stop on
+control transfer or a possible mention of the register. Count both
+integer operand fields conservatively, plus the destination for SPECIAL
+instructions. Skip floating-point arithmetic and consider only the
+address base for FP loads and stores. Among 5,237 US, 5,647 debug and
+5,130 ECTS spans this finds 49, 58 and 47 pairs respectively. Restrict
+the accesses at the exact stack displacement over the entire span to
+`sw`, `lw`, `sw` with that register. Just the function above remains in
+each image. This checks direct stack accesses only. It supports a
+deleted use of the current index, without identifying the condition.
+
+## EEPROM results in func_1500707C
+
+The [erase operation](../../../src/game/game_33990.c) writes blocks
+`4 + 16*i` and `5 + 16*i` unconditionally on a slot match.
+`0x1500711C` copies the first result into `$s1`. The only other references
+to that register in the function save and restore it. The
+[paced writer](../../../src/game/system/eeprom_write_request.c) really
+tests for a nonzero error. The erase loop has no surviving error branch.
+
+Compare `./conker ugen-trace show func_1500707C --frees` and
+`./conker uopt-listing show func_1500707C` with private variants.
+
+* The existing code assigns the first result to a second local and then
+  compares equal values. UGEN record 26 captures the return value in
+  `$s1`. After the second call, record 31 copies `$s1` into `$v1`. Only
+  the first copy survives assembly.
+* Assign the second return value to the second local instead. Testing
+  the two results for inequality or testing their bitwise OR after
+  the join both change record 31 to read `$v0`. Record 26 still exists
+  before assembly, but the assembled code loses just that capture (210).
+* Keep a first-result local and set a separate error word to the OR of
+  both results inside the slot arm. Test the word for nonzero at the
+  join. UGEN now reads the first result after the second call. All
+  instructions survive in the right order, but five register choices
+  differ (35). UOPT ranks the first result at 10, just below the slot
+  pointer at 10.333. With a single accumulator initialized to zero
+  per iteration, the score is 55. Its priority is 25, above the loop
+  index at 20.5. Initializing only on the skipped path or indexing the
+  slot table directly leaves the priority at 25 (500 and 310).
+
+The capture is explained at the register level. It does not establish
+a comparison of the first result with itself or identify any error
+handling. None of these variants is a source clearance.
+
+## Size calculation in func_1507C3E0
+
+The [actor size routine](../../../src/game/game_A9820.c) preserves
+the return address and saves all three output pointers across a region
+with no surviving call. In each build an unconditional branch has
+the instruction immediately after its delay slot as its destination.
+
+| Build | Entry | Frame | Initial zero float stores | Branch |
+|---|---|---|---|---|
+| US | `0x1507C3E0` | 0xA0 | `sp+0x64` at `0x1507C404` | `0x1507C85C` |
+| Debug | `0x1507BE10` | 0x98 | `sp+0x60` and `sp+0x5C` at `0x1507BE30` and `0x1507BE34` | `0x1507C2D4` |
+| ECTS | `0x15077A00` | 0xA0 | None | `0x15077D88` |
+
+Debug drops the save of `$f20`. ECTS keeps it and the same frame size
+as US, even without the initialized float. Neither earlier body shows
+the proposed corner array, calls or loop. The varying number of stores
+rules out using the frame size alone to reconstruct this section.
+
+## Limits of this pass
+
+At the start of the review, 33 US functions matched in bytes but had
+open source findings. The [December rulings](../../code-rules.md#ruling-of-2026-12-28)
+cover `func_15099C14`, `func_15168118` and `func_151AECA0`.
+The matrix walker, swim camera and wake trail above account for three
+more. The table records what was still unresolved at that point. Use
+`./conker rules --pending` for the current list. For earlier controls
+see the [whole-unit comparisons](pending_functions_20261226.md#whole-unit-comparisons)
+and the [December source repairs](pending_functions_20261227.md).
+
+| US function | Evidence limit |
+|---|---|
+| [1500707C](#eeprom-results-in-func_1500707c) | The first result survives the second write, but no consumer survives. |
+| [150379DC](#effect-selection-in-func_150379dc) | The branch and repeated return-address load survive. The last state comparison is inferred. |
+| [1504BE2C](#heading-update-in-func_1504be2c) | A live swing exists for the bitten path. Its magnitude on the drunk path is unknown. |
+| 1504CB98 | At `0x1504E098` the camera yaw address is in `$a2`. An explicit pointer for the three reads grows the frame from 0x1C0 to 0x1C8 (5401). The eight tests have no independent support. |
+| 1505C7D8 | ECTS `0x1505B28C` changes the frame and omits the US hit-position writes. Overlapping register uses alone do not fix the identities of the distance, angle and height locals. |
+| [15077508](#previous-path-direction-in-func_15077508) | The previous-node differences explain seven skipped temporaries. The divisions and zero-length guard are still inferred. |
+| [1507C3E0](#size-calculation-in-func_1507c3e0) | No live version of the disabled section. |
+| 1507E2B0 | The one-tick store at `0x1507E3AC` accounts for the unsigned 1. The early load does not identify another timer test. |
+| 150918EC | A copy at `0x15091BE4` and a bar address at `0x15092754` constrain order. Neither establishes a guard or resolves the two reused locals. |
+| 1509D180 | Case 24 moves the owner before six argument stores. The callee checks for a null owner. None of the three callers at the corresponding sites tests it. |
+| 150A7CB0 | A straight return moves the last store out of the delay slot. The float arguments at the call sites also disagree with the definition. |
+| 150ED748 | All three builds multiply by 1. The spill at US `sp+0x130` preserves the braking test, without establishing reuse for the animation or the later float pairs. |
+| [1510D0EC](#deferred-decode-in-func_1510d0ec) | The ECTS deferred load is real. The nearest restored US form still changes five packed-size registers (35). |
+| 1510D404 | Keeping the upper bound in a new local changes the frame. Without the sentinel test, UOPT retains the exclusive end instead of spilling it to `sp+0x40`. |
+| [1510E950](#floor-selection-in-func_1510e950) | Restoring the old accepted-floor flag changes the shared margin load. |
+| 15114A1C | US saves and restores `$s3` without a body use. This does not identify the four tests of index 5. |
+| 15145740 | The degree store and reload at `0x1514581C` and `0x15145820` do not identify the condition that created them. |
+| 15154D80 | The order of the width and height loads does not imply an unsigned comparison with zero. |
+| 1515D914 | With both guards removed, only the scheduling of `flags & 4` and a loop initialization differs (120). The bit is computed even for a light that bypasses the distance test. |
+| 1516C934 | The owner copy and line-feed constant survive. Neither shows an entry null test. |
+| [151700D8](#edge-index-in-func_151700d8) | A unique direct stack access sequence supports an extra use of the index. The predicate is unknown. |
+| 151733D8 | In the single-return control the outer scope-end marker precedes the return in the generated assembly and the delay slot stays empty. No second return is visible. |
+| 1518BD60 | The promoted index already feeds the byte store at `0x1518C018`. There is no independent zero test. |
+| [151A1010](pending_functions_20261227.md#four-unsequenced-accesses) | IDO assigns the raw conversions and the narrowed results to separate registers. The argument reads and writes remain unsequenced in C. |
+| [151B7328](pending_functions_20261226.md#c-semantics-to-review) | The uninitialized flag occupies `$v1` before assembly and forces the state reload into `$a3`. Splitting header and payload pointers grows the frame to 0x108 (398). |
+| 151E3344 | Recomputed indices, saved menu variables and an integer zero converted to float do not establish how the option and marker widths were written. |
+| 8000A420 | The denominator and distance still exchange registers when the deleted test is removed. The live pan calculation supplies no earlier use of the denominator. |
