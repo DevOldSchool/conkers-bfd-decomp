@@ -53,7 +53,8 @@ def generated_paths(configuration: dict, materialized: Path, profile: str) -> li
             name = segment.get('name') or f"{segment['start']:X}"
             paths.append(Path('assets') / (name + '.bin'))
         elif segment.get('type') == 'group':
-            paths.extend(Path('assets') / (row[2] + '.bin') for row in segment['subsegments'])
+            paths.extend(Path('assets') / (row[2] + '.bin') for row in segment['subsegments']
+                         if row[1] == 'bin')
     return sorted(set(paths))
 
 

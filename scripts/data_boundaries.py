@@ -96,8 +96,14 @@ def main_image(root: Path, rom: bytes) -> tuple[bytes, int, list[dict]]:
     for p in rsp['payloads']:
         if hashlib.md5(rom[p['start']:p['end']]).hexdigest() != p['md5']:
             raise ValueError('RSP payload differs from its reviewed extent')
-    start = max(p['end'] for p in rsp['payloads'] if p['kind'] == 'code')
-    end = min(p['start'] for p in rsp['payloads'] if p['kind'] == 'data')
+    # Graphics overlays are separate ROM groups beyond main. Only the
+    # RSP members linked into main bound its initialized data.
+    main_rsp = {e['object']: e['start'] for e in entries if e.get('name') == 'librsp'}
+    payloads = [p for p in rsp['payloads'] if p['name'] in main_rsp]
+    if {p['name']: p['start'] for p in payloads} != main_rsp:
+        raise ValueError('RSP member locations disagree with the main map')
+    start = max(p['end'] for p in payloads if p['kind'] == 'code')
+    end = min(p['start'] for p in payloads if p['kind'] == 'data')
     if not 0 <= start < end <= len(rom) or not any(
             e['start'] == start and e['type'] in ('data', '.data') for e in entries) or not any(
             e['start'] == end and e.get('name') == 'librsp' for e in entries):

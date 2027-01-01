@@ -308,10 +308,47 @@ segments:
     follows_vram: main
     align: 1
     subalign: 1
+  # The eight text/data pairs selected by microcode_load (ROM order).
+  - name: rsp_graphics_text
+    type: group
+    start: 0x31A10
+    follows_vram: unassigned_after_main
+    align: 1
+    subalign: 1
+    subsegments:
+      - [0x31A10, lib, librsp, gfx_f3dex_non, .text]
+      - [0x32F20, lib, librsp, gfx_f3dex, .text]
+      - [0x34430, lib, librsp, gfx_f3dexbs_non, .text]
+      - [0x35960, lib, librsp, gfx_f3dexbs, .text]
+      - [0x36E90, lib, librsp, gfx_f3dexbg_non, .text]
+      - [0x38330, lib, librsp, gfx_f3dexbg, .text]
+      - [0x397D0, lib, librsp, gfx_f3dexbgbs_non, .text]
+      - [0x3AC70, lib, librsp, gfx_f3dexbgbs, .text]
+  - name: unassigned_before_graphics_data
+    type: bin
+    start: 0x3C110
+    follows_vram: rsp_graphics_text
+    align: 1
+    subalign: 1
+  - name: rsp_graphics_data
+    type: group
+    start: 0x3D910
+    follows_vram: unassigned_before_graphics_data
+    align: 1
+    subalign: 1
+    subsegments:
+      - [0x3D910, lib, librsp, gfx_f3dex_non_data, .rodata]
+      - [0x3DFD0, lib, librsp, gfx_f3dex_data, .rodata]
+      - [0x3E690, lib, librsp, gfx_f3dexbs_non_data, .rodata]
+      - [0x3ED50, lib, librsp, gfx_f3dexbs_data, .rodata]
+      - [0x3F410, lib, librsp, gfx_f3dexbg_non_data, .rodata]
+      - [0x3FAD0, lib, librsp, gfx_f3dexbg_data, .rodata]
+      - [0x40190, lib, librsp, gfx_f3dexbgbs_non_data, .rodata]
+      - [0x40850, lib, librsp, gfx_f3dexbgbs_data, .rodata]
   - name: font_rle
     type: group
     start: 0x40F10
-    follows_vram: unassigned_after_main
+    follows_vram: rsp_graphics_data
     align: 1
     subalign: 1
     # 95 RLE records (header and encoded pixels), followed by 13 alignment bytes.

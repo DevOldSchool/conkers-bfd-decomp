@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+import struct
 import sys
 import tempfile
 import unittest
@@ -13,6 +14,8 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import build_rsp
 from build_rsp import verify_ownership, verify_payload
 import project_state
+import profile_config
+import rom_span
 
 
 class RspTests(unittest.TestCase):
@@ -77,12 +80,63 @@ class RspTests(unittest.TestCase):
         self.assertEqual(result['main']['us'], [(0x1000, 0x1100)])
 
     def test_source_is_rsp_assembly_and_does_not_embed_rom_instruction_words(self):
-        for name in ('rspboot.s', 'asp.s'):
+        for name in ('rspboot.s', 'asp.s', 'gfx.s'):
             source = (ROOT / 'src/rsp' / name).read_text()
             self.assertIn('.rsp', source)
             self.assertNotIn('incbin', source.lower())
             code = source.split('.create CODE_FILE,', 1)[1]
-            self.assertNotRegex(code, r'\.(?:dw|dh|word|halfword|incbin|fill)\b')
+            if name == 'gfx.s':
+                parts = ('clip.inc', 'vertices.inc', 'tri4.inc', 'triangle.inc', 'task.inc', 'lighting.inc')
+                for part in parts:
+                    self.assertIn(f'.include "src/rsp/gfx/{part}"', code)
+                for path in (ROOT / 'src/rsp/gfx').glob('*.inc'):
+                    code += '\n' + path.read_text()
+            self.assertNotRegex(code.lower(), r'\.(?:db|dw|dh|word|halfword|incbin|fill)\b')
+
+    def test_graphics_variants_have_distinct_files_and_exact_link_placements(self):
+        config = json.loads((ROOT / 'config/rsp/us.json').read_text())
+        sources = [s for s in config['sources'] if s['path'] == 'src/rsp/gfx.s']
+        self.assertEqual(len(sources), 8)
+        switches = {(s['defines']['BG'], s['defines']['BS'], s['defines']['NON']) for s in sources}
+        self.assertEqual(switches, {(bg, bs, non) for bg in range(2) for bs in range(2) for non in range(2)})
+        payloads = [p for p in config['payloads'] if p['name'].startswith('gfx_')]
+        self.assertEqual(len(payloads), 16)
+        self.assertEqual(len({p['name'] for p in payloads}), 16)
+        for kind in ('code', 'data'):
+            files = [s[kind] for s in sources]
+            self.assertEqual(len(set(files)), 8)
+            self.assertCountEqual(files, [p['file'] for p in payloads if p['kind'] == kind])
+
+        path = ROOT / 'config/profiles/us.yaml'
+        for loader in (profile_config.original_asset_profile, profile_config.load_profile):
+            segments = loader(path)['segments']
+            placements = []
+            for group, following in zip(segments, segments[1:]):
+                if not isinstance(group, dict) or group.get('name') not in ('rsp_graphics_text', 'rsp_graphics_data'):
+                    continue
+                rows = group['subsegments']
+                self.assertEqual(group['start'], rows[0][0])
+                for row, after in zip(rows, rows[1:] + [[following['start']]]):
+                    self.assertEqual(row[1:3], ['lib', 'librsp'])
+                    placements.append((row[3], row[0], after[0], row[4]))
+            self.assertCountEqual(placements, [(p['name'], p['start'], p['end'], p['section']) for p in payloads])
+
+    @unittest.skipUnless((ROOT / 'roms/baserom.us.z64').is_file(), 'owned US ROM unavailable')
+    def test_graphics_pairs_follow_the_runtime_loader_table(self):
+        # Read gGraphicsMicrocodeRanges from the GAME image in selector order.
+        # Use fixed addresses for the table and gGraphicsMicrocodeRomBase
+        # so the check stays independent of the link map.
+        image, base, _ = rom_span.game_data(ROOT)
+        config = json.loads((ROOT / 'config/rsp/us.json').read_text())
+        files = {p['file']: (p['start'], p['end']) for p in config['payloads']}
+        for source in config['sources']:
+            if source['path'] != 'src/rsp/gfx.s':
+                continue
+            flags = source['defines']
+            index = flags['BG'] * 4 + (1 - flags['NON']) * 2 + flags['BS']
+            row = struct.unpack_from('>4I', image, 0x80084078 - base + index * 16)
+            with self.subTest(index=index):
+                self.assertEqual(files[source['code']] + files[source['data']], tuple(0x2D4B0 + v for v in row))
 
     def test_pinned_tool_and_payload_source_paths_exist(self):
         lock = json.loads((ROOT / 'toolchain/tools.lock.json').read_text())

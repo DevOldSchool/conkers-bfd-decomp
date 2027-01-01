@@ -51,7 +51,9 @@ def main() -> int:
             command = ['/opt/armips/armips', '-strequ', 'CODE_FILE', str(staging / source['code'])]
             if 'data' in source:
                 command += ['-strequ', 'DATA_FILE', str(staging / source['data'])]
-            command += ['-sym2', str(staging / (Path(source['path']).stem + '.sym')), source['path']]
+            for name, value in source.get('defines', {}).items():
+                command += ['-equ', name, str(value)]
+            command += ['-sym2', str(staging / (Path(source['code']).stem + '.sym')), source['path']]
             subprocess.run(command, cwd=ROOT, check=True)
         # Check original assembler files before writing member slices. A member
         # can share its filename with a source output; checking later could
