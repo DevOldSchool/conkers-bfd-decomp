@@ -178,7 +178,7 @@ void actor_start_effect_dual_lights(Actor *actor) {
                   0xFF, 0xFF, 0, -1, 0, 0, 0xFF, 1);
 }
 
-void colored_trail_emit(ColoredTrailEmission *, u8, s32, void *);
+void colored_trail_emit(ColoredTrailEmission *, u8, s32);
 
 void lightning_beam_emit_trails(void *position) {
     ColoredTrailEmission packet;
@@ -235,7 +235,7 @@ void lightning_beam_emit_trails(void *position) {
     packet.lengthCallback = 0;
     packet.unk_72 = -1;
     packet.unk_73 = -1;
-    colored_trail_emit(&packet, 0xFF, 1, position);
+    colored_trail_emit(&packet, 0xFF, 1);
 }
 /* Payload of the sprites that actor_create_glow makes; it begins like an EffectOwner. */
 typedef struct ActorGlowLink {

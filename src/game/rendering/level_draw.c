@@ -13,23 +13,20 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_call_connected_segments_continued.md
  */
 
-
-typedef struct {
-    u32 words[0x10];
-} ViewProjectionWork;
-
 void matrix_multiply(void *, void *, void *);
-void guMtxL2F(void *, s32);
+void guMtxL2F(f32 [4][4], Mtx *);
 void view_update_planes(s32);
 
 void view_update_projections(void) {
     s16 i;
-    ViewProjectionWork projection;
+    f32 projection[4][4];
 
     for (i = 0; i <= gViewLastIndex; i++) {
-        guMtxL2F(&projection, (s32)&gViews[i].matrices[gFrameBufferIndex]);
-        guMtxL2F(gViewMatricesFloat + i * 64, (s32)(gViewMatrices[gFrameBufferIndex] + (i << 6)));
-        matrix_multiply(gViewMatricesFloat + i * 64, &projection, gViewProjectionMatrices[i]);
+        f32 (*view)[4] = ((f32 (*)[4][4])gViewMatricesFloat)[i];
+
+        guMtxL2F(projection, &gViews[i].matrices[gFrameBufferIndex]);
+        guMtxL2F(view, (Mtx *)gViewMatrices[gFrameBufferIndex] + i);
+        matrix_multiply(view, projection, gViewProjectionMatrices[i]);
         view_update_planes(i);
     }
 }

@@ -783,9 +783,12 @@ void smoke_column_create(void *position, s16 lifetime, u8 eventKey, s32 group) {
     }
     memcpy(timer + 0x28, &packet, 0x10);
 }
+
+/* Smoke carries only the first 12 bytes of SpriteSway, with no damping factor. */
 typedef struct SmokeColumnSway {
-    s8 phaseX, phaseZ, stepX, stepZ;
-    f32 amplitudeX, amplitudeZ;
+    u8 phase[2];
+    u8 phaseStep[2];
+    f32 amplitude[2];
 } SmokeColumnSway;
 
 typedef struct SmokeColumnState {
@@ -814,8 +817,8 @@ void smoke_column_update(TimedEffect *timer) {
         packet.envMode = 6;
         packet.updateCallback = 0x19;
         packet.expiredCallback = -1;
-        sway.phaseX = 0;
-        sway.phaseZ = 0;
+        sway.phase[0] = 0;
+        sway.phase[1] = 0;
         packet.geometryClear = 0;
         packet.frame = 0;
         packet.frameSpeed = 0;
@@ -840,10 +843,10 @@ void smoke_column_update(TimedEffect *timer) {
         packet.velocity.y = 0.0f;
         packet.velocity.z = 0.0f;
         do {
-            sway.stepX = (u32)random_u32() % 5U + 4;
-            sway.stepZ = (u32)random_u32() % 5U + 4;
-            sway.amplitudeX = random_fraction() * 13.0f;
-            sway.amplitudeZ = random_fraction() * 13.0f;
+            sway.phaseStep[0] = (u32)random_u32() % 5U + 4;
+            sway.phaseStep[1] = (u32)random_u32() % 5U + 4;
+            sway.amplitude[0] = random_fraction() * 13.0f;
+            sway.amplitude[1] = random_fraction() * 13.0f;
             packet.gravity = (random_fraction() * 40.0f + 68.0f) * speedScale;
             packet.flags &= ~0xC0;
             firstFlip = (random_u32() & 1) ? 0x80 : 0;
@@ -853,17 +856,19 @@ void smoke_column_update(TimedEffect *timer) {
             packet.alpha = (u32)random_u32() % 156U + 0x64;
             packet.timer = (u32)random_u32() % 34U + 0x8D;
             packet.halfWidth = packet.halfHeight = random_fraction() * 71.0f + 80.0f;
-            result = sprite_effect_create_with_ground(&packet, 1, NULL, 0xC, timer->eventKey, timer->link.group);
-            if (result != NULL) memcpy(result + 1, &sway, 0xC);
+            result = sprite_effect_create_with_ground(&packet, 1, NULL, sizeof(sway), timer->eventKey, timer->link.group);
+            if (result != NULL) memcpy(result + 1, &sway, sizeof(sway));
             state->pending -= 1.0f;
         } while (state->pending > 1.0f);
     }
 }
 
-void sprite_apply_horizontal_sway(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void sprite_apply_horizontal_sway(void *, void *, u8 *, u8 *);
 
-s32 smoke_column_sprite_sway(s32 sprite, s32 previousPosition) {
-    sprite_apply_horizontal_sway(sprite, sprite + 0xAC, sprite + 0xA8, sprite + 0xAA);
+s32 smoke_column_sprite_sway(SpriteEffect *sprite, Vec3f *previousPosition) {
+    SmokeColumnSway *motion = (SmokeColumnSway *)(sprite + 1);
+
+    sprite_apply_horizontal_sway(sprite, motion->amplitude, motion->phase, motion->phaseStep);
     return 1;
 }
 

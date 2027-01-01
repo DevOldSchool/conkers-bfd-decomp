@@ -222,7 +222,7 @@ f32 sqrtf(f32);
 void *actor_find_by_id(u8);
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 s32 attachment_resolve_matrices(ActorAttachment *, Actor *, s32 *, s32 *);
-void guMtxL2F(void *, s32);
+void guMtxL2F(f32 [4][4], Mtx *);
 void matrix_set_scaled_rotation(void *, f32, f32, f32, f32, f32, f32);
 void matrix_multiply(void *, void *, void *);
 void matrix_to_fixed(void *, s32);
@@ -306,11 +306,11 @@ void attachment_update_all(void) {
                         matrix = local[0];
                         if (parent->model != NULL) {
                             offset += node->parentJoint << 6;
-                            guMtxL2F(local, offset);
+                            guMtxL2F(local, (Mtx *)offset);
                             // RULE-EXCEPTION: dead store, the reference copies local into dest here (0x15030670 or $s5,$t7,$zero) although dest is rewritten or unused below
                             dest = (s32)local;
                         } else {
-                            guMtxL2F(local, offset);
+                            guMtxL2F(local, (Mtx *)offset);
                         }
                     } else {
                         matrix = object->jointMatrices[node->joint][0];
@@ -2404,13 +2404,12 @@ s32 attachment_scroll_tile(ActorAttachment *attachment, Actor *actor) {
 void matrix_invert_rigid(u8 *, void *);
 void matrix_multiply(void *, void *, void *);
 void matrix_set_scaled_rotation(void *, f32, f32, f32, f32, f32, f32);
-void guMtxL2F(void *, s32);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 
 void *attachment_create_from_actor_transform(Actor *sourceActor, Actor *targetActor, s32 setId, s32 joint,
                                              s32 arg4, s32 arg5) {
     ActorAttachment *sp164;
-    u8 sp124[0x40];
+    f32 jointMatrix[4][4];
     f32 spE4[16];
     f32 spA4[16];
     u8 sp64[0x40];
@@ -2439,8 +2438,8 @@ void *attachment_create_from_actor_transform(Actor *sourceActor, Actor *targetAc
         } else {
             temp_v0->unk_16 = temp_v0->unk_16 | 4;
         }
-        guMtxL2F(sp124, (s32)&targetActor->jointMatrices[joint]);
-        matrix_invert_rigid(sp124, spE4);
+        guMtxL2F(jointMatrix, (Mtx *)&targetActor->jointMatrices[joint]);
+        matrix_invert_rigid((u8 *)jointMatrix, spE4);
         temp_fv0 = sourceActor->xz_scale;
         matrix_set_scaled_rotation(spA4, sourceActor->pitch, sourceActor->yaw, sourceActor->roll, temp_fv0,
                       sourceActor->y_scale, temp_fv0);

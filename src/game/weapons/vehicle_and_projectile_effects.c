@@ -120,7 +120,7 @@ void *vehicle_create_mesh(Actor *actor, u8 eventKey, s32 group) {
 }
 void matrix_to_fixed(void *, s32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void guMtxL2F(void *, s32);
+void guMtxL2F(f32 [4][4], Mtx *);
 
 typedef struct VehicleMeshVertex {
     s16 x;
@@ -165,7 +165,7 @@ s32 vehicle_mesh_project_texture(MeshEffect *mesh, s16 viewport) {
         }
     }
     if (gActorMatricesFixed != 0) {
-        guMtxL2F(matrix, (s32)&transforms[1]);
+        guMtxL2F(matrix, (Mtx *)&transforms[1]);
     } else {
         memcpy(matrix, &transforms[1], sizeof(matrix));
     }

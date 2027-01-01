@@ -39,7 +39,7 @@ f32 sinf(f32);
 f32 math_asin_clamped(f32);
 f32 math_atan2(f32, f32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void guMtxL2F(void *, s32);
+void guMtxL2F(f32 [4][4], Mtx *);
 
 f32 tank_pitch_correction(Actor *tank, f32 pitch, f32 targetX, f32 targetY, f32 targetZ, f32 rangeOffset) {
     f32 (*transform)[4][4];
@@ -57,25 +57,25 @@ f32 tank_pitch_correction(Actor *tank, f32 pitch, f32 targetX, f32 targetY, f32 
     f32 dz;
     f32 result;
     f32 time;
-    f32 matrix[16];
+    f32 matrix[4][4];
     // RULE-EXCEPTION: constant local, one mtc1 at 0x150ED448 feeds the mul/div at 0x150ED468-0x150ED52C from $f18; literals score 860
     f32 gravity = -2.5f;
 
     if (tank->jointMatrices != 0) {
         // RULE-EXCEPTION: reread, the reference keeps the field in $v1 with $v0 unused (0x150ED2AC lw $v1,0x1D4($a0)); copying before the test, or using the field directly, scores 15
         transform = tank->jointMatrices;
-        guMtxL2F(matrix, (s32)&transform[3]);
+        guMtxL2F(matrix, (Mtx *)&transform[3]);
         matrix_transform_point(matrix, 0.0f, 0.0f, 1.0f, &x, &y, &z);
-        x -= matrix[12];
-        y -= matrix[13];
-        z -= matrix[14];
+        x -= matrix[3][0];
+        y -= matrix[3][1];
+        z -= matrix[3][2];
         pitch = math_atan2(y, sqrtf(x * x + z * z)) * 57.295776f;
         if (pitch > 180.0f) {
             pitch -= 360.0f;
         }
-        x = matrix[12];
-        y = matrix[13];
-        z = matrix[14];
+        x = matrix[3][0];
+        y = matrix[3][1];
+        z = matrix[3][2];
     } else {
         x = tank->x_position;
         y = tank->y_position;

@@ -152,7 +152,7 @@ void hud_update_health(void) {
 }
 
 void *memory_alloc(s32, s32, s32, s32);
-void guMtxL2F(void *, s32);
+void guMtxL2F(f32 [4][4], Mtx *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -169,7 +169,7 @@ void hud_drop_health_piece(void) {
     node = memory_alloc(sizeof(*node), 1, 1, 0);
     node->next = gFallingHealthPieces;
     gFallingHealthPieces = node;
-    guMtxL2F(matrix, (s32)&gHealthPieceMatrices[gHealthPiecesShown][gFrameBufferIndex ^ 1]);
+    guMtxL2F(matrix, &gHealthPieceMatrices[gHealthPiecesShown][gFrameBufferIndex ^ 1]);
     matrix_decompose(matrix, &node->position[0],
                   &node->position[1], &node->position[2],
                   &node->rotation[0], &node->rotation[1],

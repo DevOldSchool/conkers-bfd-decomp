@@ -726,7 +726,7 @@ void actor_event_stop_sound_channel2(void) {
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 u8 *actor_find_free(void);
 void actor_remove(u8 *, s32);
-void guMtxL2F(void *, s32);
+void guMtxL2F(f32 [4][4], Mtx *);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void *light_alloc_array(s32);
 s32 actor_add_attachment_set(void *, s32, f32, s32);
@@ -820,7 +820,7 @@ void *thrown_object_create(f32 yaw, f32 horizontalSpeed, f32 verticalSpeed, f32 
         bones = gActorCurrent->jointMatrices;
         if (gActorMatricesFixed != 0)
         {
-            guMtxL2F(matrix, (s32) (bones + gThrownObjectSpawnOffsets[kind].bone));
+            guMtxL2F(matrix, (Mtx *)(bones + gThrownObjectSpawnOffsets[kind].bone));
             bones = &matrix;
         }
         else
@@ -2576,10 +2576,10 @@ void actor_callback_launch_rocket(s32 selector) {
     }
 }
 
-void actor_fire_lightning_beam(void *arg0, s32 arg1, s32 arg2);
+void actor_fire_lightning_beam(Actor *, u8);
 
 void actor_callback_fire_lightning_beam(s32 selector) {
-    actor_fire_lightning_beam(gActorCurrent, (selector - 0x3E) & 0xFF, selector);
+    actor_fire_lightning_beam(gActorCurrent, selector - 0x3E);
 }
 void actor_stop_lightning_beam(void *arg0, s32 arg1, s32 arg2);
 
@@ -3644,7 +3644,6 @@ void actor_event_set_primary_look_override(void) {
     gActorCurrent->lookAndAnimationFlags = (u16) (gActorCurrent->lookAndAnimationFlags & 0xFEFF);
 }
 u8 *actor_find_free(void);
-void guMtxL2F(void *, s32);
 void *light_alloc_array(s32);
 u8 *actor_state_effect_create(void *, u8, s32);
 
@@ -3666,7 +3665,7 @@ u8 *thrown_sprite_create(Actor *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     if (arg0->jointMatrices != NULL && arg1 != -1) {
         transform = arg0->jointMatrices[arg1];
         if (gActorMatricesFixed != 0) {
-            guMtxL2F(matrix, (s32)transform);
+            guMtxL2F(matrix, (Mtx *)transform);
             transform = matrix;
         }
         matrix_transform_point(transform, arg3, arg4, arg5, &x, &y, &z);

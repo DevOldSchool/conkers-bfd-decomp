@@ -800,35 +800,23 @@ void aimed_stream_send_speed(Actor *owner, f32 speedScale) {
     packet.scale = speedScale;
     trail_effect_send_event(&packet, 0x44);
 }
-void sprite_apply_horizontal_sway(s32, s32, s32, s32);
-void vector_damp(void *, f32, s32);
 
-s32 aimed_stream_mist_update(s32 sprite, s32 previousPosition) {
-    struct {
-        s32 state;
-        s32 pad;
-    } locals;
+void sprite_apply_horizontal_sway(void *, void *, u8 *, u8 *);
+void vector_damp(Vec3f *, f32);
 
-    locals.state = sprite + 0xA8;
-    sprite_apply_horizontal_sway(sprite, sprite + 0xAC, locals.state, sprite + 0xAA);
-    vector_damp((void *)(sprite + 0x58), *(f32 *)(locals.state + 0xC), locals.state);
+s32 aimed_stream_mist_update(SpriteEffect *sprite, Vec3f *previousPosition) {
+    SpriteSway *motion = (SpriteSway *)(sprite + 1);
+
+    sprite_apply_horizontal_sway(sprite, motion->amplitude, motion->phase, motion->phaseStep);
+    vector_damp(&sprite->velocity, motion->damping);
     return 1;
 }
+
 f32 random_fraction(void);
 void collision_hit_from_ray(void *, void *);
 void liquid_trail_emit_from_surface(void *, void *, void *, u8, s32);
 void liquid_trail_emit_in_cone(void *, void *, void *, u8, s32);
 void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
-
-typedef struct AimedStreamMistSway {
-    u8 phaseX, phaseZ, stepX, stepZ;
-    f32 amplitudeX, amplitudeZ, damping;
-} AimedStreamMistSway;
-
-typedef struct AimedStreamMistSprite {
-    u8 unk_0[0xA8];
-    AimedStreamMistSway aux;
-} AimedStreamMistSprite;
 
 typedef struct AimedStreamSplashParams {
     Vec3f position;
@@ -858,7 +846,7 @@ void aimed_stream_emit_impact(AimedStreamTrail *trail, AimedStreamHit *hit, Vec3
     AimedStreamTarget *target;
     AimedStreamTimers *timer;
     SpriteEffectParams packet;
-    AimedStreamMistSway aux;
+    SpriteSway aux;
 
     timer = trail->timer;
     target = hit->actor;
@@ -866,7 +854,7 @@ void aimed_stream_emit_impact(AimedStreamTrail *trail, AimedStreamHit *hit, Vec3
         if (hit->type >= 2 && (target->modelIndex == 0x33 || target->modelIndex == 0x3A)) {
             timer->mistPhase += (0.19900002f + random_fraction() * 0.15400001f) * gFrameTimeStep;
             if (timer->mistPhase > 1.0f) {
-                AimedStreamMistSprite *result;
+                SpriteEffect *result;
 
                 aux.damping = 0.993627f;
                 packet.texture = 0x6C;
@@ -900,22 +888,22 @@ void aimed_stream_emit_impact(AimedStreamTrail *trail, AimedStreamHit *hit, Vec3
                 packet.position = hit->position;
                 packet.velocity = gVectorZero;
                 do {
-                    aux.phaseX = random_u32();
+                    aux.phase[0] = random_u32();
                     // RULE-EXCEPTION: value-neutral cast, (s16) makes the reference's move t9,v0 at 0x150DA884; without it 975
-                    aux.phaseZ = (s16)random_u32();
-                    aux.stepX = random_u32() % 5U + 4;
-                    aux.stepZ = random_u32() % 5U + 4;
-                    aux.amplitudeX = random_fraction() * 10.0f;
-                    aux.amplitudeZ = random_fraction() * 10.0f;
+                    aux.phase[1] = (s16)random_u32();
+                    aux.phaseStep[0] = random_u32() % 5U + 4;
+                    aux.phaseStep[1] = random_u32() % 5U + 4;
+                    aux.amplitude[0] = random_fraction() * 10.0f;
+                    aux.amplitude[1] = random_fraction() * 10.0f;
                     packet.gravity = random_fraction() * 0.091000006f + 0.101f;
                     packet.flags &= ~0xC0;
                     packet.flags |= (random_u32() & 1 ? 0x40 : 0) | (random_u32() & 1 ? 0x80 : 0);
                     packet.alpha = random_u32() % 101U + 0x64;
                     packet.timer = random_u32() % 11U + 0x46;
                     packet.halfWidth = packet.halfHeight = random_fraction() * 116.0f + 131.0f;
-                    result = sprite_effect_create_with_ground(&packet, 1, NULL, 0x10, trail->eventKey, trail->group);
+                    result = sprite_effect_create_with_ground(&packet, 1, NULL, sizeof(aux), trail->eventKey, trail->group);
                     if (result != NULL) {
-                        memcpy(&result->aux, &aux, 0x10);
+                        memcpy(result + 1, &aux, sizeof(aux));
                     }
                     timer->mistPhase -= 1.0f;
                 } while (timer->mistPhase > 1.0f);

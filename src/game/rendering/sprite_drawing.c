@@ -20,15 +20,15 @@ const u8 gTextureTileLineFactors[4] = { 1, 1, 2, 2 };
 const u8 gTextureLoadTexelSizes[4] = { 2, 2, 2, 3 };
 
 void matrix_multiply(void *, void *, void *);
-void guMtxL2F(void *, s32);
+void guMtxL2F(f32 [4][4], Mtx *);
 
-void view_multiply_matrices(s32 arg0) {
-    u8 sp58[0x40];
-    u8 sp18[0x40];
+void view_multiply_matrices(s32 view) {
+    f32 viewMatrix[4][4];
+    f32 projection[4][4];
 
-    guMtxL2F(sp58, (s32)(gViewMatrices[gFrameBufferIndex] + (arg0 << 6)));
-    guMtxL2F(sp18, (s32)&gViews[arg0].matrices[gFrameBufferIndex]);
-    matrix_multiply(sp58, sp18, gViewCombinedMatrices + arg0 * 0x40);
+    guMtxL2F(viewMatrix, (Mtx *)gViewMatrices[gFrameBufferIndex] + view);
+    guMtxL2F(projection, &gViews[view].matrices[gFrameBufferIndex]);
+    matrix_multiply(viewMatrix, projection, gViewCombinedMatrices + view * sizeof(viewMatrix));
 }
 
 typedef struct SpriteDrawCommand {
