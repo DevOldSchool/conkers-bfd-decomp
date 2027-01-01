@@ -23,19 +23,6 @@ const u8 gActorDefaultScript[25] = {
     0x08, 0x00, 0x00, 0x00, 0x00,
 };
 
-typedef struct ActorScriptExtension {
-    u8 unk_00[8];
-    s16 drunkenness;
-    u8 unk_0A[0xC];
-    u8 hangover;
-    u8 unk_17[0x5E];
-    u8 availableAction;
-    u8 unk_76[2];
-    u8 currentAction;
-    u8 unk_79[4];
-    u8 matrixPhysics;
-} ActorScriptExtension;
-
 void actor_script_begin_move(void);
 void actor_script_go_to_path_point(void);
 void actor_remove_attachment_set(void *arg0, s32 arg1);
@@ -1288,9 +1275,9 @@ s32 actor_script_test_value(s32 actorIndex) {
         value = gActors[actorIndex].stunned;
         break;
     case 9: {
-        ActorScriptExtension *extension;
+        ActorExtension *extension;
 
-        extension = (ActorScriptExtension *)gActors[actorIndex].extension;
+        extension = gActors[actorIndex].extension;
         value = 0;
         if (extension->drunkenness != 0 && extension->hangover != 0) {
             value = 2;
@@ -2252,15 +2239,15 @@ void actor_script_skip_by_available_action(void) {
     }
 }
 void actor_script_press_b(void) {
-    ActorScriptExtension *extension;
+    ActorExtension *extension;
 
     if ((gActorCurrent->disable_run == 0) && (gActorCurrent->heightAboveGround == 0.0f)) {
         if (gActorCurrent->extension->currentAction != 0) {
             gActorScriptArgument0 ^= 1;
         }
         if (gActorScriptArgument0 != 0) {
-            extension = (ActorScriptExtension *)gActorCurrent->extension;
-            ((ActorExtension *)extension)->pressedButtons = (u16) (((ActorExtension *)extension)->pressedButtons | 0x4000);
+            extension = gActorCurrent->extension;
+            extension->pressedButtons |= 0x4000;
             gActorCurrent->extension->pressedButtonsTicks = 0;
         }
     } else {

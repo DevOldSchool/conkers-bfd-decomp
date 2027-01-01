@@ -137,16 +137,6 @@ void player_begin_death_wipe(Actor *actor) {
         wipe_start_closing(slot);
     }
 }
-typedef struct PlayerDeathExtension {
-    u8 unk_0[0x46];
-    s16 bitten;
-    u8 unk_48[0xD8];
-    u8 deathStage;
-    u8 deathType;
-    u8 unk_122[0x8A];
-    u8 onFire;
-} PlayerDeathExtension;
-
 void actor_drop_carried_with_flag_script(void *);
 void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
 void player_die(Actor *, s32);
@@ -196,7 +186,7 @@ void player_die(Actor *actor, s32 deathType) {
             sound = -1;
             flag = 0;
             mode = 0;
-            if (((PlayerDeathExtension *)actor->extension)->onFire != 0) {
+            if (actor->extension->onFire != 0) {
                 gPlayerDeathScriptValue = 2;
             }
             switch (deathType) {
@@ -282,7 +272,7 @@ void player_die(Actor *actor, s32 deathType) {
             actor->collisionRadius = 0;
             actor->collisionHalfHeight = 0;
             actor->xz_velocity = 0.0f;
-            ((PlayerDeathExtension *)actor->extension)->bitten = 0;
+            actor->extension->bitten = 0;
             if (actor->carriedActor != 0) {
                 void *saved = gActorCurrent;
 

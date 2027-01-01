@@ -7,20 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons.md
  */
 
-typedef struct AimMountExtension {
-    u8 unk_0[0x24];
-    s16 gunBeforeReload;
-    u8 unk_26[0x16C - 0x26];
-    f32 viewYaw;
-    f32 viewPitch;
-    u8 unk_174[0x197 - 0x174];
-    u8 firstPersonView;
-    u8 unk_198[3];
-    u8 grenadeThrowStage;
-    u8 unk_19C[2];
-    s16 attackDelay;
-} AimMountExtension;
-
 s32 actor_catch_owner(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void actor_launch_owner(u8 *, f32, f32, s32, s32);
 void *actor_find_child(void *, s32);
@@ -59,9 +45,9 @@ void actor_update_aim_mount(Actor *owner) {
             owner->forcedHiddenViews = 1 << actor->camera->viewIndex;
         }
         if ((actor->extension != NULL) && (actor->extension->firstPersonView != 0)) {
-            owner->facingAngle = (s32)(((AimMountExtension *)actor->extension)->viewYaw * 182.04445f);
+            owner->facingAngle = (s32)(actor->extension->viewYaw * 182.04445f);
             owner->moveAngle = owner->facingAngle;
-            pitch = ((AimMountExtension *)actor->extension)->viewPitch;
+            pitch = actor->extension->viewPitch;
             if (pitch > 180.0f) {
                 pitch -= 360.0f;
             }
@@ -92,7 +78,7 @@ void actor_update_aim_mount(Actor *owner) {
                     owner->owner = i;
                     actor_launch_owner((u8 *)owner, 44.0f, 3.2f, launchScript, joint);
                     other->extension->gunBeforeReload = 0x258;
-                    ((AimMountExtension *)other->extension)->attackDelay = 0;
+                    other->extension->attackDelay = 0;
                     return;
                 }
             }

@@ -245,18 +245,6 @@ void race_entries_create(s32 arg0, s32 arg1, s32 arg2) {
     gRaceNextPlace = 1;
 }
 
-typedef struct BotActorExtension {
-    u8 unk_0[0x84];
-    u8 computerControlled;
-    u8 unk_85[0x115];
-    u8 grenadeCount;
-    u8 unk_19B[0xF];
-    s16 attackCount;
-    u8 onFire;
-    u8 unk_1AD[2];
-    u8 swayContactScale;
-} BotActorExtension;
-
 void bcopy(void *, void *, s32);
 s32 race_entry_advance(RaceEntry *, f32);
 void race_entry_get_curve(RaceEntry *, f32 *, f32 *, f32 *);
@@ -1801,7 +1789,7 @@ s32 bot_table_update(void) {
                 aiStates[i] = 0;
                 resets[i] = 1;
             }
-            if (((BotActorExtension *)actor->extension)->onFire != 0) {
+            if (actor->extension->onFire != 0) {
                 stateTimers[i] = 20;
             }
         } else {
@@ -3390,7 +3378,7 @@ s32 player_take_over_bot(s32 player, s32 bot) {
             actor->extension->computerControlled = 0;
             actor->immune = 0x5A;
             actor->extension->attackCount = savedAttackCount;
-            ((BotActorExtension *)actor->extension)->swayContactScale = 0x40;
+            actor->extension->swayContactScale = 0x40;
             camera_place_on_actor(actor->camera, actor);
             gPlayersAlive++;
         }
