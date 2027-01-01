@@ -7,18 +7,19 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
  */
 
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
-void *actor_find_attachment(void *, s32, s32);
-s32 attachment_transform_points(void *, s32, s32, void **, void **, s32);
+void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
+struct ActorAttachment *actor_find_attachment(Actor *, s32, s32);
+s32 attachment_transform_points(Actor *, struct ActorAttachment *, s32, const f32 **, f32 **, s32);
 
-s32 muzzle_flash_update_endpoints(void *beam) {
+s32 muzzle_flash_update_endpoints(void *effect) {
     Actor *owner;
     MuzzleFlashLink *link;
-    void *sources[2];
-    void *targets[2];
+    const f32 *sources[2];
+    f32 *targets[2];
     s16 part;
+    BeamEffect *beam = effect;
 
-    link = (MuzzleFlashLink *)((BeamEffect *)beam + 1);
+    link = (MuzzleFlashLink *)(beam + 1);
     owner = link->owner.actor;
     link->flags &= 0xFFFE;
     if ((owner->unique_id != link->owner.actorKey) || (owner->interaction_state == 0)) {
@@ -27,25 +28,23 @@ s32 muzzle_flash_update_endpoints(void *beam) {
     if ((owner->jointMatrices == NULL) || ((owner->hiddenViews & 0xF) == 0xF)) {
         return 1;
     }
-    sources[0] = &((BeamEffect *)beam)->position;
-    sources[1] = &((BeamEffect *)beam)->unk_40;
-    targets[0] = &link->points[0];
-    targets[1] = &link->points[1];
+    sources[0] = &beam->position.x;
+    sources[1] = &beam->unk_40.x;
+    targets[0] = &link->points[0].x;
+    targets[1] = &link->points[1].x;
     part = link->part;
     if (part != -1) {
-        void *node = actor_find_attachment(owner, part, 0);
+        struct ActorAttachment *node = actor_find_attachment(owner, part, 0);
 
-        if (node == 0) {
+        if (node == NULL) {
             return 0;
         }
-        if (attachment_transform_points(owner, (s32)node, link->joint,
-                          sources, targets, 2) == 0) {
+        if (attachment_transform_points(owner, node, link->joint, sources, targets, 2) == 0) {
             return 0;
         }
     } else {
         // matrixOffset is in bytes, 0x40 for each joint.
-        matrix_transform_offsets((s32 *)sources, (s32 *)targets,
-                      (s32)owner->jointMatrices + link->matrixOffset, 2);
+        matrix_transform_offsets(sources, targets, (s32)owner->jointMatrices + link->matrixOffset, 2);
     }
     link->flags |= 1;
     return 1;

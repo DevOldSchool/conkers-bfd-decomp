@@ -15,7 +15,7 @@ typedef struct GunfireScreenTarget {
 
 s32 *actor_find_rider(s32);
 f32 random_fraction(void);
-void matrix_transform_offsets(f32 **, f32 **, s32, s32);
+void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 void vec3f_cross(void *, void *, void *);
 void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8,
                     u8, s8, s32, f32, u8, s8, s32, u8, s32);
@@ -41,7 +41,7 @@ void actor_gunfire_shoot(Actor *gun, u8 side, f32 initialTicks, u8 skipRider, u8
     Vec3f direction;
     Vec3f planeSide;
     Vec3f planeTop;
-    f32 *inputs[3];
+    const f32 *inputs[3];
     f32 *outputs[3];
     s32 transform;
     Vec3f offset;
@@ -69,25 +69,25 @@ void actor_gunfire_shoot(Actor *gun, u8 side, f32 initialTicks, u8 skipRider, u8
         return;
     }
     if (gun->id == 0x23) {
-        inputs[0] = (f32 *)&sCenteredGunMuzzles[side];
+        inputs[0] = &sCenteredGunMuzzles[side].x;
         if (aiming) {
-            inputs[1] = (f32 *)&sCenteredGunPlaneSides[side];
+            inputs[1] = &sCenteredGunPlaneSides[side].x;
         } else {
-            inputs[1] = (f32 *)&sCenteredGunTargets[side];
+            inputs[1] = &sCenteredGunTargets[side].x;
         }
-        inputs[2] = (f32 *)&sCenteredGunPlaneTops[side];
+        inputs[2] = &sCenteredGunPlaneTops[side].x;
         transform = (s32)&gun->jointMatrices[sCenteredGunJoints[side]];
     } else {
         offset.x = (13.0f - (1.0f + random_fraction() * 6.0f)) * (side ? -1 : 1);
         offset.y = sOffsetGunTargets[side].y;
         offset.z = sOffsetGunTargets[side].z;
-        inputs[0] = (f32 *)&sOffsetGunMuzzles[side];
+        inputs[0] = &sOffsetGunMuzzles[side].x;
         if (aiming) {
-            inputs[1] = (f32 *)&sOffsetGunPlaneSides[side];
+            inputs[1] = &sOffsetGunPlaneSides[side].x;
         } else {
             inputs[1] = &offset.x;
         }
-        inputs[2] = (f32 *)&sOffsetGunPlaneTops[side];
+        inputs[2] = &sOffsetGunPlaneTops[side].x;
         transform = (s32)&gun->jointMatrices[sOffsetGunJoints[side]];
     }
     outputs[0] = &position.x;

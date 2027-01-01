@@ -638,7 +638,7 @@ typedef struct JointSpraySprite {
     void *trail;
 } JointSpraySprite;
 
-void matrix_transform_offsets(f32 **, f32 **, s32, s32);
+void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 void collision_get_actor_ground(CollisionSurfaceHit *, void *);
 void liquid_drop_emit_in_cone(void *, JointSprayDrops *, s32, u8, s32);
 void liquid_trail_emit_in_cone(void *, JointSprayTrails *, void *, u8, s32);
@@ -654,7 +654,7 @@ void actor_create_joint_2_spray(Actor *actor, u8 eventKey, s32 group) {
 
     if (actor->jointMatrices != NULL) {
         {
-            f32 *sources[2];
+            const f32 *sources[2];
             f32 *outputs[2];
 
             sources[0] = &gJointSprayOrigin.x;

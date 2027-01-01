@@ -13,7 +13,7 @@ s32 screen_effect_fade_in(ScreenEffect *effect) {
     return 1;
 }
 
-void matrix_transform_offsets(f32 **, f32 **, s32, s32);
+void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void gun_create_short_flash(void *, s32, void *, void *, void *, s32, s32);
 
@@ -33,7 +33,7 @@ void cutscene_fire_joint_14(Actor *owner, s32 eventKey, s32 group) {
         return;
     }
     {
-        f32 *inputs[3];
+        const f32 *inputs[3];
         f32 *outputs[3];
 
         inputs[0] = &muzzleOffset.x;
