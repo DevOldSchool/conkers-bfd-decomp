@@ -1,9 +1,10 @@
 # US asset storage boundaries in the build map
 
-`config/profiles/us.yaml` now replaces the two opaque binaries beginning at ROM
-`0x2D4B0` and `0x1A33E8` with 42 named storage segments. `Makefile` links exactly
-those generated binary inputs plus the existing boot input. The independent
-raw reference map is unchanged.
+The US build map originally divided the opaque binaries at ROM `0x2D4B0` and
+`0x1A33E8` into 42 named storage segments. The area after main now includes
+[two groups of graphics microcode archive members](../../../src/rsp/README.md#graphics-microcode)
+and two remaining binary ranges. Both build modes link the graphics groups
+from `librsp.a`. The independent raw reference map is unchanged.
 
 These are original ROM storage/container boundaries, not historical C-object
 boundaries or decoded runtime addresses. Asset banks remain stored binaries;
@@ -68,7 +69,10 @@ The input is the complete 67,108,864-byte US ROM, SHA-1
 
 | Storage | ROM interval | Bytes | Boundary evidence |
 | --- | --- | ---: | --- |
-| Unassigned after main | `0x2D4B0–0x40F10` | 80,480 | Existing main endpoint; next proven font start |
+| Unassigned after main | `0x2D4B0–0x31A10` | 17,760 | Main endpoint to first graphics program |
+| RSP graphics text | `0x31A10–0x3C110` | 42,752 | Eight text ranges from `gGraphicsMicrocodeRanges` |
+| Unassigned before graphics data | `0x3C110–0x3D910` | 6,144 | Retained independently of the two RSP groups |
+| RSP graphics data | `0x3D910–0x40F10` | 13,824 | Eight data ranges from `gGraphicsMicrocodeRanges` |
 | Font RLE storage | `0x40F10–0x42450` | 5,440 | Runtime font range; 95 decoded records plus 13 alignment bytes |
 | Game archive header/index | `0x42450–0x42C50` | 2,048 | First decoded code-chunk offset |
 | Game compressed code | `0x42C50–0x186B50` | 1,326,848 | All 507 XOR-indexed RZIP code chunks |

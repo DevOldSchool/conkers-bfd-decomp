@@ -58,8 +58,10 @@ the two empty objects at `0x38C0` and `0x39B0` and the scheduler object at
   Complete object checksums are verified before staging. Main and game maps
   together contain **147,360 exact CPU library text bytes**, counting each
   placement once; these bytes are already included in the table above.
-- **RSP:** four separately verified payloads contain 6,656 code bytes and 2,896
-  initialized-data bytes, outside CPU matching. See the
+- **RSP:** the boot and audio payloads account for 6,656 code bytes and 2,896
+  initialized data bytes. The [eight graphics variants](../src/rsp/README.md#graphics-microcode)
+  add 42,752 text bytes and 13,824 data bytes. All 20 payloads are verified
+  separately from CPU matching. See the
   [RSP boundaries](evidence/libraries/libultra_us_vi_rsp_boundaries.md) and
   [reproduced toolchain and ROM proof](evidence/boundaries/main/main_original_assembly_verification.md).
 

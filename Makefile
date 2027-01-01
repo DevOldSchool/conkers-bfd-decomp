@@ -162,7 +162,7 @@ endif
 
 # US bin segments mirror the reviewed storage map in config/profiles/us.yaml.
 ASSET_BINS_us := \
-	assets/boot.bin assets/unassigned_after_main.bin $(FONT_BINS) \
+	assets/boot.bin assets/unassigned_after_main.bin assets/unassigned_before_graphics_data.bin $(FONT_BINS) \
 	assets/game_archive_index.bin assets/game_code_rzip.bin assets/game_code_gap.bin \
 	assets/game_data_rzip.bin assets/game_data_gap.bin assets/unassigned_after_debugger.bin \
 	$(FLAT_BINS) assets/assets_flat_gap.bin assets/asset_bank_index.bin \
@@ -1232,7 +1232,8 @@ endif
 rsp:
 	python3 scripts/build_rsp.py
 
-$(PROFILE_LIB_RSP_us): $(wildcard src/rsp/*.s) scripts/build_rsp.py config/rsp/us.json toolchain/tools.lock.json
+RSP_GFX_INCLUDES := $(addprefix src/rsp/gfx/,clip.inc vertices.inc tri4.inc triangle.inc task.inc lighting.inc)
+$(PROFILE_LIB_RSP_us): $(wildcard src/rsp/*.s) $(RSP_GFX_INCLUDES) scripts/build_rsp.py config/rsp/us.json toolchain/tools.lock.json
 	python3 scripts/build_rsp.py
 
 # Splat emits dependencies for the generated GLOBAL_ASM bodies in C scaffolds.

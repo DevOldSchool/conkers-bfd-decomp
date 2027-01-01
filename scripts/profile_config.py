@@ -195,6 +195,11 @@ def original_asset_profile(path: Path) -> dict:
     for segment in profile["segments"]:
         if isinstance(segment, dict) and segment.get("type") == "group":
             reference = segment.get("subsegments")
+            # RSP programs are archive members in both build modes.
+            if isinstance(reference, list) and reference and all(
+                isinstance(row, list) and row[1:3] == ["lib", "librsp"] for row in reference
+            ):
+                continue
             if not isinstance(reference, dict) or set(reference) != {"include"}:
                 raise ValueError(f"{path}: original-assets mode requires file-backed asset groups")
             segment.pop("subsegments")

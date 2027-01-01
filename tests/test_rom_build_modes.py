@@ -75,6 +75,22 @@ class RomPreparationTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             prepare_rom.prepare('us', assets=True)
 
+    def test_rsp_group_is_linked_in_both_modes_and_never_cached_as_a_binary(self):
+        group = dict(name='graphics', type='group', start=8, subsegments=[
+            [8, 'lib', 'librsp', 'gfx', '.text'], [12, 'lib', 'librsp', 'gfx_data', '.rodata']])
+        self.document['segments'].insert(1, group)
+        self.profile.write_text(yaml.safe_dump(self.document))
+        for loader in (profile_config.original_asset_profile, profile_config.load_profile):
+            profile = loader(self.profile)
+            self.assertEqual(profile['segments'][1], group)
+            paths = prepare_rom.generated_paths(profile, self.profile, 'us')
+            self.assertNotIn(Path('assets/librsp.bin'), paths)
+            self.assertNotIn(Path('assets/graphics.bin'), paths)
+        group['subsegments'][0][1] = 'bin'
+        self.profile.write_text(yaml.safe_dump(self.document))
+        with self.assertRaisesRegex(ValueError, 'file-backed asset groups'):
+            profile_config.original_asset_profile(self.profile)
+
     def test_cached_split_keeps_mtimes_and_c_edits_do_not_resplit(self):
         prepare_rom.prepare('us')
         before = Path('asm/us/0.s').stat().st_mtime_ns

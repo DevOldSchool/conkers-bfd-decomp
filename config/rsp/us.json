@@ -10,6 +10,86 @@
       "path": "src/rsp/asp.s",
       "code": "asp.bin",
       "data": "asp_data.bin"
+    },
+    {
+      "path": "src/rsp/gfx.s",
+      "code": "gfx_f3dex_non.bin",
+      "data": "gfx_f3dex_non_data.bin",
+      "defines": {
+        "BG": 0,
+        "BS": 0,
+        "NON": 1
+      }
+    },
+    {
+      "path": "src/rsp/gfx.s",
+      "code": "gfx_f3dex.bin",
+      "data": "gfx_f3dex_data.bin",
+      "defines": {
+        "BG": 0,
+        "BS": 0,
+        "NON": 0
+      }
+    },
+    {
+      "path": "src/rsp/gfx.s",
+      "code": "gfx_f3dexbs_non.bin",
+      "data": "gfx_f3dexbs_non_data.bin",
+      "defines": {
+        "BG": 0,
+        "BS": 1,
+        "NON": 1
+      }
+    },
+    {
+      "path": "src/rsp/gfx.s",
+      "code": "gfx_f3dexbs.bin",
+      "data": "gfx_f3dexbs_data.bin",
+      "defines": {
+        "BG": 0,
+        "BS": 1,
+        "NON": 0
+      }
+    },
+    {
+      "path": "src/rsp/gfx.s",
+      "code": "gfx_f3dexbg_non.bin",
+      "data": "gfx_f3dexbg_non_data.bin",
+      "defines": {
+        "BG": 1,
+        "BS": 0,
+        "NON": 1
+      }
+    },
+    {
+      "path": "src/rsp/gfx.s",
+      "code": "gfx_f3dexbg.bin",
+      "data": "gfx_f3dexbg_data.bin",
+      "defines": {
+        "BG": 1,
+        "BS": 0,
+        "NON": 0
+      }
+    },
+    {
+      "path": "src/rsp/gfx.s",
+      "code": "gfx_f3dexbgbs_non.bin",
+      "data": "gfx_f3dexbgbs_non_data.bin",
+      "defines": {
+        "BG": 1,
+        "BS": 1,
+        "NON": 1
+      }
+    },
+    {
+      "path": "src/rsp/gfx.s",
+      "code": "gfx_f3dexbgbs.bin",
+      "data": "gfx_f3dexbgbs_data.bin",
+      "defines": {
+        "BG": 1,
+        "BS": 1,
+        "NON": 0
+      }
     }
   ],
   "payloads": [
@@ -50,6 +130,166 @@
       "start": 182624,
       "end": 185520,
       "md5": "442fc9d7c4428c46e3ad08757c1524b3",
+      "section": ".rodata",
+      "kind": "data"
+    },
+    {
+      "name": "gfx_f3dex_non",
+      "file": "gfx_f3dex_non.bin",
+      "offset": 0,
+      "start": 203280,
+      "end": 208672,
+      "md5": "b0f925c84d6210f692c9e79c1fc9430d",
+      "section": ".text",
+      "kind": "code"
+    },
+    {
+      "name": "gfx_f3dex_non_data",
+      "file": "gfx_f3dex_non_data.bin",
+      "offset": 0,
+      "start": 252176,
+      "end": 253904,
+      "md5": "754342a6016397eb0782ef3f7136f60a",
+      "section": ".rodata",
+      "kind": "data"
+    },
+    {
+      "name": "gfx_f3dex",
+      "file": "gfx_f3dex.bin",
+      "offset": 0,
+      "start": 208672,
+      "end": 214064,
+      "md5": "76b823a4d50288e8564af168dbeb4d3c",
+      "section": ".text",
+      "kind": "code"
+    },
+    {
+      "name": "gfx_f3dex_data",
+      "file": "gfx_f3dex_data.bin",
+      "offset": 0,
+      "start": 253904,
+      "end": 255632,
+      "md5": "3db47ed9d8b71cff6c8fec6994b7c8cd",
+      "section": ".rodata",
+      "kind": "data"
+    },
+    {
+      "name": "gfx_f3dexbs_non",
+      "file": "gfx_f3dexbs_non.bin",
+      "offset": 0,
+      "start": 214064,
+      "end": 219488,
+      "md5": "6e110e4eae68a509ca63130eaf50cd1e",
+      "section": ".text",
+      "kind": "code"
+    },
+    {
+      "name": "gfx_f3dexbs_non_data",
+      "file": "gfx_f3dexbs_non_data.bin",
+      "offset": 0,
+      "start": 255632,
+      "end": 257360,
+      "md5": "4c6707ecebf9a4594a62afd9b645ea98",
+      "section": ".rodata",
+      "kind": "data"
+    },
+    {
+      "name": "gfx_f3dexbs",
+      "file": "gfx_f3dexbs.bin",
+      "offset": 0,
+      "start": 219488,
+      "end": 224912,
+      "md5": "798c3bda38e78d214361848e2073e78b",
+      "section": ".text",
+      "kind": "code"
+    },
+    {
+      "name": "gfx_f3dexbs_data",
+      "file": "gfx_f3dexbs_data.bin",
+      "offset": 0,
+      "start": 257360,
+      "end": 259088,
+      "md5": "d208d4d28c4ef2d7f33cf94d4416bb2c",
+      "section": ".rodata",
+      "kind": "data"
+    },
+    {
+      "name": "gfx_f3dexbg_non",
+      "file": "gfx_f3dexbg_non.bin",
+      "offset": 0,
+      "start": 224912,
+      "end": 230192,
+      "md5": "974b9e46a49e1b14a11dda75049891b3",
+      "section": ".text",
+      "kind": "code"
+    },
+    {
+      "name": "gfx_f3dexbg_non_data",
+      "file": "gfx_f3dexbg_non_data.bin",
+      "offset": 0,
+      "start": 259088,
+      "end": 260816,
+      "md5": "ab7715388227cb874f3cb777aa7f1b73",
+      "section": ".rodata",
+      "kind": "data"
+    },
+    {
+      "name": "gfx_f3dexbg",
+      "file": "gfx_f3dexbg.bin",
+      "offset": 0,
+      "start": 230192,
+      "end": 235472,
+      "md5": "34cb12ad9fcbe7fc670c60df6a3ead76",
+      "section": ".text",
+      "kind": "code"
+    },
+    {
+      "name": "gfx_f3dexbg_data",
+      "file": "gfx_f3dexbg_data.bin",
+      "offset": 0,
+      "start": 260816,
+      "end": 262544,
+      "md5": "9fb55a3869127bf9012e383287a663ad",
+      "section": ".rodata",
+      "kind": "data"
+    },
+    {
+      "name": "gfx_f3dexbgbs_non",
+      "file": "gfx_f3dexbgbs_non.bin",
+      "offset": 0,
+      "start": 235472,
+      "end": 240752,
+      "md5": "4a5b2b51123667fb249703ae8ce9b8ee",
+      "section": ".text",
+      "kind": "code"
+    },
+    {
+      "name": "gfx_f3dexbgbs_non_data",
+      "file": "gfx_f3dexbgbs_non_data.bin",
+      "offset": 0,
+      "start": 262544,
+      "end": 264272,
+      "md5": "e685911a5fd88c1d400e4ae670f676c2",
+      "section": ".rodata",
+      "kind": "data"
+    },
+    {
+      "name": "gfx_f3dexbgbs",
+      "file": "gfx_f3dexbgbs.bin",
+      "offset": 0,
+      "start": 240752,
+      "end": 246032,
+      "md5": "f096f65f0e267a492665f3c9bc1bd10a",
+      "section": ".text",
+      "kind": "code"
+    },
+    {
+      "name": "gfx_f3dexbgbs_data",
+      "file": "gfx_f3dexbgbs_data.bin",
+      "offset": 0,
+      "start": 264272,
+      "end": 266000,
+      "md5": "37e42bde1f702c60798991d254a5f7bf",
       "section": ".rodata",
       "kind": "data"
     }
