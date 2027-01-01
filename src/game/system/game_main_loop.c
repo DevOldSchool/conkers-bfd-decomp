@@ -136,13 +136,14 @@ s32 game_update_message(void) {
                         gDisplayListHead = view_draw_level(gDisplayListHead, gViewCurrent);
                     }
                     if (gGraphicsStartWithPrimary == 0) {
-                        { Gfx *command = gDisplayListHead++; command->words.w0 = 0xE1000000; command->words.w1 = (u32)gGraphicsPrimaryData;
-                            command = gDisplayListHead++; command->words.w0 = 0xDD0007FF; command->words.w1 = (u32)gGraphicsPrimaryText; }
-                        { Gfx *command = gDisplayListHead++; command->words.w0 = 0xD9C2F9FA; command->words.w1 = 0; }
-                        { Gfx *command = gDisplayListHead++; command->words.w0 = 0xD9FFFFFF; command->words.w1 = 0x220005; }
-                        { Gfx *command = gDisplayListHead++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }
-                        { Gfx *command = gDisplayListHead++; command->words.w0 = 0xDC08000A; command->words.w1 = (u32)&gViewLookAt[gFrameBufferIndex].l[0]; }
-                        { Gfx *command = gDisplayListHead++; command->words.w0 = 0xDC08060A; command->words.w1 = (u32)&gViewLookAt[gFrameBufferIndex].l[1]; }
+                        gSPLoadUcodeEx(gDisplayListHead++, gGraphicsPrimaryText, gGraphicsPrimaryData, 0x800);
+                        gSPClearGeometryMode(gDisplayListHead++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG |
+                                             G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH);
+                        gSPSetGeometryMode(gDisplayListHead++, G_ZBUFFER | G_SHADE | G_LIGHTING | G_SHADING_SMOOTH);
+                        gSPMatrix(gDisplayListHead++, &gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+                        gSPLookAtX(gDisplayListHead++, &gViewLookAt[gFrameBufferIndex].l[0]);
+                        /* As in level_draw, the second vector goes to light 1. */
+                        gSPLight(gDisplayListHead++, &gViewLookAt[gFrameBufferIndex].l[1], 1);
                     }
                     {
                         Gfx *saved;
@@ -182,8 +183,8 @@ s32 game_update_message(void) {
                     motion_trails_limit_actor_step(0);
                     model_update_release_timers();
                     cameras_update_snap_frames();
-                    { Gfx *command = gDisplayListHead++; command->words.w0 = 0xE9000000; command->words.w1 = 0; }
-                    { Gfx *command = gDisplayListHead++; command->words.w0 = 0xDF000000; command->words.w1 = 0; }
+                    gDPFullSync(gDisplayListHead++);
+                    gSPEndDisplayList(gDisplayListHead++);
                     rom_wait_reads();
                     flat_asset_release_unused();
                     placed_object_free_vertices();
@@ -465,7 +466,7 @@ void *view_set_scissor(void *, s16, s32, s32, s32, s32);
 
 Gfx *view_draw_level(Gfx *dl, s16 viewport) {
     view_update_scale(viewport);
-    { Gfx *command = dl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[viewport].viewports[gFrameBufferIndex]; }
+    gSPViewport(dl++, &gViews[viewport].viewports[gFrameBufferIndex]);
     dl = view_set_scissor(dl, viewport, 0, 0, 0, 0);
     if (gPaused != 0) {
         return dl;
@@ -477,7 +478,8 @@ Gfx *view_draw_level(Gfx *dl, s16 viewport) {
     if ((fade_is_opaque(viewport) != 0) || (gPlayersOutMask & (1 << viewport))) {
         return dl;
     }
-    return level_draw(view_begin_lighting(dl, viewport), viewport);
+    dl = view_begin_lighting(dl, viewport);
+    return level_draw(dl, viewport);
 }
 Gfx *view_load_matrices(Gfx *, s32);
 Gfx *placed_object_draw_all(Gfx *, s32, s16);
@@ -487,6 +489,7 @@ s32 actor_draw_all(void *, s32, s16);
 Gfx *actor_draw_queued_models(s32, s32);
 Gfx *motion_trails_draw(Gfx *, s32, s16);
 
+/* The camera selects the order of the two passes around the second placed object draw. */
 Gfx *view_draw_scene(Gfx *dl, s16 view) {
     Camera *camera = &gCameras[view];
 
@@ -500,26 +503,37 @@ Gfx *view_draw_scene(Gfx *dl, s16 view) {
         return dl;
     }
     if (gViewLastIndex > 0) {
-        dl = view_begin_lighting(view_load_matrices(dl, view), view);
+        dl = view_load_matrices(dl, view);
+        dl = view_begin_lighting(dl, view);
         view_update_scale(view);
-        { Gfx *command = dl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[view].viewports[gFrameBufferIndex]; }
+        gSPViewport(dl++, &gViews[view].viewports[gFrameBufferIndex]);
         dl = view_set_scissor(dl, view, 0, 0, 0, 0);
     }
     dl = placed_object_draw_all(dl, 1, view);
     if (gMotionTrailMode == 2) {
         dl = motion_trail_draw(dl);
     }
-    dl = actor_draw_queued_models(actor_draw_all(view_set_scissor(shadow_draw_all(effect_draw_layer(effect_draw_layer((s32)dl, 6, view, 0), 6, view, 1), view), view, 0, 0, 0, 0), 1, view), view);
-    { Gfx *command = dl++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }
+    dl = (Gfx *)effect_draw_layer((s32)dl, 6, view, 0);
+    dl = (Gfx *)effect_draw_layer((s32)dl, 6, view, 1);
+    dl = shadow_draw_all((s32)dl, view);
+    dl = view_set_scissor(dl, view, 0, 0, 0, 0);
+    dl = (Gfx *)actor_draw_all(dl, 1, view);
+    dl = actor_draw_queued_models((s32)dl, view);
+    gSPMatrix(dl++, &gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
     if (camera->specialFlags & 1) {
-        dl = (Gfx *)view_draw_second_level_pass(
-            (s32)placed_object_draw_all((Gfx *)view_draw_above_water((s32)dl, view), 0, view), view);
+        dl = (Gfx *)view_draw_above_water((s32)dl, view);
+        dl = placed_object_draw_all(dl, 0, view);
+        dl = (Gfx *)view_draw_second_level_pass((s32)dl, view);
     } else {
-        dl = (Gfx *)view_draw_above_water(
-            (s32)placed_object_draw_all((Gfx *)view_draw_second_level_pass((s32)dl, view), 0, view), view);
+        dl = (Gfx *)view_draw_second_level_pass((s32)dl, view);
+        dl = placed_object_draw_all(dl, 0, view);
+        dl = (Gfx *)view_draw_above_water((s32)dl, view);
     }
-    return (Gfx *)effect_draw_layer(effect_draw_layer(actor_draw_all(motion_trails_draw(motion_trails_draw(dl, 0,
-            view), 1, view), 2, view), 2, view, 0), 2, view, 1);
+    dl = motion_trails_draw(dl, 0, view);
+    dl = motion_trails_draw(dl, 1, view);
+    dl = (Gfx *)actor_draw_all(dl, 2, view);
+    dl = (Gfx *)effect_draw_layer((s32)dl, 2, view, 0);
+    return (Gfx *)effect_draw_layer((s32)dl, 2, view, 1);
 }
 
 /* u32, not the SDK macro's unsigned int: IDO folds the constant fields below, as the reference does, only with the u32 form. */
@@ -536,6 +550,7 @@ Gfx *screen_flash_draw(Gfx *);
 Gfx *hud_draw_in_play(Gfx *);
 void *sprite_draw_end(void *);
 
+/* During pause, use the depth buffer to hold the blurred frame. */
 Gfx *screen_draw_overlays(Gfx *gdl) {
     /* The unit's .data byte at 0x80082F90 (evidence: docs/evidence/data-layout/game_unit_data.md). */
     static s8 sPauseBlurStage = 0;
@@ -545,16 +560,17 @@ Gfx *screen_draw_overlays(Gfx *gdl) {
     }
     if (gViewLastIndex != 0) {
         gViewCurrent = gViewLastIndex + 1;
-        { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[gViewCurrent].viewports[0]; }
+        gSPViewport(gdl++, &gViews[gViewCurrent].viewports[0]);
     } else {
-        { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews->viewports[0]; }
+        gSPViewport(gdl++, &gViews[0].viewports[0]);
     }
     gdl = view_set_scissor(gdl, 0xFF, 0, 0, 0, 0);
     if (gPaused != 0) {
         if (sPauseBlurStage == 0) {
-            { Gfx *command = gdl++; command->words.w0 = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(gScreenWidth - 1, 0, 12); command->words.w1 = (u32)gDepthBuffer; }
-            { Gfx *command = gdl++; command->words.w0 = _SHIFTL(0xED, 24, 8) | _SHIFTL((s32)((f32)0 * 4.0f), 12, 12) | _SHIFTL((s32)((f32)0 * 4.0f), 0, 12); command->words.w1 = _SHIFTL(0, 24, 2) | _SHIFTL((s32)((f32)gScreenWidth * 4.0f), 12, 12) | _SHIFTL((s32)((f32)gScreenHeight * 4.0f), 0, 12); }
-            gdl = render_set_color_image(framebuffer_draw_copy(gdl, gFrameBuffers[1 - gFrameBufferIndex], 0, 1));
+            gDPSetColorImage(gdl++, G_IM_FMT_RGBA, G_IM_SIZ_16b, gScreenWidth, gDepthBuffer);
+            gDPSetScissor(gdl++, G_SC_NON_INTERLACE, 0, 0, gScreenWidth, gScreenHeight);
+            gdl = framebuffer_draw_copy(gdl, gFrameBuffers[1 - gFrameBufferIndex], 0, 1);
+            gdl = render_set_color_image(gdl);
             sPauseBlurStage = 1;
         } else if (sPauseBlurStage < 5) {
             sPauseBlurStage++;
@@ -565,13 +581,17 @@ Gfx *screen_draw_overlays(Gfx *gdl) {
         sPauseBlurStage = 0;
     }
     if (fade_is_opaque(0) == 0) {
-        gdl = cutscene_draw_closing_bands(white_overlay_draw(flares_draw(gdl, gLevel)));
+        gdl = flares_draw(gdl, gLevel);
+        gdl = white_overlay_draw(gdl);
+        gdl = cutscene_draw_closing_bands(gdl);
     }
     gdl = screen_flash_draw(gdl);
     if (gPaused == 0 && gPauseRequested == 0) {
         gdl = hud_draw_in_play(gdl);
     }
-    return sprite_draw_end((void *)effect_draw_layer(effect_draw_layer((s32)gdl, 3, 0, 0), 3, 0, 1));
+    gdl = (Gfx *)effect_draw_layer((s32)gdl, 3, 0, 0);
+    gdl = (Gfx *)effect_draw_layer((s32)gdl, 3, 0, 1);
+    return sprite_draw_end(gdl);
 }
 s32 view_flash_draw(s32, s32);
 s32 fade_draw(s32, s32);
@@ -579,7 +599,7 @@ s32 wipe_draw(s32, s32);
 s32 player_out_draw(s32, s32);
 
 Gfx *view_draw_fades(Gfx *gdl, s32 arg1) {
-    { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[arg1].viewports[gFrameBufferIndex]; }
+    gSPViewport(gdl++, &gViews[arg1].viewports[gFrameBufferIndex]);
     gdl = view_set_scissor(gdl, arg1, 0, 0, 0, 0);
     gdl = (Gfx *)view_flash_draw((s32)gdl, arg1);
     gdl = (Gfx *)fade_draw((s32)gdl, arg1);
@@ -591,18 +611,19 @@ Gfx *view_draw_fades(Gfx *gdl, s32 arg1) {
     return (Gfx *)effect_draw_layer((s32)gdl, 4, arg1, 1);
 }
 
+/* Restore the view projection after drawing the foreground layer. */
 Gfx *view_draw_front(Gfx *commands, s32 viewport) {
-    { Gfx *command = commands++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[viewport].viewports[gFrameBufferIndex]; }
+    gSPViewport(commands++, &gViews[viewport].viewports[gFrameBufferIndex]);
     commands = view_set_scissor(commands, viewport, 0, 0, 0, 0);
-    { Gfx *command = commands++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }
-    { Gfx *command = commands++; command->words.w0 = 0xDA380007; command->words.w1 = (u32)&gViews[viewport].matrices[gFrameBufferIndex]; }
+    gSPMatrix(commands++, &gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPMatrix(commands++, &gViews[viewport].matrices[gFrameBufferIndex], G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
     if (gLevel == LEVEL_FRONTEND) {
         commands = (Gfx *)actor_draw_all(commands, 6, viewport);
     }
     commands = (Gfx *)effect_draw_layer((s32)commands, 5, 0, 0);
     commands = (Gfx *)effect_draw_layer((s32)commands, 5, 0, 1);
-    { Gfx *command = commands++; command->words.w0 = 0xDA380007; command->words.w1 = (u32)&gViews[viewport].matrices[gFrameBufferIndex]; }
-    { Gfx *command = commands++; command->words.w0 = 0xDA380005; command->words.w1 = (u32)(gViewMatrices[gFrameBufferIndex] + (viewport << 6)); }
+    gSPMatrix(commands++, &gViews[viewport].matrices[gFrameBufferIndex], G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPMatrix(commands++, gViewMatrices[gFrameBufferIndex] + (viewport << 6), G_MTX_PROJECTION | G_MTX_MUL | G_MTX_NOPUSH);
     return commands;
 }
 Gfx *hud_draw_screen(Gfx *);
@@ -611,11 +632,13 @@ Gfx *hud_draw_queued_layouts(Gfx *);
 Gfx *screen_draw_hud(Gfx *gdl) {
     if (gViewLastIndex != 0) {
         gViewCurrent = gViewLastIndex + 1;
-        { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[gViewCurrent].viewports[0]; }
+        gSPViewport(gdl++, &gViews[gViewCurrent].viewports[0]);
     } else {
-        { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews->viewports[0]; }
+        gSPViewport(gdl++, &gViews[0].viewports[0]);
     }
-    return hud_draw_queued_layouts(hud_draw_screen(view_set_scissor(gdl, 0xFF, 0, 0, 0, 0)));
+    gdl = view_set_scissor(gdl, 0xFF, 0, 0, 0, 0);
+    gdl = hud_draw_screen(gdl);
+    return hud_draw_queued_layouts(gdl);
 }
 void event_counters_update(void);
 
