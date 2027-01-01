@@ -864,7 +864,7 @@ s32 sprite_effect_update_keep_alive(s32, s32);
 void blood_spray_smoke_follow_actor(SpriteEffect *, s32);
 s32 bubble_update_wobble(u8 *, s32);
 u8 bubble_update_wobble_and_surface(u8 *, s32);
-s32 sprite_effect_sway_and_damp(s32, s32);
+s32 sprite_effect_sway_and_damp(SpriteEffect *, Vec3f *);
 void sprite_effect_bob_and_wobble(void *, void *);
 s32 red_arc_sprite_update(SpriteEffect *, s32);
 s32 smoke_column_sprite_sway(s32, s32);
