@@ -909,9 +909,9 @@ void memory_free(void *);
 s32 osPiReadIo(u32, u32 *);
 void particle_sprite_scatter_upward(s32, s32, s32, s32, f32, u8, s32);
 void model_fragment_scatter(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
-void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                             s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                             s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
+void particle_emitter_create(s16, s16, s16, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, s32, u8, s32, u8, u8, u8,
+                             s32, s32, u8, u8, u8, u8, u8, u8, s16, s16, s16, s16, s32, s32, s32, s32, u8,
+                             s16, u16, s32, u8, u8, u8, u8, u8, s32, s32, u8, u8, s32);
 
 void projectile_emit_impact(Actor *actor) {
     u32 check;

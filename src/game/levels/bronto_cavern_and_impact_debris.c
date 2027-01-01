@@ -29,9 +29,9 @@ void level_w1_bronto_cavern_update(s32 arg0) {
 
 }
 /* Call context: particle_emitter_create: matched US definition in src/game/game_19A8B0.c */
-void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                             s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                             s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
+void particle_emitter_create(s16, s16, s16, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, s32, u8, s32, u8, u8, u8,
+                             s32, s32, u8, u8, u8, u8, u8, u8, s16, s16, s16, s16, s32, s32, s32, s32, u8,
+                             s16, u16, s32, u8, u8, u8, u8, u8, s32, s32, u8, u8, s32);
 
 void particle_emitter_create_mirrored_z_pair(s32 lifetime) {
     s32 z;

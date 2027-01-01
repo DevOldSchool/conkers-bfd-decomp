@@ -279,16 +279,15 @@ s32 screen_effect_sway_x(ScreenEffect *sprite) {
     sprite->x = (f32) (motion[0] + (motion[1] * sinf(motion[2])));
     return 1;
 }
-void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                             s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                             s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
+void particle_emitter_create(s16, s16, s16, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, s32, u8, s32, u8, u8, u8,
+                             s32, s32, u8, u8, u8, u8, u8, u8, s16, s16, s16, s16, s32, s32, s32, s32, u8,
+                             s16, u16, s32, u8, u8, u8, u8, u8, s32, s32, u8, u8, s32);
 
 void particle_emitter_create_at_actor_joint(s32 actorIndex, s32 jointIndex, s32 lifetime, s32 radius, u8 eventKey,
                                             s32 group) {
     particle_emitter_create(1, 0, 0, 0xD, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0, 0xFF, 0, 1, 0, 0,
                             0, 0, 0xAA, 0xAA, 0xAA, 0xAA, lifetime, radius, 0, actorIndex, 0xF0, 0x50, 0x50, 1, 4,
-                                0, 1, 0, 0,
-                            0, jointIndex, 0, (u8) (s32) eventKey, group);
+                            0, 1, 0, 0, 0, jointIndex, 0, eventKey, group);
 }
 
 void actor_destroy_group_zero_particle_emitters(void) {

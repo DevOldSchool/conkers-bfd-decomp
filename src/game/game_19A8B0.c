@@ -38,10 +38,6 @@ const s16 gParticleEmitterJointOffsets[6][7] = {
     { 0, 50, -30, 0, -260, 390, 127 },
 };
 
-void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                             s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
-                             s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
-
 void particle_sprite_create(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8,
                             u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, u8 arg15, u8 arg16, u8 arg17,
                             u8 arg18, u8 arg19, u8 arg20, u8 arg21, u8 arg22, s16 arg23, s16 arg24, u8 arg25,
@@ -233,15 +229,17 @@ ParticleSpriteCommand *particle_sprite_draw(ParticleSpriteCommand *gdl, Particle
     return sprite_draw_projected(gdl, &sprite);
 }
 
-// arg41 is a u8: lbu 0xC7($sp) + slti 4 at 0x1516DB40 and sb 3 to its home at 0x1516DB54; particle_emitter_create_impact_pair stores it as its own li 1 at 0x1516FF30.
-void particle_emitter_create(s16 x, s16 y, s16 z, s32 textureIndex, s32 frame, s32 red, s32 green, s32 blue,
-                             s32 alpha, s32 envRed, s32 envGreen, s32 envBlue, s32 updateIndex, s32 arg13,
-                             s32 arg14, s32 arg15, s32 arg16, s32 arg17, s32 arg18, s32 arg19, s32 arg20, s32 arg21,
-                             s32 arg22, s32 arg23, s32 arg24, s32 arg25, s32 arg26, s32 scaleX, s32 scaleY,
-                             s32 scaleTargetX, s32 scaleTargetY, s32 lifetime, s32 arg32, s32 arg33, s32 actorIndex,
-                             s32 arg35, s32 angle, s32 spread, s32 flags, s32 interval, s32 probability,
-                             u8 burstSize, s32 arg42, s32 arg43, s32 alternate, s32 arg45, s32 arg46, u8 arg47,
-                             s32 group) {
+// Some callers pass full words for values read here from the low byte or halfword
+// of a stack slot. Narrowing those parameters changes the callers.
+// burstSize is a u8: lbu 0xC7($sp) + slti 4 at 0x1516DB40 and sb 3 to its home at 0x1516DB54; particle_emitter_create_impact_pair stores it as its own li 1 at 0x1516FF30.
+void particle_emitter_create(s16 x, s16 y, s16 z, u8 textureIndex, u8 frame, u8 red, u8 green, u8 blue,
+                             u8 alpha, u8 envRed, u8 envGreen, u8 envBlue, u8 updateIndex, s32 arg13,
+                             u8 arg14, s32 arg15, u8 arg16, u8 arg17, u8 arg18, s32 arg19, s32 arg20,
+                             u8 arg21, u8 arg22, u8 arg23, u8 arg24, u8 arg25, u8 arg26, s16 scaleX,
+                             s16 scaleY, s16 scaleTargetX, s16 scaleTargetY, s32 lifetime, s32 arg32,
+                             s32 arg33, s32 actorIndex, u8 arg35, s16 angle, u16 spread, s32 flags,
+                             u8 interval, u8 probability, u8 burstSize, u8 arg42, u8 arg43, s32 alternate,
+                             s32 arg45, u8 arg46, u8 arg47, s32 group) {
     s32 type;
     u16 timer;
     ParticleSpriteEmitter *emitter;
@@ -251,60 +249,60 @@ void particle_emitter_create(s16 x, s16 y, s16 z, s32 textureIndex, s32 frame, s
     } else {
         type = 0x11;
     }
-    emitter = effect_create(type, group, 0x4C, 0, (u8) (s32) arg47, 1U);
+    emitter = effect_create(type, group, sizeof(*emitter), 0, arg47, 1);
     if (emitter != 0) {
         emitter->x = x;
         emitter->y = y;
         emitter->z = z;
-        emitter->scaleX = ((s16 *)&scaleX)[1];
-        emitter->scaleY = ((s16 *)&scaleY)[1];
-        emitter->scaleTargetX = ((s16 *)&scaleTargetX)[1];
-        emitter->scaleTargetY = ((s16 *)&scaleTargetY)[1];
-        emitter->data[0x0] = ((u8 *)&textureIndex)[3];
-        emitter->data[0x1] = ((u8 *)&frame)[3];
-        emitter->data[0x2] = ((u8 *)&red)[3];
-        emitter->data[0x3] = ((u8 *)&green)[3];
-        emitter->data[0x4] = ((u8 *)&blue)[3];
-        emitter->data[0x6] = ((u8 *)&envRed)[3];
-        emitter->data[0x7] = ((u8 *)&envGreen)[3];
-        emitter->data[0x8] = ((u8 *)&envBlue)[3];
-        emitter->data[0x5] = ((u8 *)&alpha)[3];
-        emitter->data[0x9] = ((u8 *)&updateIndex)[3];
+        emitter->scaleX = scaleX;
+        emitter->scaleY = scaleY;
+        emitter->scaleTargetX = scaleTargetX;
+        emitter->scaleTargetY = scaleTargetY;
+        emitter->data[0x0] = textureIndex;
+        emitter->data[0x1] = frame;
+        emitter->data[0x2] = red;
+        emitter->data[0x3] = green;
+        emitter->data[0x4] = blue;
+        emitter->data[0x6] = envRed;
+        emitter->data[0x7] = envGreen;
+        emitter->data[0x8] = envBlue;
+        emitter->data[0x5] = alpha;
+        emitter->data[0x9] = updateIndex;
         emitter->data[0xA] = ((u8 *)&arg13)[3];
-        emitter->data[0xB] = ((u8 *)&arg14)[3];
+        emitter->data[0xB] = arg14;
         emitter->data[0xC] = ((u8 *)&arg15)[3];
-        emitter->data[0xD] = ((u8 *)&arg16)[3];
-        emitter->data[0xE] = ((u8 *)&arg17)[3];
-        emitter->data[0xF] = ((u8 *)&arg18)[3];
+        emitter->data[0xD] = arg16;
+        emitter->data[0xE] = arg17;
+        emitter->data[0xF] = arg18;
         emitter->data[0x10] = ((u8 *)&arg19)[3];
         emitter->data[0x11] = ((u8 *)&arg20)[3];
-        emitter->data[0x12] = ((u8 *)&arg21)[3];
-        emitter->data[0x13] = ((u8 *)&arg22)[3];
-        emitter->data[0x14] = ((u8 *)&arg23)[3];
-        emitter->data[0x15] = ((u8 *)&arg24)[3];
-        emitter->data[0x16] = ((u8 *)&arg25)[3];
+        emitter->data[0x12] = arg21;
+        emitter->data[0x13] = arg22;
+        emitter->data[0x14] = arg23;
+        emitter->data[0x15] = arg24;
+        emitter->data[0x16] = arg25;
         timer = ((u16 *)&lifetime)[1];
-        emitter->data[0x17] = ((u8 *)&arg26)[3];
+        emitter->data[0x17] = arg26;
         emitter->timer = timer;
         emitter->data[0x18] = timer;
         emitter->data[0x19] = ((u8 *)&arg32)[3];
         emitter->data[0x1A] = ((u8 *)&arg33)[3];
         emitter->data[0x1B] = ((u8 *)&actorIndex)[3];
-        emitter->data[0x1C] = ((u8 *)&arg35)[3];
-        emitter->angle = ((s16 *)&angle)[1];
-        emitter->spread = ((u16 *)&spread)[1];
+        emitter->data[0x1C] = arg35;
+        emitter->angle = angle;
+        emitter->spread = spread;
         emitter->flags = ((u16 *)&flags)[1];
-        emitter->data[0x1D] = ((u8 *)&interval)[3];
+        emitter->data[0x1D] = interval;
         emitter->data[0x1E] = 0;
-        emitter->data[0x1F] = ((u8 *)&probability)[3];
+        emitter->data[0x1F] = probability;
         if ((alternate != 0) && (burstSize >= 4)) {
             burstSize = 3;
         }
         emitter->data[0x20] = burstSize;
-        emitter->data[0x21] = ((u8 *)&arg42)[3];
-        emitter->data[0x22] = ((u8 *)&arg43)[3];
+        emitter->data[0x21] = arg42;
+        emitter->data[0x22] = arg43;
         emitter->data[0x23] = ((u8 *)&arg45)[3];
-        emitter->data[0x24] = ((u8 *)&arg46)[3];
+        emitter->data[0x24] = arg46;
     }
 }
 
@@ -564,7 +562,7 @@ void particle_emitter_update(void *effect) {
     }
 }
 void particle_emitter_create_at_track_position(u32 position, s32 duration, s32 textureIndex, u8 arg3, s32 group) {
-    particle_emitter_create((s16)(position >> 16), (s16)(position & 0xFFFF), 0, (u8) textureIndex,
+    particle_emitter_create((s16)(position >> 16), (s16)(position & 0xFFFF), 0, textureIndex,
         0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0,
         8, 8, 1, 0, 0, 0, 0, 0x155, 0x155, 0x155, 0x155, duration,
         0x1E, 0, 0xFF, 0x28, 0x168, 0x18, 0x21, 4, 0, 1,
@@ -1178,7 +1176,7 @@ void particle_sprite_create_ground_scatter(s32 originX, s32 originY, s32 originZ
         vy = (s32) (y * 256.0f);
         particle_sprite_create((s16) originX, (s16) originY, (s16) originZ, 0x2A, 0, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0,
                                6, vx >> 8, vx & 0xFF, vz >> 8, vz & 0xFF, 0, 0, 0, 0, 0, 1, 0x200, 0x166, 0xFF,
-                               vy - 0x32, 0, 0, (u8) (s32) arg5, group);
+                               vy - 0x32, 0, 0, arg5, group);
         return;
     }
     vx = (s32) (x * 256.0f);
@@ -1187,7 +1185,7 @@ void particle_sprite_create_ground_scatter(s32 originX, s32 originY, s32 originZ
     particle_emitter_create((s16) originX, (s16) originY, (s16) originZ, 0x2A, 0, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 6,
                             vx >> 8, vx & 0xFF, vz >> 8, vz & 0xFF, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x200, 0x166, 0,
                             0, 0x14, 0, 0, 0xFF, 0xFF, vy - 0x32, 0xC8, 9, 1, 0, 1, 0x32, 0x14, 0, 0, 0,
-                            (u8) (s32) arg5, group);
+                            arg5, group);
 }
 
 
