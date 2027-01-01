@@ -9,7 +9,7 @@
  */
 
 typedef struct ProjectileMissileRelease {
-    s32 owner;              // an actor pointer
+    Actor *owner;
     Vec3f position;
     s32 index;
 } ProjectileMissileRelease;
@@ -29,13 +29,17 @@ void projectile_emit_actor_hits(s32 arg0, s32 arg1) {
     }
 }
 
-extern void missile_explode();
+void missile_explode(Actor *, Actor *, Vec3f *, u8, s32, u8, s32);
 
-void projectile_explode_missile_1(s32 missile, ProjectileMissileRelease *release) {
-    missile_explode(missile, release->owner, (u8 *)&release->position, 1, release->index, 0xFF, 1);
+void projectile_explode_missile_1(void *missile, s32 payload) {
+    ProjectileMissileRelease *release = (ProjectileMissileRelease *)payload;
+
+    missile_explode(missile, release->owner, &release->position, 1, release->index, 0xFF, 1);
 }
-void projectile_explode_missile_2(s32 missile, ProjectileMissileRelease *release) {
-    missile_explode(missile, release->owner, (u8 *)&release->position, 2, release->index, 0xFF, 1);
+void projectile_explode_missile_2(void *missile, s32 payload) {
+    ProjectileMissileRelease *release = (ProjectileMissileRelease *)payload;
+
+    missile_explode(missile, release->owner, &release->position, 2, release->index, 0xFF, 1);
 }
 void *trail_create_with_linked_sprite(void *, u8, u32, u8, s32);
 
@@ -89,8 +93,8 @@ void (*gProjectileEffectCallbacks[])(void *, s32) = {
     projectile_start_sprite_and_trail,
     (ProjectileEffectCallback)projectile_start_flamethrower_timer,
     (ProjectileEffectCallback)projectile_emit_actor_hits,
-    (ProjectileEffectCallback)projectile_explode_missile_1,
+    projectile_explode_missile_1,
     projectile_start_linked_sprite_trail,
     (ProjectileEffectCallback)projectile_start_actor_trail,
-    (ProjectileEffectCallback)projectile_explode_missile_2,
+    projectile_explode_missile_2,
 };

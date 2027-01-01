@@ -2604,13 +2604,13 @@ void actor_callback_fire_side_bullets(s32 selector) {
         actor_fire_side_bullet(actor, 1, 0xFF, 1);
     }
 }
-s32 actor_fire_scattered_bullet(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 actor_fire_scattered_bullet(Actor *, s32, u8, s32);
 
 void actor_callback_fire_scattered_bullet_0(s32 selector) {
-    actor_fire_scattered_bullet((u8 *)gActorCurrent, 0, 0xFF, 1);
+    actor_fire_scattered_bullet(gActorCurrent, 0, 0xFF, 1);
 }
 void actor_callback_fire_scattered_bullet_1(s32 selector) {
-    actor_fire_scattered_bullet((u8 *)gActorCurrent, 1, 0xFF, 1);
+    actor_fire_scattered_bullet(gActorCurrent, 1, 0xFF, 1);
 }
 
 void actor_callback_fire_gun_slot_3(s32 selector) {
@@ -2730,10 +2730,10 @@ void actor_callback_stop_flamethrower(s32 selector) {
 }
 void actor_explode_as_missile(u8 hitMode);
 
-void missile_explode(Actor *, Actor *, WorldVector *, u8, s32, s32, s32);
+void missile_explode(Actor *, Actor *, Vec3f *, u8, s32, u8, s32);
 
 void actor_explode_as_missile(u8 hitMode) {
-    WorldVector position;
+    Vec3f position;
     Actor *missile = gActorCurrent;
 
     position.x = missile->x_position;
@@ -2839,13 +2839,13 @@ void actor_gunfire_create(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3);
 void actor_callback_start_gunfire(s32 selector) {
     actor_gunfire_create(gActorCurrent, 0, 1, gActorCurrent->animationId.ub[1]);
 }
-void gun_slot_5_fire(u8 *, s32, s32);
+void gun_slot_5_fire(Actor *, s32, s32);
 void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
 void actor_callback_fire_gun_slot_5(s32 selector) {
     RumbleEffectParams packet;
 
-    gun_slot_5_fire((u8 *)gActorCurrent, 0xFF, 1);
+    gun_slot_5_fire(gActorCurrent, 0xFF, 1);
     if (gActorCurrent->camera != 0) {
         packet.flags = 1;
         packet.timer = (s16) ((random_u32() % 7U) + 0xA);

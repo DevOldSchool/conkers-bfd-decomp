@@ -24,22 +24,22 @@ const u8 gScatteredShotJoints[2] = { 2, 4 };
 
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *,
                   void *, f32);
-void matrix_transform_offsets(f32 **, f32 **, s32, s32);
+void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 f32 random_fraction(void);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 s32 bullet_create(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8,
                   u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-s32 actor_fire_scattered_bullet(Actor *actor, s32 side, s32 eventKey, s32 group) {
+s32 actor_fire_scattered_bullet(Actor *actor, s32 side, u8 eventKey, s32 group) {
     s32 value;
     Vec3f start;
     Vec3f direction;
     Vec3f position;
     Vec3f *velocity;
     Vec3f offset;
-    f32 *inputs[2];
+    const f32 *inputs[2];
     f32 *outputs[2];
-    f32 *input;
+    const f32 *input;
     f32 *output;
     Vec3f hit;
     f32 scatter[2];
@@ -60,8 +60,8 @@ s32 actor_fire_scattered_bullet(Actor *actor, s32 side, s32 eventKey, s32 group)
     if (actor->jointMatrices == NULL) {
         return 0;
     }
-    inputs[0] = (f32 *)gScatteredShotRayStart;
-    inputs[1] = (f32 *)gScatteredShotRayEnd;
+    inputs[0] = gScatteredShotRayStart;
+    inputs[1] = gScatteredShotRayEnd;
     outputs[0] = &start.x;
     outputs[1] = &direction.x;
     matrix_transform_offsets(inputs, outputs, (s32)&actor->jointMatrices[2], 2);
@@ -69,13 +69,13 @@ s32 actor_fire_scattered_bullet(Actor *actor, s32 side, s32 eventKey, s32 group)
     direction.y -= start.y;
     direction.z -= start.z;
     {
-        u8 *bone;
+        const u8 *bone;
 
         value = ((u8 *)&side)[3];
-        input = (f32 *)&gScatteredShotMuzzles[value];
+        input = &gScatteredShotMuzzles[value].x;
         output = &position.x;
         scratch = (u32)&actor->jointMatrices[gScatteredShotJoints[value]];
-        bone = (u8 *)&gScatteredShotJoints[value];
+        bone = &gScatteredShotJoints[value];
         matrix_transform_offsets(&input, &output, scratch, 1);
         if (collision_cast_ray(start.x, start.y, start.z, direction.x, direction.y, direction.z, NULL,
                           NULL, &hit.x, &hit.y, &hit.z, NULL, NULL, NULL, 0.0f) != 0) {
@@ -98,7 +98,7 @@ s32 actor_fire_scattered_bullet(Actor *actor, s32 side, s32 eventKey, s32 group)
         random_u32();
         value = bullet_create(&position.x, &velocity->x, 0, 0, 0, 0, 130.0f, 0.0076923077f,
                               random1 * 18.0f + 29.0f, random2 * 400.0f + 262.0f, 100.0f, 255,
-                              actor, 1, 1, 0, 0, 0, 1, 3, 0x1A, 0.0f, 255, -1, 0, ((u8 *)&eventKey)[3],
+                              actor, 1, 1, 0, 0, 0, 1, 3, 0x1A, 0.0f, 255, -1, 0, eventKey,
                               group);
         {
             LightEffect *light_effect_create(LightSettings *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -112,17 +112,17 @@ s32 actor_fire_scattered_bullet(Actor *actor, s32 side, s32 eventKey, s32 group)
             lightPosition[2] = position.z;
             scratch = random_u32() % 13U + 90;
             light_effect_create(&light, lightPosition, scratch, 255, 255, 255, 255, 0, 0,
-                          ((u8 *)&eventKey)[3], group);
+                          eventKey, group);
         }
         motion[1] = (random_fraction() * 2586.0f + 1758.0f) * 0.001f;
         motion[0] = (random_fraction() * 1357.0f + 968.0f) * 0.1f;
         scratch = random_u32();
         random = random_u32();
         random1 = random_fraction();
-        muzzle_flash_create((s32)actor, *bone, (s32)((u8 *)gScatteredShotMuzzles + ((u8 *)&side)[3] * 12),
-                      (s32)((u8 *)gScatteredShotFlashTargets + ((u8 *)&side)[3] * 12), motion, scratch % 6U + 6,
+        muzzle_flash_create((s32)actor, *bone, (s32)(gScatteredShotMuzzles + ((u8 *)&side)[3]),
+                      (s32)(gScatteredShotFlashTargets + ((u8 *)&side)[3]), motion, scratch % 6U + 6,
                       random % 52U + 0xC1, random1 * 1077.0f + 4000.0f,
-                      (s32)&position, 255, 0, -1, ((u8 *)&eventKey)[3], group);
+                      (s32)&position, 255, 0, -1, eventKey, group);
     }
     return value;
 }
