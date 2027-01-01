@@ -160,7 +160,7 @@ void actor_joint_5_smoke_create(Actor *arg0, s16 initialTimer, u8 arg2, s32 grou
     }
 }
 f32 random_fraction(void);
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
+void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 
 typedef struct Game122B60Payload {
     EffectOwner owner;
@@ -177,8 +177,8 @@ void actor_joint_5_smoke_update(TimedEffect *arg0) {
     f32 dx;
     f32 dy;
     f32 dz;
-    u8 *sources[2];
-    Vec3f *targets[2];
+    const f32 *sources[2];
+    f32 *targets[2];
     f32 scale;
     f32 t;
     s32 n;
@@ -201,11 +201,11 @@ void actor_joint_5_smoke_update(TimedEffect *arg0) {
             packet.red2 = 0xB4;
             packet.green2 = 0xB4;
             packet.blue2 = 0xB4;
-            sources[0] = (u8 *)&gJoint5SmokeStart;
-            sources[1] = (u8 *)&gJoint5SmokeEnd;
-            targets[0] = &start;
-            targets[1] = &end;
-            matrix_transform_offsets((s32 *)sources, (s32 *)targets, (s32)&actor->jointMatrices[0x5], 2);
+            sources[0] = &gJoint5SmokeStart.x;
+            sources[1] = &gJoint5SmokeEnd.x;
+            targets[0] = &start.x;
+            targets[1] = &end.x;
+            matrix_transform_offsets(sources, targets, (s32)&actor->jointMatrices[0x5], 2);
             packet.texture = 0x6C;
             packet.modes = 0x5103;
             packet.geometrySet = 0x200005;
@@ -274,15 +274,14 @@ extern void effect_forward_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s3
 void actor_joint_5_smoke_event(s32 effect, s32 payload, u8 eventId) {
     effect_forward_owner_event(payload, eventId, effect + 0x28, effect + 0x2C, effect);
 }
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 
 void underside_beam_update(TimedEffect *effect) {
     Actor *actor;
     UndersideBeamState *entry;
     Vec3f start;
     Vec3f end;
-    u8 *source[2];
-    Vec3f *target[2];
+    const f32 *source[2];
+    f32 *target[2];
     LightEffect *light;
     PointLight *hiddenLight;
     JetSparkState *hidden;
@@ -295,11 +294,11 @@ void underside_beam_update(TimedEffect *effect) {
         return;
     }
     if (actor->jointMatrices != 0 && !(actor->hiddenParts & 2)) {
-        source[0] = (u8 *)&gUndersideBeamStart;
-        source[1] = (u8 *)&gUndersideBeamEnd;
-        target[0] = &start;
-        target[1] = &end;
-        matrix_transform_offsets((s32 *)source, (s32 *)target, (s32)actor->jointMatrices, 2);
+        source[0] = &gUndersideBeamStart.x;
+        source[1] = &gUndersideBeamEnd.x;
+        target[0] = &start.x;
+        target[1] = &end.x;
+        matrix_transform_offsets(source, target, (s32)actor->jointMatrices, 2);
         if (entry->effect != 0) {
             BeamEffect *beam = entry->effect;
             ((JetSparkState *)(beam + 1))->flags |= 1;

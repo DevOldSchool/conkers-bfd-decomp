@@ -48,7 +48,7 @@ s32 gun_slot_3_fire(void *owner, u8 eventKey, s32 group) {
                           0.0f, 0xFF, -1, 0, eventKey, group);
 }
 
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
+void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 void gun_blast_hit_actors(void *, Vec3f *, Vec3f *, s32);
 void gun_slot_3_create_flash(Actor *, Vec3f *, u8, s32);
 void gun_slot_3_rumble(Actor *);
@@ -60,41 +60,36 @@ u8 gGunSlot3Joint = 9;
 
 void gun_slot_3_blast(void *actor, u8 eventKey, s32 group,
                    Vec3f *muzzleOut, Vec3f *shotOut) {
-    struct {
-        Vec3f *muzzleOutPtr;
-        Vec3f *shotOutPtr;
-        void *muzzleOffset;
-        void *shotOffset;
-        Vec3f shotPosition;
-        Vec3f muzzle;
-    } locals;
+    Vec3f muzzle;
+    Vec3f shotPosition;
+    const f32 *offsets[2];
+    f32 *positions[2];
 
     if (actor == 0) {
         return;
     }
     if (((Actor *)actor)->jointMatrices != NULL) {
-        locals.muzzleOffset = &gGunSlot3MuzzleOffset;
-        locals.shotOffset = &gGunSlot3ShotOffset;
-        locals.muzzleOutPtr = &locals.muzzle;
-        locals.shotOutPtr = &locals.shotPosition;
-        matrix_transform_offsets((s32 *)&locals.muzzleOffset, (s32 *)&locals.muzzleOutPtr,
-                      (s32)&((Actor *)actor)->jointMatrices[gGunSlot3Joint], 2);
+        offsets[0] = &gGunSlot3MuzzleOffset.x;
+        offsets[1] = &gGunSlot3ShotOffset.x;
+        positions[0] = &muzzle.x;
+        positions[1] = &shotPosition.x;
+        matrix_transform_offsets(offsets, positions, (s32)&((Actor *)actor)->jointMatrices[gGunSlot3Joint], 2);
     } else {
-        locals.muzzle.x = ((Actor *)actor)->x_position;
-        locals.muzzle.y = ((Actor *)actor)->y_position + 56.0f;
-        locals.muzzle.z = ((Actor *)actor)->z_position;
-        locals.shotPosition = locals.muzzle;
+        muzzle.x = ((Actor *)actor)->x_position;
+        muzzle.y = ((Actor *)actor)->y_position + 56.0f;
+        muzzle.z = ((Actor *)actor)->z_position;
+        shotPosition = muzzle;
     }
-    gun_blast_hit_actors(actor, &locals.muzzle, &locals.shotPosition,
+    gun_blast_hit_actors(actor, &muzzle, &shotPosition,
                    gLevel == LEVEL_WMP_BEACH ? 0x28 : 0x1E);
-    muzzle_flash_light_create(&locals.muzzle, eventKey, group);
-    gun_slot_3_create_flash(actor, &locals.muzzle, eventKey, group);
+    muzzle_flash_light_create(&muzzle, eventKey, group);
+    gun_slot_3_create_flash(actor, &muzzle, eventKey, group);
     gun_slot_3_rumble(actor);
     if (muzzleOut != 0) {
-        *muzzleOut = locals.muzzle;
+        *muzzleOut = muzzle;
     }
     if (shotOut != 0) {
-        *shotOut = locals.shotPosition;
+        *shotOut = shotPosition;
     }
 }
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);

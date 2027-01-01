@@ -2466,7 +2466,7 @@ void actor_callback_flicker_light(s32 selector) {
 }
 s32 *actor_find_rider(s32);
 void actor_event_throw_object(void);
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
+void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 void rocket_launch_light_create(void *, u8, s32);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
@@ -2496,7 +2496,7 @@ void actor_callback_launch_rocket(s32 selector) {
     Vec3f flashEnd;
     f32 ranges[2];
     f32 transformed[3];
-    f32 *startPointer;
+    const f32 *startPointer;
     f32 *positionPointer;
     s32 index;
     u32 secondRandom;
@@ -2565,7 +2565,7 @@ void actor_callback_launch_rocket(s32 selector) {
         ranges[1] = random_fraction() * 2.512f + 3.5900002f;
         startPointer = &flashStart.x;
         positionPointer = transformed;
-        matrix_transform_offsets((s32 *)&startPointer, (s32 *)&positionPointer,
+        matrix_transform_offsets(&startPointer, &positionPointer,
                       (s32)&gActorCurrent->jointMatrices[4], 1);
         firstRandom = random_u32();
         secondRandom = random_u32();

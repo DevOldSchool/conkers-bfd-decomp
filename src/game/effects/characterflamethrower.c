@@ -2140,7 +2140,7 @@ typedef struct {
     u8 flags, field151;
     s16 field152;
 } CharacterFlamethrowerInitialState;
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
+void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 LightEffect *flamethrower_light_create(s32, f32 *, u8, u8, u8, u8, u8, s32);
 
 void *flamethrower_trail_create(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 arg2, s32 group) {
@@ -2148,8 +2148,8 @@ void *flamethrower_trail_create(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 a
     TrailEffectParams spawn;
     CharacterFlamethrowerInitialState initial;
     Actor *owner;
-    Vec3f *inputs[2];
-    Vec3f *outputs[2];
+    const f32 *inputs[2];
+    f32 *outputs[2];
     CharacterFlamethrowerState *state;
 
     owner = arg1->seed.owner;
@@ -2162,11 +2162,11 @@ void *flamethrower_trail_create(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 a
     spawn.callbackSet = 0xE;
     spawn.updateCallback3 = 0;
     initial.seed = arg1->seed;
-    inputs[0] = &initial.seed.first;
-    inputs[1] = &initial.seed.second;
-    outputs[0] = &initial.firstPosition;
-    outputs[1] = &initial.secondPosition;
-    matrix_transform_offsets((s32 *)inputs, (s32 *)outputs,
+    inputs[0] = &initial.seed.first.x;
+    inputs[1] = &initial.seed.second.x;
+    outputs[0] = &initial.firstPosition.x;
+    outputs[1] = &initial.secondPosition.x;
+    matrix_transform_offsets(inputs, outputs,
                    (s32)&owner->jointMatrices[initial.seed.joint], 2);
     {
         s32 flag8;
@@ -2371,18 +2371,18 @@ s32 flamethrower_trail_update_emit(CharacterFlamethrowerActor *arg0) {
         state->flags150 &= ~0x10;
     }
     if (identity->jointMatrices) {
-        Vec3f *inputs[4];
-        Vec3f *outputs[4];
+        const f32 *inputs[4];
+        f32 *outputs[4];
 
-        inputs[0] = &state->first;
-        inputs[1] = &state->second;
-        inputs[2] = &state->smoke.offset;
-        inputs[3] = &state->particle.offset;
-        outputs[0] = &first;
-        outputs[1] = &second;
-        outputs[2] = &third;
-        outputs[3] = &fourth;
-        matrix_transform_offsets((s32 *)inputs, (s32 *)outputs, (s32)&identity->jointMatrices[state->joint], 4);
+        inputs[0] = &state->first.x;
+        inputs[1] = &state->second.x;
+        inputs[2] = &state->smoke.offset.x;
+        inputs[3] = &state->particle.offset.x;
+        outputs[0] = &first.x;
+        outputs[1] = &second.x;
+        outputs[2] = &third.x;
+        outputs[3] = &fourth.x;
+        matrix_transform_offsets(inputs, outputs, (s32)&identity->jointMatrices[state->joint], 4);
         state->flags150 &= ~1;
     } else {
         Vec3f forward;

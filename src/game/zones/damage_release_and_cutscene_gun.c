@@ -36,25 +36,25 @@ void damage_stages_free(void *timer) {
     timed_effect_free(timer);
 }
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
+void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 f32 random_fraction(void);
 
 #define RAND_RANGE(min, range) (random_fraction() * (range) + (min))
 
 void cutscene_create_joint_23_flash(Actor *actor, u8 eventKey, s32 group) {
-    s32 position[3];
+    f32 position[3];
     s32 matrix;
     f32 dimensions[2];
-    const Vec3f *source;
-    s32 *target;
+    const f32 *source;
+    f32 *target;
 
     if (actor->jointMatrices == 0) {
         return;
     }
-    source = &gSceneFlashMuzzleOffset;
+    source = &gSceneFlashMuzzleOffset.x;
     target = position;
     matrix = (s32)actor->jointMatrices[gSceneFlashJoint];
-    matrix_transform_offsets((s32 *)&source, (s32 *)&target, matrix, 1);
+    matrix_transform_offsets(&source, &target, matrix, 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
     muzzle_flash_create((s32)actor, gSceneFlashJoint, (s32)&gSceneFlashMuzzleOffset, (s32)&gSceneFlashEndOffset,
