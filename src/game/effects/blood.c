@@ -414,27 +414,41 @@ void blood_drip_emit_none(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
 
 }
 
-void *blood_trail_create(void *arg0, s32 arg1, u8 arg2, s32 group) {
-    void *v0;
-    f32 **pp;
-    f32 f0;
-    f32 f18;
+typedef struct BloodTrailParams {
+    f32 *x;
+    f32 *y;
+    f32 *z;
+    f32 radius;
+    f32 rate;
+    s16 lifetime;
+    u8 flags;
+    u8 emitter;
+    u8 callbackSet;
+    s8 callback;
+    u8 unk_1A[2];
+} BloodTrailParams;
 
-    v0 = effect_create(0x2A, group, arg1 + 0x40, 1, arg2, 1);
-    if (v0 == 0) {
+/* Seed the trail at its current position before the first update. */
+void *blood_trail_create(void *arg0, s32 arg1, u8 arg2, s32 group) {
+    BloodTrailEffect *trail;
+    BloodTrailParams *params = arg0;
+    f32 radius;
+    f32 inverseDiameter;
+
+    trail = effect_create(0x2A, group, arg1 + sizeof(BloodTrailEffect), 1, arg2, 1);
+    if (trail == 0) {
         return 0;
     }
-    *((u8 *)(((s32)arg0) + 0x16)) |= 2;
-    memcpy(((u8 *)v0) + 0x10, arg0, 0x1C);
-    f0 = *((f32 *)(((u8 *)v0) + 0x1C));
-    pp = (f32 **)(((u8 *)v0) + 0x10);
-    f18 = 1.0f / (f0 + f0);
-    *((f32 *)(((u8 *)v0) + 0x2C)) = *pp[0];
-    *((f32 *)(((u8 *)v0) + 0x30)) = *pp[1];
-    *((f32 *)(((u8 *)v0) + 0x34)) = *pp[2];
-    *((f32 *)(((u8 *)v0) + 0x38)) = f18;
-    *((f32 *)(((u8 *)v0) + 0x3C)) = 0.0f;
-    return v0;
+    params->flags |= 2;
+    memcpy(&trail->x, params, sizeof(*params));
+    radius = trail->radius;
+    inverseDiameter = 1.0f / (radius + radius);
+    trail->previous.x = *trail->x;
+    trail->previous.y = *trail->y;
+    trail->previous.z = *trail->z;
+    trail->inverseDiameter = inverseDiameter;
+    trail->accumulator = 0.0f;
+    return trail;
 }
 
 f32 random_fraction(void);
@@ -534,32 +548,32 @@ s32 blood_screen_drip_update(ScreenEffect *sprite) {
     sprite->env[3] = (u8) temp_v1;
     return 1;
 }
-/* Call context: memcpy: unique active declaration in the allowed source */
-/* Call context: effect_create: unique active declaration in the allowed source */
-void *blood_spray_create(void *arg0, s32 arg1) {
-    void *v1;
-    void *v0;
-    void *t8;
-    s16 t9;
-    f32 f0;
 
-    v1 = effect_create(0x29, 0, arg1 + 0x80, 1, 0xFF, 1);
-    if (v1 == 0) {
+typedef struct BloodSprayParams {
+    u8 unk_0[0x28];
+    s16 offTime;
+    u8 unk_2A[0x12];
+} BloodSprayParams;
+
+/* Start at the end of the off interval so the next tick can begin a spray cycle. */
+void *blood_spray_create(void *arg0, s32 arg1) {
+    BloodSprayEffect *spray;
+    BloodSprayParams *params = arg0;
+
+    spray = effect_create(0x29, 0, arg1 + sizeof(BloodSprayEffect), 1, 0xFF, 1);
+    if (spray == 0) {
         return 0;
     }
-    memcpy((void *)((s32)v1 + 0x18), arg0, 0x3C);
-    t8 = arg0;
-    v0 = v1;
-    f0 = 0.0f;
-    t9 = ((((((((((*((s16 *)(((s32)t8) + 0x28))) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF);
-    *((s16 *)(((s32)v0) + 0x54)) = -t9;
-    *((s32 *)(((s32)v0) + 0x10)) = 1;
-    *((s32 *)(((s32)v0) + 0x14)) = 0;
-    *((f32 *)(((s32)v0) + 0x70)) = f0;
-    *((f32 *)(((s32)v0) + 0x74)) = f0;
-    *((f32 *)(((s32)v0) + 0x78)) = f0;
-    return v0;
+    memcpy(&spray->actorKey, params, sizeof(*params));
+    spray->cycleTimer = -params->offTime;
+    spray->flags = 1;
+    spray->unk_14 = 0;
+    spray->accumulator = 0.0f;
+    spray->power = 0.0f;
+    spray->sampleAge = 0.0f;
+    return spray;
 }
+
 typedef struct BloodSpray {
     u8 unk_0[0x10];
     s32 flags;

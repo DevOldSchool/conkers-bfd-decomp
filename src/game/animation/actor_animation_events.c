@@ -1248,34 +1248,24 @@ void actor_event_set_expression(void) {
         actor_set_timed_expression(gActorCurrent, channel1, channel2, packed, 0);
     }
 }
-void actor_event_set_underwater_expression(void)
-{
-  f32 waterY;
-  unsigned short var_v0;
-  Actor *v0;
-  Actor *new_var;
-  new_var = gActorCurrent;
-  v0 = new_var;
-  waterY = v0->waterY;
-  if (v0->waterY == -10000.0f)
-  {
-    return;
-  }
-  if (waterY < ((f32) v0->boxFrontY))
-  {
-    return;
-  }
-  if (((s32) v0->health) >= 2)
-  {
-    var_v0 = 0x2C;
-  }
-  else
-  {
-    var_v0 = 0x29;
-  }
-  *(&gActorEventParameter) = ((var_v0 << 10) << 14) | ((*(&gActorEventParameter)) & 0xFFFF);
-  actor_event_set_expression();
+
+/* Choose the underwater expression at priority zero and preserve the duration. */
+void actor_event_set_underwater_expression(void) {
+    Actor *actor = gActorCurrent;
+    u16 expression;
+
+    if (actor->waterY == -10000.0f || actor->waterY < actor->boxFrontY) {
+        return;
+    }
+    if (actor->health >= 2) {
+        expression = 0x2C;
+    } else {
+        expression = 0x29;
+    }
+    gActorEventParameter = _SHIFTL(expression, 24, 8) | (gActorEventParameter & 0xFFFF);
+    actor_event_set_expression();
 }
+
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 
 void actor_event_finish_climb_up(void) {

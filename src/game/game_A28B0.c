@@ -1786,18 +1786,19 @@ void actor_script_chase_random_animation(void) {
     gActorScriptArgument3 = (random_u32() % (u8) gActorScriptArgument1) + gActorScriptArgument3;
     actor_script_chase();
 }
+
+/* Pick an active actor with the requested model and keep the previous target. */
 void actor_script_target_random_actor(void) {
     s32 index;
     u32 count;
     u8 candidates[25];
-    u8 *state;
+    Actor *actor;
 
     count = 0;
-    for (index = 0, state = (u8 *) gActors; index < 25; index++) {
-        if (*(s32 *) state != 0 && gActorScriptArgument0 == state[4]) {
+    for (index = 0, actor = gActors; index < 25; index++, actor++) {
+        if (actor->interaction_state != 0 && actor->id == gActorScriptArgument0) {
             candidates[count++] = index;
         }
-        state += 0x32C;
     }
     if (count != 0) {
         index = random_u32() % count;
@@ -1805,6 +1806,7 @@ void actor_script_target_random_actor(void) {
         gActorCurrent->scriptTarget = candidates[index];
     }
 }
+
 void actor_script_restore_target(void) {
     gActorCurrent->scriptTarget = gActorCurrent->unkA8;
 }
@@ -1812,24 +1814,34 @@ void actor_script_set_sight_height(void) {
     gActorCurrent->sightHeight = gActorScriptArgument0;
 }
 
+/* Pack the four argument bytes in script order, most significant byte first. */
+#define ACTOR_SCRIPT_WORD() (_SHIFTL(gActorScriptArgument0, 24, 8) | _SHIFTL(gActorScriptArgument1, 16, 8) | \
+                             _SHIFTL(gActorScriptArgument2, 8, 8) | _SHIFTL(gActorScriptArgument3, 0, 8))
+
 s32 actor_script_read_word(void) {
-    return (((((gActorScriptArgument0 << 12) << 12) | ((gActorScriptArgument1 << 8) << 8)) | ((gActorScriptArgument2 << 4) << 4)) | (gActorScriptArgument3 & 0xFF));
+    return ACTOR_SCRIPT_WORD();
 }
+
 void actor_script_show_only_parts(void) {
-    s32 tmp = ((((gActorScriptArgument0 << 12) << 12) | ((gActorScriptArgument1 << 8) << 8)) | ((gActorScriptArgument2 << 4) << 4)) | (gActorScriptArgument3 & 0xFF);
-    gActorCurrent->hiddenParts = ~(tmp | 1);
+    s32 mask = ACTOR_SCRIPT_WORD();
+
+    gActorCurrent->hiddenParts = ~(mask | 1);
 }
-void actor_script_show_parts(void)
-{
-  Actor *new_var;
-  s32 tmp = ((((gActorScriptArgument0 << 16) << 8) | (((((((((((gActorScriptArgument1 & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) << 0x10)) | ((gActorScriptArgument2 << 3) << 5)) | (gActorScriptArgument3 & 0xFFu);
-  new_var = (0, gActorCurrent);
-  new_var->hiddenParts &= ~tmp;
+
+void actor_script_show_parts(void) {
+    s32 mask = ACTOR_SCRIPT_WORD();
+
+    gActorCurrent->hiddenParts &= ~mask;
 }
+
 void actor_script_hide_parts(void) {
-    s32 tmp = ((((gActorScriptArgument0 << 12) << 12) | ((gActorScriptArgument1 << 8) << 8)) | ((gActorScriptArgument2 << 4) << 4)) | (gActorScriptArgument3 & 0xFF);
-    gActorCurrent->hiddenParts |= tmp;
+    s32 mask = ACTOR_SCRIPT_WORD();
+
+    gActorCurrent->hiddenParts |= mask;
 }
+
+#undef ACTOR_SCRIPT_WORD
+
 void actor_script_set_path_direction(void) {
     s32 nextPoint;
     s8 step;
