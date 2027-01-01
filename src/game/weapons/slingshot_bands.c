@@ -106,26 +106,26 @@ SlingshotBandCommand *slingshot_draw_bands(SlingshotBandCommand *gdl, s32 actorI
         return gdl;
     }
     slingshot_update_band_anchor(actorIndex, matrices[9], matrices[4]);
-    { SlingshotBandCommand *command = gdl++; command->w0 = 0xDE000000; command->w1 = (u32)gSlingshotBandSetupDL; }
+    gSPDisplayList(gdl++, gSlingshotBandSetupDL);
     gdl = (SlingshotBandCommand *)lights_write_commands((Gfx *)gdl, gActors[actorIndex].viewLights[view],
         gActors[actorIndex].lightCounts[0], gActors[actorIndex].lightCounts[1],
         (Ambient *)gActors[actorIndex].ambientLight + gFrameBufferIndex);
     if ((gActors[actorIndex].drawFlags & 0xC) == 0xC) {
-        { SlingshotBandCommand *command = gdl++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
+        gSPClearGeometryMode(gdl++, G_LIGHTING);
     } else if ((gActors[actorIndex].drawFlags & 0xC) != 8 && !(attachment->flags & 1)) {
-        { SlingshotBandCommand *command = gdl++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
+        gSPClearGeometryMode(gdl++, G_LIGHTING);
     } else if (gAmbientLightChanged != 0) {
-        { SlingshotBandCommand *command = gdl++; command->w0 = 0xD9FFFFFF; command->w1 = 0x20000; }
+        gSPSetGeometryMode(gdl++, G_LIGHTING);
     } else {
-        { SlingshotBandCommand *command = gdl++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
+        gSPClearGeometryMode(gdl++, G_LIGHTING);
     }
     gdl = (SlingshotBandCommand *)texture_source_load((s32)gdl, &gSlingshotBandTexture, 0, NULL, 0, 0, 0, 2, 3);
-    { SlingshotBandCommand *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)&gMatrixIdentity; }
-    { SlingshotBandCommand *command = gdl++; command->w0 = 0x01001002; command->w1 = (u32)gSlingshotBandVertexSets[actorIndex]; }
-    { SlingshotBandCommand *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)matrices[4]; }
-    { SlingshotBandCommand *command = gdl++; command->w0 = 0x0100400A; command->w1 = (u32)(gSlingshotBandVertexSets[actorIndex] + 1); }
-    { SlingshotBandCommand *command = gdl++; command->w0 = 0x05000204; command->w1 = 0; }
-    { SlingshotBandCommand *command = gdl++; command->w0 = 0x05000608; command->w1 = 0; }
+    gSPMatrix(gdl++, &gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPVertex(gdl++, gSlingshotBandVertexSets[actorIndex], 1, 0);
+    gSPMatrix(gdl++, matrices[4], G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPVertex(gdl++, gSlingshotBandVertexSets[actorIndex] + 1, 4, 1);
+    gSP1Triangle(gdl++, 0, 1, 2, 0);
+    gSP1Triangle(gdl++, 0, 3, 4, 0);
     return gdl;
 }
 

@@ -350,48 +350,35 @@ void *shadow_draw_actor_to_texture(ShadowCommand *gdl, s32 actorIndex, s32 slot,
     } else {
         detailIndex = gActors[actorIndex].representationIndex;
     }
-    { ShadowCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { ShadowCommand *command = gdl++; command->w0 = 0xFF48003F; command->w1 = gShadowTextureAddress; }
-    { ShadowCommand *command = gdl++; command->w0 = 0xDE000000; command->w1 = (u32)gShadowTextureSetupList; }
-    { ShadowCommand *command = gdl++; command->w0 = 0xDB0E0000; command->w1 = gShadowPerspectiveNorm[slot]; }
-    { ShadowCommand *command = gdl++; command->w0 = 0xDC080008; command->w1 = (u32)gShadowTextureViewport; }
-    { ShadowCommand *command = gdl++; command->w0 = 0xDA380007; command->w1 = (u32)(gShadowProjectionMatrices + (slot << 7) + (gFrameBufferIndex << 6)); }
-    { ShadowCommand *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)&gMatrixIdentityPhysical; }
+    gDPPipeSync(gdl++);
+    gDPSetColorImage(gdl++, G_IM_FMT_CI, G_IM_SIZ_8b, 64, gShadowTextureAddress);
+    gSPDisplayList(gdl++, gShadowTextureSetupList);
+    gSPPerspNormalize(gdl++, gShadowPerspectiveNorm[slot]);
+    gSPViewport(gdl++, gShadowTextureViewport);
+    gSPMatrix(gdl++, gShadowProjectionMatrices + (slot << 7) + (gFrameBufferIndex << 6),
+              G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPMatrix(gdl++, &gMatrixIdentityPhysical, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
     bounds[0] = bounds[1] = bounds[2] = 0;
     gdl = actor_draw_model(gdl, actorIndex, viewport, gActors[actorIndex].jointMatrices,
                            actor_get_view_opacity(&gActors[actorIndex], viewport), bounds, 3, 1);
-    { ShadowCommand *command = gdl++; command->w0 = 0xD7000002; command->w1 = 0xFFFFFFFF; }
-    { ShadowCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+    gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPPipeSync(gdl++);
     if (detailIndex < 2) {
-        { ShadowCommand *command = gdl++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFCF87C; }
-        { ShadowCommand *command = gdl++; command->w0 = 0xFA000000; command->w1 = 0xFFFFFFFF; }
-        { ShadowCommand *command = gdl++; command->w0 = 0xEF003C3F; command->w1 = 0x0F0A4000; }
-        { ShadowCommand *command = gdl++; command->w0 = 0xFD900000; command->w1 = gShadowTextureAddress; }
-        { ShadowCommand *command = gdl++; command->w0 = 0xF5900000; command->w1 = 0x07018060; }
-        { ShadowCommand *command = gdl++; command->w0 = 0xE6000000; command->w1 = 0; }
-        { ShadowCommand *command = gdl++; command->w0 = 0xF3000000; command->w1 = 0x077FF100; }
-        { ShadowCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-        { ShadowCommand *command = gdl++; command->w0 = 0xF5881000; command->w1 = 0x00018060; }
-        { ShadowCommand *command = gdl++; command->w0 = 0xF2000000; command->w1 = 0x000FC0FC; }
-        { ShadowCommand *command = gdl++; command->w0 = 0xE40FC0FC; command->w1 = 0; }
-        { ShadowCommand *command = gdl++; command->w0 = 0xE1000000; command->w1 = 0x00100010; }
-        { ShadowCommand *command = gdl++; command->w0 = 0xF1000000; command->w1 = 0x04000400; }
+        gDPSetCombineMode(gdl++, G_CC_DECALRGB, G_CC_DECALRGB);
+        gDPSetPrimColor(gdl++, 0, 0, 255, 255, 255, 255);
+        gDPSetOtherMode(gdl++, 0x3C3F, 0x0F0A4000);
+        gDPLoadTextureBlock(gdl++, gShadowTextureAddress, G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0,
+                            G_TX_WRAP, G_TX_WRAP, 6, 6, G_TX_NOLOD, G_TX_NOLOD);
+        gSPTextureRectangle(gdl++, 0, 0, 63 << 2, 63 << 2, G_TX_RENDERTILE, 16, 16, 1 << 10, 1 << 10);
         if (detailIndex == 0) {
-            { ShadowCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-            { ShadowCommand *command = gdl++; command->w0 = 0xFD900000; command->w1 = gShadowTextureAddress; }
-            { ShadowCommand *command = gdl++; command->w0 = 0xF5900000; command->w1 = 0x07018060; }
-            { ShadowCommand *command = gdl++; command->w0 = 0xE6000000; command->w1 = 0; }
-            { ShadowCommand *command = gdl++; command->w0 = 0xF3000000; command->w1 = 0x077FF100; }
-            { ShadowCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-            { ShadowCommand *command = gdl++; command->w0 = 0xF5881000; command->w1 = 0x00018060; }
-            { ShadowCommand *command = gdl++; command->w0 = 0xF2000000; command->w1 = 0x000FC0FC; }
-            { ShadowCommand *command = gdl++; command->w0 = 0xE40FC0FC; command->w1 = 0; }
-            { ShadowCommand *command = gdl++; command->w0 = 0xE1000000; command->w1 = 0x00100010; }
-            { ShadowCommand *command = gdl++; command->w0 = 0xF1000000; command->w1 = 0x04000400; }
+            gDPPipeSync(gdl++);
+            gDPLoadTextureBlock(gdl++, gShadowTextureAddress, G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0,
+                                G_TX_WRAP, G_TX_WRAP, 6, 6, G_TX_NOLOD, G_TX_NOLOD);
+            gSPTextureRectangle(gdl++, 0, 0, 63 << 2, 63 << 2, G_TX_RENDERTILE, 16, 16, 1 << 10, 1 << 10);
         }
-        { ShadowCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+        gDPPipeSync(gdl++);
     }
-    { ShadowCommand *command = gdl++; command->w0 = 0xD9FFFFFF; command->w1 = 0x00200001; }
+    gSPSetGeometryMode(gdl++, G_ZBUFFER | G_SHADING_SMOOTH);
     gdl = render_set_color_image(gdl);
     gdl = view_set_scissor(gdl, gViewCurrent, 0, 0, 0, 0);
     gdl = view_load_matrices(gdl, viewport);

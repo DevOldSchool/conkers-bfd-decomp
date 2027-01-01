@@ -40,18 +40,15 @@ typedef struct ViewMatrixCommand {
 } ViewMatrixCommand;
 
 ViewMatrixCommand *view_load_matrices(ViewMatrixCommand *gdl, s32 view) {
-    { ViewMatrixCommand *command = gdl++; command->word0 = 0xE7000000; command->word1 = 0; }
-    { ViewMatrixCommand *command = gdl++; command->word0 = 0xF9000000; command->word1 = 1; }
-    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDA380003; command->word1 = (s32)&gMatrixIdentity; }
-    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDB0E0000; command->word1 = gViews[view].normalization; }
-    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDB040004; command->word1 = 3; }
-    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDB04000C; command->word1 = 3; }
-    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDB040014; command->word1 = 0xFFFD; }
-    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDB04001C; command->word1 = 0xFFFD; }
-    { ViewMatrixCommand *command = gdl++; command->word0 = 0xD9EFFFFF; command->word1 = 0; }
-    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDA380007; command->word1 = (s32)&gViews[view].matrices[gFrameBufferIndex]; }
-    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDA380005; command->word1 = (s32)(gViewMatrices[gFrameBufferIndex] + (view << 6)); }
-    { ViewMatrixCommand *command = gdl++; command->word0 = 0xEF082C3F; command->word1 = 0x552230; }
+    gDPPipeSync(gdl++);
+    gDPSetBlendColor(gdl++, 0, 0, 0, 1);
+    gSPMatrix(gdl++, &gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPPerspNormalize(gdl++, gViews[view].normalization);
+    gSPClipRatio(gdl++, FRUSTRATIO_3);
+    gSPClearGeometryMode(gdl++, G_LOD);
+    gSPMatrix(gdl++, &gViews[view].matrices[gFrameBufferIndex], G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPMatrix(gdl++, gViewMatrices[gFrameBufferIndex] + (view << 6), G_MTX_PROJECTION | G_MTX_MUL | G_MTX_NOPUSH);
+    gDPSetOtherMode(gdl++, 0x082C3F, 0x552230);
     return gdl;
 }
 
