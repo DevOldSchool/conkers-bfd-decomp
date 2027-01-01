@@ -398,23 +398,16 @@ void animated_model_build_matrix(AnimatedModelEffect *effect, AnimatedModelTrans
     effect->matrices[gFrameBufferIndex][9] *= transform->scale;
     effect->matrices[gFrameBufferIndex][10] *= transform->scale;
 }
-typedef struct AnimatedModelMatrixCommand {
-    u32 word0;
-    void *word1;
-} AnimatedModelMatrixCommand;
-
-AnimatedModelMatrixCommand *animated_model_load_ortho(AnimatedModelMatrixCommand *gdl, s32 effect,
-                                       s32 viewport, s32 sync, u8 *proceed) {
-    { AnimatedModelMatrixCommand *command = gdl++; command->word0 = 0xDA380003; command->word1 = &gMatrixIdentity; }
-    { AnimatedModelMatrixCommand *command = gdl++; command->word0 = 0xDA380007; command->word1 = &gEffectOrthoMatrices[viewport]; }
+Gfx *animated_model_load_ortho(Gfx *gdl, s32 effect, s32 viewport, s32 sync, u8 *proceed) {
+    gSPMatrix(gdl++, &gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPMatrix(gdl++, &gEffectOrthoMatrices[viewport], G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
     *proceed = 1;
     return gdl;
 }
 
-AnimatedModelMatrixCommand *animated_model_restore_view(AnimatedModelMatrixCommand *gdl, s32 effect, s32 viewport,
-    s32 sync) {
-    { AnimatedModelMatrixCommand *command = gdl++; command->word0 = 0xDA380007; command->word1 = &gViews[viewport].matrices[gFrameBufferIndex]; }
-    { AnimatedModelMatrixCommand *command = gdl++; command->word0 = 0xDA380005; command->word1 = gViewMatrices[gFrameBufferIndex] + (viewport << 6); }
+Gfx *animated_model_restore_view(Gfx *gdl, s32 effect, s32 viewport, s32 sync) {
+    gSPMatrix(gdl++, &gViews[viewport].matrices[gFrameBufferIndex], G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPMatrix(gdl++, gViewMatrices[gFrameBufferIndex] + (viewport << 6), G_MTX_PROJECTION | G_MTX_MUL | G_MTX_NOPUSH);
     return gdl;
 }
 void animated_model_effect_send_event(s32 arg0, u8 arg1) {

@@ -92,9 +92,9 @@ MeshDrawCommand *mesh_effect_draw(MeshDrawCommand *gdl, MeshEffect *mesh, s16 vi
          gMeshEffectDrawCallbacks[mesh->params.renderCallback](mesh, viewport) == 0) {
         return gdl;
     }
-    { MeshDrawCommand *command = gdl++; command->word0 = 0xDA380003; command->word1 = (u32)mesh->matrices[gFrameBufferIndex]; }
-    { MeshDrawCommand *command = gdl++; command->word0 = 0xDB060004; command->word1 = (u32)mesh->vertices[gFrameBufferIndex][viewport]; }
-    { MeshDrawCommand *command = gdl++; command->word0 = 0xDE000000; command->word1 = mesh->displayList; }
+    gSPMatrix(gdl++, mesh->matrices[gFrameBufferIndex], G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPSegment(gdl++, 1, mesh->vertices[gFrameBufferIndex][viewport]);
+    gSPDisplayList(gdl++, mesh->displayList);
     return gdl;
 }
 void matrix_identity_fixed(void *);

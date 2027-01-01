@@ -538,11 +538,7 @@ void attachment_set_placement(ActorAttachment *attachment, f32 x, f32 y, f32 z, 
 }
 /* Call context: actor_find_by_id: unique active project prototype */
 void * actor_find_by_id(u8);
-typedef struct Game5D2C0Command {
-    u32 w0;
-    u32 w1;
-} Game5D2C0Command;
-s32 attachment_draw(Game5D2C0Command *, ActorAttachment *, Actor *, s32, s32);
+s32 attachment_draw(Gfx *, ActorAttachment *, Actor *, s32, s32);
 
 s32 attachment_draw_all(s32 gdl, s32 viewport, s32 arg2) {
     s32 temp_v0_2;
@@ -580,7 +576,7 @@ s32 attachment_draw_all(s32 gdl, s32 viewport, s32 arg2) {
                 continue;
             }
         }
-        gdl = attachment_draw((Game5D2C0Command *)gdl, var_s0, temp_v0, viewport, 0);
+        gdl = attachment_draw((Gfx *)gdl, var_s0, temp_v0, viewport, 0);
         var_s0 = temp_s2;
     }
     return gdl;
@@ -601,7 +597,7 @@ s32 attachment_draw_for_actor(s32 gdl, Actor *arg1, s32 viewport, s32 arg3) {
             var_s0 = temp_s1;
             continue;
         }
-        gdl = attachment_draw((Game5D2C0Command *)gdl, var_s0, arg1, viewport, arg3);
+        gdl = attachment_draw((Gfx *)gdl, var_s0, arg1, viewport, arg3);
         var_s0 = temp_s1;
     }
     return gdl;
@@ -636,7 +632,6 @@ s32 attachment_resolve_matrices(ActorAttachment *attachment, Actor *actor, s32 *
     }
     return 1;
 }
-#define SHL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 void actor_get_draw_colors(Actor *, s32, s32, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *,
                            s32 *, s32 *);
 void actor_get_draw_rgb(s32, void *);
@@ -647,9 +642,9 @@ struct Game18A8F0LightOutput;
 Gfx *lights_draw_nearest(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightOutput *, s32,
                    Ambient *, u8 *, s32, u8 *, s32, PointLight **);
 Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
-Game5D2C0Command *attachment_draw_reflections(Game5D2C0Command *, ActorAttachment *, s32, s32, s32);
+Gfx *attachment_draw_reflections(Gfx *, ActorAttachment *, s32, s32, s32);
 
-s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s32 viewport, s32 arg4) {
+s32 attachment_draw(Gfx *dl, ActorAttachment *arg1, Actor *arg2, s32 viewport, s32 arg4) {
     s32 matrix;
     s32 parent;
     s32 scale;
@@ -673,16 +668,16 @@ s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s3
     if (arg1->matrixReady == 0) {
         return (s32)dl;
     }
-    { Game5D2C0Command *g = dl++; g->w0 = 0xE7000000; g->w1 = 0; }
+    gDPPipeSync(dl++);
     alpha = arg1->opacity;
     scale = actor_get_view_opacity(arg2, viewport);
     if (scale != 0xFF) {
         alpha = (scale * alpha) >> 8;
     }
     if (alpha < 0xFF) {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xDB060020; g->w1 = (u32)gActorFadedRenderLists; }
+        gSPSegment(dl++, 8, gActorFadedRenderLists);
     } else {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xDB060020; g->w1 = (u32)gActorFullAlphaRenderLists; }
+        gSPSegment(dl++, 8, gActorFullAlphaRenderLists);
     }
     if (attachment_resolve_matrices(arg1, arg2, &matrix, &parent) == 0) {
         return (s32)dl;
@@ -699,15 +694,15 @@ s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s3
     fogMode = gSceneHeader->fogEnd;
     kind = arg2->drawFlags & 0xC;
     if (kind == 0xC) {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xD9FFFFFF; g->w1 = 0x20000; }
-        { Game5D2C0Command *g = dl++; g->w0 = 0xD9BFFFFF; g->w1 = 0; }
+        gSPSetGeometryMode(dl++, G_LIGHTING);
+        gSPClearGeometryMode(dl++, 0x400000);
     } else if (kind != 8 && !(arg1->flags & 1)) {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xD9BDFFFF; g->w1 = 0; }
+        gSPClearGeometryMode(dl++, G_LIGHTING | 0x400000);
         enabled = 0;
     } else if (gAmbientLightChanged != 0) {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xD9FFFFFF; g->w1 = 0x420000; }
+        gSPSetGeometryMode(dl++, G_LIGHTING | 0x400000);
     } else {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xD9BDFFFF; g->w1 = 0; }
+        gSPClearGeometryMode(dl++, G_LIGHTING | 0x400000);
         enabled = 0;
     }
     if (enabled) {
@@ -721,10 +716,10 @@ s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s3
         if (arg2->viewLights[viewport] != NULL) {
             flags = (arg2->snapUpdates != 0 || created) ? 0xA : 2;
             if (arg2->drawType != 5 && arg2->lightCounts[1] != 0 && (arg2->drawFlags & 0xC) && !created) {
-                dl = (Game5D2C0Command *)lights_write_commands((Gfx *)dl, arg2->viewLights[viewport],
+                dl = lights_write_commands(dl, arg2->viewLights[viewport],
                     arg2->lightCounts[0], arg2->lightCounts[1], (Ambient *)arg2->ambientLight + gFrameBufferIndex);
             } else {
-                dl = (Game5D2C0Command *)lights_draw_nearest((Gfx *)dl, viewport, (s32)arg2->x_position,
+                dl = lights_draw_nearest(dl, viewport, (s32)arg2->x_position,
                     (s32)arg2->y_position, (s32)arg2->z_position, arg2->groundMaterial,
                     arg2->viewLights[viewport], arg2->lightCounts[0], (Ambient *)arg2->ambientLight + gFrameBufferIndex,
                     &arg2->lightCounts[1], 2, arg2->ambientColor, flags, gLevelLights);
@@ -732,35 +727,35 @@ s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s3
         }
     }
     if (fogMode == 0) {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xF8000000; g->w1 = (SHL(fogR, 24, 8) | SHL(fogG, 16, 8) | SHL(fogB, 8, 8) | SHL(fogA, 0, 8)); }
+        gDPSetFogColor(dl++, fogR, fogG, fogB, fogA);
     } else {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xF8000000; g->w1 = (SHL(gFogColor[0], 24, 8) | SHL(gFogColor[1], 16, 8) | SHL(gFogColor[2], 8, 8) | SHL(fogA, 0, 8)); }
+        gDPSetFogColor(dl++, gFogColor[0], gFogColor[1], gFogColor[2], fogA);
     }
-    { Game5D2C0Command *g = dl++; g->w0 = 0xF8000000; g->w1 = (SHL(fogR, 24, 8) | SHL(fogG, 16, 8) | SHL(fogB, 8, 8) | SHL(fogA, 0, 8)); }
-    { Game5D2C0Command *g = dl++; g->w0 = 0xFA00F200; g->w1 = (SHL(primR, 24, 8) | SHL(primG, 16, 8) | SHL(primB, 8, 8) | SHL(0, 0, 8)); }
-    { Game5D2C0Command *g = dl++; g->w0 = 0xFB000000; g->w1 = (SHL(envR, 24, 8) | SHL(envG, 16, 8) | SHL(envB, 8, 8) | SHL(alpha, 0, 8)); }
-    { Game5D2C0Command *g = dl++; g->w0 = 0xDB06000C; g->w1 = matrix; }
-    { Game5D2C0Command *g = dl++; g->w0 = 0xDB060004; g->w1 = (u32)arg1->vertices[gFrameBufferIndex]; }
+    gDPSetFogColor(dl++, fogR, fogG, fogB, fogA);
+    gDPSetPrimColor(dl++, 0xF2, 0, primR, primG, primB, 0);
+    gDPSetEnvColor(dl++, envR, envG, envB, alpha);
+    gSPSegment(dl++, 3, matrix);
+    gSPSegment(dl++, 1, arg1->vertices[gFrameBufferIndex]);
     if (arg1->textures[0]) {
         segment = flat_asset_load(arg1->textures[0], &status, 0x3E, 0);
-        { Game5D2C0Command *g = dl++; g->w0 = 0xDB060018; g->w1 = segment; }
+        gSPSegment(dl++, 6, segment);
     }
     if (arg1->textures[1]) {
         segment = flat_asset_load(arg1->textures[1], &status, 0x3E, 0);
-        { Game5D2C0Command *g = dl++; g->w0 = 0xDB06001C; g->w1 = segment; }
+        gSPSegment(dl++, 7, segment);
     }
     if (arg4 == 0) {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xD9FFFFFF; g->w1 = 0x400; }
+        gSPSetGeometryMode(dl++, G_CULL_BACK);
         for (i = 0; i < arg1->partCount; i++) {
             if (!(arg1->hiddenParts & (1 << i))) {
-                { Game5D2C0Command *g = dl++; g->w0 = 0xDE000000; g->w1 = (u32)arg1->displayLists[i]; }
+                gSPDisplayList(dl++, arg1->displayLists[i]);
             }
         }
     } else {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xD9FFFFFF; g->w1 = 0x200; }
+        gSPSetGeometryMode(dl++, G_CULL_FRONT);
         dl = attachment_draw_reflections(dl, arg1, envR, envG, envB);
     }
-    exceeded = (gDisplayListLimit < (Gfx *)dl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
+    exceeded = (gDisplayListLimit < dl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
     if (exceeded) {
         return original;
     }
@@ -984,7 +979,7 @@ s32 attachment_cycle_texture(ActorAttachment *attachment, Actor *actor) {
 
 s32 attachment_animate_fourth_tile(ActorAttachment *attachment, Actor *actor) {
     AnimationPlayback *object;
-    Game5D2C0Command *commands;
+    Gfx *commands;
     f32 factor;
     u32 index;
     s32 count;
@@ -993,7 +988,7 @@ s32 attachment_animate_fourth_tile(ActorAttachment *attachment, Actor *actor) {
     if (object == 0) {
         return 0;
     }
-    commands = (Game5D2C0Command *)*attachment->displayLists;
+    commands = (Gfx *)*attachment->displayLists;
     if (commands == 0) {
         return 0;
     }
@@ -1013,14 +1008,15 @@ s32 attachment_animate_fourth_tile(ActorAttachment *attachment, Actor *actor) {
     count = 4;
     do {
         count--;
-        while (*(s8 *)&commands[index].w0 != -14) {
+        while (*(s8 *)&commands[index].words.w0 != (s8)G_SETTILESIZE) {
             index++;
         }
         if (count != 0) {
             index++;
         }
     } while (count != 0);
-    commands[index].w0 = (((s32)(25.0f * factor + 2.0f)) & 0xFFF) | 0xF2002000;
+    commands[index].words.w0 = _SHIFTL(G_SETTILESIZE, 24, 8) | _SHIFTL(2, 12, 12) |
+                               _SHIFTL((s32)(25.0f * factor + 2.0f), 0, 12);
     return 0;
 }
 

@@ -106,30 +106,34 @@ void level_after_reflection_queue_noop(void) {
 }
 void view_update_light_scales(s32);
 
-typedef struct Game18A8F0Command {
-    u32 w0;
-    u32 w1;
-} Game18A8F0Command;
-
 #define GAME18A8F0_FIX_INT(x) ((x) >> 16)
 #define GAME18A8F0_FIX_FRAC(x) ((x) & 0xFFFF)
-#define GAME18A8F0_PACK16(hi, lo) (((hi) << 16) | ((lo) & 0xFFFF))
-Game18A8F0Command *view_begin_lighting(Game18A8F0Command *arg0, s32 arg1) {
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB020000; command->w1 = 0; }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x20000; }
+#define GAME18A8F0_PACK16(hi, lo) (((u32)(hi) << 16) | ((lo) & 0xFFFF))
+
+Gfx *view_begin_lighting(Gfx *arg0, s32 arg1) {
+    gSPNumLights(arg0++, 0);
+    gSPSetGeometryMode(arg0++, G_LIGHTING);
     view_update_light_scales((s32)&gViews[arg1].matrices[gFrameBufferIndex]);
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100000; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(gViewLightScales[0]), GAME18A8F0_FIX_INT(gViewLightScales[1])); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100008; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(gViewLightScales[0]), GAME18A8F0_FIX_INT(gViewLightScales[1])); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100004; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(gViewLightScales[2]), 0); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10000C; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(gViewLightScales[2]), 0); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100010; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(gViewLightScales[0]), GAME18A8F0_FIX_FRAC(gViewLightScales[1])); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100018; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(gViewLightScales[0]), GAME18A8F0_FIX_FRAC(gViewLightScales[1])); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100014; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(gViewLightScales[2]), 0); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10001C; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(gViewLightScales[2]), 0); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100020; command->w1 = 0; }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100024; command->w1 = GAME18A8F0_PACK16(gViewLightScales[3], 0); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100028; command->w1 = 0; }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10002C; command->w1 = GAME18A8F0_PACK16(gViewLightScales[3], 0); }
+
+    /* Integer and fractional halves of the three 16.16 light scales go to separate offsets. */
+    gMoveWd(arg0++, 0x10, 0x00,
+            GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(gViewLightScales[0]), GAME18A8F0_FIX_INT(gViewLightScales[1])));
+    gMoveWd(arg0++, 0x10, 0x08,
+            GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(gViewLightScales[0]), GAME18A8F0_FIX_INT(gViewLightScales[1])));
+    gMoveWd(arg0++, 0x10, 0x04, GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(gViewLightScales[2]), 0));
+    gMoveWd(arg0++, 0x10, 0x0C, GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(gViewLightScales[2]), 0));
+
+    gMoveWd(arg0++, 0x10, 0x10,
+            GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(gViewLightScales[0]), GAME18A8F0_FIX_FRAC(gViewLightScales[1])));
+    gMoveWd(arg0++, 0x10, 0x18,
+            GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(gViewLightScales[0]), GAME18A8F0_FIX_FRAC(gViewLightScales[1])));
+    gMoveWd(arg0++, 0x10, 0x14, GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(gViewLightScales[2]), 0));
+    gMoveWd(arg0++, 0x10, 0x1C, GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(gViewLightScales[2]), 0));
+
+    gMoveWd(arg0++, 0x10, 0x20, 0);
+    gMoveWd(arg0++, 0x10, 0x24, GAME18A8F0_PACK16(gViewLightScales[3], 0));
+    gMoveWd(arg0++, 0x10, 0x28, 0);
+    gMoveWd(arg0++, 0x10, 0x2C, GAME18A8F0_PACK16(gViewLightScales[3], 0));
     return arg0;
 }
 /* light_alloc_array reserves 0x60 bytes per light for two frame buffers.

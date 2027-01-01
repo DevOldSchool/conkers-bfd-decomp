@@ -66,20 +66,11 @@ void view_update_tint(s32 viewport) {
 
 
 
-typedef struct TintColorCommand {
-    u32 w0;
-    u32 w1;
-} TintColorCommand;
-
-TintColorCommand *render_set_tint_colors(TintColorCommand *commands, s32 primitiveAlpha, s32 environmentAlpha,
-                                         s32 view) {
-    { TintColorCommand *command = commands++; command->w0 = _SHIFTL(0xFA, 24, 8) | _SHIFTL(0xF2, 8, 8) | _SHIFTL(0, 0,
-        8); command->w1 = _SHIFTL(gViewPrimitiveColors[view][0], 24, 8) | _SHIFTL(gViewPrimitiveColors[view][1],
-        16, 8) | _SHIFTL(gViewPrimitiveColors[view][2], 8, 8) | _SHIFTL(primitiveAlpha, 0, 8); }
-    { TintColorCommand *command = commands++; command->w0 = _SHIFTL(0xFB, 24,
-        8); command->w1 = _SHIFTL(gViewEnvironmentColors[view][0], 24,
-        8) | _SHIFTL(gViewEnvironmentColors[view][1], 16, 8) | _SHIFTL(gViewEnvironmentColors[view][2], 8,
-        8) | _SHIFTL(environmentAlpha, 0, 8); }
+Gfx *render_set_tint_colors(Gfx *commands, s32 primitiveAlpha, s32 environmentAlpha, s32 view) {
+    gDPSetPrimColor(commands++, 0xF2, 0, gViewPrimitiveColors[view][0], gViewPrimitiveColors[view][1],
+                    gViewPrimitiveColors[view][2], primitiveAlpha);
+    gDPSetEnvColor(commands++, gViewEnvironmentColors[view][0], gViewEnvironmentColors[view][1],
+                   gViewEnvironmentColors[view][2], environmentAlpha);
     return commands;
 }
 void *memory_alloc(s32, s32, s32, s32);
