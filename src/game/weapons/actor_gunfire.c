@@ -42,7 +42,7 @@ void actor_gunfire_shoot(Actor *gun, u8 side, f32 initialTicks, u8 skipRider, u8
     Vec3f planeTop;
     const f32 *inputs[3];
     f32 *outputs[3];
-    s32 transform;
+    void *transform;
     Vec3f offset;
 
     // RULE-EXCEPTION: always-false test, the reference compares the u8 side with zero (bltz $v0 at 0x150FB8F0);
@@ -75,7 +75,7 @@ void actor_gunfire_shoot(Actor *gun, u8 side, f32 initialTicks, u8 skipRider, u8
             inputs[1] = &sCenteredGunTargets[side].x;
         }
         inputs[2] = &sCenteredGunPlaneTops[side].x;
-        transform = (s32)&gun->jointMatrices[sCenteredGunJoints[side]];
+        transform = &gun->jointMatrices[sCenteredGunJoints[side]];
     } else {
         offset.x = (13.0f - (1.0f + random_fraction() * 6.0f)) * (side ? -1 : 1);
         offset.y = sOffsetGunTargets[side].y;
@@ -87,7 +87,7 @@ void actor_gunfire_shoot(Actor *gun, u8 side, f32 initialTicks, u8 skipRider, u8
             inputs[1] = &offset.x;
         }
         inputs[2] = &sOffsetGunPlaneTops[side].x;
-        transform = (s32)&gun->jointMatrices[sOffsetGunJoints[side]];
+        transform = &gun->jointMatrices[sOffsetGunJoints[side]];
     }
     outputs[0] = &position.x;
     if (aiming) {

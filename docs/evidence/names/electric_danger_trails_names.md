@@ -18,10 +18,13 @@ mask in the leaf and scales the number of trails by the area.
 
 ## Trail data
 
-[colored_trail_create](../../../src/game/effects/trails/colored_trails.c) copies 0x3C
+`electric_danger_emit_burst` passes a 0x1C-byte
+[TrailEffectParams](../../../include/game_effects.h) and a separate
+`ElectricTrailMotion` to [colored_trail_create](../../../src/game/effects/trails/colored_trails.c).
+[trail_effect_create](../../../src/game/effects/trails/trail_effects.c)
+copies the parameters into the trail header. The wrapper copies 0x3C
 bytes from the motion argument to the trail's data. The velocity
 vector occupies the three floats after width. Gravity and the color,
 geometry, fade, width and callback fields are at the same offsets as
 in `ColoredTrailMotion`. The point callback is -1 and the length
-callback is 0. The spawn view covers only the first 0x18 bytes of
-[TrailEffectParams](../../../include/game_effects.h).
+callback is 0.

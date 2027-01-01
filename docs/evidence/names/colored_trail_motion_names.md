@@ -5,11 +5,14 @@
 These US names await review.
 
 [colored_trail_emit](../../../src/game/effects/particle_spread_and_emission.c) expands
-a 0x74-byte request into a trail header and a 0x3C-byte motion
-packet. [colored_trail_create](../../../src/game/effects/trails/colored_trails.c)
-reserves 0x40 bytes plus any extra payload and copies 0x3C bytes.
-It selects [update, second update and draw slot 8](../../../src/game/effects/trails/trail_effects.c).
-The callback set is 10.
+a 0x74-byte request into a 0x1C-byte [TrailEffectParams](../../../include/game_effects.h)
+and a separate 0x3C-byte motion packet.
+[colored_trail_create](../../../src/game/effects/trails/colored_trails.c)
+selects callback set 10 and passes the parameters to
+[trail_effect_create](../../../src/game/effects/trails/trail_effects.c),
+which copies 0x1C bytes into the trail header. The wrapper selects
+slot 8 for both updates and drawing, reserves 0x40 bytes plus any
+extra payload and copies the motion packet into the trail data.
 
 The motion packet starts with width, a velocity vector and gravity.
 Each 16-byte point keeps its own vertical velocity. The first
@@ -34,10 +37,6 @@ The next four supply the first RGB and its color alpha.
 Offset 0x1F is intensity. Bytes 0x15 and 0x16 are the
 primitive and environment modes. The words at 0x24 and
 0x28 are the set and clear masks for render_set_geometry_mode.
-
-The local spawn prefix is still 0x18 bytes. The generic trail
-constructor copies 0x1C. This rename preserves that discrepancy
-and the original declarations.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

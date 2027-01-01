@@ -120,7 +120,7 @@ void *vehicle_create_mesh(Actor *actor, u8 eventKey, s32 group) {
 }
 void matrix_to_fixed(void *, s32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void guMtxL2F(void *, s32);
+void guMtxL2F(f32 [4][4], Mtx *);
 
 typedef struct VehicleMeshVertex {
     s16 x;
@@ -165,7 +165,7 @@ s32 vehicle_mesh_project_texture(MeshEffect *mesh, s16 viewport) {
         }
     }
     if (gActorMatricesFixed != 0) {
-        guMtxL2F(matrix, (s32)&transforms[1]);
+        guMtxL2F(matrix, (Mtx *)&transforms[1]);
     } else {
         memcpy(matrix, &transforms[1], sizeof(matrix));
     }
@@ -290,10 +290,8 @@ typedef struct DeathFragmentParams {
     s32 unk_7C;
 } DeathFragmentParams;
 
-void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void collision_get_actor_ground(void *, void *);
 f32 random_fraction(void);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void particle_spread_create(s16 *, u8, s32);
 void *model_effect_create_with_params(void *, s32, s32, void *, s32, u8, s32);
 
@@ -306,7 +304,7 @@ void actor_emit_death_model_fragments(Actor *actor, u8 eventKey, s32 group) {
     Vec3f size;
     s32 streamShift;
     s32 countShift;
-    s32 jointMatrix;
+    void *jointMatrix;
 
     effect.yawBase = 0;
     effect.yawRange = 0xFF;
@@ -353,13 +351,13 @@ void actor_emit_death_model_fragments(Actor *actor, u8 eventKey, s32 group) {
     particle_spread_create(&effect.yawBase, eventKey, group);
     if (actor->jointMatrices != NULL && (actor->hiddenViews & 0xF) != 0xF) {
         collision_get_actor_ground(&hit, actor);
-        jointMatrix = (s32)&actor->jointMatrices[1];
+        jointMatrix = &actor->jointMatrices[1];
         {
             f32 unit;
 
-            actor_matrix_decompose(jointMatrix, (s32)&origin.x, (s32)&origin.y, (s32)&origin.z,
-                          (s32)&rotation.x, (s32)&rotation.y, (s32)&rotation.z,
-                          (s32)&size.x, (s32)&size.y, (s32)&size.z);
+            actor_matrix_decompose(jointMatrix, &origin.x, &origin.y, &origin.z,
+                          &rotation.x, &rotation.y, &rotation.z,
+                          &size.x, &size.y, &size.z);
             {
                 f32 speed;
                 f32 gravity;
@@ -403,8 +401,8 @@ void actor_emit_death_model_fragments(Actor *actor, u8 eventKey, s32 group) {
                     random_fraction();
                     gravity = -488.0f * unit;
                     packet.gravity = gravity;
-                    matrix_transform_offset((f32 *)&gDeathFragment27Origin.x, &packet.position.x, jointMatrix);
-                    matrix_transform_offset((f32 *)&gDeathFragment27Target.x, &packet.velocity.x, jointMatrix);
+                    matrix_transform_offset(&gDeathFragment27Origin.x, &packet.position.x, jointMatrix);
+                    matrix_transform_offset(&gDeathFragment27Target.x, &packet.velocity.x, jointMatrix);
                     packet.velocity.x -= packet.position.x;
                     packet.velocity.y -= packet.position.y;
                     packet.velocity.z -= packet.position.z;
@@ -425,8 +423,8 @@ void actor_emit_death_model_fragments(Actor *actor, u8 eventKey, s32 group) {
                     packet.scaleXZ = packet.scaleY = 0.5f;
                     random_fraction();
                     packet.gravity = gravity;
-                    matrix_transform_offset((f32 *)&gDeathFragment28Origin.x, &packet.position.x, jointMatrix);
-                    matrix_transform_offset((f32 *)&gDeathFragment28Targets[random_u32() & 1].x, &packet.velocity.x,
+                    matrix_transform_offset(&gDeathFragment28Origin.x, &packet.position.x, jointMatrix);
+                    matrix_transform_offset(&gDeathFragment28Targets[random_u32() & 1].x, &packet.velocity.x,
                                             jointMatrix);
                     packet.velocity.x -= packet.position.x;
                     packet.velocity.y -= packet.position.y;
@@ -448,9 +446,9 @@ void actor_emit_death_model_fragments(Actor *actor, u8 eventKey, s32 group) {
                             packet.scaleXZ = packet.scaleY = gDeathFragment29Sizes[i];
                             random_fraction();
                             packet.gravity = gravity;
-                            matrix_transform_offset((f32 *)&gDeathFragment29Origins[i].x, &packet.position.x,
+                            matrix_transform_offset(&gDeathFragment29Origins[i].x, &packet.position.x,
                                 jointMatrix);
-                            matrix_transform_offset((f32 *)&gDeathFragment29Targets[i].x, &packet.velocity.x,
+                            matrix_transform_offset(&gDeathFragment29Targets[i].x, &packet.velocity.x,
                                 jointMatrix);
                             packet.velocity.x -= packet.position.x;
                             packet.velocity.y -= packet.position.y;
@@ -466,7 +464,7 @@ void actor_emit_death_model_fragments(Actor *actor, u8 eventKey, s32 group) {
                     }
 
                     packet.modelIndex = 0x2B;
-                    matrix_transform_offset((f32 *)&gDeathFragment2BOrigin.x, &packet.position.x, jointMatrix);
+                    matrix_transform_offset(&gDeathFragment2BOrigin.x, &packet.position.x, jointMatrix);
                     packet.scaleXZ = packet.scaleY = 0.551f;
                     for (j = 0; j != 2; j++) {
                         if (random_u32() & 1) {
@@ -475,7 +473,7 @@ void actor_emit_death_model_fragments(Actor *actor, u8 eventKey, s32 group) {
                             packet.timer = (random_u32() % 36) + 30;
                             random_fraction();
                             packet.gravity = gravity;
-                            matrix_transform_offset((f32 *)&gDeathFragment2BTargets[j].x, &packet.velocity.x,
+                            matrix_transform_offset(&gDeathFragment2BTargets[j].x, &packet.velocity.x,
                                 jointMatrix);
                             packet.velocity.x -= packet.position.x;
                             packet.velocity.y -= packet.position.y;
@@ -502,9 +500,9 @@ void actor_emit_death_model_fragments(Actor *actor, u8 eventKey, s32 group) {
                             packet.scaleXZ = packet.scaleY = gDeathFragment2CSizes[k];
                             random_fraction();
                             packet.gravity = gravity;
-                            matrix_transform_offset((f32 *)&gDeathFragment2COrigins[k].x, &packet.position.x,
+                            matrix_transform_offset(&gDeathFragment2COrigins[k].x, &packet.position.x,
                                 jointMatrix);
-                            matrix_transform_offset((f32 *)&gDeathFragment2CTargets[k].x, &packet.velocity.x,
+                            matrix_transform_offset(&gDeathFragment2CTargets[k].x, &packet.velocity.x,
                                 jointMatrix);
                             packet.velocity.x -= packet.position.x;
                             packet.velocity.y -= packet.position.y;

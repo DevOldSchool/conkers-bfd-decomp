@@ -50,7 +50,6 @@ typedef struct GroundImpactRingParams {
     u8 unk_2E[2];
 } GroundImpactRingParams;
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
 void dust_get_color_at_z(f32, f32 *, f32 *, f32 *);
@@ -79,7 +78,7 @@ void actor_create_ground_impact(Actor *actor, u8 kind, s32 group, u8 eventKey) {
     }
     collision_get_actor_ground(&ground, actor);
     entry = &gGroundImpactTypes[kind];
-    matrix_transform_offset(entry->localOffset, &position.x, (s32)&actor->jointMatrices[entry->joint]);
+    matrix_transform_offset(entry->localOffset, &position.x, &actor->jointMatrices[entry->joint]);
     {
         f32 probe[3];
 

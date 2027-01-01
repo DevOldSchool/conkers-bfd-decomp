@@ -803,7 +803,6 @@ typedef struct MissileExhaustBurst {
     f32 extra;
 } MissileExhaustBurst;
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void sprite_effect_emit(MissileExhaustBurst *, u8, u8, s32);
 
 void missile_exhaust_update(TimedEffect *object) {
@@ -826,7 +825,7 @@ void missile_exhaust_update(TimedEffect *object) {
         if (state->pending > 1.0f) {
             angle = (state->actor->moveAngle >> 8) - 0x40;
             matrix_transform_offset(&state->offsetX, &position.x,
-                         (s32)&state->actor->jointMatrices[state->jointIndex]);
+                         &state->actor->jointMatrices[state->jointIndex]);
             packet.countBase = (s32) state->pending;
             packet.countRange = 0;
             state->pending -= (f32) packet.countBase;
@@ -933,8 +932,6 @@ typedef struct MissileJointRequest {
     f32 offset[3];
 } MissileJointRequest;
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
-
 s32 missile_get_trail_point(MissileJointRequest *request, f32 *position) {
     f32 (*jointMatrices)[4][4];
     Actor *actor;
@@ -947,7 +944,7 @@ s32 missile_get_trail_point(MissileJointRequest *request, f32 *position) {
     if ((actor->hiddenViews & 0xF) == 0xF) {
         return 0;
     }
-    matrix_transform_offset(request->offset, position, (s32)jointMatrices + (request->jointIndex << 6));
+    matrix_transform_offset(request->offset, position, jointMatrices[request->jointIndex]);
     return 1;
 }
 void missile_smoke_trail_detach(TrailEffect *trail) {

@@ -270,7 +270,6 @@ typedef struct ActorMark8State {
     f32 interpolation;
 } ActorMark8State;
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
 u8 liquid_get_level_kind(void);
 
 s32 actor_state_create_mark_8(ActorStateEffect *effect) {
@@ -284,7 +283,7 @@ s32 actor_state_create_mark_8(ActorStateEffect *effect) {
         Vec3f anchor = gActorStateMark8Anchor;
 
         matrix_transform_offset(&anchor.x, &position.x,
-                      (s32)actor->jointMatrices);
+                      actor->jointMatrices);
     } else {
         position.x = actor->x_position;
         position.y = actor->y_position;

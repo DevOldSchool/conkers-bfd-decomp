@@ -608,8 +608,6 @@ typedef struct HoltenRopePair {
     f32 secondaryOffset[3];
 } HoltenRopePair;
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
-
 s32 holten_rope_resolve_joint_end(HoltenRopeEffect *rope, HoltenRopePair *pair, f32 *position, u8 first) {
     f32 *input;
     Actor *primary;
@@ -632,8 +630,8 @@ s32 holten_rope_resolve_joint_end(HoltenRopeEffect *rope, HoltenRopePair *pair, 
         input = pair->secondaryOffset;
     }
     matrix_transform_offset(input, position,
-                  first ? (s32)&primary->jointMatrices[pair->primaryJoint]
-                       : (s32)&secondary->jointMatrices[pair->secondaryJoint]);
+                  first ? &primary->jointMatrices[pair->primaryJoint]
+                       : &secondary->jointMatrices[pair->secondaryJoint]);
     return 1;
 }
 

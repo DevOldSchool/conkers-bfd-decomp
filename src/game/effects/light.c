@@ -342,7 +342,6 @@ LightEffect *light_effect_create_at_joint(Actor *actor, u8 joint, const void *ar
     }
     return v0;
 }
-void matrix_transform_offset(const f32 *, f32 *, s32);
 
 u8 light_effect_follow_joint(LightEffect *effect) {
     u8 result;
@@ -363,7 +362,7 @@ u8 light_effect_follow_joint(LightEffect *effect) {
         f32 transformed[3];
 
         matrix_transform_offset(&slot->offset.x, transformed,
-                       (s32)&entity->jointMatrices[slot->joint]);
+                       &entity->jointMatrices[slot->joint]);
         effect->light->position[0] = (s16)(s32)transformed[0];
         effect->light->position[1] = (s16)(s32)transformed[1];
         effect->light->position[2] = (s16)(s32)transformed[2];
@@ -468,7 +467,7 @@ s32 light_effect_follow_ray(LightEffect *effect) {
             inputs[1] = &payload->end.x;
             outputs[0] = &second.x;
             outputs[1] = &first.x;
-            matrix_transform_offsets(inputs, outputs, (s32)&entity->jointMatrices[payload->joint], 2);
+            matrix_transform_offsets(inputs, outputs, &entity->jointMatrices[payload->joint], 2);
         }
         first.x -= second.x;
         first.y -= second.y;

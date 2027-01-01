@@ -93,7 +93,6 @@ s32 actor_liquid_stream_create(Actor *owner, Vec3f *jointOffset, u8 joint,
 }
 struct StreamDropTriangle;
 f32 random_fraction(void);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 vector_is_in_world(f32 *);
 s32 collision_find_ground_with_actors(f32 *, u16, f32, void *);
 void *actor_stream_drop_create(Vec3f *, Vec3f *, f32, s32, u8,
@@ -120,7 +119,7 @@ void actor_liquid_stream_update(u8 *effect) {
         jointMatrices = owner->jointMatrices;
         if (jointMatrices != NULL) {
             matrix_transform_offset(&payload->jointOffset.x, &position.x,
-                                    (s32)((u8 *)jointMatrices + payload->matrixOffset));
+                                    (u8 *)jointMatrices + payload->matrixOffset);
             if (payload->groundThreshold > 0.0f) {
                 if (vector_is_in_world(&position.x) == 0) {
                     height = -9500.0f;

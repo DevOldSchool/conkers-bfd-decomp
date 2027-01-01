@@ -185,7 +185,6 @@ s32 quad_effect_update_fade_out(QuadEffect *effect) {
     return 1;
 }
 void *memcpy(void *, const void *, u32);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 
 void *blood_drip_create(void *arg0, s32 arg1, u8 arg2, s32 group) {
     void *temp_v0;
@@ -215,7 +214,7 @@ void *blood_drip_create(void *arg0, s32 arg1, u8 arg2, s32 group) {
         if ((jointMatrices != 0) && ((actor->hiddenViews & 0xF) != 0xF)) {
             matrix_transform_offset(&sp24->offset.x,
                           &sp24->previous.x,
-                          (s32)jointMatrices[sp24->joint]);
+                          jointMatrices[sp24->joint]);
         } else {
             sp24->flags = flags | 8;
         }
@@ -235,7 +234,7 @@ void blood_drip_update(BloodDripEffect *drip) {
     u8 dead;
     u8 flags;
     f32 position[3];
-    s32 target;
+    void *target;
     f32 (*bones)[4][4];
     f32 deltaZ;
     f32 deltaY;
@@ -270,10 +269,10 @@ void blood_drip_update(BloodDripEffect *drip) {
                 drip->flags = flags | 8;
                 return;
             }
-            target = (s32)bones[drip->joint];
+            target = bones[drip->joint];
         } else if (!(flags & 0x10)) {
             index = gFrameBufferIndex ? 0 : 1;
-            target = drip->unk_10[index];
+            target = (void *)drip->unk_10[index];
         } else {
             return;
         }
@@ -616,7 +615,7 @@ extern BloodSprayCallback gBloodSprayUpdateCallbacks[];
 extern BloodSprayShape gBloodSprayEmitCallbacks[];
 extern BloodSprayScale gBloodSprayPowerCallbacks[];
 extern BloodSprayCallback gBloodSprayActiveCallbacks[];
-void blood_spray_transform_points(s32, const Vec3f *, const Vec3f *, Vec3f *, Vec3f *);
+void blood_spray_transform_points(void *, const Vec3f *, const Vec3f *, Vec3f *, Vec3f *);
 
 void blood_spray_update(void *effect) {
     BloodSpray *spray = effect;
@@ -634,7 +633,7 @@ void blood_spray_update(void *effect) {
                 spray->cycleTimer -= gFrameTicks;
                 if (spray->cycleTimer < -spray->offTime) {
                     spray->cycleTimer = spray->onTime;
-                    blood_spray_transform_points((s32)bone, &spray->startOffset, &spray->endOffset,
+                    blood_spray_transform_points(bone, &spray->startOffset, &spray->endOffset,
                         &spray->startPoint, &spray->endPoint);
                     if ((spray->cycleCallback != -1) &&
                          (gBloodSprayUpdateCallbacks[spray->cycleCallback](spray) == 0)) {
@@ -675,7 +674,7 @@ void blood_spray_update(void *effect) {
                         ageStep = age * inv;
                         pos1 = spray->startPoint;
                         pos2 = spray->endPoint;
-                        blood_spray_transform_points((s32)bone, &spray->startOffset, &spray->endOffset,
+                        blood_spray_transform_points(bone, &spray->startOffset, &spray->endOffset,
                             &target1, &target2);
                         dx = target1.x - spray->startPoint.x;
                         dy = target1.y - spray->startPoint.y;
@@ -775,7 +774,7 @@ void blood_spray_call_free(BloodSprayEffect *spray) {
     callbacks[callbackSet](spray);
 }
 
-void blood_spray_transform_points(s32 matrix, const Vec3f *startOffset, const Vec3f *endOffset,
+void blood_spray_transform_points(void *matrix, const Vec3f *startOffset, const Vec3f *endOffset,
                                   Vec3f *start, Vec3f *end) {
     const f32 *inputs[2];
     f32 *outputs[2];
@@ -1946,7 +1945,6 @@ void blood_spray_get_drop(
     *argB = (random_u32() % 156U) + 0x64;
     *argC = (random_fraction() * 35.0f) + 40.0f;
 }
-void matrix_transform_offset(const f32 *, f32 *, s32);
 
 /*
  * Descriptive role: actor_transform_effect_profile_offset.
@@ -1965,7 +1963,7 @@ s32 actor_transform_effect_profile_offset(Actor *actor, s32 effectProfileIndex, 
     if ((actor->hiddenViews & 0xF) == 0xF) {
         return 0;
     }
-    matrix_transform_offset(gFragmentProfiles[effectProfileIndex].offset, outPosition, (s32)&actorMatrices[12]);
+    matrix_transform_offset(gFragmentProfiles[effectProfileIndex].offset, outPosition, &actorMatrices[12]);
     return 1;
 }
 void *blood_spray_create(void *, s32);
@@ -2118,7 +2116,6 @@ typedef struct {
     s16 fadeTime, fadeRate;
     u8 unk_76[6];
 } ThrownHeadParams;
-void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *actor_find_attachment(void *, s32, s32);
 void *model_effect_create_with_params(void *, s32, s32, s32, s32, u8, s32);
@@ -2130,9 +2127,9 @@ void actor_throw_head(Actor *parent, f32 *position, s32 profile, void *ground, u
     Vec3f first;
     Vec3f second;
 
-    actor_matrix_decompose((s32)&parent->jointMatrices[0xC], (s32)&first.x, (s32)&first.y, (s32)&first.z,
-                  (s32)&angles.x, (s32)&angles.y, (s32)&angles.z, (s32)&second.x,
-                  (s32)&second.y, (s32)&second.z);
+    actor_matrix_decompose(&parent->jointMatrices[0xC], &first.x, &first.y, &first.z,
+                  &angles.x, &angles.y, &angles.z, &second.x,
+                  &second.y, &second.z);
     burst.scale.x = 1.0f;
     burst.groundOffset = 20.0f;
     burst.bounce = 0.56100005f;
@@ -2379,7 +2376,6 @@ typedef struct HeadPartParams {
     s32 soundHandle;
 } HeadPartParams;
 
-void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void *model_effect_create(void *, s32, s32, s32, u8, s32);
 void *model_effect_create_with_params(void *, s32, s32, s32, s32, u8, s32);
 
@@ -2461,9 +2457,9 @@ void head_burst_create_profile_3_5_6(Actor *owner, f32 *origin, u8 addExtra, voi
         u32 yaw;
         u32 pitch;
 
-        actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
-                      (s32)&position.x, (s32)&position.y, (s32)&position.z,
-                      (s32)&second[0], (s32)&second[1], (s32)&second[2]);
+        actor_matrix_decompose(&owner->jointMatrices[0xC], &first[0], &first[1], &first[2],
+                      &position.x, &position.y, &position.z,
+                      &second[0], &second[1], &second[2]);
         packet.groundOffset = 1.0f;
         packet.bounce = 0.64900005f;
         packet.xzScale = packet.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
@@ -2493,7 +2489,7 @@ void head_burst_create_profile_3_5_6(Actor *owner, f32 *origin, u8 addExtra, voi
             if (!(gSoldierHeadPartMasks[index] & bit)) {
                 packet.modelIndex = gSoldierHeadFlyingModels[j];
                 matrix_transform_offset(&gSoldierHeadPartOffsets[j].x, &packet.position.x,
-                                        (s32)&owner->jointMatrices[0xC]);
+                                        &owner->jointMatrices[0xC]);
                 yaw = random_u32();
                 pitch = random_u32();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), random_fraction() * 6.12f + 3.0f,
@@ -2534,7 +2530,7 @@ void head_burst_create_profile_3_5_6(Actor *owner, f32 *origin, u8 addExtra, voi
         spray.matrixCallback = 2;
         spray.groundCallback = 0xB;
         spray.modelIndex = 0x48;
-        matrix_transform_offset(&gSoldierHeadExtraOffset.x, &spray.position.x, (s32)&owner->jointMatrices[0xC]);
+        matrix_transform_offset(&gSoldierHeadExtraOffset.x, &spray.position.x, &owner->jointMatrices[0xC]);
         yaw = random_u32();
         pitch = random_u32();
         math_spherical_to_vector((u8)yaw, (s16)(pitch % 16U - 0x3C), random_fraction() * 7.1499996f + 10.889999f,
@@ -2683,9 +2679,9 @@ void head_burst_create_profile_2_15(Actor *owner, f32 *origin, f32 scaleFactor, 
         u8 j;
         u8 bit;
 
-        actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
-                      (s32)&position.x, (s32)&position.y, (s32)&position.z,
-                      (s32)&second[0], (s32)&second[1], (s32)&second[2]);
+        actor_matrix_decompose(&owner->jointMatrices[0xC], &first[0], &first[1], &first[2],
+                      &position.x, &position.y, &position.z,
+                      &second[0], &second[1], &second[2]);
         packet.groundOffset = 1.0f;
         packet.bounce = 0.64900005f;
         packet.xzScale = packet.yScale = (owner->xz_scale + owner->y_scale) * 0.5f * scaleFactor;
@@ -2715,7 +2711,7 @@ void head_burst_create_profile_2_15(Actor *owner, f32 *origin, f32 scaleFactor, 
             if (!(gTedizHeadPartMasks[index] & bit)) {
                 packet.modelIndex = gTedizHeadFlyingModels[j];
                 matrix_transform_offset(&gTedizHeadPartOffsets[j].x, &packet.position.x,
-                                        (s32)&owner->jointMatrices[0xC]);
+                                        &owner->jointMatrices[0xC]);
                 math_spherical_to_vector(random_u32() & 0xFF, random_u32() % 35U - 0x54, random_fraction() * 6.12f + 3.0f,
                               &packet.velocity);
                 packet.rotationSpeed.x = random_fraction() * 30.746002f + -15.373001f;
@@ -2805,9 +2801,9 @@ void head_burst_create_profile_1_12_13(Actor *owner, f32 *origin, void *ground, 
         u8 j;
         u8 bit;
 
-        actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
-                      (s32)&position.x, (s32)&position.y, (s32)&position.z,
-                      (s32)&second[0], (s32)&second[1], (s32)&second[2]);
+        actor_matrix_decompose(&owner->jointMatrices[0xC], &first[0], &first[1], &first[2],
+                      &position.x, &position.y, &position.z,
+                      &second[0], &second[1], &second[2]);
         packet.groundOffset = 1.0f;
         packet.bounce = 0.64900005f;
         packet.xzScale = packet.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
@@ -2837,7 +2833,7 @@ void head_burst_create_profile_1_12_13(Actor *owner, f32 *origin, void *ground, 
             if (!(gWeaselRockHeadPartMasks[index] & bit)) {
                 packet.modelIndex = gWeaselRockHeadFlyingModels[j];
                 matrix_transform_offset(&gWeaselRockHeadPartOffsets[j].x, &packet.position.x,
-                                        (s32)&owner->jointMatrices[0xC]);
+                                        &owner->jointMatrices[0xC]);
                 yaw = random_u32();
                 pitch = random_u32();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), random_fraction() * 6.12f + 3.0f,
@@ -3121,9 +3117,9 @@ void head_burst_create_profile_0_7(Actor *owner, f32 *origin, void *ground, u8 e
         u8 j;
         u8 bit;
 
-        actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
-                      (s32)&position.x, (s32)&position.y, (s32)&position.z,
-                      (s32)&second[0], (s32)&second[1], (s32)&second[2]);
+        actor_matrix_decompose(&owner->jointMatrices[0xC], &first[0], &first[1], &first[2],
+                      &position.x, &position.y, &position.z,
+                      &second[0], &second[1], &second[2]);
         packet.groundOffset = 1.0f;
         packet.bounce = 0.64900005f;
         packet.xzScale = packet.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
@@ -3153,7 +3149,7 @@ void head_burst_create_profile_0_7(Actor *owner, f32 *origin, void *ground, u8 e
             if (!(gConkerHeadPartMasks[index] & bit)) {
                 packet.modelIndex = gConkerHeadFlyingModels[j];
                 matrix_transform_offset(&gConkerHeadPartOffsets[j].x, &packet.position.x,
-                                        (s32)&owner->jointMatrices[0xC]);
+                                        &owner->jointMatrices[0xC]);
                 yaw = random_u32();
                 pitch = random_u32();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), random_fraction() * 6.12f + 3.0f,
@@ -3245,9 +3241,9 @@ void head_burst_create_profile_8_9(Actor *owner, f32 *origin, u8 darkSuit, void 
         u8 j;
         u8 bit;
 
-        actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
-                      (s32)&position.x, (s32)&position.y, (s32)&position.z,
-                      (s32)&second[0], (s32)&second[1], (s32)&second[2]);
+        actor_matrix_decompose(&owner->jointMatrices[0xC], &first[0], &first[1], &first[2],
+                      &position.x, &position.y, &position.z,
+                      &second[0], &second[1], &second[2]);
         packet.groundOffset = 1.0f;
         packet.bounce = 0.64900005f;
         packet.xzScale = packet.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
@@ -3277,7 +3273,7 @@ void head_burst_create_profile_8_9(Actor *owner, f32 *origin, u8 darkSuit, void 
             if (!(gZombieHeadPartMasks[index] & bit)) {
                 packet.modelIndex = gZombieHeadFlyingModels[darkSuit][j];
                 matrix_transform_offset(&gZombieHeadPartOffsets[darkSuit][j].x, &packet.position.x,
-                                        (s32)&owner->jointMatrices[0xC]);
+                                        &owner->jointMatrices[0xC]);
                 yaw = random_u32();
                 pitch = random_u32();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), random_fraction() * 6.12f + 3.0f,
@@ -3377,9 +3373,9 @@ void head_burst_create_profile_16(Actor *owner, f32 *origin, void *ground, u8 ev
     if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
-                  (s32)&rotation.x, (s32)&rotation.y, (s32)&rotation.z,
-                  (s32)&second[0], (s32)&second[1], (s32)&second[2]);
+    actor_matrix_decompose(&owner->jointMatrices[0xC], &first[0], &first[1], &first[2],
+                  &rotation.x, &rotation.y, &rotation.z,
+                  &second[0], &second[1], &second[2]);
     drop.groundOffset = 1.0f;
     drop.bounce = 0.64900005f;
     drop.xzScale = drop.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
@@ -3410,7 +3406,7 @@ void head_burst_create_profile_16(Actor *owner, f32 *origin, void *ground, u8 ev
             u32 random;
 
             drop.modelIndex = gGreggHeadFlyingModels[i];
-            matrix_transform_offset(gGreggHeadPartOffsets[i], &drop.position.x, (s32)&owner->jointMatrices[0xC]);
+            matrix_transform_offset(gGreggHeadPartOffsets[i], &drop.position.x, &owner->jointMatrices[0xC]);
             yaw = random_u32();
             pitch = random_u32();
             math_spherical_to_vector((u8)yaw, (pitch % 35U) - 0x54, (random_fraction() * 6.12f) + 3.0f, &drop.velocity);

@@ -84,7 +84,7 @@ s32 actor_fire_side_bullet(Actor *actor, u8 side, u8 eventKey, s32 group) {
         inputs[1] = &gSideBulletAimOffsets[side].x;
         outputs[0] = &position.x;
         outputs[1] = &direction.x;
-        matrix_transform_offsets(inputs, outputs, (s32)&actor->jointMatrices[gSideBulletJoints[side]], 2);
+        matrix_transform_offsets(inputs, outputs, &actor->jointMatrices[gSideBulletJoints[side]], 2);
     }
     direction.x -= position.x;
     direction.y -= position.y;
@@ -178,7 +178,7 @@ void actor_start_effect_dual_lights(Actor *actor) {
                   0xFF, 0xFF, 0, -1, 0, 0, 0xFF, 1);
 }
 
-void colored_trail_emit(ColoredTrailEmission *, u8, s32, void *);
+void colored_trail_emit(ColoredTrailEmission *, u8, s32);
 
 void lightning_beam_emit_trails(void *position) {
     ColoredTrailEmission packet;
@@ -235,7 +235,7 @@ void lightning_beam_emit_trails(void *position) {
     packet.lengthCallback = 0;
     packet.unk_72 = -1;
     packet.unk_73 = -1;
-    colored_trail_emit(&packet, 0xFF, 1, position);
+    colored_trail_emit(&packet, 0xFF, 1);
 }
 /* Payload of the sprites that actor_create_glow makes; it begins like an EffectOwner. */
 typedef struct ActorGlowLink {
@@ -573,7 +573,7 @@ void actor_create_side_muzzle_flash(Actor *actor, u8 side, u8 row, u8 eventKey, 
 
         inputs[0] = &gSideFlashMuzzleOffsets[variant][row][side].x;
         outputs[0] = position;
-        matrix_transform_offsets(inputs, outputs, (s32)&actor->jointMatrices[gSideFlashJoints[variant][side]], 1);
+        matrix_transform_offsets(inputs, outputs, &actor->jointMatrices[gSideFlashJoints[variant][side]], 1);
     }
     {
         LightSettings light;

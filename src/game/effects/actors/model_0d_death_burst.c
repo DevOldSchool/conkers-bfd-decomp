@@ -30,7 +30,6 @@ typedef struct Model0DTrailBurst {
 
 void actor_death_model_0d_emit_debris(f32 *, f32 *, f32 *, f32 *, u8, s32);
 void actor_death_model_0d_create_sprite(Vec3f *, f32 *, f32 *, u8, s32);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void collision_get_actor_ground(void *, void *);
 s32 collision_find_ground(Vec3f *, u16, f32, void *);
 void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
@@ -69,9 +68,10 @@ void actor_death_model_0d_burst(Actor *actor, u8 eventKey, s32 group) {
         return;
     }
     if (actor->jointMatrices != NULL) {
+        // RULE-EXCEPTION: cast, the first call needs the matrix load in $v0.
         matrix_get_position((void *)(s32)actor->jointMatrices, 4, &targets[0].x);
-        matrix_get_position((void *)(s32)actor->jointMatrices, 5, &targets[1].x);
-        matrix_get_position((void *)(s32)actor->jointMatrices, 0, &origin.x);
+        matrix_get_position(actor->jointMatrices, 5, &targets[1].x);
+        matrix_get_position(actor->jointMatrices, 0, &origin.x);
     } else {
         origin.x = actor->x_position;
         origin.y = actor->y_position;
@@ -88,10 +88,10 @@ void actor_death_model_0d_burst(Actor *actor, u8 eventKey, s32 group) {
     offsetX = actor->xz_velocity * sinA;
     offsetZ = actor->xz_velocity * cosA;
     {
-        s32 matrix;
+        void *matrix;
 
         if (actor->jointMatrices != NULL) {
-            matrix = (s32)&actor->jointMatrices[2];
+            matrix = &actor->jointMatrices[2];
             matrix_transform_offset(&gModel0DDeathCenterOffset.x, &pos.x, matrix);
             matrix_transform_offset(&gModel0DDeathHeightOffset.x, &heightPoint.x, matrix);
             matrix_transform_offset(&gModel0DDeathRadiusOffset.x, &radiusPoint.x, matrix);

@@ -767,7 +767,6 @@ void event_explode_zones_76_77(u8 eventKey, s32 group) {
     }
 }
 f32 random_fraction(void);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void arc_run_line_callback(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
 
 void actor_emit_edge_trails(Actor *actor, u8 eventKey, s32 arg2) {
@@ -787,11 +786,11 @@ void actor_emit_edge_trails(Actor *actor, u8 eventKey, s32 arg2) {
     if (actor != 0) {
         if (actor->jointMatrices != 0) {
             for (i = 0; i < 4; i++) {
-                matrix_transform_offset((f32 *)&gEdgeTrailCorners[i * 3], &corners[i * 3], (s32)actor->jointMatrices);
-                matrix_transform_offset((f32 *)&gEdgeTrailDirectionStarts[i * 3], &directionStarts[i * 3],
-                                        (s32)actor->jointMatrices);
-                matrix_transform_offset((f32 *)&gEdgeTrailDirectionEnds[i * 3], &directionEnds[i * 3],
-                                        (s32)actor->jointMatrices);
+                matrix_transform_offset(&gEdgeTrailCorners[i * 3], &corners[i * 3], actor->jointMatrices);
+                matrix_transform_offset(&gEdgeTrailDirectionStarts[i * 3], &directionStarts[i * 3],
+                                        actor->jointMatrices);
+                matrix_transform_offset(&gEdgeTrailDirectionEnds[i * 3], &directionEnds[i * 3],
+                                        actor->jointMatrices);
             }
             direction0[0] = directionEnds[6] - directionStarts[6];
             direction0[1] = directionEnds[7] - directionStarts[7];

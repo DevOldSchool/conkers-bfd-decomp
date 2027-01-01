@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_functions.h"
 #include "globals.h"
 
 /*
@@ -12,8 +13,6 @@ typedef struct {
 
 s32 experiment_get_ground_effect_point(GroundSparkPoint *, Actor *, u8);
 void spark_burst_create(GroundSparkPoint *, u8, s32);
-
-void matrix_transform_offset(const f32 *, f32 *, s32);
 
 const f32 gExperimentGroundSparkOffset[3] = { 0.0f, -45.0f, 0.0f };
 
@@ -43,7 +42,7 @@ s32 experiment_get_ground_effect_point(GroundSparkPoint *out, Actor *actor, u8 e
         return 0;
     }
     matrix_transform_offset(gExperimentGroundSparkOffset, (f32 *)out,
-                  (s32)&actor->jointMatrices[joint]);
+                  &actor->jointMatrices[joint]);
     return 1;
 }
 

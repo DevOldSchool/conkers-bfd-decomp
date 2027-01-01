@@ -313,15 +313,13 @@ s32 shot_impact_model_swing(u8 *model) {
     }
     return 1;
 }
-/* Call context: matrix_transform_offset: unique active project prototype */
-void matrix_transform_offset(const f32 *, f32 *, s32);
 
 void gun_get_joint_position(Actor *actor, Vec3f *position, const f32 *offset, u8 joint, f32 height) {
     f32 (*jointMatrices)[4][4];
 
     jointMatrices = actor->jointMatrices;
     if (jointMatrices != NULL) {
-        matrix_transform_offset(offset, &position->x, (s32)jointMatrices[joint]);
+        matrix_transform_offset(offset, &position->x, jointMatrices[joint]);
         return;
     }
     position->x = actor->x_position;
@@ -426,38 +424,37 @@ void explosion_hit_actors_once(Vec3f *position, void *direction, s32 attackOwner
     area_attack_apply(position->x, position->y, position->z, attackFlags,
                   (attackOwner - (s32)gActors) / 0x32C, angle, 0, 0);
 }
-void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 random_fraction(void);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-void shell_casing_create(void *arg0, Vec3f *arg1, s32 arg2, Actor *owner,
-                   f32 arg4, s32 arg5, s32 group) {
+void shell_casing_create(void *position, Vec3f *direction, void *matrix, Actor *owner,
+                         f32 scale, s32 eventKey, s32 group) {
     f32 random;
     ShotModelParams packet;
     f32 speed;
 
     {
-    f32 first[3];
-    f32 second[3];
-    actor_matrix_decompose(arg2, (s32)&first[0], (s32)&first[1], (s32)&first[2],
-                  (s32)&packet.rotation.x, (s32)&packet.rotation.y,
-                  (s32)&packet.rotation.z, (s32)&second[0],
-                  (s32)&second[1], (s32)&second[2]);
-    packet.rotation.x += 180.0f;
+        f32 translation[3];
+        f32 matrixScale[3];
+
+        actor_matrix_decompose(matrix, &translation[0], &translation[1], &translation[2],
+                               &packet.rotation.x, &packet.rotation.y, &packet.rotation.z,
+                               &matrixScale[0], &matrixScale[1], &matrixScale[2]);
+        packet.rotation.x += 180.0f;
     }
     random = random_fraction();
     packet.unk_00 = 1.0f;
     packet.unk_04 = 1.0f;
-    packet.unk_0C = 0.042000003f * arg4;
+    packet.unk_0C = 0.042000003f * scale;
     packet.unk_08 = packet.unk_0C;
     packet.scale[0] = 1.0f;
     packet.scale[1] = 1.0f;
     packet.scale[2] = 1.0f;
-    packet.position = *(Vec3i *)arg0;
+    packet.position = *(Vec3i *)position;
     speed = ((random * 105.0f) + 199.0f) * 0.001f;
-    packet.velocity[0] = arg1->x * speed;
-    packet.velocity[1] = arg1->y * speed;
-    packet.velocity[2] = arg1->z * speed;
+    packet.velocity[0] = direction->x * speed;
+    packet.velocity[1] = direction->y * speed;
+    packet.velocity[2] = direction->z * speed;
     packet.rotationSpeed.x = ((random_fraction() * 6378.0f) + -3189.0f) * 0.001f;
     packet.rotationSpeed.y = 0.0f;
     packet.rotationSpeed.z = ((random_fraction() * 6378.0f) + -3189.0f) * 0.001f;
@@ -481,7 +478,7 @@ void shell_casing_create(void *arg0, Vec3f *arg1, s32 arg2, Actor *owner,
     packet.actorKey = owner->unique_id;
     packet.fadeTime = 6;
     packet.fadeRate = 0x2A;
-    model_effect_create((ModelEffectParams *)&packet, 3, 0xFF, 0, ((u8 *)&arg5)[3], group);
+    model_effect_create((ModelEffectParams *)&packet, 3, 0xFF, 0, ((u8 *)&eventKey)[3], group);
 }
 
 void gun_smoke_stop(Actor *owner) {
@@ -926,13 +923,12 @@ void cutscene_create_explosion_flash(f32 *position, u8 eventKey, s32 group) {
     model_effect_create_expanding(position, (lifetimeRoll * 4.0f) + 12.0f, 1.6409999f,
                   (f32)alpha, 0.0f, eventKey, group);
 }
-void shell_casing_create(void *, Vec3f *, s32, Actor *, f32, s32, s32);
 
 void shell_casing_create_at_joint(Actor *owner, const Vec3f *start, const Vec3f *end, u8 joint,
                                   f32 scale, u8 eventKey, s32 group) {
     Vec3f position;
     Vec3f direction;
-    s32 matrix;
+    void *matrix;
 
     {
         const f32 *offsets[2];
@@ -941,7 +937,7 @@ void shell_casing_create_at_joint(Actor *owner, const Vec3f *start, const Vec3f 
         if (owner->jointMatrices == NULL || (owner->hiddenViews & 0xF) == 0xF) {
             return;
         }
-        matrix = (s32)owner->jointMatrices[joint];
+        matrix = owner->jointMatrices[joint];
         offsets[0] = &start->x;
         offsets[1] = &end->x;
         positions[0] = &position.x;
@@ -1016,7 +1012,7 @@ void gun_get_muzzle_and_aim(Actor *shooter, Vec3f *muzzle, Vec3f *direction, Vec
     if (shooter->jointMatrices != NULL) {
         output = &muzzle->x;
         input = (const f32 *)offset;
-        matrix_transform_offsets(&input, &output, (s32)&shooter->jointMatrices[joint], 1);
+        matrix_transform_offsets(&input, &output, &shooter->jointMatrices[joint], 1);
     } else {
         f32 x;
 

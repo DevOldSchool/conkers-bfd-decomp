@@ -224,7 +224,6 @@ void character_fire_burst(ParticleListEffect *parent) {
     *payload = payload[3] + (payload[4] * random_fraction());
     character_fire_emit(parent);
 }
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void *rising_beam_create(Vec3f *, f32 *, s16, u8, Vec3f *, f32, f32, f32,
                     u8, u8, u8, s32, u8, s16, s16, s32, u8, s32);
 void *listed_particle_create(void *, void *, s32, u8, s32);
@@ -270,8 +269,8 @@ void character_fire_emit(void *parent) {
                             random_u32() % (u16)gEmissionPointCounts[setIndex];
                     sizes[0] = state->record.width + state->record.widthRange * random_fraction();
                     sizes[1] = state->record.height + state->record.heightRange * random_fraction();
-                    matrix_transform_offset(&entry->offset.x, (f32 *)&position,
-                                            (s32)&source->jointMatrices[entry->joint]);
+                    matrix_transform_offset(&entry->offset.x, &position.x,
+                                            &source->jointMatrices[entry->joint]);
                     effect = rising_beam_create(&position, sizes, -1,
                         state->record.alpha + random_u32() % (u32)(state->record.alphaRange + 1),
                         &gVectorZero, 0.0f, 1.0f, state->record.tipBlend,

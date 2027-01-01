@@ -50,7 +50,6 @@ f32 random_fraction(void);
 s32 actor_animation_is_blending(void *);
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 void twin_gun_muzzle_flash_create(s32, u8, s32, s16, u8, s32);
-void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void actor_use_round(void *);
 void gun_project_view_aim(Actor *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *,
                           Vec3f **, Vec3f **, Vec3f *);
@@ -70,8 +69,8 @@ void *twin_gun_fire(Actor *owner, u8 hand, u8 aimFromGun, void *attachment, s16 
     Vec3f pitchAxis;
     Vec3f casingPosition;
     Vec3f ejection;
-    s32 jointMatrix;
-    s32 jointMatrices;
+    void *jointMatrix;
+    u8 *jointMatrices;
     Vec3f *aimOrigin;
     Vec3f *aimDirection;
     Vec3f tiltedAxis;
@@ -89,8 +88,8 @@ void *twin_gun_fire(Actor *owner, u8 hand, u8 aimFromGun, void *attachment, s16 
     if (!aimFromGun) {
         actor_get_aim_vectors(owner, &direction, &pitchAxis, &tiltedAxis, 0.81100005f);
     }
-    jointMatrices = (s32)owner->jointMatrices;
-    if (jointMatrices != 0) {
+    jointMatrices = (u8 *)owner->jointMatrices;
+    if (jointMatrices != NULL) {
         const f32 *inputs[5];
         f32 *outputs[5];
 
@@ -192,12 +191,11 @@ void gun_smoke_get_left_hand_position(Actor *actor, s16 attachment, Vec3f *outPo
 void gun_smoke_get_right_hand_position(Actor *actor, s16 attachment, Vec3f *outPosition) {
     twin_gun_get_muzzle_position(actor, outPosition, 1);
 }
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
 /* The byte offsets select joint 9 for the left hand and joint 4 for the right. */
 void twin_gun_get_muzzle_position(Actor *actor, Vec3f *outPosition, u8 hand) {
-    s32 matrixAddress = (s32)actor->jointMatrices + gTwinGunJointOffsets[hand];
+    void *matrixAddress = (u8 *)actor->jointMatrices + gTwinGunJointOffsets[hand];
 
     matrix_transform_offset(&gTwinGunMuzzleOffsets[hand].x, &outPosition->x, matrixAddress);
 }
@@ -236,7 +234,7 @@ void twin_gun_fire_slow_bullet(Actor *owner, u8 hand, u8 eventKey, s32 group) {
     Vec3f muzzle;
     Vec3f casingPosition;
     Vec3f ejection;
-    s32 jointMatrix;
+    void *jointMatrix;
 
     if (owner == NULL) {
         goto end;
@@ -251,10 +249,10 @@ void twin_gun_fire_slow_bullet(Actor *owner, u8 hand, u8 eventKey, s32 group) {
     {
         const f32 *inputs[3];
         f32 *outputs[3];
-        s32 jointMatrices;
+        u8 *jointMatrices;
 
-        jointMatrices = (s32)owner->jointMatrices;
-        if (jointMatrices == 0) {
+        jointMatrices = (u8 *)owner->jointMatrices;
+        if (jointMatrices == NULL) {
             goto end;
         }
         jointMatrix = gTwinGunJointOffsets[hand] + jointMatrices;

@@ -1403,44 +1403,40 @@ void camera_follow_actor(Camera *camera) {
     camera_update_look_at_height(camera, 0);
 }
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
-
-void camera_get_first_person_eye(Actor *actor, ActorExtension *extension, s32 contextOrMatrix, f32 *eyeX, f32 *eyeY,
-                   f32 *eyeZ, s32 useJoint3) {
-    s32 saved_result;
+void camera_get_first_person_eye(Actor *actor, ActorExtension *extension, s32 context, f32 *eyeX, f32 *eyeY,
+                                 f32 *eyeZ, s32 useJoint3) {
+    s32 useFallback;
     Vec3f input;
     Vec3f output;
-    s32 mode;
-    s32 result;
+    s32 joint;
+    f32 (*jointMatrix)[4][4];
 
-    result = 1;
-    if (actor->jointMatrices != 0) {
-        result = 0;
+    useFallback = 1;
+    if (actor->jointMatrices != NULL) {
+        useFallback = 0;
         if (useJoint3 != 0) {
-            mode = 3;
+            joint = 3;
             input.x = 0.0f;
             input.z = 0.0f;
             input.y = 20.0f;
-        } else if (contextOrMatrix == 0x1B) {
-            mode = 4;
+        } else if (context == 0x1B) {
+            joint = 4;
             input.y = 116.0f;
             input.x = 0.0f;
             input.z = 130.0f;
         } else {
-            result = 1;
+            useFallback = 1;
         }
-        if (result == 0) {
-            // RULE-EXCEPTION: byte offset, the reference loads the field into $a2 and adds to it there (0x151262D0 lw $a2,0x1D4($s0); 0x151262EC addu $a2,$a2,$t1); &jointMatrices[mode] in one step loads it into $t0
-            contextOrMatrix = (s32)actor->jointMatrices;
-            contextOrMatrix += mode << 6;
-            matrix_transform_offset(&input.x, &output.x, (saved_result = result, contextOrMatrix));
-            result = saved_result;
+        if (useFallback == 0) {
+            jointMatrix = actor->jointMatrices;
+            jointMatrix += joint;
+            matrix_transform_offset(&input.x, &output.x, jointMatrix);
             *eyeX = output.x;
             *eyeY = output.y;
             *eyeZ = output.z;
         }
     }
-    if (result != 0) {
+    if (useFallback != 0) {
         *eyeX = actor->x_position;
         *eyeY = actor->y_position + ((f32)extension->height * 0.75f);
         *eyeZ = actor->z_position;

@@ -262,7 +262,7 @@ void twin_jets_update_timed(TimedEffect *effect) {
         outputs[1] = &starts[1].x;
         outputs[2] = &ends[0].x;
         outputs[3] = &ends[1].x;
-        matrix_transform_offsets(inputs, outputs, (s32)&owner->jointMatrices[1], 4);
+        matrix_transform_offsets(inputs, outputs, &owner->jointMatrices[1], 4);
         for (i = 0; i < 2; i++) {
             if (group->sparks[i] != NULL) {
                 BeamEffect *sparkBeam = group->sparks[i];
@@ -365,7 +365,6 @@ typedef struct {
     u8 unk_0[0xA8];
     Joint5FlashFade fade;
 } Joint5FlashSprite;
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void collision_get_actor_ground(void *, void *);
 void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
@@ -380,7 +379,7 @@ void actor_create_joint_5_splash(Actor *actor, u8 offsetIndex, u8 eventKey, s32 
     if (!actor->jointMatrices) {
         return;
     }
-    matrix_transform_offset(&gJoint5SplashOffsets[offsetIndex].x, &position.x, (s32)&actor->jointMatrices[5]);
+    matrix_transform_offset(&gJoint5SplashOffsets[offsetIndex].x, &position.x, &actor->jointMatrices[5]);
     collision_get_actor_ground(&hit, actor);
     {
         LiquidTrailEmission spray;

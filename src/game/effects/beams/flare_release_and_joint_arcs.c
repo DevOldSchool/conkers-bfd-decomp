@@ -26,7 +26,6 @@ typedef struct Game123960Object {
     Game123960Effect effect;
 } Game123960Object;
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 f32 random_fraction(void);
 
 void joint_arcs_update(Game123960Object *arg0) {
@@ -51,7 +50,7 @@ void joint_arcs_update(Game123960Object *arg0) {
             LightSettings light;
             s32 integerPosition[3];
             u8 color[4];
-            matrix_transform_offset(gJointArcOrigin, position, (s32)actor->jointMatrices);
+            matrix_transform_offset(gJointArcOrigin, position, actor->jointMatrices);
             light.flags = 3;
             light.updateCallback = -1;
             light.timer = random_u32() % 9U + 0xA;

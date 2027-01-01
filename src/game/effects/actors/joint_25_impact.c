@@ -18,7 +18,6 @@ typedef struct JointImpactPoint {
 } JointImpactPoint;
 
 void camera_shake(Camera *, s32, s32);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void arc_run_vertical_callback(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
 void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
@@ -34,7 +33,7 @@ void actor_create_joint_25_impact(Actor *actor, u8 eventKey) {
     if (actor != 0 && actor->jointMatrices != NULL) {
         camera_shake(&gCameras[gPlayerViewLastIndex], 6, 1);
         position.heading = (actor->facingAngle >> 8) + 0x40;
-        matrix_transform_offset(sJoint25ImpactOffset, &position.x, (s32)&actor->jointMatrices[25]);
+        matrix_transform_offset(sJoint25ImpactOffset, &position.x, &actor->jointMatrices[25]);
         arc_run_vertical_callback(position.x, position.y, position.z, 10.0f,
                        position.heading, 0, 0xFF,
                        (random_u32() % 31U) + 0x28, 8, 0, 0.0f, 0,

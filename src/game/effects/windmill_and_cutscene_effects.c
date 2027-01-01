@@ -111,22 +111,18 @@ void ground_vapor_update(TimedEffect *effect) {
     }
 }
 
-/* Call context: sprite_apply_horizontal_sway: unique active project prototype */
-/* Call context: vector_damp: unique active project prototype */
-void sprite_apply_horizontal_sway(s32, s32, s32, s32);
-void vector_damp(void *, f32, s32);
+void sprite_apply_horizontal_sway(void *, void *, u8 *, u8 *);
+void vector_damp(Vec3f *, f32);
 
-s32 sprite_effect_sway_and_damp(s32 sprite, s32 previousPosition) {
-    SpriteSway *savedMotion;
-    SpriteSway *motion;
+/* The sway parameters follow the sprite in the same allocation. */
+s32 sprite_effect_sway_and_damp(SpriteEffect *sprite, Vec3f *previousPosition) {
+    SpriteSway *motion = (SpriteSway *)(sprite + 1);
 
-    motion = (SpriteSway *)((SpriteEffect *)sprite + 1);
-    savedMotion = motion;
-    sprite_apply_horizontal_sway(sprite, (s32)((SpriteSway *)((SpriteEffect *)sprite + 1))->amplitude, (s32)motion,
-                                 (s32)((SpriteSway *)((SpriteEffect *)sprite + 1))->phaseStep);
-    vector_damp(&((SpriteEffect *)sprite)->velocity, motion->damping, (s32)motion);
+    sprite_apply_horizontal_sway(sprite, motion->amplitude, motion->phase, motion->phaseStep);
+    vector_damp(&sprite->velocity, motion->damping);
     return 1;
 }
+
 struct ColourFramebufferEffect;
 struct ColourFramebufferEffect *colour_framebuffer_create(void *, s32, u8, s32);
 

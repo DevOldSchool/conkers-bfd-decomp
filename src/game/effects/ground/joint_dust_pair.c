@@ -45,7 +45,6 @@ typedef struct JointDustEmitter {
 
 f32 random_fraction(void);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 
 void actor_joint_dust_pair_update(JointDustEmitter *emitter) {
     struct JointDustLink *link;
@@ -62,12 +61,12 @@ void actor_joint_dust_pair_update(JointDustEmitter *emitter) {
             {
                 Vec3f leftOffset = gJointDustLeftOffset;
 
-                matrix_transform_offset(&leftOffset.x, &left.x, (s32)&link->owner->jointMatrices[32]);
+                matrix_transform_offset(&leftOffset.x, &left.x, &link->owner->jointMatrices[32]);
             }
             {
                 Vec3f rightOffset = gJointDustRightOffset;
 
-                matrix_transform_offset(&rightOffset.x, &right.x, (s32)&link->owner->jointMatrices[25]);
+                matrix_transform_offset(&rightOffset.x, &right.x, &link->owner->jointMatrices[25]);
             }
             descriptor.texture = 0x29;
             descriptor.modes = 0xE03;

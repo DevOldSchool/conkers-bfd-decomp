@@ -107,7 +107,7 @@ void gun_smoke_get_shotgun_position(Actor *actor, s16 attachment, Vec3f *positio
 
     offset = &gShotgunMuzzleOffset.x;
     destination = &position->x;
-    matrix_transform_offsets(&offset, &destination, (s32)&actor->jointMatrices[gShotgunJoint], 1);
+    matrix_transform_offsets(&offset, &destination, &actor->jointMatrices[gShotgunJoint], 1);
 }
 void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 

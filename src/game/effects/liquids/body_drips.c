@@ -134,7 +134,6 @@ typedef struct BodyDripRestart {
 } BodyDripRestart;
 
 void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void collision_get_actor_ground(void *, void *);
 
 void body_drip_update(void *effect) {
@@ -181,7 +180,7 @@ void body_drip_update(void *effect) {
                 if (slot->particle != NULL) {
                     slot->particle->previous = slot->particle->position;
                     matrix_transform_offset((f32 *)&emitter->points[i].offset[0], &slot->particle->position.x,
-                                  (s32)&self->spawn.actor->jointMatrices[emitter->points[i].joint]);
+                                  &self->spawn.actor->jointMatrices[emitter->points[i].joint]);
                     slot->timer -= gFrameTicks;
                     if (slot->timer < 0) {
                         f32 vx;
@@ -270,7 +269,7 @@ void body_drip_update(void *effect) {
                             motion.widthStep = (random_u32() % 5) + 4;
                             motion.heightStep = (random_u32() % 5) + 4;
                             matrix_transform_offset((f32 *)&emitter->points[index].offset[0], &packet.position.x,
-                                          (s32)&self->spawn.actor->jointMatrices[emitter->points[index].joint]);
+                                          &self->spawn.actor->jointMatrices[emitter->points[index].joint]);
                             packet.unk_28 = packet.position;
                             if (self->spawn.actor->waterY < packet.position.y - motion.baseSize.height
                                 - motion.amplitude.height) {

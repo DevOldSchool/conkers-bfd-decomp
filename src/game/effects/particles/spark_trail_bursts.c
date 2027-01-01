@@ -256,9 +256,7 @@ void spark_burst_create_light(Vec3f *origin, u8 eventKey, s32 group) {
     light_effect_create(&descriptor, position, (random_u32(origin) % 201U) + 0x37,
                   0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)eventKey, group);
 }
-/* Call context: matrix_transform_offset: unique active project prototype */
-void matrix_transform_offset(const f32 *, f32 *, s32);
 
 void actor_get_joint_5_point(Actor *actor, f32 *point) {
-    matrix_transform_offset(&gSparkJoint5Offset.x, point, (s32)&actor->jointMatrices[5]);
+    matrix_transform_offset(&gSparkJoint5Offset.x, point, &actor->jointMatrices[5]);
 }

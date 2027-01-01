@@ -235,7 +235,6 @@ s32 tether_line_follow_actor(TetherLine *line) {
     line->endpoint[2] = *(f32 *)((u8 *)*owner + 0x1C);
     return 1;
 }
-void matrix_transform_offset(const f32 *, f32 *, s32);
 
 /* What lies behind the state with update callback 1; actor_start_effect_tether_line makes it. It begins like an EffectOwner. */
 typedef struct TetherLineJoint {
@@ -266,7 +265,7 @@ s32 tether_line_follow_joint(TetherLine *line) {
         line->endpoint[2] = attachment->actor->z_position;
     } else {
         matrix_transform_offset(&attachment->offset.x, line->endpoint,
-                                (s32)jointMatrices[attachment->joint]);
+                                jointMatrices[attachment->joint]);
     }
     return 1;
 }

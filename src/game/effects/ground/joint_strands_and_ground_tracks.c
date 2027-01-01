@@ -214,8 +214,6 @@ typedef struct Game1FC830ImpactBurst {
     u8 kind;
 } Game1FC830ImpactBurst;
 
-void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void trail_motion_emit(Model25TrailBurst *, u8, s32);
@@ -233,9 +231,10 @@ void actor_death_model_25_burst(Actor *owner, u8 eventKey, s32 group) {
     position.y = owner->y_position + 200.0f;
     position.z = owner->z_position;
     if (owner->jointMatrices) {
-        actor_matrix_decompose((s32)owner->jointMatrices, (s32)&first.x, (s32)&first.y, (s32)&first.z,
-                      (s32)&angles.x, (s32)&angles.y, (s32)&angles.z, (s32)&second.x,
-                      (s32)&second.y, (s32)&second.z);
+        // RULE-EXCEPTION: cast, passing the pointer directly keeps the matrix in $s0 instead of $v0.
+        actor_matrix_decompose((void *)(s32)owner->jointMatrices, &first.x, &first.y, &first.z,
+                      &angles.x, &angles.y, &angles.z, &second.x,
+                      &second.y, &second.z);
         {
             ModelEffectParams particle;
             Model25DeathPieces resources;
@@ -270,7 +269,7 @@ void actor_death_model_25_burst(Actor *owner, u8 eventKey, s32 group) {
             particle.groundCallback = 7;
             for (i = 0; i < 7; i++) {
                 particle.modelIndex = resources.ids[i];
-                matrix_transform_offset(gModel25DeathPieceOffsets[i], &particle.position.x, (s32)owner->jointMatrices);
+                matrix_transform_offset(gModel25DeathPieceOffsets[i], &particle.position.x, owner->jointMatrices);
                 math_spherical_to_vector(random_u32() & 0xFF, random_u32() % 25 - 0x40,
                               random_fraction() * 11.45f + 16.93f, &particle.velocity.x);
                 particle.rotationSpeed.x = random_fraction() * 19.752f + -9.876f;
@@ -459,9 +458,9 @@ Gfx *joint_strand_draw(Gfx *gdl, JointStrandEffect *effect, s16 view) {
         return gdl;
     }
     changed = 1;
-    matrix_transform_offset(&gJointStrandStarts[state->index].x, &start.x, (s32)&owner->jointMatrices[2]);
+    matrix_transform_offset(&gJointStrandStarts[state->index].x, &start.x, &owner->jointMatrices[2]);
     matrix_transform_offset(&gJointStrandEnd.x, &end.x,
-                            (s32)&owner->jointMatrices[gJointStrandEndJoints[state->index]]);
+                            &owner->jointMatrices[gJointStrandEndJoints[state->index]]);
     cameraPosition = camera_get_position(view);
     gdl = render_set_geometry_mode(gdl, 0x200005, 0x60600);
     gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[127], 0, 0, 0, 0, 0x7F, 0, 0, &changed, 3);
@@ -660,7 +659,7 @@ void actor_create_joint_2_spray(Actor *actor, u8 eventKey, s32 group) {
             sources[1] = &gJointSprayTarget.x;
             outputs[0] = &position.x;
             outputs[1] = &direction.x;
-            matrix_transform_offsets(sources, outputs, (s32)&actor->jointMatrices[2], 2);
+            matrix_transform_offsets(sources, outputs, &actor->jointMatrices[2], 2);
             direction.x -= position.x;
             direction.y -= position.y;
             direction.z -= position.z;
@@ -842,13 +841,13 @@ void ground_track_get_positive_x_point(Actor *actor, s32 position) {
 void ground_track_get_negative_x_point(Actor *actor, s32 position) {
     ground_track_transform_point(actor, position, 1);
 }
-void matrix_transform_offset(const f32 *, f32 *, s32);
 
 s32 ground_track_transform_point(Actor *actor, s32 position, u8 index) {
     if (actor->jointMatrices == NULL) {
         return 0;
     }
-    matrix_transform_offset(&gGroundTrackRootOffsets[index].x, (f32 *)position, (s32)actor->jointMatrices);
+    // RULE-EXCEPTION: cast, a direct pointer reloads index from the stack instead of masking $a2.
+    matrix_transform_offset(&gGroundTrackRootOffsets[index].x, (f32 *)position, (void *)(s32)actor->jointMatrices);
     return 1;
 }
 s32 material_get_kind(s32);

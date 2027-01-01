@@ -144,7 +144,7 @@ void cutscene_flash_joint_2(Actor *actor, u8 variant, u8 eventKey, s32 group) {
     source = (const f32 *)((const u8 *)gCutsceneFlashStarts + variant * sizeof(Vec3f));
     target = position;
     matrix_transform_offsets(&source, &target,
-                  (s32)&actor->jointMatrices[gCutsceneFlashJoint], 1);
+                  &actor->jointMatrices[gCutsceneFlashJoint], 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
     muzzle_flash_create((s32)actor, gCutsceneFlashJoint,

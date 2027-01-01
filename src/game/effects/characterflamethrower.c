@@ -809,14 +809,13 @@ static const CharacterFlamethrowerJetTemplate sFlameJetTemplates[7] = {
         2, 1, 100, 0.8f, 1, 0.15f, 1, 0.2f, 6, 42, 6, 42,
     },
 };
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void *memcpy(void *, const void *, u32);
 
 void *flame_jet_create(Actor *owner, s32 arg1, u8 arg2, s32 group) {
     TrailEffectParams spawn;
     CharacterFlamethrowerJet local;
     TrailEffect *result;
-    s32 matrix;
+    void *matrix;
     const CharacterFlamethrowerJetTemplate *entry;
     CharacterFlamethrowerJet *jet;
 
@@ -873,7 +872,7 @@ void *flame_jet_create(Actor *owner, s32 arg1, u8 arg2, s32 group) {
     } else {
         local.soundHandle = 0;
     }
-    matrix = (s32)&local.owner->jointMatrices[local.jointIndex];
+    matrix = &local.owner->jointMatrices[local.jointIndex];
     matrix_transform_offset(&local.unk8.x, &local.unk20.x, matrix);
     matrix_transform_offset(&local.unk14.x, &local.unk2C.x, matrix);
     spawn.callbackSet = 3;
@@ -1000,7 +999,7 @@ s32 flame_jet_update_emit(CharacterFlamethrowerActor *arg0, s32 arg1) {
     CharacterFlamethrowerJet *state;
     CharacterFlamethrowerRibbonNode *points;
     Vec3f tip;
-    s32 matrix;
+    void *matrix;
     f32 inv;
     f32 t;
     f32 tStep;
@@ -1029,7 +1028,7 @@ s32 flame_jet_update_emit(CharacterFlamethrowerActor *arg0, s32 arg1) {
     if (state->powerCallback != -1) {
         state->unk44 = gFlameJetPowerCallbacks[state->powerCallback](arg0, arg1);
     }
-    matrix = (s32)&state->owner->jointMatrices[state->jointIndex];
+    matrix = &state->owner->jointMatrices[state->jointIndex];
     matrix_transform_offset(&state->unk8.x, arg0->position, matrix);
     matrix_transform_offset(&state->unk14.x, &tip.x, matrix);
     state->unk4C += state->unk48 * gFrameTimeStep;
@@ -2145,7 +2144,7 @@ void *flamethrower_trail_create(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 a
     outputs[0] = &initial.firstPosition.x;
     outputs[1] = &initial.secondPosition.x;
     matrix_transform_offsets(inputs, outputs,
-                   (s32)&owner->jointMatrices[initial.seed.joint], 2);
+                   &owner->jointMatrices[initial.seed.joint], 2);
     {
         s32 flag8;
         s32 flag4;
@@ -2359,7 +2358,7 @@ s32 flamethrower_trail_update_emit(CharacterFlamethrowerActor *arg0) {
         outputs[1] = &second.x;
         outputs[2] = &third.x;
         outputs[3] = &fourth.x;
-        matrix_transform_offsets(inputs, outputs, (s32)&identity->jointMatrices[state->joint], 4);
+        matrix_transform_offsets(inputs, outputs, &identity->jointMatrices[state->joint], 4);
         state->flags150 &= ~1;
     } else {
         Vec3f forward;

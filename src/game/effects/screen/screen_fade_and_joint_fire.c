@@ -13,14 +13,13 @@ s32 screen_effect_fade_in(ScreenEffect *effect) {
     return 1;
 }
 
-void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void gun_create_short_flash(void *, s32, void *, void *, void *, s32, s32);
 
 void cutscene_fire_joint_14(Actor *owner, s32 eventKey, s32 group) {
     Vec3f muzzle;
     Vec3f casingPosition;
     Vec3f casingDirection;
-    s32 matrix;
+    void *matrix;
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x74 that no instruction touches; without this local the frame is 0x98 not 0xa0 (score 280)
     Vec3f *delta = &casingDirection;
     Vec3f muzzleOffset = gSceneJoint14MuzzleOffset;
@@ -41,7 +40,7 @@ void cutscene_fire_joint_14(Actor *owner, s32 eventKey, s32 group) {
         outputs[0] = &muzzle.x;
         outputs[1] = &casingPosition.x;
         outputs[2] = &casingDirection.x;
-        matrix = (s32)&owner->jointMatrices[14];
+        matrix = &owner->jointMatrices[14];
         matrix_transform_offsets(inputs, outputs, matrix, 3);
         delta->x -= casingPosition.x;
         delta->y -= casingPosition.y;

@@ -17,7 +17,6 @@ const f32 gMathAsinDenominator[5] = { 21.717304f, -48.572906f, 37.104923f, -11.0
 const f32 gMathAsinEndNumerator[4] = { 0.0f, -3.184574f, 3.210297f, -0.607724f };
 const f32 gMathAsinEndDenominator[5] = { -19.107447f, 27.86013f, -11.065337f, 1.0f, 0.0f };
 
-void matrix_decompose(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void matrix_multiply(void *, void *, void *);
 void matrix_identity(void *);
 void matrix_rotate(void *, f32, f32, f32);
@@ -41,11 +40,11 @@ void matrix_invert_rigid(u8 *matrix, void *inverse) {
         f32 translationX;
     } locals;
 
-    matrix_decompose(matrix, (s32)&locals.translationX, (s32)&locals.translationY,
-                  (s32)&locals.translationZ, (s32)&locals.angleX,
-                  (s32)&locals.angleY, (s32)&locals.angleZ,
-                  (s32)&locals.scaleX, (s32)&locals.scaleY,
-                  (s32)&locals.scaleZ);
+    matrix_decompose(matrix, &locals.translationX, &locals.translationY,
+                  &locals.translationZ, &locals.angleX,
+                  &locals.angleY, &locals.angleZ,
+                  &locals.scaleX, &locals.scaleY,
+                  &locals.scaleZ);
     matrix_identity(locals.identity);
     *(f32 *)(locals.identity + 0x30) = -locals.translationX;
     *(f32 *)(locals.identity + 0x34) = -locals.translationY;

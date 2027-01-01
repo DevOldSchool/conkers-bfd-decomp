@@ -542,7 +542,7 @@ void rocket_create(Actor *shooter, Actor *aimSource, RocketHitQuery *query,
                 inputPointers[1] = &middle.x;
                 outputPointers[0] = &flashPosition.x;
                 outputPointers[1] = &spritePosition.x;
-                matrix_transform_offsets(inputPointers, outputPointers, (s32)&shooter->jointMatrices[9], 2);
+                matrix_transform_offsets(inputPointers, outputPointers, &shooter->jointMatrices[9], 2);
                 muzzle_flash_create(shooter, 9, &start, &end, sizes,
                               (random_u32() % 3U) + 8, (random_u32() % 56U) + 0xC8,
                               random_fraction() * 204.0f + 601.0f, (s32)&flashPosition, 0xFF, 0,
@@ -726,7 +726,6 @@ void rocket_hit_actors(Vec3f *position, s32 direction, s32 shooter, u8 kind, s32
 }
 
 
-void matrix_transform_offset(const f32 *, f32 *, s32); /* extern */
 
 void rocket_get_muzzle_position(Actor *shooter, f32 *position) {
     s32 index;
@@ -742,8 +741,8 @@ void rocket_get_muzzle_position(Actor *shooter, f32 *position) {
     } else {
         index = 2;
     }
-    matrix_transform_offset((f32 *)&gRocketMuzzleOffsets[index].x, position,
-                  (s32)&shooter->jointMatrices[gRocketMuzzleJoints[index]]);
+    matrix_transform_offset(&gRocketMuzzleOffsets[index].x, position,
+                  &shooter->jointMatrices[gRocketMuzzleJoints[index]]);
 }
 void rocket_receive_event(u8 *rocket, u8 *event, u8 eventId) {
     s32 firstActor;

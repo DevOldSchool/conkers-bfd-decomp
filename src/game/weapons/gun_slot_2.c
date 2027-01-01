@@ -74,7 +74,7 @@ void gun_slot_2_blast(Actor *actor, u8 eventKey, s32 group,
         offsets[1] = &gGunSlot2ShotOffset.x;
         positions[0] = &muzzle.x;
         positions[1] = &shotPosition.x;
-        matrix_transform_offsets(offsets, positions, (s32)&actor->jointMatrices[gGunSlot2Joint], 2);
+        matrix_transform_offsets(offsets, positions, &actor->jointMatrices[gGunSlot2Joint], 2);
     } else {
         muzzle.x = actor->x_position;
         muzzle.y = actor->y_position + 70.0f;

@@ -271,7 +271,6 @@ typedef struct ActorMark9State {
     f32 interpolation;
 } ActorMark9State;
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
 u8 liquid_get_level_kind(void);
 /* This unit's complete .data section, a zero vector at 0x800887E0 plus
  * end-of-object padding to 0x800887F0.
@@ -290,7 +289,7 @@ s32 actor_state_create_mark_9(void *owner) {
         GameF3BA0Vector anchor = gActorStateMark9Anchor;
 
         matrix_transform_offset(anchor.coordinates, position.coordinates,
-                      (s32)actor->jointMatrices);
+                      actor->jointMatrices);
     } else {
         position.coordinates[0] = actor->x_position;
         position.coordinates[1] = actor->y_position;

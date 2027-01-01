@@ -33,14 +33,13 @@ typedef struct JointRingGeometry {
     JointRingMotion motion;
 } JointRingGeometry;
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
 void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
 void cutscene_create_joint_ring(Actor *actor, s32 preset, u8 eventKey, s32 group) {
-    s32 transform;
+    void *transform;
     Vec3f first;
     Vec3f second;
     Vec3f delta;
@@ -50,7 +49,7 @@ void cutscene_create_joint_ring(Actor *actor, s32 preset, u8 eventKey, s32 group
     f32 inverse;
 
     if (actor != NULL && actor->jointMatrices != NULL) {
-        transform = (s32)&actor->jointMatrices[gJointRingJoints[preset]];
+        transform = &actor->jointMatrices[gJointRingJoints[preset]];
         matrix_transform_offset(gJointRingOrigins[preset], &first.x, transform);
         matrix_transform_offset(gJointRingTargets[preset], &second.x, transform);
         delta.x = gJointRingDeltaScales[preset] * (second.x - first.x);

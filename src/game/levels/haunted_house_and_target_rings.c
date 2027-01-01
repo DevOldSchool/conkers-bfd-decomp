@@ -168,7 +168,7 @@ void target_rings_update(TargetRingTimer *timer) {
                     srcs[1] = &gTargetRingDirectionPoint.x;
                     dsts[0] = &spawn.position.x;
                     dsts[1] = &dir.x;
-                    matrix_transform_offsets(srcs, dsts, (s32)&target->jointMatrices[15], 2);
+                    matrix_transform_offsets(srcs, dsts, &target->jointMatrices[15], 2);
                     dir.x -= spawn.position.x;
                     dir.y -= spawn.position.y;
                     dir.z -= spawn.position.z;
@@ -221,7 +221,6 @@ void target_rings_event(s32 timer, s32 event, u8 eventId) {
 void target_ring_beam_event(s32 beam, s32 event, u8 eventId) {
     effect_follow_owner_event(event, (s32) eventId, beam + 0x110, beam + 0x114, beam);
 }
-void matrix_transform_offset(const f32 *, f32 *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -236,7 +235,7 @@ s32 target_ring_beam_update(BeamEffect *beam) {
         actor->jointMatrices == 0) {
         return 0;
     }
-    matrix_transform_offset(&gTargetRingOrigin.x, &beam->position.x, (s32)&actor->jointMatrices[15]);
+    matrix_transform_offset(&gTargetRingOrigin.x, &beam->position.x, &actor->jointMatrices[15]);
     scale = state->scale * sqrtf(state->age);
     beam->height = scale;
     beam->width = scale;

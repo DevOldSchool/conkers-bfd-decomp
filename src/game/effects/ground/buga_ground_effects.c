@@ -9,7 +9,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
 
@@ -20,7 +19,7 @@ const f32 gBugaJoint40GroundOffset[3] = { -7.0f, 0.0f, 0.0f };
 s32 buga_get_ground_effect_point(f32 *out, Actor *actor, s32 ground, u8 eventParam) {
     f32 position[3];
     const f32 *offset;
-    s32 matrix;
+    void *matrix;
 
     if ((eventParam != 1) && (eventParam != 2)) {
         return 0;
@@ -31,9 +30,9 @@ s32 buga_get_ground_effect_point(f32 *out, Actor *actor, s32 ground, u8 eventPar
         offset = gBugaJoint47GroundOffset;
     }
     if (eventParam == 1) {
-        matrix = (s32)&actor->jointMatrices[40];
+        matrix = &actor->jointMatrices[40];
     } else {
-        matrix = (s32)&actor->jointMatrices[47];
+        matrix = &actor->jointMatrices[47];
     }
     matrix_transform_offset(offset, out, matrix);
     if (ground == 0) {
