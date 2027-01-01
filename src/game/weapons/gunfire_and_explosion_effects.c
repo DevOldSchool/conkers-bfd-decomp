@@ -715,44 +715,52 @@ void gun_smoke_create_both_hands(Actor *owner) {
     gun_smoke_create(owner, 0, 0x50, 0xFF, 1);
     gun_smoke_create(owner, 1, 0x50, 0xFF, 1);
 }
-void actor_hide_head(void *);
-void actor_create_hit_effects(void *, void *, void *, s32, u8, s32);
-s32 actor_take_hit(void *, s32, s32, s32);
-void actor_create_head_burst(void *, u8, s32);
-struct Game1C2050Owner;
-struct Game1EF500EmitterVector;
-void bullet_post_hit_cue(struct Game1C2050Owner *, struct Game1EF500EmitterVector *, struct Game1EF500EmitterVector *, s32, f32);
+void actor_hide_head(Actor *);
+void actor_create_hit_effects(Actor *, Vec3f *, Vec3f *, Vec3f *, u8, s32);
+s32 actor_take_hit(Actor *, s32, u16, s32);
+void actor_create_head_burst(Actor *, u8, s32);
+void bullet_post_hit_cue(Actor *, Vec3f *, Vec3f *, s32, f32);
 
-void bullet_damage_actor(void *actor, s32 arg1, void *arg2, void *arg3, void *arg4, s32 hitFlags, s32 arg6,
-                         s32 eventKey, s32 group) {
-    s32 sp24;
-    s32 temp_v0_3;
+void bullet_damage_actor(Actor *actor, Actor *owner, Vec3f *hit, Vec3f *point, ShotPath *path, s32 hitFlags,
+                         Vec3f *direction, u8 eventKey, s32 group) {
+    s32 wasDead;
+    u16 angle;
 
-    if ((((Actor *)actor)->id == 9) || (((Actor *)actor)->id == 0xF) || (((Actor *)actor)->id == 0x10) || (((Actor *)actor)->id == 0x12) || (((Actor *)actor)->id == 0x17) || (((Actor *)actor)->id == 0x1B) || (((Actor *)actor)->id == 0x1E) || (((Actor *)actor)->id == 0x28) || (((Actor *)actor)->id == 0x29) || (((Actor *)actor)->id == 0x2A) || (((Actor *)actor)->id == 0x2B) || (((Actor *)actor)->id == 0x2C) || (((Actor *)actor)->id == 0x2E) || (((Actor *)actor)->id == 0x38) || (((Actor *)actor)->id == 0x41) || (((Actor *)actor)->id == 0x42) || (((Actor *)actor)->id == 0x4B) || (((Actor *)actor)->id == 0x46) || (((Actor *)actor)->id == 0x47) || (((Actor *)actor)->id == 0x49) || (((Actor *)actor)->id == 0x4A) || (((Actor *)actor)->id == 0x4C) || (((Actor *)actor)->id == 0x4D) || (((Actor *)actor)->id == 0x4E) || (((Actor *)actor)->id == 0x4F) || (((Actor *)actor)->id == 0x52) || (((Actor *)actor)->id == 0x5D) || (((Actor *)actor)->id == 0x60) || (((Actor *)actor)->id == 0x61) || (((Actor *)actor)->id == 0x66) || (((Actor *)actor)->id == 0x67) || (((Actor *)actor)->id == 0x70) || (((Actor *)actor)->id == 0x73) || (((Actor *)actor)->id == 0x77) || (((Actor *)actor)->id == 0x7B) || (((Actor *)actor)->id == 0x89) || (((Actor *)actor)->id == 0x8C) || (((Actor *)actor)->id == 0x8E) || (((Actor *)actor)->id == 0x8F) || (((Actor *)actor)->id == 0x91) || (((Actor *)actor)->id == 0x9E) || (((Actor *)actor)->id == 0xA6) || (((Actor *)actor)->id == 0xAB) || (((Actor *)actor)->id == 0xAC) || (((Actor *)actor)->id == 0xB2) || (((Actor *)actor)->id == 0xB4) || (((Actor *)actor)->id == 0x5B)) {
-        bullet_post_hit_cue(arg1, arg2, arg6, 9,
-                      arg4 != 0 ? ((ShotPath *)arg4)->dist : 0.0f);
+    if (actor->id == 9 || actor->id == 0xF || actor->id == 0x10 || actor->id == 0x12 ||
+        actor->id == 0x17 || actor->id == 0x1B || actor->id == 0x1E || actor->id == 0x28 ||
+        actor->id == 0x29 || actor->id == 0x2A || actor->id == 0x2B || actor->id == 0x2C ||
+        actor->id == 0x2E || actor->id == 0x38 || actor->id == 0x41 || actor->id == 0x42 ||
+        actor->id == 0x4B || actor->id == 0x46 || actor->id == 0x47 || actor->id == 0x49 ||
+        actor->id == 0x4A || actor->id == 0x4C || actor->id == 0x4D || actor->id == 0x4E ||
+        actor->id == 0x4F || actor->id == 0x52 || actor->id == 0x5D || actor->id == 0x60 ||
+        actor->id == 0x61 || actor->id == 0x66 || actor->id == 0x67 || actor->id == 0x70 ||
+        actor->id == 0x73 || actor->id == 0x77 || actor->id == 0x7B || actor->id == 0x89 ||
+        actor->id == 0x8C || actor->id == 0x8E || actor->id == 0x8F || actor->id == 0x91 ||
+        actor->id == 0x9E || actor->id == 0xA6 || actor->id == 0xAB || actor->id == 0xAC ||
+        actor->id == 0xB2 || actor->id == 0xB4 || actor->id == 0x5B) {
+        bullet_post_hit_cue(owner, hit, direction, 9, path != NULL ? path->dist : 0.0f);
     }
-    if (((Actor *)actor)->health == 0) {
-        sp24 = 1;
+    if (actor->health == 0) {
+        wasDead = 1;
     } else {
-        sp24 = 0;
+        wasDead = 0;
     }
-    hitFlags = hitFlags | 0x60000;
-    if ((arg4 != 0) && (((ShotPath *)arg4)->type == 3) && (((ShotPath *)arg4)->priority == 0xA)) {
-        if ((s32)((Actor *)actor)->health >= 3) {
-            ((Actor *)actor)->health--;
+    hitFlags |= 0x60000;
+    if (path != NULL && path->type == 3 && path->priority == 0xA) {
+        if (actor->health >= 3) {
+            actor->health--;
         } else {
-            ((Actor *)actor)->health = 0U;
+            actor->health = 0;
             actor_hide_head(actor);
             actor_create_head_burst(actor, 0xFF, 1);
             hitFlags = 0x100020;
         }
     }
-    actor_create_hit_effects(actor, arg2, arg3, arg6, (s32)(u8)eventKey, group);
-    if (sp24 == 0) {
-        temp_v0_3 = (u32) (math_atan2(((Vec3f *)arg6)->x, ((Vec3f *)arg6)->z) * 10430.378f) & 0xFFFF;
-        actor_take_hit(actor, hitFlags | 0x80000, ((temp_v0_3 - 0x4000) | 1) & 0xFFFF,
-                       arg1 != 0 ? (arg1 - (s32)gActors) / 812 : -1);
+    actor_create_hit_effects(actor, hit, point, direction, eventKey, group);
+    if (!wasDead) {
+        angle = (u32)(math_atan2(direction->x, direction->z) * 10430.378f);
+        actor_take_hit(actor, hitFlags | 0x80000, (angle - 0x4000) | 1,
+                       owner != NULL ? owner - gActors : -1);
     }
 }
 

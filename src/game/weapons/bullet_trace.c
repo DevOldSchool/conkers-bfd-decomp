@@ -34,7 +34,7 @@ void bullet_owner_event(BeamEffect *bullet, EffectEvent *event, u8 eventType) {
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-void bullet_post_hit_cue(void *, Vec3f *, Vec3f *, s32, f32);
+void bullet_post_hit_cue(Actor *, Vec3f *, Vec3f *, s32, f32);
 
 s32 bullet_trace_path(ShotPath *sourcePath, ShotPath *path, Vec3f *origin, Vec3f *direction, f32 *lifetime,
                       f32 inverseSpeed,

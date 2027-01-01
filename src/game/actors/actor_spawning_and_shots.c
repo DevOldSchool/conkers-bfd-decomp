@@ -39,19 +39,13 @@ s32 shot_intersect_joint_spheres(Actor *, void *, void *, void *, void *, void *
 s32 shot_intersect_actor_ellipsoid(void *arg0, void *arg1, Actor *arg2, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6);
 
 typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} ShotRayVector;
-
-typedef struct {
     Actor *actor;
     f32 dist;
-    ShotRayVector hit;
-    ShotRayVector normal;
-    ShotRayVector point;
-    ShotRayVector start;
-    ShotRayVector end;
+    Vec3f hit;
+    Vec3f normal;
+    Vec3f point;
+    Vec3f start;
+    Vec3f end;
     s16 surface[9];
     u16 joint;
     u8 priority;
@@ -81,11 +75,11 @@ void shot_cast_ray(Actor *shooter, f32 originX, f32 originY, f32 originZ, f32 di
     s32 self;
     s32 r;
     u8 map[0x1C];
-    ShotRayVector hit;
-    ShotRayVector point;
-    ShotRayVector normal;
-    ShotRayVector start;
-    ShotRayVector end;
+    Vec3f hit;
+    Vec3f point;
+    Vec3f normal;
+    Vec3f start;
+    Vec3f end;
     s32 sphereIndex;
     s32 placedIndex;
 
@@ -264,7 +258,7 @@ void actor_hide_head(void *);
 void actor_play_voice_sound(s32, void *);
 void actor_play_sound(s32, void *);
 void actor_create_head_burst(void *, u8, s32);
-void actor_create_hit_effects(void *, void *, void *, void *, u8, s32);
+void actor_create_hit_effects(Actor *, Vec3f *, Vec3f *, Vec3f *, u8, s32);
 void explosion_create_with_particle_spread(void *, u8, s32);
 s32 actor_take_hit(void *, s32, u16, s32);
 
