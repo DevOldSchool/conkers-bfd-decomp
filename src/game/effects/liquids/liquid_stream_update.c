@@ -115,8 +115,6 @@ typedef struct LiquidStreamState {
 } LiquidStreamState;
 
 void *memcpy(void *, const void *, u32);
-struct TrailGroundPacket;
-void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 void *actor_find_by_id(u8);
 
 void *liquid_stream_create(u8 kind) {

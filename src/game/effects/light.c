@@ -439,7 +439,6 @@ typedef struct LightRayHit {
     u8 pad5A[0xA];
 } LightRayHit;
 
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 

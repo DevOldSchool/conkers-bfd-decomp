@@ -18,7 +18,6 @@ const Vec3f gAttachedGunFlashEnd = { -124.648605f, -14.082394f, 14.5422f };
 const Vec3f gAttachedGunBulletEnd = { 7.3199987f, -14.082394f, 4.5422006f };
 
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
-s32 attachment_transform_points(Actor *, struct ActorAttachment *, s32, const f32 **, f32 **, s32);
 struct ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 void muzzle_flash_small_light_create(Vec3f *, u8, s32);
 void attached_gun_muzzle_flash_create(s32, s32, s16, u8, s32);

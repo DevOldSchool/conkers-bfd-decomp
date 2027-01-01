@@ -119,7 +119,6 @@ typedef struct TargetRingTimer {
 } TargetRingTimer;
 
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 s32 vector_get_perpendiculars(void *, void *, void *);
 f32 random_fraction(void);
 

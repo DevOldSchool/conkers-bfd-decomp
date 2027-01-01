@@ -53,8 +53,6 @@ void music_change(s32, s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *memcpy(void *, const void *, u32);
 void aimed_stream_get_axis(void *, void *);
-struct TrailGroundPacket;
-void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 s32 guRandom(void);
 
 void aimed_stream_create(Actor *owner) {

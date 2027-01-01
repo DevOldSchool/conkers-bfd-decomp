@@ -160,7 +160,6 @@ void actor_joint_5_smoke_create(Actor *arg0, s16 initialTimer, u8 arg2, s32 grou
     }
 }
 f32 random_fraction(void);
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 
 typedef struct Game122B60Payload {
     EffectOwner owner;

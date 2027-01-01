@@ -49,8 +49,6 @@ const Vec3f gTwinGunMirroredPointPairs[10] = {
 f32 random_fraction(void);
 s32 actor_animation_is_blending(void *);
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
-s32 attachment_transform_points(Actor *, struct ActorAttachment *, s32, const f32 **, f32 **, s32);
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 void twin_gun_muzzle_flash_create(s32, u8, s32, s16, u8, s32);
 void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void actor_use_round(void *);

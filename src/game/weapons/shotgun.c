@@ -22,8 +22,6 @@ const Vec3f gShotgunCasingOffset = { -1.0f, -38.0f, 38.0f };
 const Vec3f gShotgunCasingEndOffset = { -26.0f, -23.0f, 51.0f };
 const ShotgunSparkTextures gShotgunSparkTextures = { { 96, 97, 98, 99 } };
 
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
-
 /* This unit's complete .data section, one byte at 0x80088BB0 plus alignment to
  * 0x80088BC0. actor_animation_events also reads it.
  * Evidence: docs/evidence/data-layout/game_unit_data.md

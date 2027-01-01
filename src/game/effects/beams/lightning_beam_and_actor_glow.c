@@ -56,7 +56,6 @@ typedef struct SideFlashMotion {
 } SideFlashMotion;
 
 f32 random_fraction(void);
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 void *muzzle_flash_create(Actor *, u8, const Vec3f *, const Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 

@@ -774,8 +774,6 @@ void twin_jets_create(Actor *owner, u8 eventKey, s32 group) {
     }
 }
 
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
-
 void twin_jets_update(TimedEffect *effect) {
     TwinJetState *data = (TwinJetState *)(effect + 1);
     Actor *owner = data->owner;

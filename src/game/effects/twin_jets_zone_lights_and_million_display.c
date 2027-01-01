@@ -235,7 +235,6 @@ void twin_jets_create_timed(Actor *owner, u8 eventKey, s32 group) {
     light_effect_create_at_joint(owner, 1, &gTimedTwinJetLightOffset, 3, 0x46, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1,
                                  0, 0, eventKey, group);
 }
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 
 void twin_jets_update_timed(TimedEffect *effect) {
     Actor *owner;

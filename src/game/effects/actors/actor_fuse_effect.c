@@ -126,7 +126,6 @@ void actor_fuse_effect_create(Actor *owner, s16 lifetime, u8 eventKey, s32 group
 s32 zone_test_actor_by_index(u32, u32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
-s32 attachment_transform_points(Actor *, struct ActorAttachment *, s32, const f32 **, f32 **, s32);
 s32 sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 struct ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 void collision_get_actor_ground(void *, void *);

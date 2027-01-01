@@ -810,8 +810,6 @@ static const CharacterFlamethrowerJetTemplate sFlameJetTemplates[7] = {
     },
 };
 void matrix_transform_offset(const f32 *, f32 *, s32);
-struct TrailGroundPacket;
-void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 void *flame_jet_create(Actor *owner, s32 arg1, u8 arg2, s32 group) {
@@ -2121,7 +2119,6 @@ typedef struct {
     u8 flags, field151;
     s16 field152;
 } CharacterFlamethrowerInitialState;
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 LightEffect *flamethrower_light_create(s32, f32 *, u8, u8, u8, u8, u8, s32);
 
 void *flamethrower_trail_create(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 arg2, s32 group) {

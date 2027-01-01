@@ -2466,7 +2466,6 @@ void actor_callback_flicker_light(s32 selector) {
 }
 s32 *actor_find_rider(s32);
 void actor_event_throw_object(void);
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 void rocket_launch_light_create(void *, u8, s32);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 

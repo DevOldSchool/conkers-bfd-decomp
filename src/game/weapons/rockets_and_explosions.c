@@ -342,7 +342,6 @@ void *memcpy(void *, const void *, u32);
 void *rocket_create_sprite(ModelEffect *);
 void *rocket_create_ribbon(void *);
 void *rocket_create_smoke_trail(s32, u8, s32);
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 void *muzzle_flash_create(void *, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void muzzle_flash_sprite_create(s32, s32, f32, Vec3f *, s32, u8, s32);
 void rocket_launch_light_create(Vec3f *arg0, u8 arg1, s32 arg2);

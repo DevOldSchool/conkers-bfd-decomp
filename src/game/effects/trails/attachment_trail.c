@@ -58,8 +58,6 @@ typedef struct AttachmentTrailFlare {
 } AttachmentTrailFlare;
 
 void *memcpy(void *, const void *, u32);
-struct TrailGroundPacket;
-void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 void attachment_trail_create(Actor *actor, u8 eventKey, s32 group) {
@@ -735,8 +733,6 @@ void attachment_trail_event(TrailEffect *trail, EffectEvent *event, u8 code) {
 const s32 gAttachmentTrailSparkTextures[4] = { 96, 97, 98, 99 };
 const Vec3f gAttachmentTrailStart = { -151.7874f, -23.267801f, -20.8778f };
 const Vec3f gAttachmentTrailEnd = { -283.44f, -23.267801f, -20.8778f };
-
-s32 attachment_transform_points(Actor *, struct ActorAttachment *, s32, const f32 **, f32 **, s32);
 
 s32 attachment_trail_get_endpoints(f32 *start, f32 *end, Actor *actor, struct ActorAttachment *attachment) {
     const f32 *offsets[2];

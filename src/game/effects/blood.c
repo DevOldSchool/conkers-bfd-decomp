@@ -774,7 +774,6 @@ void blood_spray_call_free(BloodSprayEffect *spray) {
     }
     callbacks[callbackSet](spray);
 }
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 
 void blood_spray_transform_points(s32 matrix, const Vec3f *startOffset, const Vec3f *endOffset,
                                   Vec3f *start, Vec3f *end) {

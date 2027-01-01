@@ -49,8 +49,6 @@ typedef struct RibbonTrailInit {
 } RibbonTrailInit;
 
 f32 random_fraction(void);
-struct TrailGroundPacket;
-void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 void *trail_create_from_actor_or_sprite(Actor *owner, s32 sprite, u8 alternate, u8 eventKey, s32 group) {

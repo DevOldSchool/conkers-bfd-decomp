@@ -181,8 +181,6 @@ void wake_trail_free(WakeTrail *trail) {
 }
 
 void *memcpy(void *, const void *, u32);
-struct TrailGroundPacket;
-void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 u8 liquid_get_level_kind(void);
 s32 wake_trail_get_point(u8 *, u8, u8 *);
 

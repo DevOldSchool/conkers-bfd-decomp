@@ -13,7 +13,6 @@ s32 screen_effect_fade_in(ScreenEffect *effect) {
     return 1;
 }
 
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void gun_create_short_flash(void *, s32, void *, void *, void *, s32, s32);
 

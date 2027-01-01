@@ -29,8 +29,6 @@ typedef struct LightningSparkState {
 
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
-struct TrailGroundPacket;
-void *colored_trail_create(TrailEffectParams *, s32, const void *, struct TrailGroundPacket *, u8, s32);
 
 void lightning_beam_sparks_update(TimedEffect *emitter) {
     LightningSparkState *state;

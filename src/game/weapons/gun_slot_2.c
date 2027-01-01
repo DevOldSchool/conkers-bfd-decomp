@@ -49,7 +49,6 @@ s32 gun_slot_2_fire(void *owner, u8 eventKey, s32 group) {
                           0, eventKey, group);
 }
 
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 void gun_blast_hit_actors(void *, Vec3f *, Vec3f *, s32);
 void gun_slot_2_create_flash(Actor *, Vec3f *, u8, s32);
 void gun_slot_2_rumble(Actor *);
@@ -60,36 +59,36 @@ void gun_slot_2_rumble(Actor *);
 u8 gSmallCasingJoint = 9;
 u8 gGunSlot2Joint = 9;
 
-void gun_slot_2_blast(void *actor, u8 eventKey, s32 group,
-                   Vec3f *muzzleOut, Vec3f *shotOut) {
+void gun_slot_2_blast(Actor *actor, u8 eventKey, s32 group,
+                      Vec3f *muzzleOut, Vec3f *shotOut) {
     Vec3f muzzle;
     Vec3f shotPosition;
     const f32 *offsets[2];
     f32 *positions[2];
 
-    if (actor == 0) {
+    if (actor == NULL) {
         return;
     }
-    if (((Actor *)actor)->jointMatrices != NULL) {
+    if (actor->jointMatrices != NULL) {
         offsets[0] = &gGunSlot2MuzzleOffset.x;
         offsets[1] = &gGunSlot2ShotOffset.x;
         positions[0] = &muzzle.x;
         positions[1] = &shotPosition.x;
-        matrix_transform_offsets(offsets, positions, (s32)&((Actor *)actor)->jointMatrices[gGunSlot2Joint], 2);
+        matrix_transform_offsets(offsets, positions, (s32)&actor->jointMatrices[gGunSlot2Joint], 2);
     } else {
-        muzzle.x = ((Actor *)actor)->x_position;
-        muzzle.y = ((Actor *)actor)->y_position + 70.0f;
-        muzzle.z = ((Actor *)actor)->z_position;
+        muzzle.x = actor->x_position;
+        muzzle.y = actor->y_position + 70.0f;
+        muzzle.z = actor->z_position;
         shotPosition = muzzle;
     }
     gun_blast_hit_actors(actor, &muzzle, &shotPosition, 0x23);
     muzzle_flash_light_create(&muzzle, eventKey, group);
     gun_slot_2_create_flash(actor, &muzzle, eventKey, group);
     gun_slot_2_rumble(actor);
-    if (muzzleOut != 0) {
+    if (muzzleOut != NULL) {
         *muzzleOut = muzzle;
     }
-    if (shotOut != 0) {
+    if (shotOut != NULL) {
         *shotOut = shotPosition;
     }
 }
@@ -123,7 +122,6 @@ void gun_slot_2_create_flash(Actor *actor, Vec3f *muzzle, u8 eventKey, s32 group
                        (s32)muzzle, mask, 0, -1, eventKey, group);
     }
 }
-void gun_get_joint_position(Actor *, Vec3f *, const f32 *, u8, f32);
 
 void gun_smoke_get_position_2(Actor *actor, s16 attachment, Vec3f *position) {
     gun_get_joint_position(actor, position, &gGunSlot2MuzzleOffset.x, gGunSlot2Joint, 0.0f);

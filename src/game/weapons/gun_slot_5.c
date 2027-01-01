@@ -16,8 +16,6 @@ const Vec3f gGunSlot5FlashEndOffset = { 10.0f, -151.0f, 105.0f };
 const Vec3f gGunSlot5CasingOffset = { -1.0f, -38.0f, 38.0f };
 const Vec3f gGunSlot5CasingEndOffset = { -26.0f, -23.0f, 51.0f };
 
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
-
 f32 random_fraction(void);
 void gun_create_short_flash(void *, s32, void *, void *, void *, s32, s32);
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);

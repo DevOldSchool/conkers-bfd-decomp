@@ -107,7 +107,6 @@ void actor_gun_fire_bullet(Actor *owner, u8 eventKey, s32 group) {
     }
 }
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
-s32 attachment_transform_points(Actor *, ActorAttachment *, s32, const f32 **, f32 **, s32);
 
 void gun_smoke_get_carried_gun_position(Actor *actor, s16 attachmentId, Vec3f *position) {
     const f32 *offset;

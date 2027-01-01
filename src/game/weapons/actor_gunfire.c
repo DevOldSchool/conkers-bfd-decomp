@@ -15,7 +15,6 @@ typedef struct GunfireScreenTarget {
 
 s32 *actor_find_rider(s32);
 f32 random_fraction(void);
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 void vec3f_cross(void *, void *, void *);
 void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8,
                     u8, s8, s32, f32, u8, s8, s32, u8, s32);

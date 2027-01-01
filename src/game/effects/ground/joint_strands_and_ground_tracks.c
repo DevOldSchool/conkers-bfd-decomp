@@ -638,7 +638,6 @@ typedef struct JointSpraySprite {
     void *trail;
 } JointSpraySprite;
 
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 void collision_get_actor_ground(CollisionSurfaceHit *, void *);
 void liquid_drop_emit_in_cone(void *, JointSprayDrops *, s32, u8, s32);
 void liquid_trail_emit_in_cone(void *, JointSprayTrails *, void *, u8, s32);
@@ -931,8 +930,6 @@ void ground_track_end_strip(TimedEffect *effect) {
         packet->trail = 0;
     }
 }
-struct TrailGroundPacket;
-void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 
 void ground_track_start_strip(TimedEffect *effect) {
     GroundTrackState *link;

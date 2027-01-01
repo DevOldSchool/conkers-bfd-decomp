@@ -56,8 +56,6 @@ void pipe_stream_free(PipeStreamFields *trail) {
     trail_effect_free(trail);
 }
 void *memcpy(void *, const void *, u32);
-struct TrailGroundPacket;
-void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 s32 sound_callback_stop_when_silent_runtime(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 typedef struct {

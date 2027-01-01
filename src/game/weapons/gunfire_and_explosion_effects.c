@@ -502,13 +502,6 @@ void *memcpy(void *, const void *, u32);
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 typedef void (*GunSmokePositionCallback)(Actor *, s16, Vec3f *);
-void gun_smoke_get_left_hand_position(Actor *, s16, Vec3f *);
-void gun_smoke_get_right_hand_position(Actor *, s16, Vec3f *);
-void gun_smoke_get_position_2(Actor *, s16, Vec3f *);
-void gun_smoke_get_position_3(Actor *, s16, Vec3f *);
-void gun_smoke_get_shotgun_position(Actor *, s16, Vec3f *);
-void gun_smoke_get_position_5(Actor *, s16, Vec3f *);
-void gun_smoke_get_carried_gun_position(Actor *, s16, Vec3f *);
 
 GunSmokePositionCallback gGunSmokePositionCallbacks[] = {
     gun_smoke_get_left_hand_position,
@@ -933,7 +926,6 @@ void cutscene_create_explosion_flash(f32 *position, u8 eventKey, s32 group) {
     model_effect_create_expanding(position, (lifetimeRoll * 4.0f) + 12.0f, 1.6409999f,
                   (f32)alpha, 0.0f, eventKey, group);
 }
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 void shell_casing_create(void *, Vec3f *, s32, Actor *, f32, s32, s32);
 
 void shell_casing_create_at_joint(Actor *owner, const Vec3f *start, const Vec3f *end, u8 joint,
@@ -1006,7 +998,6 @@ void gun_trace_muzzle_aim(void *shooter, s32 variant) {
     actor_mark_snipe_target(shooter);
 }
 
-/* Call context: matrix_transform_offsets: unique active project prototype */
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)

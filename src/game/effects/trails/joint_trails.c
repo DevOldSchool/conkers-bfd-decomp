@@ -143,8 +143,6 @@ typedef struct JointTrailState {
 struct JointTrailTransform;
 s32 joint_trail_get_point(struct JointTrailTransform *, f32 *, f32, f32, f32, f32);
 void *memcpy(void *, const void *, u32);
-struct TrailGroundPacket;
-void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 
 s32 joint_trail_create(void *owner, s32 kind, s16 lifetime, u8 timed, u8 eventKey, s32 group) {
     TrailEffectParams spawn;

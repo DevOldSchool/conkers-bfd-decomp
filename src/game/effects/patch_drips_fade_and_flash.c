@@ -126,7 +126,6 @@ void placed_object_fade_by_camera_distance(PlacedObject *object) {
     object->alpha = alpha;
 }
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 f32 random_fraction(void);
 
 #define RAND_RANGE(min, range) (random_fraction() * (range) + (min))

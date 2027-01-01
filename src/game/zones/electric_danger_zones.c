@@ -411,8 +411,6 @@ typedef struct ElectricTrailMotion {
 
 void zone_random_ground_point(void *, f32 *, f32 *, f32 *, f32 *);
 void math_spherical_to_vector(s16, s16, f32, void *);
-struct TrailGroundPacket;
-void *colored_trail_create(TrailEffectParams *, s32, const void *, struct TrailGroundPacket *, u8, s32);
 
 void electric_danger_emit_burst(TimedEffect *effect) {
     f32 count;

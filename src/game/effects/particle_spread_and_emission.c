@@ -1223,9 +1223,6 @@ typedef struct {
     s8 pointCallback, lengthCallback;
 } ColoredTrailMotionParams;
 
-struct TrailGroundPacket;
-void *colored_trail_create(TrailEffectParams *, s32, const void *, struct TrailGroundPacket *, u8, s32);
-
 void colored_trail_emit(ColoredTrailEmission *emission, u8 eventKey, s32 group) {
     TrailEffectParams spawn;
     ColoredTrailMotionParams motion;

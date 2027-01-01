@@ -945,9 +945,6 @@ typedef struct LitProjectileTrailInit {
     f32 samples, age, textureTarget, texture;
 } LitProjectileTrailInit;
 
-struct TrailGroundPacket;
-void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
-
 /* The payload of a light with its owner after the 0x10 bytes that the light callback uses. */
 typedef struct LitProjectileLightPayload {
     u8 unk_00[0x10];

@@ -91,8 +91,6 @@ typedef struct {
 } MissileTrailInit;
 
 void *memcpy(void *, const void *, u32);
-struct TrailGroundPacket;
-void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 s32 missile_get_trail_point();
 
 void *missile_smoke_trail_create(void *request, u8 eventKey) {

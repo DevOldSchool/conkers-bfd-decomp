@@ -7,9 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
  */
 
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 struct ActorAttachment *actor_find_attachment(Actor *, s32, s32);
-s32 attachment_transform_points(Actor *, struct ActorAttachment *, s32, const f32 **, f32 **, s32);
 
 s32 muzzle_flash_update_endpoints(void *effect) {
     Actor *owner;

@@ -270,8 +270,6 @@ void follow_trail_end(TimedEffect *owner) {
         *strip = 0;
     }
 }
-struct TrailGroundPacket;
-void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 
 typedef struct FollowTrailInitialState {
     void *owner;

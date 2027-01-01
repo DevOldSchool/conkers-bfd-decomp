@@ -43,9 +43,7 @@ typedef struct ProjectileTrailSpawn {
     TrailEffectParams params;
 } ProjectileTrailSpawn;
 
-struct TrailGroundPacket;
 void *memcpy(void *, const void *, u32);
-void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 
 void projectile_create_actor_trail(Actor *actor, u8 eventKey, s32 group) {
     ProjectileTrailSpawn local;
