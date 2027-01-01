@@ -126,9 +126,8 @@ void actor_fuse_effect_create(Actor *owner, s16 lifetime, u8 eventKey, s32 group
 s32 zone_test_actor_by_index(u32, u32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
-s32 attachment_transform_points(void *, void *, s32, void **, void **, s32);
 s32 sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
-void *actor_find_attachment(void *, s32, s32);
+struct ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 void collision_get_actor_ground(void *, void *);
 void spark_burst_small_create(Vec3f *, u8, s32);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
@@ -142,9 +141,9 @@ void actor_fuse_effect_update(TimedEffect *effect) {
     s32 index;
     f32 scale;
     u32 surface[9];
-    void *offsetPtr;
-    void *posPtr;
-    void *bone;
+    const f32 *offsetPtr;
+    f32 *posPtr;
+    struct ActorAttachment *bone;
     s32 enabled;
     const Vec3f *wind;
     Vec3f vel;
@@ -183,8 +182,8 @@ void actor_fuse_effect_update(TimedEffect *effect) {
         offset.x = gFuseAttachmentOffsets[index].x * scale;
         offset.y = gFuseAttachmentOffsets[index].y * scale;
         offset.z = gFuseAttachmentOffsets[index].z * scale;
-        offsetPtr = &offset;
-        posPtr = &pos;
+        offsetPtr = &offset.x;
+        posPtr = &pos.x;
         if (attachment_transform_points(owner, bone, gFuseAttachmentJoints[index], &offsetPtr, &posPtr, 1) == 0) {
             pos.x = owner->x_position;
             pos.y = owner->y_position + 800.0f;

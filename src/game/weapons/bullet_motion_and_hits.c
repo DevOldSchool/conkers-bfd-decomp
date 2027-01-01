@@ -9,45 +9,36 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
-typedef struct {
-    u8 pad0[0x3A0];
-    f32 angle;
-} Game1C2050Player;
-
-typedef struct Game1C2050Owner {
-    u8 pad0[0x318];
-    Game1C2050Player *player;
-} Game1C2050Owner;
-
 void music_post_cue(u32, s32);
 s32 sound_get_listener_volume_and_pan(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 s32 material_get_kind(s32);
 s32 sound_get_direction_pan(f32, f32, u32);
 
-void bullet_post_hit_cue(Game1C2050Owner *arg0, Vec3f *arg1,
-                    Vec3f *arg2, s32 arg3, f32 arg4) {
+void bullet_post_hit_cue(Actor *owner, Vec3f *hit, Vec3f *direction, s32 surfaceFlags, f32 distance) {
     s32 pan;
     s32 volume;
     f32 intensity;
-    s32 direction;
-    Game1C2050Player *player;
+    s32 panDirection;
+    Camera *camera;
 
-    if (arg0 != 0) {
-        if (gMultiplayer != 0 || (player = arg0->player) == 0) {
-            if (gSceneHeader->music.tracks[0].id == 0x24 || gSceneHeader->music.tracks[0].id == 0x13 || gSceneHeader->music.tracks[0].id == 0x4D || gSceneHeader->music.tracks[0].id == 0x85 || gSceneHeader->music.tracks[0].id == 0x93) {
-                sound_get_listener_volume_and_pan((s32)arg1->x, (s32)arg1->y, (s32)arg1->z,
-                    0x7FFF, 0x3E8, 0x64, &pan, &volume, 0);
+    if (owner != NULL) {
+        if (gMultiplayer != 0 || (camera = owner->camera) == NULL) {
+            if (gSceneHeader->music.tracks[0].id == 0x24 || gSceneHeader->music.tracks[0].id == 0x13 ||
+                gSceneHeader->music.tracks[0].id == 0x4D || gSceneHeader->music.tracks[0].id == 0x85 ||
+                gSceneHeader->music.tracks[0].id == 0x93) {
+                sound_get_listener_volume_and_pan((s32)hit->x, (s32)hit->y, (s32)hit->z,
+                                                  0x7FFF, 0x3E8, 0x64, &pan, &volume, NULL);
                 if ((u32)volume >= 0x1001U) {
                     volume = (u32)volume >> 7;
-                    music_post_cue(8, (material_get_kind(arg3) + 1) | (volume << 8) | (pan << 16));
+                    music_post_cue(8, (material_get_kind(surfaceFlags) + 1) | (volume << 8) | (pan << 16));
                 }
             }
         } else {
             if (gSceneHeader->music.tracks[0].id == 0x24 || gSceneHeader->music.tracks[0].id == 0x13) {
-                intensity = 255.0f - arg4 * 0.1f;
+                intensity = 255.0f - distance * 0.1f;
                 if (intensity > 16.0f) {
-                    direction = sound_get_direction_pan(arg2->x, arg2->z, (u32)(player->angle * 40.743664f));
-                    music_post_cue(8, (material_get_kind(arg3) + 1) | ((s32)intensity << 8) | (direction << 16));
+                    panDirection = sound_get_direction_pan(direction->x, direction->z, (u32)(camera->viewYawRadians * 40.743664f));
+                    music_post_cue(8, (material_get_kind(surfaceFlags) + 1) | ((s32)intensity << 8) | (panDirection << 16));
                 }
             }
         }
@@ -406,12 +397,14 @@ s32 actor_is_other_active_player(Actor *actor, Actor *excluded) {
     }
     return 1;
 }
-void bullet_damage_actor(s32, s32, s32, s32, s32, s32, void *, s32, s32);
+void bullet_damage_actor(Actor *, Actor *, Vec3f *, Vec3f *, ShotPath *, s32, Vec3f *, u8, s32);
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
-void bullet_hit_actor(s32 actor, s32 arg1, BeamEffect *beam, s32 arg3, s32 arg4, s32 arg5) {
-    bullet_damage_actor(actor, arg1, arg3, arg4, arg5, ((BulletState *)(beam + 1))->hitFlags,
-                        &((BulletState *)(beam + 1))->path.end, beam->eventKey, beam->link.group);
+void bullet_hit_actor(Actor *actor, Actor *owner, BeamEffect *beam, Vec3f *hit, Vec3f *point, ShotPath *path) {
+    BulletState *state = (BulletState *)(beam + 1);
+
+    bullet_damage_actor(actor, owner, hit, point, path, state->hitFlags, &state->path.end, beam->eventKey,
+                        beam->link.group);
 }
 
 s32 bullet_hole_create(f32, u8, void *, void *, s16, u8, u8, s32, u8, s32);
@@ -942,7 +935,7 @@ u8 bullet_test_actors(BeamEffect *beam, BulletState *state, f32 elapsed) {
                           dir->z, &hit, amount, 1, 0, !(ext->flags & 8),
                           ext->filterIndex, 0, ext->excludedActors);
             if (hit.type >= 2) {
-                bullet_hit_actor((s32)hit.actor, (s32)object, beam, (s32)&hit.hit, (s32)&hit.point, (s32)&hit);
+                bullet_hit_actor(hit.actor, object, beam, &hit.hit, &hit.point, &hit);
                 result = 0;
             }
         }

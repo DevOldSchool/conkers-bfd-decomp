@@ -774,8 +774,6 @@ void twin_jets_create(Actor *owner, u8 eventKey, s32 group) {
     }
 }
 
-void matrix_transform_offsets(f32 **, f32 **, s32, s32);
-
 void twin_jets_update(TimedEffect *effect) {
     TwinJetState *data = (TwinJetState *)(effect + 1);
     Actor *owner = data->owner;
@@ -788,18 +786,18 @@ void twin_jets_update(TimedEffect *effect) {
         Vec3f starts[2];
         Vec3f ends[2];
         u8 i;
-        Vec3f *inputs[4];
-        Vec3f *outputs[4];
+        const f32 *inputs[4];
+        f32 *outputs[4];
 
-        inputs[0] = (Vec3f *)&gTwinJetStart0;
-        inputs[1] = (Vec3f *)&gTwinJetStart1;
-        inputs[2] = (Vec3f *)&gTwinJetEnd0;
-        inputs[3] = (Vec3f *)&gTwinJetEnd1;
-        outputs[0] = &starts[0];
-        outputs[1] = &starts[1];
-        outputs[2] = &ends[0];
-        outputs[3] = &ends[1];
-        matrix_transform_offsets((f32 **)inputs, (f32 **)outputs, (s32)&owner->jointMatrices[1], 4);
+        inputs[0] = &gTwinJetStart0.x;
+        inputs[1] = &gTwinJetStart1.x;
+        inputs[2] = &gTwinJetEnd0.x;
+        inputs[3] = &gTwinJetEnd1.x;
+        outputs[0] = &starts[0].x;
+        outputs[1] = &starts[1].x;
+        outputs[2] = &ends[0].x;
+        outputs[3] = &ends[1].x;
+        matrix_transform_offsets(inputs, outputs, (s32)&owner->jointMatrices[1], 4);
         for (i = 0; i < 2; i++) {
             if (data->sparks[i] != NULL) {
                 BeamEffect *sparkObject = data->sparks[i];

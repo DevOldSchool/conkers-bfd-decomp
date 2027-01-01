@@ -14,7 +14,7 @@ typedef struct ProjectileMissileRelease {
     s32 index;
 } ProjectileMissileRelease;
 
-void actor_create_hit_effects(void *, void *, void *, s32, u8, s32);
+void actor_create_hit_effects(Actor *, Vec3f *, Vec3f *, Vec3f *, u8, s32);
 
 /* Each set bit selects the actor at the corresponding slot, starting with bit zero. */
 void projectile_emit_actor_hits(s32 arg0, s32 arg1) {
@@ -24,7 +24,8 @@ void projectile_emit_actor_hits(s32 arg0, s32 arg1) {
     hitMask = gThrownHitMask;
     for (target = gActors; hitMask != 0; target++, hitMask >>= 1) {
         if (hitMask & 1) {
-            actor_create_hit_effects(target, &gProjectileEffectStart, &gProjectileEffectEnd, 0, 0xFF, 1);
+            actor_create_hit_effects(target, (Vec3f *)gProjectileEffectStart, (Vec3f *)gProjectileEffectEnd,
+                                     NULL, 0xFF, 1);
         }
     }
 }

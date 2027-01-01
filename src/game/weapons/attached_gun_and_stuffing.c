@@ -17,17 +17,8 @@ const Vec3f gAttachedGunMuzzle = { -113.8288f, -14.082394f, 14.5422f };
 const Vec3f gAttachedGunFlashEnd = { -124.648605f, -14.082394f, 14.5422f };
 const Vec3f gAttachedGunBulletEnd = { 7.3199987f, -14.082394f, 4.5422006f };
 
-typedef struct AttachedGunOutputs {
-    void *points[2];
-} AttachedGunOutputs;
-
-typedef struct AttachedGunPoints {
-    const Vec3f *points[2];
-} AttachedGunPoints;
-
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
-s32 attachment_transform_points(void *, s32, s32, const Vec3f **, void **, s32);
-void *actor_find_attachment(void *, s32, s32);
+struct ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 void muzzle_flash_small_light_create(Vec3f *, u8, s32);
 void attached_gun_muzzle_flash_create(s32, s32, s16, u8, s32);
 s32 bullet_create(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
@@ -38,9 +29,9 @@ void attached_gun_fire(Actor *owner, u8 eventKey, s32 group) {
     Vec3f endpoint;
     Vec3f direction;
     Vec3f side;
-    void *model;
-    AttachedGunPoints inputs;
-    AttachedGunOutputs outputs;
+    struct ActorAttachment *attachment;
+    const f32 *inputs[2];
+    f32 *outputs[2];
     s32 mode;
     s32 alpha;
     u32 random;
@@ -53,15 +44,15 @@ void attached_gun_fire(Actor *owner, u8 eventKey, s32 group) {
         direction.y *= 0.001f;
         direction.z *= 0.001f;
         if (owner->jointMatrices != 0) {
-            inputs.points[0] = &gAttachedGunMuzzle;
-            inputs.points[1] = &gAttachedGunBulletEnd;
-            outputs.points[0] = &position;
-            outputs.points[1] = &endpoint;
-            model = actor_find_attachment(owner, 0x46, 0);
-            if (model == 0) {
+            inputs[0] = &gAttachedGunMuzzle.x;
+            inputs[1] = &gAttachedGunBulletEnd.x;
+            outputs[0] = &position.x;
+            outputs[1] = &endpoint.x;
+            attachment = actor_find_attachment(owner, 0x46, 0);
+            if (attachment == NULL) {
                 return;
             }
-            if (attachment_transform_points(owner, (s32)model, 0, inputs.points, outputs.points, 2) == 0) {
+            if (attachment_transform_points(owner, attachment, 0, inputs, outputs, 2) == 0) {
                 return;
             }
             muzzle_flash_small_light_create(&position, eventKey, group);

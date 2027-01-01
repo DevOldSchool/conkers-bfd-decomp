@@ -710,10 +710,7 @@ shows how an abbreviated packet lines up with the shared type.
 
 | Struct | Unit | Size | Why it stays |
 | --- | --- | --- | --- |
-| `CharacterFlamethrowerJetSpawn` | `effects/characterflamethrower.c` | 0x18 of 0x1C | the full size changes the stack frame |
-| `ElectricTrailSpawn` | `electric_danger_zones.c` | 0x18 of 0x1C | the same |
-| `ColoredTrailSpawnPrefix` | `particle_spread_and_emission.c` | 0x18 of 0x1C | the same |
-| `CutsceneTrailParams` | `trail_motion.c` | 0x18 of 0x1C | the same |
+| `CutsceneTrailParams` | `trail_motion.c` | 0x18 of 0x1C | the full size changes the stack frame |
 | `CharacterFlamethrowerSparkPacket` | `effects/characterflamethrower.c` | 0x4C of 0x58 | the same |
 | `ShotgunSparkPrefix` | `shotgun.c` | 0x68 of 0x70 | the same |
 | `FeetDustSpritePrefix` | `actor_feet_and_side_dust.c` | 0x64 of 0x70 | the same |

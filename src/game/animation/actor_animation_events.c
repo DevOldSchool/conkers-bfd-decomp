@@ -2466,7 +2466,6 @@ void actor_callback_flicker_light(s32 selector) {
 }
 s32 *actor_find_rider(s32);
 void actor_event_throw_object(void);
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 void rocket_launch_light_create(void *, u8, s32);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
@@ -2496,7 +2495,7 @@ void actor_callback_launch_rocket(s32 selector) {
     Vec3f flashEnd;
     f32 ranges[2];
     f32 transformed[3];
-    f32 *startPointer;
+    const f32 *startPointer;
     f32 *positionPointer;
     s32 index;
     u32 secondRandom;
@@ -2565,7 +2564,7 @@ void actor_callback_launch_rocket(s32 selector) {
         ranges[1] = random_fraction() * 2.512f + 3.5900002f;
         startPointer = &flashStart.x;
         positionPointer = transformed;
-        matrix_transform_offsets((s32 *)&startPointer, (s32 *)&positionPointer,
+        matrix_transform_offsets(&startPointer, &positionPointer,
                       (s32)&gActorCurrent->jointMatrices[4], 1);
         firstRandom = random_u32();
         secondRandom = random_u32();
@@ -2856,16 +2855,16 @@ void actor_callback_fire_gun_slot_5(s32 selector) {
     }
 }
 u8 player_get_matrix_physics(void);
-void actor_gun_fire_bullet(u8 *, s32, s32);
-void actor_gun_fire_slow_bullet(u8 *, s32, s32);
+void actor_gun_fire_bullet(Actor *, u8, s32);
+void actor_gun_fire_slow_bullet(Actor *, u8, s32);
 
 void actor_callback_fire_carried_gun(s32 selector) {
     RumbleEffectParams packet;
 
     if (player_get_matrix_physics() != 0) {
-        actor_gun_fire_slow_bullet((u8 *)gActorCurrent, 0xFF, 1);
+        actor_gun_fire_slow_bullet(gActorCurrent, 0xFF, 1);
     } else {
-        actor_gun_fire_bullet((u8 *)gActorCurrent, 0xFF, 1);
+        actor_gun_fire_bullet(gActorCurrent, 0xFF, 1);
     }
     if (gActorCurrent->camera != 0) {
         packet.flags = 1;
@@ -2887,7 +2886,7 @@ void actor_callback_shotgun(s32 selector) {
 void actor_callback_shotgun_last(s32 selector) {
     shotgun_fire(gActorCurrent, 0, 1, 0xFF, 1);
 }
-void shell_casing_create_at_joint(void *, void *, void *, u8, f32, u8, s32);
+void shell_casing_create_at_joint(Actor *, const Vec3f *, const Vec3f *, u8, f32, u8, s32);
 
 void actor_callback_shotgun_casing(s32 selector) {
     shell_casing_create_at_joint(gActorCurrent, &gShotgunCasingOffset, &gShotgunCasingEndOffset, gShotgunJoint,

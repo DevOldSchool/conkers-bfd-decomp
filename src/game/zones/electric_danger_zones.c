@@ -396,13 +396,6 @@ typedef struct ElectricDangerState {
     u8 flags;
 } ElectricDangerState;
 
-typedef struct ElectricTrailSpawn {
-    Vec3f position;
-    s16 timer, flags;
-    s32 callbackSet;
-    s8 updateCallback3, capacity;
-} ElectricTrailSpawn;
-
 typedef struct ElectricTrailMotion {
     f32 width;
     Vec3f velocity;
@@ -418,13 +411,11 @@ typedef struct ElectricTrailMotion {
 
 void zone_random_ground_point(void *, f32 *, f32 *, f32 *, f32 *);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *colored_trail_create(TrailEffectParams *, void *, s32, s32, u8, s32);
 
 void electric_danger_emit_burst(TimedEffect *effect) {
     f32 count;
     ElectricDangerState *handle;
-    ElectricTrailMotion *motionPtr;
-    ElectricTrailSpawn spawn;
+    TrailEffectParams spawn;
     ElectricTrailMotion motion;
     f32 upper;
     f32 lower;
@@ -459,7 +450,6 @@ void electric_danger_emit_burst(TimedEffect *effect) {
             motion.pointCallback = -1;
             motion.lengthCallback = 0;
             spawn.position.y = handle->zone[1];
-            motionPtr = &motion;
             do {
                 motion.alpha = random_u32() % 101U + 0x9B;
                 spawn.capacity = (random_u32() & 3) + 3;
@@ -469,7 +459,7 @@ void electric_danger_emit_burst(TimedEffect *effect) {
                 math_spherical_to_vector(random_u32() & 0xFF, random_u32() % 22U - 0x36,
                               random_fraction() * 20.0f + 30.0f, &motion.velocity);
                 motion.gravity = random_fraction() * 1.4860001f + -3.048f;
-                colored_trail_create((TrailEffectParams *)&spawn, NULL, (s32)motionPtr, 0,
+                colored_trail_create(&spawn, 0, &motion, NULL,
                               effect->eventKey, effect->link.group);
                 count -= 1.0f;
             } while (count > 1.0f);

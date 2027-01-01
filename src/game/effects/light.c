@@ -387,8 +387,8 @@ typedef struct LightRay {
     u8 uniqueId;
     u8 joint;
     u8 unk_06[2];
-    Vec3i start;            // holds floats, copied as words
-    Vec3i end;
+    Vec3f start;
+    Vec3f end;
     f32 rangeScale;         // times the distance of the hit gives the range
     u8 flags;               // bit 0: on, set by event 0x40 and cleared by 0x41; bit 1: a hit on an actor with model 0x9E sets its unk2E4
     u8 eventCallback;       // row of gLightEffectRayEventCallbacks with callbackSet 0x11
@@ -415,8 +415,8 @@ LightEffect *light_effect_create_ray(Actor *actor, u8 joint, void *arg2, void *a
     payload.actor = actor;
     payload.uniqueId = actor->unique_id;
     payload.joint = joint;
-    payload.start = *(Vec3i *)arg2;
-    payload.end = *(Vec3i *)arg3;
+    payload.start = *(const Vec3f *)arg2;
+    payload.end = *(const Vec3f *)arg3;
     payload.rangeScale = rangeScale;
     payload.flags = (arg11 ? 1 : 0) | (arg13 ? 2 : 0);
     payload.eventCallback = eventCallback;
@@ -439,7 +439,6 @@ typedef struct LightRayHit {
     u8 pad5A[0xA];
 } LightRayHit;
 
-void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
@@ -448,8 +447,8 @@ s32 light_effect_follow_ray(LightEffect *effect) {
     Actor *entity;
     LightRay *payload;
 
-    entity = *(Actor **)(effect + 1);
     payload = (LightRay *)(effect + 1);
+    entity = payload->actor;
     if (entity->interaction_state == 0) {
         return 0;
     }
@@ -462,11 +461,11 @@ s32 light_effect_follow_ray(LightEffect *effect) {
         LightRayHit hit;
 
         {
-            f32 *inputs[2];
+            const f32 *inputs[2];
             f32 *outputs[2];
 
-            inputs[0] = (f32 *)&payload->start;
-            inputs[1] = (f32 *)&payload->end;
+            inputs[0] = &payload->start.x;
+            inputs[1] = &payload->end.x;
             outputs[0] = &second.x;
             outputs[1] = &first.x;
             matrix_transform_offsets(inputs, outputs, (s32)&entity->jointMatrices[payload->joint], 2);

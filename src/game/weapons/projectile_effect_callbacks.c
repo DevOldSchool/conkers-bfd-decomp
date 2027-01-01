@@ -99,10 +99,10 @@ void projectile_impact_model_34(Actor *actor, s32 arg1) {
     delta[2] = gProjectileEffectEnd[2] - gProjectileEffectStart[2];
     shot_create_surface_impact(position, delta, 0, 0, 0xFF, 1);
 }
-void projectile_create_lit_trail(s32 arg0, u8 arg1, s32 arg2);
+void projectile_create_lit_trail(Actor *, u8, s32);
 
 void projectile_start_lit_trail(s32 owner, u8 arg1) {
-    projectile_create_lit_trail(owner, 0xFF, 1);
+    projectile_create_lit_trail((Actor *)owner, 0xFF, 1);
 }
 typedef struct {
     s32 position[3];

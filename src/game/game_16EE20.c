@@ -2399,7 +2399,6 @@ void effect_send_actors_swapped_event(Actor *arg0, Actor *arg1) {
 }
 s32 attachment_resolve_matrices(ActorAttachment *, Actor *, s32 *, s32 *);
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 
 s32 attachment_transform_points(Actor *actor, ActorAttachment *attachment, s32 joint,
                    const f32 **offsets, f32 **positions, s32 count) {

@@ -709,19 +709,15 @@ void player_split_in_two(SplitBodyActor *player) {
     blood_spray_create_for_split_half((u8 *)player, 0);
     blood_spray_create_for_split_half((u8 *)upperHalf, 1);
 }
-void actor_create_hit_effects(void *, void *, void *, s32, u8, s32);
+void actor_create_hit_effects(Actor *, Vec3f *, Vec3f *, Vec3f *, u8, s32);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
 f32 random_fraction(void);
 
-typedef struct Game1C1150BoundsLocals {
-    Vec3f direction;
-    Vec3f minimum;
-    Vec3f maximum;
-} Game1C1150BoundsLocals;
-
 void actor_impact_hit_from_side(Actor *attacker, Actor *victim, s32 outAction) {
     f32 angle;
-    Game1C1150BoundsLocals locals;
+    Vec3f maximum;
+    Vec3f minimum;
+    Vec3f direction;
 
     if (attacker != 0) {
         angle = attacker->yaw - 90.0f;
@@ -730,15 +726,15 @@ void actor_impact_hit_from_side(Actor *attacker, Actor *victim, s32 outAction) {
     } else {
         angle = random_fraction() * 360.0f;
     }
-    math_polar_to_xz(angle * 0.017453292f, 1.0f, &locals.direction.x, &locals.direction.z);
-    locals.direction.y = 0.0f;
-    locals.maximum.x = victim->x_position + (locals.direction.x * 20.0f);
-    locals.maximum.y = victim->y_position + 50.0f;
-    locals.maximum.z = victim->z_position + (locals.direction.z * 20.0f);
-    locals.minimum.x = victim->x_position - (locals.direction.x * 20.0f);
-    locals.minimum.y = victim->y_position + 50.0f;
-    locals.minimum.z = victim->z_position - (locals.direction.z * 20.0f);
-    actor_create_hit_effects(victim, &locals.maximum, &locals.minimum, (s32)&locals.direction, 0xFF, 1);
+    math_polar_to_xz(angle * 0.017453292f, 1.0f, &direction.x, &direction.z);
+    direction.y = 0.0f;
+    maximum.x = victim->x_position + (direction.x * 20.0f);
+    maximum.y = victim->y_position + 50.0f;
+    maximum.z = victim->z_position + (direction.z * 20.0f);
+    minimum.x = victim->x_position - (direction.x * 20.0f);
+    minimum.y = victim->y_position + 50.0f;
+    minimum.z = victim->z_position - (direction.z * 20.0f);
+    actor_create_hit_effects(victim, &maximum, &minimum, &direction, 0xFF, 1);
 }
 /* Call context: bite_blood_burst_create: unique active project prototype */
 /* Call context: bite_blood_create: unique active project prototype */

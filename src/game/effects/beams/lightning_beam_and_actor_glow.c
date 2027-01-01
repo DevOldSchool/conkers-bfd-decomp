@@ -56,8 +56,7 @@ typedef struct SideFlashMotion {
 } SideFlashMotion;
 
 f32 random_fraction(void);
-void matrix_transform_offsets(f32 **, f32 **, s32, s32);
-void *muzzle_flash_create(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
+void *muzzle_flash_create(Actor *, u8, const Vec3f *, const Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
 s32 actor_fire_side_bullet(Actor *actor, u8 side, u8 eventKey, s32 group) {
@@ -78,7 +77,7 @@ s32 actor_fire_side_bullet(Actor *actor, u8 side, u8 eventKey, s32 group) {
         return 0;
     }
     {
-        f32 *inputs[2];
+        const f32 *inputs[2];
         f32 *outputs[2];
 
         inputs[0] = &gSideBulletMuzzleOffsets[side].x;
@@ -114,7 +113,7 @@ s32 actor_fire_side_bullet(Actor *actor, u8 side, u8 eventKey, s32 group) {
                           255, 255, 255, 255, 0, 0, eventKey, group);
             values[1] = (random_fraction() * 1906.0f + 969.0f) * 0.001f;
             values[0] = (random_fraction() * 911.0f + 628.0f) * 0.1f;
-            muzzle_flash_create((s32)actor, gSideBulletJoints[side], &gSideBulletMuzzleOffsets[side],
+            muzzle_flash_create(actor, gSideBulletJoints[side], &gSideBulletMuzzleOffsets[side],
                                 &gSideBulletAimOffsets[side], values,
                           random_u32() % 3U + 8, random_u32() % 1U + 0xFF,
                           random_fraction() * 2000.0f + 2000.0f,
@@ -541,7 +540,6 @@ void actor_glow_light_event(LightEffect *light, EffectEvent *event, u8 kind) {
         effect_destroy(light);
     }
 }
-void *muzzle_flash_create(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
 void actor_create_side_muzzle_flash(Actor *actor, u8 side, u8 row, u8 eventKey, s32 group) {
     f32 position[3];
@@ -570,7 +568,7 @@ void actor_create_side_muzzle_flash(Actor *actor, u8 side, u8 row, u8 eventKey, 
         return;
     }
     {
-        f32 *inputs[1];
+        const f32 *inputs[1];
         f32 *outputs[1];
 
         inputs[0] = &gSideFlashMuzzleOffsets[variant][row][side].x;
@@ -601,7 +599,7 @@ void actor_create_side_muzzle_flash(Actor *actor, u8 side, u8 row, u8 eventKey, 
         random = random_u32();
         motion.seed = random_u32();
         angle = random_fraction();
-        muzzle_flash_create((s32)actor, gSideFlashJoints[variant][side], &gSideFlashMuzzleOffsets[variant][row][side],
+        muzzle_flash_create(actor, gSideFlashJoints[variant][side], &gSideFlashMuzzleOffsets[variant][row][side],
                       &gSideFlashEndOffsets[variant][row][side],
                       motion.size, random % 6U + 8, 255,
                       angle * 1877.0f + 2414.0f,

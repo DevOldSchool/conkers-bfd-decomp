@@ -126,25 +126,24 @@ void placed_object_fade_by_camera_distance(PlacedObject *object) {
     object->alpha = alpha;
 }
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 f32 random_fraction(void);
 
 #define RAND_RANGE(min, range) (random_fraction() * (range) + (min))
 
 void cutscene_flash_joint_2(Actor *actor, u8 variant, u8 eventKey, s32 group) {
-    s32 position[3];
+    f32 position[3];
     f32 dimensions[3];
-    s32 *source;
-    s32 *target;
+    const f32 *source;
+    f32 *target;
 
     if (actor->jointMatrices == NULL) {
         return;
     }
     // RULE-EXCEPTION: interchangeable, the reference loads variant and multiplies it by 12 again for the call (0x150E07BC); with
     // the same spelling of the address here and there the product is kept in between (score 2401)
-    source = (s32 *)((u8 *)gCutsceneFlashStarts + variant * sizeof(Vec3f));
+    source = (const f32 *)((const u8 *)gCutsceneFlashStarts + variant * sizeof(Vec3f));
     target = position;
-    matrix_transform_offsets((s32 *)&source, (s32 *)&target,
+    matrix_transform_offsets(&source, &target,
                   (s32)&actor->jointMatrices[gCutsceneFlashJoint], 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);

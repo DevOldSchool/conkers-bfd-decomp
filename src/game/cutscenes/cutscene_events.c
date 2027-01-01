@@ -1334,7 +1334,6 @@ void *blood_screen_splat_create(f32 *, f32, f32, f32, u8, u8, s16, s16, s16, s16
 void blood_splat_around_actor(void *, f32, u8, s32);
 void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
 void actor_create_head_burst(void *, u8, s32);
-s32 attachment_transform_points(void *, void *, s32, const f32 **, f32 **, s32); /* extern */
 void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, s32, u8, s32);
 void actor_create_joint_10_pieces(void *, u8, s32);
 void cutscene_emit_model_burst(f32 *, u16, f32, u8, s32);

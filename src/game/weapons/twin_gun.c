@@ -49,12 +49,11 @@ const Vec3f gTwinGunMirroredPointPairs[10] = {
 f32 random_fraction(void);
 s32 actor_animation_is_blending(void *);
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
-s32 attachment_transform_points(void *, void *, s32, f32 **, f32 **, s32);
-void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void twin_gun_muzzle_flash_create(s32, u8, s32, s16, u8, s32);
 void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void actor_use_round(void *);
-void gun_project_view_aim(void *, void *, void *, void *, void *, void *, void *, void **, void **, void *);
+void gun_project_view_aim(Actor *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *,
+                          Vec3f **, Vec3f **, Vec3f *);
 void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *,
                     u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
@@ -73,8 +72,8 @@ void *twin_gun_fire(Actor *owner, u8 hand, u8 aimFromGun, void *attachment, s16 
     Vec3f ejection;
     s32 jointMatrix;
     s32 jointMatrices;
-    void *aimOrigin;
-    void *aimDirection;
+    Vec3f *aimOrigin;
+    Vec3f *aimDirection;
     Vec3f tiltedAxis;
 
     if (owner == NULL) {
@@ -92,27 +91,27 @@ void *twin_gun_fire(Actor *owner, u8 hand, u8 aimFromGun, void *attachment, s16 
     }
     jointMatrices = (s32)owner->jointMatrices;
     if (jointMatrices != 0) {
-        Vec3f *inputs[5];
-        Vec3f *outputs[5];
+        const f32 *inputs[5];
+        f32 *outputs[5];
 
         jointMatrix = gTwinGunJointOffsets[hand] + jointMatrices;
-        outputs[0] = &muzzle;
-        outputs[1] = &casingPosition;
-        outputs[2] = &ejection;
-        outputs[3] = &start;
-        outputs[4] = &direction;
-        inputs[0] = (Vec3f *)&gTwinGunMuzzleOffsets[hand];
-        inputs[1] = (Vec3f *)&gTwinGunCasingOffsets[hand];
-        inputs[2] = (Vec3f *)&gTwinGunEjectionOffsets[hand];
-        inputs[3] = (Vec3f *)&gTwinGunShotStartOffsets[hand];
-        inputs[4] = (Vec3f *)gTwinGunAimOffsets + hand;
+        outputs[0] = &muzzle.x;
+        outputs[1] = &casingPosition.x;
+        outputs[2] = &ejection.x;
+        outputs[3] = &start.x;
+        outputs[4] = &direction.x;
+        inputs[0] = &gTwinGunMuzzleOffsets[hand].x;
+        inputs[1] = &gTwinGunCasingOffsets[hand].x;
+        inputs[2] = &gTwinGunEjectionOffsets[hand].x;
+        inputs[3] = &gTwinGunShotStartOffsets[hand].x;
+        inputs[4] = &gTwinGunAimOffsets[hand].x;
         if (attachment != NULL) {
-            if (attachment_transform_points(owner, attachment, 0, (f32 **)inputs, (f32 **)outputs,
+            if (attachment_transform_points(owner, attachment, 0, inputs, outputs,
                  aimFromGun ? 5 : 4) == 0) {
                 return NULL;
             }
         } else {
-            matrix_transform_offsets((f32 **)inputs, (f32 **)outputs, jointMatrix, aimFromGun ? 5 : 4);
+            matrix_transform_offsets(inputs, outputs, jointMatrix, aimFromGun ? 5 : 4);
         }
         ejection.x -= casingPosition.x;
         ejection.y -= casingPosition.y;
@@ -185,27 +184,22 @@ void *twin_gun_fire(Actor *owner, u8 hand, u8 aimFromGun, void *attachment, s16 
                          aimFromGun ? 0 : 1, 8, aimFromGun ? 0 : 1, 1, 0, 0x1A, 0.0f, 0xFF, -1, 0,
                          eventKey, group);
 }
-void twin_gun_get_muzzle_position();
+void twin_gun_get_muzzle_position(Actor *, Vec3f *, u8);
 
-void gun_smoke_get_left_hand_position(Actor *actor, s32 arg1, s32 outPosition) {
-    twin_gun_get_muzzle_position(actor, outPosition, 0, outPosition);
+void gun_smoke_get_left_hand_position(Actor *actor, s16 attachment, Vec3f *outPosition) {
+    twin_gun_get_muzzle_position(actor, outPosition, 0);
 }
-void gun_smoke_get_right_hand_position(Actor *actor, s32 arg1, s32 outPosition) {
-    twin_gun_get_muzzle_position(actor, outPosition, 1, outPosition);
+void gun_smoke_get_right_hand_position(Actor *actor, s16 attachment, Vec3f *outPosition) {
+    twin_gun_get_muzzle_position(actor, outPosition, 1);
 }
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
-void twin_gun_get_muzzle_position(actor, outPosition, hand)
-Actor *actor;
-s32 outPosition;
-u8 hand;
-{
-    s32 matrixAddress;
+/* The byte offsets select joint 9 for the left hand and joint 4 for the right. */
+void twin_gun_get_muzzle_position(Actor *actor, Vec3f *outPosition, u8 hand) {
+    s32 matrixAddress = (s32)actor->jointMatrices + gTwinGunJointOffsets[hand];
 
-    matrixAddress = (s32)actor->jointMatrices + gTwinGunJointOffsets[hand];
-    matrix_transform_offset((f32 *)((u8 *)gTwinGunMuzzleOffsets + (hand * 0xC)), (f32 *)outPosition,
-                   matrixAddress);
+    matrix_transform_offset(&gTwinGunMuzzleOffsets[hand].x, &outPosition->x, matrixAddress);
 }
 
 typedef struct TwinGunShotPath {
@@ -255,8 +249,8 @@ void twin_gun_fire_slow_bullet(Actor *owner, u8 hand, u8 eventKey, s32 group) {
     }
     actor_use_round(owner);
     {
-        Vec3f *inputs[3];
-        Vec3f *outputs[3];
+        const f32 *inputs[3];
+        f32 *outputs[3];
         s32 jointMatrices;
 
         jointMatrices = (s32)owner->jointMatrices;
@@ -264,13 +258,13 @@ void twin_gun_fire_slow_bullet(Actor *owner, u8 hand, u8 eventKey, s32 group) {
             goto end;
         }
         jointMatrix = gTwinGunJointOffsets[hand] + jointMatrices;
-        inputs[0] = (Vec3f *)&gTwinGunMuzzleOffsets[hand];
-        inputs[1] = (Vec3f *)&gTwinGunCasingOffsets[hand];
-        inputs[2] = (Vec3f *)&gTwinGunEjectionOffsets[hand];
-        outputs[0] = &muzzle;
-        outputs[1] = &casingPosition;
-        outputs[2] = &ejection;
-        matrix_transform_offsets((f32 **)inputs, (f32 **)outputs, jointMatrix, 3);
+        inputs[0] = &gTwinGunMuzzleOffsets[hand].x;
+        inputs[1] = &gTwinGunCasingOffsets[hand].x;
+        inputs[2] = &gTwinGunEjectionOffsets[hand].x;
+        outputs[0] = &muzzle.x;
+        outputs[1] = &casingPosition.x;
+        outputs[2] = &ejection.x;
+        matrix_transform_offsets(inputs, outputs, jointMatrix, 3);
         ejection.x -= casingPosition.x;
         ejection.y -= casingPosition.y;
         ejection.z -= casingPosition.z;

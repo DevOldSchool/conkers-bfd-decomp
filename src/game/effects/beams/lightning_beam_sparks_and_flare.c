@@ -29,7 +29,6 @@ typedef struct LightningSparkState {
 
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *colored_trail_create(TrailEffectParams *, void *, s32, s32, u8, s32);
 
 void lightning_beam_sparks_update(TimedEffect *emitter) {
     LightningSparkState *state;
@@ -76,7 +75,7 @@ void lightning_beam_sparks_update(TimedEffect *emitter) {
                               random_fraction() * 15.0f + 25.0f, &motion.velocity);
                 motion.gravity = (random_fraction() * 740.0f + -1761.0f) * 0.001f;
                 motion.alpha = random_u32() % 101U + 0x9B;
-                colored_trail_create(&spawn, NULL, (s32)m, 0, emitter->eventKey, emitter->link.group);
+                colored_trail_create(&spawn, 0, m, NULL, emitter->eventKey, emitter->link.group);
                 state->accumulator -= 1.0f;
             } while (state->accumulator > 1.0f);
             return;

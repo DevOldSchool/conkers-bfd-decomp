@@ -320,8 +320,6 @@ void actor_reflection_queue(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch,
 }
 
 
-typedef struct Game35D6CCommand { u32 word0, word1; } Game35D6CCommand;
-
 Gfx *attachment_draw_reflections(Gfx *gdl, ActorAttachment *attachment, s32 r, s32 g, s32 b) {
     u8 *entry;
     s32 alpha;
@@ -362,9 +360,9 @@ Gfx *attachment_draw_reflections(Gfx *gdl, ActorAttachment *attachment, s32 r, s
     return gdl;
 }
 
-void *actor_draw_model(void *, s32, void *, s32, s32, s32 *, s32, s32);
+Gfx *actor_draw_model(Gfx *, s32, s32, s32, s32, s32 *, s32, s32);
 
-void *actor_draw_queued_models(Game35D6CCommand *gfx, void *viewport) {
+Gfx *actor_draw_queued_models(Gfx *gfx, s32 viewport) {
     ActorReflection *entry;
     s32 colors[4];
     s32 i;
@@ -372,9 +370,9 @@ void *actor_draw_queued_models(Game35D6CCommand *gfx, void *viewport) {
     if ((u8)gActorReflectionCount == 0) {
         return gfx;
     }
-    { Game35D6CCommand *g = gfx++; g->word0 = 0xD9FFFFFF; g->word1 = 0x200004; }
-    { Game35D6CCommand *g = gfx++; g->word0 = 0xD9EEFFFF; g->word1 = 0; }
-    { Game35D6CCommand *g = gfx++; g->word0 = 0xE2001E01; g->word1 = 0; }
+    gSPSetGeometryMode(gfx++, G_SHADE | G_SHADING_SMOOTH);
+    gSPClearGeometryMode(gfx++, G_FOG | G_LOD);
+    gDPSetAlphaCompare(gfx++, G_AC_NONE);
     for (i = 0; i < (u8)gActorReflectionCount; i++) {
         entry = &((ActorReflection *)gActorReflections)[i];
         if (entry->isAttachment != 0) {

@@ -638,7 +638,6 @@ typedef struct JointSpraySprite {
     void *trail;
 } JointSpraySprite;
 
-void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void collision_get_actor_ground(CollisionSurfaceHit *, void *);
 void liquid_drop_emit_in_cone(void *, JointSprayDrops *, s32, u8, s32);
 void liquid_trail_emit_in_cone(void *, JointSprayTrails *, void *, u8, s32);
@@ -654,7 +653,7 @@ void actor_create_joint_2_spray(Actor *actor, u8 eventKey, s32 group) {
 
     if (actor->jointMatrices != NULL) {
         {
-            f32 *sources[2];
+            const f32 *sources[2];
             f32 *outputs[2];
 
             sources[0] = &gJointSprayOrigin.x;
@@ -797,7 +796,7 @@ void joint_spray_sprite_free(void *sprite) {
 typedef s32 (*GroundTrackPointCallback)(void *, Vec3f *);
 
 typedef struct GroundTrackState {
-    void *actor;
+    Actor *actor;
     u8 actorKey;
     u8 unk_5[3];
     TrailEffect *trail;
@@ -931,12 +930,11 @@ void ground_track_end_strip(TimedEffect *effect) {
         packet->trail = 0;
     }
 }
-void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 void ground_track_start_strip(TimedEffect *effect) {
     GroundTrackState *link;
     struct {
-        u8 *owner;
+        TimedEffect *owner;
         f32 textureT;
         u8 alpha;
         u8 unk_09[3];
@@ -952,7 +950,7 @@ void ground_track_start_strip(TimedEffect *effect) {
 
     link = (GroundTrackState *)(effect + 1);
     actor = link->actor;
-    trail.owner = (u8 *)effect;
+    trail.owner = effect;
     trail.alpha = 0xFF;
     trail.textureT = 0.0f;
     if (actor->id == 0x25) {
@@ -970,7 +968,7 @@ void ground_track_start_strip(TimedEffect *effect) {
         trail.widthRange = 40.0f;
         trail.maxAlpha = 180.0f;
     }
-    trail.actorScale = ((Actor *)link->actor)->xz_scale;
+    trail.actorScale = link->actor->xz_scale;
     params.capacity = 0x19;
     params.position = link->position;
     params.timer = 0x12C;
@@ -978,10 +976,10 @@ void ground_track_start_strip(TimedEffect *effect) {
     params.callbackSet = 0x13;
     params.updateCallback3 = 6;
     params.groundMaterial = 0;
-    result = trail_effect_create(&params, (void *)0x20, 0x28, 0, 0x11, 0x12, 0, 0, 0, effect->eventKey,
+    result = trail_effect_create(&params, sizeof(trail), 0x28, 0, 0x11, 0x12, 0, 0, NULL, effect->eventKey,
                                  effect->link.group);
-    if (result != 0) {
-        memcpy(result->data, &trail.owner, 0x20);
+    if (result != NULL) {
+        memcpy(result->data, &trail, sizeof(trail));
         link->trail = result;
     }
 }

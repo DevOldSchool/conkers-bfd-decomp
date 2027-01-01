@@ -16,8 +16,6 @@ const Vec3f gGunSlot5FlashEndOffset = { 10.0f, -151.0f, 105.0f };
 const Vec3f gGunSlot5CasingOffset = { -1.0f, -38.0f, 38.0f };
 const Vec3f gGunSlot5CasingEndOffset = { -26.0f, -23.0f, 51.0f };
 
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
-
 f32 random_fraction(void);
 void gun_create_short_flash(void *, s32, void *, void *, void *, s32, s32);
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
@@ -89,14 +87,14 @@ void gun_slot_5_fire(Actor *owner, s32 eventKey, s32 group) {
         }
     }
 }
-void gun_smoke_get_position_5(Actor *actor, s32 attachment, s32 position) {
+void gun_smoke_get_position_5(Actor *actor, s16 attachment, Vec3f *position) {
     s32 matrix;
     const f32 *source;
     f32 *destination;
 
     matrix = (s32)&actor->jointMatrices[gGunSlot5Joint];
     source = &gGunSlot5MuzzleOffset.x;
-    destination = (f32 *)position;
+    destination = &position->x;
     matrix_transform_offsets(&source, &destination, matrix, 1);
 }
 f32 random_fraction(void);

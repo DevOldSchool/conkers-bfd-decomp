@@ -119,7 +119,6 @@ typedef struct TargetRingTimer {
 } TargetRingTimer;
 
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 s32 vector_get_perpendiculars(void *, void *, void *);
 f32 random_fraction(void);
 
@@ -161,7 +160,7 @@ void target_rings_update(TargetRingTimer *timer) {
                 packet.alpha = random_fraction() * 40.0f + 60.0f;
                 packet.fadeCoefficient = packet.alpha / (packet.duration * packet.duration);
                 {
-                    f32 *srcs[2];
+                    const f32 *srcs[2];
                     f32 *dsts[2];
                     Vec3f dir;
 

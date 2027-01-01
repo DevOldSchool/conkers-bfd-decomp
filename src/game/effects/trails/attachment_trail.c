@@ -15,8 +15,8 @@
 
 void attachment_trail_stop(TrailEffect *arg0);
 
-void *actor_find_attachment(void *, s32, s32);
-s32 attachment_trail_get_endpoints(f32 *arg0, f32 *arg1, Actor *arg2, s32 arg3);
+struct ActorAttachment *actor_find_attachment(Actor *, s32, s32);
+s32 attachment_trail_get_endpoints(f32 *, f32 *, Actor *, struct ActorAttachment *);
 s32 attachment_trail_update_sound(SoundSource *, s32, u32 *, s32, s32 *, s32, u16 *);
 
 typedef struct AttachmentTrailState {
@@ -24,7 +24,7 @@ typedef struct AttachmentTrailState {
     u8 actorKey;            // the unique_id of the actor
     u8 mode;
     u8 unk_6[2];
-    void *attachment;
+    struct ActorAttachment *attachment;
     struct AttachmentTrailFlare *flares[2];
     f32 width;
     f32 targetWidth;
@@ -58,7 +58,6 @@ typedef struct AttachmentTrailFlare {
 } AttachmentTrailFlare;
 
 void *memcpy(void *, const void *, u32);
-void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 void attachment_trail_create(Actor *actor, u8 eventKey, s32 group) {
@@ -84,7 +83,7 @@ void attachment_trail_create(Actor *actor, u8 eventKey, s32 group) {
     if (owner.attachment == NULL) {
         return;
     }
-    if (attachment_trail_get_endpoints(&spawn.position.x, &end.x, actor, (s32)owner.attachment) != 0) {
+    if (attachment_trail_get_endpoints(&spawn.position.x, &end.x, actor, owner.attachment) != 0) {
         spawn.flags |= 4;
     } else {
         spawn.position.x = 0.0f;
@@ -94,12 +93,12 @@ void attachment_trail_create(Actor *actor, u8 eventKey, s32 group) {
         end.z = 0.0f;
         end.y = 500.0f;
     }
-    trail = trail_effect_create(&spawn, (void *)0x20, 0x14, 0, 0xD, 0xD, 0, 0, 0, eventKey, group);
+    trail = trail_effect_create(&spawn, 0x20, 0x14, 0, 0xD, 0xD, 0, 0, NULL, eventKey, group);
     if (trail == NULL) {
         return;
     }
     link = trail->data;
-    memcpy(link, &owner, 0x1C);
+    memcpy(link, &owner, sizeof(owner));
     if (gPlayerCountWithBots < 5) {
         sound_start_dynamic(0x5B3, link->actor->x_position, link->actor->y_position,
                       link->actor->z_position, 1000, 1000, 200, attachment_trail_update_sound, (s32)link, 0x5B3,
@@ -235,7 +234,7 @@ void attachment_trail_create(Actor *actor, u8 eventKey, s32 group) {
         link->flares[1] = (struct AttachmentTrailFlare *)flare_beam_effect_create(&sparkParameters, 0x68, &spark, 0,
                            0x27, 0, 0, -1, eventKey, group);
         if (link->flares[1] != 0) {
-            memcpy(&link->flares[1]->spark, &sparkLink, 8);
+            memcpy(&link->flares[1]->spark, &sparkLink, sizeof(sparkLink));
         }
     }
 }
@@ -284,7 +283,7 @@ s32 attachment_trail_sample(AttachmentTrail *trail) {
     AttachmentTrailState *link;
     AttachmentTrailPoint *points;
     Actor *actor;
-    s32 attachment;
+    struct ActorAttachment *attachment;
     Vec3f previous;
     Vec3f delta;
     f32 length;
@@ -296,7 +295,7 @@ s32 attachment_trail_sample(AttachmentTrail *trail) {
     link = trail->link;
     points = trail->points;
     actor = link->actor;
-    attachment = (s32)link->attachment;
+    attachment = link->attachment;
     if (actor->interaction_state == 0 || actor->unique_id != link->actorKey) {
         return 0;
     }
@@ -735,15 +734,13 @@ const s32 gAttachmentTrailSparkTextures[4] = { 96, 97, 98, 99 };
 const Vec3f gAttachmentTrailStart = { -151.7874f, -23.267801f, -20.8778f };
 const Vec3f gAttachmentTrailEnd = { -283.44f, -23.267801f, -20.8778f };
 
-s32 attachment_transform_points(void *, s32, s32, void **, void **, s32);
+s32 attachment_trail_get_endpoints(f32 *start, f32 *end, Actor *actor, struct ActorAttachment *attachment) {
+    const f32 *offsets[2];
+    f32 *outputs[2];
 
-s32 attachment_trail_get_endpoints(f32 *start, f32 *end, Actor *actor, s32 attachment) {
-    void *offsets[2];
-    void *outputs[2];
-
-    if (actor->jointMatrices != 0) {
-        offsets[0] = &gAttachmentTrailStart;
-        offsets[1] = &gAttachmentTrailEnd;
+    if (actor->jointMatrices != NULL) {
+        offsets[0] = &gAttachmentTrailStart.x;
+        offsets[1] = &gAttachmentTrailEnd.x;
         outputs[0] = start;
         outputs[1] = end;
         if (attachment_transform_points(actor, attachment, 0, offsets, outputs, 2) != 0) {

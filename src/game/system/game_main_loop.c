@@ -485,8 +485,8 @@ Gfx *view_load_matrices(Gfx *, s32);
 Gfx *placed_object_draw_all(Gfx *, s32, s16);
 Gfx *motion_trail_draw(Gfx *);
 void *shadow_draw_all(s32, s32);
-s32 actor_draw_all(void *, s32, s16);
-Gfx *actor_draw_queued_models(s32, s32);
+Gfx *actor_draw_all(Gfx *, s32, s16);
+Gfx *actor_draw_queued_models(Gfx *, s32);
 Gfx *motion_trails_draw(Gfx *, s32, s16);
 
 /* The camera selects the order of the two passes around the second placed object draw. */
@@ -517,8 +517,8 @@ Gfx *view_draw_scene(Gfx *dl, s16 view) {
     dl = (Gfx *)effect_draw_layer((s32)dl, 6, view, 1);
     dl = shadow_draw_all((s32)dl, view);
     dl = view_set_scissor(dl, view, 0, 0, 0, 0);
-    dl = (Gfx *)actor_draw_all(dl, 1, view);
-    dl = actor_draw_queued_models((s32)dl, view);
+    dl = actor_draw_all(dl, 1, view);
+    dl = actor_draw_queued_models(dl, view);
     gSPMatrix(dl++, &gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
     if (camera->specialFlags & 1) {
         dl = (Gfx *)view_draw_above_water((s32)dl, view);
@@ -531,7 +531,7 @@ Gfx *view_draw_scene(Gfx *dl, s16 view) {
     }
     dl = motion_trails_draw(dl, 0, view);
     dl = motion_trails_draw(dl, 1, view);
-    dl = (Gfx *)actor_draw_all(dl, 2, view);
+    dl = actor_draw_all(dl, 2, view);
     dl = (Gfx *)effect_draw_layer((s32)dl, 2, view, 0);
     return (Gfx *)effect_draw_layer((s32)dl, 2, view, 1);
 }
@@ -618,7 +618,7 @@ Gfx *view_draw_front(Gfx *commands, s32 viewport) {
     gSPMatrix(commands++, &gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
     gSPMatrix(commands++, &gViews[viewport].matrices[gFrameBufferIndex], G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
     if (gLevel == LEVEL_FRONTEND) {
-        commands = (Gfx *)actor_draw_all(commands, 6, viewport);
+        commands = actor_draw_all(commands, 6, viewport);
     }
     commands = (Gfx *)effect_draw_layer((s32)commands, 5, 0, 0);
     commands = (Gfx *)effect_draw_layer((s32)commands, 5, 0, 1);

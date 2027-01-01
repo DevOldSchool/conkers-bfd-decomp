@@ -127,8 +127,6 @@ void zone_liquid_column_event(LiquidColumnTimer *timer, s32 *columnId, u8 code) 
     }
 }
 
-void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-
 typedef struct LiquidColumnInit {
     f32 values[18];
     s32 id;
@@ -177,9 +175,9 @@ s32 liquid_column_create(LiquidColumnZone *zone, u8 textureIndex, s32 id, u8 eve
     data.textureIndex = textureIndex;
     spawn.groundMaterial = 0;
     spawn.updateCallback3 = 7;
-    result = trail_effect_create(&spawn, (void *)0x50, 0x1C, 9, 9, 9, 0, 0, 0, eventKey, group);
-    if (result != 0) {
-        memcpy(result->data, &data, 0x50);
+    result = trail_effect_create(&spawn, sizeof(data), 0x1C, 9, 9, 9, 0, 0, NULL, eventKey, group);
+    if (result != NULL) {
+        memcpy(result->data, &data, sizeof(data));
     }
     return (s32)result;
 }

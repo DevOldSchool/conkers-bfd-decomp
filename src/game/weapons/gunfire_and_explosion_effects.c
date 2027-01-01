@@ -316,12 +316,12 @@ s32 shot_impact_model_swing(u8 *model) {
 /* Call context: matrix_transform_offset: unique active project prototype */
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-void gun_get_joint_position(Actor *actor, Vec3f *position, f32 *offset, u8 joint, f32 height) {
+void gun_get_joint_position(Actor *actor, Vec3f *position, const f32 *offset, u8 joint, f32 height) {
     f32 (*jointMatrices)[4][4];
 
     jointMatrices = actor->jointMatrices;
     if (jointMatrices != NULL) {
-        matrix_transform_offset(offset, (f32 *)position, (s32)jointMatrices[joint]);
+        matrix_transform_offset(offset, &position->x, (s32)jointMatrices[joint]);
         return;
     }
     position->x = actor->x_position;
@@ -501,22 +501,15 @@ void *memcpy(void *, const void *, u32);
  * gGunAimOffsets and gGunAimJoints.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-typedef void (*GunSmokePositionCallback)(Actor *, s16, void *);
-void gun_smoke_get_left_hand_position(s32, s32, s32);
-void gun_smoke_get_right_hand_position(s32, s32, s32);
-void gun_smoke_get_position_2(s32, s32, s32);
-void gun_smoke_get_position_3(s32, s32, s32);
-void gun_smoke_get_shotgun_position(void *, s32, s32);
-void gun_smoke_get_position_5(void *, s32, s32);
-void gun_smoke_get_carried_gun_position(void *, s16, void *);
+typedef void (*GunSmokePositionCallback)(Actor *, s16, Vec3f *);
 
-void (*gGunSmokePositionCallbacks[])(Actor *, s16, void *) = {
-    (GunSmokePositionCallback)gun_smoke_get_left_hand_position,
-    (GunSmokePositionCallback)gun_smoke_get_right_hand_position,
-    (GunSmokePositionCallback)gun_smoke_get_position_2,
-    (GunSmokePositionCallback)gun_smoke_get_position_3,
-    (GunSmokePositionCallback)gun_smoke_get_shotgun_position,
-    (GunSmokePositionCallback)gun_smoke_get_position_5,
+GunSmokePositionCallback gGunSmokePositionCallbacks[] = {
+    gun_smoke_get_left_hand_position,
+    gun_smoke_get_right_hand_position,
+    gun_smoke_get_position_2,
+    gun_smoke_get_position_3,
+    gun_smoke_get_shotgun_position,
+    gun_smoke_get_position_5,
     gun_smoke_get_carried_gun_position,
 };
 s32 gGunAimOffsets[] = { (s32)&gShotgunMuzzleOffset, (s32)&gGunAimOffset1 };
@@ -532,7 +525,7 @@ typedef struct GunSmokeState {
     f32 pending;
     u8 flags;
     u8 unk_11[3];
-    s32 position[3];
+    Vec3f position;
 } GunSmokeState;
 
 void gun_smoke_create(Actor *owner, u8 subtype, s16 initialTimer, u8 eventKey, s32 group) {
@@ -550,37 +543,16 @@ void gun_smoke_create(Actor *owner, u8 subtype, s16 initialTimer, u8 eventKey, s
     }
     if ((owner->jointMatrices != NULL) &&
         ((owner->hiddenViews & 0xF) != 0xF)) {
-        gGunSmokePositionCallbacks[subtype](owner, packet.attachmentId, packet.position);
+        gGunSmokePositionCallbacks[subtype](owner, packet.attachmentId, &packet.position);
         packet.flags |= 1;
     }
-    result = timer_callback_object_create(initialTimer, -1, 0x41, -1, 1, 0x35, 0x20, eventKey, group);
-    if (result != 0) {
-        memcpy(result + 1, &packet, 0x20U);
+    result = timer_callback_object_create(initialTimer, -1, 0x41, -1, 1, 0x35, sizeof(packet), eventKey, group);
+    if (result != NULL) {
+        memcpy(result + 1, &packet, sizeof(packet));
     }
 }
 
-typedef struct GunSmokeMotion {
-    s8 phaseX, phaseZ, phaseStepX, phaseStepZ;
-    f32 amplitudeX, amplitudeZ, damping;
-} GunSmokeMotion;
-
-typedef struct GunSmokeEmitter {
-    u8 unk_0;
-    u8 group;
-    u8 unk_2[0xA];
-    u8 eventKey;
-    u8 flags;
-    s16 timer;
-    u8 unk_10[0x18];
-    GunSmokeState packet;
-} GunSmokeEmitter;
-
-typedef struct GunSmokeSprite {
-    u8 unk_0[0xA8];
-    GunSmokeMotion motion;
-} GunSmokeSprite;
-
-void gun_smoke_update(GunSmokeEmitter *emitter) {
+void gun_smoke_update(TimedEffect *emitter) {
     GunSmokeState *state;
     Actor *owner;
     Vec3f old;
@@ -588,30 +560,30 @@ void gun_smoke_update(GunSmokeEmitter *emitter) {
     Vec3f delta;
     SpriteEffectParams packet;
 
-    owner = (Actor *)emitter->packet.owner;
-    old = *(Vec3f *)emitter->packet.position;
-    state = &emitter->packet;
-    havePrevious = emitter->packet.flags & 1;
+    state = (GunSmokeState *)(emitter + 1);
+    owner = state->owner;
+    old = state->position;
+    havePrevious = state->flags & 1;
     if (owner->interaction_state == 0 || owner->unique_id != state->actorKey) {
         emitter->timer = -1;
         return;
     }
     if (owner->jointMatrices != NULL && (owner->hiddenViews & 0xF) != 0xF) {
-        gGunSmokePositionCallbacks[state->subtype](owner, state->attachmentId, state->position);
+        gGunSmokePositionCallbacks[state->subtype](owner, state->attachmentId, &state->position);
         state->flags |= 1;
     }
     if (havePrevious == 0) {
         return;
     }
-    delta.x = ((f32 *)state->position)[0] - old.x;
-    delta.y = ((f32 *)state->position)[1] - old.y;
-    delta.z = ((f32 *)state->position)[2] - old.z;
+    delta.x = state->position.x - old.x;
+    delta.y = state->position.y - old.y;
+    delta.z = state->position.z - old.z;
     if (vector_length(&delta) > 5.0f) {
         return;
     }
     state->pending += (0.2f + random_fraction() * 0.209f) * gFrameTimeStep;
     if (state->pending > 1.0f) {
-        GunSmokeMotion motion;
+        SpriteSway motion;
 
         motion.damping = 0.915686f;
         packet.texture = 0x6C;
@@ -643,7 +615,7 @@ void gun_smoke_update(GunSmokeEmitter *emitter) {
         packet.offset.z = 0.0f;
         packet.resizeRate = 1.02555f;
         do {
-            GunSmokeSprite *result;
+            SpriteEffect *result;
 
             {
                 f32 t = random_fraction();
@@ -654,21 +626,22 @@ void gun_smoke_update(GunSmokeEmitter *emitter) {
             packet.velocity.x = delta.x * gFrameTimeStepInverse * 0.298f;
             packet.velocity.y = delta.y * gFrameTimeStepInverse * 0.298f;
             packet.velocity.z = delta.z * gFrameTimeStepInverse * 0.298f;
-            motion.phaseX = random_u32() & 0xFF;
-            motion.phaseZ = random_u32() & 0xFF;
-            motion.phaseStepX = random_u32() % 5 + 4;
-            motion.phaseStepZ = random_u32() % 5 + 4;
-            motion.amplitudeX = random_fraction() * 6.0f;
-            motion.amplitudeZ = random_fraction() * 6.0f;
+            motion.phase[0] = random_u32() & 0xFF;
+            motion.phase[1] = random_u32() & 0xFF;
+            motion.phaseStep[0] = random_u32() % 5 + 4;
+            motion.phaseStep[1] = random_u32() % 5 + 4;
+            motion.amplitude[0] = random_fraction() * 6.0f;
+            motion.amplitude[1] = random_fraction() * 6.0f;
             packet.gravity = random_fraction() * 0.18f + 0.13000001f;
             packet.flags &= ~0xC0;
             packet.flags |= ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0);
             packet.alpha = random_u32() % 61 + 0x3C;
             packet.timer = random_u32() % 11 + 0x46;
             packet.halfWidth = packet.halfHeight = random_fraction() * 40.0f + 40.0f;
-            result = sprite_effect_create_with_ground(&packet, 1, NULL, 0x10, emitter->eventKey, emitter->group);
+            result = sprite_effect_create_with_ground(&packet, 1, NULL, sizeof(motion), emitter->eventKey,
+                                                      emitter->link.group);
             if (result != NULL) {
-                memcpy(&result->motion, &motion, 0x10);
+                memcpy(result + 1, &motion, sizeof(motion));
             }
             state->pending -= 1.0f;
         } while (state->pending > 1.0f);
@@ -693,19 +666,14 @@ void gun_smoke_event(TimedEffect *emitter, EffectEvent *event, u8 eventId) {
         effect_forward_owner_event((s32)event, eventId, (s32)state, (s32)&state->actorKey, (s32)emitter);
     }
 }
-void sprite_apply_horizontal_sway(s32, s32, s32, s32);
-void vector_damp(void *, f32, s32);
+void sprite_apply_horizontal_sway(void *, void *, u8 *, u8 *);
+void vector_damp(Vec3f *, f32);
 
-s32 gun_smoke_sprite_update(s32 sprite, s32 arg1) {
-    SpriteSway *savedMotion;
-    SpriteSway *motion;
+s32 gun_smoke_sprite_update(SpriteEffect *sprite, Vec3f *previousPosition) {
+    SpriteSway *motion = (SpriteSway *)(sprite + 1);
 
-    motion = (SpriteSway *)((SpriteEffect *)sprite + 1);
-    savedMotion = motion;
-    sprite_apply_horizontal_sway(sprite, (s32)((SpriteSway *)((SpriteEffect *)sprite + 1))->amplitude, (s32)motion,
-                                 (s32)((SpriteSway *)((SpriteEffect *)sprite + 1))->phaseStep);
-    vector_damp(&((SpriteEffect *)sprite)->velocity, motion->damping,
-                  (s32)motion);
+    sprite_apply_horizontal_sway(sprite, motion->amplitude, motion->phase, motion->phaseStep);
+    vector_damp(&sprite->velocity, motion->damping);
     return 1;
 }
 /* Call context: gun_smoke_create: unique active project prototype */
@@ -715,44 +683,52 @@ void gun_smoke_create_both_hands(Actor *owner) {
     gun_smoke_create(owner, 0, 0x50, 0xFF, 1);
     gun_smoke_create(owner, 1, 0x50, 0xFF, 1);
 }
-void actor_hide_head(void *);
-void actor_create_hit_effects(void *, void *, void *, s32, u8, s32);
-s32 actor_take_hit(void *, s32, s32, s32);
-void actor_create_head_burst(void *, u8, s32);
-struct Game1C2050Owner;
-struct Game1EF500EmitterVector;
-void bullet_post_hit_cue(struct Game1C2050Owner *, struct Game1EF500EmitterVector *, struct Game1EF500EmitterVector *, s32, f32);
+void actor_hide_head(Actor *);
+void actor_create_hit_effects(Actor *, Vec3f *, Vec3f *, Vec3f *, u8, s32);
+s32 actor_take_hit(Actor *, s32, u16, s32);
+void actor_create_head_burst(Actor *, u8, s32);
+void bullet_post_hit_cue(Actor *, Vec3f *, Vec3f *, s32, f32);
 
-void bullet_damage_actor(void *actor, s32 arg1, void *arg2, void *arg3, void *arg4, s32 hitFlags, s32 arg6,
-                         s32 eventKey, s32 group) {
-    s32 sp24;
-    s32 temp_v0_3;
+void bullet_damage_actor(Actor *actor, Actor *owner, Vec3f *hit, Vec3f *point, ShotPath *path, s32 hitFlags,
+                         Vec3f *direction, u8 eventKey, s32 group) {
+    s32 wasDead;
+    u16 angle;
 
-    if ((((Actor *)actor)->id == 9) || (((Actor *)actor)->id == 0xF) || (((Actor *)actor)->id == 0x10) || (((Actor *)actor)->id == 0x12) || (((Actor *)actor)->id == 0x17) || (((Actor *)actor)->id == 0x1B) || (((Actor *)actor)->id == 0x1E) || (((Actor *)actor)->id == 0x28) || (((Actor *)actor)->id == 0x29) || (((Actor *)actor)->id == 0x2A) || (((Actor *)actor)->id == 0x2B) || (((Actor *)actor)->id == 0x2C) || (((Actor *)actor)->id == 0x2E) || (((Actor *)actor)->id == 0x38) || (((Actor *)actor)->id == 0x41) || (((Actor *)actor)->id == 0x42) || (((Actor *)actor)->id == 0x4B) || (((Actor *)actor)->id == 0x46) || (((Actor *)actor)->id == 0x47) || (((Actor *)actor)->id == 0x49) || (((Actor *)actor)->id == 0x4A) || (((Actor *)actor)->id == 0x4C) || (((Actor *)actor)->id == 0x4D) || (((Actor *)actor)->id == 0x4E) || (((Actor *)actor)->id == 0x4F) || (((Actor *)actor)->id == 0x52) || (((Actor *)actor)->id == 0x5D) || (((Actor *)actor)->id == 0x60) || (((Actor *)actor)->id == 0x61) || (((Actor *)actor)->id == 0x66) || (((Actor *)actor)->id == 0x67) || (((Actor *)actor)->id == 0x70) || (((Actor *)actor)->id == 0x73) || (((Actor *)actor)->id == 0x77) || (((Actor *)actor)->id == 0x7B) || (((Actor *)actor)->id == 0x89) || (((Actor *)actor)->id == 0x8C) || (((Actor *)actor)->id == 0x8E) || (((Actor *)actor)->id == 0x8F) || (((Actor *)actor)->id == 0x91) || (((Actor *)actor)->id == 0x9E) || (((Actor *)actor)->id == 0xA6) || (((Actor *)actor)->id == 0xAB) || (((Actor *)actor)->id == 0xAC) || (((Actor *)actor)->id == 0xB2) || (((Actor *)actor)->id == 0xB4) || (((Actor *)actor)->id == 0x5B)) {
-        bullet_post_hit_cue(arg1, arg2, arg6, 9,
-                      arg4 != 0 ? ((ShotPath *)arg4)->dist : 0.0f);
+    if (actor->id == 9 || actor->id == 0xF || actor->id == 0x10 || actor->id == 0x12 ||
+        actor->id == 0x17 || actor->id == 0x1B || actor->id == 0x1E || actor->id == 0x28 ||
+        actor->id == 0x29 || actor->id == 0x2A || actor->id == 0x2B || actor->id == 0x2C ||
+        actor->id == 0x2E || actor->id == 0x38 || actor->id == 0x41 || actor->id == 0x42 ||
+        actor->id == 0x4B || actor->id == 0x46 || actor->id == 0x47 || actor->id == 0x49 ||
+        actor->id == 0x4A || actor->id == 0x4C || actor->id == 0x4D || actor->id == 0x4E ||
+        actor->id == 0x4F || actor->id == 0x52 || actor->id == 0x5D || actor->id == 0x60 ||
+        actor->id == 0x61 || actor->id == 0x66 || actor->id == 0x67 || actor->id == 0x70 ||
+        actor->id == 0x73 || actor->id == 0x77 || actor->id == 0x7B || actor->id == 0x89 ||
+        actor->id == 0x8C || actor->id == 0x8E || actor->id == 0x8F || actor->id == 0x91 ||
+        actor->id == 0x9E || actor->id == 0xA6 || actor->id == 0xAB || actor->id == 0xAC ||
+        actor->id == 0xB2 || actor->id == 0xB4 || actor->id == 0x5B) {
+        bullet_post_hit_cue(owner, hit, direction, 9, path != NULL ? path->dist : 0.0f);
     }
-    if (((Actor *)actor)->health == 0) {
-        sp24 = 1;
+    if (actor->health == 0) {
+        wasDead = 1;
     } else {
-        sp24 = 0;
+        wasDead = 0;
     }
-    hitFlags = hitFlags | 0x60000;
-    if ((arg4 != 0) && (((ShotPath *)arg4)->type == 3) && (((ShotPath *)arg4)->priority == 0xA)) {
-        if ((s32)((Actor *)actor)->health >= 3) {
-            ((Actor *)actor)->health--;
+    hitFlags |= 0x60000;
+    if (path != NULL && path->type == 3 && path->priority == 0xA) {
+        if (actor->health >= 3) {
+            actor->health--;
         } else {
-            ((Actor *)actor)->health = 0U;
+            actor->health = 0;
             actor_hide_head(actor);
             actor_create_head_burst(actor, 0xFF, 1);
             hitFlags = 0x100020;
         }
     }
-    actor_create_hit_effects(actor, arg2, arg3, arg6, (s32)(u8)eventKey, group);
-    if (sp24 == 0) {
-        temp_v0_3 = (u32) (math_atan2(((Vec3f *)arg6)->x, ((Vec3f *)arg6)->z) * 10430.378f) & 0xFFFF;
-        actor_take_hit(actor, hitFlags | 0x80000, ((temp_v0_3 - 0x4000) | 1) & 0xFFFF,
-                       arg1 != 0 ? (arg1 - (s32)gActors) / 812 : -1);
+    actor_create_hit_effects(actor, hit, point, direction, eventKey, group);
+    if (!wasDead) {
+        angle = (u32)(math_atan2(direction->x, direction->z) * 10430.378f);
+        actor_take_hit(actor, hitFlags | 0x80000, (angle - 0x4000) | 1,
+                       owner != NULL ? owner - gActors : -1);
     }
 }
 
@@ -770,11 +746,11 @@ void actor_use_round(Actor *arg0) {
 }
 void vec3f_cross(void *, void *, void *);
 
-void gun_project_view_aim(void *shooter, void *muzzle, void *direction, void *pitchAxis, void *tiltedAxis,
-                   void *projectedOrigin, void *projectedDirection, void **outOrigin, void **outDirection,
-                       void *reference) {
-    if (((Actor *)shooter)->jointMatrices != 0 && ((Actor *)shooter)->extension != 0 &&
-        (((Actor *)shooter)->extension->aimState == 2 || ((Actor *)shooter)->extension->computerControlled != 0)) {
+void gun_project_view_aim(Actor *shooter, Vec3f *muzzle, Vec3f *direction, Vec3f *pitchAxis, Vec3f *tiltedAxis,
+                          Vec3f *projectedOrigin, Vec3f *projectedDirection, Vec3f **outOrigin,
+                          Vec3f **outDirection, Vec3f *reference) {
+    if (shooter->jointMatrices != 0 && shooter->extension != 0 &&
+        (shooter->extension->aimState == 2 || shooter->extension->computerControlled != 0)) {
         Vec3f *viewOrigin;
         Vec3f side;
         Vec3f planeNormal;
@@ -783,28 +759,28 @@ void gun_project_view_aim(void *shooter, void *muzzle, void *direction, void *pi
         f32 dz;
         f32 scale;
 
-        viewOrigin = &((Actor *)shooter)->extension->viewOrigin;
+        viewOrigin = &shooter->extension->viewOrigin;
         vec3f_cross(direction, pitchAxis, &side);
         vec3f_cross(&side, tiltedAxis, &planeNormal);
         if (reference != 0) {
-            dx = ((Vec3f *)reference)->x - viewOrigin->x;
-            dy = ((Vec3f *)reference)->y - viewOrigin->y;
-            dz = ((Vec3f *)reference)->z - viewOrigin->z;
+            dx = reference->x - viewOrigin->x;
+            dy = reference->y - viewOrigin->y;
+            dz = reference->z - viewOrigin->z;
         } else {
-            dx = ((Vec3f *)muzzle)->x - viewOrigin->x;
-            dy = ((Vec3f *)muzzle)->y - viewOrigin->y;
-            dz = ((Vec3f *)muzzle)->z - viewOrigin->z;
+            dx = muzzle->x - viewOrigin->x;
+            dy = muzzle->y - viewOrigin->y;
+            dz = muzzle->z - viewOrigin->z;
         }
         scale = (planeNormal.x * dx + planeNormal.y * dy + planeNormal.z * dz) /
-                (planeNormal.x * ((Actor *)shooter)->extension->viewDirection.x +
-                 planeNormal.y * ((Actor *)shooter)->extension->viewDirection.y +
-                 planeNormal.z * ((Actor *)shooter)->extension->viewDirection.z);
-        ((Vec3f *)projectedOrigin)->x = viewOrigin->x + scale * ((Actor *)shooter)->extension->viewDirection.x;
-        ((Vec3f *)projectedOrigin)->y = viewOrigin->y + scale * ((Actor *)shooter)->extension->viewDirection.y;
-        ((Vec3f *)projectedOrigin)->z = viewOrigin->z + scale * ((Actor *)shooter)->extension->viewDirection.z;
-        ((Vec3f *)projectedDirection)->x = ((Actor *)shooter)->extension->viewDirection.x;
-        ((Vec3f *)projectedDirection)->y = ((Actor *)shooter)->extension->viewDirection.y;
-        ((Vec3f *)projectedDirection)->z = ((Actor *)shooter)->extension->viewDirection.z;
+                (planeNormal.x * shooter->extension->viewDirection.x +
+                 planeNormal.y * shooter->extension->viewDirection.y +
+                 planeNormal.z * shooter->extension->viewDirection.z);
+        projectedOrigin->x = viewOrigin->x + scale * shooter->extension->viewDirection.x;
+        projectedOrigin->y = viewOrigin->y + scale * shooter->extension->viewDirection.y;
+        projectedOrigin->z = viewOrigin->z + scale * shooter->extension->viewDirection.z;
+        projectedDirection->x = shooter->extension->viewDirection.x;
+        projectedDirection->y = shooter->extension->viewDirection.y;
+        projectedDirection->z = shooter->extension->viewDirection.z;
         *outOrigin = projectedOrigin;
         *outDirection = projectedDirection;
     } else {
@@ -950,42 +926,34 @@ void cutscene_create_explosion_flash(f32 *position, u8 eventKey, s32 group) {
     model_effect_create_expanding(position, (lifetimeRoll * 4.0f) + 12.0f, 1.6409999f,
                   (f32)alpha, 0.0f, eventKey, group);
 }
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 void shell_casing_create(void *, Vec3f *, s32, Actor *, f32, s32, s32);
 
-typedef struct Game200930RayLocals {
-    Vec3f *second_ptr;
-    Vec3f *first_ptr;
-    s32 input[2];
-    s32 transform;
-    Vec3f first;
-    Vec3f second;
-} Game200930RayLocals;
-
-void shell_casing_create_at_joint(Actor *owner, s32 arg1, s32 arg2, u8 arg3,
-                   f32 arg4, u8 arg5, s32 group) {
-    Game200930RayLocals locals;
+void shell_casing_create_at_joint(Actor *owner, const Vec3f *start, const Vec3f *end, u8 joint,
+                                  f32 scale, u8 eventKey, s32 group) {
+    Vec3f position;
+    Vec3f direction;
+    s32 matrix;
 
     {
-        f32 (*transforms)[4][4] = owner->jointMatrices;
+        const f32 *offsets[2];
+        f32 *positions[2];
 
-        if ((transforms == NULL) || ((owner->hiddenViews & 0xF) == 0xF)) {
+        if (owner->jointMatrices == NULL || (owner->hiddenViews & 0xF) == 0xF) {
             return;
         }
-        locals.transform = (s32)transforms[arg3];
-        locals.input[0] = arg1;
-        locals.input[1] = arg2;
-        locals.second_ptr = &locals.second;
-        locals.first_ptr = &locals.first;
-        matrix_transform_offsets(locals.input, (s32 *)&locals.second_ptr, locals.transform, 2);
-        locals.first.x -= locals.second.x;
-        locals.first.y -= locals.second.y;
-        locals.first.z -= locals.second.z;
+        matrix = (s32)owner->jointMatrices[joint];
+        offsets[0] = &start->x;
+        offsets[1] = &end->x;
+        positions[0] = &position.x;
+        positions[1] = &direction.x;
+        matrix_transform_offsets(offsets, positions, matrix, 2);
+        direction.x -= position.x;
+        direction.y -= position.y;
+        direction.z -= position.z;
     }
-    shell_casing_create(&locals.second, &locals.first, locals.transform, owner, arg4, arg5, group);
+    shell_casing_create(&position, &direction, matrix, owner, scale, eventKey, group);
 }
-void gun_project_view_aim(void *, void *, void *, void *, void *, void *, void *, void **, void **, void *);
-void gun_get_muzzle_and_aim(Actor *, s32, void *, void *, void *, s32, u8);
+void gun_get_muzzle_and_aim(Actor *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32, u8);
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
@@ -999,11 +967,10 @@ void gun_trace_muzzle_aim(void *shooter, s32 variant) {
     Vec3f *aimOrigin;
     Vec3f *aimDirection;
 
-    gun_get_muzzle_and_aim(shooter, (s32)&position, &direction, &pitchAxis, &tiltedAxis,
+    gun_get_muzzle_and_aim(shooter, &position, &direction, &pitchAxis, &tiltedAxis,
                   gGunAimOffsets[(u8)variant], *gGunAimJoints[(u8)variant]);
     gun_project_view_aim(shooter, &position, &direction, &pitchAxis, &tiltedAxis,
-                  &projectedOrigin, &projectedDirection, (void **)&aimOrigin,
-                  (void **)&aimDirection, 0);
+                         &projectedOrigin, &projectedDirection, &aimOrigin, &aimDirection, NULL);
     ((ShotPath *)((Actor *)shooter)->extension->unk_B0)->type = 1;
     if (aimOrigin == 0) {
         aimOrigin = &position;
@@ -1031,35 +998,33 @@ void gun_trace_muzzle_aim(void *shooter, s32 variant) {
     actor_mark_snipe_target(shooter);
 }
 
-/* Call context: matrix_transform_offsets: unique active project prototype */
-void actor_get_aim_vectors(Actor *, void *, void *, void *, f32);
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
+void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void gun_get_muzzle_and_aim(Actor *shooter, s32 muzzle, void *direction, void *pitchAxis, void *tiltedAxis,
-                            s32 offset, u8 joint) {
-    s32 input;
-    s32 output;
+void gun_get_muzzle_and_aim(Actor *shooter, Vec3f *muzzle, Vec3f *direction, Vec3f *pitchAxis,
+                            Vec3f *tiltedAxis, s32 offset, u8 joint) {
+    const f32 *input;
+    f32 *output;
     f32 directionX;
     f32 directionZ;
 
     actor_get_aim_vectors(shooter, direction, pitchAxis, tiltedAxis, 0.81100005f);
     if (shooter->jointMatrices != NULL) {
-        output = muzzle;
-        input = offset;
+        output = &muzzle->x;
+        input = (const f32 *)offset;
         matrix_transform_offsets(&input, &output, (s32)&shooter->jointMatrices[joint], 1);
     } else {
         f32 x;
 
-        x = ((f32 *)direction)[0];
-        if (0.0001f < fabsf(x) || 0.0001f < fabsf(((f32 *)direction)[2])) {
+        x = direction->x;
+        if (0.0001f < fabsf(x) || 0.0001f < fabsf(direction->z)) {
             f32 z;
             f32 length;
-            z = ((f32 *)direction)[2];
+            z = direction->z;
             length = 1.0f / sqrtf((x * x) + (z * z));
             directionX = z * length;
             directionZ = -x * length;
@@ -1067,9 +1032,9 @@ void gun_get_muzzle_and_aim(Actor *shooter, s32 muzzle, void *direction, void *p
             directionX = 1.0f;
             directionZ = 0.0f;
         }
-        ((f32 *)muzzle)[0] = shooter->x_position + (34.0f * directionZ);
-        ((f32 *)muzzle)[1] = shooter->y_position + 49.0f;
-        ((f32 *)muzzle)[2] = shooter->z_position + (34.0f * directionX);
+        muzzle->x = shooter->x_position + (34.0f * directionZ);
+        muzzle->y = shooter->y_position + 49.0f;
+        muzzle->z = shooter->z_position + (34.0f * directionX);
     }
 }
 s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);

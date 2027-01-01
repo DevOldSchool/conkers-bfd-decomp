@@ -1211,14 +1211,6 @@ void particle_color_from_palette(EmitterColor *result) {
     result->blue = locals.color[2];
 }
 typedef struct {
-    Vec3f position;
-    s16 timer;
-    u16 flags;
-    s32 callbackSet;
-    s8 updateCallback3, capacity;
-} ColoredTrailSpawnPrefix;
-
-typedef struct {
     f32 width;
     Vec3f velocity;
     f32 gravity;
@@ -1231,13 +1223,10 @@ typedef struct {
     s8 pointCallback, lengthCallback;
 } ColoredTrailMotionParams;
 
-void *colored_trail_create(TrailEffectParams *, void *, s32, s32, u8, s32);
-
 void colored_trail_emit(ColoredTrailEmission *emission, u8 eventKey, s32 group) {
-    s32 count;
-    ColoredTrailSpawnPrefix spawn;
+    TrailEffectParams spawn;
     ColoredTrailMotionParams motion;
-    ColoredTrailMotionParams *motionPtr;
+    s32 count;
 
     count = random_u32() % (u32)(emission->countRange + 1) + emission->countBase;
     spawn.position = emission->position;
@@ -1257,7 +1246,6 @@ void colored_trail_emit(ColoredTrailEmission *emission, u8 eventKey, s32 group) 
     motion.widthDecayStart = emission->widthDecayStart;
     motion.widthDecayPaused = emission->widthDecayPaused;
     motion.widthDecayFactor = emission->widthDecayFactor;
-    motionPtr = &motion;
     if (count != 0) {
         do {
             spawn.capacity = random_u32() % (u32)(emission->capacityRange + 1) + emission->capacityBase;
@@ -1278,7 +1266,7 @@ void colored_trail_emit(ColoredTrailEmission *emission, u8 eventKey, s32 group) 
             motion.blue = emission->colorBase[2] + random_u32() % (u32)(emission->colorRange[2] + 1);
             motion.colorAlpha = emission->colorBase[3] + random_u32() % (u32)(emission->colorRange[3] + 1);
             motion.intensity = emission->intensityBase + random_u32() % (u32)(emission->intensityRange + 1);
-            colored_trail_create((TrailEffectParams *)&spawn, NULL, (s32)motionPtr, 0, eventKey, group);
+            colored_trail_create(&spawn, 0, &motion, NULL, eventKey, group);
             count--;
         } while (count != 0);
     }

@@ -24,7 +24,6 @@ const u8 gScatteredShotJoints[2] = { 2, 4 };
 
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *,
                   void *, f32);
-void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 f32 random_fraction(void);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 s32 bullet_create(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8,

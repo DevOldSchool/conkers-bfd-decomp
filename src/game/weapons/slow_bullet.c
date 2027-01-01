@@ -158,11 +158,11 @@ typedef struct SlowBulletTrailBeam {
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void sound_update_pan(s32, s32, s32, s32);
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-void bullet_damage_actor(void *, s32, void *, void *, void *, s32, s32, s32, s32);
+void bullet_damage_actor(Actor *, Actor *, Vec3f *, Vec3f *, ShotPath *, s32, Vec3f *, u8, s32);
 void slow_bullet_create_impact_flash(void *arg0, u8 arg1, s32 arg2);
 
 s32 slow_bullet_update(SlowBulletEffect *bullet) {
-    void *owner;
+    Actor *owner;
     f32 dt;
     s8 alive;
     SlowBulletState *state;
@@ -194,8 +194,8 @@ s32 slow_bullet_update(SlowBulletEffect *bullet) {
                       state->path.end.x, state->path.end.y, state->path.end.z, &hit, stepDistance,
                       1, 0, !(state->flags & 4), state->filterIndex, 0, 0);
         if (hit.type >= 2) {
-            bullet_damage_actor(hit.actor, (s32)owner, &hit.hit, &hit.point, &hit, 0x1A, (s32)&state->path.end,
-                          bullet->eventKey, bullet->group);
+            bullet_damage_actor(hit.actor, owner, &hit.hit, &hit.point, &hit, 0x1A, &state->path.end,
+                                bullet->eventKey, bullet->group);
             if (state->flags & 1) {
                 slow_bullet_create_impact_flash(&hit.hit, bullet->eventKey, bullet->group);
             }
@@ -259,7 +259,7 @@ s32 slow_bullet_update(SlowBulletEffect *bullet) {
                 packet.position = state->samplePosition;
                 packet.alpha = motion.timeLeft * 6.4814816f;
                 result = beam_effect_create_with_colors(&packet, gBeamDefaultColors, 0x24, 0, 0, 0x21, 0, 0, 0, 0x2C,
-                                       bullet->eventKey, bullet->group);
+                                             bullet->eventKey, bullet->group);
                 if (result != NULL) {
                     memcpy(&result->motion, &motion, sizeof(motion));
                 }

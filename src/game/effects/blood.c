@@ -616,7 +616,7 @@ extern BloodSprayCallback gBloodSprayUpdateCallbacks[];
 extern BloodSprayShape gBloodSprayEmitCallbacks[];
 extern BloodSprayScale gBloodSprayPowerCallbacks[];
 extern BloodSprayCallback gBloodSprayActiveCallbacks[];
-void blood_spray_transform_points(s32 matrix, s32 startOffset, s32 endOffset, s32 start, s32 end);
+void blood_spray_transform_points(s32, const Vec3f *, const Vec3f *, Vec3f *, Vec3f *);
 
 void blood_spray_update(void *effect) {
     BloodSpray *spray = effect;
@@ -634,8 +634,8 @@ void blood_spray_update(void *effect) {
                 spray->cycleTimer -= gFrameTicks;
                 if (spray->cycleTimer < -spray->offTime) {
                     spray->cycleTimer = spray->onTime;
-                    blood_spray_transform_points((s32)bone, (s32)&spray->startOffset, (s32)&spray->endOffset,
-                        (s32)&spray->startPoint, (s32)&spray->endPoint);
+                    blood_spray_transform_points((s32)bone, &spray->startOffset, &spray->endOffset,
+                        &spray->startPoint, &spray->endPoint);
                     if ((spray->cycleCallback != -1) &&
                          (gBloodSprayUpdateCallbacks[spray->cycleCallback](spray) == 0)) {
                         remove = 1;
@@ -675,8 +675,8 @@ void blood_spray_update(void *effect) {
                         ageStep = age * inv;
                         pos1 = spray->startPoint;
                         pos2 = spray->endPoint;
-                        blood_spray_transform_points((s32)bone, (s32)&spray->startOffset, (s32)&spray->endOffset,
-                            (s32)&target1, (s32)&target2);
+                        blood_spray_transform_points((s32)bone, &spray->startOffset, &spray->endOffset,
+                            &target1, &target2);
                         dx = target1.x - spray->startPoint.x;
                         dy = target1.y - spray->startPoint.y;
                         dz = target1.z - spray->startPoint.z;
@@ -774,16 +774,16 @@ void blood_spray_call_free(BloodSprayEffect *spray) {
     }
     callbacks[callbackSet](spray);
 }
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 
-void blood_spray_transform_points(s32 matrix, s32 startOffset, s32 endOffset, s32 start, s32 end) {
-    s32 inputs[2];
-    s32 outputs[2];
+void blood_spray_transform_points(s32 matrix, const Vec3f *startOffset, const Vec3f *endOffset,
+                                  Vec3f *start, Vec3f *end) {
+    const f32 *inputs[2];
+    f32 *outputs[2];
 
-    inputs[0] = startOffset;
-    inputs[1] = endOffset;
-    outputs[0] = start;
-    outputs[1] = end;
+    inputs[0] = &startOffset->x;
+    inputs[1] = &endOffset->x;
+    outputs[0] = &start->x;
+    outputs[1] = &end->x;
     matrix_transform_offsets(inputs, outputs, matrix, 2);
 }
 void blood_spray_event_set_2(BloodSprayEffect *, EffectEvent *, u8);

@@ -78,7 +78,7 @@ void missile_effects_create(Actor *missile, u8 eventKey) {
 }
 
 typedef struct {
-    u8 request[0x30];
+    MissileTrailParams request;
     s8 flags;
     u8 unk_31[3];
     Vec3f previous;
@@ -91,35 +91,33 @@ typedef struct {
 } MissileTrailInit;
 
 void *memcpy(void *, const void *, u32);
-void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 missile_get_trail_point();
 
 void *missile_smoke_trail_create(void *request, u8 eventKey) {
     TrailEffectParams params;
-    MissileTrailInit locals;
+    MissileTrailInit init;
     TrailEffect *result;
 
-    if (*(s32 *)request == 0) {
-        return 0;
+    if (((MissileTrailParams *)request)->owner == NULL) {
+        return NULL;
     }
-    memcpy(locals.request, request, 0x30);
-    locals.texture = 0;
+    memcpy(&init.request, request, sizeof(init.request));
+    init.texture = 0;
     params.capacity = 0x32;
     params.flags = 2;
     params.timer = 0x3E8;
-    locals.flags = 6;
-    locals.textureOffset = 0;
-    locals.pendingPoints = 0.0f;
-    locals.age = 0.0f;
-    if (missile_get_trail_point(locals.request, &params.position.x) != 0) {
-        locals.previous = params.position;
+    init.flags = 6;
+    init.textureOffset = 0;
+    init.pendingPoints = 0.0f;
+    init.age = 0.0f;
+    if (missile_get_trail_point(&init.request, &params.position.x) != 0) {
+        init.previous = params.position;
         params.flags |= 4;
     }
     params.callbackSet = 8;
-    result = trail_effect_create(&params, (void *)0x50, 0x18, 6, 6, 6,
-                           0, 0, 0, eventKey, 0);
-    if (result != 0) {
-        memcpy(result->data, locals.request, 0x50);
+    result = trail_effect_create(&params, sizeof(init), 0x18, 6, 6, 6, 0, 0, NULL, eventKey, 0);
+    if (result != NULL) {
+        memcpy(result->data, &init, sizeof(init));
     }
     return result;
 }
@@ -961,7 +959,6 @@ void missile_smoke_trail_detach(TrailEffect *trail) {
     state[0x30] |= 1;
     state[0x30] |= 4;
 }
-extern void *missile_smoke_trail_create(void *arg0, u8 arg1);
 
 typedef struct {
     Actor *target;

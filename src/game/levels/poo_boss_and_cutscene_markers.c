@@ -33,14 +33,9 @@ void level_w1_poo_boss_update(s32 arg0) {
     gLevelTile1ScrollS -= scrollStep;
 }
 
-typedef struct LevelTileCommand {
-    u32 w0;
-    u32 w1;
-} LevelTileCommand;
-
-LevelTileCommand *level_w1_poo_boss_draw(LevelTileCommand *gdl) {
-    { LevelTileCommand *command = gdl++; command->w0 = 0xF2000000 | (((gLevelTile0ScrollS >> 7) & 0xFFF) << 12) | ((gLevelTile0ScrollT >> 7) & 0xFFF); command->w1 = 0x47E47E; }
-    { LevelTileCommand *command = gdl++; command->w0 = 0xF2000000 | (((gLevelTile1ScrollS >> 7) & 0xFFF) << 12) | ((gLevelTile1ScrollT >> 7) & 0xFFF); command->w1 = 0x0147E47E; }
+Gfx *level_w1_poo_boss_draw(Gfx *gdl) {
+    gDPSetTileSize(gdl++, 0, gLevelTile0ScrollS >> 7, gLevelTile0ScrollT >> 7, 0x47E, 0x47E);
+    gDPSetTileSize(gdl++, 1, gLevelTile1ScrollS >> 7, gLevelTile1ScrollT >> 7, 0x47E, 0x47E);
     return gdl;
 }
 void *memcpy(void *, const void *, u32);

@@ -260,7 +260,6 @@ void electric_rectangle_update(TimedEffect *);
 void electric_arc_chain_update(u8 *);
 void bubble_emitter_update(TimedEffect *);
 void twin_jets_update(void *);
-void gun_smoke_update(void *);
 void follow_trail_update(void *);
 void aim_marker_update(TimedEffectClock *);
 void electric_danger_update(void *);
