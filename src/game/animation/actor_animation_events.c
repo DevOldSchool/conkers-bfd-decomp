@@ -3031,21 +3031,18 @@ void matrix_transform_offset(const f32 *, f32 *, s32);
 void liquid_wound_spray_create_small(f32 *, void *, u8, u8, s32);
 
 void actor_callback_drip_over_stunned_player(s32 selector) {
-    struct {
-        u8 packet[0x24];
-        f32 result;
-        u8 pad[8];
-    } locals;
+    Vec3f position;
+    CollisionSurfaceHit ground;
 
     if (!(random_u32() & 1) &&
         (gActorCurrent->jointMatrices != 0) &&
         ((gActorCurrent->hiddenViews & 0xF) != 0xF) &&
         (gActors[0].stunned != 0) &&
         (gActors[0].health > 0)) {
-        collision_get_actor_ground(locals.packet, gActorCurrent);
-        matrix_transform_offset(gActorStunnedDripOffset, &locals.result,
-                      (s32)&gActorCurrent->jointMatrices[15]);
-        liquid_wound_spray_create_small(&locals.result, locals.packet, 0, 0xFF, 1);
+        collision_get_actor_ground(&ground, gActorCurrent);
+        matrix_transform_offset(gActorStunnedDripOffset, &position.x,
+                                (s32)&gActorCurrent->jointMatrices[15]);
+        liquid_wound_spray_create_small(&position.x, &ground, 0, 0xFF, 1);
     }
 }
 void liquid_wound_spray_create(f32 *, void *, u8, u8, s32);
@@ -3053,18 +3050,18 @@ void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32,
 
 void actor_callback_wound_spray_and_pieces(s32 selector) {
     Vec3f point;
-    u8 collision[0x24];
+    CollisionSurfaceHit collision;
 
     if ((gActorCurrent->jointMatrices != 0) &&
         ((gActorCurrent->hiddenViews & 0xF) != 0xF)) {
         matrix_transform_offset(gWoundSprayAndPiecesOffsets[random_u32() % 3U], &point.x,
                       (s32)&gActorCurrent->jointMatrices[7]);
-        collision_get_actor_ground(collision, gActorCurrent);
+        collision_get_actor_ground(&collision, gActorCurrent);
         if (random_u32() & 1) {
             if (random_u32() & 1) {
-                liquid_wound_spray_create(&point.x, collision, 0, 0xFF, 1);
+                liquid_wound_spray_create(&point.x, &collision, 0, 0xFF, 1);
             } else {
-                liquid_wound_spray_create_small(&point.x, collision, 0, 0xFF, 1);
+                liquid_wound_spray_create_small(&point.x, &collision, 0, 0xFF, 1);
             }
         }
         if (random_u32() & 1) {
@@ -4307,14 +4304,14 @@ void impact_create_splitting_debris(void *, s32, s32, u8, u8, s32);
 
 void actor_impact_rule_5_debris(s32 attacker, ImpactRuleTarget *target, s32 action) {
     f32 position[3];
-    u8 ground[0x24];
+    CollisionSurfaceHit ground;
 
     if ((target->hitRuleSet & 0x7F) == 5) {
-        collision_get_actor_ground(ground, target);
+        collision_get_actor_ground(&ground, target);
         position[0] = gActorHitPositionX;
         position[1] = gActorHitPositionY;
         position[2] = gActorHitPositionZ;
-        impact_create_splitting_debris(position, (s32) ground, 0x16, 1, 0xFF, 0);
+        impact_create_splitting_debris(position, (s32)&ground, 0x16, 1, 0xFF, 0);
     }
 }
 f32 math_atan2(f32, f32);

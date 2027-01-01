@@ -23,10 +23,10 @@ s32 zone_test_actor(Actor *, Zone *, s32);
 
 void actor_create_wound_spray(ImpactActorId *actor, u8 small, u8 eventKey, s32 group) {
     f32 pos[3];
-    u8 hit[0x24];
+    CollisionSurfaceHit hit;
     u8 kind;
 
-    collision_get_actor_ground(hit, actor);
+    collision_get_actor_ground(&hit, actor);
     pos[0] = gActorHitPositionX;
     pos[1] = gActorHitPositionY;
     pos[2] = gActorHitPositionZ;
@@ -94,9 +94,9 @@ void actor_create_wound_spray(ImpactActorId *actor, u8 small, u8 eventKey, s32 g
         return;
     }
     if (small != 0) {
-        liquid_wound_spray_create_small(pos, hit, kind, eventKey, group);
+        liquid_wound_spray_create_small(pos, &hit, kind, eventKey, group);
     } else {
-        liquid_wound_spray_create(pos, hit, kind, eventKey, group);
+        liquid_wound_spray_create(pos, &hit, kind, eventKey, group);
     }
 }
 
@@ -141,7 +141,7 @@ void *actor_create_impact_drip(void *, f32, s16, u8, s32);
 void actor_impact_create_drip_and_trails(s32 attacker, Actor *target) {
     LiquidTrailEmission config;
     LiquidTrailAngles angles;
-    u8 scratch[0x24];
+    CollisionSurfaceHit scratch;
 
     switch (target->id) {
     case 0:
@@ -159,7 +159,7 @@ void actor_impact_create_drip_and_trails(s32 attacker, Actor *target) {
 
 spawn:
     actor_create_impact_drip(target, 0.6f, 0x5A, 0xFF, 1);
-    collision_get_actor_ground(scratch, target);
+    collision_get_actor_ground(&scratch, target);
     config.position.x = target->x_position;
     config.position.y = target->y_position + 50.0f;
     config.position.z = target->z_position;
@@ -187,7 +187,7 @@ spawn:
     config.speedRange = 8.0f;
     config.chance = 0.3f;
     liquid_trail_emit(&angles, &config,
-                   (s32)scratch, 0xFF, 1);
+                   (s32)&scratch, 0xFF, 1);
 }
 extern void actor_create_paired_mist_sprays(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
 
@@ -209,11 +209,11 @@ void actor_impact_blood_ahead(void *attacker, u8 *victim, s32 outAction) {
     position.y = (f32)((f64)((Actor *)victim)->y_position + 270.0);
     position.z = ((Actor *)victim)->z_position;
     {
-        u8 scratch[0x24];
+        CollisionSurfaceHit scratch;
         s32 slot;
         s32 kind;
 
-        collision_get_actor_ground(scratch, victim);
+        collision_get_actor_ground(&scratch, victim);
         slot = actor_get_fragment_effect_profile_index(victim);
         if (slot != 0x63) {
             kind = gFragmentProfiles[slot].variant;
@@ -246,7 +246,7 @@ void actor_impact_blood_ahead(void *attacker, u8 *victim, s32 outAction) {
                 } else {
                     config.kind = 0;
                 }
-                liquid_trail_emit(&angles, &config, (s32)scratch, 0xFF, 1);
+                liquid_trail_emit(&angles, &config, (s32)&scratch, 0xFF, 1);
                 actor_create_profile_drip(victim, 0xFF, 1);
             }
         }
@@ -291,10 +291,10 @@ void actor_impact_blood_burst(s32 attacker, ImpactActorId *victim, s32 outAction
     {
         LiquidTrailEmission config;
         LiquidTrailAngles angles;
-        u8 scratch[0x24];
+        CollisionSurfaceHit scratch;
         RumbleEffectParams event;
 
-        collision_get_actor_ground(scratch, victim);
+        collision_get_actor_ground(&scratch, victim);
         config.position = position;
         config.countBase = 0xF;
         config.countRange = 0xA;
@@ -319,7 +319,7 @@ void actor_impact_blood_burst(s32 attacker, ImpactActorId *victim, s32 outAction
         config.gravityRange = 0.231f;
         config.speedRange = 25.1f;
         config.chance = 0.5f;
-        liquid_trail_emit(&angles, &config, (s32)scratch, 0xFF, 1);
+        liquid_trail_emit(&angles, &config, (s32)&scratch, 0xFF, 1);
         event.flags = 1;
         event.timer = random_u32() % 11U + 0x14;
         event.strength = 8;
@@ -481,15 +481,15 @@ void actor_impact_fire_with_damage(s32 attacker, s32 owner, s32 outAction) {
 void lava_impact_create_effects(f32 *, void *, u8, s32);
 
 void effect_impact_lava(s32 attacker, Actor *owner, s32 action) {
-    u8 ground[0x24];
+    CollisionSurfaceHit ground;
 
     if (gMultiplayer != 0) {
         actor_impact_fire_with_damage(attacker, (s32)owner, action);
     } else {
         joint_emitter_create_preset((ImpactActorId *)owner, 0xB, 0, 1, 0xFF, 1, "effects_impact_lava");
     }
-    collision_get_actor_ground(ground, (void *)owner);
-    lava_impact_create_effects(&owner->x_position, ground, 0xFF, 1);
+    collision_get_actor_ground(&ground, owner);
+    lava_impact_create_effects(&owner->x_position, &ground, 0xFF, 1);
 }
 typedef struct ThrowImpactTarget {
     u8 unk_0[4];

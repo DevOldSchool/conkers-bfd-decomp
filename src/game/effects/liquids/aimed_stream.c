@@ -925,9 +925,9 @@ void aimed_stream_emit_impact(AimedStreamTrail *trail, AimedStreamHit *hit, Vec3
             timer->trailPhase += (0.060000002f + random_fraction() * 0.060000002f) * gFrameTimeStep;
             if (timer->trailPhase > 1.0f) {
                 AimedStreamSplashParams config;
-                u8 ground[0x24];
+                CollisionSurfaceHit ground;
 
-                collision_hit_from_ray(ground, hit);
+                collision_hit_from_ray(&ground, hit);
                 config.position = hit->position;
                 config.widthBase = 3.48f;
                 config.countBase = 1;
@@ -958,7 +958,7 @@ void aimed_stream_emit_impact(AimedStreamTrail *trail, AimedStreamHit *hit, Vec3
                     burst.a = burst.b = gVectorZero;
                     burst.range = 300.0f;
                     do {
-                        liquid_trail_emit_in_cone(&burst, &config, ground, trail->eventKey, trail->group);
+                        liquid_trail_emit_in_cone(&burst, &config, &ground, trail->eventKey, trail->group);
                         timer->trailPhase -= 1.0f;
                     } while (timer->trailPhase > 1.0f);
                 } else {
@@ -970,7 +970,7 @@ void aimed_stream_emit_impact(AimedStreamTrail *trail, AimedStreamHit *hit, Vec3
                     spray.triangle = hit->triangle;
                     spray.range = 300.0f;
                     do {
-                        liquid_trail_emit_from_surface(&spray, &config, ground, trail->eventKey, trail->group);
+                        liquid_trail_emit_from_surface(&spray, &config, &ground, trail->eventKey, trail->group);
                         timer->trailPhase -= 1.0f;
                     } while (timer->trailPhase > 1.0f);
                 }
