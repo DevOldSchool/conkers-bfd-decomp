@@ -280,18 +280,13 @@ u8 gFont8x12Texture[0x1000] = {
 };
 
 Font8x12Command *font8x12_setup(Font8x12Command *dl) {
-    { Font8x12Command *command = dl++; command->w0 = 0xD7000002; command->w1 = 0xFFFFFFFF; }
-    { Font8x12Command *command = dl++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { Font8x12Command *command = dl++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFCF279; }
-    { Font8x12Command *command = dl++; command->w0 = 0xEF002C0F; command->w1 = 0x0055204C; }
-    { Font8x12Command *command = dl++; command->w0 = 0xFD90003F; command->w1 = (u32)gFont8x12Texture; }
-    { Font8x12Command *command = dl++; command->w0 = 0xFD900000; command->w1 = (u32)gFont8x12Texture; }
-    { Font8x12Command *command = dl++; command->w0 = 0xF5900000; command->w1 = 0x07000000; }
-    { Font8x12Command *command = dl++; command->w0 = 0xE6000000; command->w1 = 0; }
-    { Font8x12Command *command = dl++; command->w0 = 0xF3000000; command->w1 = 0x077FF200; }
-    { Font8x12Command *command = dl++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { Font8x12Command *command = dl++; command->w0 = 0xF5800800; command->w1 = 0; }
-    { Font8x12Command *command = dl++; command->w0 = 0xF2000000; command->w1 = 0x000FC1FC; }
+    gSPTexture(dl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPPipeSync(dl++);
+    gDPSetCombineMode(dl++, G_CC_DECALRGBA, G_CC_DECALRGBA);
+    gDPSetOtherMode(dl++, 0x2C0F, 0x55204C);
+    gDPSetTextureImage(dl++, G_IM_FMT_I, G_IM_SIZ_16b, 64, gFont8x12Texture);
+    gDPLoadTextureBlock_4b(dl++, gFont8x12Texture, G_IM_FMT_I, 64, 128, 0,
+                           G_TX_WRAP, G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
     return dl;
 }
 
@@ -321,8 +316,7 @@ s32 font8x12_glyph_index(u8 character) {
 Font8x12Command *font8x12_draw_glyph(Font8x12Command *dl, s32 x, s32 y, s32 glyph) {
     s32 column = glyph % 8;
 
-    { Font8x12Command *command = dl++; command->w0 = _SHIFTL(0xE4, 24, 8) | _SHIFTL((x + 8) << 2, 12, 12) | _SHIFTL((y + 12) << 2, 0, 12); command->w1 = _SHIFTL(0, 24, 3) | _SHIFTL(x << 2, 12, 12) | _SHIFTL(y << 2, 0, 12); }
-    { Font8x12Command *command = dl++; command->w0 = _SHIFTL(0xE1, 24, 8); command->w1 = _SHIFTL((column * 8) << 5, 16, 16) | _SHIFTL((((glyph - column) / 8) * 12) << 5, 0, 16); }
-    { Font8x12Command *command = dl++; command->w0 = _SHIFTL(0xF1, 24, 8); command->w1 = _SHIFTL(1 << 10, 16, 16) | _SHIFTL(1 << 10, 0, 16); }
+    gSPTextureRectangle(dl++, x << 2, y << 2, (x + 8) << 2, (y + 12) << 2, G_TX_RENDERTILE,
+                        (column * 8) << 5, (((glyph - column) / 8) * 12) << 5, 1 << 10, 1 << 10);
     return dl;
 }

@@ -222,12 +222,12 @@ MotionTrailCommand *motion_trails_draw(MotionTrailCommand *gdl, s32 type, s16 vi
     if (node == 0) {
         return gdl;
     }
-    { MotionTrailCommand *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)&gMatrixIdentity; }
-    { MotionTrailCommand *command = gdl++; command->w0 = 0xD9FFFFFF; command->w1 = 0x200004; }
-    { MotionTrailCommand *command = gdl++; command->w0 = 0xD9EEFFFF; command->w1 = 0; }
-    { MotionTrailCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { MotionTrailCommand *command = gdl++; command->w0 = 0xE2001E01; command->w1 = 0; }
-    { MotionTrailCommand *command = gdl++; command->w0 = 0xEC000000; command->w1 = 0xFF; }
+    gSPMatrix(gdl++, &gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPSetGeometryMode(gdl++, G_SHADE | G_SHADING_SMOOTH);
+    gSPClearGeometryMode(gdl++, G_FOG | G_LOD);
+    gDPPipeSync(gdl++);
+    gDPSetAlphaCompare(gdl++, G_AC_NONE);
+    gDPSetConvert(gdl++, 0, 0, 0, 0, 0, 255);
     while (node != 0) {
         gdl = gMotionTrailDrawCallbacks[node->type](gdl, node, viewport);
         node = node->next;

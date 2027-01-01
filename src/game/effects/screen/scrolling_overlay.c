@@ -77,27 +77,23 @@ s32 flat_asset_load(s32, s32 *, s32, s32);
 void *scrolling_overlay_draw(ScrollingOverlayCommand *gdl, ScrollingOverlayEffect *effect, s16 view) {
     s32 resource;
 
-    if (view != effect->viewId || effect->opacity == 0) return gdl;
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xD7000002; command->word1 = -1; }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xE7000000; command->word1 = 0; }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xFC12D225; command->word1 = 0xFFA7FFFF; }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xEF002C3F; command->word1 = 0x00504244; }
+    if (view != effect->viewId || effect->opacity == 0) {
+        return gdl;
+    }
+    gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gDPPipeSync(gdl++);
+    gDPSetCombineLERP(gdl++, TEXEL0, 0, ENVIRONMENT, 0, ENVIRONMENT, 0, TEXEL0, 0,
+                      TEXEL0, 0, ENVIRONMENT, 0, ENVIRONMENT, 0, TEXEL0, 0);
+    gDPSetOtherMode(gdl++, 0x2C3F, 0x504244);
     resource = flat_asset_load((s32)gScrollingOverlayTextureId, 0, 3, 0);
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xFD700000; command->word1 = resource; }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xF5700000; command->word1 = 0x07018060; }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xE6000000; command->word1 = 0; }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xF3000000; command->word1 = 0x077FF000; }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xE7000000; command->word1 = 0; }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xF5681000; command->word1 = 0x00018060; }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xF2000000; command->word1 = 0x000FC0FC; }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xFB000000; command->word1 = (effect->opacity & 255) | 0x00FF0000; }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = _SHIFTL(0xE4, 24, 8) | _SHIFTL(0x500, 12, 12) | _SHIFTL(0x3C0, 0, 12); command->word1 = _SHIFTL(0, 24, 3) | _SHIFTL(0, 12, 12) | _SHIFTL(0, 0, 12); }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = _SHIFTL(0xE1, 24, 8); command->word1 = _SHIFTL(effect->phase << 3, 16, 16) | _SHIFTL(0x400, 0, 16); }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = _SHIFTL(0xF1, 24, 8); command->word1 = _SHIFTL(0x400, 16, 16) | _SHIFTL(0x400, 0, 16); }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xE7000000; command->word1 = 0; }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = 0xFB000000; command->word1 = ((effect->opacity >> 1) & 255) | 0xFF000000; }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = _SHIFTL(0xE4, 24, 8) | _SHIFTL(0x500, 12, 12) | _SHIFTL(0x3C0, 0, 12); command->word1 = _SHIFTL(0, 24, 3) | _SHIFTL(0, 12, 12) | _SHIFTL(0, 0, 12); }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = _SHIFTL(0xE1, 24, 8); command->word1 = _SHIFTL(effect->phase << 3, 16, 16) | _SHIFTL(0, 0, 16); }
-    { ScrollingOverlayCommand *command = gdl++; command->word0 = _SHIFTL(0xF1, 24, 8); command->word1 = _SHIFTL(0x200, 16, 16) | _SHIFTL(0x200, 0, 16); }
+    gDPLoadTextureBlockS(gdl++, resource, G_IM_FMT_IA, G_IM_SIZ_8b, 64, 64, 0,
+                         G_TX_WRAP, G_TX_WRAP, 6, 6, G_TX_NOLOD, G_TX_NOLOD);
+    gDPSetEnvColor(gdl++, 0, 255, 0, effect->opacity);
+    gSPTextureRectangle(gdl++, 0, 0, 320 << 2, 240 << 2, G_TX_RENDERTILE,
+                        effect->phase << 3, 0x400, 0x400, 0x400);
+    gDPPipeSync(gdl++);
+    gDPSetEnvColor(gdl++, 255, 0, 0, effect->opacity >> 1);
+    gSPTextureRectangle(gdl++, 0, 0, 320 << 2, 240 << 2, G_TX_RENDERTILE,
+                        effect->phase << 3, 0, 0x200, 0x200);
     return gdl;
 }
