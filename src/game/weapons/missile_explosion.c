@@ -10,7 +10,7 @@ s32 collision_find_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);
 void collision_get_actor_ground(CollisionSurfaceHit *, Actor *);
 void explosion_play_sound(s32, f32, f32, f32, s32);
 f32 random_fraction(void);
-void *scorch_mark_create(f32, s32, s32, f32 *, s16, u8, u8, u8, u8, u8, u8, s32);
+void *scorch_mark_create(f32, u8, s32, f32 *, s16, u8, u8, u8, u8, u8, u8, s32);
 void smoke_column_create(void *, s16, u8, s32);
 void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 void explosion_hit_actors(Vec3f *, Vec3f *, Actor *, void *, s32, s32, s32, s32);
@@ -38,7 +38,7 @@ void missile_explode(Actor *attackOwner, Actor *actor, Vec3f *position, u8 hitMo
             groundFound = 1;
             impact.y = hit.height;
             impact.z = top.z;
-            scorch_mark_create((random_fraction() * 125.0f) + 204.0f, ((random_u32() % 101U) + 0x9B) & 0xFF,
+            scorch_mark_create((random_fraction() * 125.0f) + 204.0f, random_u32() % 101U + 0x9B,
                                (s32)hit.points, &impact.x, (random_u32() % 302U) + 0x1F4,
                                0, 1, 0, 0, 0, eventKey, 0);
         }

@@ -751,7 +751,6 @@ HudCommand *hud_draw_result_table(HudCommand *gdl, s32 baseY, s32 opacity, s32 p
         }
     }
     if (gMatchHudFlags & 0x6340) {
-        // RULE-EXCEPTION: layout, splitting the statement changes the bytes
         gSPDisplayList(gdl++, gHudDrawSetup);
         gDPSetCombine(gdl++, 0x12FE25, 0xFFFFF3F9);
         gdl = hud_draw_team_scores(gdl, 0x320, teams);

@@ -71,7 +71,7 @@ void display_list_write_header(void) {
 /* Call context: view_clamp_screen_rect: unique active project prototype */
 void view_clamp_screen_rect(f32 *, f32 *, f32 *, f32 *);
 
-/* View 0xFF covers the screen except for a two-pixel margin on each side. */
+/* View 0xFF uses the full screen height with two-pixel margins on the left and right. */
 Gfx *view_set_scissor(Gfx *gdl, s16 view, s32 arg2, s32 arg3, s32 maxY, s32 mode) {
     gDPPipeSync(gdl++);
     if (view == 0xFF) {
