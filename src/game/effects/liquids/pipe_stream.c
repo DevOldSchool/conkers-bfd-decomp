@@ -56,7 +56,8 @@ void pipe_stream_free(PipeStreamFields *trail) {
     trail_effect_free(trail);
 }
 void *memcpy(void *, const void *, u32);
-void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+struct TrailGroundPacket;
+void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 s32 sound_callback_stop_when_silent_runtime(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 typedef struct {
@@ -75,7 +76,7 @@ void *pipe_stream_create(PipeStreamParams *settings, Vec3f *origin, s16 capacity
     TrailEffect *result;
     Vec3f *position = origin;
 
-    memcpy(&packet, settings, 0x40);
+    memcpy(&packet, settings, sizeof(*settings));
     packet.textureS = 0;
     packet.pointAccumulator = 0.0f;
     params.capacity = capacity;
@@ -87,12 +88,11 @@ void *pipe_stream_create(PipeStreamParams *settings, Vec3f *origin, s16 capacity
     packet.scale = packet.targetScale;
     params.position = *position;
     params.callbackSet = 9;
-    result = trail_effect_create(&params, (void *)0x58, 0x24,
-                           7, 7, 7, 0, 0, 0, 0xFF, 1);
-    if (result != 0) {
+    result = trail_effect_create(&params, sizeof(packet), 0x24, 7, 7, 7, 0, 0, NULL, 0xFF, 1);
+    if (result != NULL) {
         sound_start_dynamic(0x221, position->x, position->y, position->z, 0x61A8, 0xFA0, 0x258,
                       sound_callback_stop_when_silent_runtime, 0, 0, 8, random_u32() & 0x40);
-        memcpy(result->data, &packet, 0x58);
+        memcpy(result->data, &packet, sizeof(packet));
     }
     return result;
 }

@@ -143,13 +143,12 @@ typedef struct JointTrailState {
 struct JointTrailTransform;
 s32 joint_trail_get_point(struct JointTrailTransform *, f32 *, f32, f32, f32, f32);
 void *memcpy(void *, const void *, u32);
-void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+struct TrailGroundPacket;
+void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 
 s32 joint_trail_create(void *owner, s32 kind, s16 lifetime, u8 timed, u8 eventKey, s32 group) {
-    struct {
-        JointTrailState data;
-        TrailEffectParams spawn;
-    } locals;
+    TrailEffectParams spawn;
+    JointTrailState data;
     JointTrailControlView *result;
     s32 flags;
     const JointTrailSpec *spec;
@@ -157,49 +156,48 @@ s32 joint_trail_create(void *owner, s32 kind, s16 lifetime, u8 timed, u8 eventKe
     if (owner == 0) {
         return 0;
     }
-    locals.data.elapsed = 0.0f;
-    locals.data.origin.x = ((JointTrailActor *)owner)->position.x;
+    data.elapsed = 0.0f;
+    data.origin.x = ((JointTrailActor *)owner)->position.x;
     spec = &gJointTrailTypes[kind];
-    locals.data.origin.y = ((JointTrailActor *)owner)->position.y;
-    locals.data.origin.z = ((JointTrailActor *)owner)->position.z;
-    locals.data.owner = owner;
-    locals.data.generation = ((JointTrailActor *)owner)->generation;
-    locals.data.flags = 2;
-    locals.data.shade = 0;
-    locals.data.kind = kind;
-    locals.spawn.timer = lifetime;
-    locals.data.emissionAccumulator = 0.0f;
+    data.origin.y = ((JointTrailActor *)owner)->position.y;
+    data.origin.z = ((JointTrailActor *)owner)->position.z;
+    data.owner = owner;
+    data.generation = ((JointTrailActor *)owner)->generation;
+    data.flags = 2;
+    data.shade = 0;
+    data.kind = kind;
+    spawn.timer = lifetime;
+    data.emissionAccumulator = 0.0f;
     flags = timed ? 1 : 0;
-    locals.spawn.flags = flags | 2;
-    locals.data.accelerationY = spec->accelerationY;
-    locals.data.emissionRate = spec->emissionRate;
-    locals.data.environmentShade = spec->environmentShade;
-    locals.spawn.capacity = spec->capacity;
-    locals.data.index = spec->jointIndex;
-    locals.data.position = spec->position;
-    locals.data.fade = spec->fade;
-    locals.data.delay = spec->delay;
-    locals.data.fadeRate = spec->fadeRate;
-    locals.data.initialHalfWidth = spec->halfWidth;
-    locals.data.widthRate = spec->widthRate;
-    locals.data.horizontalDamping = spec->horizontalDamping;
-    locals.data.jointBlend = spec->jointBlend;
-    locals.data.shadeStep = spec->shadeStep;
-    locals.data.shadeRange = spec->shadeRange;
-    locals.data.headFadeCount = spec->headFadeCount;
-    locals.data.headFadeStep = spec->headFadeStep;
-    locals.data.tailFadeCount = spec->tailFadeCount;
-    locals.data.tailFadeStep = spec->tailFadeStep;
-    if (joint_trail_get_point((struct JointTrailTransform *)&locals.data,
-                      &locals.spawn.position.x, 0.0f, 0.0f, 0.0f, 1.0f) != 0) {
-        locals.data.transformed = locals.spawn.position;
-        locals.spawn.flags |= 4;
+    spawn.flags = flags | 2;
+    data.accelerationY = spec->accelerationY;
+    data.emissionRate = spec->emissionRate;
+    data.environmentShade = spec->environmentShade;
+    spawn.capacity = spec->capacity;
+    data.index = spec->jointIndex;
+    data.position = spec->position;
+    data.fade = spec->fade;
+    data.delay = spec->delay;
+    data.fadeRate = spec->fadeRate;
+    data.initialHalfWidth = spec->halfWidth;
+    data.widthRate = spec->widthRate;
+    data.horizontalDamping = spec->horizontalDamping;
+    data.jointBlend = spec->jointBlend;
+    data.shadeStep = spec->shadeStep;
+    data.shadeRange = spec->shadeRange;
+    data.headFadeCount = spec->headFadeCount;
+    data.headFadeStep = spec->headFadeStep;
+    data.tailFadeCount = spec->tailFadeCount;
+    data.tailFadeStep = spec->tailFadeStep;
+    if (joint_trail_get_point((struct JointTrailTransform *)&data,
+                      &spawn.position.x, 0.0f, 0.0f, 0.0f, 1.0f) != 0) {
+        data.transformed = spawn.position;
+        spawn.flags |= 4;
     }
-    locals.spawn.callbackSet = 4;
-    result = trail_effect_create(&locals.spawn, (void *)0x60, 0x24, 3, 3, 3,
-                           0, 0, 0, eventKey, group);
-    if (result != 0) {
-        memcpy(result->packet, &locals.data, sizeof(locals.data));
+    spawn.callbackSet = 4;
+    result = trail_effect_create(&spawn, sizeof(data), 0x24, 3, 3, 3, 0, 0, NULL, eventKey, group);
+    if (result != NULL) {
+        memcpy(result->packet, &data, sizeof(data));
     }
     return (s32)result;
 }

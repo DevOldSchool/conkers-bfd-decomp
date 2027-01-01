@@ -14,22 +14,20 @@
  */
 
 void *memcpy(void *, const void *, u32);
-void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+struct TrailGroundPacket;
+void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 
-void *colored_trail_create(TrailEffectParams *params, void *extraSize, s32 motion, s32 ground, u8 eventKey,
-                           s32 group) {
+void *colored_trail_create(TrailEffectParams *params, s32 extraSize, const void *motion,
+                           struct TrailGroundPacket *ground, u8 eventKey, s32 group) {
     TrailEffect *trail;
-    TrailEffect *result;
 
     params->callbackSet = 0xA;
-    trail = trail_effect_create(params, (void *)((s32)extraSize + 0x40), 0x10, 8, 8, 8, 0, 0,
-                            ground, eventKey, group);
-    if (trail == 0) {
-        return 0;
+    trail = trail_effect_create(params, extraSize + 0x40, 0x10, 8, 8, 8, 0, 0, ground, eventKey, group);
+    if (trail == NULL) {
+        return NULL;
     }
-    result = trail;
-    memcpy(trail->data, (void *)motion, 0x3C);
-    return result;
+    memcpy(trail->data, motion, 0x3C);
+    return trail;
 }
 
 typedef struct ColoredTrailPoint {

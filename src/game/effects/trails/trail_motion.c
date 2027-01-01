@@ -13,23 +13,24 @@
  */
 
 void *memcpy(void *, const void *, u32);
-void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+struct TrailGroundPacket;
+void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 
 void *trail_effect_create_with_motion(TrailEffectParams *params, TrailMotionParams *motionParams, s32 extraBytes,
-                                      s32 update, s32 callback,
-                    s32 endCallback, s32 hitCallback, s32 hitCallback3, s32 arg8, s32 maxLights,
-                    s32 lightMask, TrailRenderParams *render, s32 ground, u8 eventKey, s32 group) {
+                                      s32 update, s32 callback, s32 endCallback, s32 hitCallback, s32 hitCallback3,
+                                      s32 arg8, s32 maxLights, s32 lightMask, TrailRenderParams *render, s32 ground,
+                                      u8 eventKey, s32 group) {
     TrailEffect *effect;
     TrailMotion *motion;
 
     params->callbackSet = 1;
-    effect = trail_effect_create(params, (void *)(extraBytes + 0x48), 0x14, 1, 0, 1,
-                           maxLights, lightMask, ground, eventKey, group);
-    if (effect == 0) {
-        return 0;
+    effect = trail_effect_create(params, extraBytes + sizeof(*motion), 0x14, 1, 0, 1, maxLights, lightMask,
+                                 (struct TrailGroundPacket *)ground, eventKey, group);
+    if (effect == NULL) {
+        return NULL;
     }
     motion = effect->data;
-    memcpy(motion, motionParams, 0x20);
+    memcpy(motion, motionParams, sizeof(*motionParams));
     motion->update = update;
     motion->callback = callback;
     motion->endCallback = endCallback;

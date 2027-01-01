@@ -927,63 +927,42 @@ void vehicle_create_light_ray(Actor *actor) {
                                 2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0xFF, 1);
     }
 }
-typedef struct LitProjectileOwner {
-    u8 unk_0[0x14];
-    f32 x, y, z;
-    u8 unk_20[0x1B];
-    u8 id;
-} LitProjectileOwner;
-
 typedef struct LitProjectileBloodParams {
     f32 *x, *y, *z;
     f32 radius;
     f32 rate;
     s16 lifetime;
-    s8 flags, emitter, callbackSet, callback;
+    u8 flags, emitter, callbackSet;
+    s8 callback;
     u8 unk_1A[2];
 } LitProjectileBloodParams;
 
-typedef struct LitProjectileLink {
-    LitProjectileOwner *owner;
-    u8 actorKey;
-    u8 unk_5[3];
-} LitProjectileLink;
-
-typedef struct LitProjectileTrailSpawnPrefix {
-    Vec3f position;
-    s16 timer;
-    u16 flags;
-    s32 callbackSet;
-    u8 unk_14;
-    u8 capacity;
-    u8 unk_16[2];
-} LitProjectileTrailSpawnPrefix;
-
 typedef struct LitProjectileTrailInit {
-    LitProjectileOwner *owner;
+    Actor *owner;
     u8 actorKey;
     u8 unk_5[3];
     Vec3f position;
     f32 samples, age, textureTarget, texture;
 } LitProjectileTrailInit;
 
-void *trail_effect_create(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+struct TrailGroundPacket;
+void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 
 /* The payload of a light with its owner after the 0x10 bytes that the light callback uses. */
 typedef struct LitProjectileLightPayload {
     u8 unk_00[0x10];
-    LitProjectileLink link;
+    EffectOwner link;
 } LitProjectileLightPayload;
 
-void projectile_create_lit_trail(LitProjectileOwner *owner, u8 eventKey, s32 group) {
+void projectile_create_lit_trail(Actor *owner, u8 eventKey, s32 group) {
     if (gViewLastIndex < 2 && gPlayerCountWithBots < 5) {
         BloodTrailEffect *spark_result;
         LitProjectileBloodParams spark;
-        LitProjectileLink sparkLink;
+        EffectOwner sparkLink;
 
-        spark.x = &owner->x;
-        spark.y = &owner->y;
-        spark.z = &owner->z;
+        spark.x = &owner->x_position;
+        spark.y = &owner->y_position;
+        spark.z = &owner->z_position;
         spark.lifetime = 0x12C;
         spark.radius = 15.0f;
         spark.rate = 0.30339998f * gEffectViewScale;
@@ -991,52 +970,50 @@ void projectile_create_lit_trail(LitProjectileOwner *owner, u8 eventKey, s32 gro
         spark.emitter = 4;
         spark.callbackSet = 1;
         spark.callback = 0;
-        sparkLink.owner = owner;
-        sparkLink.actorKey = owner->id;
-        spark_result = blood_trail_create(&spark, 8, eventKey, group);
+        sparkLink.actor = owner;
+        sparkLink.actorKey = owner->unique_id;
+        spark_result = blood_trail_create(&spark, sizeof(sparkLink), eventKey, group);
         if (spark_result != NULL) {
-            memcpy(spark_result + 1, &sparkLink, 8);
+            memcpy(spark_result + 1, &sparkLink, sizeof(sparkLink));
         }
     }
     {
+        TrailEffectParams spawn;
         TrailEffect *track_result;
-        LitProjectileTrailSpawnPrefix spawn;
-        LightEffect *glow_result;
         LitProjectileTrailInit track;
-        LitProjectileLink glowLink;
-        struct {
-            LightSettings settings;
-            u8 unused[6];   // the frame keeps 12 bytes
-        } glow;
+        EffectOwner glowLink;
+        LightEffect *glow_result;
+        LightSettings glow;
 
         spawn.capacity = 0x28;
-        spawn.position.x = owner->x;
-        spawn.position.y = owner->y;
-        spawn.position.z = owner->z;
+        spawn.position.x = owner->x_position;
+        spawn.position.y = owner->y_position;
+        spawn.position.z = owner->z_position;
         spawn.timer = 0x12C;
         spawn.flags = 6;
         spawn.callbackSet = 0xC;
         track.owner = owner;
-        track.actorKey = owner->id;
+        track.actorKey = owner->unique_id;
         track.position = spawn.position;
         track.samples = 0.0f;
         track.age = 0.0f;
         track.texture = -16384.0f;
         track.textureTarget = -16384.0f;
-        track_result = trail_effect_create(&spawn, (void *)0x28, 0x14, 0xA, 0xA, 0xA, 0, 0, 0, eventKey, group);
+        track_result = trail_effect_create(&spawn, 0x28, 0x14, 0xA, 0xA, 0xA, 0, 0, NULL, eventKey, group);
         if (track_result != NULL) {
-            memcpy(track_result->data, &track, 0x24);
+            memcpy(track_result->data, &track, sizeof(track));
         }
-        glowLink.owner = owner;
-        glowLink.actorKey = owner->id;
-        glow.settings.flags = 2;
-        glow.settings.updateCallback = 0xE;
-        glow.settings.timer = 0x12C;
-        glow.settings.callbackSet = 0x1F;
-        glow_result = light_effect_create_at_pointers(&glow.settings, &owner->x, &owner->y, &owner->z, 0, 0, 0x28,
-            0xFF, 0xFF, 0xFF, 0xFF, 0, 8, eventKey, group);
-        if (glow_result != 0) {
-            memcpy(&((LitProjectileLightPayload *)(glow_result + 1))->link, &glowLink, 8);
+        glowLink.actor = owner;
+        glowLink.actorKey = owner->unique_id;
+        glow.flags = 2;
+        glow.updateCallback = 0xE;
+        glow.timer = 0x12C;
+        glow.callbackSet = 0x1F;
+        glow_result = light_effect_create_at_pointers(&glow, &owner->x_position, &owner->y_position,
+                                                       &owner->z_position, 0, 0, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0,
+                                                       sizeof(glowLink), eventKey, group);
+        if (glow_result != NULL) {
+            memcpy(&((LitProjectileLightPayload *)(glow_result + 1))->link, &glowLink, sizeof(glowLink));
         }
     }
 }

@@ -180,35 +180,25 @@ void wake_trail_free(WakeTrail *trail) {
     trail_effect_free(trail);
 }
 
-typedef struct WakeTrailParams {
-    Vec3f position;
-    s16 duration;
-    u16 flags;
-    s32 callbackSet;
-    u8 unk_14;
-    u8 capacity;
-    u8 unk_16[2];
-} WakeTrailParams;
-
 void *memcpy(void *, const void *, u32);
-void *trail_effect_create(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+struct TrailGroundPacket;
+void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 u8 liquid_get_level_kind(void);
 s32 wake_trail_get_point(u8 *, u8, u8 *);
 
 s32 wake_trail_create(WakeTrailNode *owner, u8 requestedMode) {
     Actor *actor;
-    u32 mode;
-    WakeTrailParams spawn;
+    TrailEffectParams spawn;
     WakeTrailConfig config;
     WakeTrail *result;
     u8 liquidKind;
-    u8 *color;
+    u32 mode;
 
     actor = owner->actor;
     liquidKind = liquid_get_level_kind();
     config.owner = owner;
     spawn.flags = 0x42;
-    spawn.duration = 0x12C;
+    spawn.timer = 0x12C;
     spawn.capacity = 0xA;
     config.life = 0xC8;
     config.flags = 6;
@@ -240,14 +230,13 @@ s32 wake_trail_create(WakeTrailNode *owner, u8 requestedMode) {
         config.position = spawn.position;
         spawn.flags |= 4;
     }
-    color = gLiquidRippleColors[liquidKind];
-    config.color[0] = color[0];
-    config.color[1] = color[1];
-    config.color[2] = color[2];
-    result = trail_effect_create(&spawn, (void *)0x50, 0x24, 5, 5, 5, 0, 0,
-                           (s32)&owner->ground, 0xFF, 1);
-    if (result != 0) {
-        memcpy(result->ownerLink, &config, 0x50U);
+    config.color[0] = gLiquidRippleColors[liquidKind][0];
+    config.color[1] = gLiquidRippleColors[liquidKind][1];
+    config.color[2] = gLiquidRippleColors[liquidKind][2];
+    result = trail_effect_create(&spawn, sizeof(config), 0x24, 5, 5, 5, 0, 0,
+                                 (struct TrailGroundPacket *)owner->ground, 0xFF, 1);
+    if (result != NULL) {
+        memcpy(result->ownerLink, &config, sizeof(config));
     }
     return (s32)result;
 }

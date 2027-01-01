@@ -58,7 +58,8 @@ typedef struct AttachmentTrailFlare {
 } AttachmentTrailFlare;
 
 void *memcpy(void *, const void *, u32);
-void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+struct TrailGroundPacket;
+void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 void attachment_trail_create(Actor *actor, u8 eventKey, s32 group) {
@@ -94,12 +95,12 @@ void attachment_trail_create(Actor *actor, u8 eventKey, s32 group) {
         end.z = 0.0f;
         end.y = 500.0f;
     }
-    trail = trail_effect_create(&spawn, (void *)0x20, 0x14, 0, 0xD, 0xD, 0, 0, 0, eventKey, group);
+    trail = trail_effect_create(&spawn, 0x20, 0x14, 0, 0xD, 0xD, 0, 0, NULL, eventKey, group);
     if (trail == NULL) {
         return;
     }
     link = trail->data;
-    memcpy(link, &owner, 0x1C);
+    memcpy(link, &owner, sizeof(owner));
     if (gPlayerCountWithBots < 5) {
         sound_start_dynamic(0x5B3, link->actor->x_position, link->actor->y_position,
                       link->actor->z_position, 1000, 1000, 200, attachment_trail_update_sound, (s32)link, 0x5B3,
@@ -235,7 +236,7 @@ void attachment_trail_create(Actor *actor, u8 eventKey, s32 group) {
         link->flares[1] = (struct AttachmentTrailFlare *)flare_beam_effect_create(&sparkParameters, 0x68, &spark, 0,
                            0x27, 0, 0, -1, eventKey, group);
         if (link->flares[1] != 0) {
-            memcpy(&link->flares[1]->spark, &sparkLink, 8);
+            memcpy(&link->flares[1]->spark, &sparkLink, sizeof(sparkLink));
         }
     }
 }

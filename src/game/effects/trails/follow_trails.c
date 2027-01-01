@@ -270,7 +270,8 @@ void follow_trail_end(TimedEffect *owner) {
         *strip = 0;
     }
 }
-void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+struct TrailGroundPacket;
+void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 
 typedef struct FollowTrailInitialState {
     void *owner;
@@ -280,32 +281,27 @@ typedef struct FollowTrailInitialState {
 
 void follow_trail_start(TimedEffect *owner) {
     TrailEffect *result;
-    struct {
-        TrailEffectParams spawn;
-        FollowTrailInitialState link;
-    } locals;
+    FollowTrailInitialState link;
+    TrailEffectParams spawn;
     Vec3f *source;
 
-    locals.link.owner = owner;
+    link.owner = owner;
     source = &((FollowTrailLink *)(owner + 1))->position;
-    locals.link.position = *source;
-    locals.link.initialValues[0] = 0.0f;
-    locals.link.initialValues[1] = 0.0f;
-    locals.link.initialValues[2] = 0.0f;
-    locals.spawn.capacity = 0x19;
-    locals.spawn.position = *source;
-    locals.spawn.timer = 0x12C;
-    locals.spawn.flags = 0x76;
-    locals.spawn.callbackSet = 0x12;
-    locals.spawn.updateCallback3 = 4;
-    locals.spawn.groundMaterial = 0;
-    result = trail_effect_create(&locals.spawn, (void *)0x20, 0x1C, 0xD,
-                           0x10, 0x10, 0, 0, 0,
-                           owner->eventKey,
-                           owner->link.group);
+    link.position = *source;
+    link.initialValues[0] = 0.0f;
+    link.initialValues[1] = 0.0f;
+    link.initialValues[2] = 0.0f;
+    spawn.capacity = 0x19;
+    spawn.position = *source;
+    spawn.timer = 0x12C;
+    spawn.flags = 0x76;
+    spawn.callbackSet = 0x12;
+    spawn.updateCallback3 = 4;
+    spawn.groundMaterial = 0;
+    result = trail_effect_create(&spawn, 0x20, 0x1C, 0xD, 0x10, 0x10, 0, 0, NULL, owner->eventKey,
+                                 owner->link.group);
     if (result != 0) {
-        source = result->data;
-        memcpy(source, &locals.link, 0x1C);
+        memcpy(result->data, &link, sizeof(link));
         ((FollowTrailLink *)(owner + 1))->trail = result;
     }
 }

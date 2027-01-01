@@ -115,7 +115,8 @@ typedef struct LiquidStreamState {
 } LiquidStreamState;
 
 void *memcpy(void *, const void *, u32);
-void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+struct TrailGroundPacket;
+void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 void *actor_find_by_id(u8);
 
 void *liquid_stream_create(u8 kind) {
@@ -356,7 +357,7 @@ void *liquid_stream_create(u8 kind) {
     }
     spawn.callbackSet = 5;
     data.soundBase = 0x1B8;
-    result = trail_effect_create(&spawn, (void *)0x120, 0x18, 4, 4, 4, 0, 0, 0, 0xFF, 1);
+    result = trail_effect_create(&spawn, 0x120, 0x18, 4, 4, 4, 0, 0, NULL, 0xFF, 1);
     if (result != 0) {
         memcpy(result->data, &data, sizeof(data));
     }

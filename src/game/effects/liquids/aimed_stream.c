@@ -53,7 +53,8 @@ void music_change(s32, s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *memcpy(void *, const void *, u32);
 void aimed_stream_get_axis(void *, void *);
-void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+struct TrailGroundPacket;
+void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 s32 guRandom(void);
 
 void aimed_stream_create(Actor *owner) {
@@ -94,9 +95,9 @@ void aimed_stream_create(Actor *owner) {
         spawn.callbackSet = 2;
         spawn.updateCallback3 = 5;
         spawn.groundMaterial = 0;
-        trail = trail_effect_create(&spawn, (void *)0x50, 0x24, 0xE, 1, 0x11, 3, 0xFF, 0, 0xFF, 1);
+        trail = trail_effect_create(&spawn, sizeof(payload), 0x24, 0xE, 1, 0x11, 3, 0xFF, NULL, 0xFF, 1);
         if (trail != 0) {
-            memcpy(trail->data, &payload, 0x50U);
+            memcpy(trail->data, &payload, sizeof(payload));
         }
     }
 }

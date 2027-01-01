@@ -716,15 +716,6 @@ typedef struct CharacterFlamethrowerJetTemplate {
     u8 unk5F;
 } CharacterFlamethrowerJetTemplate;
 
-typedef struct CharacterFlamethrowerJetSpawn {
-    f32 position[3];
-    s16 timer;
-    u16 flags;
-    s32 callbackSet;
-    u8 updateCallback3;
-    u8 capacity;
-} CharacterFlamethrowerJetSpawn;
-
 typedef struct CharacterFlamethrowerFlameStyle {
     f32 width;
     f32 height;
@@ -819,12 +810,12 @@ static const CharacterFlamethrowerJetTemplate sFlameJetTemplates[7] = {
     },
 };
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+struct TrailGroundPacket;
+void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 void *flame_jet_create(Actor *owner, s32 arg1, u8 arg2, s32 group) {
-    s8 kind;
-    CharacterFlamethrowerJetSpawn spawn;
+    TrailEffectParams spawn;
     CharacterFlamethrowerJet local;
     TrailEffect *result;
     s32 matrix;
@@ -888,19 +879,16 @@ void *flame_jet_create(Actor *owner, s32 arg1, u8 arg2, s32 group) {
     matrix_transform_offset(&local.unk8.x, &local.unk20.x, matrix);
     matrix_transform_offset(&local.unk14.x, &local.unk2C.x, matrix);
     spawn.callbackSet = 3;
-    spawn.position[0] = local.unk20.x;
-    spawn.position[1] = local.unk20.y;
-    spawn.position[2] = local.unk20.z;
+    spawn.position.x = local.unk20.x;
+    spawn.position.y = local.unk20.y;
+    spawn.position.z = local.unk20.z;
     local.unk3C = 0.0f;
-    result = trail_effect_create((TrailEffectParams *)&spawn, (void *)0x90, 0x24, 2, 2, 2, 0, 0, 0,
-                           arg2, group);
+    result = trail_effect_create(&spawn, sizeof(local), 0x24, 2, 2, 2, 0, 0, NULL, arg2, group);
     if (result != NULL) {
         jet = result->data;
-        memcpy(result->data,
-                      &local, 0x90);
-        kind = jet->powerCallback;
-        if (kind != -1) {
-            jet->unk38 = gFlameJetPowerCallbacks[kind](result, kind);
+        memcpy(result->data, &local, sizeof(local));
+        if (jet->powerCallback != -1) {
+            jet->unk38 = gFlameJetPowerCallbacks[jet->powerCallback](result, jet->powerCallback);
         } else {
             jet->unk38 = 0.0f;
         }
@@ -1925,18 +1913,13 @@ f32 random_fraction(void);
 void flame_jet_emit_trails(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
     TrailRenderParams flags;
     f32 speed;
-    f32 cosine1;
-    CharacterFlamethrowerJetSpawn spawn;
+    TrailEffectParams spawn;
     TrailMotionParams motion;
-    f32 sine1;
-    f32 cosine2;
-    f32 z;
-    f32 sine2;
-    f32 x;
-    f32 y;
+    f32 x, y, z;
+    f32 cosine1, sine1;
+    f32 cosine2, sine2;
     u8 angle1;
     u8 angle2;
-    u32 rnd;
     const CharacterFlamethrowerBurstPreset *preset;
     CharacterFlamethrowerJet *state;
 
@@ -1947,7 +1930,7 @@ void flame_jet_emit_trails(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
     motion.intensity = 255;
     motion.flags = 40;
     motion.alpha = 130;
-    *(Vec3f *)spawn.position = *(Vec3f *)arg0->position;
+    spawn.position = *(Vec3f *)arg0->position;
     flags.renderFlags = 0;
     flags.geometrySet = 1;
     flags.geometryClear = 0x160600;
@@ -1959,10 +1942,8 @@ void flame_jet_emit_trails(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
     flags.envMode = 9;
     do {
         speed = random_fraction() * preset->speedRange + preset->speed;
-        rnd = random_u32();
-        angle1 = rnd & 255;
-        rnd = random_u32();
-        angle2 = rnd & 255;
+        angle1 = random_u32() & 0xFF;
+        angle2 = random_u32() & 0xFF;
         cosine1 = effect_cos_byte(angle1 - 64);
         sine1 = effect_cos_byte(angle1);
         cosine2 = effect_cos_byte(angle2 - 64);
@@ -1977,7 +1958,7 @@ void flame_jet_emit_trails(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
         motion.velocity.x = (x - arg0->position[0]) * speed;
         motion.velocity.y = (y - arg0->position[1]) * speed;
         motion.velocity.z = (z - arg0->position[2]) * speed;
-        trail_effect_create_with_motion((TrailEffectParams *)&spawn, &motion, 0, 1, 0, 0, 0, 0, 0, 0, 0, &flags, 0,
+        trail_effect_create_with_motion(&spawn, &motion, 0, 1, 0, 0, 0, 0, 0, 0, 0, &flags, 0,
                      arg0->unkC, arg0->group);
         state->unk7C -= 1.0f;
     } while (state->unk7C > 1.0f);
@@ -2195,11 +2176,10 @@ void *flamethrower_trail_create(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 a
         initial.flags = flag32 | flag2 | flag4 | flag8;
         initial.field152 = 0;
         initial.field151 = 0;
-        result = trail_effect_create(&spawn, (void *)(arg0 + 0x158), 0x28,
-                               0xC, 0xC, 0xC, 0, 0, 0, arg2, group);
+        result = trail_effect_create(&spawn, arg0 + 0x158, 0x28, 0xC, 0xC, 0xC, 0, 0, NULL, arg2, group);
         if (result != NULL) {
             state = result->state;
-            memcpy(state, &initial, 0x154);
+            memcpy(state, &initial, sizeof(initial));
             if (initial.seed.sound != -1) {
                 state->soundHandle = gFlamethrowerTrailStartSoundCallbacks[initial.seed.sound]();
             } else {
