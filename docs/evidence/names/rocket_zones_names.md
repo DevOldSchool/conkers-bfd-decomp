@@ -4,22 +4,22 @@
 
 These US names await review.
 
-[Level reset](../../../src/game/level_effect_setup.c) clears two independent
-rocket callbacks. [Tank Factory](../../../src/game/level_init_tank_factory.c)
-installs the step test. [Canyon](../../../src/game/level_init_warboss_canyon_and_machine_gun_nest.c)
+[Level reset](../../../src/game/effects/level_effect_setup.c) clears two independent
+rocket callbacks. [Tank Factory](../../../src/game/levels/level_init_tank_factory.c)
+installs the step test. [Canyon](../../../src/game/levels/level_init_warboss_canyon_and_machine_gun_nest.c)
 installs the impact handler. The
-[rocket update and hit paths](../../../src/game/rockets_and_explosions.c)
+[rocket update and hit paths](../../../src/game/weapons/rockets_and_explosions.c)
 establish their different arguments and return conventions.
 
 ## The zone test and Tank Factory
 
-[The segment test](../../../src/game/zone_cylinder_intersection.c) rotates the two
+[The segment test](../../../src/game/zones/zone_cylinder_intersection.c) rotates the two
 endpoints using the cached yaw and pitch. The radial quadratic uses
 the local X and Z direction and halfWidth as radius. A zero radial
 direction returns false even if the segment crosses the cap.
 
-[The Tank Factory checks](../../../src/game/tank_factory_shot_tests.c) share
-the endpoint routine with [shot impacts](../../../src/game/actor_spawning_and_shots.c).
+[The Tank Factory checks](../../../src/game/weapons/tank_factory_shot_tests.c) share
+the endpoint routine with [shot impacts](../../../src/game/actors/actor_spawning_and_shots.c).
 If actor 9 is absent, only zone 76 is tested. A hit there writes
 one to the zone value and the function still returns zero.
 
@@ -36,7 +36,7 @@ one to the zone value and the function still returns zero.
 
 ## Canyon rocket hits
 
-[The impact callback](../../../src/game/canyon_rocket_and_objects.c) copies both
+[The impact callback](../../../src/game/levels/canyon_rocket_and_objects.c) copies both
 eight-byte lists and visits every entry, including the four with
 zero object IDs. An empty level updater happens to share this unit. This
 callback assignment supplies no evidence of a level for its slot, 11.
@@ -51,17 +51,17 @@ callback assignment supplies no evidence of a level for its slot, 11.
 ## Canyon beam and lights
 
 Canyon initialization copies zones 72 and 73 to the
-[emitter](../../../src/game/canyon_zone_beam.c) at timer +0x28.
+[emitter](../../../src/game/effects/beams/canyon_zone_beam.c) at timer +0x28.
 The countdown starts at zero and is reset to 200 through 400
 after each attempt. Beam +0x110 receives a 40-byte copy containing
 velocity, duration and the two axes.
 
 The same initializer starts a five tick timer with expiry 9
 when TASK_CANYON_LOCK is set. The
-[paired sends](../../../src/game/canyon_lights.c) use the selector tables
+[paired sends](../../../src/game/effects/lighting/canyon_lights.c) use the selector tables
 from the preceding unit. Event 0x22 destroys matching
 [lights](../../../src/game/effects/light.c) and
-[flare beams](../../../src/game/flare_beams.c).
+[flare beams](../../../src/game/effects/beams/flare_beams.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |

@@ -1124,7 +1124,7 @@ object. The outer directory retains its own unit; 15 external gap bytes stay raw
 
 The flat-resource stored-length table (7,762 halfwords, 15,524 bytes) is defined
 in `src/game/game_305D0.c`, and the resource descriptors with their names
-and dependency lists in `src/game/chapter_tasks.c`
+and dependency lists in `src/game/events/chapter_tasks.c`
 ([GAME constant tables](evidence/data-layout/game_rodata_tables.md),
 [GAME unit data](evidence/data-layout/game_unit_data.md)). The separate data-only
 owners that an earlier version of this page described for them no longer exist.

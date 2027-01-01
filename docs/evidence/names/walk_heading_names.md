@@ -24,12 +24,12 @@ two bytes as an array. The script and player views name the halfword
 
 ## Contact with swaying objects
 
-Command 0x7B writes the byte at 0x1AF. [Actor spawn](../../../src/game/actor_spawning_and_shots.c)
-and [taking over a bot](../../../src/game/path_racing_and_bots.c) initialize it
-to 0x40 for a player. [Respawn](../../../src/game/player_death_and_respawn.c) saves
+Command 0x7B writes the byte at 0x1AF. [Actor spawn](../../../src/game/actors/actor_spawning_and_shots.c)
+and [taking over a bot](../../../src/game/levels/path_racing_and_bots.c) initialize it
+to 0x40 for a player. [Respawn](../../../src/game/players/player_death_and_respawn.c) saves
 and restores it across removal and creation of the actor.
 
-In [placed_object_update_sway](../../../src/game/placed_object_mesh_and_sway.c) the
+In [placed_object_update_sway](../../../src/game/placed_objects/placed_object_mesh_and_sway.c) the
 load at 0x1511E448 is signed. The mask at 0x1511E454 recovers all
 eight bits before conversion to float. The contact radius starts at
 100 units and scales by this value divided by 64, with another factor

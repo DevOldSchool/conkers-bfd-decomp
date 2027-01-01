@@ -4,16 +4,16 @@
 
 These US names await review.
 
-The two readers are the [level loader](../../../src/game/placed_object_loading.c)
-and [script commands](../../../src/game/event_placed_object.c). They read
+The two readers are the [level loader](../../../src/game/placed_objects/placed_object_loading.c)
+and [script commands](../../../src/game/events/event_placed_object.c). They read
 [89 records](../../../src/game/data/game_data_80088C90.c).
-[Update 40](../../../src/game/placed_object_mesh_and_sway.c) checks the player
+[Update 40](../../../src/game/placed_objects/placed_object_mesh_and_sway.c) checks the player
 itself. Its separate contact slot is empty.
 
 ## Placed object selection
 
 The sound call is independent of the
-[level check](../../../src/game/sway_pickup_and_money_effects.c).
+[level check](../../../src/game/players/sway_pickup_and_money_effects.c).
 See [the level IDs](../../../include/level_ids.h) for
 W1_VOLCANO_RACE and WMP_VOLCANO_RACE. The level check
 ignores the object argument.
@@ -27,15 +27,15 @@ ignores the object argument.
 ## Actor effects
 
 Compare the two calls in
-[the burst creator](../../../src/game/volcano_race_burst.c) with the
-[sprite callback tables](../../../src/game/sprite_effects.c).
+[the burst creator](../../../src/game/effects/particles/volcano_race_burst.c) with the
+[sprite callback tables](../../../src/game/effects/sprite_effects.c).
 Smoke copies 12 bytes after SpriteEffect. The flash copies 28.
 For both, an inactive owner or a different unique ID ends the
 update before the position is read.
 
 After the eight-byte owner prefix the flash fields match the
 formulas of sprite_effect_update_cutscene_flash. The
-[joint 5 splash](../../../src/game/twin_jets_zone_lights_and_million_display.c) passes those
+[joint 5 splash](../../../src/game/effects/twin_jets_zone_lights_and_million_display.c) passes those
 five floats without the owner prefix to that callback at slot 39.
 
 | Was | Name | Evidence |

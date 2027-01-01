@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[The blast](../../../src/game/tracer_streams_and_blasts.c) sends event 0x1B to
-types 25 and 72, the same pair as [model_effect_send_event](../../../src/game/model_effects.c).
-[Timer 53](../../../src/game/timed_effects.c) first waits for the
+[The blast](../../../src/game/weapons/tracer_streams_and_blasts.c) sends event 0x1B to
+types 25 and 72, the same pair as [model_effect_send_event](../../../src/game/effects/model_effects.c).
+[Timer 53](../../../src/game/effects/timed_effects.c) first waits for the
 counter to pass below zero, then resets it to 201 plus a random
 fraction times 337. The blast starts dust and debris timers only
 when the weighted zone list is present.
@@ -19,7 +19,7 @@ closer to the camera than 1800 units for dust or 1400 for debris.
 ## The one model choice
 
 Dust uses timer slots 51 and 52. The four bytes after the dust sprite
-hold 0.9701. [Sprite update 26](../../../src/game/sprite_effects.c) uses
+hold 0.9701. [Sprite update 26](../../../src/game/effects/sprite_effects.c) uses
 that float to damp vertical velocity.
 
 The debris timers use slots 54 and 55. The model and scale tables

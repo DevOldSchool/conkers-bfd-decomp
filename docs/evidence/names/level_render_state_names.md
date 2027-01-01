@@ -4,11 +4,11 @@
 
 These US names await review.
 
-The [spawn path](../../../src/game/actor_spawning_and_shots.c) sets a byte for actors with bit 0x800000. [The culling test](../../../src/game/actor_draw_and_pose.c) checks that bit before calling visibility_cull_actor. [The index scan](../../../src/game/visibility_culling.c) checks the same mask. The index identifies a candidate, with no claim that the actor is visible.
+The [spawn path](../../../src/game/actors/actor_spawning_and_shots.c) sets a byte for actors with bit 0x800000. [The culling test](../../../src/game/actors/actor_draw_and_pose.c) checks that bit before calling visibility_cull_actor. [The index scan](../../../src/game/rendering/visibility_culling.c) checks the same mask. The index identifies a candidate, with no claim that the actor is visible.
 
-[View lighting](../../../src/game/view_light_direction.c) keeps a pitch and a yaw per view. The smoothing rate is 0.1 when camera word 0x698 is nonzero. Otherwise a nonzero snap word gives rate 1 and the default is 0.03. Pausing skips both the angle changes and the vector write.
+[View lighting](../../../src/game/rendering/view_light_direction.c) keeps a pitch and a yaw per view. The smoothing rate is 0.1 when camera word 0x698 is nonzero. Otherwise a nonzero snap word gives rate 1 and the default is 0.03. Pausing skips both the angle changes and the vector write.
 
-The [level load sequence](../../../src/game/level_start.c) resets vertex effects and morph caches. [Vertex effects](../../../src/game/vertex_effects.c) share object buffers by ID. With the low two flag bits equal to one, six arguments fill the color wave. The [wave renderer](../../../src/game/vertex_waves.s) at 0x150A7360 reads these as base and range pairs. The even bytes supply red, green and blue at vertex offsets 12 through 14. It multiplies the wave value by the odd bytes.
+The [level load sequence](../../../src/game/levels/level_start.c) resets vertex effects and morph caches. [Vertex effects](../../../src/game/effects/scenery/vertex_effects.c) share object buffers by ID. With the low two flag bits equal to one, six arguments fill the color wave. The [wave renderer](../../../src/game/rendering/vertex_waves.s) at 0x150A7360 reads these as base and range pairs. The even bytes supply red, green and blue at vertex offsets 12 through 14. It multiplies the wave value by the odd bytes.
 
 ## Actor culling candidates
 

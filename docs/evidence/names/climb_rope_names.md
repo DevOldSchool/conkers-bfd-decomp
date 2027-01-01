@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Zone setup](../../../src/game/zone_effect_setup.c) creates a rope from the two ends of the volume unless a level reserves the ID. Cog Land reserves IDs below 6. The [level initializer](../../../src/game/level_init_cog_land.c) builds 1, 2, 3 and 5. It assigns the endpoints and ID for 4 but replaces them before calling the creator. Poo Cabin reserves IDs below 7 and creates six, while Machine Gun Nest reserves IDs below 2 and creates one. Zone setup compares the whole unsigned argument at 0x18 against those limits. The request and rider lookup use its low byte at 0x1B.
+[Zone setup](../../../src/game/zones/zone_effect_setup.c) creates a rope from the two ends of the volume unless a level reserves the ID. Cog Land reserves IDs below 6. The [level initializer](../../../src/game/levels/level_init_cog_land.c) builds 1, 2, 3 and 5. It assigns the endpoints and ID for 4 but replaces them before calling the creator. Poo Cabin reserves IDs below 7 and creates six, while Machine Gun Nest reserves IDs below 2 and creates one. Zone setup compares the whole unsigned argument at 0x18 against those limits. The request and rider lookup use its low byte at 0x1B.
 
 The 0x24 byte request goes to 0x10 in the rope. It includes a byte ID, two endpoints and a height. Initialization fixes X and Z at the upper endpoint and steps from bottom to top in Y. The highest of 20 points remains fixed during the update. Each point gets four vertices per framebuffer. The 0x1E0 point allocation and 0xA00 vertex allocation agree with those counts.
 

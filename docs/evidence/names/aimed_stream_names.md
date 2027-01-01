@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[The player dispatcher](../../../src/game/player_aim_and_actions.c) starts
+[The player dispatcher](../../../src/game/players/player_aim_and_actions.c) starts
 this effect in action 3 after checking the hangover state.
-[The stream code](../../../src/game/aimed_stream.c) checks
+[The stream code](../../../src/game/effects/liquids/aimed_stream.c) checks
 the same action at extension offset 0x78. The owner fields
 at 0x3B, 0x1CA and 0x31C are the unique ID, health and
 extension in [Actor](../../../include/types.h).
@@ -18,7 +18,7 @@ returns the tilted axis scaled by 1000. The field previously
 called length multiplies its components for the new point's
 velocity. The manual path tests heldButtons bit 0x2000,
 adjusting that multiplier between 0.017241 and 0.042931.
-[bot_aim_at_target](../../../src/game/path_racing_and_bots.c) computes
+[bot_aim_at_target](../../../src/game/levels/path_racing_and_bots.c) computes
 a multiplier from distance and a sine wave and sends it
 directly. The event does not clamp the value.
 
@@ -33,7 +33,7 @@ directly. The event does not clamp the value.
 ## Points and rendering
 
 Compare the arguments of trail_effect_create with
-[the callback tables](../../../src/game/trail_effects.c).
+[the callback tables](../../../src/game/effects/trails/trail_effects.c).
 The allocation reserves 80 bytes for the payload and 36 per
 point. Bytes 0x2C to 0x2E in the header are count, tail and
 head. The position at 0x54 is the one used for lighting.
@@ -62,10 +62,10 @@ clear the script command word at 0x218. The byte at 0x125
 is the immunity field. Models 0x33 and 0x3A select the mist
 sprite path.
 
-The [liquid trail emitter](../../../src/game/particle_spread_and_emission.c)
+The [liquid trail emitter](../../../src/game/effects/particle_spread_and_emission.c)
 takes width, gravity, speed, count, capacity, lifetime and
 alpha pairs in that order. The two final halfwords are the
-fade settings. The [sprite update table](../../../src/game/sprite_effects.c)
+fade settings. The [sprite update table](../../../src/game/effects/sprite_effects.c)
 selects the mist callback. Both trail release slots are 2.
 
 | Was | Name | Evidence |

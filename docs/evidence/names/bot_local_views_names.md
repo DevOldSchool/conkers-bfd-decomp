@@ -6,7 +6,7 @@ These US names await review.
 
 ## Race cameras
 
-The [race loop](../../../src/game/path_racing_and_bots.c) pairs each `RaceEntry`
+The [race loop](../../../src/game/levels/path_racing_and_bots.c) pairs each `RaceEntry`
 with `gActors[entry->actor]`. It skips actors without a camera. The
 path camera routine reads the view index at 0x23D of that camera.
 The finish routine sets both field of view offsets and both target
@@ -44,8 +44,8 @@ player's actor index. The first also sets bit 0x2000.
 
 ## Scene groups
 
-[The loader](../../../src/game/player_and_scene_setup.c) divides the byte count
-by 24. Its rebasing loop and the [lookup and removal routines](../../../src/game/path_racing_and_bots.c)
+[The loader](../../../src/game/players/player_and_scene_setup.c) divides the byte count
+by 24. Its rebasing loop and the [lookup and removal routines](../../../src/game/levels/path_racing_and_bots.c)
 use the halfword count at 2 and up to eight members at 8. Each member
 packs a kind in the high four bits and an index in the low twelve.
 Rebasing changes indices of kind 2 only. Group removal handles kind 2

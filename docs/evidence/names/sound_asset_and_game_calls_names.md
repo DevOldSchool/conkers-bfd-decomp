@@ -12,7 +12,7 @@ offset. The high four bits come from the caller's PC, giving the
 [Voice playback](../../../src/main/init_12560.c) passes the ring at
 0x800427A0 to all three text operations. Its first word points to
 0x800427B0, followed by the capacity of 64 bytes and then the read
-and write positions. The [GAME routines](../../../src/game/hud_layouts_and_ring_buffer.c)
+and write positions. The [GAME routines](../../../src/game/ui/hud_layouts_and_ring_buffer.c)
 prefix each message with its rounded length and advance those two
 positions independently.
 
@@ -35,7 +35,7 @@ positions independently.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_850A29C8` | `zone_test_actor_by_index` | [Harbour music](../../../src/main/init_B1B0.c) calls 0x150A29C8 with zero and 0x4041. The [test](../../../src/game/zone_triggers.c) takes the actor index from the first argument and masks the second argument to zone 0x41. |
+| `func_850A29C8` | `zone_test_actor_by_index` | [Harbour music](../../../src/main/init_B1B0.c) calls 0x150A29C8 with zero and 0x4041. The [test](../../../src/game/zones/zone_triggers.c) takes the actor index from the first argument and masks the second argument to zone 0x41. |
 | `func_8507E7E4` | `actor_set_timed_expression` | The [beat update](../../../src/main/init_B1B0.c) requests expression 0x44 for the first actor. The [setter](../../../src/game/game_AB760.c) at 0x1507E7E4 takes the actor, expression, priority, timer and morph duration. |
-| `func_85049148` | `vector_scale` | [Path attenuation](../../../src/main/init_A420.c) at 0x8000AF34 supplies the same vector for input and output. The [scale operation](../../../src/game/vector_math.c) at 0x15049148 multiplies all three components. |
-| `func_85083E0C` | `spawn_find_index_by_id` | [Dynamic sound setup](../../../src/main/init_EB00.c) passes the low byte of x to the [spawn lookup](../../../src/game/actor_spawning_and_shots.c) at 0x15083E0C and narrows its return to a halfword. |
+| `func_85049148` | `vector_scale` | [Path attenuation](../../../src/main/init_A420.c) at 0x8000AF34 supplies the same vector for input and output. The [scale operation](../../../src/game/math/vector_math.c) at 0x15049148 multiplies all three components. |
+| `func_85083E0C` | `spawn_find_index_by_id` | [Dynamic sound setup](../../../src/main/init_EB00.c) passes the low byte of x to the [spawn lookup](../../../src/game/actors/actor_spawning_and_shots.c) at 0x15083E0C and narrows its return to a halfword. |

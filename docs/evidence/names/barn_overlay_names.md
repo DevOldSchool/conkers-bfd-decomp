@@ -4,10 +4,10 @@
 
 These US names await review.
 
-[The cutscene interpreter](../../../src/game/cutscene_events.c)
+[The cutscene interpreter](../../../src/game/cutscenes/cutscene_events.c)
 maps event 0x42 subcommands 0, 1 and 3 through 9
 to barn commands 1, 4, 2 and 5 through 10 respectively.
-[The level update](../../../src/game/barn_overlay.c)
+[The level update](../../../src/game/effects/screen/barn_overlay.c)
 dispatches once per command. Selector 3 has no action.
 The pulse and the ten stored images have separate lifetimes.
 
@@ -36,7 +36,7 @@ and indices remain as written.
 
 ## Animated image callbacks
 
-[The tiled image update](../../../src/game/tiled_image_effect.c)
+[The tiled image update](../../../src/game/effects/screen/tiled_image_effect.c)
 dispatches before decrementing the timer. The first word
 at 0x18 holds either a target frame or banner progress for
 the right-hand rows. The other two words hold target Y and

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The HUD parser and draw loop](../../../src/game/hud_layouts_and_ring_buffer.c) share a linked list of 0x5C-byte nodes. The startup call in [entrypoint.c](../../../src/game/entrypoint.c) clears the head. The normal draw loop frees nodes and then clears both links.
+[The HUD parser and draw loop](../../../src/game/ui/hud_layouts_and_ring_buffer.c) share a linked list of 0x5C-byte nodes. The startup call in [entrypoint.c](../../../src/game/entrypoint.c) clears the head. The normal draw loop frees nodes and then clears both links.
 
 ## Layout queue and formatting
 

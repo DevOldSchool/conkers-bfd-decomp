@@ -4,11 +4,11 @@
 
 These US names await review.
 
-[The twin gun unit](../../../src/game/twin_gun.c)
+[The twin gun unit](../../../src/game/weapons/twin_gun.c)
 uses both points on the weapon and points relative to a hand
-joint. The [cutscene command](../../../src/game/cutscene_events.c)
+joint. The [cutscene command](../../../src/game/cutscenes/cutscene_events.c)
 supplies an attachment and requests five points. The
-[actor event](../../../src/game/actor_animation_events.c) passes no
+[actor event](../../../src/game/animation/actor_animation_events.c) passes no
 attachment and uses four points for a normal shot.
 
 ## Hand and muzzle
@@ -17,7 +17,7 @@ The cutscene path uses the fifth point for aim. The ordinary
 path obtains direction from the actor. Without joint matrices
 only the ordinary path can proceed, using a lateral offset
 of 34 and height of 49. Both pass a start and direction to
-[the view projection](../../../src/game/gunfire_and_explosion_effects.c).
+[the view projection](../../../src/game/weapons/gunfire_and_explosion_effects.c).
 The ten vectors at 0x800AAB80 have no identified reader.
 
 The smoke helper has an old-style definition with three
@@ -43,8 +43,8 @@ hit, start and type at 0x08, 0x2C and 0x59.
 A zero type suppresses the shot. The local copy receives the
 hit position as its start for type 1. For types of at least
 two the start lies 10 percent past the hit along the line
-from the muzzle. [Slow bullet creation](../../../src/game/slow_bullet.c)
-passes this copy to [bullet_trace_path](../../../src/game/bullet_trace.c).
+from the muzzle. [Slow bullet creation](../../../src/game/weapons/slow_bullet.c)
+passes this copy to [bullet_trace_path](../../../src/game/weapons/bullet_trace.c).
 The trace can replace the saved start with the current origin.
 
 | Was | Name | Evidence |
@@ -56,13 +56,13 @@ The trace can replace the saved start with the current origin.
 
 [Event creation](../../../src/game/game_CA630.c) attaches an
 aim marker to the spawned actor with key 0x1B. The
-[marker state](../../../src/game/aim_marker.c) starts at 0x28
+[marker state](../../../src/game/ui/aim_marker.c) starts at 0x28
 and holds the owner, two sprites, a ShotPath and the active
 byte. That places the path at 0x38 and the byte at 0x9C,
 matching the slow shot's reads. On event 0x3E either a matching
 actor address or a matching key takes the destruction path.
 
-The [bank camera](../../../src/game/camera_update_bank.c) takes
+The [bank camera](../../../src/game/camera/camera_update_bank.c) takes
 the ray direction's yaw minus 180 degrees. Projection of
 its position on the line through the two endpoints contributes
 a separate interpolation factor.

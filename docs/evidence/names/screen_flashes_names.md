@@ -4,14 +4,14 @@
 
 These US names await review.
 
-[Fade and flash drawing](../../../src/game/fades_flashes_and_wipes.c)
+[Fade and flash drawing](../../../src/game/effects/screen/fades_flashes_and_wipes.c)
 uses three different timers. A fade divides elapsed ticks
 by duration, with a nonzero override taking precedence.
 A view flash uses a fixed color and alpha while its timer
 is nonzero. The single screen flash uses a phase byte
 and calls the rectangle routine for view zero.
 
-[Cutscene event 0x38](../../../src/game/cutscene_events.c)
+[Cutscene event 0x38](../../../src/game/cutscenes/cutscene_events.c)
 uses a phase step of four when the supplied step is zero.
 With the pulse enabled the color fraction is zero. The
 other path reads an uninitialized fraction, as the existing
@@ -20,7 +20,7 @@ exception records. The names leave that behavior intact.
 ## Screen and view overlays
 
 The separate timed view flash copies eight bytes after
-a 0x28-byte [timed object](../../../src/game/timed_effects.c).
+a 0x28-byte [timed object](../../../src/game/effects/timed_effects.c).
 The first four bytes are RGBA, followed by a view selector
 and an aligned halfword at offset six. The halfword is
 initial alpha divided by duration. Tick 0x39 multiplies
@@ -41,7 +41,7 @@ fifth argument of effect_create.
 
 ## Cutscene bands
 
-[The draw order](../../../src/game/game_main_loop.c)
+[The draw order](../../../src/game/system/game_main_loop.c)
 places these bands after the flares and white overlay.
 The upper and lower edges use entries 12 and 13 of
 the shared texture table. A null pointer or zero progress

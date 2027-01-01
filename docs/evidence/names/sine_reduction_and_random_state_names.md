@@ -5,7 +5,7 @@
 These US names await review.
 
 The addresses stay separate even where the numbers agree. The
-[handwritten sine routine](../../../src/game/math_sin_cos.s) uses two
+[handwritten sine routine](../../../src/game/math/math_sin_cos.s) uses two
 copies of the four coefficients, with different orders for the last
 multiplications. The C declarations mirror the data for comparison.
 The assembly keeps its original labels.
@@ -18,7 +18,7 @@ The larger finite inputs below 2²⁸ go through reduction first.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_8009F680` | `gPlacedObjectRadiansPerDegree` | [placed_object_build_vertices](../../../src/game/collision_surfaces.s) multiplies its angle by π/180 before calling the cosine and sine functions. |
+| `D_8009F680` | `gPlacedObjectRadiansPerDegree` | [placed_object_build_vertices](../../../src/game/collision/collision_surfaces.s) multiplies its angle by π/180 before calling the cosine and sine functions. |
 | `D_8009F710` | `gCosinePhaseShift` | `math_cos` adds this π/2 constant to the input in $f12 and falls through to `math_sin`. |
 | `D_8009F714` | `gSineDirectCoeff9` | The direct path loads this first and multiplies it by the square of the input. Three more factors of the square and one of the input give the ninth power. |
 | `D_8009F718` | `gSineDirectCoeff7` | The next add brings this term in after the first multiplication by the square. |
@@ -41,5 +41,5 @@ The larger finite inputs below 2²⁸ go through reduction first.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800885B0` | `gRandomState` | [random_set_seed](../../../src/game/random_and_approximate_length.s) stores the argument plus one here. Both random draws load and replace the same 64-bit word. |
-| `D_8009F740` | `gRandomFractionScale` | [random_fraction](../../../src/game/random_and_approximate_length.s) keeps the low 16 bits of the updated state, converts them to float and multiplies by this approximation of 1/65535. |
+| `D_800885B0` | `gRandomState` | [random_set_seed](../../../src/game/math/random_and_approximate_length.s) stores the argument plus one here. Both random draws load and replace the same 64-bit word. |
+| `D_8009F740` | `gRandomFractionScale` | [random_fraction](../../../src/game/math/random_and_approximate_length.s) keeps the low 16 bits of the updated state, converts them to float and multiplies by this approximation of 1/65535. |

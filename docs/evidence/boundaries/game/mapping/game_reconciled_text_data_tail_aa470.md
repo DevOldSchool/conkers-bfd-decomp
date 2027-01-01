@@ -5,8 +5,8 @@ Evidence kind: `structural_analysis`. The raw range
 strings with one callable 96-byte function. This review assigns the function
 tail separately and classifies `D_150A9C40` as data.
 
-The current files are [the joint matrix assembly](../../../../../src/game/animation_joint_matrices.s)
-and [the face outcode assembly](../../../../../src/game/collision_box_face_outcode.s).
+The current files are [the joint matrix assembly](../../../../../src/game/animation/animation_joint_matrices.s)
+and [the face outcode assembly](../../../../../src/game/collision/collision_box_face_outcode.s).
 The names below identify the units at the time of the boundary review.
 
 | Source | US range | Bytes | Function | Direct callers |

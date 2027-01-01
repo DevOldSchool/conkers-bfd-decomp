@@ -4,13 +4,13 @@
 
 These US names await review.
 
-[Sprite dispatch](../../../src/game/sprite_effects.c) copies the three
+[Sprite dispatch](../../../src/game/effects/sprite_effects.c) copies the three
 type numbers from `gSpriteEffectTypes` and passes their address and
 count to [effect_send_event](../../../src/game/game_1944C0.c). The
 update handler gets the previous position. Expiry uses a separate
 table. A draw test returning zero skips the sprite for that view.
 
-Both the sprite and [model](../../../src/game/model_effects.c) paths
+Both the sprite and [model](../../../src/game/effects/model_effects.c) paths
 use a callback set for immediate release, deferred release and events.
 The selector bits in [the two layouts](../../../include/game_effects.h)
 are 0x4000 for sprites and 0x100 for models. With the bit clear both

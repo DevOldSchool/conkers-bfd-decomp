@@ -12,6 +12,6 @@ In `SequenceRecordState`, the triples beginning at 0x4C, 0x52 and 0x58 scale the
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_8000E134` | `music_omit_on_skip` | The [cutscene handler](../../../src/game/cutscene_events.c) asks 0x1000E134 before starting music while skipping. It tests modes 1 and 3, matching music_stop_for_skip. |
-| `func_8000E75C` | `music_set_rock_solid_door_state` | The [Bronto Cavern door](../../../src/game/placed_object_doors_and_vertices.c) passes a value derived from its open angle to 0x1000E75C. The shifted result supplies the state used by music_update_rock_solid. |
-| `func_8000E8C4` | `music_clear_channel_cue` | The [actor update](../../../src/game/player_idle.c) posts cue 1 on a rising flag and calls 0x1000E8C4 on its falling edge. Only bit 0 is cleared, the cue checked by the channel 15 callback. |
+| `func_8000E134` | `music_omit_on_skip` | The [cutscene handler](../../../src/game/cutscenes/cutscene_events.c) asks 0x1000E134 before starting music while skipping. It tests modes 1 and 3, matching music_stop_for_skip. |
+| `func_8000E75C` | `music_set_rock_solid_door_state` | The [Bronto Cavern door](../../../src/game/placed_objects/placed_object_doors_and_vertices.c) passes a value derived from its open angle to 0x1000E75C. The shifted result supplies the state used by music_update_rock_solid. |
+| `func_8000E8C4` | `music_clear_channel_cue` | The [actor update](../../../src/game/players/player_idle.c) posts cue 1 on a rising flag and calls 0x1000E8C4 on its falling edge. Only bit 0 is cleared, the cue checked by the channel 15 callback. |

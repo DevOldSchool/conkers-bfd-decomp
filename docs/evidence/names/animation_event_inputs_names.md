@@ -4,13 +4,13 @@
 
 These US names await review.
 
-The [animation event loop and tables](../../../src/game/actor_animation_events.c)
+The [animation event loop and tables](../../../src/game/animation/actor_animation_events.c)
 give the callback indices. Use the [actor script table](../../../src/game/game_A28B0.c)
 for the separate command number.
 
 ## Playback
 
-The [respawn path](../../../src/game/respawn_points_and_stats.c) asks for
+The [respawn path](../../../src/game/players/respawn_points_and_stats.c) asks for
 filtered playback up to time 800. The event record contains
 a time, a byte ID and a word parameter. A change in animation
 token makes the loop reload time without advancing the index.
@@ -33,7 +33,7 @@ bits 0 through 2 of the flags at [actor offset 0x2F8](../../../include/types.h).
 Modes 1 through 3 override the target. Modes 4 and 5 filter
 players and other actors. The two writers preserve all high
 bits before ORing the input. They do not mask that input
-down to three bits. The [animation update](../../../src/game/player_idle.c)
+down to three bits. The [animation update](../../../src/game/players/player_idle.c)
 also writes these flags.
 
 | Was | Name | Evidence |
@@ -44,7 +44,7 @@ also writes these flags.
 
 ## Height check
 
-The [height test](../../../src/game/scene_camera_threshold.c) uses the
+The [height test](../../../src/game/camera/scene_camera_threshold.c) uses the
 first camera and reads the scene header regardless of the
 level passed by the event. Equality fails the test.
 

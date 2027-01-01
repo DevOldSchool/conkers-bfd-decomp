@@ -70,7 +70,7 @@ maps retain raw assembly. The linked evidence records byte-identical full US
 ROM and game-overlay builds; object resemblance alone is not acceptance.
 
 The former `powf` candidate is superseded by the matched power helper in
-[`math_pow.c`](../src/game/math_pow.c). Original external workspace
+[`math_pow.c`](../src/game/math/math_pow.c). Original external workspace
 ownership remains under research. See the [library residual audit](evidence/libraries/libultra_us_residual_boundary_audit.md)
 and [workspace review](evidence/libraries/libultrare_us_workspace_bounds.md).
 

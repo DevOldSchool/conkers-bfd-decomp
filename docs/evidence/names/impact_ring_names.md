@@ -4,16 +4,16 @@
 
 These US names await review.
 
-The [ring effect](../../../src/game/impact_ring_and_stomp.c) is class 0x31.
+The [ring effect](../../../src/game/effects/ground/impact_ring_and_stomp.c) is class 0x31.
 The two calls to its constructor both copy 0x30 bytes to +0x10,
 starting with a world position. The next fields in the effect
 are the size of the cross-section at +0x40, the distance from
 the centre at +0x44 and the angle between segments at +0x48.
 The constructor divides a full turn by the segment count.
 
-[actor_create_stomp](../../../src/game/impact_ring_and_stomp.c) uses 13
+[actor_create_stomp](../../../src/game/effects/ground/impact_ring_and_stomp.c) uses 13
 segments, speed 43.2 and a life of 101 ticks, with fragment and
-actor callbacks enabled. [actor_create_ground_impact](../../../src/game/actor_ground_impact.c)
+actor callbacks enabled. [actor_create_ground_impact](../../../src/game/effects/ground/actor_ground_impact.c)
 uses 12 segments, speed 70.6 and a life of 40 ticks, with no
 callbacks. The two local parameter types describe the same bytes.
 
@@ -57,7 +57,7 @@ as declared. Some of the target functions ignore them.
 
 ## Point generators
 
-All four [point generators](../../../src/game/arc_point_callbacks.c)
+All four [point generators](../../../src/game/effects/beams/arc_point_callbacks.c)
 use gArcPointCallbacks. A callback gets the mode and index,
 point XYZ, origin XYZ, current angle, starting angle or heading,
 radius and four forwarded arguments. The last is the event key
@@ -74,7 +74,7 @@ beyond the endpoint for fractional counts.
 
 ## Stomp and impact marks
 
-In [actor_ground_impact.c](../../../src/game/actor_ground_impact.c), the three
+In [actor_ground_impact.c](../../../src/game/effects/ground/actor_ground_impact.c), the three
 impact records give the texture, joint, local offset and the
 base and range for alpha, growth ticks, size and growth rate.
 The caller subtracts the randomised growth interval from the
@@ -108,14 +108,14 @@ be used by other effects.
 
 ## Cutscene actor bursts
 
-The [cutscene dispatcher](../../../src/game/cutscene_events.c) passes
-the actor and scene index to [the model switch](../../../src/game/particle_rings_and_actor_bursts.c).
+The [cutscene dispatcher](../../../src/game/cutscenes/cutscene_events.c) passes
+the actor and scene index to [the model switch](../../../src/game/effects/particles/particle_rings_and_actor_bursts.c).
 Models 0x13 and 0x23 share a trail ring and sound. Model 0x54 is
 [Buga the Knut](../../../src/game/game_16EE20.c). Its
-[ground burst](../../../src/game/buga_ground_burst.c) has its own
+[ground burst](../../../src/game/effects/ground/buga_ground_burst.c) has its own
 callbacks, separate from the footstep handlers.
 
-For model 0x1E, [the edge emitter](../../../src/game/shed_pieces_and_edge_trails.c)
+For model 0x1E, [the edge emitter](../../../src/game/effects/actors/shed_pieces_and_edge_trails.c)
 transforms all three [point tables](../../../src/game/data/game_data_8009FF40.c)
 through the same joint matrix. Its first line uses direction pair
 2 and its second line uses pair 3. The direction is passed in

@@ -697,7 +697,7 @@ and its members carry the names of the effect's members. The one difference is
 | - | `model_effect_emit_from_surface` | `SurfaceModelBurst` | each member is used as `rand * range + base` |
 | - | `model_effect_emit_each` | `ModelListBurst` | each member is used as `rand % (range + 1) + base` |
 
-The [model constructor](../../../src/game/model_effects.c) passes
+The [model constructor](../../../src/game/effects/model_effects.c) passes
 `ModelEffectParams.modelIndex` to `model_resource_load_by_lookup_selector`
 when loading a model. The packet copy puts that index in `ModelEffect.modelIndex`.
 See [model effects](game_flow_names.md) and [quad effects](effect_names.md)

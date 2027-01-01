@@ -5,17 +5,17 @@
 These US names await review.
 
 Follow the [state table](../../../src/game/game_77BE0.c) to
-[actor_death_and_projectiles.c](../../../src/game/actor_death_and_projectiles.c). The state
+[actor_death_and_projectiles.c](../../../src/game/actors/actor_death_and_projectiles.c). The state
 numbers below are decimal. A shared calculation does not
 imply a shared entry point. The two yaw updates have different
 callers in the state table.
 
 ## Model dispatch
 
-See [actor_die](../../../src/game/actor_death.c). Flag 2 enters
+See [actor_die](../../../src/game/actors/actor_death.c). Flag 2 enters
 state 42, 0x80 calls the corpse setup with 1200 and 1 starts
 a fade in state 8. Flag 4 requests a
-[death effect](../../../src/game/player_death_and_respawn.c) before these
+[death effect](../../../src/game/players/player_death_and_respawn.c) before these
 tests. Its result can select state 13 if none of the earlier
 branches handled the death.
 
@@ -36,7 +36,7 @@ matrix pointer. The sink helper has no such check.
 ## Player death
 
 Compare the [landing path](../../../src/game/game_83300.c)
-and the [zone action](../../../src/game/zone_triggers.c).
+and the [zone action](../../../src/game/zones/zone_triggers.c).
 The entry point sets the counter to 100. Updates add frame
 steps, multiplying both scales and horizontal speed by 0.95
 while the counter is below 141. At the threshold the code
@@ -51,7 +51,7 @@ motion and collision sizes and returns.
 
 ## Other update helpers
 
-The [scripted update](../../../src/game/actor_scripted_movement.c) calls the
+The [scripted update](../../../src/game/actors/actor_scripted_movement.c) calls the
 scale helper. The [sound array](../../../src/game/game_77BE0.c)
 follows the sixteen strafe angles. Argument five equal to one
 skips that array and selects sound 0x60D. Both paths also use

@@ -4,9 +4,9 @@
 
 These US names await review.
 
-The [marker](../../../src/game/action_markers.c) is effect type 0x50. It stores a countdown at 0x0E, actor index at 0x10 and state at 0x11. Both draw states 1 and 3 use the phase byte to bob above the actor. State 2 removes the light and waits for availableAction to clear. Compare [actor event 28](../../../src/game/actor_animation_events.c) with the [cutscene skip path](../../../src/game/cutscene_events.c).
+The [marker](../../../src/game/ui/action_markers.c) is effect type 0x50. It stores a countdown at 0x0E, actor index at 0x10 and state at 0x11. Both draw states 1 and 3 use the phase byte to bob above the actor. State 2 removes the light and waits for availableAction to clear. Compare [actor event 28](../../../src/game/animation/actor_animation_events.c) with the [cutscene skip path](../../../src/game/cutscenes/cutscene_events.c).
 
-[explosion_rumble_create](../../../src/game/gunfire_and_explosion_effects.c) constructs one payload per view. The [rumble update](../../../src/game/rumble_effects.c) measures distance from that view's camera, writes strength 8 inside the full range and 0 past the falloff. In between it applies the supplied slope. The previous level at 0x16 avoids repeating an unchanged request. The [arc chain dispatcher](../../../src/game/electric_arcs.c) uses an independent event table.
+[explosion_rumble_create](../../../src/game/weapons/gunfire_and_explosion_effects.c) constructs one payload per view. The [rumble update](../../../src/game/system/rumble_effects.c) measures distance from that view's camera, writes strength 8 inside the full range and 0 past the falloff. In between it applies the supplied slope. The previous level at 0x16 avoids repeating an unchanged request. The [arc chain dispatcher](../../../src/game/effects/beams/electric_arcs.c) uses an independent event table.
 
 ## Action markers
 

@@ -105,7 +105,7 @@ only.
 | `chapter_tasks` (partial) | `0x80087430`-`0x80088420` | 4,080 | 204 twenty-byte resource descriptors: name, packed id, two `u16` fields and two dependency-list pointers into the unit's `.rodata` (ruling of 2026-12-23) |
 | `animation_joint_matrices` (partial) | `0x80088540`-`0x800885B0` | 108 | 17 state words and an unreferenced five-entry handler table |
 | `random_and_approximate_length` (partial) | `0x800885B0`-`0x800885C0` | 8 | `s64` random seed |
-| `event_script_interpreter` (assembly) | `0x800885C0`-`0x800886E0` | 284 | six dispatch tables of the event script interpreter: 5 entries, 7 + 7 + 7 operand-mode handlers, 31 operations, 14 native functions; defined in `src/game/event_script_interpreter.s` |
+| `event_script_interpreter` (assembly) | `0x800885C0`-`0x800886E0` | 284 | six dispatch tables of the event script interpreter: 5 entries, 7 + 7 + 7 operand-mode handlers, 31 operations, 14 native functions; defined in `src/game/events/event_script_interpreter.s` |
 | `windmill_camera_and_death_drips` (partial) | `0x800886E0`-`0x800886F0` | 8 | one entry-list record |
 | `effects/pipeexplode` (partial) | `0x80088700`-`0x80088710` | 6 (8) | `s16[3]` particle kinds |
 | `camera_update_barn_inside` (partial) | `0x80088710`-`0x80088720` | 4 | `s32` 999 |
@@ -738,7 +738,7 @@ or an earlier one's, so the start is the nearest boundary, `0x80088540`.
 `event_script_interpreter` has both ends fixed and owns `0x800885C0`-`0x800886E0`
 (2026-12-24). Its six tables hold addresses inside `func_150ADAF0`, which C
 cannot express, so they are the `.data` section of the unit's maintained
-assembly source, `src/game/event_script_interpreter.s`, written with the labels of the
+assembly source, `src/game/events/event_script_interpreter.s`, written with the labels of the
 routine; this is original assembly, not C. That the owner is this object and
 no neighbour:
 - the unit is an object of its own in the code: padding words stand before

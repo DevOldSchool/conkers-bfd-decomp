@@ -37,4 +37,4 @@ would establish its units or its role later in the frame.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800D3674` | `gViewValueByPitchSign` | In [view_begin_frame](../../../src/game/game_main_loop.c), the load at 0x1501900C takes `Camera.pitch` from the camera for this view. The halfword stores at 0x15019030 and 0x15019034 select −1000 for a negative pitch and 5000 otherwise. The same tests and values occur in debug at 0x15018BD0 and ECTS at 0x15016CF0. |
+| `D_800D3674` | `gViewValueByPitchSign` | In [view_begin_frame](../../../src/game/system/game_main_loop.c), the load at 0x1501900C takes `Camera.pitch` from the camera for this view. The halfword stores at 0x15019030 and 0x15019034 select −1000 for a negative pitch and 5000 otherwise. The same tests and values occur in debug at 0x15018BD0 and ECTS at 0x15016CF0. |

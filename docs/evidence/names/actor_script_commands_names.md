@@ -28,5 +28,5 @@ The script's condition 9 reads the actor extension at offsets 8 and
 0x16. The [extension](../../../include/types.h) identifies those as
 drunkenness and hangover. The same layout gives the action bytes at
 0x75 and 0x78. The attachment control command passes three script
-arguments to [actor_control_attached_effects](../../../src/game/actor_start_effects.c)
+arguments to [actor_control_attached_effects](../../../src/game/effects/actor_start_effects.c)
 as the effect kind, command and value.

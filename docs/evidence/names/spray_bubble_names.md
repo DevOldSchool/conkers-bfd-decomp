@@ -4,23 +4,23 @@
 
 These US names await review.
 
-[Cutscene commands 0x50 and 0x51](../../../src/game/cutscene_events.c)
+[Cutscene commands 0x50 and 0x51](../../../src/game/cutscenes/cutscene_events.c)
 compute the interval to the next event. They build different
 types in [the blood module](../../../src/game/effects/blood.c).
-Both make sprite 0x2F with update slot 4. The [bubble update](../../../src/game/actor_water_state_and_bubbles.c)
+Both make sprite 0x2F with update slot 4. The [bubble update](../../../src/game/effects/liquids/actor_water_state_and_bubbles.c)
 advances four byte phases. The first pair changes size and the
 second pair changes the X and Z offsets during ascent.
 
 ## Joint spray
 
-The [joint 8 spray](../../../src/game/cutscene_bubble_spray.c) copies
+The [joint 8 spray](../../../src/game/cutscenes/cutscene_bubble_spray.c) copies
 0x3C bytes to offset 0x18 of a type 0x29 effect. A visible joint
 advances the cycle timer. The first crossing below minus the off
 time loads the on time and calls the cycle hook. Both times are
 60 ticks. The optional lifetime uses a separate halfword.
 Emission requires strictly more than one unit in the accumulator.
 
-[Power](../../../src/game/blood_spray_power.c) starts at 0.2 with
+[Power](../../../src/game/effects/liquids/blood_spray_power.c) starts at 0.2 with
 amplitude 0.06 and phase step 0x11111. The bubble has a speed
 cap of 3.5. Its height limit word is left unset. The flag that
 tests that word is clear. The motion copy still spans 0x28 bytes.
@@ -35,7 +35,7 @@ tests that word is clear. The motion copy still spans 0x28 bytes.
 
 ## Joint drip
 
-The [drip](../../../src/game/cutscene_bubble_drip.c) copies 0x30 bytes
+The [drip](../../../src/game/cutscenes/cutscene_bubble_drip.c) copies 0x30 bytes
 to offset 0x10 of type 0x28. The default 300 written for -1 does
 not count down. Flag 2 follows the actor joint. The update computes
 displacement as previous minus current position and limits the

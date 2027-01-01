@@ -31,7 +31,7 @@ the greatest age instead. No US read of the mask is known.
 | `func_800061F8` | `paging_invalidate_tlb_range` | The first and last indices are inclusive. Both reset paths preserve the fixed entries by passing 2 and 31. |
 | `func_80005C2C` | `paging_handle_tlb_miss` | The exception path looks up the page containing the fault address, loads and decompresses a missing page when necessary and maps its page pair. |
 | `D_8002AAE0` | `gPagingRejectMiss` | [The reset thread](../../../src/main/init_50A0.c) sets this byte. The miss handler branches to the fault path when it is set. |
-| `D_80043B40` | `gGamePageTable` | The first word holds the resident address or zero. The second is the age used for eviction. The [game update](../../../src/game/game_main_loop.c) increments the age. The first clear of main BSS ends at this table. |
+| `D_80043B40` | `gGamePageTable` | The first word holds the resident address or zero. The second is the age used for eviction. The [game update](../../../src/game/system/game_main_loop.c) increments the age. The first clear of main BSS ends at this table. |
 | `D_8003BE80` | `gPagingVirtualPageCount` | The halfword store at 0x80005B24 saves 508, the 0x1FC000-byte GAME region divided by 4096. The last table offset is 0xFD8, or 507 times the eight-byte stride. This count is distinct from the physical pool size. No US reader of this halfword is known. |
 | `D_8003BE82` | `gPagingEvictionStartMask` | The US store at 0x80005B30 writes 0x3FF immediately after the virtual page count. In ECTS the corresponding halfword at 0x800163B0 masks the CP0 Count register to select the first page to test for eviction. |
 

@@ -41,7 +41,7 @@ values here.
 
 ## Blood on the ground
 
-The [beam and quad constructors](../../../src/game/quad_and_beam_effects.c)
+The [beam and quad constructors](../../../src/game/effects/quad_and_beam_effects.c)
 give the three-dimensional uses. The growing stain puts
 a rate after the beam at 0x128. Secondary update 26 adds
 that rate times the frame step to width and height.

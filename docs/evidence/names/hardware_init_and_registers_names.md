@@ -40,12 +40,12 @@ table at 0x80084B04 sends case 5 to 0x1508A4F0. The halfword
 sent on to clients contains 4. The debug build registers the event
 at 0x15017278 and sends the same notice at 0x1508E8C8 and 0x1508E8E8.
 In US the [reset thread](../../../src/main/init_50A0.c) has a
-separate queue for event 14. [Game message 4](../../../src/game/game_main_loop.c)
+separate queue for event 14. [Game message 4](../../../src/game/system/game_main_loop.c)
 still waits for EEPROM writes before stopping.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_8002AC60` | `gSchedulerLockupCountdownPaused` | [game_run_level](../../../src/game/game_main_loop.c) sets this byte on leaving the message loop. `game_update_message` clears it after receiving a message. In ECTS the same two writes go to 0x8006D33C. The test at 0x1508A1C8 skips the decrement when it is set. |
+| `D_8002AC60` | `gSchedulerLockupCountdownPaused` | [game_run_level](../../../src/game/system/game_main_loop.c) sets this byte on leaving the message loop. `game_update_message` clears it after receiving a message. In ECTS the same two writes go to 0x8006D33C. The test at 0x1508A1C8 skips the decrement when it is set. |
 | `D_8002AC64` | `gSchedulerLockupCountdown` | The signed halfword starts at 800. The US stores at 0x15018750 and 0x150187D4 set 3500 and 800. The debug build makes the same stores at 0x15018444 and 0x150184C8. Its scheduler checks the result at 0x1508E33C and reloads 800 before reporting a lockup. |
 
 ## Reset notification

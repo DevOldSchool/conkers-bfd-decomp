@@ -64,7 +64,7 @@ That JSON is the round-43 snapshot: it predates the later rulings and still list
 
 Every function below is guarded by SHA-1 in one of the three families.
 
-- `func_1503D660` (`0x1503D660`, [`model_load_animation_routes`](../../../src/game/model_resources.c#L244)) loads a
+- `func_1503D660` (`0x1503D660`, [`model_load_animation_routes`](../../../src/game/models/model_resources.c#L244)) loads a
   bank-`0F` entry, relocates header words 0, 1 and 2 when nonzero and stores
   the route base (`+16`) in `D_800D1588`. `func_1503D45C` (`:156`) relocates
   eight-byte behavior-map records until a zero pointer. `func_1503D484`
@@ -72,7 +72,7 @@ Every function below is guarded by SHA-1 in one of the three families.
   nonzero event pointer.
 - `func_1505E0C4` (`src/game/game_83300.c:3500`) copies a route's event
   pointer to the actor. `func_1506AD30` (`0x1506AD30`,
-  [`actor_run_animation_events`](../../../src/game/actor_animation_events.c#L119)) indexes twelve-byte records from that pointer:
+  [`actor_run_animation_events`](../../../src/game/animation/actor_animation_events.c#L119)) indexes twelve-byte records from that pointer:
   float time at `+0`, id byte at `+7`, parameter word at `+8`. It handles a
   record only while its time is below `900.0`, calls `D_800863FC[id]` only for
   a nonzero id, and stops at the first record whose time exceeds the requested

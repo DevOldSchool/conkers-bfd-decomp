@@ -4,10 +4,10 @@
 
 These US names await review.
 
-The [zone callback](../../../src/game/zone_effect_setup.c) passes
-a number of lives. Both [cutscene dispatchers](../../../src/game/cutscene_events.c)
-pass one and variant 2. The [pickup handler](../../../src/game/life_pickup_update.c)
-passes this byte to [player_set_stat](../../../src/game/respawn_points_and_stats.c).
+The [zone callback](../../../src/game/zones/zone_effect_setup.c) passes
+a number of lives. Both [cutscene dispatchers](../../../src/game/cutscenes/cutscene_events.c)
+pass one and variant 2. The [pickup handler](../../../src/game/players/life_pickup_update.c)
+passes this byte to [player_set_stat](../../../src/game/players/respawn_points_and_stats.c).
 Operation 3 adds it to the signed lives byte, then caps the stored
 value at 100. The order matters for sums above 127. The display
 reads player zero with player_get_stat and index 3 even when
@@ -15,7 +15,7 @@ another player made contact.
 
 ## Pickup creation
 
-The [creator](../../../src/game/life_pickup_create.c) looks up the
+The [creator](../../../src/game/players/life_pickup_create.c) looks up the
 visibility leaf before rejecting variants 3 and above. Variant 2
 always takes the animated path. Variants 0 and 1 use the ordinary
 model path until the First Death bit is set. Animated mode 3
@@ -28,7 +28,7 @@ lower. The rendered position stays at the original location.
 The local payload fields occupy 0x14 bytes, but the existing
 copy takes 0x18. The last four bytes have no assigned meaning
 here. The [model parameter prefix](README.md) is also shorter
-than the 0x7C copied in [model creation](../../../src/game/model_effects.c).
+than the 0x7C copied in [model creation](../../../src/game/effects/model_effects.c).
 Both declarations and copy lengths are preserved.
 
 | Was | Name | Evidence |
@@ -45,13 +45,13 @@ Distance is the length of the three-component difference
 minus the cylinder radius. It must be strictly less than 43.
 The loop continues after contact, so several eligible players
 can trigger the effects in one update. Collection returns zero
-to [the animated effect update](../../../src/game/model_animation_effects.c).
+to [the animated effect update](../../../src/game/effects/model_animation_effects.c).
 
-The [display](../../../src/game/life_pickup_and_lives_display.c) shows the life
+The [display](../../../src/game/players/life_pickup_and_lives_display.c) shows the life
 count less one when nonzero, capped at 99. Compare its sprite
-indices with the [digit table](../../../src/game/life_pickup_create.c).
+indices with the [digit table](../../../src/game/players/life_pickup_create.c).
 The burst sprite parameters follow the
-[SpriteEmission](../../../src/game/particle_spread_and_emission.c) layout.
+[SpriteEmission](../../../src/game/effects/particle_spread_and_emission.c) layout.
 The order at 0x44 is yaw base, pitch base, yaw range and pitch
 range.
 
@@ -65,7 +65,7 @@ range.
 
 ## Animated matrix and visibility
 
-The [Dog Fish callbacks](../../../src/game/dog_fish_life_pickup.c)
+The [Dog Fish callbacks](../../../src/game/players/dog_fish_life_pickup.c)
 are selected by the two constructors for LEVEL_W1_DOG_FISH.
 One stops the animated effect. The other returns one and sets
 a bit tested by both the model update and draw paths.

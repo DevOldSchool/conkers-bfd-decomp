@@ -6,7 +6,7 @@ These US names await review.
 
 ## Height and floor
 
-In [camera_update_floor](../../../src/game/camera_obstacle_scan.c) the value
+In [camera_update_floor](../../../src/game/camera/camera_obstacle_scan.c) the value
 at actor offset 0x28 is height above ground. The camera uses a different
 measurement for the rope. It reads the height at extension offset 0x114
 or takes the first output of [actor_get_size](../../../src/game/game_A9820.c).

@@ -26,7 +26,7 @@ selected here.
 
 In the hover routine, 18 or 80 supplies the magnitude of the
 downward speed limit. The upward limit is 80. Compare the
-[transport code](../../../src/game/actor_flight_motion.c) with the
+[transport code](../../../src/game/actors/actor_flight_motion.c) with the
 height and gravity tests in `actor_keep_height_between`.
 
 | Was | Name | Evidence |
@@ -45,7 +45,7 @@ The same physics pass clears both contact results and
 `gActorTouchMask`. The bit mask records touches before the rank
 comparison. A push index may therefore be available when a
 carry candidate is rejected. The
-[attachment code](../../../src/game/flying_carrier.c) stores the
+[attachment code](../../../src/game/actors/flying_carrier.c) stores the
 biased value in `carriedActor`.
 
 For the three pull coordinates, follow the 0x40 bit of actor byte

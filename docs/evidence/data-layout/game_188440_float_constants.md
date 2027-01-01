@@ -14,7 +14,7 @@ literals the function is `CURRENT (0)`.
 
 The matching body passes the particle address to `func_151303BC` without an integer
 cast. The file-local prototype now reads `void *func_151303BC(void *, u8, s32)`, and
-the matched definition in `src/game/sprite_effects.c` takes `void *arg0` (casting it to
+the matched definition in `src/game/effects/sprite_effects.c` takes `void *arg0` (casting it to
 `s32` for `func_15130374`); that definition stays `CURRENT (0)`.
 
 `func_1515B674` spawns a burst of ten smoke particles. Its raw HI16/LO16 pairs in

@@ -4,9 +4,9 @@
 
 These US names await review.
 
-The [control events](../../../src/game/cutscene_events.c) set the flags.
-Follow their consumers in the [playback unit](../../../src/game/cutscene_tracks.c)
-and [lip sync update](../../../src/game/lip_sync.c).
+The [control events](../../../src/game/cutscenes/cutscene_events.c) set the flags.
+Follow their consumers in the [playback unit](../../../src/game/cutscenes/cutscene_tracks.c)
+and [lip sync update](../../../src/game/animation/lip_sync.c).
 
 ## Playback controls
 
@@ -24,7 +24,7 @@ and [lip sync update](../../../src/game/lip_sync.c).
 For a nonempty actor channel (kind 2), `cutscene_controls_actor`
 returns 1 when the actor's own ID matches, or 2 for a parent match.
 It compares the channel index with an actor ID, not a team number.
-During motion the [surface search](../../../src/game/collision_surfaces.s)
+During motion the [surface search](../../../src/game/collision/collision_surfaces.s)
 reads the excluded slot at `0x150A4FA0` under its address label.
 
 The two local views agree with [Actor and PlacedObject](../../../include/types.h).

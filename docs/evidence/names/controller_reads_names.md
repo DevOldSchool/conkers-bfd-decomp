@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Serial and controller initialization](../../../src/game/controller_init.c) supplies the queue, status and pad storage. The [read and rumble paths](../../../src/game/controller_rumble_and_saves.c) distinguish the player index from the channel selected by `gPlayerPads`. The two arguments to `rumble_start` go to the on and off timers. The SDK [event numbers](../../../lib/ultralib/include/PR/os_message.h) identify event 5 as the serial interrupt.
+[Serial and controller initialization](../../../src/game/system/controller_init.c) supplies the queue, status and pad storage. The [read and rumble paths](../../../src/game/system/controller_rumble_and_saves.c) distinguish the player index from the channel selected by `gPlayerPads`. The two arguments to `rumble_start` go to the on and off timers. The SDK [event numbers](../../../lib/ultralib/include/PR/os_message.h) identify event 5 as the serial interrupt.
 
 ## Serial reads
 

@@ -4,11 +4,11 @@
 
 These US names await review.
 
-[Actor impacts](../../../src/game/actor_death_and_projectiles.c) and [shot impacts](../../../src/game/actor_spawning_and_shots.c) use both [explosion helpers](../../../src/game/particle_explosions.c). Each starts a fireball, large shake and large rumble at the supplied point. Their last steps differ.
+[Actor impacts](../../../src/game/actors/actor_death_and_projectiles.c) and [shot impacts](../../../src/game/actors/actor_spawning_and_shots.c) use both [explosion helpers](../../../src/game/effects/particles/particle_explosions.c). Each starts a fireball, large shake and large rumble at the supplied point. Their last steps differ.
 
 ## Impact explosions
 
-[particle_spread_create](../../../src/game/particle_spread_and_emission.c) interprets the first eight bytes as base and range pairs for yaw and pitch. In its `ParticleAngleSpread` view the stream counts follow at 0x08, particle counts at 0x34 and callback index at 0x58.
+[particle_spread_create](../../../src/game/effects/particle_spread_and_emission.c) interprets the first eight bytes as base and range pairs for yaw and pitch. In its `ParticleAngleSpread` view the stream counts follow at 0x08, particle counts at 0x34 and callback index at 0x58.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ These US names await review.
 
 ## Model burst
 
-[actor_kind_35_burst.c](../../../src/game/actor_kind_35_burst.c) declares the two arrays together. The name refers to the calling branch, without giving a gameplay identity to model 16.
+[actor_kind_35_burst.c](../../../src/game/effects/actors/actor_kind_35_burst.c) declares the two arrays together. The name refers to the calling branch, without giving a gameplay identity to model 16.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

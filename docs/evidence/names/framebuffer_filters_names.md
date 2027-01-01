@@ -15,7 +15,7 @@ applies those effects from both groups.
 Apply slot 1 processes the sight warp. The initial flags
 skip one pass, suppress the effect during cutscenes and check
 the wipe and opacity of view zero. In slot 2 the [cutscene
-wrapper](../../../src/game/windmill_and_cutscene_effects.c) calls the existing
+wrapper](../../../src/game/effects/windmill_and_cutscene_effects.c) calls the existing
 pixel routine at 0x150B1DB0 with an end address 292 times
 216 halfwords from the start. The source and destination are
 the same. Cutscene effect 11 also starts a separate emitter.
@@ -34,7 +34,7 @@ the same. Cutscene effect 11 also starts a separate emitter.
 
 ## Actor mosaic
 
-[The mosaic constructor](../../../src/game/actor_mosaic.c)
+[The mosaic constructor](../../../src/game/effects/screen/actor_mosaic.c)
 sets the step to 10000. Each column and row repeats the
 current source until the accumulator reaches 65536. The pixel
 pass runs toward lower addresses. When the next row already
@@ -56,7 +56,7 @@ allocation. The declared tail does not establish more storage.
 
 ## Red channel pulse
 
-In [the pulse unit](../../../src/game/framebuffer_pulse.c)
+In [the pulse unit](../../../src/game/effects/screen/framebuffer_pulse.c)
 the timer never counts down from zero. A running timer ends
 the effect on reaching zero. The red channel moves by two
 per tick between 144 and 255. Green and blue stay fixed.

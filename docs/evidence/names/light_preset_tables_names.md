@@ -18,7 +18,7 @@ and object pointer. Its update stops if the object is disabled.
 It leaves the initial position alone. Another update uses
 the local point at 0x800A66B4 to follow a moving object.
 
-[The moving light emitter](../../../src/game/moving_ground_light_emitter.c)
+[The moving light emitter](../../../src/game/effects/lighting/moving_ground_light_emitter.c)
 interpolates between start endpoints with one random fraction
 and between end endpoints with another. A random bit chooses
 direction. The stored planar second component maps to world Z.
@@ -37,16 +37,16 @@ search uses the two height values as upper and lower bounds.
 
 ## Fire and flicker
 
-[Character fire](../../../src/game/character_fire.c)
+[Character fire](../../../src/game/effects/fire/character_fire.c)
 uses the same tables as the ordinary flicker constructors.
 It sets duration 5 and initial range zero. The other two
 constructors use duration 10 and initial range 127. All choose
 a target below the pivot on three out of four selector values
 and above it on the remaining one.
 
-The [actor update](../../../src/game/actor_light_flicker.c)
+The [actor update](../../../src/game/effects/lighting/actor_light_flicker.c)
 skips the eight-byte owner before the flicker state. The
-[unlink routine](../../../src/game/character_fire_light_unlink.c) uses the
+[unlink routine](../../../src/game/effects/fire/character_fire_light_unlink.c) uses the
 pointer immediately after that state. Both free paths assume
 the parent is present.
 
@@ -119,15 +119,15 @@ skips both the range write and the timer updates.
 
 ## Zone lights and the spark model
 
-The [zone light table](../../../src/game/zone_lights_and_ground_sprites.c)
+The [zone light table](../../../src/game/zones/zone_lights_and_ground_sprites.c)
 passes the table index as the second argument. The constructors
 subtract the first slot of each group. The cycle rising and
 falling callbacks set and clear bit 0 of the placed object word
 and send beam events 0x24 and 0x25 even if lookup failed.
 
-The [spark model](../../../src/game/spark_light_model.c) uses model
+The [spark model](../../../src/game/effects/lighting/spark_light_model.c) uses model
 index 33 and writes an identity into each of two matrices.
-[Its callbacks](../../../src/game/spark_alpha_and_model_identity.c) also use the
+[Its callbacks](../../../src/game/effects/lighting/spark_alpha_and_model_identity.c) also use the
 identity and fetch alpha from the linked light. The fixed leaf
 point is for visibility. The model packet starts at the origin.
 

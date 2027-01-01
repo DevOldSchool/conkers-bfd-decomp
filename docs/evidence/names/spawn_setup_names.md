@@ -4,8 +4,8 @@
 
 These US names await review.
 
-[Level loading](../../../src/game/level_start.c) supplies
-the level number to [spawn setup](../../../src/game/spawn_data.c).
+[Level loading](../../../src/game/levels/level_start.c) supplies
+the level number to [spawn setup](../../../src/game/levels/spawn_data.c).
 The fixed records occupy 0xF0 bytes in the default case and
 0x300 bytes for the eight listed multiplayer levels. At 48
 bytes per [record](../../../include/types.h) those prefixes
@@ -13,7 +13,7 @@ are 5 and 16 records. The [bank 0E list](../data-layout/us_spawn_records.md)
 follows the chosen prefix. The loader then allocates the state
 and delay arrays for their combined count.
 
-[spawns_update](../../../src/game/actor_spawning_and_shots.c) runs the
+[spawns_update](../../../src/game/actors/actor_spawning_and_shots.c) runs the
 two ranges separately. Its prefix argument selects the range
 ending at the split. The distance gate within an attempted
 spawn uses its own fixed index test of 5.
@@ -53,7 +53,7 @@ reset in this spawn loader.
 ## Model sound tables
 
 The [bank 12 layout](../data-layout/us_actor_sounds.md)
-gives 24 slots per populated table. [actor_event_resolve_sound](../../../src/game/actor_animation_events.c)
+gives 24 slots per populated table. [actor_event_resolve_sound](../../../src/game/animation/actor_animation_events.c)
 uses the table when the sound index is at least 2000. The
 loader tests the pointer outside the model range check. An
 out-of-range type can therefore encounter the previous pointer.

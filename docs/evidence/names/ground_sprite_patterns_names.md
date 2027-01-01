@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The three tables](../../../src/game/data/game_data_80095BE0.c) are in pointer order in gGroundSpritePatterns. [The pattern placer](../../../src/game/zone_lights_and_ground_sprites.c) averages the three input vertices. It adds each offset pair to the horizontal coordinates and solves for Y on the triangle plane, falling back to the average Y when the plane's Y coefficient is zero.
+[The three tables](../../../src/game/data/game_data_80095BE0.c) are in pointer order in gGroundSpritePatterns. [The pattern placer](../../../src/game/zones/zone_lights_and_ground_sprites.c) averages the three input vertices. It adds each offset pair to the horizontal coordinates and solves for Y on the triangle plane, falling back to the average Y when the plane's Y coefficient is zero.
 
 The final argument to ground_sprite_add is the mask shifted right by the slot number. With the two-phase bit set, ground_sprite_add uses only its low bit. Other branches select the phase from the sprite index or use 0x3C.
 

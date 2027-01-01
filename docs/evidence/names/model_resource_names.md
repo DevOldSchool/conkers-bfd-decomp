@@ -2,7 +2,7 @@
 
 [Names and their evidence](README.md) · [Actor poses](actor_pose_names.md) · [Model attachments](model_attachment_names.md)
 
-These US names await review. The [model loader](../../../src/game/model_resources.c)
+These US names await review. The [model loader](../../../src/game/models/model_resources.c)
 keeps separate pointers to model vertices, the table of vertex offsets
 and the animation routes. The [actor](../../../include/types.h) has seven
 pairs of vertex pointers at offset `0x28C`, now called
@@ -60,7 +60,7 @@ recognizes a packed form by its high nibble.
 
 ## Representation lifetime
 
-The [actor resource routines](../../../src/game/actor_spawning_and_shots.c) distinguish
+The [actor resource routines](../../../src/game/actors/actor_spawning_and_shots.c) distinguish
 a reference to shared vertices from a private allocation. The release
 path compares pointers and checks other actors. The reference byte and
 the model release timer have separate uses.
@@ -97,7 +97,7 @@ restrict the scan.
 
 ## Reflected actors and attachments
 
-The [reflection queue](../../../src/game/actor_reflections.c) starts the record
+The [reflection queue](../../../src/game/rendering/actor_reflections.c) starts the record
 with a matrix address. The next four bytes hold alpha, red, green and
 blue. Actor index, actor ID, attachment ID and the attachment flag
 complete the 12-byte record. The draw paths read the same offsets.
@@ -113,8 +113,8 @@ complete the 12-byte record. The draw paths read the same offsets.
 ## Ground shadow effects
 
 [Effect 0x4B](../../../src/game/game_1944C0.c) points to the
-[ground-shadow routines](../../../src/game/ground_shadows.c) and their
-setup display list. The [actor](../../../src/game/actor_draw_and_pose.c)
+[ground-shadow routines](../../../src/game/rendering/ground_shadows.c) and their
+setup display list. The [actor](../../../src/game/actors/actor_draw_and_pose.c)
 and [placed object](../../../src/game/game_13F9D0.c) callers supply
 different source modes. The [projected shadow pass](display_list_shadow_names.md)
 uses its own geometry.
@@ -131,9 +131,9 @@ uses its own geometry.
 
 ## View tint
 
-[views_reset_tint](../../../src/game/view_tint_reset.c) loads the
+[views_reset_tint](../../../src/game/rendering/view_tint_reset.c) loads the
 [presets](../../../src/game/data/game_data_800A2CD0.c) for four views.
-[Zone events](../../../src/game/zone_triggers.c) can provide another target.
+[Zone events](../../../src/game/zones/zone_triggers.c) can provide another target.
 The [update](../../../src/game/game_139FC0.c) adds the positive adjustment
 to the primitive color or its negative magnitude to the environment
 color. Both channels are capped at 127.
@@ -154,14 +154,14 @@ color. Both channels are capped at 127.
 
 ## Zone actions and ambient light
 
-Event case 9 in [zone_triggers.c](../../../src/game/zone_triggers.c)
+Event case 9 in [zone_triggers.c](../../../src/game/zones/zone_triggers.c)
 calls the [zone dispatcher](../../../src/game/game_18A8F0.c). Slot 1
-selects an ambient callback. The [cavern initializer](../../../src/game/level_init_bronto_cavern.c)
+selects an ambient callback. The [cavern initializer](../../../src/game/levels/level_init_bronto_cavern.c)
 seeds its state. The bound of the empty test in slot 2 is unproved,
 so that entry keeps its address name. The hit names retain the observed
 codes. The numbers do not identify the cause of a hit. See also
-[slot 3](../../../src/game/windmill_and_cutscene_effects.c), [slot 4](../../../src/game/flame_column_release_and_trigger.c)
-and [slot 9](../../../src/game/impact_sparks_and_damage_stages.c).
+[slot 3](../../../src/game/effects/windmill_and_cutscene_effects.c), [slot 4](../../../src/game/effects/fire/flame_column_release_and_trigger.c)
+and [slot 9](../../../src/game/zones/impact_sparks_and_damage_stages.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |

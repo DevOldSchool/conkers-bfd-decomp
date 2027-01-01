@@ -4,17 +4,17 @@
 
 These US names await review.
 
-[Actor callbacks](../../../src/game/actor_animation_events.c) request a
+[Actor callbacks](../../../src/game/animation/actor_animation_events.c) request a
 50-tick stream or one with timing disabled. The
-[cutscene commands](../../../src/game/cutscene_events.c) also
+[cutscene commands](../../../src/game/cutscenes/cutscene_events.c) also
 supply a duration or use 50. These streams use
-[timed slot 29](../../../src/game/timed_effects.c).
+[timed slot 29](../../../src/game/effects/timed_effects.c).
 They have a separate constructor from the
 [falling trails](liquid_stream_names.md).
 
 ## Actor profiles
 
-[The model switch](../../../src/game/actor_liquid_stream.c) maps IDs
+[The model switch](../../../src/game/effects/liquids/actor_liquid_stream.c) maps IDs
 0 to 4 to row zero. Models 0x10, 0x58 and 0x79 take rows one
 through three. The owner address and key lead the 0x68-byte
 payload. An inactive owner or changed key sets the timer to -1.
@@ -45,14 +45,14 @@ so the random comparison does not select the update slot.
 
 The first 16 bytes hold the base half size, two phase bytes,
 two step bytes and two amplitudes. The
-[size helper](../../../src/game/sprite_effects.c) uses the steps
+[size helper](../../../src/game/effects/sprite_effects.c) uses the steps
 as signed bytes. The constructor chooses values from 5 to 10.
-The [sprite update table](../../../src/game/sprite_effects.c)
+The [sprite update table](../../../src/game/effects/sprite_effects.c)
 selects the two individual operations or their combined form.
 
 [Ground data](../../../include/game_collision.h) starts with
 the height and nine signed halfwords. These 18 bytes after
-the height reach [the splat](../../../src/game/liquid_effects.c).
+the height reach [the splat](../../../src/game/effects/liquids/liquid_effects.c).
 Contact requires the current Y to be below the saved height.
 Both the splat and the new trail start two units above it.
 

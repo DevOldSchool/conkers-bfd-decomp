@@ -837,7 +837,7 @@ functions:
 
 ```sh
 ./conker type-audit                              # every unit with unmatched functions
-./conker type-audit src/game/actor_spawning_and_shots.c        # one unit
+./conker type-audit src/game/actors/actor_spawning_and_shots.c        # one unit
 ./conker type-audit --write-variants build/us/manual-attempts/<task>/variants
 ```
 

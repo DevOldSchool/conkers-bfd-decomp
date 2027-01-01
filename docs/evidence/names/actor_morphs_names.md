@@ -4,9 +4,9 @@
 
 These US names await review.
 
-[Expression application](../../../src/game/game_AB760.c) copies morph and morphDuration from the model expression to actor offsets 0x134 and 0x135, with an optional duration override. [Scene events](../../../src/game/cutscene_events.c) and the [lip sync path](../../../src/game/lip_sync.c) write the same fields. [Actor preparation](../../../src/game/actor_draw_and_pose.c) passes both bytes to the vertex routine.
+[Expression application](../../../src/game/game_AB760.c) copies morph and morphDuration from the model expression to actor offsets 0x134 and 0x135, with an optional duration override. [Scene events](../../../src/game/cutscenes/cutscene_events.c) and the [lip sync path](../../../src/game/animation/lip_sync.c) write the same fields. [Actor preparation](../../../src/game/actors/actor_draw_and_pose.c) passes both bytes to the vertex routine.
 
-[Actor spawning](../../../src/game/actor_spawning_and_shots.c) checks the same two configurations as the [vertex interpolator](../../../src/game/model_morph_vertices.c). The 12-byte per-actor blend holds the fraction, rate, previous and current morphs and hold count. The model resource cache is separate. Asset bank 0x13 takes group, set and slot indices. The interpolator uses the selected vertex counts for both the coordinate loop and cache writeback.
+[Actor spawning](../../../src/game/actors/actor_spawning_and_shots.c) checks the same two configurations as the [vertex interpolator](../../../src/game/models/model_morph_vertices.c). The 12-byte per-actor blend holds the fraction, rate, previous and current morphs and hold count. The model resource cache is separate. Asset bank 0x13 takes group, set and slot indices. The interpolator uses the selected vertex counts for both the coordinate loop and cache writeback.
 
 The five-entry lip sync cycle is independent of explicit mouth shape messages. The level-driven routine has no known caller. Its local countdown subtracts the frame ticks, but only the new morph duration is stored when the result is negative.
 

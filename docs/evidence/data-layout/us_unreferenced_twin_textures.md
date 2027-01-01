@@ -53,7 +53,7 @@ How the consumers fix format and dimensions:
   `{→1209, 1, 0, 64, 64, 3, 1}` and `{→1210, 1, 0, 64, 64, 3, 1}`
   (`G_IM_FMT_RGBA`/`G_IM_SIZ_32b` and `G_IM_FMT_IA`/`G_IM_SIZ_8b`,
   `lib/libultrare/include/PR/gbi.h`). `func_15095060` (`0x15095060`, matched in
-  `src/game/sprite_drawing.c`) copies the record and reads `frame_array[frame]`;
+  `src/game/rendering/sprite_drawing.c`) copies the record and reads `frame_array[frame]`;
   `func_150950D4` (`0x150950D4`, same file) calls
   `func_1510D0EC(resource, NULL, arg9, 0)`, emits `gDPSetTextureImage` with the
   record's format and size and `gDPLoadBlock(..., size - 1, 0)`, where `size`
@@ -113,7 +113,7 @@ I8 64×64, 1026 as RGBA32 32×32, 706 or 3203 as RGBA16 64×32 all raise
 | `D_80090060`, `D_80090074`, `D_800900BC`, `D_800900D8`, `D_800900FC` (base ID + 0..2) | none |
 | Bank-1D thumbnail list (72 halfwords) | none |
 | Existing texture catalogs (`texture_catalog.load_extended` plus the square CI4 family classified outside it) | none of the ten is classified |
-| Plain code immediates equal to a claimed ID | 706 and 707 at `0x15067C90` / `0x15067C94` (`func_15065A5C`) are the `u16` animation-index argument of `func_15063E84` (`src/game/player_aim_and_actions.c`); 709 at `0x1507F8B8` (`func_1507F640`) is passed to `func_1505E650` (`src/game/game_83300.c`), which indexes an animation entry table. None reaches the flat loader |
+| Plain code immediates equal to a claimed ID | 706 and 707 at `0x15067C90` / `0x15067C94` (`func_15065A5C`) are the `u16` animation-index argument of `func_15063E84` (`src/game/players/player_aim_and_actions.c`); 709 at `0x1507F8B8` (`func_1507F640`) is passed to `func_1505E650` (`src/game/game_83300.c`), which indexes an animation entry table. None reaches the flat loader |
 | SetTextureImage scans of model banks 01, 03, 04, 09 and nested segments (round-43 flat survey, `../flat/census_models.py`, `census_runs.py`) | none |
 | All 4-byte GAME data words | two incidental values, below |
 

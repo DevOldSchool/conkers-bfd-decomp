@@ -4,20 +4,20 @@
 
 These US names await review.
 
-[Start effect 42](../../../src/game/actor_start_effects.c) makes a
-[300-tick timer](../../../src/game/level_init_barn_arena.c) with an eight-byte
+[Start effect 42](../../../src/game/effects/actor_start_effects.c) makes a
+[300-tick timer](../../../src/game/levels/level_init_barn_arena.c) with an eight-byte
 payload. It saves the actor and the unique key from offset 0x3B.
-[Tick 69](../../../src/game/spark_trail_bursts.c) sets the timer to -1
+[Tick 69](../../../src/game/effects/particles/spark_trail_bursts.c) sets the timer to -1
 if the actor is inactive or its key has changed. When the actor
 has joint matrices, two independent tests below 0.10824 select
 sparks at the actor position and the offset on joint 5.
 
 ## Spark bursts
 
-[The sprite renderer](../../../src/game/sprite_effects.c) negates
+[The sprite renderer](../../../src/game/effects/sprite_effects.c) negates
 the S step for flag 0x40 and the T step for flag 0x80. Both flags
-come from separate random bits. The [shot path](../../../src/game/actor_spawning_and_shots.c)
-can also request a [view flash](../../../src/game/arc_stream_light_and_shot_effects.c).
+come from separate random bits. The [shot path](../../../src/game/actors/actor_spawning_and_shots.c)
+can also request a [view flash](../../../src/game/effects/arc_stream_light_and_shot_effects.c).
 That flash affects view zero independently of the sprite and light.
 
 | Was | Name | Evidence |
@@ -30,9 +30,9 @@ That flash affects view zero independently of the sprite and light.
 
 [light_effect_follow_joint](../../../src/game/effects/light.c)
 uses the update selector after the LightOwner payload. The two
-tests are [nonzero](../../../src/game/joint_angle_scorch_and_lighting.c) and
+tests are [nonzero](../../../src/game/effects/joint_angle_scorch_and_lighting.c) and
 [zero](../../../src/game/effects/effects_sight.c) on the expression
-byte. The [range callback](../../../src/game/arc_stream_light_and_shot_effects.c) reads
+byte. The [range callback](../../../src/game/effects/arc_stream_light_and_shot_effects.c) reads
 textureIndex[0]. All three retain the effect when they disable its light.
 
 | Was | Name | Evidence |

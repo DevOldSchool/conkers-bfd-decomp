@@ -9,7 +9,7 @@ both. No rulings or shared headers changed.
 ## Ring creation and the uninitialized flag
 
 In [game_1E37D0.c](../../../src/game/game_1E37D0.c), `func_151B7328` passes
-`sp+0xE4` to [trail_effect_create](../../../src/game/trail_effects.c).
+`sp+0xE4` to [trail_effect_create](../../../src/game/effects/trails/trail_effects.c).
 The allocator copies 0x1C bytes into the effect starting at its position.
 The old type covered only 0x18 bytes. The existing
 [TrailEffectParams](../../../include/game_effects.h) fills exactly the
@@ -24,12 +24,12 @@ first random draw remains a separate statement. US saves its flag at
 
 Two more contracts follow from the callers and the callees.
 
-- [func_1506AC0C](../../../src/game/projectile_effect_dispatch.c) and
-  [func_150B0094](../../../src/game/windmill_and_cutscene_effects.c) both pass eight bytes.
+- [func_1506AC0C](../../../src/game/weapons/projectile_effect_dispatch.c) and
+  [func_150B0094](../../../src/game/effects/windmill_and_cutscene_effects.c) both pass eight bytes.
   The copy at offset 0x10 now has an eight-byte member. The two private
   callbacks in `D_8008FB90` accept the ring and its `Vec3f` position
   directly. Both `func_151B7328` and `func_151B77F4` call through that type.
-- [sprite_effect_create_with_ground](../../../src/game/sprite_effects.c) takes a
+- [sprite_effect_create_with_ground](../../../src/game/effects/sprite_effects.c) takes a
   `SpriteEffectParams *`. Its two callers here, `func_151B7144` and
   `func_151B7328`, now use that 0x70-byte type. The three vectors are
   members at 0x30, 0x3C and 0x48. This removes both incompatible argument
@@ -97,7 +97,7 @@ They leave the existing pending findings in place.
 - [screen_effect_draw](../../../src/game/game_182140.c) at 0x15154D80 skips texture setup
   for 0xFF but reads the dimensions after the setup block.
   [Sight](../../../src/game/effects/effects_sight.c) and
-  [smoke](../../../src/game/windmill_and_cutscene_effects.c) both construct screen effects
+  [smoke](../../../src/game/effects/windmill_and_cutscene_effects.c) both construct screen effects
   with that value. The [table](../../../src/game/data/game_data_80090150.c)
   has 207 entries of 12 bytes. For index 255 the two halfwords are at
   0x8009175A and 0x8009175C, inside `D_80091750` and `D_8009175C`.

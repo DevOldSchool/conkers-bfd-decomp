@@ -2,7 +2,7 @@
 
 [Names and their evidence](README.md) · [Model attachments](model_attachment_names.md) · [Cutscenes](cutscene_text_names.md)
 
-These US names await review. The [draw preparation](../../../src/game/actor_draw_and_pose.c)
+These US names await review. The [draw preparation](../../../src/game/actors/actor_draw_and_pose.c)
 orders actors by parent depth before updating riders and saving the
 matrices they use next frame. The [look routines](../../../src/game/game_64120.c)
 work on those joint transforms before fixed-point conversion.
@@ -36,11 +36,11 @@ at offset `0x324` and the camera at `0x318`. Camera access via
 `gActorCameraField` has actor stride `0x32C`. The
 [reviewed global](../../../config/game/us-defined-globals.json) for the
 three target coordinates keeps its unit, size and address.
-The [loader](../../../src/game/target_points.c) allocates the level points
-from 24-byte records. [Removing a point](../../../src/game/target_point_removal.c)
+The [loader](../../../src/game/levels/target_points.c) allocates the level points
+from 24-byte records. [Removing a point](../../../src/game/levels/target_point_removal.c)
 can leave a hole in the array. Only removed entries at the end reduce
 the count.
-The five joint callbacks in the [dispatch table](../../../src/game/animation_joint_matrices.c)
+The five joint callbacks in the [dispatch table](../../../src/game/animation/animation_joint_matrices.c)
 keep their address names. Only the callees and data they use are named
 here.
 
@@ -116,11 +116,11 @@ The table does not identify a character or explain each exclusion.
 The [actor field](../../../include/types.h) at offset `0x1D8` is now
 `savedJointMatrices`. The rider calculation reads that copy and
 `jointMatrices` before the draw pass saves the current pose.
-The [draw path](../../../src/game/actor_draw_and_pose.c) distinguishes a root-only
-matrix from a full animated pose. The [attachment path](../../../src/game/attached_models.c)
+The [draw path](../../../src/game/actors/actor_draw_and_pose.c) distinguishes a root-only
+matrix from a full animated pose. The [attachment path](../../../src/game/models/attached_models.c)
 also calls the frame reader. The assembly comment on the matrix builder
 uses the stable ID `func_1502DB84`. The color roles follow the
-[primitive and environment calls](../../../src/game/tether_lines.c).
+[primitive and environment calls](../../../src/game/effects/trails/tether_lines.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -154,7 +154,7 @@ uses the stable ID `func_1502DB84`. The color roles follow the
 ## Tint modes
 
 The setters write the mode. The separate update and getter in
-[actor_draw_and_pose.c](../../../src/game/actor_draw_and_pose.c) determine what changes
+[actor_draw_and_pose.c](../../../src/game/actors/actor_draw_and_pose.c) determine what changes
 over time and what color and alpha are returned. The names describe
 those values without inferring screen visibility from alpha.
 
@@ -167,8 +167,8 @@ those values without inferring screen visibility from alpha.
 
 ## Model resources
 
-The [model loader](../../../src/game/model_resources.c) establishes the
-header fields. The [release loop](../../../src/game/actor_spawning_and_shots.c)
+The [model loader](../../../src/game/models/model_resources.c) establishes the
+header fields. The [release loop](../../../src/game/actors/actor_spawning_and_shots.c)
 checks the countdown and vertex batches before freeing memory. A timer
 reaching one does not guarantee a release.
 

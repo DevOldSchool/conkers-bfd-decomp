@@ -3,7 +3,7 @@
 Evidence kind: `structural_analysis`. The existing named raw split
 `game_3BFD0` and the independent US function inventory agree that
 `func_1500EB20` occupies the complete range `0xEB20:0xEB30`. The original registration used
-`src/game/game_3BFD0.c`. The [Barn Inside initializer](../../../../../src/game/level_init_barn_inside.c)
+`src/game/game_3BFD0.c`. The [Barn Inside initializer](../../../../../src/game/levels/level_init_barn_inside.c)
 keeps this range. Its [level callback row](../../../names/level_functions.md)
 identifies the role of the empty entry.
 

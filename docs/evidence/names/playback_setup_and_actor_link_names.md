@@ -12,7 +12,7 @@ In `actor_update_placed_object_link`, bits 12 through 14 give the type and bits 
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_15016170` | `mp3_init_playback` | [The initializer](../../../src/game/mp3_playback_init.c) clears the playback block, requests buffers of 0x50, 0x440 and 8 bytes from one audio heap, sets pan to 64 and volume to 0x7FFF and installs the DMA handler. |
+| `func_15016170` | `mp3_init_playback` | [The initializer](../../../src/game/audio/mp3_playback_init.c) clears the playback block, requests buffers of 0x50, 0x440 and 8 bytes from one audio heap, sets pan to 64 and volume to 0x7FFF and installs the DMA handler. |
 | `D_800E0D80` | `g_Mp3Vars` | [The SDK link script](../../../config/game/us-sdk.ld) places this symbol at the start of the block. The [GAME view](../../../include/game_mp3.h) includes the full 0xA0-byte clear, four bytes beyond the SDK structure. |
 | `D_8002BC10` | `n_eqpower` | The same link script places the SDK table here. The mixer uses pan and 127 minus pan to index the two channel gains, then scales both products by shifting right 15. |
 

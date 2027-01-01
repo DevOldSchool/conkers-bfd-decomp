@@ -320,7 +320,7 @@ model_effect_sway_rotation_xz = 0x150AE2A0; // type:func size:0xBC
 level_before_ground_effects_noop = 0x15008BE0; // type:func size:0x8
 effect_frame_noop = 0x151787A4; // type:func size:0x8
 // chapter_tasks's resource descriptor table is one object of 204 twenty-byte records
-// (src/game/chapter_tasks.c). The code also addresses fields of its first record
+// (src/game/events/chapter_tasks.c). The code also addresses fields of its first record
 // directly; without the size the reference splits the table at those addresses.
 // See docs/evidence/data-layout/game_unit_data.md (ruling of 2026-12-23).
 gTaskTable = 0x80087430; // size:0xFF0
@@ -331,14 +331,14 @@ gTaskTable = 0x80087430; // size:0xFF0
 // See docs/evidence/data-layout/game_blood_fragment_profiles.md.
 gFragmentProfiles = 0x800A3FD8; // size:0x140
 
-// Byte tables of actor_animation_events (src/game/actor_animation_events.c): two hold elements
+// Byte tables of actor_animation_events (src/game/animation/actor_animation_events.c): two hold elements
 // that the code also names by their own addresses, and padding follows the
 // first and the last. See docs/evidence/data-layout/game_981e0_front_tables.md.
 gAnimationEventFilterIds = 0x80099A30; // size:0x9
 gTurnAnimationSets = 0x80099A3C; // size:0x78
 gThrownObjectMoves = 0x80099AC4; // size:0x13
 
-// Two tables of placed_object_spin_and_drop that placed_object_mesh_and_sway reads (src/game/placed_object_spin_and_drop.c):
+// Two tables of placed_object_spin_and_drop that placed_object_mesh_and_sway reads (src/game/placed_objects/placed_object_spin_and_drop.c):
 // the code also names the second byte of the first, and padding follows both.
 // See docs/evidence/data-layout/game_142560_float_constants.md.
 gPlacedObjectRotationPairs = 0x800A2F70; // size:0x11

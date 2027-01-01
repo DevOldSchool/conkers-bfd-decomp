@@ -52,8 +52,8 @@ all. Nothing in the game treats 253 specially. Whole-program result
 - The whole GAME code has 55 instructions that compare with or load 252..254;
   none is in one of the 24 functions.
 - Every matched reader compares a neighbour byte with `0xFF` only
-  (`src/game/path_racing_and_bots.c` lines 966, 1188, 1218, 1329 and 2138;
-  `src/game/camera_zones.c` lines 245–247). `func_15086098` reads each
+  (`src/game/levels/path_racing_and_bots.c` lines 966, 1188, 1218, 1329 and 2138;
+  `src/game/camera/camera_zones.c` lines 245–247). `func_15086098` reads each
   byte at `0x150861F4`, branches on 255 at `0x150861FC` and otherwise adds
   `byte * 16` to `D_800D2350` (`0x15086200..0x15086204`) without comparing it
   with the node count.

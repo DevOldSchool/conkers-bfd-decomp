@@ -146,7 +146,7 @@ accesses to members:
 
 ```sh
 ./conker r4-convert                               # every function with R4 findings
-./conker r4-convert src/game/projectile_trails_and_twin_jets.c   # one unit, a directory or a function
+./conker r4-convert src/game/weapons/projectile_trails_and_twin_jets.c   # one unit, a directory or a function
 ./conker r4-convert --verbose                     # list every function that is left
 ./conker r4-convert --apply                       # write what passed the gate
 ```
@@ -420,9 +420,9 @@ when a large function's draft has the right frame and registers but plain
 branches and `nop`s where the ROM has filled slots.
 
 Three units carry the directive, all with `-Olimit 2000`:
-`src/game/game_79F10.c` (for `func_1504CB98`) and `src/game/player_aim_and_actions.c`
+`src/game/game_79F10.c` (for `func_1504CB98`) and `src/game/players/player_aim_and_actions.c`
 (for `func_15065A5C`), approved by the maintainer on 2026-12-17 on the `uopt`
-warning, and `src/game/cutscene_events.c` (for `func_1502460C` and `func_150265CC`),
+warning, and `src/game/cutscenes/cutscene_events.c` (for `func_1502460C` and `func_150265CC`),
 approved on 2026-12-22 on the `as1` limit. Their evidence is in the units'
 boundary documents. A probe variant that includes the directive is compiled with it.
 
@@ -430,27 +430,29 @@ boundary documents. A probe variant that includes the directive is compiled with
 
 ### Rename reviewed GAME files
 
-Use one transaction for a group of confirmed file names. The command accepts
-top-level US GAME C units and the C inventory files for units implemented
-entirely in maintained assembly. Keep a name descriptive of the full unit.
-The name records our reading of the code unless evidence establishes an
-original filename.
+Use one transaction for a group of reviewed US GAME units. Give the C path
+even for a unit implemented entirely in maintained assembly. Use a name that
+describes the full unit. It records our reading of the code unless evidence
+establishes an original filename.
 
 ```sh
 ./conker rename-source-units --dry-run \
-  --move src/game/<first>.c src/game/<new_first>.c \
+  --move src/game/<first>.c src/game/camera/<first>.c \
   --move src/game/<second>.c src/game/<new_second>.c
 ```
 
-Review the plan, then remove `--dry-run` to apply it. Use fresh snake_case
-basenames. The command refuses duplicate or occupied object names, ambiguous
+Review the plan, then remove `--dry-run` to apply it. A folder move keeps the
+basename and object selectors. Use lower_snake_case for new names and folders
+below `src/game/`. The separate `data/` tree holds data-only sources. The command
+creates missing folders on apply and refuses duplicate object names, ambiguous
 maps and conflicting data selectors. It updates the source comments, member
 and unit paths, map, ownership records, type pins and object lists together.
-A maintained assembly sibling moves unchanged. If its text ends in a mapped
-data table, the second map entry must name the same unit at the end of the
+A maintained assembly sibling moves unchanged. Its Makefile entry and the
+scaffold's generated assembly paths follow the directory. If its text ends in
+a mapped data table, the second map entry must name the same unit at the end of the
 last routine. Both entries move together. The linker keeps its original
 section names, split offsets and base symbols. A failed validation or progress
-render restores the prior files.
+render restores the prior files and removes the directories it created.
 
 Review active documentation links, header comments and tests that expect
 specific paths. Keep historical evidence intact. Confirm that the same work

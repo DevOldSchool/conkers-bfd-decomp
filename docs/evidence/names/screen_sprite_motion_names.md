@@ -20,13 +20,13 @@ slots, then checks both axes with inclusive edges.
 
 ## Cutscene marker
 
-[The cutscene interpreter](../../../src/game/cutscene_events.c)
+[The cutscene interpreter](../../../src/game/cutscenes/cutscene_events.c)
 uses variant 19 in both modes. Mode 2 scales the supplied
 value by 0.01 times 300 and subtracts 150. The sender raises
 a screen event without checking any individual marker ID.
 
-Compare [the parent](../../../src/game/poo_boss_and_cutscene_markers.c) and
-[the particle](../../../src/game/cutscene_marker_particle.c). The first
+Compare [the parent](../../../src/game/levels/poo_boss_and_cutscene_markers.c) and
+[the particle](../../../src/game/cutscenes/cutscene_marker_particle.c). The first
 motion payload stores a flag byte, phase, starting X and X
 displacement. Event 0x52 can restart the motion in flight.
 The emitted particles use another four words, two velocities,
@@ -46,7 +46,7 @@ vertical speed. Texture choice 2 returns 29 for these particles.
 
 ## Sway and camera drops
 
-In [the puff emitter](../../../src/game/windmill_and_cutscene_effects.c)
+In [the puff emitter](../../../src/game/effects/windmill_and_cutscene_effects.c)
 the timer effect layout gives the group at 1, the event key
 at 0x0C and the remaining lifetime at 0x0E. Follow those bytes
 through the two screen constructors. The sway uses four floats

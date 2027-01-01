@@ -5,9 +5,9 @@
 These US names await review.
 
 The [pipe explosion](../../../src/game/effects/pipeexplode.c) and
-[cutscene effect 8](../../../src/game/cutscene_events.c) both reach
-[the stream constructor](../../../src/game/pipe_stream.c).
-The [cutscene preset](../../../src/game/arc_stream_light_and_shot_effects.c) with index 0
+[cutscene effect 8](../../../src/game/cutscenes/cutscene_events.c) both reach
+[the stream constructor](../../../src/game/effects/liquids/pipe_stream.c).
+The [cutscene preset](../../../src/game/effects/arc_stream_light_and_shot_effects.c) with index 0
 reproduces the second pipe's origin (1005, 351, -1706) and facing
 234. Its two horizontal factors use cosine at 234 and at 234 minus
 64. The start is 150 units back from the pipe.
@@ -36,7 +36,7 @@ it lets the strip run out from its newest remaining point.
 
 ## Point ring
 
-[The trail tables](../../../src/game/trail_effects.c) use slot 7 for
+[The trail tables](../../../src/game/effects/trails/trail_effects.c) use slot 7 for
 the two updates and drawing and slot 9 for both releases and the
 event. The half width scales the cross product after normalization.
 The byte at 0x20 of each point feeds the S coordinate shifted by 6.
@@ -55,7 +55,7 @@ independent fades from the oldest and newest ends.
 ## Cutscene data
 
 The [point and origins](../../../src/game/data/game_data_8009FC30.c)
-come just before [the remaining five tables](../../../src/game/spark_trail_bursts.c).
+come just before [the remaining five tables](../../../src/game/effects/particles/spark_trail_bursts.c).
 The three-row extent follows the linked layout. The cutscene reader
 has no bounds check.
 

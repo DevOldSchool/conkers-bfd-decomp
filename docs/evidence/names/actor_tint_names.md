@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Actor rendering](../../../src/game/actor_draw_and_pose.c) reads tintMode at 0xA4 before applying the tint. The three parameter bytes change roles with that mode. [Scene events](../../../src/game/cutscene_events.c) install a direct color and a track value pointer. The [actor event command](../../../src/game/game_C4DC0.c) writes the mode, parameters and data word together.
+[Actor rendering](../../../src/game/actors/actor_draw_and_pose.c) reads tintMode at 0xA4 before applying the tint. The three parameter bytes change roles with that mode. [Scene events](../../../src/game/cutscenes/cutscene_events.c) install a direct color and a track value pointer. The [actor event command](../../../src/game/game_C4DC0.c) writes the mode, parameters and data word together.
 
 | Mode | tintData at 0xA0 | tintParam0 | tintParam1 | tintParam2 |
 | --- | --- | --- | --- | --- |

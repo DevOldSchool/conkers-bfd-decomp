@@ -24,13 +24,13 @@ The suffix matters for these calls.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_10026530` | `sqrtf_runtime` | Nine calls link to the SDK square root. Three in [the view matrix](../../../src/game/collision_queries_and_triggers.c) precede the intrinsic pragma in that same file. The [look-at transform](../../../src/game/matrix_transforms.c) makes three more. Quaternion conversion makes two and the arctangent makes one. |
+| `func_10026530` | `sqrtf_runtime` | Nine calls link to the SDK square root. Three in [the view matrix](../../../src/game/collision/collision_queries_and_triggers.c) precede the intrinsic pragma in that same file. The [look-at transform](../../../src/game/math/matrix_transforms.c) makes three more. Quaternion conversion makes two and the arctangent makes one. |
 
 ## Controller Pak detection
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_10027660` | `osPfsInit_runtime` | The [controller initializer](../../../src/game/controller_init.c) passes the serial queue, an OSPfs and the channel at 0x150063E4. PFS_ERR_ID_FATAL and PFS_ERR_DEVICE (10 and 11) lead to a motor probe. |
+| `func_10027660` | `osPfsInit_runtime` | The [controller initializer](../../../src/game/system/controller_init.c) passes the serial queue, an OSPfs and the channel at 0x150063E4. PFS_ERR_ID_FATAL and PFS_ERR_DEVICE (10 and 11) lead to a motor probe. |
 
 ## Display list diagnostics
 

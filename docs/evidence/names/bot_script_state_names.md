@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Bot initialization](../../../src/game/path_racing_and_bots.c) takes the state
+[Bot initialization](../../../src/game/levels/path_racing_and_bots.c) takes the state
 of the current event script as a `BotTable`. The keys accepted here
 are B7, B8, B9, BA, BB, BD and BE. The numbers below are offsets into
 that same state, in bytes. The interpreter's indexed reads and writes
