@@ -113,7 +113,7 @@ void aimed_stream_advance_point(Vec3f *position, Vec3f *velocity, f32 step) {
 }
 void aimed_stream_stop_emission(TrailEffect *trail) {
     trail->updateCallback2 = 0;
-    trail->flags &= 0xFFFD;
+    trail->flags &= ~2;
     trail->flags |= 8;
     trail->flags |= 1;
     trail->timer = 0x28;

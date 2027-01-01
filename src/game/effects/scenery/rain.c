@@ -189,7 +189,7 @@ void rain_update_center(void) {
     gRainCenter[2] = z;
     gRainCenter[1] = y;
 }
-void upright_sprite_init_vertices(u8 *, u8, u8, u8, u8);
+void upright_sprite_init_vertices(UprightSpritePacket *, u8, u8, u8, u8);
 
 void rain_create_drop(s32 randomizeHeight, s32 flags) {
     s32 x;
@@ -201,14 +201,13 @@ void rain_create_drop(s32 randomizeHeight, s32 flags) {
     Camera *camera;
     void *effect;
     s32 random;
-    s32 spD0;
-    u8 packet[0xA8];
+    UprightSpritePacket packet;
 
-    packet[0xA0] = 0x11;
-    *(s16 *)(packet + 0x8A) = 0x33;
-    packet[0xA2] = 1;
-    *(s16 *)(packet + 0x98) = 0;
-    upright_sprite_init_vertices(packet, 0xFF, 0xFF, 0xFF, 0x50);
+    packet.texture = 0x11;
+    packet.frameSpeed = 0x33;
+    packet.callback = 1;
+    packet.flags = 0;
+    upright_sprite_init_vertices(&packet, 0xFF, 0xFF, 0xFF, 0x50);
     camera = gCameras;
     baseX = (s32)camera->position.x;
     baseY = (s32)camera->position.y;
@@ -221,20 +220,20 @@ void rain_create_drop(s32 randomizeHeight, s32 flags) {
         y = ((s32)random_u32() % 500) + baseY;
     }
     random = (u32)random_u32() % 10U;
-    *(s16 *)(packet + 0x8C) = x;
-    *(s16 *)(packet + 0x90) = z;
-    *(s16 *)(packet + 0x8E) = y;
-    *(s16 *)(packet + 0x9C) = 0;
-    *(s16 *)(packet + 0x9E) = 0;
-    *(s16 *)(packet + 0x92) = 4;
-    *(s16 *)(packet + 0x94) = random + 0x23;
-    *(u16 *)(packet + 0x98) = 0x8C00;
-    packet[0xA1] = random + 0xA;
-    *(s32 *)(packet + 0x80) = flags;
-    *(s16 *)(packet + 0x84) = gRainDropCount;
-    effect = upright_sprite_create(packet, 0xFF, 0);
+    packet.x = x;
+    packet.z = z;
+    packet.y = y;
+    packet.unk_9C = 0;
+    packet.unk_9E = 0;
+    packet.halfWidth = 4;
+    packet.halfHeight = random + 0x23;
+    packet.flags = 0x8C00;
+    packet.unk_A1 = random + 0xA;
+    packet.unk_80 = flags;
+    packet.unk_84 = gRainDropCount;
+    effect = upright_sprite_create(&packet, 0xFF, 0);
     if (effect != 0) {
-        *(void **)((u8 *)(s32)gRainDrops + (gRainDropCount * 4)) = effect;
+        gRainDrops[gRainDropCount] = effect;
         gRainDropCount += 1;
     }
 }
@@ -339,38 +338,22 @@ void rain_update_drop(RainDrop *drop) {
     }
 }
 void rain_retire_one_drop(void) {
-    void **ptr;
     RainDrop *drop;
-    s32 offset;
-    int lastIndex;
-    s32 index;
-    s32 flags;
+    s32 i;
 
-    lastIndex = gRainDropCount - 1;
-    index = lastIndex;
-    if (index >= 0) {
-        offset = index * 4;
-        ptr = (void **)((u8 *)(s32)gRainDrops + offset);
-        do {
-            drop = *ptr;
-            offset -= 4;
-            if (drop != 0) {
-                flags = drop->flags;
-                if (!(flags & 2)) {
-                    drop->flags = flags | 2;
-                    return;
-                }
-            }
-            ptr--;
-        } while (offset >= 0);
+    for (i = gRainDropCount - 1; i >= 0; i--) {
+        drop = gRainDrops[i];
+        if (drop != NULL && !(drop->flags & 2)) {
+            drop->flags |= 2;
+            return;
+        }
     }
 }
 s32 collision_get_level_height(s32, s32, s32, s32 *);
-void upright_sprite_init_vertices(u8 *, u8, u8, u8, u8);
 
 void rain_create_ground_splashes(s32 attempts) {
-    s16 baseX;
-    s16 baseZ;
+    s32 baseX;
+    s32 baseZ;
     s32 x;
     s32 z;
     s32 value;
@@ -387,22 +370,22 @@ void rain_create_ground_splashes(s32 attempts) {
             z = baseZ + (s32)random_u32() % 500;
             value = collision_get_level_height(x, 0x2710, z, 0);
             if (sentinel != (f32)value) {
-                u8 packet[0xB0];
+                UprightSpritePacket packet;
 
-                *(s32 *)(packet + 0x80) = 0;
-                *(s16 *)(packet + 0x8A) = 0x80;
-                *(s16 *)(packet + 0x8C) = x;
-                *(s16 *)(packet + 0x8E) = value;
-                *(s16 *)(packet + 0x90) = z;
-                *(s16 *)(packet + 0x94) = 0x19;
-                *(s16 *)(packet + 0x92) = 0x19;
-                *(s16 *)(packet + 0x96) = 0;
-                packet[0xA2] = 0xE;
-                packet[0xA0] = 0x12;
-                *(u16 *)(packet + 0x98) = 0x9804;
-                packet[0xA1] = 0;
-                upright_sprite_init_vertices(packet, 0xFF, 0xFF, 0xFF, 0xFF);
-                upright_sprite_create(packet, 0xFF, 0);
+                packet.unk_80 = 0;
+                packet.frameSpeed = 0x80;
+                packet.x = x;
+                packet.y = value;
+                packet.z = z;
+                packet.halfHeight = 0x19;
+                packet.halfWidth = 0x19;
+                packet.unk_96 = 0;
+                packet.callback = 0xE;
+                packet.texture = 0x12;
+                packet.flags = 0x9804;
+                packet.unk_A1 = 0;
+                upright_sprite_init_vertices(&packet, 0xFF, 0xFF, 0xFF, 0xFF);
+                upright_sprite_create(&packet, 0xFF, 0);
             }
             count++;
         } while (count != attempts);

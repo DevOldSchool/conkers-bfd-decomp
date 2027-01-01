@@ -20,35 +20,7 @@ const f32 gPairStrandStart[3] = { -3.0f, 11.0f, -4.0f };
 const f32 gPairStrandEnd[3] = { 0.0f, -5.0f, -7.0f };
 
 void *memcpy(void *, const void *, u32);
-s32 actor_find_by_id(u8);
-
-s32 actor_pair_strand_create(s16 initialTimer, u8 eventKey, s32 group) {
-    s32 effect;
-    f32 fadeEnd;
-    u8 packet[0x5A8];
-
-    packet[0x584] = 0x17;
-    packet[0x58C] = 0x16;
-    *(s32 *)(packet + 0x580) = actor_find_by_id(0x17);
-    *(s32 *)(packet + 0x588) = actor_find_by_id(packet[0x58C]);
-    fadeEnd = 250.0f;
-    *(f32 *)(packet + 0x598) = fadeEnd;
-    *(f32 *)(packet + 0x590) = 18.0f;
-    *(f32 *)(packet + 0x594) = 0.0f;
-    *(f32 *)(packet + 0x5A0) = 0.9f;
-    *(f32 *)(packet + 0x59C) = 1.0f / fadeEnd;
-    effect = timer_callback_object_create(initialTimer, -1, -1, 1, 1, 0x15, 0x5A8, eventKey, group);
-    if (effect != 0) {
-        memcpy((void *)(effect + 0x28), packet, 0x5A8);
-    }
-    return effect;
-}
-typedef struct {
-    Actor *first;
-    Actor *second;
-    u8 firstKey;
-    u8 secondKey;
-} ActorPairStrandSwap;
+void *actor_find_by_id(u8);
 
 typedef struct {
     Vtx_t vertices[2][44];
@@ -63,7 +35,37 @@ typedef struct {
     f32 fadeEnd;
     f32 fadeScale;
     f32 fadeMax;
+    u8 unk_5A4[4];    // included in the 0x5A8 bytes copied to the timed effect
 } ActorPairStrand;
+
+s32 actor_pair_strand_create(s16 initialTimer, u8 eventKey, s32 group) {
+    TimedEffect *effect;
+    f32 fadeEnd;
+    ActorPairStrand packet;
+
+    packet.firstKey = 0x17;
+    packet.secondKey = 0x16;
+    packet.first = actor_find_by_id(packet.firstKey);
+    packet.second = actor_find_by_id(packet.secondKey);
+    fadeEnd = 250.0f;
+    packet.fadeEnd = fadeEnd;
+    packet.width = 18.0f;
+    packet.fadeStart = 0.0f;
+    packet.fadeMax = 0.9f;
+    packet.fadeScale = 1.0f / fadeEnd;
+    effect = timer_callback_object_create(initialTimer, -1, -1, 1, 1, 0x15, sizeof(packet), eventKey, group);
+    if (effect != NULL) {
+        memcpy(effect + 1, &packet, sizeof(packet));
+    }
+    return (s32)effect;
+}
+typedef struct {
+    Actor *first;
+    Actor *second;
+    u8 firstKey;
+    u8 secondKey;
+} ActorPairStrandSwap;
+
 f32 sinf(f32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
