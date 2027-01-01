@@ -89,14 +89,14 @@ void gun_slot_5_fire(Actor *owner, s32 eventKey, s32 group) {
         }
     }
 }
-void gun_smoke_get_position_5(Actor *actor, s32 attachment, s32 position) {
+void gun_smoke_get_position_5(Actor *actor, s16 attachment, Vec3f *position) {
     s32 matrix;
     const f32 *source;
     f32 *destination;
 
     matrix = (s32)&actor->jointMatrices[gGunSlot5Joint];
     source = &gGunSlot5MuzzleOffset.x;
-    destination = (f32 *)position;
+    destination = &position->x;
     matrix_transform_offsets(&source, &destination, matrix, 1);
 }
 f32 random_fraction(void);

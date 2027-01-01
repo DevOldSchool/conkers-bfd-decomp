@@ -316,12 +316,12 @@ s32 shot_impact_model_swing(u8 *model) {
 /* Call context: matrix_transform_offset: unique active project prototype */
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-void gun_get_joint_position(Actor *actor, Vec3f *position, f32 *offset, u8 joint, f32 height) {
+void gun_get_joint_position(Actor *actor, Vec3f *position, const f32 *offset, u8 joint, f32 height) {
     f32 (*jointMatrices)[4][4];
 
     jointMatrices = actor->jointMatrices;
     if (jointMatrices != NULL) {
-        matrix_transform_offset(offset, (f32 *)position, (s32)jointMatrices[joint]);
+        matrix_transform_offset(offset, &position->x, (s32)jointMatrices[joint]);
         return;
     }
     position->x = actor->x_position;
@@ -501,22 +501,22 @@ void *memcpy(void *, const void *, u32);
  * gGunAimOffsets and gGunAimJoints.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-typedef void (*GunSmokePositionCallback)(Actor *, s16, void *);
-void gun_smoke_get_left_hand_position(s32, s32, s32);
-void gun_smoke_get_right_hand_position(s32, s32, s32);
-void gun_smoke_get_position_2(s32, s32, s32);
-void gun_smoke_get_position_3(s32, s32, s32);
-void gun_smoke_get_shotgun_position(void *, s32, s32);
-void gun_smoke_get_position_5(void *, s32, s32);
-void gun_smoke_get_carried_gun_position(void *, s16, void *);
+typedef void (*GunSmokePositionCallback)(Actor *, s16, Vec3f *);
+void gun_smoke_get_left_hand_position(Actor *, s16, Vec3f *);
+void gun_smoke_get_right_hand_position(Actor *, s16, Vec3f *);
+void gun_smoke_get_position_2(Actor *, s16, Vec3f *);
+void gun_smoke_get_position_3(Actor *, s16, Vec3f *);
+void gun_smoke_get_shotgun_position(Actor *, s16, Vec3f *);
+void gun_smoke_get_position_5(Actor *, s16, Vec3f *);
+void gun_smoke_get_carried_gun_position(Actor *, s16, Vec3f *);
 
-void (*gGunSmokePositionCallbacks[])(Actor *, s16, void *) = {
-    (GunSmokePositionCallback)gun_smoke_get_left_hand_position,
-    (GunSmokePositionCallback)gun_smoke_get_right_hand_position,
-    (GunSmokePositionCallback)gun_smoke_get_position_2,
-    (GunSmokePositionCallback)gun_smoke_get_position_3,
-    (GunSmokePositionCallback)gun_smoke_get_shotgun_position,
-    (GunSmokePositionCallback)gun_smoke_get_position_5,
+GunSmokePositionCallback gGunSmokePositionCallbacks[] = {
+    gun_smoke_get_left_hand_position,
+    gun_smoke_get_right_hand_position,
+    gun_smoke_get_position_2,
+    gun_smoke_get_position_3,
+    gun_smoke_get_shotgun_position,
+    gun_smoke_get_position_5,
     gun_smoke_get_carried_gun_position,
 };
 s32 gGunAimOffsets[] = { (s32)&gShotgunMuzzleOffset, (s32)&gGunAimOffset1 };
@@ -532,7 +532,7 @@ typedef struct GunSmokeState {
     f32 pending;
     u8 flags;
     u8 unk_11[3];
-    s32 position[3];
+    Vec3f position;
 } GunSmokeState;
 
 void gun_smoke_create(Actor *owner, u8 subtype, s16 initialTimer, u8 eventKey, s32 group) {
@@ -550,37 +550,16 @@ void gun_smoke_create(Actor *owner, u8 subtype, s16 initialTimer, u8 eventKey, s
     }
     if ((owner->jointMatrices != NULL) &&
         ((owner->hiddenViews & 0xF) != 0xF)) {
-        gGunSmokePositionCallbacks[subtype](owner, packet.attachmentId, packet.position);
+        gGunSmokePositionCallbacks[subtype](owner, packet.attachmentId, &packet.position);
         packet.flags |= 1;
     }
-    result = timer_callback_object_create(initialTimer, -1, 0x41, -1, 1, 0x35, 0x20, eventKey, group);
-    if (result != 0) {
-        memcpy(result + 1, &packet, 0x20U);
+    result = timer_callback_object_create(initialTimer, -1, 0x41, -1, 1, 0x35, sizeof(packet), eventKey, group);
+    if (result != NULL) {
+        memcpy(result + 1, &packet, sizeof(packet));
     }
 }
 
-typedef struct GunSmokeMotion {
-    s8 phaseX, phaseZ, phaseStepX, phaseStepZ;
-    f32 amplitudeX, amplitudeZ, damping;
-} GunSmokeMotion;
-
-typedef struct GunSmokeEmitter {
-    u8 unk_0;
-    u8 group;
-    u8 unk_2[0xA];
-    u8 eventKey;
-    u8 flags;
-    s16 timer;
-    u8 unk_10[0x18];
-    GunSmokeState packet;
-} GunSmokeEmitter;
-
-typedef struct GunSmokeSprite {
-    u8 unk_0[0xA8];
-    GunSmokeMotion motion;
-} GunSmokeSprite;
-
-void gun_smoke_update(GunSmokeEmitter *emitter) {
+void gun_smoke_update(TimedEffect *emitter) {
     GunSmokeState *state;
     Actor *owner;
     Vec3f old;
@@ -588,30 +567,30 @@ void gun_smoke_update(GunSmokeEmitter *emitter) {
     Vec3f delta;
     SpriteEffectParams packet;
 
-    owner = (Actor *)emitter->packet.owner;
-    old = *(Vec3f *)emitter->packet.position;
-    state = &emitter->packet;
-    havePrevious = emitter->packet.flags & 1;
+    state = (GunSmokeState *)(emitter + 1);
+    owner = state->owner;
+    old = state->position;
+    havePrevious = state->flags & 1;
     if (owner->interaction_state == 0 || owner->unique_id != state->actorKey) {
         emitter->timer = -1;
         return;
     }
     if (owner->jointMatrices != NULL && (owner->hiddenViews & 0xF) != 0xF) {
-        gGunSmokePositionCallbacks[state->subtype](owner, state->attachmentId, state->position);
+        gGunSmokePositionCallbacks[state->subtype](owner, state->attachmentId, &state->position);
         state->flags |= 1;
     }
     if (havePrevious == 0) {
         return;
     }
-    delta.x = ((f32 *)state->position)[0] - old.x;
-    delta.y = ((f32 *)state->position)[1] - old.y;
-    delta.z = ((f32 *)state->position)[2] - old.z;
+    delta.x = state->position.x - old.x;
+    delta.y = state->position.y - old.y;
+    delta.z = state->position.z - old.z;
     if (vector_length(&delta) > 5.0f) {
         return;
     }
     state->pending += (0.2f + random_fraction() * 0.209f) * gFrameTimeStep;
     if (state->pending > 1.0f) {
-        GunSmokeMotion motion;
+        SpriteSway motion;
 
         motion.damping = 0.915686f;
         packet.texture = 0x6C;
@@ -643,7 +622,7 @@ void gun_smoke_update(GunSmokeEmitter *emitter) {
         packet.offset.z = 0.0f;
         packet.resizeRate = 1.02555f;
         do {
-            GunSmokeSprite *result;
+            SpriteEffect *result;
 
             {
                 f32 t = random_fraction();
@@ -654,21 +633,22 @@ void gun_smoke_update(GunSmokeEmitter *emitter) {
             packet.velocity.x = delta.x * gFrameTimeStepInverse * 0.298f;
             packet.velocity.y = delta.y * gFrameTimeStepInverse * 0.298f;
             packet.velocity.z = delta.z * gFrameTimeStepInverse * 0.298f;
-            motion.phaseX = random_u32() & 0xFF;
-            motion.phaseZ = random_u32() & 0xFF;
-            motion.phaseStepX = random_u32() % 5 + 4;
-            motion.phaseStepZ = random_u32() % 5 + 4;
-            motion.amplitudeX = random_fraction() * 6.0f;
-            motion.amplitudeZ = random_fraction() * 6.0f;
+            motion.phase[0] = random_u32() & 0xFF;
+            motion.phase[1] = random_u32() & 0xFF;
+            motion.phaseStep[0] = random_u32() % 5 + 4;
+            motion.phaseStep[1] = random_u32() % 5 + 4;
+            motion.amplitude[0] = random_fraction() * 6.0f;
+            motion.amplitude[1] = random_fraction() * 6.0f;
             packet.gravity = random_fraction() * 0.18f + 0.13000001f;
             packet.flags &= ~0xC0;
             packet.flags |= ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0);
             packet.alpha = random_u32() % 61 + 0x3C;
             packet.timer = random_u32() % 11 + 0x46;
             packet.halfWidth = packet.halfHeight = random_fraction() * 40.0f + 40.0f;
-            result = sprite_effect_create_with_ground(&packet, 1, NULL, 0x10, emitter->eventKey, emitter->group);
+            result = sprite_effect_create_with_ground(&packet, 1, NULL, sizeof(motion), emitter->eventKey,
+                                                      emitter->link.group);
             if (result != NULL) {
-                memcpy(&result->motion, &motion, 0x10);
+                memcpy(result + 1, &motion, sizeof(motion));
             }
             state->pending -= 1.0f;
         } while (state->pending > 1.0f);
@@ -693,19 +673,14 @@ void gun_smoke_event(TimedEffect *emitter, EffectEvent *event, u8 eventId) {
         effect_forward_owner_event((s32)event, eventId, (s32)state, (s32)&state->actorKey, (s32)emitter);
     }
 }
-void sprite_apply_horizontal_sway(s32, s32, s32, s32);
-void vector_damp(void *, f32, s32);
+void sprite_apply_horizontal_sway(void *, void *, u8 *, u8 *);
+void vector_damp(Vec3f *, f32);
 
-s32 gun_smoke_sprite_update(s32 sprite, s32 arg1) {
-    SpriteSway *savedMotion;
-    SpriteSway *motion;
+s32 gun_smoke_sprite_update(SpriteEffect *sprite, Vec3f *previousPosition) {
+    SpriteSway *motion = (SpriteSway *)(sprite + 1);
 
-    motion = (SpriteSway *)((SpriteEffect *)sprite + 1);
-    savedMotion = motion;
-    sprite_apply_horizontal_sway(sprite, (s32)((SpriteSway *)((SpriteEffect *)sprite + 1))->amplitude, (s32)motion,
-                                 (s32)((SpriteSway *)((SpriteEffect *)sprite + 1))->phaseStep);
-    vector_damp(&((SpriteEffect *)sprite)->velocity, motion->damping,
-                  (s32)motion);
+    sprite_apply_horizontal_sway(sprite, motion->amplitude, motion->phase, motion->phaseStep);
+    vector_damp(&sprite->velocity, motion->damping);
     return 1;
 }
 /* Call context: gun_smoke_create: unique active project prototype */

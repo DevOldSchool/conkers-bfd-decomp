@@ -123,10 +123,10 @@ void gun_slot_2_create_flash(Actor *actor, Vec3f *muzzle, u8 eventKey, s32 group
                        (s32)muzzle, mask, 0, -1, eventKey, group);
     }
 }
-void gun_get_joint_position(void *, f32 *, f32 *, u8, f32);
+void gun_get_joint_position(Actor *, Vec3f *, const f32 *, u8, f32);
 
-void gun_smoke_get_position_2(s32 actor, s32 attachment, s32 position) {
-    gun_get_joint_position((void *) actor, (f32 *) position, (f32 *) &gGunSlot2MuzzleOffset, gGunSlot2Joint, 0.0f);
+void gun_smoke_get_position_2(Actor *actor, s16 attachment, Vec3f *position) {
+    gun_get_joint_position(actor, position, &gGunSlot2MuzzleOffset.x, gGunSlot2Joint, 0.0f);
 }
 void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 

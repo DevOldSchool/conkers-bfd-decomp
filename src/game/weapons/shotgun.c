@@ -103,12 +103,12 @@ void shotgun_apply_area_hit(Vec3f *center, void *muzzle, Actor *shooter, s32 kin
     area_attack_apply(center->x, center->y, center->z, kind | 0x60000,
                   actorIndex, facing, 0, (s32)muzzle);
 }
-void gun_smoke_get_shotgun_position(Actor *actor, s32 attachment, s32 position) {
+void gun_smoke_get_shotgun_position(Actor *actor, s16 attachment, Vec3f *position) {
     const f32 *offset;
     f32 *destination;
 
     offset = &gShotgunMuzzleOffset.x;
-    destination = (f32 *)position;
+    destination = &position->x;
     matrix_transform_offsets(&offset, &destination, (s32)&actor->jointMatrices[gShotgunJoint], 1);
 }
 void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);

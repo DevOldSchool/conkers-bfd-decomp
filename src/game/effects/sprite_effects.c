@@ -870,7 +870,7 @@ s32 red_arc_sprite_update(SpriteEffect *, s32);
 s32 smoke_column_sprite_sway(s32, s32);
 s32 volcano_race_smoke_update(SpriteEffect *, s32);
 s32 volcano_race_flash_update(u8 *, s32);
-s32 gun_smoke_sprite_update(s32, s32);
+s32 gun_smoke_sprite_update(SpriteEffect *, Vec3f *);
 s32 liquid_drop_update(s32, s32);
 s32 liquid_drop_land(SpriteEffect *, Vec3f *);
 s32 aimed_stream_mist_update(s32, s32);

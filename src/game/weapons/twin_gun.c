@@ -186,27 +186,22 @@ void *twin_gun_fire(Actor *owner, u8 hand, u8 aimFromGun, void *attachment, s16 
                          aimFromGun ? 0 : 1, 8, aimFromGun ? 0 : 1, 1, 0, 0x1A, 0.0f, 0xFF, -1, 0,
                          eventKey, group);
 }
-void twin_gun_get_muzzle_position();
+void twin_gun_get_muzzle_position(Actor *, Vec3f *, u8);
 
-void gun_smoke_get_left_hand_position(Actor *actor, s32 arg1, s32 outPosition) {
-    twin_gun_get_muzzle_position(actor, outPosition, 0, outPosition);
+void gun_smoke_get_left_hand_position(Actor *actor, s16 attachment, Vec3f *outPosition) {
+    twin_gun_get_muzzle_position(actor, outPosition, 0);
 }
-void gun_smoke_get_right_hand_position(Actor *actor, s32 arg1, s32 outPosition) {
-    twin_gun_get_muzzle_position(actor, outPosition, 1, outPosition);
+void gun_smoke_get_right_hand_position(Actor *actor, s16 attachment, Vec3f *outPosition) {
+    twin_gun_get_muzzle_position(actor, outPosition, 1);
 }
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
-void twin_gun_get_muzzle_position(actor, outPosition, hand)
-Actor *actor;
-s32 outPosition;
-u8 hand;
-{
+void twin_gun_get_muzzle_position(Actor *actor, Vec3f *outPosition, u8 hand) {
     s32 matrixAddress;
 
     matrixAddress = (s32)actor->jointMatrices + gTwinGunJointOffsets[hand];
-    matrix_transform_offset((f32 *)((u8 *)gTwinGunMuzzleOffsets + (hand * 0xC)), (f32 *)outPosition,
-                   matrixAddress);
+    matrix_transform_offset(&gTwinGunMuzzleOffsets[hand].x, &outPosition->x, matrixAddress);
 }
 
 typedef struct TwinGunShotPath {
