@@ -3264,7 +3264,7 @@ void actor_collide_with_actors(u8 *arg0, s32 arg1) {
     gCarryCandidateCode = 0;
     count = 25;
     if (self->interaction_state == 1) {
-        initialDetail = *(ActorExtension **)((u8 *)&gFirstActorExtension + arg1 * 0x32C);
+        initialDetail = gActors[arg1].extension;
         if (initialDetail->transport != 0 || initialDetail->jumpOnActor != 0) {
             return;
         }

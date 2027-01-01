@@ -667,7 +667,7 @@ s32 particle_sprite_update_scaled_fade(ParticleSprite *sprite) {
 void particle_emitter_create_for_model_58(s32 actorIndex, s32 duration, u8 arg2, s32 group) {
     s32 modelId;
 
-    modelId = (&gFirstActorModelId)[actorIndex * 0x32C];
+    modelId = gActors[actorIndex].id;
     if (modelId != 0x3A) {
         return;
     }

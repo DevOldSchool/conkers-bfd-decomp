@@ -1468,7 +1468,7 @@ void actor_look_clamp_default(f32 *yaw, f32 *pitch, f32 *rawYaw, f32 *rawPitch, 
     const ActorLookLimits *limits;
     Camera *camera;
 
-    camera = *(Camera **)((u8 *)&gActorCameraField + actorIndex * 0x32C);
+    camera = gActors[actorIndex].camera;
     limits = actor_look_get_limits(actorIndex, 0);
     if ((camera != NULL) && (camera->movementMode != 0x100)) {
         if (((limits->maxYaw + limits->yawMargin) < *yaw) || (*yaw < (limits->minYaw - limits->yawMargin))) {

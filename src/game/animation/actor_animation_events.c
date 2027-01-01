@@ -3868,8 +3868,7 @@ void animation_end_play_idle(void) {
 void animation_end_noop_50(void) {
 }
 void actor_event_fly_at_target_height(void) {
-    gActorCurrent->unk224 = (s16) (s32) (*(f32 *)((u8 *) &gFirstActorY + (gActorCurrent->scriptTarget * 0x32C)) +
-                                             (f32) gActorEventParameter);
+    gActorCurrent->unk224 = (s16)(s32)(gActors[gActorCurrent->scriptTarget].y_position + gActorEventParameter);
 }
 /* Call context: actor_find_active_by_id: unique active project prototype */
 Actor *actor_find_active_by_id(s32);
