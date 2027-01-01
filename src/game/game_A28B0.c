@@ -2321,16 +2321,28 @@ void actor_script_run_callback(void) {
         gDebugActorIndex = savedIndex;
     }
 }
+
+/* A nonzero second argument also allows the skip for a human player in multiplayer. */
 void actor_script_skip_if_computer_player(void) {
     ActorExtension *extension;
 
-    if ((gMultiplayer != 0) && ((gActorScriptArgument1 != 0) || ((extension = gActorCurrent->extension, (extension != 0)) && (extension->computerControlled != 0)))) {
-        actor_script_skip_to((s32) gActorScriptArgument0);
+    if (gMultiplayer == 0) {
+        return;
     }
+    if (gActorScriptArgument1 == 0) {
+        extension = gActorCurrent->extension;
+        if (extension == NULL || extension->computerControlled == 0) {
+            return;
+        }
+    }
+    actor_script_skip_to(gActorScriptArgument0);
 }
+
 void actor_script_set_float_weight(void) {
     gActorCurrent->floatWeight = gActorScriptArgument0;
 }
+
+/* An attached actor tests its parent's path point. */
 void actor_script_skip_by_path_point_value(void) {
     Actor *actor;
     s32 parentIndexPlusOne;
@@ -2338,7 +2350,7 @@ void actor_script_skip_by_path_point_value(void) {
     parentIndexPlusOne = gActorCurrent->parentIndexPlusOne;
     actor = gActorCurrent;
     if (parentIndexPlusOne != 0) {
-        actor = (Actor *) ((parentIndexPlusOne * 0x32C - 0x32C) + (u8 *)gActors);
+        actor = &gActors[parentIndexPlusOne - 1];
     }
     if (gActorScriptArgument1 == gSpawnPaths[actor->spawnIndex][actor->pathPointIndex + gActorScriptArgument3].unk_6) {
         gActorScriptArgument2 ^= 1;
@@ -2347,6 +2359,7 @@ void actor_script_skip_by_path_point_value(void) {
         actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
+
 void actor_play_voice_sound();
 
 void actor_script_play_random_voice(void) {

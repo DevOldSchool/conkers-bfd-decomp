@@ -16,27 +16,19 @@ typedef struct ProjectileMissileRelease {
 
 void actor_create_hit_effects(void *, void *, void *, s32, u8, s32);
 
+/* Each set bit selects the actor at the corresponding slot, starting with bit zero. */
 void projectile_emit_actor_hits(s32 arg0, s32 arg1) {
-    u8 *target;
-    s32 nextMask;
+    Actor *target;
     s32 hitMask;
 
     hitMask = gThrownHitMask;
-    target = (u8 *)gActors;
-    if (hitMask != 0) {
-        do {
-            if (hitMask & 1) {
-                actor_create_hit_effects(target, &gProjectileEffectStart, &gProjectileEffectEnd, 0, 0xFF, 1);
-            }
-            nextMask = hitMask >> 1;
-            hitMask = nextMask;
-            target += 0x32C;
-            if (hitMask == 0) {
-                break;
-            }
-        } while (1);
+    for (target = gActors; hitMask != 0; target++, hitMask >>= 1) {
+        if (hitMask & 1) {
+            actor_create_hit_effects(target, &gProjectileEffectStart, &gProjectileEffectEnd, 0, 0xFF, 1);
+        }
     }
 }
+
 extern void missile_explode();
 
 void projectile_explode_missile_1(s32 missile, ProjectileMissileRelease *release) {

@@ -4448,14 +4448,16 @@ void actor_impact_kill(Actor *attacker, Actor *victim, s8 *outAction) {
     }
 }
 
+/* The attachment stores the parent slot plus one. Search all 26 slots for its rider. */
 s32 *actor_find_rider(s32 arg0) {
-    u8 *p;
+    Actor *rider;
     s32 i;
 
-    p = (u8 *)gActors;
-    for (i = 0; i < 26; i++, p += 0x32C) {
-        if ((*(s32 *)p != 0) && (p[4] != 0xFF) && ((((arg0 - (s32)gActors) / 0x32C) + 1) == p[0x65])) {
-            return (s32 *)p;
+    rider = gActors;
+    for (i = 0; i < 26; i++, rider++) {
+        if (rider->interaction_state != 0 && rider->id != 0xFF &&
+            rider->parentIndexPlusOne == ((Actor *)arg0 - gActors) + 1) {
+            return (s32 *)rider;
         }
     }
     return NULL;

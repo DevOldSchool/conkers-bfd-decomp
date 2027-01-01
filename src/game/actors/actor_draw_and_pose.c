@@ -366,7 +366,7 @@ void actor_update_distance_representation(s32 arg0, s16 arg1, s32 arg2) {
     u8 modelId;
     Actor *actor;
 
-    actor = (Actor *)((u32)gActors + arg0 * 0x32C);
+    actor = (Actor *)((u32)gActors + arg0 * sizeof(Actor));
     view = gCameras + arg1;
     if (actor->representationOverride == 0 && actor->drawType != 7) {
         ranges[0] = 500.0f;

@@ -67,22 +67,23 @@ PointLight *point_light_create(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 void action_marker_update(ActionMarker *marker) {
     u32 index;
     Actor *actor;
-    u8 *owner;
+    ActorExtension *owner;
     s32 kind;
     s32 timer;
 
-    actor = (Actor *)((u8 *)gActors + (u8)marker->actorIndex * 0x32C);
+    actor = (Actor *)((u8 *)gActors + (u8)marker->actorIndex * (s32)sizeof(Actor));
     index = (u8)marker->actorIndex;
     switch (marker->state) {
     case 0:
-        owner = (u8 *)gActors[index].extension;
+        owner = gActors[index].extension;
         if (owner != NULL) {
-            kind = owner[0x75];
+            kind = owner->availableAction;
         } else {
             kind = 0;
         }
+        /* The first-person check precedes the zero-action test in the US code. */
         if (!(kind & 0x80) && kind != 0x2A && kind != 0x2B && (kind != 0x42 || !(gKnownActionsLastByte & 4)) &&
-            kind != 0x2C && owner[0x197] == 0 && kind != 0 && kind != 0x1F && actor->in_water == 0) {
+            kind != 0x2C && owner->firstPersonView == 0 && kind != 0 && kind != 0x1F && actor->in_water == 0) {
             marker->state = 1;
             marker->timer = 0x78;
             sound_play_with_pan(0x1EB, 0x7FFF, 0x40, 0, 0);
