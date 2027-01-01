@@ -66,17 +66,19 @@ link uses the model release path above only for selector 1.
 
 ## The projectile with a light
 
-[Creation](../../../src/game/weapons/vehicle_and_projectile_effects.c) allocates 40 points of
-0x14 bytes each. It copies 0x24 bytes of state into a 0x28 byte
-payload. [The callbacks](../../../src/game/weapons/projectile_trails_and_twin_jets.c) use the same
+[projectile_create_lit_trail](../../../src/game/weapons/vehicle_and_projectile_effects.c)
+passes a 0x1C-byte [TrailEffectParams](../../../include/game_effects.h)
+to [trail_effect_create](../../../src/game/effects/trails/trail_effects.c),
+which copies the header and allocates 40 points of 0x14 bytes each.
+The caller copies 0x24 bytes of `LitProjectileTrailInit` into a
+separate 0x28-byte payload.
+[The callbacks](../../../src/game/weapons/projectile_trails_and_twin_jets.c) use the same
 actor, key, position and four floats in that order. Here and in
 the ten point version, one accumulator controls insertion and
 another controls the first texture coordinate. Only the latter
 wraps in the point record.
 
-The local spawn prefix covers 0x18 bytes. The allocator copies
-0x1C bytes. The last word has no field in this local view. The
-same call site requests an optional [blood trail](../../../src/game/effects/blood.c)
+The same function requests an optional [blood trail](../../../src/game/effects/blood.c)
 with emitter 4, callback set 1 and update 0. The
 [light](../../../src/game/effects/light.c) follows the three
 coordinate pointers with update 14 and event set 31.
