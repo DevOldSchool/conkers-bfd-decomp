@@ -20,10 +20,10 @@ of 34 and height of 49. Both pass a start and direction to
 [the view projection](../../../src/game/weapons/gunfire_and_explosion_effects.c).
 The ten vectors at 0x800AAB80 have no identified reader.
 
-The smoke helper has an old-style definition with three
-parameters. Both callers also supply the output address a
-second time as a fourth argument. The definition uses the
-first three only.
+The smoke callbacks pass the actor, output position and hand
+index to `twin_gun_get_muzzle_position`. The hand index selects
+both the joint matrix and the muzzle offset. Neither callback
+uses its attachment ID.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
