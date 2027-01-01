@@ -2840,14 +2840,14 @@ s32 actor_test_attack(Actor *actor, s32 attacker) {
     s32 i;
     s32 result;
     f32 dz;
-    f32 dx;
+    f32 dy;
     f32 x;
     f32 y;
     f32 z;
     f32 range;
     f32 dist;
     f32 limit;
-    f32 dy;
+    struct { f32 x, z; } delta;
     // RULE-EXCEPTION: frame, the ROM frame is 0x180 with named homes from 0x17C down to eyeHeight at 0xBA, most of them
     // never touched. ratio, eye, state, depth, rest and blocked only fill such homes; without them the frame is 0x168
     // (score 1046). The ROM does not show which locals fill them.
@@ -2908,7 +2908,6 @@ s32 actor_test_attack(Actor *actor, s32 attacker) {
             f32 sine;
             f32 cosine;
             f32 forward;
-            f32 side;
             f32 length;
             f32 width;
             f32 height;
@@ -2919,22 +2918,21 @@ s32 actor_test_attack(Actor *actor, s32 attacker) {
             // compared with limit, in the same $fs3 (0x1505CAA8 here, 0x1505CD68 in the other arm).
             dist = 2.0f;
             limit = 1.0f;
-            dx = other->x_position - actor->x_position;
-            side = other->z_position - actor->z_position;
+            delta.x = other->x_position - actor->x_position;
+            delta.z = other->z_position - actor->z_position;
             if (other->hitSideOffset != 0 || other->hitForwardOffset != 0) {
-                dx += collision_rotate_offset(other->yaw, other->hitForwardOffset, other->hitSideOffset, 1.0f, &offsetZ);
-                side += offsetZ;
+                delta.x += collision_rotate_offset(other->yaw, other->hitForwardOffset, other->hitSideOffset, 1.0f, &offsetZ);
+                delta.z += offsetZ;
             }
             // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): forward holds the angle, then the
             // rotated distance; both are in $ft5 (0x1505CB1C mul.s, 0x1505CB6C add.s). A separate angle local scores 20.
             forward = (actor->yaw - 90.0f) * 0.017453292f;
             sine = math_cos(-forward);
             cosine = math_sin(-forward);
-            forward = dx * sine + side * cosine;
-            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): side holds the Z difference, then the
-            // rotated side distance; both are in $fs1 (0x1505CAB8 sub.s, 0x1505CB88 add.s). dz or a separate local for the
-            // Z difference scores 5294.
-            side = -dx * cosine + side * sine;
+            // Rotate the XZ displacement into the move's frame before subtracting its reach.
+            forward = delta.x * sine + delta.z * cosine;
+            delta.z = -delta.x * cosine + delta.z * sine;
+            delta.x = forward;
             // RULE-EXCEPTION: in-place update, length and width are each converted and scaled in one register (length: 0x1505CB80
             // cvt.s.w $fa1, 0x1505CBC8 mul.s $fa1,$fa1,$fa0); one expression each scores 2305
             length = moves[index].length * 5;
@@ -2945,10 +2943,7 @@ s32 actor_test_attack(Actor *actor, s32 attacker) {
             dy = offset * actor->xz_scale;
             length *= actor->xz_scale;
             width *= actor->xz_scale;
-            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): dx holds the X difference, then the
-            // rotated distance less the offset; both are in $fs0 (0x1505CAB0 sub.s, 0x1505CBD8 sub.s). A separate X difference
-            // local scores 2509, a separate local for this value 1740.
-            dx = forward - dy;
+            delta.x -= dy;
             dy = y - (other->y_position + other->hitCenterY);
             length += other->hitRadius;
             width += other->hitRadius;
@@ -2956,7 +2951,7 @@ s32 actor_test_attack(Actor *actor, s32 attacker) {
             // one expression scores 545
             height = other->hitHalfHeight;
             height += 25.0f;
-            if (-height < dy && dy < height && -length < dx && dx < length && -width < side && side < width) {
+            if (-height < dy && dy < height && -length < delta.x && delta.x < length && -width < delta.z && delta.z < width) {
                 dist = 0.0f;
             }
         } else {
@@ -2966,13 +2961,14 @@ s32 actor_test_attack(Actor *actor, s32 attacker) {
             f32 rest;
             f32 offsetZ;
 
-            dx = x - other->x_position;
+            delta.x = x - other->x_position;
             dz = z - other->z_position;
             if (other->hitSideOffset != 0 || other->hitForwardOffset != 0) {
-                dx -= collision_rotate_offset(other->yaw, other->hitForwardOffset, other->hitSideOffset, 1.0f, &offsetZ);
+                delta.x -= collision_rotate_offset(other->yaw, other->hitForwardOffset, other->hitSideOffset, 1.0f, &offsetZ);
                 dz -= offsetZ;
             }
             dy = y - (other->y_position + other->hitCenterY);
+            delta.z = dz;
             radius = other->hitRadius;
             height = other->hitHalfHeight;
             if (height != 0.0f) {
@@ -2987,7 +2983,7 @@ s32 actor_test_attack(Actor *actor, s32 attacker) {
                 rest = 1.0f - k;
                 factor = ratio * k + rest;
                 dy *= factor;
-                dist = dx * dx + dy * dy + dz * dz;
+                dist = delta.x * delta.x + dy * dy + delta.z * delta.z;
             } else {
                 continue;
             }

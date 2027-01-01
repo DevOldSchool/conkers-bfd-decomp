@@ -351,9 +351,25 @@ evidence.
 The ruling covers these three functions only. Any further dead statement needs a
 ruling of its own, also where another build or a twin function runs it.
 
-`func_15168118` stays pending: its unused lookup needs an index, and the 0 written
-there is a guess. `camera_move_swim`, `func_150379DC` and `func_150A7CB0` stay pending
-too.
+`func_15168118` stayed pending because its unused lookup needs an index, and the 0
+written there was a guess. The [ruling of 2026-12-28](#ruling-of-2026-12-28) accepts it
+with the index corrected. `camera_move_swim`, `func_150379DC` and `func_150A7CB0`
+stayed pending too.
+
+## Ruling of 2026-12-28
+
+The maintainer accepted three of the 33 functions then pending; 30 stay
+`MATCH-PENDING`. Each accepted form keeps its `RULE-EXCEPTION` note with the
+evidence.
+
+| Function | Ground |
+|---|---|
+| `func_15168118` | **Unused image lookup, the same as in `func_15167C58`.** Its index is now the current frame, copied from the live lookup after it (0x151681AC). The compiler deletes the unused lookup in both functions, so the ROM shows neither. |
+| `func_15099C14` | **Two reused variables.** In case 0xCF the ROM uses one stack home, `sp+0x13C`, for the loop bound and the result. In case 0xE7 the x delta becomes the squared distance. Only a shared register shows that one, so it rests on the same reuse in `bot_update_sight`, where a separate local grows the stack frame, and in `respawn_choose_point`. |
+| `func_151AECA0` | **Deleted arm that the debug build runs.** Debug throws body pieces there (0x151B23F8-0x151B2954). With the debug condition this source gives the debug function's code (0x151B1E20), apart from linked addresses and two member offsets. US always takes the other arm but keeps traces of this one: six unused vectors on the stack and the choice of saved registers. The `NULL` test and the final 1 in the US condition are guesses that give the ROM's bytes. |
+
+The ruling covers these three functions only. A shared register alone is still not
+enough for any other function.
 
 ## Clearing MATCH-PENDING functions
 

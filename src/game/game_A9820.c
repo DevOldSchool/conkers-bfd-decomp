@@ -42,17 +42,17 @@ void actor_get_size(Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) 
     f32 width;
     f32 depth;
     s32 scale;
-    // RULE-EXCEPTION: placeholder locals (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM frame is 0xA0 bytes and the only
-    // words of 0x20-0x97($sp) it touches are the one at 0x64($sp), so more locals existed; their names, types and order are a guess.
-    // z, w and v are never used (without them 632), and corner is used only by the deleted section (without its 12 words 1892).
+    // RULE-EXCEPTION: placeholder locals (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM frame is 0xA0 bytes.
+    // Only 0x64($sp) in 0x20-0x97($sp) is touched. The names and layout of the locals in the deleted section
+    // are a guess. Only that section uses corner (without its 12 words 1892).
     s32 debug;
     s32 n;
     s32 m;
     f32 x;
     f32 y;
-    f32 z;
-    f32 w;
-    f32 v;
+    s32 interaction;
+    s32 carried;
+    f32 xzScale;
     f32 s;
     f32 t;
     f32 unused;
@@ -65,16 +65,17 @@ void actor_get_size(Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) 
     // RULE-EXCEPTION: write-only local (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM stores 0.0f to 0x64($sp) at 0x1507C404
     // and never reads it; what the local was for is not known; without it 830.
     unused = 0.0f;
-    if (actor->interaction_state == 0) {
+    interaction = actor->interaction_state;
+    if (interaction == 0) {
         width = depth = 60.0f;
         height = 180.0f;
-    } else if (actor->interaction_state == 0x2D) {
+    } else if (interaction == 0x2D) {
         height = actor->camera->unk_960;
         width = depth = actor->camera->unk_95C;
-    } else if (actor->interaction_state == 4) {
+    } else if (interaction == 4) {
         height = actor->collisionHalfHeight * 6.0f;
         width = depth = actor->collisionRadius * 3.0f;
-    } else if (actor->interaction_state == 0x2C) {
+    } else if (interaction == 0x2C) {
         width = depth = 80.0f;
         height = 160.0f;
     } else if (actor->drawType == 5) {
@@ -175,14 +176,16 @@ void actor_get_size(Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) 
             width = depth = actor->collisionRadius;
             break;
         }
-        if (actor->carriedActor > 100 && gActors[actor->carriedActor - 100].id == 0x13) {
+        carried = actor->carriedActor;
+        if (carried > 100 && gActors[carried - 100].id == 0x13) {
             depth += 120.0f * actor->xz_scale;
             height += 100.0f * actor->y_scale;
         }
         if (scale) {
             height *= actor->y_scale;
-            width *= actor->xz_scale;
-            depth *= actor->xz_scale;
+            xzScale = actor->xz_scale;
+            width *= xzScale;
+            depth *= xzScale;
         }
     }
     // Deleted section.
