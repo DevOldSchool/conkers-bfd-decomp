@@ -19,6 +19,7 @@ Gfx *actor_draw(Gfx *, s32, s32, s32, s32);
 void *slingshot_draw_bands(s32, s32, s32);
 Gfx *attachment_draw_all(Gfx *, s32, s32);
 
+/* Draw type 0 uses mode 1 at full opacity and mode 2 below full opacity. */
 Gfx *actor_draw_all(Gfx *commands, s32 mode, s16 viewport) {
     Actor *actor;
     s32 index;
@@ -29,26 +30,46 @@ Gfx *actor_draw_all(Gfx *commands, s32 mode, s16 viewport) {
     for (index = 0; index != 25; index++, actor++) {
         gLastActivity = (index & 0xFFFFFF) | 0x01000000;
         active = actor->interaction_state;
-        if (active == 0 || actor->drawType == 3 || actor->drawType == 5) continue;
+        if (active == 0 || actor->drawType == 3 || actor->drawType == 5) {
+            continue;
+        }
         if (actor->drawType == 2) {
-            if (mode != 2) continue;
-        } else if (actor->id == 0xFF) continue;
+            if (mode != 2) {
+                continue;
+            }
+        } else if (actor->id == 0xFF) {
+            continue;
+        }
         if (mode == 6) {
-            if (actor->drawType != 7) continue;
+            if (actor->drawType != 7) {
+                continue;
+            }
         } else if (mode == 0) {
-            if (!((actor->groundMaterial >> 9) & 1)) continue;
+            if (!((actor->groundMaterial >> 9) & 1)) {
+                continue;
+            }
         } else if (mode == 1) {
-            if (actor->drawType == 7 || actor->drawType == 1) continue;
-            if (actor->drawType == 0 && actor_get_view_opacity(actor, viewport) < 0xFF) continue;
+            if (actor->drawType == 7 || actor->drawType == 1) {
+                continue;
+            }
+            if (actor->drawType == 0 && actor_get_view_opacity(actor, viewport) < 0xFF) {
+                continue;
+            }
         } else if (mode == 2 && actor->drawType != 2) {
-            if (actor->drawType == 7 || (actor->drawType != 0 && actor->drawType != 1)) continue;
-            if (actor->drawType == 0 && actor_get_view_opacity(actor, viewport) == 0xFF) continue;
+            if (actor->drawType == 7 || (actor->drawType != 0 && actor->drawType != 1)) {
+                continue;
+            }
+            if (actor->drawType == 0 && actor_get_view_opacity(actor, viewport) == 0xFF) {
+                continue;
+            }
         }
         if (actor->drawType == 2) {
             commands = actor_draw_sprite(commands, index);
         } else {
             commands = actor_draw(commands, index, viewport, mode, 0);
-            if (index == 0) commands = slingshot_draw_bands((s32)commands, index, viewport);
+            if (index == 0) {
+                commands = slingshot_draw_bands((s32)commands, index, viewport);
+            }
         }
     }
     gLastActivity = 0x01FFFFFF;

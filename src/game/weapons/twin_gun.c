@@ -195,10 +195,10 @@ void gun_smoke_get_right_hand_position(Actor *actor, s16 attachment, Vec3f *outP
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
+/* The byte offsets select joint 9 for the left hand and joint 4 for the right. */
 void twin_gun_get_muzzle_position(Actor *actor, Vec3f *outPosition, u8 hand) {
-    s32 matrixAddress;
+    s32 matrixAddress = (s32)actor->jointMatrices + gTwinGunJointOffsets[hand];
 
-    matrixAddress = (s32)actor->jointMatrices + gTwinGunJointOffsets[hand];
     matrix_transform_offset(&gTwinGunMuzzleOffsets[hand].x, &outPosition->x, matrixAddress);
 }
 
