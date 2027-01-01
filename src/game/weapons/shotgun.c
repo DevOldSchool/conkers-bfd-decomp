@@ -22,7 +22,7 @@ const Vec3f gShotgunCasingOffset = { -1.0f, -38.0f, 38.0f };
 const Vec3f gShotgunCasingEndOffset = { -26.0f, -23.0f, 51.0f };
 const ShotgunSparkTextures gShotgunSparkTextures = { { 96, 97, 98, 99 } };
 
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
+void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 
 /* This unit's complete .data section, one byte at 0x80088BB0 plus alignment to
  * 0x80088BC0. actor_animation_events also reads it.
@@ -104,13 +104,12 @@ void shotgun_apply_area_hit(Vec3f *center, void *muzzle, Actor *shooter, s32 kin
                   actorIndex, facing, 0, (s32)muzzle);
 }
 void gun_smoke_get_shotgun_position(Actor *actor, s32 attachment, s32 position) {
-    s32 *offset;
-    s32 destination;
+    const f32 *offset;
+    f32 *destination;
 
-    offset = &gShotgunMuzzleOffset;
-    destination = position;
-    matrix_transform_offsets((s32 *) &offset, &destination,
-                  (s32)&actor->jointMatrices[gShotgunJoint], 1);
+    offset = &gShotgunMuzzleOffset.x;
+    destination = (f32 *)position;
+    matrix_transform_offsets(&offset, &destination, (s32)&actor->jointMatrices[gShotgunJoint], 1);
 }
 void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 
@@ -127,7 +126,7 @@ void shotgun_rumble(Actor *shooter) {
     }
 }
 void gun_blast_hit_actors(void *, Vec3f *, Vec3f *, s32);
-void gun_get_muzzle_and_aim(void *, void *, void *, void *, void *, s32, u8);
+void gun_get_muzzle_and_aim(Actor *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32, u8);
 
 void shotgun_hit_from_muzzle(void *shooter, void *muzzle, void *direction, void *pitchAxis, void *tiltedAxis) {
     gun_get_muzzle_and_aim(shooter, muzzle, direction, pitchAxis, tiltedAxis, gGunAimOffsets[0], *gGunAimJoints[0]);

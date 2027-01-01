@@ -950,42 +950,36 @@ void cutscene_create_explosion_flash(f32 *position, u8 eventKey, s32 group) {
     model_effect_create_expanding(position, (lifetimeRoll * 4.0f) + 12.0f, 1.6409999f,
                   (f32)alpha, 0.0f, eventKey, group);
 }
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
+void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 void shell_casing_create(void *, Vec3f *, s32, Actor *, f32, s32, s32);
 
-typedef struct Game200930RayLocals {
-    Vec3f *second_ptr;
-    Vec3f *first_ptr;
-    s32 input[2];
-    s32 transform;
-    Vec3f first;
-    Vec3f second;
-} Game200930RayLocals;
-
-void shell_casing_create_at_joint(Actor *owner, s32 arg1, s32 arg2, u8 arg3,
-                   f32 arg4, u8 arg5, s32 group) {
-    Game200930RayLocals locals;
+void shell_casing_create_at_joint(Actor *owner, const Vec3f *start, const Vec3f *end, u8 joint,
+                                  f32 scale, u8 eventKey, s32 group) {
+    Vec3f position;
+    Vec3f direction;
+    s32 matrix;
 
     {
-        f32 (*transforms)[4][4] = owner->jointMatrices;
+        const f32 *offsets[2];
+        f32 *positions[2];
 
-        if ((transforms == NULL) || ((owner->hiddenViews & 0xF) == 0xF)) {
+        if (owner->jointMatrices == NULL || (owner->hiddenViews & 0xF) == 0xF) {
             return;
         }
-        locals.transform = (s32)transforms[arg3];
-        locals.input[0] = arg1;
-        locals.input[1] = arg2;
-        locals.second_ptr = &locals.second;
-        locals.first_ptr = &locals.first;
-        matrix_transform_offsets(locals.input, (s32 *)&locals.second_ptr, locals.transform, 2);
-        locals.first.x -= locals.second.x;
-        locals.first.y -= locals.second.y;
-        locals.first.z -= locals.second.z;
+        matrix = (s32)owner->jointMatrices[joint];
+        offsets[0] = &start->x;
+        offsets[1] = &end->x;
+        positions[0] = &position.x;
+        positions[1] = &direction.x;
+        matrix_transform_offsets(offsets, positions, matrix, 2);
+        direction.x -= position.x;
+        direction.y -= position.y;
+        direction.z -= position.z;
     }
-    shell_casing_create(&locals.second, &locals.first, locals.transform, owner, arg4, arg5, group);
+    shell_casing_create(&position, &direction, matrix, owner, scale, eventKey, group);
 }
 void gun_project_view_aim(void *, void *, void *, void *, void *, void *, void *, void **, void **, void *);
-void gun_get_muzzle_and_aim(Actor *, s32, void *, void *, void *, s32, u8);
+void gun_get_muzzle_and_aim(Actor *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32, u8);
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
@@ -999,7 +993,7 @@ void gun_trace_muzzle_aim(void *shooter, s32 variant) {
     Vec3f *aimOrigin;
     Vec3f *aimDirection;
 
-    gun_get_muzzle_and_aim(shooter, (s32)&position, &direction, &pitchAxis, &tiltedAxis,
+    gun_get_muzzle_and_aim(shooter, &position, &direction, &pitchAxis, &tiltedAxis,
                   gGunAimOffsets[(u8)variant], *gGunAimJoints[(u8)variant]);
     gun_project_view_aim(shooter, &position, &direction, &pitchAxis, &tiltedAxis,
                   &projectedOrigin, &projectedDirection, (void **)&aimOrigin,
@@ -1032,34 +1026,33 @@ void gun_trace_muzzle_aim(void *shooter, s32 variant) {
 }
 
 /* Call context: matrix_transform_offsets: unique active project prototype */
-void actor_get_aim_vectors(Actor *, void *, void *, void *, f32);
-void matrix_transform_offsets(s32 *, s32 *, s32, s32);
+void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void gun_get_muzzle_and_aim(Actor *shooter, s32 muzzle, void *direction, void *pitchAxis, void *tiltedAxis,
-                            s32 offset, u8 joint) {
-    s32 input;
-    s32 output;
+void gun_get_muzzle_and_aim(Actor *shooter, Vec3f *muzzle, Vec3f *direction, Vec3f *pitchAxis,
+                            Vec3f *tiltedAxis, s32 offset, u8 joint) {
+    const f32 *input;
+    f32 *output;
     f32 directionX;
     f32 directionZ;
 
     actor_get_aim_vectors(shooter, direction, pitchAxis, tiltedAxis, 0.81100005f);
     if (shooter->jointMatrices != NULL) {
-        output = muzzle;
-        input = offset;
+        output = &muzzle->x;
+        input = (const f32 *)offset;
         matrix_transform_offsets(&input, &output, (s32)&shooter->jointMatrices[joint], 1);
     } else {
         f32 x;
 
-        x = ((f32 *)direction)[0];
-        if (0.0001f < fabsf(x) || 0.0001f < fabsf(((f32 *)direction)[2])) {
+        x = direction->x;
+        if (0.0001f < fabsf(x) || 0.0001f < fabsf(direction->z)) {
             f32 z;
             f32 length;
-            z = ((f32 *)direction)[2];
+            z = direction->z;
             length = 1.0f / sqrtf((x * x) + (z * z));
             directionX = z * length;
             directionZ = -x * length;
@@ -1067,9 +1060,9 @@ void gun_get_muzzle_and_aim(Actor *shooter, s32 muzzle, void *direction, void *p
             directionX = 1.0f;
             directionZ = 0.0f;
         }
-        ((f32 *)muzzle)[0] = shooter->x_position + (34.0f * directionZ);
-        ((f32 *)muzzle)[1] = shooter->y_position + 49.0f;
-        ((f32 *)muzzle)[2] = shooter->z_position + (34.0f * directionX);
+        muzzle->x = shooter->x_position + (34.0f * directionZ);
+        muzzle->y = shooter->y_position + 49.0f;
+        muzzle->z = shooter->z_position + (34.0f * directionX);
     }
 }
 s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);

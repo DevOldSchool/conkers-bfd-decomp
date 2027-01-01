@@ -2887,7 +2887,7 @@ void actor_callback_shotgun(s32 selector) {
 void actor_callback_shotgun_last(s32 selector) {
     shotgun_fire(gActorCurrent, 0, 1, 0xFF, 1);
 }
-void shell_casing_create_at_joint(void *, void *, void *, u8, f32, u8, s32);
+void shell_casing_create_at_joint(Actor *, const Vec3f *, const Vec3f *, u8, f32, u8, s32);
 
 void actor_callback_shotgun_casing(s32 selector) {
     shell_casing_create_at_joint(gActorCurrent, &gShotgunCasingOffset, &gShotgunCasingEndOffset, gShotgunJoint,
