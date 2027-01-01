@@ -190,16 +190,6 @@ extern void falling_fragments_create(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, u1
 void falling_fragments_create_model_4(void *center, f32 spreadRadius, f32 size, s32 count, u8 eventKey) {
     falling_fragments_create(center, spreadRadius, size, count, 4, 0xFF, eventKey);
 }
-typedef struct FragmentGround {
-    f32 height;
-    u8 unk_4[0x14];
-    s32 object;
-    u8 flags;
-    u8 active;
-    u8 unk_1E[0x2];
-    s32 unk_20;
-} FragmentGround;
-
 f32 random_fraction(void);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
@@ -207,7 +197,7 @@ void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void falling_fragments_create(f32 *center, f32 spreadRadius, f32 size, s32 fragmentCount, u16 modelIndex, s32 arg5,
                               u8 eventKey) {
     ModelEffectParams particle;
-    FragmentGround ground;
+    CollisionSurfaceHit ground;
     u16 angle;
     f32 spread;
     s32 smallCount;
@@ -219,10 +209,10 @@ void falling_fragments_create(f32 *center, f32 spreadRadius, f32 size, s32 fragm
 
     if (center != NULL) {
         particle.modelIndex = modelIndex;
-        ground.object = 0;
+        ground.surfaceFlags = 0;
         ground.flags = 0;
         ground.active = 0;
-        ground.unk_20 = 0;
+        ground.placedObject = NULL;
         particle.timer = 0x12C;
         particle.flags = 0x9E8;
         particle.callbackSet = 0;

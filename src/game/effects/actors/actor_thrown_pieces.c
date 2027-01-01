@@ -23,15 +23,6 @@ typedef struct ThrowDebrisActor {
     u8 unk_5[0xF];
     Vec3f position;
 } ThrowDebrisActor;
-typedef struct ThrowDebrisGround {
-    f32 height;
-    s16 vertices[3][3];
-    u8 unk_16[2];
-    s32 object;
-    u8 flags, active;
-    u8 unk_1E[2];
-    void *unk_20;
-} ThrowDebrisGround;
 s16 actor_get_aim_heading(Actor *);
 void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32, u8, u8, s32);
 void collision_get_actor_ground(void *, void *);
@@ -41,7 +32,7 @@ void spark_burst_create(void *, u8, s32);
 void actor_emit_thrown_pieces(ThrowDebrisActor *target, Actor *attacker, u8 eventKey, s32 group) {
     Vec3f position;
     s8 burstYaw;
-    ThrowDebrisGround hit;
+    CollisionSurfaceHit hit;
     Vec3f raised;
     RandomModelBurst modelA6Burst;
     RandomModelBurst defaultBurst;

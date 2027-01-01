@@ -130,19 +130,14 @@ typedef struct {
     u8 pad59[3];
 } Game1C0098Config;
 
-typedef struct {
-    f32 height;
-    u8 surface[0x20];
-} Game1C0098Hit;
-
 void particle_spread_create(s16 *, u8, s32);
-void collision_get_actor_ground(Game1C0098Hit *, void *);
-s32 collision_find_ground(Vec3f *, u16, f32, Game1C0098Hit *);
+void collision_get_actor_ground(CollisionSurfaceHit *, void *);
+s32 collision_find_ground(Vec3f *, u16, f32, CollisionSurfaceHit *);
 
 void explosion_create_on_actor(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
     Game1C0098Config config;
     Vec3f start;
-    Game1C0098Hit hit;
+    CollisionSurfaceHit hit;
     Vec3f position;
 
     explosion_large_light_create(arg0, arg3, group);
@@ -187,7 +182,7 @@ void explosion_create_on_actor(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 g
             position.x = start.x;
             position.y = hit.height;
             position.z = start.z;
-            explosion_scorch_create((s32)hit.surface, (s32)&position, arg3, group);
+            explosion_scorch_create((s32)hit.points, (s32)&position, arg3, group);
             explosion_smoke_create((s32)arg0, arg3, group);
         }
     }

@@ -560,11 +560,6 @@ s32 blood_spray_check_active(BloodSprayEffect *arg0) {
     ((Game1D6E80SpawnLocals *)(arg0 + 1))->active = 0U;
     return var_v1;
 }
-typedef struct Game1D6E80ImpactHit {
-    f32 height;
-    u8 geometry[0x20];
-} Game1D6E80ImpactHit;
-
 void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
 u8 liquid_get_level_kind(void);
 s32 collision_search_ground(void *, u16, f32, void *);
@@ -573,7 +568,7 @@ void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
 
 void actor_create_foot_ripple(Actor *actor, s32 footIndex) {
     Vec3f joint;
-    Game1D6E80ImpactHit hit;
+    CollisionSurfaceHit hit;
     f32 height;
     Vec3f query;
     u8 color;
@@ -591,7 +586,7 @@ void actor_create_foot_ripple(Actor *actor, s32 footIndex) {
             position.x = joint.x;
             position.y = hit.height;
             position.z = joint.z;
-            liquid_ripple_create(color, 40.0f, 150, (s32)hit.geometry, &position.x, 255, 1);
+            liquid_ripple_create(color, 40.0f, 150, (s32)hit.points, &position.x, 255, 1);
             {
                 LiquidTrailEmission config;
                 LiquidTrailAngles angles;
