@@ -4,14 +4,14 @@
 
 These US names await review.
 
-The two sets of ten records have different owners. A script chooses the counter index, while the [match options menu](../../../src/game/game_20B0D0.c) indexes the records inside the saved settings block. The game queue and camera initialization paths identify their own storage directly.
+The two sets of ten records have different owners. A script chooses the counter index, while the [match options menu](../../../src/game/ui/menu_and_match_flow.c) indexes the records inside the saved settings block. The game queue and camera initialization paths identify their own storage directly.
 
 ## Event commands and saved settings
 
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `D_800D3010` | `gEventCounters` | The [counter handlers](../../../src/game/events/event_counters.c) walk ten EventCounter records. Creation selects the interval and modulus by kind. Commands 0 and 1 start and stop counting, command 2 sets the value and query 3 reads it. |
-| `D_800BE2F2` | `gMatchSettingsRecords` | The [initializer and reset loop](../../../src/game/game_33990.c) point gMatchSettings two bytes into gMatchSettingsBlock, past the sum. The loop fills ten MatchSettings. The options menu reads and writes the same records by mode. |
+| `D_800BE2F2` | `gMatchSettingsRecords` | The [initializer and reset loop](../../../src/game/system/save_slots_and_settings.c) point gMatchSettings two bytes into gMatchSettingsBlock, past the sum. The loop fills ten MatchSettings. The options menu reads and writes the same records by mode. |
 
 ## Game and camera setup
 

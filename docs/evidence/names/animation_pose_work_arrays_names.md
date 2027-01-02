@@ -42,7 +42,7 @@ retained span and the unit's full 8,912 bytes in the native report.
 | `D_80088540` | `gAnimationFirstMatrix` | The entry reads the caller's cursor and keeps the initial matrix address here. The joint loop indexes the output from that base. |
 | `D_80088544` | `gAnimationMatrixCursorAddress` | The entry stores the address of the caller's cursor. Even the one-matrix copy writes its advanced destination through this pointer. |
 | `D_80088548` | `gAnimationJointTable` | The fourth argument saved here identifies the joint records used when composing matrices. The actor passes gModelJoints indexed by model. |
-| `D_80088584` | `gAnimationJointHandlers` | The joint loop indexes from 0x8008857C with eight times a one-based handler number. Entries 1 through 5 contain the five [joint callbacks](../../../src/game/game_64120.c) and a word selecting the register-saving call convention. |
+| `D_80088584` | `gAnimationJointHandlers` | The joint loop indexes from 0x8008857C with eight times a one-based handler number. Entries 1 through 5 contain the five [joint callbacks](../../../src/game/actors/actor_look_targets.c) and a word selecting the register-saving call convention. |
 
 ## Unpacking and blending poses
 

@@ -47,7 +47,7 @@
  */
 
 /* Texture ids of four scene asset lists, each ended by a 0 word. gLevelAssetLists, the pointer table of
- * game_305D0, names them as its entries 4, 1, 2 and 3, and level_load_model passes each id of the scene's list
+ * level_model_and_collision, names them as its entries 4, 1, 2 and 3, and level_load_model passes each id of the scene's list
  * to flat_asset_load until it meets the 0. */
 s32 gLevelAssetList4[7] = { 0x1134, 0x1132, 0x1136, 0x5C1, 0x721, 0x71F, 0 };
 s32 gLevelAssetList1[6] = { 0x923, 0x924, 0x925, 0x926, 0xBA6, 0 };
@@ -83,7 +83,7 @@ s32 gAttachment8DAtLeast100Texture = 0x1C0E;
 s32 gArenaRaceTextureFrames0[5] = { 0x125E, 0x1260, 0x1262, 0x1264, 0x1266 };
 s32 gArenaRaceTextureFrames1[5] = { 0x1259, 0x125A, 0x125B, 0x125C, 0x125D };
 
-/* Seven texture ids, a variable each. air_gauge_update of game_BC510 loads the low halves of five of them into
+/* Seven texture ids, a variable each. air_gauge_update of hud_gauges_timer_and_radar loads the low halves of five of them into
  * the u16 resource numbers of gAirGauge. Read as elements of one array the function compiles to other code
  * than the ROM's; read as variables it gives the ROM's bytes.
  * gUnusedHalfClosedEyeTexture and gUnusedSlantedEyeTexture have no known reader. They follow the same
@@ -130,7 +130,7 @@ s32 gLevelSegmentTextureIds[13] = {
 };
 
 /* Single texture records, each after its frame table if its image is a table. gEffectTextureSources, the pointer table
- * of game_1944C0, names 50 of the records from here to gEffectBlueArcSpriteTexture
+ * of effect_dispatch_and_lifetime, names 50 of the records from here to gEffectBlueArcSpriteTexture
  * and 13 more from gEffectRedCrosshairTexture; the comments say who reads the others. */
 u32 gEffectBrownFragmentBurstTextureIds[12] = {
     0xCFD, 0xCFE, 0xCFF, 0xD00, 0xD01, 0xD02, 0xCF7, 0xCF8, 0xCF9, 0xCFA,
@@ -189,7 +189,7 @@ TextureSource gEffectBrownChipTexture = { { 0x4BD }, 1, 0, 16, 16, 5, 2 };
 u32 gPuffTextureIds[1] = { 0x721 };
 TextureSource gPuffTexture = { { (u32)gPuffTextureIds }, 1, 0, 32, 32, 3, 1 };
 
-/* gTripleStripTexture is the record triple_strip_draw_setup of triple_strips selects. The five after it are drawn by game_197F20,
+/* gTripleStripTexture is the record triple_strip_draw_setup of triple_strips selects. The five after it are drawn by text_boxes,
  * which also reads the width and height of gSpeechBubbleTextures and gSpeechTailTexture. gSpeechBubbleTextures is a table of one: six of
  * the 13 reads of its width and height give the ROM's code only as elements of an array, and the other
  * seven do so as well. gSpeechTailTexture gives the ROM's code only as a single record. */
@@ -487,10 +487,10 @@ extern u32 gPaleRubbleMarkTextureIds[1];
 extern u32 gJointFlareTextureIds[1];
 extern u32 gTripwireFlareTextureIds[1];
 
-/* Texture records by texture number. liquid_stream_draw, sprite_effects, model_effects, quad_and_beam_effects, game_16EE20,
- * game_182140, flat_quad_and_actor_velocity, game_1CE2F0, climb_rope_and_rider and liquid_column index the table with a number from
- * their data; joint_trails, missile_smoke_and_exhaust, game_1E37D0, projectile_trails_and_twin_jets, follow_trails, electric_arcs, lightning_bolts,
- * tether_lines, rein_line_draw_and_events, effects/holtenrope, game_1CC440, colored_trails, impact_ring_and_stomp, actor_pair_strand,
+/* Texture records by texture number. liquid_stream_draw, sprite_effects, model_effects, quad_and_beam_effects, ground_effects_and_render_helpers,
+ * screen_effects, flat_quad_and_actor_velocity, sparks_and_particle_streams, climb_rope_and_rider and liquid_column index the table with a number from
+ * their data; joint_trails, missile_smoke_and_exhaust, projectile_and_linked_trails, projectile_trails_and_twin_jets, follow_trails, electric_arcs, lightning_bolts,
+ * tether_lines, rein_line_draw_and_events, effects/holtenrope, wake_trails, colored_trails, impact_ring_and_stomp, actor_pair_strand,
  * effects/characterflamethrower, attachment_trail, joint_strands_and_ground_tracks, pipe_stream, aimed_stream and ground_track_strips take one
  * entry with a constant number, 188 at most. Count by fit: 207 records reach gEffectMode3Texture, and entries 189 to
  * 206 are reached by no constant number. Entry 55 holds a texture id in place of a table; entry 94 has no
@@ -705,7 +705,7 @@ TextureSource gTextureSources[207] = {
     /* 206 */ { { (u32)gDollarSignTextureIds }, 1, 0, 32, 32, 0, 3 },
 };
 
-/* A resolved texture: texture_get_image of game_16EE20 reads its image word. The eight bytes after that word are
+/* A resolved texture: texture_get_image of ground_effects_and_render_helpers reads its image word. The eight bytes after that word are
  * not read; they have the form of the two records at gTrailMotionTexture. */
 ResolvedTexture gEffectMode3Texture = { 0x1C3D, 64, 16, 0, 3, 1, 0 };
 
@@ -720,7 +720,7 @@ u32 gLiquidTexture17Ids[1] = { 0x1C5E }; /* [17] */
 u32 gFlameTexture19Ids[5] = { 0x8FF, 0x900, 0x901, 0x902, 0x903 }; /* [19] */
 u32 gFlameTexture20Ids[5] = { 0x904, 0x905, 0x906, 0x907, 0x908 }; /* [20] */
 
-/* Texture ids that texture_get_image of game_16EE20 and trail_motion_draw of trail_motion index with a number from
+/* Texture ids that texture_get_image of ground_effects_and_render_helpers and trail_motion_draw of trail_motion index with a number from
  * effect data. Count by fit: 16 words reach gTrailMotionTexture. */
 s32 gTrailMotionTextureIds[16] = {
     0x1C02, 0x7A3, 0x401, 0x105D, 0xE40, 0x186, 0x1C5F, 0xD3B, 0xB0A, 0xFD8,
@@ -814,7 +814,7 @@ TextureSource gDemoBottomIntensityImage = { { 0x9F4 }, 1, 0, 32, 32, 4, 1 };
 TextureSource gEndPictureColorImage = { { 0x9CA }, 1, 0, 32, 32, 0, 3 };
 TextureSource gEndPictureIntensityImage = { { 0x9B2 }, 1, 0, 32, 32, 4, 1 };
 
-/* Named by gEffectTextureSources, except gAirBubbleBurstTexture, which air_bubbles_draw of game_BC510 draws.
+/* Named by gEffectTextureSources, except gAirBubbleBurstTexture, which air_bubbles_draw of hud_gauges_timer_and_radar draws.
  * shot_impact_particles and ground_bits_ring also store gShotImpactKind17Texture and gShotImpactSharedTexture
  * in particle descriptors, and shot_impact_particles gShotImpactDefaultTexture. */
 TextureSource gEffectRedCrosshairTexture = { { 0x1101 }, 1, 0, 32, 32, 0, 3 };

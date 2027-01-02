@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Actor dispatch](../../../src/game/game_77BE0.c) calls one of 43 callbacks by interaction_state. The names identify what each callback does. The [spawn loader](../../../src/game/levels/spawn_data.c) can override a record's initial state, including state 21 for two player appearances.
+[Actor dispatch](../../../src/game/actors/actor_and_player_updates.c) calls one of 43 callbacks by interaction_state. The names identify what each callback does. The [spawn loader](../../../src/game/levels/spawn_data.c) can override a record's initial state, including state 21 for two player appearances.
 
 ## Mounts
 
@@ -20,7 +20,7 @@ These US names await review.
 
 ## Flight and pushing
 
-[Flight](../../../src/game/actors/flying_carrier.c) and [push response](../../../src/game/actors/actor_pushed_movement.c) take different inputs. [player_update](../../../src/game/game_79F10.c) sets the pushed actor's byte at 0x87 and uses the stored X and Z movement at offsets 0xBC and 0x148. Other states reuse these fields.
+[Flight](../../../src/game/actors/flying_carrier.c) and [push response](../../../src/game/actors/actor_pushed_movement.c) take different inputs. [player_update](../../../src/game/players/player_movement_and_slopes.c) sets the pushed actor's byte at 0x87 and uses the stored X and Z movement at offsets 0xBC and 0x148. Other states reuse these fields.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

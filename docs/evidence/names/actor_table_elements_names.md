@@ -36,7 +36,7 @@ model 0xAB by number only.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_80099A3C` | `gTurnAnimationSets` | [actor_start_turn_animation](../../../src/game/game_83300.c) chooses left and right animation IDs from a ten-byte row using two angle limits. The actor stores the row plus one in `turnAnimationSet`. |
+| `D_80099A3C` | `gTurnAnimationSets` | [actor_start_turn_animation](../../../src/game/actors/actor_movement_combat_and_animation.c) chooses left and right animation IDs from a ten-byte row using two angle limits. The actor stores the row plus one in `turnAnimationSet`. |
 | `D_80099A3E` | `gTurnSet0MiddleLimit` | [actor_play_turn_to_player](../../../src/game/animation/actor_animation_events.c) selects index 2 above the angle at row 0, column 2 after testing the upper limit. |
 | `D_80099A43` | `gTurnSet0UpperLimit` | The same function tests row 0, column 7 first for index 5. Its value of 255 leaves this branch unreachable for a byte angle. |
 

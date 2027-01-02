@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Action 42](../../../src/game/game_CA630.c) resolves a spawn index
+[Action 42](../../../src/game/events/event_effect.c) resolves a spawn index
 from the low twelve bits and passes the actor to
 [the beam initializer](../../../src/game/effects/beams/sound_cooldowns_and_strike_beam.c). It requires
 full opacity, samples the ground and applies hit 0x39. It sets red to

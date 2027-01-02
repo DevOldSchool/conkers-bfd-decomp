@@ -6,11 +6,11 @@ These US names await review.
 
 The [triangle reader](../../../src/game/levels/level_geometry.c) writes through
 pointers selected by [the layer switch](../../../src/game/collision/collision_surfaces.s).
-[Level construction](../../../src/game/game_305D0.c) uses layers 0 and 1
+[Level construction](../../../src/game/levels/level_model_and_collision.c) uses layers 0 and 1
 for level lists and layer 2 for placed objects. The fourth slot is allocated
 in the tables. These names make no assumption about its use.
 
-The [view update](../../../src/game/game_13BB20.c) chooses a leaf with
+The [view update](../../../src/game/collision/ground_queries_and_spatial_tree.c) chooses a leaf with
 integer camera coordinates. Compare the [stream indexer](../../../src/game/rendering/visibility_row_index.s)
 and the [row decoder](../../../src/game/rendering/view_box_and_visibility.s) to distinguish the
 compressed stream from the row starts and decoding tree.

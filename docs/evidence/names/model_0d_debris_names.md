@@ -29,7 +29,7 @@ compares squared distance with the squared ground offset plus
 The launch clears the target and switches back to matrix slot 0.
 
 Slot 1 forwards the three integer words at 0x18, 0x1C and 0x2C
-as float bits. The [matrix builder](../../../src/game/game_16EE20.c)
+as float bits. The [matrix builder](../../../src/game/effects/ground_effects_and_render_helpers.c)
 subtracts the position from the target, normalises the difference
 and scales the rows. The caller and definition keep their
 different declarations.

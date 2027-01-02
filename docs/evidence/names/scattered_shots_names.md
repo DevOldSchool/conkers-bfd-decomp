@@ -6,7 +6,7 @@ These US names await review.
 
 [actor_fire_scattered_bullet](../../../src/game/weapons/scattered_bullet.c) uses two transforms. The shared aim ray is independent of the muzzle joint. On a hit, it displaces the impact in X and Z and aims from the selected muzzle to that point. The two [script callbacks](../../../src/game/animation/actor_animation_events.c) pass sides 0 and 1.
 
-The neighboring predicate has no identified caller. Its model set matches the [Conker hit sphere group](shot_tracer_names.md) and the pair tested in [tank_update](../../../src/game/game_11A680.c). The name describes its result without assigning it to a shot callback.
+The neighboring predicate has no identified caller. Its model set matches the [Conker hit sphere group](shot_tracer_names.md) and the pair tested in [tank_update](../../../src/game/actors/tank_controls_and_immune_states.c). The name describes its result without assigning it to a shot callback.
 
 ## Aim and muzzle offsets
 

@@ -68,7 +68,7 @@ limits of its source-unit attribution.
 | `D_800C3C99` | `gCutsceneSkipChain` | Event 0x1E permits a late skip and makes cutscene_skip continue through subsequent scenes until a level change or the flag clears. |
 | `D_800C3670` | `gCutsceneAssumeWatched` | Forces a positive watched query and suppresses the write to the persistent bits. |
 | `D_800C3672` | `gCutsceneWasSkipped` | Reset on slot initialization, set at the end of cutscene_skip and returned by the script query. |
-| `D_800C3683` | `gCutsceneBlockPause` | In game_20B0D0.c the pause request path sets blocked when this flag is active during a scene. |
+| `D_800C3683` | `gCutsceneBlockPause` | In menu_and_match_flow.c the pause request path sets blocked when this flag is active during a scene. |
 | `D_800C3C8C` | `gCutsceneEndHoldState` | Event 0x70 sets state 1. At the end of playback this becomes 2, holding the scene open and stopping event dispatch. |
 | `D_800C3C8A` | `gCutsceneLastFadeMode` | Reset to −1, then assigned the mode passed to fade_start. Mode 1 suppresses the black fade when skipping. |
 | `D_800C3C8D` | `gCutsceneSkipFadeDisabled` | Event 0x78 disables the black skip fade during playback. This flag is separate from the initial 0x44 scan. |
@@ -87,7 +87,7 @@ different roles. The first byte at offset 0x3C caches a segment index.
 Linear segments write the same position to both outputs, while cubic
 segments provide two samples for the caller to interpolate.
 
-The paired yaw and pitch outputs in [game_64120.c](../../../src/game/game_64120.c)
+The paired yaw and pitch outputs in [actor_look_targets.c](../../../src/game/actors/actor_look_targets.c)
 feed four texture tile offsets. Other tracks can use the same state fields
 for different quantities, so the shared track fields keep their offset names.
 
@@ -99,8 +99,8 @@ for different quantities, so the shared track fields keep their offset names.
 | `func_1501FFE8` | `cutscene_get_control_points` | Copies the four points around a segment, duplicating either missing neighbour at the ends. |
 | `func_15020388` | `cutscene_measure_path` | Writes cumulative distances for each point and the total length, using sampled cubic segments or straight-line distances. |
 | `func_15020878` | `cutscene_cache_path_segment` | Stores cubic coefficients and sample distances, or fills the linear segment table. Records the segment index in the curve. |
-| `func_15021DB8` | `cutscene_get_actor_look` | Returns explicit yaw, pitch and roll or writes a target position from a track or camera. The caller in game_64120.c distinguishes the two by the return value. |
-| `func_15022024` | `cutscene_get_actor_tile_angles` | Fills both yaw and pitch pairs from the actor track, replacing missing angles with zero. The texture tile update in game_64120.c consumes the two pairs. |
+| `func_15021DB8` | `cutscene_get_actor_look` | Returns explicit yaw, pitch and roll or writes a target position from a track or camera. The caller in actor_look_targets.c distinguishes the two by the return value. |
+| `func_15022024` | `cutscene_get_actor_tile_angles` | Fills both yaw and pitch pairs from the actor track, replacing missing angles with zero. The texture tile update in actor_look_targets.c consumes the two pairs. |
 | `func_150221E8` | `cutscene_save_origin` | Stores three signed coordinates and a yaw for the later restoration in the scene cleanup. |
 | `func_15022BA4` | `cutscene_transform_paths` | Track kind 6 translates the whole set to an actor or prop. Kind 7 rotates and translates it to the configured origin. |
 | `func_15023264` | `cutscene_find_camera_track` | Takes the earliest matching kind 3 event or the first kind 1 track when no such event is present. |
@@ -124,7 +124,7 @@ for different quantities, so the shared track fields keep their offset names.
 
 ## Actors and placed objects
 
-The [actor state table](../../../src/game/game_77BE0.c) supplies callbacks
+The [actor state table](../../../src/game/actors/actor_and_player_updates.c) supplies callbacks
 both to the ordinary actor update and to two states in the cutscene loop.
 The temporary actor list stores indices into `gActors`. The object list
 stores IDs looked up again on exit. Only actors spawned for the scene and
@@ -152,9 +152,9 @@ objects found disabled are added by the respective setup helpers.
 | `D_800C3550` | `gCutsceneEnabledObjectIds` | Stores object IDs consumed by placed_object_find_by_id on cleanup. |
 | `D_800C3654` | `gCutsceneUpdateAllActors` | Enables the ordinary actors_update path in place of the track-only loop. |
 | `D_800C3656` | `gCutsceneDrawAllActors` | Permits actors outside the tracked set through the rendering filters in actor_draw_and_pose.c. |
-| `D_800C3658` | `gCutsceneDrawAllObjects` | When clear, game_13F9D0.c restricts placed objects to those with a matching track. |
+| `D_800C3658` | `gCutsceneDrawAllObjects` | When clear, placed_object_update_and_draw.c restricts placed objects to those with a matching track. |
 | `D_800C365A` | `gCutsceneKeepSpawnedActors` | When clear, cleanup removes temporary actors. |
-| `D_80086014` | `gActorStateCallbacks` | The ordinary update in game_77BE0.c indexes this 43-entry table by interaction_state. The cutscene loop uses the same table for two states. |
+| `D_80086014` | `gActorStateCallbacks` | The ordinary update in actor_and_player_updates.c indexes this 43-entry table by interaction_state. The cutscene loop uses the same table for two states. |
 | `D_800C365E` | `gCutsceneAllowAnimationEvents` | Permits the actor’s own animation events while the scene is playing, checked in animation_step.c and actor_animation_events.c. |
 | `D_800C3660` | `gCutsceneUseActorDrawDistance` | The actor renderer uses the normal draw distance unless the scene is playing and this value is zero. |
 
@@ -182,7 +182,7 @@ retains its address name.
 ## Text boxes
 
 The [constructor](../../../src/game/ui/text_box_creation.c) selects a text bank or
-a direct descriptor. [The type 0x51 update](../../../src/game/game_197F20.c)
+a direct descriptor. [The type 0x51 update](../../../src/game/ui/text_boxes.c)
 advances `messageIndex` and compares it with the descriptor count.
 `textSource` selects the message source. The scale changes by
 `scaleRate` times the frame step. Measurements supply `textHalfWidth`

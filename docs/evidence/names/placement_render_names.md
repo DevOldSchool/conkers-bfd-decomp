@@ -3,7 +3,7 @@
 [Names and their evidence](README.md) · [Placed objects](placed_object_names.md) · [Actor poses](actor_pose_names.md) · [Surface math](math_collision_names.md)
 
 These US names await review. Three indices describe one drawn
-placement. The [visibility pass](../../../src/game/game_13F9D0.c)
+placement. The [visibility pass](../../../src/game/placed_objects/placed_object_update_and_draw.c)
 writes a placement index and depth to a view's list. The renderer
 uses the placement index to address a matrix in the current frame
 buffer. A trail has its own indices into a history of those matrices.
@@ -30,7 +30,7 @@ distinguish them.
 
 ## Placed object transforms and contacts
 
-The [contact dispatcher](../../../src/game/game_13F9D0.c) applies
+The [contact dispatcher](../../../src/game/placed_objects/placed_object_update_and_draw.c) applies
 platform motion to actor coordinates. The point helper starts with
 the displacement from the object, rotates about the local axes in
 X, Z, Y order, then adds linear motion. The actor wrapper also
@@ -83,7 +83,7 @@ combined C unit. The original device and source boundary remain open.
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `func_150A50C0` | `visibility_filter_tri1_commands` | Both [level drawing](../../../src/game/rendering/level_draw.c) and placement drawing supply a source list, write cursor and view matrix. [The assembly](../../../src/game/rendering/visibility_triangle_filter.s) loads the vertex offset and two matrix columns, then enters the side-plane and depth tests in `visibility_copy_side_tested_triangles`. Only TRI1 commands take the triangle test. |
-| `func_151733D8` | `fog_display_list_passthrough` | The [fog unit](../../../src/game/game_1A0790.c) returns its first argument unchanged. Level drawing passes 1 and placement drawing passes 0 as the second argument. Neither path advances the cursor in this routine. The unreachable tail remains MATCH-PENDING. |
+| `func_151733D8` | `fog_display_list_passthrough` | The [fog unit](../../../src/game/rendering/level_fog.c) returns its first argument unchanged. Level drawing passes 1 and placement drawing passes 0 as the second argument. Neither path advances the cursor in this routine. The unreachable tail remains MATCH-PENDING. |
 | `func_150AD770` | `game_raise_syscall` | The [retained entry](../../../src/game/system/game_raise_syscall.s) begins with `syscall 0`. The layer check and other error paths record the last activity before calling it. |
 | `D_150AD770` | `gGameSyscallPc` | [The debugger](../../../src/debugger/debugger_0000.c) compares the saved PC with the same instruction and tests Cause against 0x20. This main-side byte address aliases the GAME function. |
 
@@ -143,7 +143,7 @@ The row has a bit for every node and is rounded up to 16 bytes.
 The [assembly index builder](../../../src/game/rendering/visibility_row_index.s) takes
 the resulting stride and leaf count in that order.
 
-The [query wrappers](../../../src/game/game_13BB20.c) have similar
+The [query wrappers](../../../src/game/collision/ground_queries_and_spatial_tree.c) have similar
 argument lists. Follow the two Y limits to the placed object overlap
 test in [view_box_and_visibility.s](../../../src/game/rendering/view_box_and_visibility.s). Only the
 range wrapper forwards those arguments. The final option controls
@@ -204,7 +204,7 @@ The existing exception and code are unchanged in this respect.
 
 ## Ground sprite selection and drawing
 
-The six [method pairs](../../../src/game/game_1A89B0.c)
+The six [method pairs](../../../src/game/effects/ground/ground_sprite_rendering.c)
 give a role to three similar [triangle scatterers](../../../src/game/zones/zone_lights_and_ground_sprites.c).
 Each uses the same interpolation weights. The stored animation length
 and the matching update function distinguish slots 2, 3 and 5.

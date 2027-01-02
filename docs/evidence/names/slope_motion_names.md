@@ -4,8 +4,8 @@
 
 These US names await review.
 
-Compare [player movement](../../../src/game/game_79F10.c)
-with [actor physics and contact](../../../src/game/game_83300.c).
+Compare [player movement](../../../src/game/players/player_movement_and_slopes.c)
+with [actor physics and contact](../../../src/game/actors/actor_movement_combat_and_animation.c).
 The [floating constants](../data-layout/game_79f10_float_constants.md)
 give the bounds on the angle and velocity calculations.
 
@@ -14,7 +14,7 @@ give the bounds on the angle and velocity calculations.
 The local horizontal components use the actor's yaw. The
 helper converts each arctangent to degrees and subtracts 360 for
 angles at or above 180 before limiting the signed result.
-The usual limit is 50. The [other caller](../../../src/game/game_77BE0.c)
+The usual limit is 50. The [other caller](../../../src/game/actors/actor_and_player_updates.c)
 allows 180. Pitch and roll use different output paths.
 
 Offset 0x110 of [Actor](../../../include/types.h) is `unk_110`.

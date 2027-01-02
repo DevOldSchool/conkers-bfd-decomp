@@ -28,14 +28,14 @@ positions independently.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_8502B020` | `asset_find_rom_address` | [Audio initialization](../../../src/main/init_8180.c) passes two-component paths for the wave, bank and sequence data. Voice playback uses the same [lookup](../../../src/game/game_57FA0.c) at 0x1502B020 with a size destination. |
-| `func_8502B8E0` | `asset_load_path_into` | The call at 0x80008280 passes the bank buffer and size followed by the two path components. The [loader](../../../src/game/game_57FA0.c) at 0x1502B8E0 walks the path and reads the result into that buffer. |
+| `func_8502B020` | `asset_find_rom_address` | [Audio initialization](../../../src/main/init_8180.c) passes two-component paths for the wave, bank and sequence data. Voice playback uses the same [lookup](../../../src/game/system/asset_directory.c) at 0x1502B020 with a size destination. |
+| `func_8502B8E0` | `asset_load_path_into` | The call at 0x80008280 passes the bank buffer and size followed by the two path components. The [loader](../../../src/game/system/asset_directory.c) at 0x1502B8E0 walks the path and reads the result into that buffer. |
 
 ## Game state and geometry
 
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `func_850A29C8` | `zone_test_actor_by_index` | [Harbour music](../../../src/main/init_B1B0.c) calls 0x150A29C8 with zero and 0x4041. The [test](../../../src/game/zones/zone_triggers.c) takes the actor index from the first argument and masks the second argument to zone 0x41. |
-| `func_8507E7E4` | `actor_set_timed_expression` | The [beat update](../../../src/main/init_B1B0.c) requests expression 0x44 for the first actor. The [setter](../../../src/game/game_AB760.c) at 0x1507E7E4 takes the actor, expression, priority, timer and morph duration. |
+| `func_8507E7E4` | `actor_set_timed_expression` | The [beat update](../../../src/main/init_B1B0.c) requests expression 0x44 for the first actor. The [setter](../../../src/game/actors/actor_expressions.c) at 0x1507E7E4 takes the actor, expression, priority, timer and morph duration. |
 | `func_85049148` | `vector_scale` | [Path attenuation](../../../src/main/init_A420.c) at 0x8000AF34 supplies the same vector for input and output. The [scale operation](../../../src/game/math/vector_math.c) at 0x15049148 multiplies all three components. |
 | `func_85083E0C` | `spawn_find_index_by_id` | [Dynamic sound setup](../../../src/main/init_EB00.c) passes the low byte of x to the [spawn lookup](../../../src/game/actors/actor_spawning_and_shots.c) at 0x15083E0C and narrows its return to a halfword. |

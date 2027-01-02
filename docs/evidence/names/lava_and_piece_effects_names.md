@@ -11,7 +11,7 @@ model index at offset 4 of the impact target. Only 0x3E and
 0xA6 pass the caller's test.
 
 [The lava routine](../../../src/game/effects/fire/flame_lava_and_rising_beams.c) is also used
-by [the flame jet script](../../../src/game/game_A28B0.c)
+by [the flame jet script](../../../src/game/actors/actor_script_commands.c)
 with the current actor's X and Z and a fixed height of -390.
 
 ## Thrown pieces

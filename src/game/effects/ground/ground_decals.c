@@ -417,7 +417,7 @@ s32 decal_set_vertices_on_ground(s32 vtx, f32 positionX, f32 positionY, f32 posi
 
 /*
  * This unit's complete .data section, 0x8008CC30-0x8008CC70: the start and end display lists of
- * its entries in game_1944C0's table.
+ * its entries in effect_dispatch_and_lifetime's table.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 

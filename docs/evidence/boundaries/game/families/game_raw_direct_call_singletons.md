@@ -10,7 +10,7 @@ retail-ROM offsets; every function remains raw assembly.
 | Source | US range | Bytes | Function | Debug | ECTS | Range SHA-1 |
 | --- | --- | ---: | --- | --- | --- | --- |
 | `src/game/game_12DAB0.c` | `0x100600:0x101090` | 2,704 | `func_15100600` | - | - | `d1fdad1973663b865309025d3326371d2da5c5cd` |
-| `src/game/game_1DC150.c` | `0x1AECA0:0x1AF270` | 1,488 | `func_151AECA0` | - | - | `de3ef597d4103a3092473d62691d1a852e905ea1` |
+| `src/game/effects/ground/actor_ground_splatter.c` | `0x1AECA0:0x1AF270` | 1,488 | `func_151AECA0` | - | - | `de3ef597d4103a3092473d62691d1a852e905ea1` |
 | `src/game/game_112F90.c` | `0xE5AE0:0xE5FD0` | 1,264 | `func_150E5AE0` | strong | candidate | `5ef52b73a8243497847d82e1813fa96130bcdaa9` |
 | `src/game/game_48B10.c` | `0x1B660:0x1BB20` | 1,216 | `func_1501B660` | strong | strong | `43983ee62dd822808e0fced8d306971ea2ca653c` |
 | `src/game/game_1BA1D0.c` | `0x18CD20:0x18D1C0` | 1,184 | `func_1518CD20` | strong | - | `a3ea0ff5dcdb3ac68c8480f708ebe32730361321` |

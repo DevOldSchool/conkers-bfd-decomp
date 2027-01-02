@@ -7,7 +7,7 @@ These US names await review.
 In [creature_flock_spawn](../../../src/game/effects/scenery/creature_flock_models.c) three
 different numbers select the behaviour. The spawn request selects
 a constructor. The effect type selects a callback in
-[gEffectTypes](../../../src/game/game_1944C0.c). The model slot
+[gEffectTypes](../../../src/game/effects/effect_dispatch_and_lifetime.c). The model slot
 selects the animation data. For example, request 4 uses effect
 type 0x13. That effect draws slot 10 before takeoff and uses slot 7
 in flight. A request can also use several slots with one draw list.
@@ -22,9 +22,9 @@ stop the whole flock when the corresponding zone expires.
 The player extension flag at 0x57 is named slamLanded.
 [Player input](../../../src/game/players/player_aim_and_actions.c) sets action byte 0xA9
 to 2 and requests animation 0x4A. Only that case in
-[player_update_landing](../../../src/game/game_83300.c) starts
+[player_update_landing](../../../src/game/actors/actor_movement_combat_and_animation.c) starts
 animation 0x4B and sets the flag for player slots. The
-[actor pass](../../../src/game/game_77BE0.c) clears it before a
+[actor pass](../../../src/game/actors/actor_and_player_updates.c) clears it before a
 new update. [Moving objects](../../../src/game/placed_objects/placed_object_target_motion.c)
 also test this flag. The flock path reads the target of the
 requested camera, which may have no extension.

@@ -28,16 +28,16 @@ the timing, without identifying a character or a scene.
 
 Each array below belongs to a numbered row in
 [gTextureSources](../../../src/game/data/game_data_80090150.c).
-The [texture key](../../../src/game/game_16EE20.c) in the default
+The [texture key](../../../src/game/effects/ground_effects_and_render_helpers.c) in the default
 case reads that row's ID table by frame. For slot 57 see the direct
-use in [game_1CC440.c](../../../src/game/game_1CC440.c). The two
+use in [wake_trails.c](../../../src/game/effects/trails/wake_trails.c). The two
 [slow bullet updates](../../../src/game/weapons/slow_bullet.c) pass slot
 122 to the beam renderer.
 
 For visual names, follow the runtime IDs through the
 [texture catalog](../../../scripts/texture_catalog.py) and inspect
 the decoded sources before tinting. The pointer table for
-[effect textures](../../../src/game/game_1944C0.c) is separate.
+[effect textures](../../../src/game/effects/effect_dispatch_and_lifetime.c) is separate.
 Some images appear in both tables.
 
 | Was | Name | Evidence |

@@ -89,7 +89,7 @@ LevelDisplayCommand *level_draw_second_callback(LevelDisplayCommand *gdl, s32 le
 /*
  * This unit's complete .data section, 0x8008CD00-0x8008CD84 plus end-of-object padding to 0x8008CD90.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
- * level_effect_setup, game_BC510 and effects/sight read gStoryRadarEnabled and keep their extern.
+ * level_effect_setup, hud_gauges_timer_and_radar and effects/sight read gStoryRadarEnabled and keep their extern.
  */
 u8 gStoryRadarEnabled = 0;
 void (*gLevelUpdateCallbacks[])(s32) = {

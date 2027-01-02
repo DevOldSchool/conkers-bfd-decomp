@@ -5,7 +5,7 @@
 These US names await review.
 
 Compare the [sight constructors and callbacks](../../../src/game/effects/effects_sight.c)
-with the [screen dispatcher](../../../src/game/game_182140.c).
+with the [screen dispatcher](../../../src/game/effects/screen/screen_effects.c).
 The sprites share event slot 7. Sight event handling tests
 for removal by camera or actor, then looks up another callback
 with the payload selector. The texture numbers select entries

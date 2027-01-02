@@ -31,7 +31,7 @@ const f32 gGroundSpritePattern7[15] = {
 };
 /* Pairs of weights for ground_sprites_scatter_on_triangle, ground_sprites_place_rising,
  * ground_sprites_place_held_frame and ground_sprites_place_arcing, which walk as many pairs
- * as the creator asks for; eight is the largest number in game_1A89B0's gGroundSpriteVariantChoices. */
+ * as the creator asks for; eight is the largest number in ground_sprite_rendering's gGroundSpriteVariantChoices. */
 const f32 gGroundSpriteScatterWeights[8][2] = {
     { 0.5f, 0.5f },
     { 0.3f, 0.12f },

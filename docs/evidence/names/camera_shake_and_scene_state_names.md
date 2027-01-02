@@ -6,7 +6,7 @@ These US names await review.
 
 The shake state has two access paths. Script command 17 normally waits for the state written by camera_shake_stop, but its optional fifth argument can force a restart. Both use the same per-view records. The other scene flags are independent. In particular, the tank factory code shows when the flag is written, without identifying a separate consumer.
 
-The camera scripts use [actor query](../../../src/game/game_C4DC0.c) 0xBB for the parent's spawn index (-1 if absent), 0xBC for carriedActor and 0x9A for horizontal distance. In the arena, (distance - 300) divided by 900 is clamped to the unit interval and used to blend the ranges, distance and height. The two local camera layouts are particular views of camera storage.
+The camera scripts use [actor query](../../../src/game/events/event_actor.c) 0xBB for the parent's spawn index (-1 if absent), 0xBC for carriedActor and 0x9A for horizontal distance. In the arena, (distance - 300) divided by 900 is clamped to the unit interval and used to blend the ranges, distance and height. The two local camera layouts are particular views of camera storage.
 
 ## Camera shake
 
@@ -19,7 +19,7 @@ The camera scripts use [actor query](../../../src/game/game_C4DC0.c) 0xBB for th
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800894C8` | `gSwimCameraInitialOffset` | [camera_move_swim](../../../src/game/game_14F8F0.c) initializes its offset from this zero vector before selecting distance and rotating it by pitch and yaw. |
+| `D_800894C8` | `gSwimCameraInitialOffset` | [camera_move_swim](../../../src/game/camera/camera_swim_and_follow.c) initializes its offset from this zero vector before selecting distance and rotating it by pitch and yaw. |
 | `D_80089544` | `gCameraShotInitialOffset` | [camera_process_commands](../../../src/game/camera/camera_commands.c) copies (0, 0, -400) for shot modes 0 and 2 and rotates the offset using the shot angles. |
 
 ## Persistent scene choices

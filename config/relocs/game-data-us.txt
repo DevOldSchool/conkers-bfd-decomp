@@ -16,7 +16,7 @@
 rom:0x1FF368 vram:0x80087D58 value:0x8000000D reloc:MIPS_NONE symbol:D_8000000D
 
 // gDefaultMoves[4].action of the default move set and its three padding bytes
-// (Game83300Move; game_83300 loads the byte with lbu). 0x15 and three zero
+// (Game83300Move; actor_movement_combat_and_animation loads the byte with lbu). 0x15 and three zero
 // bytes read as the address of the first GAME function.
 rom:0x2120A8 vram:0x8009AA98 value:0x15000000 reloc:MIPS_NONE symbol:music_init
 
@@ -31,7 +31,7 @@ rom:0x220E2C vram:0x800A981C value:0x15000000 reloc:MIPS_NONE symbol:music_init
 // so the report's namer would spell it as a code address.
 rom:0x206EB0 vram:0x8008F8A0 value:0x15161700 reloc:MIPS_NONE symbol:func_15161700
 
-// D_8008FF88[4..7] of game_20B0D0: u8[8] holding 0x11 to 0x18, which
+// D_8008FF88[4..7] of menu_and_match_flow: u8[8] holding 0x11 to 0x18, which
 // menu_update_camera reads as bytes. The value lies in the GAME code in the same
 // way.
 rom:0x20759C vram:0x8008FF8C value:0x15161718 reloc:MIPS_NONE symbol:func_15161718

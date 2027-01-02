@@ -71,10 +71,10 @@ every function was re-ported through `./conker finish`, then gated with three cl
 - `src/game/game_3B920.c`: `func_1500E470`
 - `src/game/game_3DC30.c`: `func_15010880`
 - `src/game/game_40490.c`: `func_15014F6C`
-- `src/game/game_83300.c`: `func_150597FC`, `func_1505EEB0`
+- `src/game/actors/actor_movement_combat_and_animation.c`: `func_150597FC`, `func_1505EEB0`
 - `src/game/game_981E0.c`: `func_1506D6B4`, `func_1506DC10`, `func_15070C40`,
   `func_15073B38`, `func_150746F0`, `func_150747E4`, `func_15074A94`
-- `src/game/game_A28B0.c`: `func_15076768`, `func_15079228`, `func_15079F6C`,
+- `src/game/actors/actor_script_commands.c`: `func_15076768`, `func_15079228`, `func_15079F6C`,
   `func_1507A428`, `func_1507A47C`
 - `src/game/game_CB1C0.c`: `func_1509DDFC`
 - `src/game/game_EF410.c`: `func_150C2424`, `func_150C2FCC`
@@ -84,10 +84,10 @@ every function was re-ported through `./conker finish`, then gated with three cl
 - `src/game/effects/blood.c`: `func_15134908`, `func_15134DAC`, `func_15137F30`
 - `src/game/game_168A90.c`: `func_1513B798`
 - `src/game/game_169510.c`: `func_1513F4E4`, `func_1513FFF4`
-- `src/game/game_16EE20.c`: `func_15142314`, `func_151424F4`, `func_15142B7C`,
+- `src/game/effects/ground_effects_and_render_helpers.c`: `func_15142314`, `func_151424F4`, `func_15142B7C`,
   `func_15142C10`, `func_15142CF0`, `func_15142FBC`, `func_151436B4`
 - `src/game/effects/light.c`: `func_15160A58`, `func_15162510`
-- `src/game/game_1944C0.c`: `func_15167010`, `func_15167B44`, `func_15168B44`,
+- `src/game/effects/effect_dispatch_and_lifetime.c`: `func_15167010`, `func_15167B44`, `func_15168B44`,
   `func_151696DC`
 - `src/game/game_2062D0.c`: `func_151D9450`
 
@@ -100,11 +100,11 @@ than scalar globals taken by address at the use site (`D_800CC2D0`, `D_8008B4A8`
 `D_800DD198`), the function type of the `D_1000EF40` callback address, local
 project names for SDK routines (`func_10022EC0`, `func_15047D60`, `func_15047C00`,
 `func_150A7790`), and source-local copies of the display-list macros used by
-`game_169510.c` and `game_16EE20.c`.
+`game_169510.c` and `ground_effects_and_render_helpers.c`.
 
 Not ported:
 
-- `func_1508F060` (`src/game/game_BC510.c`): deferred at `CURRENT (20)`. The fork loop
+- `func_1508F060` (`src/game/ui/hud_gauges_timer_and_radar.c`): deferred at `CURRENT (20)`. The fork loop
   links to identical bytes, but the reference names `D_800D246D` / `D_800D247D` where
   the unrolled loop emits `D_800D2460+0xd` / `+0x1d`.
 - `func_151254F4` (`camera_camera.c`): the fork working tree un-commented a body its

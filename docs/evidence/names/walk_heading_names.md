@@ -6,12 +6,12 @@ These US names await review.
 
 ## The second heading
 
-[Actor script command 0x3B](../../../src/game/game_C4DC0.c) sets bits
+[Actor script command 0x3B](../../../src/game/events/event_actor.c) sets bits
 in `walkAttributes` at 0x32. With four event arguments it also writes
 the low half of the fourth argument at 0x34. The three-argument form
 leaves this halfword alone.
 
-In [player_update](../../../src/game/game_79F10.c) a positive speed
+In [player_update](../../../src/game/players/player_movement_and_slopes.c) a positive speed
 sets the wanted heading from the input heading and camera yaw. With
 bit 1 set in the attributes, the loads at 0x1504E0FC and 0x1504E124
 read the script's halfword. The first test selects that heading when

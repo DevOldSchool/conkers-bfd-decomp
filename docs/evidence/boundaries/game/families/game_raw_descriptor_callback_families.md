@@ -31,7 +31,7 @@ These are functional source families, not proof that every class was historicall
 
 All endpoints are 16-byte aligned and indexed function starts. Raw words match the owned code image, and entry spans cover each interval. Whole-image conditional-branch scanning finds no crossing edges. Independent CSV membership and beta correlations follow; correlations support entry identity, not historical file boundaries.
 
-### `src/game/game_C4DC0.c`
+### `src/game/events/event_actor.c`
 
 Range `0x97910:0x9b4a0`; 4 entries, 15,248 bytes.
 SHA-1: `e1fcdd6cbf861a1574de92a7225f4348b770cfc5`.
@@ -45,7 +45,7 @@ ects: 0 correlations, 0 strong.
 | `func_15097A8C` | `0x2188` |
 | `func_15099C14` | `0x188c` |
 
-### `src/game/game_CA630.c`
+### `src/game/events/event_effect.c`
 
 Range `0x9d180:0x9dd10`; 4 entries, 2,960 bytes.
 SHA-1: `03c94747c5e9998cd5f405df36d12609965af632`.

@@ -13,7 +13,7 @@ The ranges below were selected from still-raw US map intervals. Every accepted r
 - `src/game/game_10C090.c`, `0xDEBE0:0xDEC90`: `150DEBE0` directly calls local `150DEC28` at `0xDEBF8`; table word `8008A4E4` selects the caller.
 - `src/game/game_10CD70.c`, `0xDF8C0:0xDFBD0`: table word `8008CD20` selects `150DF920`, which calls local helper `150DF8C0` at `0xDFA3C`.
 - `src/game/game_115D70.c`, `0xE88C0:0xE8A80`: table word `8008A5BC` selects `150E88C0`, which directly calls local `150E8930` at `0xE8918`. The data shows that this range is the middle of a larger object, so it is no longer a separate unit: it is part of `src/game/game_113D60.c`, `0xE68B0:0xE9890` ([merge evidence](game_raw_actor_classification_emitter.md#merged-object-at-0xe68b00xe9890)).
-- `src/game/game_13AAE0.c`, `0x10D630:0x10D720`: `1510D630` directly calls local `1510D694` at `0x10D660`.
+- `src/game/system/texture_list_release.c`, `0x10D630:0x10D720`: `1510D630` directly calls local `1510D694` at `0x10D660`.
 
 ## Mirrored action callback families
 
@@ -195,7 +195,7 @@ ects: 3 correlations, 2 strong.
 | `func_150F237C` | `0x14` |
 | `func_150F2390` | `0x50` |
 
-### `src/game/game_13AAE0.c`
+### `src/game/system/texture_list_release.c`
 
 Range `0x10d630:0x10d720`; 2 entries, 240 bytes.
 SHA-1: `615258e5a36778d68e351e922b1b9dd6dd6c5f74`.

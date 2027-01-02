@@ -8,7 +8,7 @@ The previous joint name at 0x151937F4 conflated the callback
 set with the joint number. The [actor callback table](../../../src/game/animation/actor_animation_events.c)
 selects the joint ten burst at index 53 and the spray at index
 54. The script subcommand at 0x78/4 in
-[game_C4DC0](../../../src/game/game_C4DC0.c) invokes both.
+[game_C4DC0](../../../src/game/events/event_actor.c) invokes both.
 
 ## Joint selection
 
@@ -41,7 +41,7 @@ trailing word stays unresolved and both copy lengths are preserved.
 vector at 0x38. The lookup returns status separately and
 leaves the output untouched on failure. The moving spray
 compares the vector length with 8.1 and also checks that the
-owner is out of water. The [dispatch tables](../../../src/game/game_1944C0.c)
+owner is out of water. The [dispatch tables](../../../src/game/effects/effect_dispatch_and_lifetime.c)
 also call the frame reset independently of per-object update.
 The roles of the two reset words remain open.
 

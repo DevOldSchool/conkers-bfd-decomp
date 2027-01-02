@@ -19,7 +19,7 @@ Equality skips the press. Above the threshold the scripts pass
 0x2000, command 0x61 and the current actor descriptor to native call
 6, then clear the count. BE also tests the word at 0x1EDC. On its
 other path it sets a local flag and still clears the count.
-[The actor handler](../../../src/game/game_C4DC0.c) sets the pressed
+[The actor handler](../../../src/game/events/event_actor.c) sets the pressed
 and held button masks for this argument. B8 and B9 never read 0xC.
 
 ### Player state

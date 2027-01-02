@@ -13,7 +13,7 @@ after `buga_ground_mark_queue_init` already has its own body and size
 in the split. It still belongs to the preceding function's registered
 span for comparison.
 
-The [level loader](../../../src/game/game_305D0.c) supplies an index,
+The [level loader](../../../src/game/levels/level_model_and_collision.c) supplies an index,
 model address and table offset for the color groups, and the materials
 address for the surface flags. Each nonempty group has two more offsets
 relative to the same model. The [two drawing passes](../../../src/game/system/game_main_loop.c)

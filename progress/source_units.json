@@ -1550,7 +1550,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_D5160.c"
+      "source": "src/game/math/matrix_scale.c"
     },
     {
       "boundary_evidence": {
@@ -3251,7 +3251,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_83300.c"
+      "source": "src/game/actors/actor_movement_combat_and_animation.c"
     },
     {
       "boundary_evidence": {
@@ -3429,7 +3429,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_16EE20.c"
+      "source": "src/game/effects/ground_effects_and_render_helpers.c"
     },
     {
       "boundary_evidence": {
@@ -3491,7 +3491,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_1944C0.c"
+      "source": "src/game/effects/effect_dispatch_and_lifetime.c"
     },
     {
       "boundary_evidence": {
@@ -3520,7 +3520,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_305D0.c"
+      "source": "src/game/levels/level_model_and_collision.c"
     },
     {
       "boundary_evidence": {
@@ -3581,7 +3581,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_33990.c"
+      "source": "src/game/system/save_slots_and_settings.c"
     },
     {
       "boundary_evidence": {
@@ -3948,7 +3948,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_57FA0.c"
+      "source": "src/game/system/asset_directory.c"
     },
     {
       "boundary_evidence": {
@@ -4033,7 +4033,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_6D800.c"
+      "source": "src/game/rendering/display_list_checker.c"
     },
     {
       "boundary_evidence": {
@@ -4614,7 +4614,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_A28B0.c"
+      "source": "src/game/actors/actor_script_commands.c"
     },
     {
       "boundary_evidence": {
@@ -4950,7 +4950,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_BC510.c"
+      "source": "src/game/ui/hud_gauges_timer_and_radar.c"
     },
     {
       "boundary_evidence": {
@@ -5550,7 +5550,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_18A8F0.c"
+      "source": "src/game/rendering/lights_and_zone_actions.c"
     },
     {
       "boundary_evidence": {
@@ -5713,7 +5713,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_AB760.c"
+      "source": "src/game/actors/actor_expressions.c"
     },
     {
       "boundary_evidence": {
@@ -6409,7 +6409,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_64120.c"
+      "source": "src/game/actors/actor_look_targets.c"
     },
     {
       "boundary_evidence": {
@@ -6790,7 +6790,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_19A8B0.c"
+      "source": "src/game/effects/particles/particle_emitters_and_sprites.c"
     },
     {
       "boundary_evidence": {
@@ -6942,7 +6942,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_13BB20.c"
+      "source": "src/game/collision/ground_queries_and_spatial_tree.c"
     },
     {
       "boundary_evidence": {
@@ -7119,7 +7119,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_1CC440.c"
+      "source": "src/game/effects/trails/wake_trails.c"
     },
     {
       "boundary_evidence": {
@@ -7527,7 +7527,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_182140.c"
+      "source": "src/game/effects/screen/screen_effects.c"
     },
     {
       "boundary_evidence": {
@@ -7638,7 +7638,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_11A680.c"
+      "source": "src/game/actors/tank_controls_and_immune_states.c"
     },
     {
       "boundary_evidence": {
@@ -7839,7 +7839,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_1A0790.c"
+      "source": "src/game/rendering/level_fog.c"
     },
     {
       "boundary_evidence": {
@@ -8008,7 +8008,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_1A89B0.c"
+      "source": "src/game/effects/ground/ground_sprite_rendering.c"
     },
     {
       "boundary_evidence": {
@@ -10443,7 +10443,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_C4DC0.c"
+      "source": "src/game/events/event_actor.c"
     },
     {
       "boundary_evidence": {
@@ -10467,7 +10467,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_CA630.c"
+      "source": "src/game/events/event_effect.c"
     },
     {
       "boundary_evidence": {
@@ -11011,7 +11011,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_13AAE0.c"
+      "source": "src/game/system/texture_list_release.c"
     },
     {
       "boundary_evidence": {
@@ -11079,7 +11079,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_A9820.c"
+      "source": "src/game/actors/actor_size.c"
     },
     {
       "boundary_evidence": {
@@ -12525,7 +12525,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_1B9210.c"
+      "source": "src/game/effects/trails/actor_trail_emitter.c"
     },
     {
       "boundary_evidence": {
@@ -14563,7 +14563,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_79F10.c"
+      "source": "src/game/players/player_movement_and_slopes.c"
     },
     {
       "boundary_evidence": {
@@ -14589,7 +14589,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_B3020.c"
+      "source": "src/game/levels/path_node_search.c"
     },
     {
       "boundary_evidence": {
@@ -14630,7 +14630,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_1CE2F0.c"
+      "source": "src/game/effects/particles/sparks_and_particle_streams.c"
     },
     {
       "boundary_evidence": {
@@ -14745,7 +14745,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_13F9D0.c"
+      "source": "src/game/placed_objects/placed_object_update_and_draw.c"
     },
     {
       "boundary_evidence": {
@@ -15524,7 +15524,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_139FC0.c"
+      "source": "src/game/system/flat_asset_cache_and_tint.c"
     },
     {
       "boundary_evidence": {
@@ -16057,7 +16057,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_1E37D0.c"
+      "source": "src/game/effects/trails/projectile_and_linked_trails.c"
     },
     {
       "boundary_evidence": {
@@ -16198,7 +16198,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_77BE0.c"
+      "source": "src/game/actors/actor_and_player_updates.c"
     },
     {
       "boundary_evidence": {
@@ -17510,7 +17510,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_20B0D0.c"
+      "source": "src/game/ui/menu_and_match_flow.c"
     },
     {
       "boundary_evidence": {
@@ -17596,7 +17596,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_197F20.c"
+      "source": "src/game/ui/text_boxes.c"
     },
     {
       "boundary_evidence": {
@@ -17778,7 +17778,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_13ABD0.c"
+      "source": "src/game/placed_objects/texture_bindings_and_release.c"
     },
     {
       "boundary_evidence": {
@@ -17888,7 +17888,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_14F8F0.c"
+      "source": "src/game/camera/camera_swim_and_follow.c"
     },
     {
       "boundary_evidence": {
@@ -18329,7 +18329,7 @@
           "state": "complete"
         }
       },
-      "source": "src/game/game_1DC150.c"
+      "source": "src/game/effects/ground/actor_ground_splatter.c"
     },
     {
       "boundary_evidence": {

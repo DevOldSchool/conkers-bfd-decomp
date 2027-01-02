@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The US [allocator](../../../src/game/game_1944C0.c) names its view
+The US [allocator](../../../src/game/effects/effect_dispatch_and_lifetime.c) names its view
 of the first fields `EffectAllocation`. In `effect_create` the load
 at 0x15167ABC takes the low byte of the fifth argument. The store at
 0x15167AC0 writes it to offset 0x0C, just past `EffectLink`, after
@@ -36,7 +36,7 @@ object depends on its callbacks.
 | `UpdatedEffect.eventKey` | [effect_control_active](../../../src/game/effects/actor_start_effects.c) uses the shared prefix of types 0x21, 0x2E, 0x30, 0x32 and 0x46. The joint emitter, actor state, rope rider, actor velocity and tether line constructors all use the allocator. |
 | `BloodDripEffect.eventKey`, `BloodTrailEffect.eventKey` | [blood_drip_create and blood_trail_create](../../../src/game/effects/blood.c) take the key after the payload size. The drip and trail callbacks forward it. |
 | `ListedParticleEffect.eventKey`, `ParticleListEffect.eventKey` | [listed_particle_create and particle_list_create](../../../src/game/effects/particle_lists.c) pass the key for types 0x3D and 0x3E. |
-| `DripSpriteEffect.eventKey` | [upright_sprite_create](../../../src/game/game_1944C0.c) supplies the fifth argument for type 0x0E. The drip update passes the byte on to the ripple. |
+| `DripSpriteEffect.eventKey` | [upright_sprite_create](../../../src/game/effects/effect_dispatch_and_lifetime.c) supplies the fifth argument for type 0x0E. The drip update passes the byte on to the ripple. |
 | `TextBoxEffect.eventKey` | [text_box_create](../../../src/game/ui/text_box_creation.c) passes the key for type 0x51. The type lives in [game_objects.h](../../../include/game_objects.h). |
 | `TripleStripEffect.eventKey` | [triple_strip_create](../../../src/game/effects/triple_strips.c) allocates type 0x0D with the key. This view is local to the constructor's unit. |
 

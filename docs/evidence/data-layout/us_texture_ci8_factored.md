@@ -156,7 +156,7 @@ words, `research/scan_neighbours.txt`). For 3512:
   words `0x00000DB8` are RZIP size headers and offset tables
   (`research/scan_refs.txt`).
 - The per-level preload lists behind `D_80082B20` (loop at the end of
-  `func_150031EC`, `src/game/game_305D0.c:102`, loader call at `0x15003468`)
+  `func_150031EC`, `src/game/levels/level_model_and_collision.c:102`, loader call at `0x15003468`)
   do not contain the ID.
 
 IDs computed at run time and lists built on the stack remain unexamined. A

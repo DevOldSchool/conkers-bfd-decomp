@@ -4,12 +4,12 @@
 
 These US names await review.
 
-[The timed emitters](../../../src/game/game_1CE2F0.c) and their sprite
+[The timed emitters](../../../src/game/effects/particles/sparks_and_particle_streams.c) and their sprite
 callers share texture slot 39 in
 [gTextureSources](../../../src/game/data/game_data_80090150.c).
 They do not all use the same callback table. The slot numbers below
 refer to the [timer](../../../src/game/effects/timed_effects.c),
-[moving](../../../src/game/game_1944C0.c) or
+[moving](../../../src/game/effects/effect_dispatch_and_lifetime.c) or
 [sprite](../../../src/game/effects/sprite_effects.c) tables as indicated.
 
 ## Timed spark emitters
@@ -62,7 +62,7 @@ alpha and colour values come directly from the remaining timer.
 pass the ranges in [ParticleSpreadConfig](../../../include/game_objects.h)
 or its angle-based extension. The additional eight bytes in the
 latter are a base and range for each angle. The spherical routine
-in [game_16EE20](../../../src/game/game_16EE20.c) uses the second
+in [game_16EE20](../../../src/game/effects/ground_effects_and_render_helpers.c) uses the second
 angle for vertical motion and the first for X and Z.
 
 For particle i in a stream of n the intended speed factor is

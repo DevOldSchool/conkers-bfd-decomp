@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [three wrappers](../../../src/game/game_1CE2F0.c) pass 28 words
+The [three wrappers](../../../src/game/effects/particles/sparks_and_particle_streams.c) pass 28 words
 to an empty function. The names describe the arguments they prepare.
 The receiver never starts an effect. No caller of the wrappers is known.
 

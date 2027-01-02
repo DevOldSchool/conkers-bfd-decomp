@@ -4,8 +4,8 @@
 
 These US names await review.
 
-The [command table and interpreter](../../../src/game/game_A28B0.c)
-give the command numbers and argument order. The [actor update](../../../src/game/game_83300.c)
+The [command table and interpreter](../../../src/game/actors/actor_script_commands.c)
+give the command numbers and argument order. The [actor update](../../../src/game/actors/actor_movement_combat_and_animation.c)
 passes the actor to `actor_script_run`. The same file supplies the
 attack, death action and move lookup consumers.
 
@@ -29,7 +29,7 @@ the rider interpolation at `0x150566A8`.
 | --- | --- | --- |
 | `D_80086A88` | `gActorFallbackScriptEntries` | actor_find_script_command switches to these entries at the end of a model list. Keys 1 and 0xFA both select the same program. |
 | `D_8009A120` | `gActorDefaultScript` | The 25 bytes selected by both fallback entries. A missing route or a null entries pointer returns this program directly. |
-| `D_800BE9EC` | `gActorScriptCheatMode` | Test 14 of actor_script_test_value. In game_20B0D0.c cheat bits 0x400000 and 0x800000 set 1 and 2 in order, after a reset to 0. |
+| `D_800BE9EC` | `gActorScriptCheatMode` | Test 14 of actor_script_test_value. In menu_and_match_flow.c cheat bits 0x400000 and 0x800000 set 1 and 2 in order, after a reset to 0. |
 | `D_800D1898` | `gActorScriptTimeScales` | Event command 0x33 writes a 16.16 value converted to float at index arg2[2]. actor_script_set_time_scale copies the selected entry to timeScale. |
 
 ## Actor commands

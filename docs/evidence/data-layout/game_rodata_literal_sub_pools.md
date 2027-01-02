@@ -1,9 +1,9 @@
 # US game rodata literal sub-pools
 
 Twelve functions reached full-span US `CURRENT (0)` once their `extern f32`
-rodata symbols became C float literals: `func_1505F188` (game_83300),
+rodata symbols became C float literals: `func_1505F188` (actor_movement_combat_and_animation),
 `func_1513A48C` and `func_1513A5E0` (effects/blood), `func_15194408`
-(game_1C1150), `func_1503B708` (game_64120), `func_15064B94` (game_90840) and six
+(game_1C1150), `func_1503B708` (actor_look_targets), `func_15064B94` (game_90840) and six
 conker_ground_effects emitters. Each literal pool lies in ROM apart from the unit's existing
 reviewed rodata, so mapping the unit's single `.rodata` at one address would
 misplace it. `scripts/split_game_rodata.py` now also accepts literal-pool
@@ -156,8 +156,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | actor_animation_events | 0x520 | 0x18 | 0x80099F50 | table, sites 0x7E58 / 0x7E60 | 6 targets (func_15072B44; [record](game_981e0_constructor_literal_pool.md)) |
 | actor_animation_events | 0x538 | 0x12C | 0x80099F68 | table, sites 0x7EC0 / 0x7EC8 | 75 targets (func_15072B44; [record](game_981e0_constructor_literal_pool.md)) |
 | actor_animation_events | 0x664 | 0x80 | 0x8009A094 | pool (func_15072F10 to func_15074F48) | 32 words: `459C4000` (`func_15072F10`), `43360B61` (`func_15073118`), fifteen words of `func_1507342C` (`0x8009A09C`-`0x8009A0D4`), `47C35000` (`func_15073A50`), `43360B61 3C23D70A 3FACCCCD` (182.04445, 0.01, 1.35; `func_15073FA0`), `3E4CCCCD 3E99999A 44BB8000 3E99999A 44A28000 3CA3D70A` (0.2, 0.3, 1500.0, 0.3, 1300.0, 0.02; `func_15074A94`), `3DCCCCCD` (`func_15074B7C`), `4222F983` (`func_15074C80`), `C5251000 453DF000 3CF5C28F` (`func_15074F48`); extern reads until 2026-12-24. The three zero words `0x8009A114`-`0x8009A11F` after it are read by no code and are not placed |
-| game_14F8F0 | 0x0 | 0x1C | 0x800A3480 | pool (func_15122440) | 0.017453292, 1.5707964, 999.0, 0.017453292, 2.2, 2.2, 0.15; literals since 2026-12-24 |
-| game_14F8F0 | 0x1C | 0x4 | 0x800A34A0 | pool (func_15122980) | 0.017453292; literal since 2026-12-24 |
+| camera_swim_and_follow | 0x0 | 0x1C | 0x800A3480 | pool (func_15122440) | 0.017453292, 1.5707964, 999.0, 0.017453292, 2.2, 2.2, 0.15; literals since 2026-12-24 |
+| camera_swim_and_follow | 0x1C | 0x4 | 0x800A34A0 | pool (func_15122980) | 0.017453292; literal since 2026-12-24 |
 | cutscene_sprays_and_projectile_effects | 0x0 | 0x64 | 0x800A0230 | pool (func_150C1F60 to func_150C2898) | 25 words; literals since 2026-12-24 ([record](game_ef410_float_constants.md)) |
 | cutscene_sprays_and_projectile_effects | 0x64 | 0x78 | 0x800A02A0 | pool (func_150C29F0, func_150C2C00, func_150C308C) | 30 words: 8 former extern reads, the 20 of `func_150C2C00`, 2 former extern reads ([record](game_ef410_float_constants.md)) |
 | cutscene_sprays_and_projectile_effects | 0xDC | 0x1C | 0x800A0320 | pool (func_150C3574, func_150C3994, func_150C3D5C) | 7 words; literals since 2026-12-24 ([record](game_ef410_float_constants.md)) |
@@ -189,20 +189,20 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | conker_ground_effects | 0x58 | 0x18 | 0x800A573C | pool (func_15147318, func_15147478, func_151475D8) | `3BFC0FC1 3F360B61` ×3 |
 | electric_danger_zones | 0x0 | 0xC | 0x800A23B4 | pool (func_151050B0) | `3D23D70B 3D8F5C29 3EA66667` (0.040000003, 0.07, 0.32500002) |
 | electric_danger_zones | 0xC | 0x18 | 0x800A23EC | pool (func_151058B4) | `3AAA64C3 3AF9096B 40ECCCCC 4122147B 3FBE3540 C043126F` |
-| game_16EE20 | 0x0 | 0x18 | 0x800A5200 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
-| game_16EE20 | 0x18 | 0x1A4 | 0x800A5480 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
-| game_16EE20 | 0x414 | 0x8 | 0x800A5470 | pool (func_15142180) | `3DDD2F1B 3E51EB86` (0.108, 0.20500001); extern reads until 2026-12-24. The two zero words `0x800A5478` and `0x800A547C` after it, up to the tables at `0x800A5480`, are read by no code and are not placed |
-| game_16EE20 | 0x41C | 0x8 | 0x800A5624 | pool (func_15142A80, func_15142B44) | `3E2AAAAB 3E2AAAAB` (1/6, one word each); extern reads until 2026-12-24 |
-| game_16EE20 | 0x43C | 0x4 | 0x800A5644 | pool (func_151432BC) | `3F360B61` (0.7111111); extern read until 2026-12-24 |
-| game_16EE20 | 0x48C | 0x38 | 0x800A5694 | pool (func_15144598 to func_1514672C) | 14 words: `40490FDB` (`func_15144598`), `40490FDB 3F860A92` (`func_1514462C`), `40C90FDB` (`func_1514470C`, owned since round-34), `40C90FDB` (`func_15144B68`), `40490FDB 40C90FDB` (`func_15144C8C`), `45BB8000` (`func_15144CEC`), `3C8EFA35 38C90FDB` (`func_15145740`, round-45), `42652EE0 42652EE0` (`func_15145974`), `46985800 C6147000` (`func_1514672C`); the eleven words outside the two owned pools were extern reads until 2026-12-24. The zero word `0x800A56CC` after it is read by no code and is not placed |
-| game_BC510 | 0x0 | 0x18 | 0x8009DD04 | pool (func_1508F0D4) | `3F59999A BDCCCCCD 3C23D70A 3DCCCCCD 3CF5C28F 3CF5C28F` ([record](game_bc510_float_constants.md); round-32) |
-| game_BC510 | 0x18 | 0x8 | 0x8009DD20 | pool (func_15090630) | `BE4CCCCD 3E4CCCCD` (-0.2, 0.2; unchanged) |
-| game_BC510 | 0x20 | 0x18 | 0x8009DD28 | pool (func_1509093C) | `3CA3D70A 404CCCCD 3E4CCCCD 3E4CCCCD 3F19999A 3E4CCCCD` (0.02, 3.2, 0.2, 0.2, 0.6, 0.2; former externs `D_8009DD28`-`D_8009DD3C`; [record](game_bc510_float_constants.md); round-45) |
-| game_BC510 | 0x38 | 0xC | 0x8009DD40 | pool (func_150911F4) | `4081999A 4426C000 C4D08000` (4.05, 667.0, -1668.0; [record](game_bc510_float_constants.md); round-37) |
-| game_BC510 | 0x44 | 0xE4 | 0x8009DD4C | table, sites 0x310C / 0x3114 | 57 targets (func_150918EC cases 0x9..0x41; [record](game_bc510_float_constants.md); round-45) |
-| game_BC510 | 0x128 | 0x3C | 0x8009DE30 | table, sites 0x3750 / 0x3758 | 15 targets (func_150918EC cases 0x30..0x3E; [record](game_bc510_float_constants.md); round-45) |
-| game_BC510 | 0x164 | 0x10 | 0x8009DE6C | pool (func_150918EC) | `3C54FDF4 3FC7AE14 4059999A 40666666` (0.013, 1.56, 3.4, 3.6; former externs `D_8009DE6C`-`D_8009DE78`; round-45) |
-| game_BC510 | 0x174 | 0x18 | 0x8009DE7C | pool (func_15093B58) | `3C5D2F1A 3FAA1CAD 3CA5E354 3F5BA5E4 3F952F24 3C8EFA2E` ([record](game_bc510_float_constants.md); round-45) |
+| ground_effects_and_render_helpers | 0x0 | 0x18 | 0x800A5200 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
+| ground_effects_and_render_helpers | 0x18 | 0x1A4 | 0x800A5480 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
+| ground_effects_and_render_helpers | 0x414 | 0x8 | 0x800A5470 | pool (func_15142180) | `3DDD2F1B 3E51EB86` (0.108, 0.20500001); extern reads until 2026-12-24. The two zero words `0x800A5478` and `0x800A547C` after it, up to the tables at `0x800A5480`, are read by no code and are not placed |
+| ground_effects_and_render_helpers | 0x41C | 0x8 | 0x800A5624 | pool (func_15142A80, func_15142B44) | `3E2AAAAB 3E2AAAAB` (1/6, one word each); extern reads until 2026-12-24 |
+| ground_effects_and_render_helpers | 0x43C | 0x4 | 0x800A5644 | pool (func_151432BC) | `3F360B61` (0.7111111); extern read until 2026-12-24 |
+| ground_effects_and_render_helpers | 0x48C | 0x38 | 0x800A5694 | pool (func_15144598 to func_1514672C) | 14 words: `40490FDB` (`func_15144598`), `40490FDB 3F860A92` (`func_1514462C`), `40C90FDB` (`func_1514470C`, owned since round-34), `40C90FDB` (`func_15144B68`), `40490FDB 40C90FDB` (`func_15144C8C`), `45BB8000` (`func_15144CEC`), `3C8EFA35 38C90FDB` (`func_15145740`, round-45), `42652EE0 42652EE0` (`func_15145974`), `46985800 C6147000` (`func_1514672C`); the eleven words outside the two owned pools were extern reads until 2026-12-24. The zero word `0x800A56CC` after it is read by no code and is not placed |
+| hud_gauges_timer_and_radar | 0x0 | 0x18 | 0x8009DD04 | pool (func_1508F0D4) | `3F59999A BDCCCCCD 3C23D70A 3DCCCCCD 3CF5C28F 3CF5C28F` ([record](game_bc510_float_constants.md); round-32) |
+| hud_gauges_timer_and_radar | 0x18 | 0x8 | 0x8009DD20 | pool (func_15090630) | `BE4CCCCD 3E4CCCCD` (-0.2, 0.2; unchanged) |
+| hud_gauges_timer_and_radar | 0x20 | 0x18 | 0x8009DD28 | pool (func_1509093C) | `3CA3D70A 404CCCCD 3E4CCCCD 3E4CCCCD 3F19999A 3E4CCCCD` (0.02, 3.2, 0.2, 0.2, 0.6, 0.2; former externs `D_8009DD28`-`D_8009DD3C`; [record](game_bc510_float_constants.md); round-45) |
+| hud_gauges_timer_and_radar | 0x38 | 0xC | 0x8009DD40 | pool (func_150911F4) | `4081999A 4426C000 C4D08000` (4.05, 667.0, -1668.0; [record](game_bc510_float_constants.md); round-37) |
+| hud_gauges_timer_and_radar | 0x44 | 0xE4 | 0x8009DD4C | table, sites 0x310C / 0x3114 | 57 targets (func_150918EC cases 0x9..0x41; [record](game_bc510_float_constants.md); round-45) |
+| hud_gauges_timer_and_radar | 0x128 | 0x3C | 0x8009DE30 | table, sites 0x3750 / 0x3758 | 15 targets (func_150918EC cases 0x30..0x3E; [record](game_bc510_float_constants.md); round-45) |
+| hud_gauges_timer_and_radar | 0x164 | 0x10 | 0x8009DE6C | pool (func_150918EC) | `3C54FDF4 3FC7AE14 4059999A 40666666` (0.013, 1.56, 3.4, 3.6; former externs `D_8009DE6C`-`D_8009DE78`; round-45) |
+| hud_gauges_timer_and_radar | 0x174 | 0x18 | 0x8009DE7C | pool (func_15093B58) | `3C5D2F1A 3FAA1CAD 3CA5E354 3F5BA5E4 3F952F24 3C8EFA2E` ([record](game_bc510_float_constants.md); round-45) |
 | actor_spawning_and_shots | 0x0 | 0x4 | 0x8009CBE0 | pool (func_15081690) | `4B18967F` (9999999.0); extern read until 2026-12-24 |
 | actor_spawning_and_shots | 0x4 | 0x44 | 0x8009CBE4 | table, sites 0x850 / 0x858 | 17 targets (func_15081E78; [record](automation_jump_tables.md#func_15081e78-table-and-literal-in-game_aeb40); round-32) |
 | actor_spawning_and_shots | 0x48 | 0x4 | 0x8009CC28 | pool (func_15081E78) | `43360B61` (182.04445) |
@@ -237,8 +237,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | effects_sight | 0x144 | 0x48 | 0x800AAC38 | pool (func_151C71A0 to func_151C9198) | 18 words: `3CC9D9B5 3B49D9B5` (`func_151C71A0`), `40C90FDB 40C90FDB 3A83126F 3A83126F` (`func_151C756C`, round-33), `3DA3D70B 430E8000` (0.080000006, 142.5; `func_151C82D0`), the six words of `func_151C899C` (round-23) and three of `func_151C8FCC` (round-29) from `0x800AAC58`, then `3ECCCCCD` (0.4; `func_151C9198`, two uses, one word). The words at `0x800AAC38`, `0x800AAC3C`, `0x800AAC50`, `0x800AAC54` and `0x800AAC7C` were extern reads until 2026-12-24 |
 | effects_sight | 0x18C | 0xCC | 0x800AADBC | table, sites 0x2A84 / 0x2A8C | func_151C9BA0 cases 9..0x3B ([record](effects_sight_float_constant.md); round-23) |
 | effects_sight | 0x258 | 0x54 | 0x800AAE88 | pool (func_151C9F38 to func_151CC77C) | 21 words: `47C34F80` (99999.0; `func_151C9F38`), the four words of `func_151CA6A0` and three of `func_151CB110` from `0x800AAE8C` (round-37), `3ECCCCCD` (`func_151CB510`), `3F0147AE 40490FDB 3F2D0E57` (0.505, pi, 0.67600006; `func_151CB970`), `40C90FDC` (6.283186; `func_151CBBE0`), the six words of `func_151CBC60`, `func_151CC1D4` and `func_151CC524` from `0x800AAEBC`, then `3B360B61 3B360B61` (1/360, one word each; `func_151CC77C`). The words at `0x800AAE88`, `0x800AAEA8`-`0x800AAEB8`, `0x800AAED4` and `0x800AAED8` were extern reads until 2026-12-24. The zero word `0x800AAEDC` after it is read by no code and is not placed |
-| game_1E37D0 | 0x0 | 0x4 | 0x800AA470 | pool (func_151B6420) | `3EFCED92` (0.49400002; [record](game_1e37d0_float_constant.md)) |
-| game_1E37D0 | 0x4 | 0x4 | 0x800AA484 | pool (func_151B7998) | `4495C000` (1198.0; round-29) |
+| projectile_and_linked_trails | 0x0 | 0x4 | 0x800AA470 | pool (func_151B6420) | `3EFCED92` (0.49400002; [record](game_1e37d0_float_constant.md)) |
+| projectile_and_linked_trails | 0x4 | 0x4 | 0x800AA484 | pool (func_151B7998) | `4495C000` (1198.0; round-29) |
 | actor_draw_and_pose | 0x0 | 0x100 | 0x80096DF8 | table, sites 0x2068 / 0x2070 | unchanged (func_1502DB20) |
 | actor_draw_and_pose | 0x100 | 0x8 | 0x80096EF8 | literals | `3DCCCCCD 3DCCCCCD` = 0.1f, 0.1f (func_1502DF38, one word per assignment block; round-42) |
 | actor_draw_and_pose | 0x108 | 0x4 | 0x80096F00 | literal | `469C4000` = 20000.0f (func_1502E4C4; round-33) |
@@ -247,12 +247,12 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | actor_draw_and_pose | 0x140 | 0x8 | 0x80096F38 | literals | `40233333 3CC90FDB` = 2.55f, 0.024543693f (func_1502EC34; round-29) |
 | split_half_and_raptor_nest | 0x0 | 0xC | 0x800A08B0 | pool (func_150D13A0) | `3F7D70A4 3F7851EC 3F733333` (0.99, 0.97, 0.95); extern reads until 2026-12-24 |
 | split_half_and_raptor_nest | 0xC | 0x4 | 0x800A08C0 | pool (func_150D149C) | `3E7EDFA4` (0.2489); extern read until 2026-12-24. The zero word `0x800A08BC` between the two pools is read by no code and is not placed |
-| game_18A8F0 | 0x0 | 0x8 | 0x800A6520 | pool (func_1515F040, func_1515F0AC) | `46FFFE00 46FFFE00` (32767.0 twice; [record](game_second_batch_literals.md)); the unit's whole placement until 2026-12-24 |
-| game_18A8F0 | 0x8 | 0x8 | 0x800A6530 | pools (func_1515F850, func_1515FC60) | `3D916873` (0.071), `3C23D70A` (0.01); extern reads until 2026-12-24. The zero words `0x800A6528` and `0x800A652C` between the two ranges are read by no code and are not placed |
+| lights_and_zone_actions | 0x0 | 0x8 | 0x800A6520 | pool (func_1515F040, func_1515F0AC) | `46FFFE00 46FFFE00` (32767.0 twice; [record](game_second_batch_literals.md)); the unit's whole placement until 2026-12-24 |
+| lights_and_zone_actions | 0x8 | 0x8 | 0x800A6530 | pools (func_1515F850, func_1515FC60) | `3D916873` (0.071), `3C23D70A` (0.01); extern reads until 2026-12-24. The zero words `0x800A6528` and `0x800A652C` between the two ranges are read by no code and are not placed |
 | camera_overview | 0x0 | 0x8 | 0x800A3420 | pool (func_151219D0) | `461C4000 C61C4000` (10000.0, -10000.0; [record](game_14ee80_float_constants.md)); the unit's whole placement until 2026-12-24 |
 | camera_overview | 0x8 | 0x4 | 0x800A3430 | pool (func_15121C00) | `3C8EFA35` (0.017453292); extern read until 2026-12-24. The zero words `0x800A3428` and `0x800A342C` between the two ranges are read by no code and are not placed |
-| game_13F9D0 | 0x0 | 0x8 | 0x800A2F50 | pool (func_15112520) | `42652EE0 3DCCCCCD` (57.295776, 0.1; [record](game_13f9d0_float_constants.md)); the unit's whole placement until 2026-12-24 |
-| game_13F9D0 | 0x8 | 0x4 | 0x800A2F60 | pool (func_1511473C) | `43360B61` (182.04445); extern read until 2026-12-24. The zero words `0x800A2F58` and `0x800A2F5C` between the two ranges are read by no code and are not placed |
+| placed_object_update_and_draw | 0x0 | 0x8 | 0x800A2F50 | pool (func_15112520) | `42652EE0 3DCCCCCD` (57.295776, 0.1; [record](game_13f9d0_float_constants.md)); the unit's whole placement until 2026-12-24 |
+| placed_object_update_and_draw | 0x8 | 0x4 | 0x800A2F60 | pool (func_1511473C) | `43360B61` (182.04445); extern read until 2026-12-24. The zero words `0x800A2F58` and `0x800A2F5C` between the two ranges are read by no code and are not placed |
 | projection_footsteps_and_sparks | 0x0 | 0x4 | 0x80096560 | pool (func_15012370) | `469C4000` (20000.0); extern read until 2026-12-24 |
 | projection_footsteps_and_sparks | 0x4 | 0x4 | 0x80096570 | pool (func_150124A0) | `3F7851EC` (0.97; [record](game_3f820_float_constant.md)); the unit's whole placement until 2026-12-24. The zero words `0x80096564`..`0x8009656C` between the two ranges are read by no code and are not placed |
 
@@ -263,7 +263,7 @@ The [blood switch record](game_blood_jump_tables.md) describes those tables.
 The 0x204/0x5C split follows its 0x81 and 0x17 entry counts. Both tables
 keep their runtime addresses.
 
-- **game_83300:** The [existing constant record](game_83300_float_constants.md)
+- **actor_movement_combat_and_animation:** The [existing constant record](game_83300_float_constants.md)
   covers the first pool. The second pool comes from `initial = -10000.0f` and
   the 3.3f store in `func_1505F188`, loaded at text offsets 0x9368/0x936C and
   0x9380/0x9394. The words between the pools (0x800994E8..0x8009962B) belong
@@ -409,7 +409,7 @@ keep their runtime addresses.
   The object `.rodata` is 0x60 bytes: 0x5C of payload and 4 zero alignment
   bytes.
 
-- **game_16EE20:** `func_1514470C` case 1 multiplies two random values by
+- **ground_effects_and_render_helpers:** `func_1514470C` case 1 multiplies two random values by
   `6.2831855f`. The reference loads the word once (HI16/LO16 at unit text
   offsets 0x3068/0x306C) and uses it for both products. With
   `extern f32 D_800A56A0` the function scores CURRENT 80 (the constant and
@@ -418,7 +418,7 @@ keep their runtime addresses.
   object `.rodata` stays 0x2B0 bytes: 0x2A8 of payload and 8 zero alignment
   bytes. The neighbouring words 0x800A5694..0x800A569F and 0x800A56A4 are read
   by other members through externs and are not part of this range.
-- **game_16EE20 (round-45):** `func_15145740` loads two words once each:
+- **ground_effects_and_render_helpers (round-45):** `func_15145740` loads two words once each:
   0x800A56B4 (`3C8EFA35`, 0.017453292, degrees to radians for the pitch) at
   0x1514580C/0x15145824 and 0x800A56B8 (`38C90FDB`, 0.0000958738, 1/65536 turn
   to radians for the yaw) at 0x15145898/0x151458A0. As literals they follow the
@@ -427,12 +427,12 @@ keep their runtime addresses.
   alignment bytes. The earlier ranges keep their offsets. The words between the
   two pools (0x800A56A4..0x800A56B3) and the next ones (0x800A56BC onwards) are
   read by other members through externs and are not part of either range.
-- **game_64120:** `func_1503B708` fills six vectors with `-99999.0f`
+- **actor_look_targets:** `func_1503B708` fills six vectors with `-99999.0f`
   (one load, text offset of the pair inside the function at +0xC/+0x10). The
   [existing constant record](game_64120_float_constant.md) covers the first
   word. The words 0x8009864C..0x8009865F belonged to an unmatched function
   and kept their extern symbols until round-45 (below).
-- **game_64120 (round-33):** `func_15036F34` loads `1600000000.0f`
+- **actor_look_targets (round-33):** `func_15036F34` loads `1600000000.0f`
   (0x80098360), dispatches `lbu - 5` through the 177-entry table at
   0x80098364 (bound `sltiu 0xB1`, 13 instructions of local initialisation
   before its `beqz`), and returns `-99999.0f` from 0x80098628. It precedes
@@ -442,14 +442,14 @@ keep their runtime addresses.
   their extern symbols. The object `.rodata` is 0x2E0 bytes: 0x2D4 of payload
   and 0xC zero alignment bytes; the table carries 177 `R_MIPS_32` text
   relocations and the table site pair is at text offsets 0x370 / 0x378.
-- **game_64120 (round-34):** `func_150380C0` loads `-99999.0f` (0x8009863C,
+- **actor_look_targets (round-34):** `func_150380C0` loads `-99999.0f` (0x8009863C,
   early return), `1600000000.0f` (0x80098640, unlimited radius) and
   `-99999.0f` again (0x80098644, no-target return). It sits between
   `func_15036F34` and `func_15038468` in the file, so its pool takes object
   offset 0x2CC and the two later pools move to 0x2D8 and 0x2DC. The object
   `.rodata` stays 0x2E0 bytes, now all payload. The words
   0x8009862C..0x8009863B still belong to other members through externs.
-- **game_64120 (round-45):** `func_150379DC` loads `-99999.0f` (0x80098630,
+- **actor_look_targets (round-45):** `func_150379DC` loads `-99999.0f` (0x80098630,
   the default target), `1600000000.0f` (0x80098634, the starting best
   distance) and `250000.0f` (0x80098638, the node range, 500 squared).
   `func_15037880`, just before it in the file, already matched through an
@@ -459,7 +459,7 @@ keep their runtime addresses.
   0x3E8, 0x3F4 and 0x3F8. The object `.rodata` grows from 0x3F0 to 0x400
   bytes: 0x3FC of payload and 4 zero alignment bytes. The ranges
   0x80098628..0x8009864B are now contiguous.
-- **game_64120 (round-45, second):** `func_1503A830` dispatches the actor type
+- **actor_look_targets (round-45, second):** `func_1503A830` dispatches the actor type
   through the 31-entry table at 0x80098660 (types 0..0x1E; larger types use
   compares) and loads `45.0f / 127.0f` (0x800986DC), `30.0f / 127.0f`
   (0x800986E0), `-99999.0f` (0x800986E4) and `57.295776f` (0x800986E8). It sits
@@ -469,7 +469,7 @@ keep their runtime addresses.
   0x3CB8 / 0x3CC0. The object `.rodata` grows from 0x400 to 0x490 bytes: 0x488
   of payload and 8 zero alignment bytes. The ranges 0x80098660..0x800986EF are
   contiguous.
-- **game_64120 (round-45, third):** `func_15038620` loads `-99999.0f` twice
+- **actor_look_targets (round-45, third):** `func_15038620` loads `-99999.0f` twice
   (0x8009864C, the unset-target test, and 0x80098650, the unset-angle test),
   `0.7111111f` (0x80098654, the stored yaw byte), `-99999.0f` (0x80098658, the
   early-return reset) and `0.7111111f` again (0x8009865C). It sits between
@@ -844,7 +844,7 @@ byte.
   contiguous 0xCC payload and the unit returned to a single whole-object placement (see
   [record](game_cde80_float_constant.md)).
 
-- **game_197F20 (no longer split, round-45):** its `func_1516AA70` switch table and `0.33333334f` literal at
+- **text_boxes (no longer split, round-45):** its `func_1516AA70` switch table and `0.33333334f` literal at
   0x800A6CD8..0x800A6D5B and the `func_1516CC58`/`func_1516D0CC` pools at 0x800A6DBC..0x800A6DEB were separated by the
   24 words 0x800A6D5C..0x800A6DBB of `func_1516B6BC`. Once that function matched with its own literals, the object
   `.rodata` is one contiguous 0x114 payload, including the zero alignment word 0x800A6DC4 before the double `-90.0`, and
@@ -863,7 +863,7 @@ byte.
   contiguous 0x4C payload equal to ROM 0x800A7170-0x800A71BC, and the unit returned to a single whole-object
   placement, checked per object; no link has run on it yet (see [record](game_1a20a0_float_constants.md)).
 
-- **game_20B0D0 (no longer split, 2026-12-24):** its twelve ranges (the tables and strings at 0x800AB570, seven jump
+- **menu_and_match_flow (no longer split, 2026-12-24):** its twelve ranges (the tables and strings at 0x800AB570, seven jump
   tables and four pools) were contiguous in the ROM except for the three words 0x800ABA2C-0x800ABA38 (`3F5EB852
   358637BD 3C360B61`: 0.87, 0.000001, 0.011111111), which `func_151E4EE8` read through `extern` declarations.
   `func_151E4EE8` stands between `func_151E3344` (pool ending at 0x800ABA2C) and `func_151E565C` (table at
@@ -872,7 +872,7 @@ byte.
   resolved, no padding), and the unit returned to a single whole-object placement, checked per object; no link has
   run on it yet (see [record](game_20b0d0_jump_table.md)).
 
-- **game_64120 (no longer split, 2026-12-24):** its fourteen ranges (the tables at 0x80097D90, three jump tables and
+- **actor_look_targets (no longer split, 2026-12-24):** its fourteen ranges (the tables at 0x80097D90, three jump tables and
   ten pools) were contiguous in the ROM except for the word 0x80098250 (`C7C34F80`, -99999.0) between the tables and
   the `func_15036CE8` jump table, which `func_15036C70` read through an `extern`. `func_15036C70` is the unit's first
   function with a literal and the word's only reader (`lwc1` at 0x15036CA8). As a plain replacement of the `extern`
@@ -929,7 +929,7 @@ byte.
   0x100 bytes equal to ROM 0x800A34B0-0x800A35AF with no padding, and the unit returned to a single whole-object
   placement ([record](game_rodata_extern_float_literals.md)).
 
-- **game_83300 (no longer split, 2026-12-24):** its nine ranges (three tables at 0x80099420, seven literal pools and
+- **actor_movement_combat_and_animation (no longer split, 2026-12-24):** its nine ranges (three tables at 0x80099420, seven literal pools and
   the `func_1505E874` switch table at 0x80099540) were separated by 45 words that 20 functions read through extern
   symbols: 0x80099440-0x80099487, 0x800994A8-0x800994DB, 0x8009950C-0x8009953F and 0x80099690. All 45 are now
   literals of their functions. Forty-three were replaced in place without a change to any function's code;
@@ -998,7 +998,7 @@ byte.
   padding, read by no code, and are not placed. Checked per object (code with the literal pairs resolved at the
   two placements, and both pieces against the ROM); no link has run on it yet.
 
-- **game_18A8F0 (split, 2026-12-24):** the unit's two extern floats became literals: `0.071f` of
+- **lights_and_zone_actions (split, 2026-12-24):** the unit's two extern floats became literals: `0.071f` of
   `func_1515F850` (0x800A6530) and `0.01f` of `func_1515FC60` (0x800A6534). No other reference code names an
   address in 0x800A6528..0x800A653F and no function's code changed. The object's `.rodata` is four words in one
   run of 0x10 bytes: the two `32767.0f` of `func_1515F040` and `func_1515F0AC`, which the unit owned, and the two
@@ -1022,7 +1022,7 @@ byte.
   0x800A3428..0x800A342F and 0x800A3434..0x800A343F are alignment padding, read by no code, and are not placed.
   Checked per object; no link has run on it yet (see [record](game_14ee80_float_constants.md)).
 
-- **game_13F9D0 (split, 2026-12-24):** the unit's extern float became a literal: `182.04445f` of
+- **placed_object_update_and_draw (split, 2026-12-24):** the unit's extern float became a literal: `182.04445f` of
   `func_1511473C` (0x800A2F60). No other reference code names the word and the function's code is unchanged. The
   object's `.rodata` is three words in one run: the two of `func_15112520`, which the unit owned, and the new one.
   In the ROM eight zero bytes (0x800A2F58..0x800A2F5F) stand between the second and the third word and both runs

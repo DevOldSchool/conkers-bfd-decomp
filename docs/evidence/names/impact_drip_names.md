@@ -25,7 +25,7 @@ The [paired spray](../../../src/game/effects/liquids/mist_sprays.c) and
 The [drip emitter](../../../src/game/effects/liquids/impact_drip_trail.c) skips
 draws below 0.15, emits a trail below 0.25 after that and
 otherwise emits a drop. Its yaw and pitch terms use
-[the cosine table](../../../src/game/game_16EE20.c).
+[the cosine table](../../../src/game/effects/ground_effects_and_render_helpers.c).
 Subtracting a quarter turn gives the sine.
 
 | Was | Name | Evidence |

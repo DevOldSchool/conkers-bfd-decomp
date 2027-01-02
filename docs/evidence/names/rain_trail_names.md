@@ -8,7 +8,7 @@ Three paths make streaks and splashes in US GAME. They have
 different sources of motion. The [rain](../../../src/game/effects/scenery/rain.c)
 wraps individual drops around a centre in front of camera zero.
 A [line emitter](../../../src/game/effects/liquids/spray_emitter.c) chooses points
-between two endpoints. [Actor trails](../../../src/game/game_1B9210.c)
+between two endpoints. [Actor trails](../../../src/game/effects/trails/actor_trail_emitter.c)
 start at two points on the model box and turn with the actor.
 The last two paths use the [trail motion tables](../../../src/game/effects/trails/trail_motion.c).
 
@@ -21,13 +21,13 @@ locate the impact of a particular falling drop.
 ## Camera rain
 
 The [Windmill update](../../../src/game/effects/windmill_and_cutscene_effects.c) calls the
-controller for view zero. The [event dispatcher](../../../src/game/game_CA630.c)
+controller for view zero. The [event dispatcher](../../../src/game/events/event_effect.c)
 sets its mode. [Level callback 4](../../../src/game/levels/level_rain_and_timer.c)
 has the same call followed by a timer reset. The
 [level list](level_functions.md) records no scene for this slot.
 
 Compare the [texture records](../../../src/game/data/game_data_80090150.c)
-with the [upright sprite callbacks](../../../src/game/game_1944C0.c).
+with the [upright sprite callbacks](../../../src/game/effects/effect_dispatch_and_lifetime.c).
 The packet's texture and callback are at +0xA0 and +0xA2.
 Flag 1 hides a new drop until it wraps. Flag 2 removes it on a wrap.
 These flags are in the word at packet offset 0x80.
@@ -85,13 +85,13 @@ The next address is used as an end pointer here.
 
 ## Actor trails
 
-The [actor event command](../../../src/game/game_C4DC0.c)
+The [actor event command](../../../src/game/events/event_actor.c)
 uses subcommand 0x17 to choose between the
 [two list walks](../../../src/game/effects/trails/actor_trail_emitters.c). The destroy
 path assigns the owner before testing it. Passing an owner does
 not restrict removal to that actor.
 
-In [actor_update_model_box_points](../../../src/game/game_64120.c)
+In [actor_update_model_box_points](../../../src/game/actors/actor_look_targets.c)
 the first two matrix axes are scaled by half-width and height.
 Adding and subtracting the width vector gives the two triples at
 actor offsets 0x1AC and 0x1B2. The third axis supplies the direction

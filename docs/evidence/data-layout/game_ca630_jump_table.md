@@ -8,7 +8,7 @@ The C switch reaches full registered CURRENT (0) when the function returns
 `s32` and the null-object path of case 9 returns 0, reproducing the raw
 `move v0, zero` that only that path sets; the other cases return without a
 value. The earlier `void` candidate scored CURRENT (600). The generated
-`build/us/src/game/game_CA630.o` has a 160-byte `.rodata` section with forty
+`game_CA630.o` has a 160-byte `.rodata` section with forty
 `.text` word relocations and no alignment bytes. Relocated against
 `func_1509D780` at `0x1509D780`, unused codes select `1509D8EC`, the shared
 return. The 160 bytes equal the checksum-validated US game-data archive at

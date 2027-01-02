@@ -9,10 +9,10 @@
  * no zero bytes between.
  * Candidates: rotating_lights, which links first after red_flicker_and_rock_solid_camera, has no literals and reads the first table;
  * an object that holds rotating_lights with strobe_light_effect or ambient_color_cycle, which link after it without .rodata;
- * beam_fan, whose own table and literals follow; or an object of its own. zone_effect_setup and game_CA630
+ * beam_fan, whose own table and literals follow; or an object of its own. zone_effect_setup and event_effect
  * link far earlier and cannot own any of it.
  * rotating_lights reads gRotatingLightDirections. zone_effect_setup reads gRotatingLightColors.
- * game_CA630 reads gRotatingLightPresets.
+ * event_effect reads gRotatingLightPresets.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

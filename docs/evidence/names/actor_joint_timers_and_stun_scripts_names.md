@@ -32,7 +32,7 @@ and the existing declarations.
 
 ## Stun recovery
 
-In [the stun update](../../../src/game/game_83300.c) a nonzero
+In [the stun update](../../../src/game/actors/actor_movement_combat_and_animation.c) a nonzero
 `stunEndScriptKey` at +0x238 is copied into `pendingStunScriptKey` at
 +0x23A. The US load and store are at 0x1505883C and 0x1505884C.
 At 0x15056B20 actor_run_script_movement checks the pending key, looks up
@@ -44,4 +44,4 @@ The command that replaces an actor's script also clears the pending key.
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `func_150730A4` | `actor_event_time_first_joint` | The [event handler](../../../src/game/animation/actor_animation_events.c) selects mode 3 for the first joint and stores the event parameter as its tick count. The [command writer](../../../src/game/animation/model_joint_offsets.c) decrements that count only in mode 3. |
-| `func_150764C8` | `actor_script_set_stun_end_key` | The [script command](../../../src/game/game_A28B0.c) copies its first argument to Actor +0x238. [Event command 0x83](../../../src/game/game_C4DC0.c) writes the same byte. The stun update reads it when the stun count reaches zero. |
+| `func_150764C8` | `actor_script_set_stun_end_key` | The [script command](../../../src/game/actors/actor_script_commands.c) copies its first argument to Actor +0x238. [Event command 0x83](../../../src/game/events/event_actor.c) writes the same byte. The stun update reads it when the stun count reaches zero. |

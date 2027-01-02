@@ -9,7 +9,7 @@ These US names await review.
 In [camera_update_floor](../../../src/game/camera/camera_obstacle_scan.c) the value
 at actor offset 0x28 is height above ground. The camera uses a different
 measurement for the rope. It reads the height at extension offset 0x114
-or takes the first output of [actor_get_size](../../../src/game/game_A9820.c).
+or takes the first output of [actor_get_size](../../../src/game/actors/actor_size.c).
 The rope calculation adds 85% of that height to the adjusted focus Y.
 The extension's byte at 0x4E is the transport value. Both offsets agree
 with [ActorExtension](../../../include/types.h).

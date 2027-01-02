@@ -14,7 +14,7 @@ translation at 0x1A.
 
 ## Equipment and action selection
 
-[Script commands](../../../src/game/game_C4DC0.c) 0x6C and 0x6D
+[Script commands](../../../src/game/events/event_actor.c) 0x6C and 0x6D
 select equipment by action. The sound lists are also described in
 [the table evidence](../data-layout/game_rodata_tables.md).
 
@@ -51,8 +51,8 @@ stage after a player death. The view launcher uses the same 0x13C,
 
 ## Animation choice and timing
 
-The [player step](../../../src/game/game_79F10.c) supplies the
-heading, speed and tilt variables. The [animation update](../../../src/game/game_77BE0.c)
+The [player step](../../../src/game/players/player_movement_and_slopes.c) supplies the
+heading, speed and tilt variables. The [animation update](../../../src/game/actors/actor_and_player_updates.c)
 supplies the same blended speed in two argument slots. Its special
 movement helper uses one for rates and the other for thresholds.
 The drunk movement name follows the caller and observable stores.

@@ -216,7 +216,7 @@ Range SHA-1: `29cc4f14e59052a5a9fba2d76f6cecac7e156715`. Spans include preserved
 | `func_150FFD2C` | `0x58` |
 | `func_150FFD84` | `0x3fc` |
 
-### `src/game/game_13BB20.c`
+### `src/game/collision/ground_queries_and_spatial_tree.c`
 
 Range SHA-1: `6b02123d2472d34ad17442c6ca279559a75ff509`. Spans include preserved padding.
 

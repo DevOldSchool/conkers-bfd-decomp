@@ -657,7 +657,7 @@ Rules checked by `rules` on 245 procedures in eight units:
   types keeps the type an earlier procedure left at that address (38163 of
   38163 reused nodes). `nodes --poison 0 --poison 1` regenerates the unit with
   every new node typed Z or M and lists the functions whose code changes. In
-  game_1E37D0, two functions stop reloading a pointer local before each store
+  projectile_and_linked_trails, two functions stop reloading a pointer local before each store
   through it when the type is M. Earlier functions, asm-processor's dummies
   included, can therefore change a later function's reloads. None of the six
   deferred residuals studied depended on it.

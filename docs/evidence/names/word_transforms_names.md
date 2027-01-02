@@ -17,7 +17,7 @@ remains subject to a separate declaration review.
 | `func_15002FA0` | `level_xor_pi_word` | In [level_load_header](../../../src/game/levels/level_geometry.c) the same XOR applies to the address passed to the PI read and then to the returned word. |
 | `func_150A1040` | `zone_offset_pi_word` | The warp case of [zone_check_actor](../../../src/game/zones/zone_triggers.c) adds 0x400 to the address used for osPiRawReadIo and to the word it returns. |
 | `func_150C3D48` | `projectile_offset_pi_address` | In [projectile_emit_impact](../../../src/game/effects/cutscene_sprays_and_projectile_effects.c) the result of the addition is the first argument of the indirect PI read. The second argument points to the destination word. |
-| `func_151DDB94` | `menu_invert_dma_offset` | The [helper](../../../src/game/ui/options_and_menu_dma.c) complements all 32 bits. [menu_update_in_play](../../../src/game/game_20B0D0.c) uses the result as the device offset of a PI transfer. |
+| `func_151DDB94` | `menu_invert_dma_offset` | The [helper](../../../src/game/ui/options_and_menu_dma.c) complements all 32 bits. [menu_update_in_play](../../../src/game/ui/menu_and_match_flow.c) uses the result as the device offset of a PI transfer. |
 
 ## Arithmetic and control flow
 

@@ -303,7 +303,7 @@ void tumbling_strip_restore_view(s32 gdl, s32 effectType, s16 view) {
 /*
  * This unit's complete .data section, 0x8008CD90-0x8008CEA8 plus end-of-object padding to 0x8008CEB0:
  * the six vertices and display list tumbling_strip_draw draws, and the start display lists of its
- * entries in game_1944C0's table.
+ * entries in effect_dispatch_and_lifetime's table.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Vtx gTumblingStripVertices[] = {

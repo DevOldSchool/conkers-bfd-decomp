@@ -12,19 +12,19 @@ stage at 8 and object pointers at 0x0C. Selector values from 4
 upwards reverse the sign of the emission angles.
 
 [Timed event slot 56](../../../src/game/zones/impact_sparks_and_damage_stages.c) checks two
-different fields. For event 0x3F, [zone action 9](../../../src/game/game_18A8F0.c)
+different fields. For event 0x3F, [zone action 9](../../../src/game/rendering/lights_and_zone_actions.c)
 sends the zone pointer. On equality the stage timer runs down according
 to the number of actors with model 0x98, animation 0x1EB and byte
 0x222 clear. For 0x42 the receiver matches the selector instead.
 
 ## Forcing the final stage
 
-[Native effect 4, case 39](../../../src/game/game_CA630.c) passes a
+[Native effect 4, case 39](../../../src/game/events/event_effect.c) passes a
 byte to [the pair sender](../../../src/game/zones/damage_release_and_cutscene_gun.c). The four
 rows fill the gap between the ID grid and the next vector. The sender
 itself has no bounds test.
 
-[Object lookup](../../../src/game/game_13F9D0.c) returns a pointer to a
+[Object lookup](../../../src/game/placed_objects/placed_object_update_and_draw.c) returns a pointer to a
 [PlacedObject](../../../include/types.h). Offset 0x6E is `disabled`.
 The visibility pass skips objects with that byte set. The final stage
 sets it on objects 0 through 6 and clears it on object 7. The incremental

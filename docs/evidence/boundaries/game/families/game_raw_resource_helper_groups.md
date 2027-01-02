@@ -128,7 +128,7 @@ Range SHA-1: `b609c8f462b7ab04da343500aa286e286bce5503`. Spans include preserved
 | `func_1503DC3C` | `0xe0` |
 | `func_1503DD1C` | `0xb4` |
 
-### `src/game/game_AB760.c`
+### `src/game/actors/actor_expressions.c`
 
 Range SHA-1: `13e4841ff33e7424574966bdd59976252d5faa26`. Spans include preserved padding.
 

@@ -9,7 +9,7 @@ whitespace through the canonical finish transaction.
 | Function | Source | Span | Constant address | Bytes | Value |
 | --- | --- | ---: | --- | --- | --- |
 | func_151254F4 | src/game/camera/camera_camera.c | 160 | 0x800A352C | 3c8efa35 | 0.01745329238474369f |
-| func_1515F040 | src/game/game_18A8F0.c | 108 | 0x800A6520 | 46fffe00 | 32767.0f |
+| func_1515F040 | src/game/rendering/lights_and_zone_actions.c | 108 | 0x800A6520 | 46fffe00 | 32767.0f |
 
 Values were read using scripts/verify_game_rodata.py:rom_game_data(), which
 checks US ROM SHA-1 4cbadd3c4e0729dec46af64ad018050eada4f47a before decoding

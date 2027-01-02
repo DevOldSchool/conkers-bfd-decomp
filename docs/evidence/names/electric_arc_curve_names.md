@@ -44,7 +44,7 @@ caller's byte and straightens the curve controls. The
 surface creator sets the update index to 0 and the mode to
 2. The joint creator uses 1 and 3. Both event callbacks pass
 the owner pointer and its key four bytes later to
-[effect_follow_owner_event](../../../src/game/game_1944C0.c).
+[effect_follow_owner_event](../../../src/game/effects/effect_dispatch_and_lifetime.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |

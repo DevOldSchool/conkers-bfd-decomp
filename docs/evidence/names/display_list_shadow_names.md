@@ -6,7 +6,7 @@ These names describe the US code and await review.
 
 ## Display-list callbacks
 
-The [checker](../../../src/game/game_6D800.c) indexes
+The [checker](../../../src/game/rendering/display_list_checker.c) indexes
 `gDisplayListCheckCallbacks` with the first byte of a command. Both the
 range walk and the context dump use this table. Its 256 words at
 `0x800844B0` identify 56 distinct callbacks. All 56 bodies are empty.

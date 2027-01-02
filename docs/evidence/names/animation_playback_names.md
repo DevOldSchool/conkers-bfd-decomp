@@ -13,7 +13,7 @@ reader takes the pointer from it.
 
 ## The playback record
 
-[Starting a clip](../../../src/game/game_83300.c) uses the directory entry
+[Starting a clip](../../../src/game/actors/actor_movement_combat_and_animation.c) uses the directory entry
 at the selected route's descriptor index and the one after it. The
 first gives the descriptor ROM address and size. The second starts the
 stored frames. A zero frame ROM value marks a reset playback record.

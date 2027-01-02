@@ -24,7 +24,7 @@ it exceeds one, samples a point from the emitter shape with `func_151432BC` and 
 pairs (`150EC56C`/`150EC570` and `150EC574`/`150EC578`) address `0x800A1570` and `0x800A1574`, which hold `33C221ED`
 and `33D3F4E6` in the same ROM: the single-precision values of `9.04e-08f` and `9.87e-08f`. With extern symbols the
 candidate scored CURRENT 262; with the literals, and the `func_151432BC` prototype corrected to its definition in
-`game_16EE20.c` (`void *` shape and five pointer arguments, as `electric_danger_zones.c` and `ground_beam_emitter.c` already declare
+`ground_effects_and_render_helpers.c` (`void *` shape and five pointer arguments, as `electric_danger_zones.c` and `ground_beam_emitter.c` already declare
 it), the function is `CURRENT (0)`. It precedes `func_150EC6B0` in the unit, so its two words come first.
 
 The generated `game_1199D0.o` has 0x20 bytes of `.rodata`: the eight constants in load order with no alignment

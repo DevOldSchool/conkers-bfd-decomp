@@ -1,0 +1,235 @@
+#include "types.h"
+#include "globals.h"
+
+/*
+ * Reviewed source unit: src/game/actors/actor_size.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_helper_pairs.md
+ */
+
+void actor_get_size(Actor *, s16 *, s16 *, s16 *);
+
+void players_update_size(void) {
+    Actor *actor;
+    ActorExtension *nested;
+    s32 index;
+
+    actor = gActors;
+    index = 0;
+    if (gPlayerCountWithBots > 0) {
+        do {
+            nested = actor->extension;
+            if (nested != 0) {
+                actor_get_size(actor, &nested->height, &nested->width,
+                              &nested->depth);
+            }
+            index++;
+            actor++;
+        } while (index < gPlayerCountWithBots);
+    }
+}
+
+void math_wrap_degrees_in_place(f32 *);
+void collision_set_box_size(f32, f32, f32);
+
+/*
+ * Writes an actor's height, width and depth, chosen by actor kind, to the outputs that are not NULL.
+ *
+ * MATCH-PENDING, not a natural match: the block marked "Deleted section" below is a placeholder. The notes in the body keep
+ * this function pending in the rule checker. The rest of the code follows the ROM.
+ */
+void actor_get_size(Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) {
+    f32 height;
+    f32 width;
+    f32 depth;
+    s32 scale;
+    // RULE-EXCEPTION: placeholder locals (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM frame is 0xA0 bytes.
+    // Only 0x64($sp) in 0x20-0x97($sp) is touched. The names and layout of the locals in the deleted section
+    // are a guess. Only that section uses corner (without its 12 words 1892).
+    s32 debug;
+    s32 n;
+    s32 m;
+    f32 x;
+    f32 y;
+    s32 interaction;
+    s32 carried;
+    f32 xzScale;
+    f32 s;
+    f32 t;
+    f32 unused;
+    s32 i;
+    f32 corner[4][3];
+    ActorExtension *nested;
+
+    scale = TRUE;
+    debug = 0;
+    // RULE-EXCEPTION: write-only local (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM stores 0.0f to 0x64($sp) at 0x1507C404
+    // and never reads it; what the local was for is not known; without it 830.
+    unused = 0.0f;
+    interaction = actor->interaction_state;
+    if (interaction == 0) {
+        width = depth = 60.0f;
+        height = 180.0f;
+    } else if (interaction == 0x2D) {
+        height = actor->camera->unk_960;
+        width = depth = actor->camera->unk_95C;
+    } else if (interaction == 4) {
+        height = actor->collisionHalfHeight * 6.0f;
+        width = depth = actor->collisionRadius * 3.0f;
+    } else if (interaction == 0x2C) {
+        width = depth = 80.0f;
+        height = 160.0f;
+    } else if (actor->drawType == 5) {
+        height = actor->collisionHalfHeight * 2.0f;
+        width = depth = actor->collisionRadius;
+    } else {
+        switch (actor->id) {
+        case 0x0:
+        case 0x1:
+        case 0x2:
+        case 0x3:
+        case 0x4:
+        case 0x3B:
+        case 0x75:
+        case 0x80:
+        case 0x82:
+        case 0x88:
+        case 0x90:
+        case 0x96:
+        case 0x98:
+        case 0x9C:
+        case 0x9D:
+        case 0x9F:
+        case 0xA0:
+        case 0xB0:
+        case 0xB1:
+        case 0xB2:
+        case 0xB4:
+            nested = actor->extension;
+            if (nested != NULL && nested->duckTilt != 0) {
+                width = depth = 60.0f;
+                height = 80.0f;
+            } else if (nested != NULL && nested->environmentSuit != 0) {
+                width = depth = 70.0f;
+                height = 300.0f;
+            } else if (actor->in_water != 0) {
+                height = 180.0f;
+                width = 90.0f;
+                depth = 90.0f;
+            } else {
+                depth = width = 60.0f;
+                height = 180.0f;
+                if (nested != NULL) {
+                    if ((actor->camera != NULL && actor->camera->aiming != 0) || nested->firstPersonView != 0 ||
+                        nested->strafing != 0) {
+                        width *= 2.0f;
+                        depth *= 2.0f;
+                    }
+                    height += (u32)nested->extraHeight;
+                }
+            }
+            if (nested != NULL && (nested->transport & 0xF) == 1 && nested->transportSurface == 0 &&
+                actor->xz_velocity < 40.0f) {
+                width = depth = 110.0f;
+                height = 500.0f;
+            }
+            break;
+        case 0x25:
+        case 0x2E:
+            height = 70.0f;
+            width = 90.0f;
+            depth = 90.0f;
+            break;
+        case 0x36:
+            height = 257.0f;
+            width = 90.0f;
+            depth = 90.0f;
+            break;
+        case 0x9A:
+            height = 60.0f;
+            width = depth = 45.0f;
+            scale = FALSE;
+            break;
+        case 0xAC:
+            width = depth = 30.0f;
+            height = 90.0f;
+            scale = FALSE;
+            break;
+        case 0x89:
+        case 0xBA:
+            height = 60.0f;
+            width = depth = 30.0f;
+            scale = FALSE;
+            break;
+        case 0x53:
+            if (gMultiplayer != 0) {
+                width = depth = 150.0f;
+                height = 300.0f;
+            } else {
+                height = 250.0f;
+                width = 90.0f;
+                depth = 90.0f;
+            }
+            break;
+        default:
+            scale = FALSE;
+            height = actor->collisionHalfHeight * 2.0f;
+            width = depth = actor->collisionRadius;
+            break;
+        }
+        carried = actor->carriedActor;
+        if (carried > 100 && gActors[carried - 100].id == 0x13) {
+            depth += 120.0f * actor->xz_scale;
+            height += 100.0f * actor->y_scale;
+        }
+        if (scale) {
+            height *= actor->y_scale;
+            xzScale = actor->xz_scale;
+            width *= xzScale;
+            depth *= xzScale;
+        }
+    }
+    // Deleted section.
+    // RULE-EXCEPTION: compiler-deleted section (maintainer ruling 2026-12-22, MATCH-PENDING): debug is always 0, so the compiler
+    // removes everything from here to the heightOut test, and the ROM has no instruction from it. Its contents are placeholders
+    // that the ROM does not determine: the tests, the loop, the arithmetic and the two callees are guesses, and other contents
+    // give the same bytes. It also reads m, n, s, t, x and y before they are set, which never runs.
+    // What the ROM does show is that some deleted code containing a call was here: $ra is saved (0x1507C3E4), $f20 is saved
+    // (0x1507C3E8) and $a1-$a3 are stored to their home slots (0x1507C3EC-0x1507C3F4) although the function calls nothing, and
+    // 0x1507C85C branches to the instruction right after its delay slot. Without the section 10244; without either of the first
+    // two tests 535.
+    if (debug == 1) {
+        m = 0;
+    } else if (debug == 2) {
+        m++;
+    }
+    if (debug == 1) {
+        n = m;
+    } else if (debug == 2) {
+        n = 0;
+    }
+    if (debug) {
+        if (n) {
+            math_wrap_degrees_in_place(&unused);
+            corner[0][0] = s;
+            collision_set_box_size(s, t, y);
+        }
+        i = 0;
+        do {
+            y = unused + 1.0f;
+            if (x > y) {
+                collision_set_box_size(unused + x, y * 90.0f + x, 0.0f);
+            }
+            i++;
+        } while (i < 4);
+    }
+    // End of the deleted section.
+    if (heightOut != NULL) {
+        *heightOut = height;
+    }
+    if (widthOut != NULL) {
+        *widthOut = width;
+    }
+    if (depthOut != NULL) {
+        *depthOut = depth;
+    }
+}

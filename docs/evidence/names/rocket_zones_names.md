@@ -78,7 +78,7 @@ from the preceding unit. Event 0x22 destroys matching
 
 ## Scripted explosion
 
-[Native effect dispatch](../../../src/game/game_CA630.c) identifies the
+[Native effect dispatch](../../../src/game/events/event_effect.c) identifies the
 fixed-position explosion in tank_factory_shot_tests. The trigger alone does
 not identify its scenery or establish that a rocket causes it.
 

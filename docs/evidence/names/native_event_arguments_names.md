@@ -37,7 +37,7 @@ The movement call instead reads the whole word at 0xC.
 - Class 10 passes the [music command](../../../src/game/events/event_music.c)
   up to three more words. The last is optional for channel volume and
   marker jumps. A five-word argument count supplies it.
-- Class 14 [effect commands](../../../src/game/game_CA630.c) use word 2
+- Class 14 [effect commands](../../../src/game/events/event_effect.c) use word 2
   for the preset or index. Request 0x1D with command 5 converts word 3 to
   a float and packs the index and three color bytes after it. The flame
   jet stop path uses the low twelve bits of word 1 as a spawn index.

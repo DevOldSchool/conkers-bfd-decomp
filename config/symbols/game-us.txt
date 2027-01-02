@@ -443,8 +443,8 @@ gJointHandlerPairs49 = 0x80097C64; // size:0x5
 gJointHandlerPairs50 = 0x80097C6C; // size:0x3
 gJointHandlerPairs51 = 0x80097C70; // size:0x3
 
-// game_1A89B0's ground sprite creators, GroundSpriteCreator[6]
-// (src/game/game_1A89B0.c). ground_sprites_build_visible of that unit also addresses the
+// ground_sprite_rendering's ground sprite creators, GroundSpriteCreator[6]
+// (src/game/effects/ground/ground_sprite_rendering.c). ground_sprites_build_visible of that unit also addresses the
 // update member of the first one directly; without the size the reference
 // splits the table there.
 gGroundSpriteMethods = 0x8008CEB8; // size:0x48
@@ -512,7 +512,7 @@ gUnusedChestnutTexture = 0x800903A0; // size:0xC
 // 0x8009A020 inside it (as D_8009A220 - 0x200, see config/relocs/game-us.txt),
 // and without a size the disassembly cuts the table there.
 jtbl_80099F68 = 0x80099F68; // type:jtbl size:0x12C
-// actor_death_and_projectiles's second switch table. game_83300's code builds the address
+// actor_death_and_projectiles's second switch table. actor_movement_combat_and_animation's code builds the address
 // 0x800993F8, its last word (the base of gModel92AnimationDurations for an index that starts
 // at 20), and without a size the disassembly cuts the table there.
 jtbl_800993C0 = 0x800993C0; // type:jtbl size:0x3C
@@ -556,7 +556,7 @@ gStartingHealth = 0x8008726C; // size:0x1
 gViewCountsByPlayerState = 0x80087280; // size:0x8
 gTaskNameUnsetText = 0x80087414; // size:0x14
 
-// game_16EE20.c keeps twelve bytes between the handlers and palettes.
+// ground_effects_and_render_helpers.c keeps twelve bytes between the handlers and palettes.
 // The palettes end four bytes before the end of the section.
 // Evidence: docs/evidence/names/empty_entries_and_reset_state.md
 gActorGroundEffectHandlers = 0x8008A0B4; // size:0xA0
@@ -4352,7 +4352,7 @@ actor_impact_white_sparks = 0x150F85A0; // type:func
 actor_impact_hit_from_side = 0x15195528; // type:func
 actor_impact_bite_blood = 0x15195650; // type:func
 
-// Display-list checker: game_6D800.c, gDisplayListCheckCallbacks and PR/gbi.h (F3DEX2).
+// Display-list checker: display_list_checker.c, gDisplayListCheckCallbacks and PR/gbi.h (F3DEX2).
 // Evidence: docs/evidence/names/display_list_shadow_names.md
 display_list_handle_noop = 0x1504092C; // type:func
 display_list_handle_vtx = 0x150407A0; // type:func

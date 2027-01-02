@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The thirteen rules in [the menu source](../../../src/game/game_20B0D0.c) each occupy ten bytes. The first halfword supplies a HUD label and the second the level passed to level_request_change. The signed settings index selects saved settings, option masks and match flags. The appearance byte initializes player appearances before team overrides.
+The thirteen rules in [the menu source](../../../src/game/ui/menu_and_match_flow.c) each occupy ten bytes. The first halfword supplies a HUD label and the second the level passed to level_request_change. The signed settings index selects saved settings, option masks and match flags. The appearance byte initializes player appearances before team overrides.
 
 ## Teams and character selection
 

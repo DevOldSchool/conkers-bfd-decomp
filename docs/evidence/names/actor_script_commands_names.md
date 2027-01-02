@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [script dispatcher](../../../src/game/game_A28B0.c) reads the cursor
+The [script dispatcher](../../../src/game/actors/actor_script_commands.c) reads the cursor
 at offset 0x218 as a byte pointer. The [actor](../../../include/types.h)
 uses an `ActorScriptCommand` pointer at the same offset. They advance
 through the same script in different units.
@@ -19,7 +19,7 @@ through the same script in different units.
   label. It advances past the matched byte and backs up by one command
   to account for the dispatcher's final increment.
 
-The [script lookup](../../../src/game/game_A28B0.c) returns the bytecode
+The [script lookup](../../../src/game/actors/actor_script_commands.c) returns the bytecode
 pointer from a keyed route entry. Its fallback table has the same
 stride. The script timer at 0x21C and key at 0x232 follow the cursor
 in both actor views.

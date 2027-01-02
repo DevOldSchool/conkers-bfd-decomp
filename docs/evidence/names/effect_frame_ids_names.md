@@ -7,7 +7,7 @@ These US names await review.
 Each name identifies a use of the frame IDs in
 [gTextureSources](../../../src/game/data/game_data_80090150.c).
 The source number is the index of a 12-byte record.
-[render_load_texture](../../../src/game/game_16EE20.c) looks up
+[render_load_texture](../../../src/game/effects/ground_effects_and_render_helpers.c) looks up
 a cache key using the high 16 bits of the frame. It passes
 the frame shifted by eight to
 [texture_source_load_with_offset](../../../src/game/rendering/sprite_drawing.c).
@@ -16,7 +16,7 @@ The ordinary texture_source_load path supplies the frame
 directly to the resolver.
 
 The last argument reaches the minimum user count in
-[flat_asset_load](../../../src/game/game_139FC0.c).
+[flat_asset_load](../../../src/game/system/flat_asset_cache_and_tint.c).
 Some levels and multiplayer force that argument to three.
 The owner check is separate. The store at 0x15142FA4
 writes back the old owner key.
@@ -25,9 +25,9 @@ writes back the old owner key.
 
 Follow the packet through
 [sprite drawing](../../../src/game/effects/sprite_effects.c) or
-[screen drawing](../../../src/game/game_182140.c).
+[screen drawing](../../../src/game/effects/screen/screen_effects.c).
 Two other index spaces matter here. Upright sprite vertices
-use [gEffectTextureSources](../../../src/game/game_1944C0.c).
+use [gEffectTextureSources](../../../src/game/effects/effect_dispatch_and_lifetime.c).
 The [motion trail](../../../src/game/effects/trails/trail_motion.c) uses
 gTrailMotionTextureIds through mode 2. Equal numbers on
 those paths do not identify these frames.

@@ -31,7 +31,7 @@ Shrinking backs up the head and fails below three points.
 ## Color and geometry fields
 
 Follow the packet through colored_trail_draw into
-[the two color helpers](../../../src/game/game_16EE20.c).
+[the two color helpers](../../../src/game/effects/ground_effects_and_render_helpers.c).
 Offsets 0x17 through 0x1A supply the second RGB and alpha.
 The next four supply the first RGB and its color alpha.
 Offset 0x1F is intensity. Bytes 0x15 and 0x16 are the

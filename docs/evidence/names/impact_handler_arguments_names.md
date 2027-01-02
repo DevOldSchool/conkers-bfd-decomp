@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[actor_apply_hit](../../../src/game/game_83300.c) passes the attacker,
+[actor_apply_hit](../../../src/game/actors/actor_movement_combat_and_animation.c) passes the attacker,
 victim and address of its action byte to the selected handler.
 `actor_receive_attack` uses the same actor order and supplies a local
 output buffer. [gActorImpactCallbacks](../../../src/game/animation/actor_animation_events.c)

@@ -4,7 +4,7 @@
 
 These US names await review. The [draw preparation](../../../src/game/actors/actor_draw_and_pose.c)
 orders actors by parent depth before updating riders and saving the
-matrices they use next frame. The [look routines](../../../src/game/game_64120.c)
+matrices they use next frame. The [look routines](../../../src/game/actors/actor_look_targets.c)
 work on those joint transforms before fixed-point conversion.
 
 ## How to follow a look target
@@ -67,7 +67,7 @@ here.
 | `D_800C3FE0` | `gActorLookYaw` | Saved yaw passed from the joint update to the tile offset calculation. |
 | `D_800C3FE4` | `gActorLookPitch` | Saved pitch passed with yaw. |
 | `D_800C3FE8` | `gActorLookTarget` | Three coordinates written by the target selectors and read by the joint and tile updates. The unit defines this 12-byte block. |
-| `D_800C3FF4` | `gActorLookScriptPoint` | Command 0x77 in game_C4DC0.c writes three halfwords. Look mode 2 converts each to a float. |
+| `D_800C3FF4` | `gActorLookScriptPoint` | Command 0x77 in event_actor.c writes three halfwords. Look mode 2 converts each to a float. |
 | `D_800C3FFA` | `gActorLookSlot` | Reset before building actor matrices, advanced by joint callbacks and used to index the motion joint table. |
 | `D_800CC5E8` | `gActorCameraField` | Existing alias at gActors plus 0x318. The default clamp advances 0x32C bytes per actor to read its camera. |
 | `D_80084404` | `gActorLookMotionJoints` | The motion callback adds the selected byte to the actor’s joint matrix pointer. |

@@ -8,7 +8,7 @@ says what it does; the name shortens that comment.
 
 | Was | Name | Why |
 | --- | --- | --- |
-| `func_10003C40` | `memory_alloc` | allocates a tagged heap block; main still calls it `func_80003C40` ([why](README.md#recorded-but-not-applied)) |
+| `func_10003C40` | `memory_alloc` | Allocates a tagged heap block. [Main and GAME](README.md#main-and-game-allocator-addresses) share the name at their respective addresses. |
 | `func_10004074` | `memory_free` | the same function by the address GAME calls it by; main's name |
 | `func_100043B4` | `memory_set_tag` | the same function by the address GAME calls it by; main's name |
 | `func_10004514` | `rom_read` | the same function by the address GAME calls it by; main's name |

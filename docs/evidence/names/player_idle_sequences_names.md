@@ -37,7 +37,7 @@ below 33.
 
 Follow the request byte from
 [setup](../../../src/game/players/respawn_points_and_idle_reset.c) and
-[command 0x69](../../../src/game/game_C4DC0.c).
+[command 0x69](../../../src/game/events/event_actor.c).
 The look check adds a candidate in phase 2 once its count reaches
 four. It compares squared distance strictly against 1,000,000.
 

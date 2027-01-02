@@ -18,8 +18,8 @@
  * count; view_render_setup stores the first, game_main_loop and hud_layouts_and_ring_buffer the second);
  * gViewLayoutBaseScaleX by view_render_setup (view_layout). Of the tables no code reads an
  * entry: actor_draw_and_pose (actor_draw_model), actor_attachments
- * (attachment_draw), actor_reflections (attachment_draw_reflections), game_BC510 (air_gauge_draw),
- * game_13F9D0 (placed_object_draw), model_effects (model_effect_draw), model_animation_effects
+ * (attachment_draw), actor_reflections (attachment_draw_reflections), hud_gauges_timer_and_radar (air_gauge_draw),
+ * placed_object_update_and_draw (placed_object_draw), model_effects (model_effect_draw), model_animation_effects
  * (animated_model_effect_draw) and money_display (animated_model_bind_texture_pair) load a table's address into
  * segment 8 for the model display lists.
  * Evidence: docs/evidence/data-layout/game_data_files.md

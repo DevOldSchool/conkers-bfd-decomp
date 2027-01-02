@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [class table](../../../src/game/game_1944C0.c)
+The [class table](../../../src/game/effects/effect_dispatch_and_lifetime.c)
 uses different records for the CPU pixel filters and the
 color pulse. The first class has no ordinary draw callback.
 The [framebuffer walker](../../../src/game/effects/colourframebuffer.c)

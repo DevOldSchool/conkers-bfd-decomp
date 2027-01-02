@@ -85,7 +85,7 @@ Range SHA-1: `c32630459f0a3d1cfb574a5860f4b6eb2ff22328`. Spans include padding.
 | `func_15172D80` | `0xfc` |
 | `func_15172E7C` | `0xf4` |
 
-### `src/game/game_1A0790.c`
+### `src/game/rendering/level_fog.c`
 
 Range SHA-1: `932775ccca76f04d9af9bfa3512ff98695e0fd2a`. Spans include padding.
 

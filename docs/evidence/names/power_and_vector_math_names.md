@@ -15,7 +15,7 @@ The two names describe the calculations in the US code. Neither name
 implies all the special cases of a standard library implementation.
 In particular the logarithm helper returns zero for zero.
 
-The [coordinate conversions](../../../src/game/game_16EE20.c)
+The [coordinate conversions](../../../src/game/effects/ground_effects_and_render_helpers.c)
 use radians with the sine and cosine library functions. The XY
 version takes one turn in 256 steps and shifts by a quarter turn
 to obtain sine from the cosine table. The yaw and pitch outputs
@@ -26,7 +26,7 @@ The [matrix decomposition](../../../src/game/actors/detached_parts.c) writes
 the translation, the angles in degrees and then the signed row
 lengths. The [rigid inverse](../../../src/game/math/vector_math.c) uses
 the translation and rotations. It receives all three scales in
-separate slots. The [heading helper](../../../src/game/game_83300.c)
+separate slots. The [heading helper](../../../src/game/actors/actor_movement_combat_and_animation.c)
 uses the low 16 bits for one turn. Its offset outputs are X, Z, Y
 in the order used by the [carrier](../../../src/game/actors/actor_special_movement.c).
 

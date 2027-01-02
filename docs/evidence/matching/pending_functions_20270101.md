@@ -2,7 +2,7 @@
 
 ## Matrix command in func_15040A78
 
-The [US walker](../../../src/game/game_6D800.c) dispatches commands inside
+The [US walker](../../../src/game/rendering/display_list_checker.c) dispatches commands inside
 a selected range. ECTS tests the same range flag in the matrix case.
 The [earlier comparison](pending_functions_20261226.md#the-matrix-case-in-func_15040a78)
 identifies the flag, its writes and the switch entries in all three builds.
@@ -55,7 +55,7 @@ matrix loads.
 ## Deferred decode in func_1510D0EC
 
 ECTS has the producer for the two-word `FlatAssetPendingDecode` record
-that the [US release scan](../../../src/game/game_139FC0.c) still reads.
+that the [US release scan](../../../src/game/system/flat_asset_cache_and_tint.c) still reads.
 The ECTS loader at `0x150FF4D4` distinguishes a request for state 0x3F
 from an ordinary load. The result of the comparison at `0x150FF578`
 goes to `sp+0x30`. It is both the final argument to the ROM read
@@ -88,7 +88,7 @@ supported. The US test on the workspace is still unexplained.
 
 ## Swim camera yaw in func_15122440
 
-The [US swim camera](../../../src/game/game_14F8F0.c) always uses the
+The [US swim camera](../../../src/game/camera/camera_swim_and_follow.c) always uses the
 current yaw. The [ruling](../../code-rules.md#ruling-of-2027-01-01)
 accepts both branches from ECTS with a leading `1 ||`. The constant
 short-circuits all three tests. A plain `if (1)` with the same update
@@ -151,7 +151,7 @@ agree. The remaining three words in the indexed span are zero padding.
 
 ## Texture wrap in func_1519FE6C
 
-The [wake](../../../src/game/game_1CC440.c) and
+The [wake](../../../src/game/effects/trails/wake_trails.c) and
 [missile smoke](../../../src/game/weapons/missile_smoke_and_exhaust.c)
 renderers walk backward around a ring of points. Both draw a row, save
 the old index, step to the previous point with wraparound and check
@@ -190,7 +190,7 @@ no vertex duplication or 0x4000 adjustment.
 
 ## Effect selection in func_150379DC
 
-The [selector](../../../src/game/game_64120.c) distinguishes an actor
+The [selector](../../../src/game/actors/actor_look_targets.c) distinguishes an actor
 (state 1), a level point (2) and an effect (3). After a successful
 effect test it sets `$s7` to 3. That also supersedes any earlier
 selection. The last two comparisons still test only 1 and 2.
@@ -237,7 +237,7 @@ effect selection. No surviving instruction tests that value here.
 
 ## Previous path direction in func_15077508
 
-In the [node chooser](../../../src/game/game_A28B0.c), the US shift
+In the [node chooser](../../../src/game/actors/actor_script_commands.c), the US shift
 at `0x15077664` uses `$t9`. The previous-node byte is loaded at
 `0x15077674` and compared with 0xFF at `0x15077684`. After the delay
 slot both paths reach the same instruction. The next new temporary
@@ -278,7 +278,7 @@ at `0x151155FC` and tests it after accepting a surface at
 `0x15100F6C` and `0x15101134`. This is separate from choosing the
 highest candidate.
 
-In [US](../../../src/game/game_13BB20.c) the height ranking changed.
+In [US](../../../src/game/collision/ground_queries_and_spatial_tree.c) the height ranking changed.
 Keeping just the old flag update after the normal check, using
 `height < referenceY + margin`, gives `referenceY` the right register
 but loses the shared margin load at `0x1510EEDC` (probe 1023).
@@ -288,7 +288,7 @@ comparison establishes the deleted gap test. Keep it pending.
 
 ## Heading update in func_1504BE2C
 
-The [movement routine](../../../src/game/game_77BE0.c) reads a cycle byte
+The [movement routine](../../../src/game/actors/actor_and_player_updates.c) reads a cycle byte
 at extension offset 0x0B, multiplies it by 2π/256 and calls `math_sin`.
 US writes the current heading to the angle at 0x10 on the path through
 `0x1504BF20`. After the call it advances the cycle by two. The returned
@@ -302,12 +302,12 @@ of the sine call, has no matching load.
 | Debug | `0x1504C9B8` | `0x1504CAB8` | `0x1504E4E0` | `0x1504E514` |
 | ECTS | `0x15048D74` | `0x15048E74` | `0x1504B290` | `0x1504B2C4` |
 
-In all three builds, the [caller's bitten path](../../../src/game/game_79F10.c)
+In all three builds, the [caller's bitten path](../../../src/game/players/player_movement_and_slopes.c)
 uses a different phase source, the low byte of 12 times the update
 counter. It calls the same sine routine with the same radians per step,
 multiplies the result by 10240, increments the cycle byte by 16 and
 writes a truncated swing to the angle halfword. In
-[`actor_move`](../../../src/game/game_83300.c), `0x15059CEC` skips the
+[`actor_move`](../../../src/game/actors/actor_movement_combat_and_animation.c), `0x15059CEC` skips the
 addition when the bitten timer is nonpositive. The load, addition and
 halfword stores at `0x15059CF4` through `0x15059D04` apply the swing.
 
@@ -324,7 +324,7 @@ drunk amplitude, the write or the way the update was disabled.
 
 ## Edge index in func_151700D8
 
-The [square emitter](../../../src/game/game_19A8B0.c) walks four edges,
+The [square emitter](../../../src/game/effects/particles/particle_emitters_and_sprites.c) walks four edges,
 emitting one particle per inner iteration. The loop reloads the edge
 index into `$a1` and stores it back unchanged. Only four floating-point
 instructions separate the load from the store. Later, `mfc1` overwrites
@@ -361,7 +361,7 @@ accepts the existing `if (i)` on this evidence.
 
 ## EEPROM results in func_1500707C
 
-The [erase operation](../../../src/game/game_33990.c) writes blocks
+The [erase operation](../../../src/game/system/save_slots_and_settings.c) writes blocks
 `4 + 16*i` and `5 + 16*i` unconditionally on a slot match.
 `0x1500711C` copies the first result into `$s1`. The only other references
 to that register in the function save and restore it. The
@@ -395,7 +395,7 @@ handling. None of these variants is a source clearance.
 
 ## Size calculation in func_1507C3E0
 
-The [actor size routine](../../../src/game/game_A9820.c) preserves
+The [actor size routine](../../../src/game/actors/actor_size.c) preserves
 the return address and saves all three output pointers across a region
 with no surviving call. In each build an unconditional branch has
 the instruction immediately after its delay slot as its destination.

@@ -40,7 +40,7 @@ void shot_impacts_update_camera_center(void) {
     gCameraShotImpactCenter[2] = z;
     gCameraShotImpactCenter[1] = y;
 }
-/* Call context: material_get_kind: matched US definition in src/game/game_13BB20.c */
+/* Call context: material_get_kind: matched US definition in src/game/collision/ground_queries_and_spatial_tree.c */
 s32 material_get_kind(s32);
 
 void shot_impact_create(f32, f32, f32, s32, s32, s32, s32); /* extern */

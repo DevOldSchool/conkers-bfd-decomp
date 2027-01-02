@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The screen effect code](../../../src/game/game_182140.c)
+[The screen effect code](../../../src/game/effects/screen/screen_effects.c)
 copies a 0x58-byte packet to offset 0x10 and stores the update
 selector immediately after it. The low nibble selects the update.
 A zero selector skips the call. The event table instead uses

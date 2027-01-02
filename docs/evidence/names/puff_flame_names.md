@@ -31,7 +31,7 @@ in the table, without assuming the cast establishes the call ABI.
 
 [Ground puffs](../../../src/game/effects/ground/actor_ground_puff.c) use a different
 update and read two whole words at +0x14 and +0x18. The
-[moving draw](../../../src/game/game_1944C0.c) compares source
+[moving draw](../../../src/game/effects/effect_dispatch_and_lifetime.c) compares source
 pointers after the branch that uses the supplied environment
 colour. Its pointer table is distinct from the indexed
 [texture array](../../../src/game/data/game_data_80090150.c)

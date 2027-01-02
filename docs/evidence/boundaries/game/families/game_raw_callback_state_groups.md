@@ -267,7 +267,7 @@ Range SHA-1: `74a4b102000b9e73525a48d20be4d1664085632b`. Spans below include pre
 | `func_1514F590` | `0x3c` |
 | `func_1514F5CC` | `0x74` |
 
-### `src/game/game_18A8F0.c`
+### `src/game/rendering/lights_and_zone_actions.c`
 
 Range SHA-1: `69c6db44376e58b0e86815c2333975177e5b1092`. Spans below include preserved padding.
 

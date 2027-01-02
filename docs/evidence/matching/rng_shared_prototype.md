@@ -17,7 +17,7 @@ On `origin/main` the 209 referencing sources held 273 local declarations in
 eleven spellings: `u32 (void)` 192, `s32 (void)` 30, `u32 ()` 26 (plus one
 block-scope copy in `func_151C0360`), `s32 ()` 18, `u32 (void *)` 3
 (`game_12B250.c`, `game_12B7D0.c`, `game_197120.c`), and one each of
-`s32 (f32 *)` (`game_16EE20.c`), `u32 (s32)` (`game_80B80.c`) and
+`s32 (f32 *)` (`ground_effects_and_render_helpers.c`), `u32 (s32)` (`game_80B80.c`) and
 `u32 (u32)` (`game_AC030.c`). The sources hold 1202 calls: 390 active calls
 from 179 matched functions in 87 files, and 812 in `#if 0` deferred candidates.
 

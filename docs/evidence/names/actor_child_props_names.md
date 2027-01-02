@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [state dispatch](../../../src/game/game_77BE0.c) selects
+The [state dispatch](../../../src/game/actors/actor_and_player_updates.c) selects
 [these updates](../../../src/game/actors/actor_death_and_projectiles.c) by interaction
 state. Parent and platform references are one-based. Animation
 and model IDs use their own tables.

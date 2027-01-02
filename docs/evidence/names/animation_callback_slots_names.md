@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[actor_animation_events](../../../src/game/animation/actor_animation_events.c) holds three distinct tables. The numbers below are decimal, zero-based indices. [actor_script_run_callback](../../../src/game/game_A28B0.c) selects gActorCallbacks at 0x80086150. [The animation player](../../../src/game/game_83300.c) takes the end handler from gAnimationEndCallbacks at 0x8008630C. The animation event loop uses the event ID to select gActorEventCallbacks at 0x800863FC.
+[actor_animation_events](../../../src/game/animation/actor_animation_events.c) holds three distinct tables. The numbers below are decimal, zero-based indices. [actor_script_run_callback](../../../src/game/actors/actor_script_commands.c) selects gActorCallbacks at 0x80086150. [The animation player](../../../src/game/actors/actor_movement_combat_and_animation.c) takes the end handler from gAnimationEndCallbacks at 0x8008630C. The animation event loop uses the event ID to select gActorEventCallbacks at 0x800863FC.
 
 The empty entries have distinct addresses except for the nine slots sharing one handler. Their names describe the dispatch and behavior visible in this build. The purpose of the flag at actor offset 0x1CB is unknown.
 

@@ -4,8 +4,8 @@
 
 These US names await review.
 
-The [state table](../../../src/game/game_77BE0.c) gives the three actor state indices
-for the [updates and their helpers](../../../src/game/game_11A680.c). The
+The [state table](../../../src/game/actors/actor_and_player_updates.c) gives the three actor state indices
+for the [updates and their helpers](../../../src/game/actors/tank_controls_and_immune_states.c). The
 [model list](../../../config/model-inspection.json) identifies bank 01
 entries 40 and 119 as tank variants. Both IDs reach the late view
 mask and the braking branch of state 30.
@@ -29,7 +29,7 @@ the discriminant is nonpositive, it uses an angular correction instead.
 
 ## View and movement states
 
-The radar code in [game_BC510.c](../../../src/game/game_BC510.c)
+The radar code in [hud_gauges_timer_and_radar.c](../../../src/game/ui/hud_gauges_timer_and_radar.c)
 selects the same camera-dependent player for state 37. State 37 also
 clears `Actor.teamPlusOne`. Event command 0x7D stores the team plus
 one in this byte. The radar checks for zero and subtracts one to get

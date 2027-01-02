@@ -17,7 +17,7 @@ only the call sites.
 screen splats and reapplies the distance preset. Both entry hooks
 send event 0xB. The splat stores its view as the first halfword of
 its payload and compares that with the event data before destruction.
-[Screen update 2 and event 1](../../../src/game/game_182140.c)
+[Screen update 2 and event 1](../../../src/game/effects/screen/screen_effects.c)
 dispatch the two handlers.
 
 | Was | Name | Evidence |

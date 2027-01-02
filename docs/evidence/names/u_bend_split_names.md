@@ -17,7 +17,7 @@ The word at 0xF8 corresponds to noShoveFlags.
 
 ## Two actors
 
-Both halves get [state 40](../../../src/game/game_77BE0.c).
+Both halves get [state 40](../../../src/game/actors/actor_and_player_updates.c).
 The [movement callback](../../../src/game/levels/split_half_and_raptor_nest.c) reads
 0xBC and 0x148 as pitch and roll increments. They decay by factors
 of 0.99 and 0.95, while horizontal speed decays by 0.97.

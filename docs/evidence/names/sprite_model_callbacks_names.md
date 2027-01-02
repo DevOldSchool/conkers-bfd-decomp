@@ -6,7 +6,7 @@ These US names await review.
 
 [Sprite dispatch](../../../src/game/effects/sprite_effects.c) copies the three
 type numbers from `gSpriteEffectTypes` and passes their address and
-count to [effect_send_event](../../../src/game/game_1944C0.c). The
+count to [effect_send_event](../../../src/game/effects/effect_dispatch_and_lifetime.c). The
 update handler gets the previous position. Expiry uses a separate
 table. A draw test returning zero skips the sprite for that view.
 

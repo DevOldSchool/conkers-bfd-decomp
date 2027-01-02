@@ -12,7 +12,7 @@ speed, bounce speed and spin. The byte at 0x5A is the shared model ID used
 for release, distinct from the loaded model pointer at 0x40. The preset
 table stores 16-bit IDs. This distinction matters for model 338.
 
-For the other path, the [animated effect update and draw](../../../src/game/game_1944C0.c)
+For the other path, the [animated effect update and draw](../../../src/game/effects/effect_dispatch_and_lifetime.c)
 use the packet at 0x10. The two halfwords following the position become
 draw scale X and Y. The byte at 0x25 feeds the size argument of decal_create.
 

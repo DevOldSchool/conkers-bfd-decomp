@@ -6,11 +6,11 @@
  * bytes up to 0x80087290).
  * Original file unknown. These are the match settings that the menu hands to the game. They start on a
  * 16-byte address after the placed .data of actor_animation_model, whose 16-byte block ends there, and eight zero
- * bytes after them reach the placed .data of game_B3020. Neither of those two units reads them, and every
+ * bytes after them reach the placed .data of path_node_search. Neither of those two units reads them, and every
  * reader links elsewhere.
- * Candidates: actor_animation_model or game_B3020; the zero bytes after the last table favour actor_animation_model
+ * Candidates: actor_animation_model or path_node_search; the zero bytes after the last table favour actor_animation_model
  * as it was before its split at 0x15084D70, so now respawn_points_and_stats, the unit behind the split.
- * Read by: game_20B0D0 (it writes them), player_and_scene_setup, player_death_and_respawn, menu_and_hud_draw, game_BC510, event_task,
+ * Read by: menu_and_match_flow (it writes them), player_and_scene_setup, player_death_and_respawn, menu_and_hud_draw, hud_gauges_timer_and_radar, event_task,
  * level_start.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */

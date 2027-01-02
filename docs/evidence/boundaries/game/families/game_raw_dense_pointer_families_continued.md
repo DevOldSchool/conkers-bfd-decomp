@@ -14,11 +14,11 @@ crosses an endpoint. Beta correlations support identity and order only.
 | `src/game/game_200930.c` | `0x1D3480:0x1D5E90` | 28 | 10,768 | 4 | 6 | 14/16 | 6/7 | `de0969dd549397c46202558dfdcb6b9da2000401` |
 | `src/game/game_80B80.c` | `0x536D0:0x55E50` | 20 | 10,112 | 12 | 2 | 9/12 | 5/9 | `f84f71cbd0cf23a3147d75970aaca87920213f7d` |
 | `src/game/game_1EF500.c` | `0x1C2050:0x1C4820` | 16 | 10,192 | 4 | 9 | 8/11 | 3/7 | `7c56debd8ae6509652ff9e7b6915a0195a956228` |
-| `src/game/game_1E37D0.c` | `0x1B6320:0x1B8370` | 14 | 8,272 | 11 | 0 | 7/9 | 0/1 | `682e260b8285d49bf6788cdcbcb8116ec4229085` |
+| `src/game/effects/trails/projectile_and_linked_trails.c` | `0x1B6320:0x1B8370` | 14 | 8,272 | 11 | 0 | 7/9 | 0/1 | `682e260b8285d49bf6788cdcbcb8116ec4229085` |
 | `src/game/game_DC6B0.c` | `0xAF200:0xB06B0` | 18 | 5,296 | 9 | 3 | 5/7 | 3/6 | `1c683f79f6acc7a9461c031f535a8b7976a0c3e6` |
 | `src/game/game_1FA770.c` | `0x1CD2C0:0x1CE6D0` | 14 | 5,136 | 7 | 3 | 6/10 | 0/2 | `7440aa1c2833e351e447293fb8db6db9253927c2` |
 | `src/game/game_1DD500.c` | `0x1B0050:0x1B1AB0` | 13 | 6,752 | 9 | 3 | 3/8 | 2/4 | `19f7599b5efa26237bee6b24b253c4ac7f960e61` |
-| `src/game/game_77BE0.c` | `0x4A730:0x4CA60` | 16 | 9,008 | 0 | 6 | 9/10 | 2/7 | `0791c38001af27f00c67b4f0062894d5e0cf601a` |
+| `src/game/actors/actor_and_player_updates.c` | `0x4A730:0x4CA60` | 16 | 9,008 | 0 | 6 | 9/10 | 2/7 | `0791c38001af27f00c67b4f0062894d5e0cf601a` |
 | `src/game/game_1028F0.c` | `0xD5440:0xD6730` | 11 | 4,848 | 4 | 4 | 6/10 | 6/10 | `13b7146d26dfa905c7cd98b2a6771c1d1028db0e` |
 | `src/game/game_157840.c` | `0x12A390:0x12C490` | 15 | 8,448 | 0 | 7 | 5/6 | 4/5 | `28c2a63442a764ab64e231f6c60513b04b5d0ca6` |
 | `src/game/game_EC420.c` | `0xBEF70:0xC09B0` | 10 | 6,720 | 7 | 0 | 2/4 | 2/2 | `08db85d603fb7199f4f5d40bb817092510d0e6b0` |

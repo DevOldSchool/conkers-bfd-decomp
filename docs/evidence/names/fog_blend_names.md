@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Level setup](../../../src/game/game_1A0790.c)
+[Level setup](../../../src/game/rendering/level_fog.c)
 copies the header to slot zero of nine. The scene preset
 selects a fixed slot when present. The per-frame update can
 switch to slot six when the header contains -1. A selector

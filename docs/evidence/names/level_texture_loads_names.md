@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [scene loader](../../../src/game/game_305D0.c)
+The [scene loader](../../../src/game/levels/level_model_and_collision.c)
 walks a zero-terminated ID list selected by the scene header.
 The [texture data](../../../src/game/data/game_data_80090150.c)
 also includes short frame lists, individual IDs and one shared
@@ -109,7 +109,7 @@ See the stores to the two texture slots in the
 
 ## Air gauge
 
-[The air gauge update](../../../src/game/game_BC510.c)
+[The air gauge update](../../../src/game/ui/hud_gauges_timer_and_radar.c)
 narrows each ID to 16 bits. The two unread words between the
 IDs retain their address labels.
 

@@ -61,7 +61,7 @@ void projectile_create_drip(Actor *actor, u8 eventKey, s32 group) {
 }
 /* Call context: random_u32: unique active declaration in the allowed source */
 /* Call context: random_fraction: unique active declaration in the allowed source */
-/* Call context: math_spherical_to_vector: matched US definition in src/game/game_16EE20.c */
+/* Call context: math_spherical_to_vector: matched US definition in src/game/effects/ground_effects_and_render_helpers.c */
 /* Call context: particle_stream_create_sprite: unique active project prototype */
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);

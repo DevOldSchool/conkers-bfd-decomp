@@ -4,9 +4,9 @@
 
 These US names await review.
 
-See the [load and release scan](../../../src/game/game_139FC0.c),
-[normal release](../../../src/game/game_13AAE0.c) and
-[delayed and immediate release](../../../src/game/game_13ABD0.c).
+See the [load and release scan](../../../src/game/system/flat_asset_cache_and_tint.c),
+[normal release](../../../src/game/system/texture_list_release.c) and
+[delayed and immediate release](../../../src/game/placed_objects/texture_bindings_and_release.c).
 
 ## Loading and release
 
@@ -35,7 +35,7 @@ The [boot loader](../../../src/main/init_1050.c) passes the area set
 by [memory_set_limits](../../../src/main/init_3930.c) to the
 [decoder](../../../src/main/init_6240.s). At `0x8000625C` the third
 argument becomes the base of the decoding tables.
-[Collision setup](../../../src/game/game_305D0.c) and the
+[Collision setup](../../../src/game/levels/level_model_and_collision.c) and the
 [visibility routine](../../../src/game/rendering/visibility_triangle_filter.s) show the second
 use of that memory. The assembly keeps its address labels.
 

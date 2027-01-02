@@ -39,8 +39,8 @@ establish an actor's identity or whether the set is active.
 
 ## Appearance and expression
 
-The [expression dispatcher](../../../src/game/game_AB760.c)
-also uses one-based selectors. The [menu](../../../src/game/game_20B0D0.c)
+The [expression dispatcher](../../../src/game/actors/actor_expressions.c)
+also uses one-based selectors. The [menu](../../../src/game/ui/menu_and_match_flow.c)
 passes a character's appearance to the same function the actor
 spawn path calls with player stat 1. Offsets 0x94 and 0x31C
 match hiddenParts and extension in [Actor](../../../include/types.h).

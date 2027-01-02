@@ -89,7 +89,7 @@ The ECTS code at 0x15022BC4 reads RGB components from offsets 0
 and 4 and one byte each from offsets 8 and 12. It puts them at
 0x800CD0E4, 0x800CD0E8, 0x800CD0FC and 0x800CD0FD respectively.
 The fallback in the ECTS routine at 0x1514DDD4 reads those values
-in the same order as [light_get_directional_at](../../../src/game/game_18A8F0.c)
+in the same order as [light_get_directional_at](../../../src/game/rendering/lights_and_zone_actions.c)
 reads the two colors and two amounts in US.
 
 The [unread data survey](../data-layout/game_unread_data.md)

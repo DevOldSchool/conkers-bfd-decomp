@@ -12,9 +12,9 @@ themselves establish a boundary.
 
 | Source | US range | Entries | Bytes | Range SHA-1 |
 | --- | --- | ---: | ---: | --- |
-| `src/game/game_79F10.c` | `0x4CA60:0x52260` | 5 | 22,528 | `33b9ec9e6a80b2eaba3a742919cd15b892e9ef51` |
-| `src/game/game_B3020.c` | `0x85B70:0x86BD0` | 6 | 4,192 | `3756789894a0620771cf7e16a823ab676aaf55f7` |
-| `src/game/game_1CE2F0.c` | `0x1A0E40:0x1A3150` | 21 | 8,976 | `8c7f83ce16ad3f545931e115980b1805a9754596` |
+| `src/game/players/player_movement_and_slopes.c` | `0x4CA60:0x52260` | 5 | 22,528 | `33b9ec9e6a80b2eaba3a742919cd15b892e9ef51` |
+| `src/game/levels/path_node_search.c` | `0x85B70:0x86BD0` | 6 | 4,192 | `3756789894a0620771cf7e16a823ab676aaf55f7` |
+| `src/game/effects/particles/sparks_and_particle_streams.c` | `0x1A0E40:0x1A3150` | 21 | 8,976 | `8c7f83ce16ad3f545931e115980b1805a9754596` |
 
 ## `0x4CA60:0x52260`
 
@@ -35,7 +35,7 @@ option"), yet the raw body is optimised code: a 0x1C0-byte frame with only
 registers across blocks (`$a1` = `D_800BE710`, `$t1` = `D_800CC284` from
 `0x4CBA4`), and no per-statement reloads of locals. The first typed candidate
 (2026-12-17) scored 372,077 built at the default limit and 77,835 with
-`-Olimit 2000`, with the reference frame; `func_1504CB98` now matches with it. `src/game/game_79F10.c` therefore carries a
+`-Olimit 2000`, with the reference frame; `func_1504CB98` now matches with it. `src/game/players/player_movement_and_slopes.c` therefore carries a
 `CONKER_COMPILE_WITH: -Olimit 2000` directive (approved 2026-12-17); the unit's
 other functions are below the default limit and stay byte-identical.
 

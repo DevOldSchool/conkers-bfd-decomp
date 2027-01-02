@@ -13,10 +13,10 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | Type or function | Source | What is open |
 | --- | --- | --- |
 | Beam destroy row 10 | `game_1D3AB0.c` | No maker found for this row |
-| `func_1515F338`, first argument | `game_18A8F0.c` | Offsets only |
+| `func_1515F338`, first argument | `lights_and_zone_actions.c` | Offsets only |
 | `func_150EC3D4`, actor | `game_119370.c` | Offsets only |
 | `AttachedEffect.object` | `include/game_effects.h` | Which kinds of object it may hold |
-| `func_15194FF4`, second argument | `game_1C1150.c` | `game_83300.c` declares it with another type |
+| `func_15194FF4`, second argument | `game_1C1150.c` | `actor_movement_combat_and_animation.c` declares it with another type |
 | Sprite rows of `D_80089760` | `game_15D730.c` | Only row 0x1D has a traced maker, `func_151C5F44`; the other bounce rows, 0x1C among them, have none |
 | Effects of `game_1E6B10.c` | `game_1E6B10.c` | Makers not traced |
 | `ActorBeamEndLink` | `game_12F400.c` | [Maker traced](../names/actor_beam_names.md) to the end sprite in `beam_effect_create_for_actor` |
@@ -25,22 +25,22 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | `func_151D4D04` | `game_200930.c` | Maker not traced |
 | `GameC1D70Load` | `game_C1D70.c` | Where the loaded data comes from |
 | `Game1D6E80Slot.effectA` | `game_1D6E80.c` | Class of the effect |
-| Callbacks reached through `D_80082F70`, `D_8008AA70`, `D_8008A0B4` | `game_40490.c`, `game_16EE20.c`, `game_179F30.c` | Callers not traced |
-| `func_1516968C` | `game_1944C0.c` | Offsets only |
+| Callbacks reached through `D_80082F70`, `D_8008AA70`, `D_8008A0B4` | `game_40490.c`, `ground_effects_and_render_helpers.c`, `game_179F30.c` | Callers not traced |
+| `func_1516968C` | `effect_dispatch_and_lifetime.c` | Offsets only |
 | `func_15054A0C` | `game_80B80.c` | Offsets only |
 | `func_15047004`, `func_150470B0` | `game_71820.c` | Offsets only |
 | `func_151D8718` | `game_204660.c` | Offsets only |
 | `Game131F30Handle.shape`, owner in `Game131F30Spark` | `game_131F30.c` | The owner is probably `struct178` |
 | `Game169510Grow` | `game_169510.c` | Maker not traced |
 | `AttachmentTrailState.flares` | `game_100810.c` | [Both traced](../names/attachment_trail_names.md) to flare_beam_effect_create |
-| `Game1CC440Attachments` | `game_1CC440.c` | Class of the members; `Game1CC440NodeData` is another view of the same bytes |
-| `Game1E37D0RingState.data` | `game_1E37D0.c` | `func_151B7678` reads it as an `EffectOwner`; that holds for the two makers found, but the data is whatever the caller copies |
+| `Game1CC440Attachments` | `wake_trails.c` | Class of the members; `Game1CC440NodeData` is another view of the same bytes |
+| `Game1E37D0RingState.data` | `projectile_and_linked_trails.c` | `func_151B7678` reads it as an `EffectOwner`; that holds for the two makers found, but the data is whatever the caller copies |
 | `GameE7380Payload` | `game_E7380.c` | No maker passes this callback's number (`func_150BA424`) |
 | `GameC2350Owner` | `game_C2350.c` | Callers not traced |
 | Effect of `func_150AECCC` | `game_DBA60.c` | Offsets fit `Game1C0840Effect`; no maker with row 10 of `D_8008C9C8` found |
 | `GameE7380Payload` for `func_150BA37C` | `game_E7380.c` | No call names its row; the same payload as `func_150BA424` is an assumption |
 | `GameAE36CPayload` | `game_DB750.c` | No call with vertex row 21 found |
-| `Game1CE2F0SparkDelay` | `game_1CE2F0.c` | No call with expiry row 3 or 4 found |
+| `Game1CE2F0SparkDelay` | `sparks_and_particle_streams.c` | No call with expiry row 3 or 4 found |
 | `Game1D0840SparkFade` for `func_151A77C0`, `func_151A787C` | `game_1D4AC0.c` | Maker not found; the reads equal those of `func_151A483C` |
 | `Game1E5FF0ModelMotion` | `game_1E5FF0.c` | Maker not found; `unk_0C` is a scale if `func_15157918` reads the same payload |
 | `f32` payloads of `func_150C0648`, `func_151B9310` | `game_EC420.c`, `game_1E5FF0.c` | Makers not found |
@@ -52,7 +52,7 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | `Game1C0840Effect` for `func_150B9D8C` | `game_E6A10.c` | No reference to the function in code, data or tables; the type fits every read and the maker `func_150BBB5C` of the same class |
 | `BloodScreenDrip` for `func_15134CEC` | `effects/blood.c` | The effect class is proven by the dispatcher `func_15154C90`; no call asks for row 1 of `D_8008ACC8` |
 | The parameters in `D_800891D8` | `include/globals.h` | Fit `func_15111AF4` only; the other rows take fewer |
-| `struct127` for `func_15142444` | `game_16EE20.c` | No caller; it returns its parameter or the actor of `func_15083E90` and compares `unique_id` |
+| `struct127` for `func_15142444` | `ground_effects_and_render_helpers.c` | No caller; it returns its parameter or the actor of `func_15083E90` and compares `unique_id` |
 | `struct127` for `func_151C2E4C`, `func_151C2E94` | `game_1EF500.c` | No caller or table row; offsets 0 and 4 only |
 | Local `target` of `func_150641D8` | `game_90840.c` | The ROM shows one more word in the frame, not what it held |
 
@@ -61,7 +61,7 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | Member | Source | What is open |
 | --- | --- | --- |
 | `FlatQuadEffect.unk_20`, `unk_24` | `include/game_effects.h` | Meaning |
-| `ModelRouteHeader.records` | `game_A28B0.c` | Meaning |
+| `ModelRouteHeader.records` | `actor_script_commands.c` | Meaning |
 | `struct126.unk_1B1`, `unk_56`, `unk_7A` | `include/types.h` | Meaning |
 | `Game71820Hit` flags in `func_151AA264` | `game_1D6E80.c` | Meaning of the bits |
 | `Game131F30Spark.unk_70` | `game_131F30.c` | What the value sent with event 0x38 means (`func_15105548`) |

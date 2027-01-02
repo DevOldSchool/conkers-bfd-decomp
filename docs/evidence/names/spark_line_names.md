@@ -75,7 +75,7 @@ hit callback 5, which receives ground height and triangle from
 
 ## Display lists by effect class
 
-In [effect_draw_layer](../../../src/game/game_1944C0.c) a nonzero
+In [effect_draw_layer](../../../src/game/effects/effect_dispatch_and_lifetime.c) a nonzero
 pointer at +0x10 of the class row supplies a display list before
 the pre-draw hook. A nonzero pointer at +0x24 supplies one after
 the node walk and before the post-draw hook. The table below uses

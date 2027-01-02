@@ -119,7 +119,7 @@ Every table that was loaded was also read. How much each control covers differs:
   and 42 are among those that stop when forced, so their coverage is the load and at most
   a few hundred frames. The bank 0C call sites pass literal children 2-6 and 8-10; two
   loader sites take their bank from data (`1513B63C` in `func_1513B5E0`, and the
-  `func_1502B110` call in `game_83300.c`) and were not ruled out statically.
+  `func_1502B110` call in `actor_movement_combat_and_animation.c`) and were not ruled out statically.
 - **bank17 marker lists** and **bank02 clips 82/0 and 83/18**: not touched by any
   transfer, from power-on through both kinds of run.
 - **bank16**: 150 of the 157 residues, because their tracks did not play to the tag.

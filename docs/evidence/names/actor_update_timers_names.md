@@ -5,7 +5,7 @@
 These US names await review.
 
 Read the early update loop and its helpers in
-[game_77BE0.c](../../../src/game/game_77BE0.c). The callback
+[actor_and_player_updates.c](../../../src/game/actors/actor_and_player_updates.c). The callback
 indices are in the [scene header](../../../include/types.h).
 The update flags name describes the writes. Their use outside
 this path is unclear.
@@ -58,11 +58,11 @@ routine. The sway phase at 0x0B advances by two per update.
 
 ## Animation blend
 
-The [command table](../../../src/game/game_A28B0.c) supplies
+The [command table](../../../src/game/actors/actor_script_commands.c) supplies
 the handler at index 112. The signed byte `wantedBlendTime`
 at actor offset 0x1D0 starts at 2 in
 [actor setup](../../../src/game/actors/actor_spawning_and_shots.c). It counts down
-in player updates. In [game_83300.c](../../../src/game/game_83300.c),
+in player updates. In [actor_movement_combat_and_animation.c](../../../src/game/actors/actor_movement_combat_and_animation.c),
 `actor_update_wanted_animation` supplies it to argument four
 of `actor_play_animation`. Follow that value to `animation_start`.
 For values at least one the blend step is 500 divided by the

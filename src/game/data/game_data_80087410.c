@@ -7,7 +7,7 @@
  * Original file unknown. The bytes stand between the two display lists of sprite_drawing's placed .data, which
  * end on this 16-byte address, and chapter_tasks's descriptor table at 0x80087430. No function static or local
  * initializer ties them to a unit.
- * Candidates: sprite_drawing, if its object goes on after the display lists; camera_point_views, game_C4DC0,
+ * Candidates: sprite_drawing, if its object goes on after the display lists; camera_point_views, event_actor,
  * task_scripts or event_cutscene, which link after it and refer to none of this; chapter_tasks, if its object
  * starts before its table. event_task, the one reader, links after chapter_tasks and cannot own the bytes.
  * Read by: event_task (task_command; the second byte only).

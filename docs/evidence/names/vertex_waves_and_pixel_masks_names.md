@@ -34,7 +34,7 @@ outside each Y field were preserved.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_150A6860` | `upright_sprite_draw` | [Sprite setup](../../../src/game/game_1944C0.c) registers this callback with upright_sprite_update. The [renderer](../../../src/game/rendering/upright_sprite_draw.s) transforms the four corners and emits the textured sprite. |
+| `func_150A6860` | `upright_sprite_draw` | [Sprite setup](../../../src/game/effects/effect_dispatch_and_lifetime.c) registers this callback with upright_sprite_update. The [renderer](../../../src/game/rendering/upright_sprite_draw.s) transforms the four corners and emits the textured sprite. |
 | `func_150B1DB0` | `colour_copy_green_to_rgb` | The [framebuffer effect](../../../src/game/effects/windmill_and_cutscene_effects.c) passes the same pixel base for input and output. The [loop](../../../src/game/effects/screen/grayscale_from_green.s) replicates each RGBA16 green value into the other colour channels and keeps alpha. |
 | `D_8009F8D0` | `gColourGreenMask` | The loop loads four copies of 0x07C0 in one 64-bit word. These select bits 6 through 10 of each pixel for the two shifted copies. |
 | `D_8009F8D8` | `gColourGreenAlphaMask` | The second mask repeats 0x07C1, keeping the original green and alpha bits between the copies. |

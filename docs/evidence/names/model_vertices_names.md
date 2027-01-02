@@ -14,7 +14,7 @@ adds the offsets back to that base before looking up the batches.
 ## Model geometry
 
 The [model release](../../../src/game/actors/actor_spawning_and_shots.c) frees the
-triangle triples. The [surface query](../../../src/game/game_13BB20.c)
+triangle triples. The [surface query](../../../src/game/collision/ground_queries_and_spatial_tree.c)
 subtracts the per-model pointer from a hit pointer to recover the
 triangle index. The maintained assembly keeps its address labels.
 
@@ -30,7 +30,7 @@ triangle index. The maintained assembly keeps its address labels.
 The [ramp code](../../../src/game/rendering/actor_vertex_colors.c) selects the
 active representation and frame at the offsets of representationIndex
 and representationVertices in [Actor](../../../include/types.h).
-The [texture update](../../../src/game/game_83300.c) passes four
+The [texture update](../../../src/game/actors/actor_movement_combat_and_animation.c) passes four
 weights for 0x3A and one shared fade for 0x54.
 
 The sample calculation has no endpoint clamp. A weight of one

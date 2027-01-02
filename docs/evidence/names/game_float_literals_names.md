@@ -18,7 +18,7 @@ No additional storage is defined.
 | `D_800959D4` | `gPlacedGroundMaxY` | 0x150048F4 loads 20000 for the maximum Y in the same call. |
 | `D_80098928` | `gDetachedPartSpinRetention` | 0x1503ED1C loads 0.4 into the smaller scale. [detached_parts_bounce](../../../src/game/actors/detached_parts.c) multiplies the Y spin by it. |
 | `D_8009892C` | `gDetachedPartHorizontalRetention` | 0x1503ED40 supplies 0.8 to scale X and Z velocity in the same bounce. |
-| `D_800994DC` | `gGravitySubstep` | 0x1505A7A8 supplies 0.1 to [actor_apply_gravity](../../../src/game/game_83300.c) for the velocity decrement and the step count. |
+| `D_800994DC` | `gGravitySubstep` | 0x1505A7A8 supplies 0.1 to [actor_apply_gravity](../../../src/game/actors/actor_movement_combat_and_animation.c) for the velocity decrement and the step count. |
 | `D_800994E0` | `gGravityRemainderHalfStep` | 0x1505A7E4 loads 0.05 for position updates before the groups of four steps. The branch at 0x1505A830 skips the grouped loop when these steps finish the count. |
 | `D_800994E4` | `gGravityBlockHalfStep` | 0x1505A838 loads the other 0.05 for the unrolled loop. This path advances the step counter by four. |
 
@@ -26,7 +26,7 @@ No additional storage is defined.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_8009DD20` | `gAirBubbleHeightWaveScale` | 0x150906D0 supplies −0.2 for the wave term in the height of the sprite drawn by [air_bubbles_draw](../../../src/game/game_BC510.c). |
+| `D_8009DD20` | `gAirBubbleHeightWaveScale` | 0x150906D0 supplies −0.2 for the wave term in the height of the sprite drawn by [air_bubbles_draw](../../../src/game/ui/hud_gauges_timer_and_radar.c). |
 | `D_8009DD24` | `gAirBubbleWidthWaveScale` | 0x150906D8 supplies 0.2 to the corresponding width, so one dimension grows as the other shrinks. |
 | `D_800A041C` | `gBloodBubble4HorizontalScale` | 0x150C60E4 loads 0.2. [blood_drip_emit_bubbles_4](../../../src/game/effects/liquids/actor_mark_8_and_drips_4.c) multiplies the negated X and Z inputs by it. |
 | `D_800A045C` | `gBloodBubble5HorizontalScale` | 0x150C6A14 supplies the matching 0.2 in [blood_drip_emit_bubbles_5](../../../src/game/effects/liquids/actor_mark_9_and_drips_5.c). |

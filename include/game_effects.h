@@ -464,7 +464,7 @@ typedef struct MeshSwing {
     f32 angleX, angleZ;     // set by lab_mesh_update_swing every frame
 } MeshSwing;                // size 0x2C
 
-/* Types 0x57 and 0x5D, game_182140.c. A flat picture, placed relative to the centre of the view. */
+/* Types 0x57 and 0x5D, screen_effects.c. A flat picture, placed relative to the centre of the view. */
 typedef struct ScreenEffect {
     EffectLink link;
     u8 eventKey;
@@ -1594,7 +1594,7 @@ typedef struct RotatingLightPreset {
     f32 rangeScale;
 } RotatingLightPreset;
 
-/* One row of gActorGroundEffectHandlers, game_16EE20.c: an effect that the selector callback of an actor's model (gActorGroundEffectSelectors) can ask
+/* One row of gActorGroundEffectHandlers, ground_effects_and_render_helpers.c: an effect that the selector callback of an actor's model (gActorGroundEffectSelectors) can ask
  * for. actor_start_effect_handler makes a timed object for it (timer_callback_object_create) and attaches it to the actor with id 0x1A;
  * actor_start_ground_effect then calls handler(actor, its own second argument, the object's timer) for every such object. */
 typedef struct ActorEffectHandler {

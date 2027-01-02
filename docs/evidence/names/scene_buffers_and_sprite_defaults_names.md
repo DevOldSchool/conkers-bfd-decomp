@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Level model loading](../../../src/game/game_305D0.c) and
+[Level model loading](../../../src/game/levels/level_model_and_collision.c) and
 [sky setup](../../../src/game/levels/level_geometry.c) both keep pointers for later
 rendering work. The two tables are independent. The model slot number
 indexes the first one. The selected kind of sky decides what the second
@@ -43,5 +43,5 @@ the C callers.
 | --- | --- | --- |
 | `D_80095CC4` | `gGroundSpritePairDefaults` | The [constant data](../../../src/game/data/game_data_80095BE0.c) holds one byte for each of the 15 slots, all set to two. The [type initializer](../../../src/game/zones/zone_lights_and_ground_sprites.c) reads the byte even when it skips texture setup. |
 | `D_800DDC20` | `gGroundSpriteSlotPairs` | The same initializer writes the slot default to both bytes in its row. The texture ID goes into gGroundSpriteTextureIds separately. The later use of this pair is unknown. |
-| `D_8008CBF4` | `gParticleSquareUnusedValues` | [Square scatter](../../../src/game/game_19A8B0.c) copies three floats into a local beside the size ranges and palette. The copy goes unread. The code uses a literal 143 for the base size. |
+| `D_8008CBF4` | `gParticleSquareUnusedValues` | [Square scatter](../../../src/game/effects/particles/particle_emitters_and_sprites.c) copies three floats into a local beside the size ranges and palette. The copy goes unread. The code uses a literal 143 for the base size. |
 | `func_15161238` | `light_entry_passes_filter` | The [light unit](../../../src/game/effects/light.c) rejects a zero first word, a byte of 0xFF at +4 or the excluded entry itself. No caller establishes what those two fields mean. |

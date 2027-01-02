@@ -24,7 +24,7 @@ functions remain raw assembly.
 | `src/game/game_20B050.c` | `0x1DDBA0:0x1DDC20` | 1 | 128 | `3f5d8433ddb21e6c44eda4a323537ffb03395191` |
 
 The boundary of `game_1CFE10.c` was withdrawn later. Its seven functions are now matched members of
-`src/game/game_1CE2F0.c`, and the empty scaffold was removed.
+`src/game/effects/particles/sparks_and_particle_streams.c`, and the empty scaffold was removed.
 
 ## Exact code selections
 

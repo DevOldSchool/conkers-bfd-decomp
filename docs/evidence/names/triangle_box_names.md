@@ -40,7 +40,7 @@ that order. For a point on the plane, X times x plus Y times y
 plus Z times z equals the dot product. Compare the
 [height calculation](../../../src/game/zones/zone_lights_and_ground_sprites.c), the
 [normal with reversed sign](../../../src/game/weapons/shot_impact_particles.c)
-and the [actor calculation](../../../src/game/game_83300.c)
+and the [actor calculation](../../../src/game/actors/actor_movement_combat_and_animation.c)
 that uses only the change in height. The
 [actor collision search](../../../src/game/collision/actor_triangle_push_and_ledge.s)
 can reuse the scratch values on each triangle. An early

@@ -7,7 +7,7 @@ These US names await review.
 The [zone dispatch tables](../../../src/game/zones/zone_effect_setup.c)
 select by kind, then by subtype. The bobbing branch reads a
 third index. Each [spawner](../../../src/game/zones/zone_model_and_sprite_spawns.c)
-multiplies the [volume](../../../src/game/game_16EE20.c)
+multiplies the [volume](../../../src/game/effects/ground_effects_and_render_helpers.c)
 by the density and a constant. The loop runs while the result
 is strictly above 1. At an exact integer of 2 it tries once.
 

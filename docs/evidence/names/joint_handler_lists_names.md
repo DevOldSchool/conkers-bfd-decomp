@@ -20,7 +20,7 @@ assembly keeps the original labels.
 
 ## Matrix loop
 
-In [the C handlers](../../../src/game/game_64120.c),
+In [the C handlers](../../../src/game/actors/actor_look_targets.c),
 handlers 1 and 2 select targets and call actor_look_update_joint.
 Handler 4 only scales model 0x22. It restores translation after
 the multiply. On selector 9 the five slots agree in order with

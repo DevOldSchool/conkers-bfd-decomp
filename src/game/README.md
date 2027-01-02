@@ -40,7 +40,7 @@ For an old address or filename, search the [filename index](../../docs/evidence/
 
 Folders group whole source units by their main role. A unit can contain several
 kinds of callback. For example, [actor spawning](actors/actor_spawning_and_shots.c)
-also handles shots. Address-named units remain beside the entry point.
+also handles shots.
 
 The [inventory](../../progress/source_units.json) records each unit's ordered
 members and evidence. The [US map](../../config/game/us.yaml) sets link order.

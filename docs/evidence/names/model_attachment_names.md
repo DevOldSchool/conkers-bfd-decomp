@@ -98,9 +98,9 @@ its stable ID `func_1503F4B0`.
 | `func_15033BDC` | `attachment_update_dynamic_sound` | Follows the owning actor’s position. Handles type 0x37 animation changes and switches a fuse sound as its timer runs down. |
 | `func_15033E28` | `actor_collect_attachments` | Writes each matching attachment pointer to the output array and returns its count. |
 | `func_15033E84` | `actor_first_attachment` | Walks the list until the first matching actor ID and returns that node or null. |
-| `func_15033EC4` | `attachment_swap_actor_ids` | Exchanges both owner IDs throughout the list. Called when actors exchange identity in game_83300.c. |
+| `func_15033EC4` | `attachment_swap_actor_ids` | Exchanges both owner IDs throughout the list. Called when actors exchange identity in actor_movement_combat_and_animation.c. |
 | `func_1503F4B0` | `attached_model_build_matrices` | With a parent matrix, builds the joint matrices for the current buffer, converts them to fixed point and sets matricesReady. |
-| `func_1503F5B8` | `attached_model_start_animation` | Forwards the animation and model set to animation_start in game_83300.c. A forced restart cancels blending. The animation ID is stored there and the blend duration sets blendStep. |
+| `func_1503F5B8` | `attached_model_start_animation` | Forwards the animation and model set to animation_start in actor_movement_combat_and_animation.c. A forced restart cancels blending. The animation ID is stored there and the blend duration sets blendStep. |
 | `func_1503F62C` | `attached_model_create` | Allocates an AttachedModel, acquires the shared joint data and allocates two matrix buffers at 64 bytes per joint. |
 | `func_1503F7B8` | `attached_model_release` | Retags both matrix buffers and frees the model record. |
 | `D_800841C0` | `gAttachmentCallbacks` | Table indexed by the node callback byte. The update removes the node if the selected callback returns nonzero. |

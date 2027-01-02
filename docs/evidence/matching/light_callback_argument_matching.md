@@ -6,7 +6,7 @@ or source-unit boundaries changed.
 
 ## Cleanup helper
 
-The already matched `func_1515F10C` in `game_18A8F0.c` accepts one list-node
+The already matched `func_1515F10C` in `lights_and_zone_actions.c` accepts one list-node
 pointer. The independent raw reference at `15D440.s` confirms that incoming a1
 is overwritten by the list head before use. Previous declarations and callers
 in `light.c` incorrectly supplied a duplicate second argument.

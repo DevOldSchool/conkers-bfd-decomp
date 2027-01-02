@@ -19,7 +19,7 @@ children and leaves the angles unchanged.
 
 ## Six directions and three motion presets
 
-[Effect command 28](../../../src/game/game_CA630.c) accepts mode 5
+[Effect command 28](../../../src/game/events/event_effect.c) accepts mode 5
 and checks that the preset index lies between 0 and 2. The command
 sends the address of [the selected row](../../../src/game/data/game_data_800A08F0.c).
 The separate array after the active colours has the same layout.
@@ -34,7 +34,7 @@ Its intended use is unknown. See [the data review](../data-layout/game_data_file
 
 ## Paired switches
 
-[Effect actions 49 and 44](../../../src/game/game_CA630.c) call
+[Effect actions 49 and 44](../../../src/game/events/event_effect.c) call
 [these switches](../../../src/game/effects/twin_jets_zone_lights_and_million_display.c). The first also
 runs from [script action 13](../../../src/game/cutscenes/cutscene_events.c).
 Timer event slot 41 applies 0x30 and 0x31 only on pointer equality

@@ -14,7 +14,7 @@ reach other actors too. These declarations share existing storage.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800B2CD0` | `gActorsByLastHitIndex` | [actor_test_attack](../../../src/game/game_83300.c) reads the interaction state using `lastHitActor`. The writer ORs 0x80 into the index. This base lies exactly 128 actor strides below `gActors`, cancelling the bias. |
+| `D_800B2CD0` | `gActorsByLastHitIndex` | [actor_test_attack](../../../src/game/actors/actor_movement_combat_and_animation.c) reads the interaction state using `lastHitActor`. The writer ORs 0x80 into the index. This base lies exactly 128 actor strides below `gActors`, cancelling the bias. |
 | `D_800CC028` | `gActorAnimationByOneBasedIndex` | One stride below the animation ID at offset 0x84. [actor_update_timed_attachment](../../../src/game/effects/cutscene_sprays_and_projectile_effects.c) reads a halfword from `gActors[index - 1].animationId.uh`. |
 | `D_800CC0E8` | `gActorSpawnRecordByOneBasedIndex` | One stride below the spawn record pointer at offset 0x144. [actor_prepare_representation_vertices](../../../src/game/actors/actor_spawning_and_shots.c) loads it from `gActors[parent - 1]` for a nonzero parent. |
 
@@ -35,7 +35,7 @@ reach other actors too. These declarations share existing storage.
 | `D_800CC30B` | `gActorFirstUniqueId` | [actor_find_by_id](../../../src/game/actors/actor_spawning_and_shots.c) compares the ID with byte 0x3B and advances by one actor at a time. |
 | `D_800CC37B` | `gActorFirstChildSelector` | [actor_event_set_child_flag](../../../src/game/animation/actor_animation_events.c) selects a child of the current actor by comparing the event parameter's low byte with offset 0xAB. |
 | `D_800CC3D1` | `gActorFirstChildFlags` | The same search clears bit zero of the selected child's byte at 0x101 and ORs in the next byte of the parameter. |
-| `D_800CC3F7` | `gActorFirstPlayerIndex` | [actor_find_by_player_index](../../../src/game/game_83300.c) compares its input with `playerIndex` at offset 0x127 in each active actor it visits. |
+| `D_800CC3F7` | `gActorFirstPlayerIndex` | [actor_find_by_player_index](../../../src/game/actors/actor_movement_combat_and_animation.c) compares its input with `playerIndex` at offset 0x127 in each active actor it visits. |
 
 ## First player collision volume
 
@@ -52,7 +52,7 @@ Some attack paths can reuse previous stack values, as described
 in the existing exception in `actor_test_attack`.
 
 One more store at 0x151E814C uses the same displacement as the
-x coordinate. [menu_spawn_character](../../../src/game/game_20B0D0.c)
+x coordinate. [menu_spawn_character](../../../src/game/ui/menu_and_match_flow.c)
 checks for a nonzero object ID first. With an actor stride of 0x32C,
 `0x800CC2C0 + objectId * 0x32C` selects the extension pointer
 at offset 0x31C of `gActors[objectId - 1]`. That store does not
@@ -60,6 +60,6 @@ set the hit position.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800CC2C0` | `gActorHitPositionX` | [actor_test_attack](../../../src/game/game_83300.c) copies x, y and z immediately before calling `actor_receive_attack`. [Wound spray](../../../src/game/effects/actors/actor_impact_effects.c) copies the first word to position element 0. |
+| `D_800CC2C0` | `gActorHitPositionX` | [actor_test_attack](../../../src/game/actors/actor_movement_combat_and_animation.c) copies x, y and z immediately before calling `actor_receive_attack`. [Wound spray](../../../src/game/effects/actors/actor_impact_effects.c) copies the first word to position element 0. |
 | `D_800CC2C4` | `gActorHitPositionY` | The y store supplies element 1 in both effect paths. |
 | `D_800CC2C8` | `gActorHitPositionZ` | [Rule 5 debris](../../../src/game/animation/actor_animation_events.c) copies this final word into element 2 before using the position for the effect. |

@@ -321,7 +321,7 @@ void save_process_request(void) {
 
 /*
  * This unit's .data section, 0x80084060-0x80084069 plus end-of-object padding to 0x80084070.
- * gPlayerPads is also used by wall_mark_and_spray, rumble_effects and game_20B0D0.
+ * gPlayerPads is also used by wall_mark_and_spray, rumble_effects and menu_and_match_flow.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 u8 gPlayerPads[4] = { 0, 1, 2, 3 };

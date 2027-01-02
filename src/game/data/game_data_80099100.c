@@ -5,7 +5,7 @@
  * Original file unknown. Not read.
  * The values have the form of the two tables of eight push speeds directly before them
  * (game_data_800990C0.c); the bytes do not show whether they were in the same file.
- * Candidates: that file, game_77BE0, or an object of its own.
+ * Candidates: that file, actor_and_player_updates, or an object of its own.
  * No US code or data word refers to these bytes, and no reader was found in the EU,
  * debug or ECTS builds.
  * Evidence: docs/evidence/data-layout/game_unread_data.md
