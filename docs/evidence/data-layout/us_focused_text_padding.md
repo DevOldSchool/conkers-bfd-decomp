@@ -8,7 +8,7 @@ and bytes physically available in the reduced focused object.
 
 | Function | Source under `src/game/` | ELF function bytes | Registered bytes | Missing focused bytes | CURRENT |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `func_1507EB4C` | `game_AB760.c` | 44 | 52 | 4 | 100 |
+| `func_1507EB4C` | `actor_expressions.c` | 44 | 52 | 4 | 100 |
 | `func_15141928` | `flare_beams.c` | 64 | 72 | 8 | 200 |
 | `func_1515D130` | `colored_trails.c` | 772 | 784 | 12 | 300 |
 | `func_151898C0` | `motion_trails.c` | 56 | 64 | 8 | 200 |

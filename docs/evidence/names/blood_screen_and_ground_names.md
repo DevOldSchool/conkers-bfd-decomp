@@ -8,7 +8,7 @@ These US names await review.
 uses a 0x58-byte packet followed by a separate 0x18-byte
 movement record. The two pairs of texture numbers index
 [gTextureSources](../../../src/game/data/game_data_80090150.c).
-[Overlap testing](../../../src/game/game_182140.c) checks
+[Overlap testing](../../../src/game/effects/screen/screen_effects.c) checks
 the event byte at 0x2A. A splat uses update 3 and event 2.
 Its flecks have no update, use event 3 and skip the test.
 
@@ -21,7 +21,7 @@ and grows both half sizes in proportion to absolute X speed.
 An exact edge at plus or minus 200 still counts as in bounds.
 
 The packet's byte 0x23 becomes screen byte 0x33. Both
-[color selectors](../../../src/game/game_16EE20.c) take it
+[color selectors](../../../src/game/effects/ground_effects_and_render_helpers.c) take it
 after two RGBA inputs. The same argument comes from intensity
 in the beam and quad draw paths. With the splat's environment
 mode 9 it supplies all three RGB components. The alpha comes

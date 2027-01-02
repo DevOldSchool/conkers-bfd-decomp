@@ -21,7 +21,7 @@ select speeds 75 and 55. In reverse, 7, 8 and 9 select 75,
 
 The angle calculation reads the first actor's model yaw,
 even when the target position comes from another actor.
-See the [second reader](../../../src/game/game_197F20.c).
+See the [second reader](../../../src/game/ui/text_boxes.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ See the [second reader](../../../src/game/game_197F20.c).
 The [entry](../../../include/game_objects.h) caches the
 stick speed at 0x48. Timing and camera selection both read
 that byte. See the [late camera pass](../../../src/game/system/game_main_loop.c)
-and [lap display](../../../src/game/game_BC510.c).
+and [lap display](../../../src/game/ui/hud_gauges_timer_and_radar.c).
 
 | Was | Name | Evidence |
 | --- | --- | --- |

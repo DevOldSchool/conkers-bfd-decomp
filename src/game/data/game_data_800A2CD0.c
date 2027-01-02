@@ -9,8 +9,8 @@
  * literals of ground_shadows start; ground_shadows does not load the zero word before its first literal. So this
  * is one object that holds only tables. Its only reader, view_tint_reset, is the third GAME unit and links long
  * before this address.
- * Candidates: game_139FC0, game_13AAE0 or game_13ABD0, the three units linked between level_texture_orbit and
- * ground_shadows, none of which has .rodata of its own or reads the tables (game_139FC0 works on the arrays
+ * Candidates: flat_asset_cache_and_tint, texture_list_release or texture_bindings_and_release, the three units linked between level_texture_orbit and
+ * ground_shadows, none of which has .rodata of its own or reads the tables (flat_asset_cache_and_tint works on the arrays
  * that the reader fills from them), or an object of its own.
  * Read by: view_tint_reset (views_reset_tint).
  * Evidence: docs/evidence/data-layout/game_data_files.md

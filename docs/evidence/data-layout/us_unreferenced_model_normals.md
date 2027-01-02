@@ -53,7 +53,7 @@ there are none: all 64 bytes are zero, and the codec rejects any other value.
 The extent is fixed twice.
 
 1. **By header pair 2.** `func_150031EC` (bundle loader,
-   `src/game/game_305D0.c`, `reference/game/us/asm/3120.s`) relocates header
+   `src/game/levels/level_model_and_collision.c`, `reference/game/us/asm/3120.s`) relocates header
    `+0x00`, `+0x08` and `+0x10` by the model base for every descriptor. The
    `+0x08` relocation is `0x15003334..0x15003340` (`lw v0,8(s0)`;
    `addu t1,v0,s0`; `sw t1,8(s0)`). For slots 0..3 it stores the relocated

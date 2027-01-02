@@ -13,7 +13,7 @@ extension in [Actor](../../../include/types.h).
 
 ## Launch and control
 
-[actor_get_aim_vectors](../../../src/game/game_16EE20.c)
+[actor_get_aim_vectors](../../../src/game/effects/ground_effects_and_render_helpers.c)
 returns the tilted axis scaled by 1000. The field previously
 called length multiplies its components for the new point's
 velocity. The manual path tests heldButtons bit 0x2000,

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Actor scripts](../../../src/game/game_A28B0.c) index `gActorScriptCommands` with the first byte of a command. The linked table contains 214 function pointers. Command numbers here are decimal. The empty handlers have distinct addresses except where several entries share the same return. Their earlier purpose is unknown.
+[Actor scripts](../../../src/game/actors/actor_script_commands.c) index `gActorScriptCommands` with the first byte of a command. The linked table contains 214 function pointers. Command numbers here are decimal. The empty handlers have distinct addresses except where several entries share the same return. Their earlier purpose is unknown.
 
 ## Command table
 

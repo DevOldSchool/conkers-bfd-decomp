@@ -72,9 +72,9 @@ conclusions about its C return convention.
 
 ## Texture combine modes
 
-[The key function](../../../src/game/game_16EE20.c) ignores its second
+[The key function](../../../src/game/effects/ground_effects_and_render_helpers.c) ignores its second
 argument. Resetting the cached value to zero in the
-[effect draw pass](../../../src/game/game_1944C0.c) leaves it
+[effect draw pass](../../../src/game/effects/effect_dispatch_and_lifetime.c) leaves it
 distinct from the keys of all 92 entries.
 
 | Was | Name | Evidence |

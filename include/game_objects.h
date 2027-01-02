@@ -893,7 +893,7 @@ typedef struct AttachmentSetEntry {
 } AttachmentSetEntry;
 
 /* One move of an actor's move set, 0x28 bytes: the default set gDefaultMoves, the set gHitReactionMoves that the hit rules
- * switch to, and the sets loaded with an actor. From src/game/game_83300.c, which reads them. */
+ * switch to, and the sets loaded with an actor. From src/game/actors/actor_movement_combat_and_animation.c, which reads them. */
 typedef struct {
     u8 action;
     u8 unk_1[3];

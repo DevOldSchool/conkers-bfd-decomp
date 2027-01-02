@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Match setup](../../../src/game/game_20B0D0.c) counts occupied slots, prepares the player mask and requests change 6. [level_request_change](../../../src/game/levels/level_change_request.c) saves both values. The [entry point](../../../src/game/entrypoint.c) also initializes them to mode zero and mask one.
+[Match setup](../../../src/game/ui/menu_and_match_flow.c) counts occupied slots, prepares the player mask and requests change 6. [level_request_change](../../../src/game/levels/level_change_request.c) saves both values. The [entry point](../../../src/game/entrypoint.c) also initializes them to mode zero and mask one.
 
 ## View mode lookup and the active player mask
 

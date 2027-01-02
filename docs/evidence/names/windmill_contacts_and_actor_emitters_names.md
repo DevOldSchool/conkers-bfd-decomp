@@ -14,7 +14,7 @@ These US names await review.
 
 ## Actor joint emitters
 
-[Scripted movement](../../../src/game/actors/actor_scripted_movement.c) supplies the actor and joints. [Particle creation and update](../../../src/game/game_19A8B0.c) show where the arguments land and how the joint is read. [The effect command](../../../src/game/animation/actor_animation_events.c) removes emitters by actor index without checking the joint or preset.
+[Scripted movement](../../../src/game/actors/actor_scripted_movement.c) supplies the actor and joints. [Particle creation and update](../../../src/game/effects/particles/particle_emitters_and_sprites.c) show where the arguments land and how the joint is read. [The effect command](../../../src/game/animation/actor_animation_events.c) removes emitters by actor index without checking the joint or preset.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

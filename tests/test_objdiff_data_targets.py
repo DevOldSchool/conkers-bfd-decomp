@@ -413,13 +413,13 @@ class DataTargetTests(unittest.TestCase):
     def test_unproved_split_table_retains_target_with_no_stale_candidate_credit(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            source = root / 'src/game/game_16EE20.c'
+            source = root / 'src/game/effects/ground_effects_and_render_helpers.c'
             source.parent.mkdir(parents=True)
             source.write_text('#pragma GLOBAL_ASM("raw.s")\nvoid matched(void) {}\n')
             (root / 'table').mkdir()
             (root / 'table/base.o').write_bytes(b'stale mixed object')
             unit = {'key': 'table', 'kind': 'external_payload', 'overlay': 'game',
-                    'input_selector': '*game_16EE20.o(.rodata.16ee20_0)',
+                    'input_selector': '*ground_effects_and_render_helpers.o(.rodata.16ee20_0)',
                     'section': '.rodata.16ee20_0', 'size': 180, 'target_path': 'target.o'}
             with patch.object(targets, 'ROOT', root), patch.object(targets, 'OUTPUT', root), \
                     patch.object(targets.subprocess, 'run') as run:
@@ -830,16 +830,16 @@ class GameDataCompletionTests(unittest.TestCase):
             self.addCleanup(patcher.stop)
         self.payload = bytes(range(16))
         self.blob = object_file([('.text', 1, 6, bytes(8)), ('.rodata.16ee20_0', 1, 2, self.payload)])
-        self.source = self.root / 'src/game/game_16EE20.c'
+        self.source = self.root / 'src/game/effects/ground_effects_and_render_helpers.c'
         self.source.parent.mkdir(parents=True)
         self.source.write_text('void matched(void) {}\n')
-        self.object = self.root / 'build/game-integrated/us/src/game/game_16EE20.o'
+        self.object = self.root / 'build/game-integrated/us/src/game/effects/ground_effects_and_render_helpers.o'
         self.object.parent.mkdir(parents=True)
         self.object.write_bytes(self.blob)
         self.unit = {'key': '80099D54', 'kind': 'external_payload', 'overlay': 'game',
                      'start': 0x80099D54, 'output': '.game_rodata_16ee20_0',
-                     'owner': {'sources': ['src/game/game_16EE20.c']},
-                     'input_selector': '*game_16EE20.o(.rodata.16ee20_0)',
+                     'owner': {'sources': ['src/game/effects/ground_effects_and_render_helpers.c']},
+                     'input_selector': '*ground_effects_and_render_helpers.o(.rodata.16ee20_0)',
                      'section': '.rodata.16ee20_0', 'size': 16, 'target_path': 'target.o',
                      'sha256': self.sha(self.payload)}
         self.manifest = {
@@ -848,8 +848,8 @@ class GameDataCompletionTests(unittest.TestCase):
             'by_placement': {(0x80099D54, '.game_rodata_16ee20_0'): {
                 'start': 0x80099D54, 'output': '.game_rodata_16ee20_0', 'size': 16,
                 'sha256': self.sha(self.payload), 'provenance': 'linked', 'kind': 'source',
-                'input_selector': '*game_16EE20.o(.rodata.16ee20_0)',
-                'object': 'build/game-integrated/us/src/game/game_16EE20.o',
+                'input_selector': '*ground_effects_and_render_helpers.o(.rodata.16ee20_0)',
+                'object': 'build/game-integrated/us/src/game/effects/ground_effects_and_render_helpers.o',
                 'object_sha256': self.sha(self.blob)}}}
 
     def prepare(self, manifest):
@@ -868,7 +868,7 @@ class GameDataCompletionTests(unittest.TestCase):
         self.assertTrue(self.unit['data_completion_verified'])
         self.assertEqual(self.unit['linked_inputs'], {
             self.manifest['elf']: 'e' * 64, self.manifest['image']['path']: 'i' * 64,
-            'build/game-integrated/us/src/game/game_16EE20.o': self.sha(self.blob)})
+            'build/game-integrated/us/src/game/effects/ground_effects_and_render_helpers.o': self.sha(self.blob)})
 
     def test_missing_or_mismatched_image_proof_grants_no_completion(self):
         placed = self.manifest['by_placement'][(0x80099D54, '.game_rodata_16ee20_0')]

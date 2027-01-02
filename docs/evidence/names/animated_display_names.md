@@ -37,7 +37,7 @@ at offset 0x10 instead of velocity.
 
 ## Money above an actor
 
-The [actor command](../../../src/game/game_C4DC0.c) starts
+The [actor command](../../../src/game/events/event_actor.c) starts
 the [money model and caption](../../../src/game/players/sway_pickup_and_money_effects.c)
 together. The caption reads player zero stat 6. Compare the
 [HUD](../../../src/game/ui/menu_and_hud_draw.c) for the race stage at
@@ -72,7 +72,7 @@ The name only depends on the following seven digits.
 Each allocation receives a copy of the initial timer after its
 fixed fields. The [model](../../../src/game/effects/animated_model_fade.c) and
 [screen](../../../src/game/effects/screen/screen_fade_and_joint_fire.c) callbacks use that
-value for fade-in. The [screen update](../../../src/game/game_182140.c)
+value for fade-in. The [screen update](../../../src/game/effects/screen/screen_effects.c)
 and animated model update limit the result again near expiry.
 
 | Was | Name | Evidence |

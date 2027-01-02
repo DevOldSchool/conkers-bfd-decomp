@@ -158,7 +158,7 @@ TripleStripCommand *triple_strip_restore_identity(TripleStripCommand *gdl, s32 e
 
 /*
  * This unit's complete .data section, 0x8008B3E0-0x8008B478 plus end-of-object padding to 0x8008B480:
- * the six vertices triple_strip_draw loads and the start display list of its entry in game_1944C0's table.
+ * the six vertices triple_strip_draw loads and the start display list of its entry in effect_dispatch_and_lifetime's table.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Vtx gTripleStripVertices[] = {

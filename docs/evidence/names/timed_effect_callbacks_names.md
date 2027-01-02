@@ -7,7 +7,7 @@ These US names await review.
 The [timer constructors](../../../src/game/effects/timed_effects.c) reserve
 0x28 bytes plus the caller's extra space. Flags select effect type
 0x23 or 0x5F, and both types have the same timer and draw setup.
-[effect_create](../../../src/game/game_1944C0.c) gets the event key as
+[effect_create](../../../src/game/effects/effect_dispatch_and_lifetime.c) gets the event key as
 the fifth argument and the group as the second.
 
 The partial views agree with [TimedEffect](../../../include/game_effects.h).

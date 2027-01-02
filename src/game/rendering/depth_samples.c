@@ -51,7 +51,7 @@ typedef struct {
     s32 unk_38;
 } DepthSampleRequest;
 
-/* gDepthSampleColorCallbacks is one null word just before gActorGroundEffectSelectors in game_16EE20.c.
+/* gDepthSampleColorCallbacks is one null word just before gActorGroundEffectSelectors in ground_effects_and_render_helpers.c.
  * No GAME call or data pointer reaches depth_sample_queue, which sets the callback index.
  * Only the indirect call at 0x15174424 gives the argument list.
  */

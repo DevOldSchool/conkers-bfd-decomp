@@ -8,7 +8,7 @@ both. No rulings or shared headers changed.
 
 ## Ring creation and the uninitialized flag
 
-In [game_1E37D0.c](../../../src/game/game_1E37D0.c), `func_151B7328` passes
+In [projectile_and_linked_trails.c](../../../src/game/effects/trails/projectile_and_linked_trails.c), `func_151B7328` passes
 `sp+0xE4` to [trail_effect_create](../../../src/game/effects/trails/trail_effects.c).
 The allocator copies 0x1C bytes into the effect starting at its position.
 The old type covered only 0x18 bytes. The existing
@@ -45,7 +45,7 @@ empty test still scores 15. ECTS does not establish a US condition.
 
 ## Four unsequenced accesses
 
-In [func_151A1010](../../../src/game/game_1CE2F0.c), assignments to
+In [func_151A1010](../../../src/game/effects/particles/sparks_and_particle_streams.c), assignments to
 `height`, `depth`, `speed` and `range` have unsequenced reads in other
 arguments of the same call. This is undefined behavior in C. Clang's
 `-Wunsequenced` identifies all four. The current IDO output alone does
@@ -68,13 +68,13 @@ formals from the empty [helper](game_setup_wrapper_contract.md).
 
 | US function | Evidence for the change |
 |---|---|
-| [15040A78](../../../src/game/game_6D800.c) | A nested G_DL can move the cursor to another command list. Compare 32-bit addresses because C pointer ordering requires related objects. |
-| [1504CB98](../../../src/game/game_79F10.c) | With yaw 90 and a negative ledge deviation the signed angle can be negative. Shift its bits as unsigned. |
-| [150918EC](../../../src/game/game_BC510.c) | Action 0x40 sets the tile adjustment to -3 at 0x15092208. The scaling at 0x1509231C now uses multiplication by 32. Health and repeated-icon rectangles can also start left of the viewport, so their affected X coordinates use multiplication by four. |
-| [15099C14](../../../src/game/game_C4DC0.c) | The script and position paths pack signed X into the high half of a word. All four perform the shift on an unsigned word. |
-| [1510E950](../../../src/game/game_13BB20.c) | Static surfaces use absolute vertex addresses with a null base. Dynamic surfaces supply a base and offsets. Add addresses as unsigned words in both output loops. |
-| [1515D914](../../../src/game/game_18A8F0.c) | The -0x8000 marker selects an address packed in two signed coordinates. US loads the high half at 0x1515DD24 and shifts at 0x1515DD2C. Shift unsigned to preserve the high bit. |
-| [15168118](../../../src/game/game_1944C0.c) | Multiplication by 256 fits for the entire signed frame range. The table index still uses arithmetic right shift. A negative frame at draw time has not been demonstrated. |
+| [15040A78](../../../src/game/rendering/display_list_checker.c) | A nested G_DL can move the cursor to another command list. Compare 32-bit addresses because C pointer ordering requires related objects. |
+| [1504CB98](../../../src/game/players/player_movement_and_slopes.c) | With yaw 90 and a negative ledge deviation the signed angle can be negative. Shift its bits as unsigned. |
+| [150918EC](../../../src/game/ui/hud_gauges_timer_and_radar.c) | Action 0x40 sets the tile adjustment to -3 at 0x15092208. The scaling at 0x1509231C now uses multiplication by 32. Health and repeated-icon rectangles can also start left of the viewport, so their affected X coordinates use multiplication by four. |
+| [15099C14](../../../src/game/events/event_actor.c) | The script and position paths pack signed X into the high half of a word. All four perform the shift on an unsigned word. |
+| [1510E950](../../../src/game/collision/ground_queries_and_spatial_tree.c) | Static surfaces use absolute vertex addresses with a null base. Dynamic surfaces supply a base and offsets. Add addresses as unsigned words in both output loops. |
+| [1515D914](../../../src/game/rendering/lights_and_zone_actions.c) | The -0x8000 marker selects an address packed in two signed coordinates. US loads the high half at 0x1515DD24 and shifts at 0x1515DD2C. Shift unsigned to preserve the high bit. |
+| [15168118](../../../src/game/effects/effect_dispatch_and_lifetime.c) | Multiplication by 256 fits for the entire signed frame range. The table index still uses arithmetic right shift. A negative frame at draw time has not been demonstrated. |
 | [8000A420](../../../src/main/init_A420.c) | A distance beyond the limit gives a negative delta. US subtracts and shifts the low word at 0x8000A490 and 0x8000A494, then divides as signed. The C converts back to signed after the unsigned shift. |
 
 These use the target's 32-bit addresses and signed conversion behavior.
@@ -82,7 +82,7 @@ They leave the existing pending findings in place.
 
 ## Two paths to check in play
 
-- [func_1505C7D8](../../../src/game/game_83300.c) skips the X and Z
+- [func_1505C7D8](../../../src/game/actors/actor_movement_combat_and_animation.c) skips the X and Z
   assignments for a move with bit 0x80. A successful box hit can still
   publish both. For the six records below, the taken branch at 0x1505CD84
   loads X in its delay slot at 0x1505CD88 and jumps to 0x1505CEE8. It
@@ -94,7 +94,7 @@ They leave the existing pending findings in place.
   respectively. None sets 0x2000. The 68 default moves have no such bit.
   Verify by comparing the halfword at +0x24 in each 40-byte record with
   the two typed control sets. A matching record does not prove a hit.
-- [screen_effect_draw](../../../src/game/game_182140.c) at 0x15154D80 skips texture setup
+- [screen_effect_draw](../../../src/game/effects/screen/screen_effects.c) at 0x15154D80 skips texture setup
   for 0xFF but reads the dimensions after the setup block.
   [Sight](../../../src/game/effects/effects_sight.c) and
   [smoke](../../../src/game/effects/windmill_and_cutscene_effects.c) both construct screen effects

@@ -47,7 +47,7 @@ supply the event payload and distinguish the two operations.
 ## Nine animated patches
 
 [Case 12](../../../src/game/cutscenes/cutscene_events.c) and
-[native effect 43](../../../src/game/game_CA630.c) both reach the
+[native effect 43](../../../src/game/events/event_effect.c) both reach the
 [guarded call](../../../src/game/effects/patch_drips_fade_and_flash.c). The [flag](../../../src/game/data/game_data_80088980.c)
 records the attempt even if the allocation or size check fails.
 The names describe the geometry without assigning a material.
@@ -110,7 +110,7 @@ In the data names the two digits after Fragment denote a
 hexadecimal model index. The targets are points in joint space.
 The code subtracts the transformed origin to obtain a velocity.
 The matrix selector is 2. The model matrix helper passes the
-parameters at 8 and 12 to [matrix_build_fixed](../../../src/game/game_16EE20.c)
+parameters at 8 and 12 to [matrix_build_fixed](../../../src/game/effects/ground_effects_and_render_helpers.c)
 as the factors for the X and Z rows and the Y row respectively.
 
 | Was | Name | Evidence |

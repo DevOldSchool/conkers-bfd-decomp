@@ -8,7 +8,7 @@ The [world vector](../../../include/types.h) holds three floats.
 The [missile caller](../../../src/game/animation/actor_animation_events.c) copies the actor's
 X, Y and Z positions into them in that order. The [camera](../../../src/game/camera/camera_camera.c)
 uses the same layout for a displacement between two points. The
-[world bounds test](../../../src/game/game_16EE20.c) applies the
+[world bounds test](../../../src/game/effects/ground_effects_and_render_helpers.c) applies the
 same absolute limit to X and Z and a separate lower limit to Y.
 The layout agrees with `Vec3f`. The two existing typedefs stay separate.
 
@@ -19,7 +19,7 @@ offset to the actor's Y coordinate. It returns a radius and a **half**
 height. A model index of 0xBB or more gives the unadjusted position and
 unit dimensions.
 
-[The ellipsoid test](../../../src/game/game_16EE20.c) scales Y by the
+[The ellipsoid test](../../../src/game/effects/ground_effects_and_render_helpers.c) scales Y by the
 ratio at 0xDC, normalizes the transformed delta and uses its length in
 the sphere test. It restores the two hit points with the reciprocal at
 0xE0. The [shot test](../../../src/game/actors/actor_spawning_and_shots.c) uses these two
@@ -42,5 +42,5 @@ key goes to the effects. [Both attacks](../../../src/game/weapons/gunfire_and_ex
 use the same owner index and carrier. Their ray starts 90 units back
 along the supplied direction, or at the explosion with a height
 adjustment if an actor is supplied without a direction.
-[The receiver](../../../src/game/game_83300.c) saves that pointer as
+[The receiver](../../../src/game/actors/actor_movement_combat_and_animation.c) saves that pointer as
 `gAreaAttackRayOrigin`.

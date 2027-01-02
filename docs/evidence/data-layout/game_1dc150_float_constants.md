@@ -1,6 +1,6 @@
 # US game_1DC150 surface effect float constants
 
-`func_151AECA0`, the only function in `game_1DC150.c`, fills an effect packet,
+`func_151AECA0`, the only function in `actor_ground_splatter.c`, fills an effect packet,
 places a random number of effects around an object and adds one at its base.
 Its raw HI16/LO16 pairs address nine consecutive words at
 0x800A9DA8..0x800A9DCB; no other reference function touches them. The

@@ -7,7 +7,7 @@ These US names await review.
 [The actor array](../../../include/globals.h) has 26 elements.
 The regular [draw loop](../../../src/game/actors/actor_draw_and_pose.c) stops
 before slot 25. In
-[game_83300.c](../../../src/game/game_83300.c), `area_attack_apply`
+[actor_movement_combat_and_animation.c](../../../src/game/actors/actor_movement_combat_and_animation.c), `area_attack_apply`
 resets this last actor, fills its fields, temporarily uses index
 25 and then restores the previous index. `actor_take_hit` uses the
 same actor as the source of an individual hit.

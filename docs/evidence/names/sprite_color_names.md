@@ -13,7 +13,7 @@ position, texture index and frame.
 ## Colour selection
 
 Follow the arguments from sprite_effect_draw to
-[the colour setters](../../../src/game/game_16EE20.c). With flag
+[the colour setters](../../../src/game/effects/ground_effects_and_render_helpers.c). With flag
 0x10000 set the primitive choice still applies. The environment
 RGB comes from light_tint_color_at and its alpha from the sprite.
 Mode 6 in both selectors gives zero primitive colour and the

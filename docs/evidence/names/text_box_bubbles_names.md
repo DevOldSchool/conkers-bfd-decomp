@@ -8,7 +8,7 @@ These US names await review.
 gate, saves the low four style bits and blocks the button path for a
 supplied descriptor. [Action dialogue](../../../src/game/players/context_action_dialogue.c)
 clears that block after creation. In
-[text_box_update](../../../src/game/game_197F20.c) flag 0x10 and a
+[text_box_update](../../../src/game/ui/text_boxes.c) flag 0x10 and a
 clear block allow the controller check. Other checks can still
 prevent the advance.
 
@@ -41,7 +41,7 @@ passes reload the images independently.
 
 ## HUD opacity
 
-Follow both assignments in [game_20B0D0.c](../../../src/game/game_20B0D0.c).
+Follow both assignments in [menu_and_match_flow.c](../../../src/game/ui/menu_and_match_flow.c).
 The same multiplier reaches the sprite alpha and the final text call.
 
 | Was | Name | Evidence |

@@ -14,7 +14,7 @@ both test the same bit before doing any work.
 
 [Script value 0x46](../../../src/game/cutscenes/cutscene_events.c) uses the enable
 command for a nonzero operand and disable for zero. [Native effect 4,
-case 9](../../../src/game/game_CA630.c) disables the lines on the actor
+case 9](../../../src/game/events/event_effect.c) disables the lines on the actor
 found by spawn index.
 
 ## Activating an attached line

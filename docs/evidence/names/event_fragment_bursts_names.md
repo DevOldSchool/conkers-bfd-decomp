@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The effect dispatcher](../../../src/game/game_CA630.c) calls two
+[The effect dispatcher](../../../src/game/events/event_effect.c) calls two
 different bursts. Action 47 looks up the actor by the low 12 bits of
 a spawn index. Action 51 takes no actor and uses zones 76 and 77.
 
@@ -40,7 +40,7 @@ uses the current vertical speed. At exactly -2 it still bounces.
 
 The upright image in `actor_death_model_20_burst` uses the
 [0xA8-byte packet layout](../../../include/game_effects.h). The
-[initializer](../../../src/game/game_1944C0.c) writes vertices into
+[initializer](../../../src/game/effects/effect_dispatch_and_lifetime.c) writes vertices into
 the first 0x80 bytes, reads the texture at 0xA0 and uses the flags
 at 0x98 to set texture coordinates.
 

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[upright_sprite_init_vertices](../../../src/game/game_1944C0.c) gets the
+[upright_sprite_init_vertices](../../../src/game/effects/effect_dispatch_and_lifetime.c) gets the
 width and height from `gEffectTextureSources[packet->texture]`.
 That table holds pointers, including repeat entries and five null slots.
 For a concrete load, follow the indexed descriptor in
@@ -86,7 +86,7 @@ array has a separate numbering scheme.
 
 ## Air gauge
 
-In [game_BC510.c](../../../src/game/game_BC510.c) the state 2
+In [hud_gauges_timer_and_radar.c](../../../src/game/ui/hud_gauges_timer_and_radar.c) the state 2
 countdown sets state 3 and a timer of six. The first loop in
 `air_bubbles_draw` preloads this image while drawing states 1 and 2
 with `gAirBubbleTexture`. The second loop loads it for state 3 and

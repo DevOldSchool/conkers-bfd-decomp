@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [class table](../../../src/game/game_1944C0.c) chooses the update,
+The [class table](../../../src/game/effects/effect_dispatch_and_lifetime.c) chooses the update,
 draw and setup callbacks. The allocation size and the arguments to
 each drawing command distinguish several kinds of quad. These names
 describe the geometry and animation. None depends on identifying a
@@ -152,7 +152,7 @@ for each strip it scatters.
 Compare the [update](../../../src/game/effects/flat_quad_update.c) with
 [the draw path](../../../src/game/effects/flat_quad_and_actor_velocity.c). The last byte passed
 to texture_animate_frame selects such actions as clamping a frame
-or reversing the step at a boundary. The [colour helpers](../../../src/game/game_16EE20.c)
+or reversing the step at a boundary. The [colour helpers](../../../src/game/effects/ground_effects_and_render_helpers.c)
 can select a channel from either input or multiply by the scale.
 The callback tables describe dispatch sites. Neither supplies a
 live handler in this build.

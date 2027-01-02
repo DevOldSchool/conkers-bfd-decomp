@@ -8,7 +8,7 @@
  * and animation_joint_matrices's placed .data at 0x80088540. Neither reader of the four handler tables links here.
  * Candidates for the handler tables, if chapter_tasks defines the descriptor table (ruling of 2026-12-23,
  * neither end proven) and event_counters the two u16 tables (not shown): the eleven units that link from the
- * one to the other, chapter_tasks, game_CA630, event_swarm, event_match_and_spring, event_voice, event_music, event_placed_object, event_sound,
+ * one to the other, chapter_tasks, event_effect, event_swarm, event_match_and_spring, event_voice, event_music, event_placed_object, event_sound,
  * event_class_12, event_task and event_counters. The handlers themselves are functions of fourteen units, from
  * camera_point_views to event_zone.
  * The two u16 tables at the end are read by event_counters alone, which does link here, but the one-end rule

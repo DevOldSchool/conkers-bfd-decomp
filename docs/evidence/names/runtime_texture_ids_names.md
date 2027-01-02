@@ -5,7 +5,7 @@
 These US names await review.
 
 These symbols carry small integer values through relocations.
-[The asset loader](../../../src/game/game_139FC0.c) indexes its size
+[The asset loader](../../../src/game/system/flat_asset_cache_and_tint.c) indexes its size
 table by that value. The two zero sizes at 1767 and 1768 consume no
 streams. For an ID after the gap the physical stream number is two
 less than the ID. The names refer to the runtime IDs.
@@ -61,14 +61,14 @@ six positions where the return trip can replace those tiles.
 | Was | Name | Evidence |
 | --- | --- | --- |
 | `D_A48` | `gScrollingOverlayTextureId` | The [overlay draw](../../../src/game/effects/screen/scrolling_overlay.c) loads this 64 by 64 intensity and alpha texture before scrolling. |
-| `D_CF1` | `gMatchMapTextureId` | The 64 by 64 [map](../../../src/game/game_BC510.c) when match flag 0x40 is clear. |
+| `D_CF1` | `gMatchMapTextureId` | The 64 by 64 [map](../../../src/game/ui/hud_gauges_timer_and_radar.c) when match flag 0x40 is clear. |
 | `D_CF2` | `gMatchAlternateMapTextureId` | With flag 0x40 the map load takes this ID. The radar uses the following resource. |
 | `D_D0F` | `gPlayerOutSkullId` | The texture loaded by [player_out_draw](../../../src/game/players/player_death_and_respawn.c) shows a skull. |
 | `D_D10` | `gTeamScoreIconsFirstId` | `hud_draw_team_scores` selects among this texture and the following two for the score icons. |
 | `D_D13` | `gMatchCrossTextureId` | The `showCross` branch in `hud_draw_match_players` loads this 32 by 32 RGBA16 texture. |
 | `D_D14` | `gMatchDigitSheetId` | The match HUD loads this sheet of digits and draws subrectangles from it in the score rows. |
 | `D_D16` | `gHudIconSheetsFirstId` | `hud_load_icons` adds the set index to this ID. Each 64 by 64 CI4 sheet has a palette starting at byte 2048. |
-| `D_11AD` | `gTimerDigitsFirstId` | The [timer](../../../src/game/game_BC510.c) adds the remainder after division by ten and loads a 16 by 32 digit. |
+| `D_11AD` | `gTimerDigitsFirstId` | The [timer](../../../src/game/ui/hud_gauges_timer_and_radar.c) adds the remainder after division by ten and loads a 16 by 32 digit. |
 
 ## Harbour sky
 
@@ -96,7 +96,7 @@ The paused HUD passes one. With `refreshScores` set, the two score
 draws update `gTeamScoresShown`. Otherwise they use the stored
 values. The slot image selector receives `gSaveSlots[].status`.
 
-[The time display](../../../src/game/game_BC510.c) divides ticks by
+[The time display](../../../src/game/ui/hud_gauges_timer_and_radar.c) divides ticks by
 60 and converts the remainder to hundredths. It queues the segments
 at the supplied y and shifts x for each part. The icon loader sets
 its output byte only after writing the texture commands.

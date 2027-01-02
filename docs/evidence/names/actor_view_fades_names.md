@@ -5,7 +5,7 @@
 These US names await review.
 
 [Actor](../../../include/types.h) names the fixed offsets read in
-[game_83300.c](../../../src/game/game_83300.c). The reset and the
+[actor_movement_combat_and_animation.c](../../../src/game/actors/actor_movement_combat_and_animation.c). The reset and the
 update use byte pointers. Compare the stores to the named accesses
 in `actor_fade` and `actor_get_view_opacity`.
 
@@ -47,7 +47,7 @@ Both names describe this use only.
 ## Contact
 
 See the two calls from the
-[player](../../../src/game/game_79F10.c) and
+[player](../../../src/game/players/player_movement_and_slopes.c) and
 [object](../../../src/game/actors/rideable_actor.c) code and the
 [fire implementation](../../../src/game/effects/actors/actor_impact_effects.c).
 The target must have an extension with byte 0x1AC clear.

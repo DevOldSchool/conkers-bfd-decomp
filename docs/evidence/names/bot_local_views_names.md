@@ -22,7 +22,7 @@ quarters of the height at 0x114 and tests action number 9 after masking
 off the top bit at 0x75. The aiming routine leads a moving target by
 the difference between current and previous X and Z coordinates.
 The three halfwords at 0x1A4 through 0x1A8 are the front of the
-actor's box. [actor_update_model_box_points](../../../src/game/game_64120.c)
+actor's box. [actor_update_model_box_points](../../../src/game/actors/actor_look_targets.c)
 writes these fields before using them to construct two other points.
 
 Compare the button writes with `ActorExtension` at 0x8A through 0x8F.

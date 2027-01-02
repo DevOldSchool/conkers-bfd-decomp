@@ -7,14 +7,14 @@
  * Original file unknown. The .rodata is one object: neither 0x8009A324 nor
  * 0x8009A42C is a 16-byte address and there is no padding before either, so no
  * section can start there. It ends eight zero bytes before the first literal of
- * game_A9820 (0x8009B4A0). The 16 bytes in front of it are in
- * game_data_8009A210.c. The .data lies between that of game_A28B0 and of
+ * actor_size (0x8009B4A0). The 16 bytes in front of it are in
+ * game_data_8009A210.c. The .data lies between that of actor_script_commands and of
  * player_death_and_respawn.
- * Candidates: animation_step, linked between game_A28B0 and game_A9820 without
+ * Candidates: animation_step, linked between actor_script_commands and actor_size without
  * .rodata or .data of its own, or an object of its own; neither animation_step
  * nor its neighbours refer to the data.
- * Read by: byte_angles (math_cos_byte), game_16EE20 (effect_cos_byte) and the
- * assembly unit vertex_waves for the quarter wave; game_83300 (actor_receive_attack for
+ * Read by: byte_angles (math_cos_byte), ground_effects_and_render_helpers (effect_cos_byte) and the
+ * assembly unit vertex_waves for the quarter wave; actor_movement_combat_and_animation (actor_receive_attack for
  * the rule sets and gHitReactionMoves; actor_start_death_action for gHitReactionMoves; actor_get_moves,
  * actor_take_hit and the functions they hand the default move set to).
  * Not read: gMathAtanDegrees and gMathScaledTangent (264 bytes).

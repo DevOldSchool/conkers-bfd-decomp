@@ -13,8 +13,8 @@ registers at the tests and stores.
 
 ## Collision passes
 
-See the [layer flags](../../../src/game/game_13BB20.c),
-[tree setup](../../../src/game/game_305D0.c) and
+See the [layer flags](../../../src/game/collision/ground_queries_and_spatial_tree.c),
+[tree setup](../../../src/game/levels/level_model_and_collision.c) and
 [camera pass](../../../src/game/camera/camera_obstacle_scan.c). The camera can
 temporarily switch off layers 1 and 2 and change the three
 control bytes. For the extra push test, the value in $f4 comes
@@ -61,14 +61,14 @@ establish that the routine enforces a limit of 40.
 ## Ledge results
 
 After testing the heights, the
-[player](../../../src/game/game_79F10.c) takes the stored X
+[player](../../../src/game/players/player_movement_and_slopes.c) takes the stored X
 and Z and uses the edge height minus 25. The two possible
 angles are in degrees before conversion.
 
 At 0x150AC964 the search computes a possible object number in
 $t2. Immediately before the halfword store it replaces $t2
-with 1. Compare the [object contact](../../../src/game/game_77BE0.c)
-and [hanging actor](../../../src/game/game_13F9D0.c) reads.
+with 1. Compare the [object contact](../../../src/game/actors/actor_and_player_updates.c)
+and [hanging actor](../../../src/game/placed_objects/placed_object_update_and_draw.c) reads.
 This store cannot distinguish the placed objects.
 
 | Was | Name | Evidence |

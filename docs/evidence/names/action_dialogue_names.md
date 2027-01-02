@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [player update](../../../src/game/game_83300.c)
+The [player update](../../../src/game/actors/actor_movement_combat_and_animation.c)
 picks a requested action. The [dispatcher](../../../src/game/players/player_aim_and_actions.c)
 handles 0x1A on a button press and 0x2A automatically. Both call the
 same [dialogue code](../../../src/game/players/context_action_dialogue.c). An action number,
@@ -15,7 +15,7 @@ that the action is known are three separate things.
 
 The two bytes in PlayerContextActions line up with contextA and
 availableAction at 0x74 and 0x75 in [ActorExtension](../../../include/types.h).
-The [input copy](../../../src/game/game_79F10.c) precedes further processing
+The [input copy](../../../src/game/players/player_movement_and_slopes.c) precedes further processing
 of the actor buttons.
 
 | Was | Name | Evidence |
@@ -35,7 +35,7 @@ nonempty entries 0x40 through 0x42. The original allocation size is
 declaration and the clear length are unchanged. The separate known
 action array has a declared ninth byte.
 
-The [chapter start](../../../src/game/game_20B0D0.c) sets the replay
+The [chapter start](../../../src/game/ui/menu_and_match_flow.c) sets the replay
 flag just before requesting a change to the selected task entrance.
 
 | Was | Name | Evidence |

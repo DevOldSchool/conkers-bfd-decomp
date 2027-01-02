@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Wake creation](../../../src/game/game_1CC440.c) uses opposite signs for
+[Wake creation](../../../src/game/effects/trails/wake_trails.c) uses opposite signs for
 the two offsets from the owner. Mode 6 and mode 7 each have a trail slot
 and an adjacent restart slot. The [dispatch arrays](../../../src/game/effects/trails/trail_effects.c)
 use index 5 for point updates and drawing, and indices 6 and 7 for events

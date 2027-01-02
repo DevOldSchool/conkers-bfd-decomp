@@ -8,7 +8,7 @@
  * Original file unknown. The table stands between the placed .data of line_emitters_and_twin_smoke, which ends at
  * 0x80088C70, and that of ground_shadows, which starts at 0x800890C0. Twelve units link there and could
  * have defined it: those two and line_and_smoke_events, cutscene_frontend_image, frontend_clock, view_frustum_test, view_projection,
- * level_draw, level_texture_orbit, game_139FC0, game_13AAE0 and game_13ABD0. None of them reads it and none of
+ * level_draw, level_texture_orbit, flat_asset_cache_and_tint, texture_list_release and texture_bindings_and_release. None of them reads it and none of
  * the ten between has placed .data. The one-end rule of 2026-12-12 gives the range to neither neighbour.
  * Read by: placed_object_loading (placed_objects_load indexes it with the handler id of a level placement record) and
  * event_placed_object (event_command_placed_object, case 10, indexes it with a script argument). Both link far earlier and

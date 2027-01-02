@@ -16,7 +16,7 @@ identity evidence only.
 | `src/game/game_A9260.c` | `0x7BDB0:0x7C370` | 3 | 1,472 | 1 | 3/3 | 0/1 | `42e5dfcd6af355b7d266780054aa90849cf50a3e` |
 | `src/game/game_19E040.c` | `0x170B90:0x171600` | 5 | 2,672 | 1 | 5/5 | 3/3 | `ab84c479e107e433f619df3811ace6c5835018d6` |
 | `src/game/game_138B40.c` | `0x10B690:0x10BF60` | 4 | 2,256 | 1 | 3/3 | 3/3 | `ce866689017444bdb02740729d11282f2c6d98dd` |
-| `src/game/game_139FC0.c` | `0x10CB10:0x10D630` | 7 | 2,848 | 2 | 6/6 | 0/1 | `44b679f4e54a737311b555edcd35e85b69fae099` |
+| `src/game/system/flat_asset_cache_and_tint.c` | `0x10CB10:0x10D630` | 7 | 2,848 | 2 | 6/6 | 0/1 | `44b679f4e54a737311b555edcd35e85b69fae099` |
 | `src/game/game_B21B0.c` | `0x84D00:0x85B70` | 8 | 3,696 | 2 | 6/6 | 2/4 | `6c1182b43062d29a26c03b5d877bf6a3c9f13b45` |
 
 The local relationships are:

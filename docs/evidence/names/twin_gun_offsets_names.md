@@ -54,7 +54,7 @@ The trace can replace the saved start with the current origin.
 
 ## Saved aim marker and bank camera
 
-[Event creation](../../../src/game/game_CA630.c) attaches an
+[Event creation](../../../src/game/events/event_effect.c) attaches an
 aim marker to the spawned actor with key 0x1B. The
 [marker state](../../../src/game/ui/aim_marker.c) starts at 0x28
 and holds the owner, two sprites, a ShotPath and the active

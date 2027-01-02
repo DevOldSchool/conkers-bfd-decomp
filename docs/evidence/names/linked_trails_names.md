@@ -5,7 +5,7 @@
 These US names await review.
 
 The [projectile effect table](../../../src/game/weapons/projectile_effect_dispatch.c)
-reaches two [different trails](../../../src/game/game_1E37D0.c).
+reaches two [different trails](../../../src/game/effects/trails/projectile_and_linked_trails.c).
 Slot 8 launches the sprite and the actor trail separately. Slot 12
 uses a trail that creates its own sprite and updates its position.
 The [trail dispatcher](../../../src/game/effects/trails/trail_effects.c)

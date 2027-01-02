@@ -16,7 +16,7 @@ These US names await review.
 | `D_800388F8` | `gRomBlockingMessages` | Each per-thread queue receives the address of one message slot here. |
 | `D_80038904` | `gRomBlockingMessagesEnd` | rom_init compares the next message address to this label, three pointer slots beyond the start. |
 | `D_80038908` | `gRomBlockingQueues` | Three queues initialized with capacity one. Both blocking read paths select one by thread index. |
-| `D_800388E0` | `gMenuRomRequest` | The [pause menu](../../../src/game/game_20B0D0.c) passes this OSIoMesg to osPiStartDma and receives the completion through the first blocking queue. |
+| `D_800388E0` | `gMenuRomRequest` | The [pause menu](../../../src/game/ui/menu_and_match_flow.c) passes this OSIoMesg to osPiStartDma and receives the completion through the first blocking queue. |
 
 ## Direct and queued reads
 

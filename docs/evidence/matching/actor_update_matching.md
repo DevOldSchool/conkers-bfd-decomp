@@ -21,7 +21,7 @@ completed source unit, not just a focused instruction result.
 
 The source-local `func_15143874` declaration in `game_1D5FD0.c` incorrectly
 specified an integer second parameter. Its matched definition in
-`game_16EE20.c` and independent raw callee both consume the saved a1 word as a
+`ground_effects_and_render_helpers.c` and independent raw callee both consume the saved a1 word as a
 float, with no integer conversion. The raw caller `func_151A8F6C` likewise
 moves its floating result directly into a1.
 

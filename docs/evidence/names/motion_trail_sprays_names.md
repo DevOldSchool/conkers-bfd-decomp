@@ -16,8 +16,8 @@ The [trail draw path](../../../src/game/effects/trails/trail_effects.c)
 passes the word at 0x28 to effect_draw_lights only for flag 0x20.
 The [0x0D handler](../../../src/game/effects/actors/model_0d_death_burst.c) supplies
 the actor's groundMaterial. Follow the word through
-[effect_draw_lights](../../../src/game/game_16EE20.c),
-lights_draw_nearest and [light_get_ambient_at](../../../src/game/game_18A8F0.c).
+[effect_draw_lights](../../../src/game/effects/ground_effects_and_render_helpers.c),
+lights_draw_nearest and [light_get_ambient_at](../../../src/game/rendering/lights_and_zone_actions.c).
 Without a zone override, bits 5 and 6 select a multiplier of
 256, 192, 128 or 64 before shifting right eight.
 
@@ -30,7 +30,7 @@ this word unset. Both use trail flags 1, so the draw code does
 not choose the copied word as its light input. This observation
 does not remove the uninitialized read.
 
-The [image selector](../../../src/game/game_16EE20.c) and
+The [image selector](../../../src/game/effects/ground_effects_and_render_helpers.c) and
 [flame jet](../../../src/game/effects/characterflamethrower.c)
 share two of the [texture records](../../../src/game/data/game_data_80090150.c)
 with the special modes. The list length follows from the next

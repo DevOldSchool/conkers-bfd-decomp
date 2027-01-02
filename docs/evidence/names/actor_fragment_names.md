@@ -68,8 +68,8 @@ broadcasts this event after its call to the emission loop.
 
 ## Explosion path
 
-[Event 32](../../../src/game/game_CA630.c) and
-[player transport handling](../../../src/game/game_79F10.c)
+[Event 32](../../../src/game/events/event_effect.c) and
+[player transport handling](../../../src/game/players/player_movement_and_slopes.c)
 call the [explosion routine](../../../src/game/effects/ground/ground_spray_and_fragments.c).
 The sound, shake, rumble and body hide precede the joint matrix
 and visibility tests. With the first three models, a visible

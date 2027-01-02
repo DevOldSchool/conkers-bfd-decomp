@@ -5,9 +5,9 @@
  * Data-only source file: US GAME .rodata 0x80091AF0-0x80091D18 (552 bytes).
  * Original file unknown. The two tables follow the last switch table of
  * level_geometry, their only reader, and end eight zero bytes before the table of
- * game_305D0 (0x80091D20). An object's constants stand before its switch
+ * level_model_and_collision (0x80091D20). An object's constants stand before its switch
  * tables, so they are not part of level_geometry's object as that unit stands.
- * Candidates: an object of its own between level_geometry and game_305D0, which
+ * Candidates: an object of its own between level_geometry and level_model_and_collision, which
  * are adjacent in link order, or a second object holding level_geometry's later
  * functions, which the tables open.
  * Read by: level_geometry (collision_alloc_triangles, collision_tree_alloc).

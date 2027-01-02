@@ -4,7 +4,7 @@
 
 These US names await review.
 
-Start with the [actor state table](../../../src/game/game_77BE0.c).
+Start with the [actor state table](../../../src/game/actors/actor_and_player_updates.c).
 The [flight handler](../../../src/game/actors/actor_flight_motion.c)
 and [transport handler](../../../src/game/levels/multiplayer_volcano_race.c)
 share movement and item state with the player.
@@ -26,7 +26,7 @@ also preserves the original angle.
 ## Transport
 
 Check the [catch and launch helpers](../../../src/game/actors/actor_catch_and_launch.c)
-against the [release path](../../../src/game/game_83300.c)
+against the [release path](../../../src/game/actors/actor_movement_combat_and_animation.c)
 and the [scripted movement call](../../../src/game/actors/actor_scripted_movement.c)
 into the [model cases](../../../src/game/actors/actor_death_and_projectiles.c).
 The catch stores the owner index plus 100 in carriedActor.
@@ -49,13 +49,13 @@ The [item update](../../../src/game/levels/path_racing_and_bots.c) writes the
 current flags to [extension](../../../include/types.h) byte
 0x128 and the charge to the halfword at 0x12C. The values
 600, 1800 and 3 go with flags 1, 0x80 and 0x10.
-[Speed and immunity](../../../src/game/game_11A680.c) use
+[Speed and immunity](../../../src/game/actors/tank_controls_and_immune_states.c) use
 frame ticks. The [hit branch](../../../src/game/animation/actor_animation_events.c)
-decrements by one. The [HUD](../../../src/game/game_BC510.c)
+decrements by one. The [HUD](../../../src/game/ui/hud_gauges_timer_and_radar.c)
 scales the same value for the bars.
 
 Race actions 0x30 and 0x31 set the charge to 120. Both the
-flight handler and the [player update](../../../src/game/game_79F10.c)
+flight handler and the [player update](../../../src/game/players/player_movement_and_slopes.c)
 apply horizontal speed 254 while time remains. The distinct
 signed and unsigned views retain their declarations.
 

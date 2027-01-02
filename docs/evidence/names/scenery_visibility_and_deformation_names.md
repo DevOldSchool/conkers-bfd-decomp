@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Placed object drawing](../../../src/game/game_13F9D0.c) and [visibility decoding](../../../src/game/game_13BB20.c) identify the view arguments. Two separate level initializers set up the camera test and the hit callback.
+[Placed object drawing](../../../src/game/placed_objects/placed_object_update_and_draw.c) and [visibility decoding](../../../src/game/collision/ground_queries_and_spatial_tree.c) identify the view arguments. Two separate level initializers set up the camera test and the hit callback.
 
 ## Level paths
 

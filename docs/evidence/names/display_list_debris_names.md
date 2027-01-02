@@ -9,7 +9,7 @@ registered for types 0x37 and 0x55. The creator chooses between
 them and copies 0x44 bytes into the effect at 0x10. The update
 and matrix slots come from separate signed bytes at 0x12 and 0x13.
 The draw code sends the geometry masks to
-[render_set_geometry_mode](../../../src/game/game_16EE20.c)
+[render_set_geometry_mode](../../../src/game/effects/ground_effects_and_render_helpers.c)
 and the computed colors to the primitive and environment commands.
 
 ## Display list callbacks

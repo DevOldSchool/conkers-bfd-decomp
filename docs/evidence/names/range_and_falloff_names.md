@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The utility functions](../../../src/game/game_16EE20.c)
+[The utility functions](../../../src/game/effects/ground_effects_and_render_helpers.c)
 include both an interval clamp and a single-value clamp.
 Their callers distinguish the endpoint and field conventions.
 
@@ -39,7 +39,7 @@ the zeroed centre and sets the radius to 10.
 
 In the [actor layout](../../../include/types.h), halfword
 0x3D is facingAngle at 0x7A. A stationary
-[wake trail](../../../src/game/game_1CC440.c) uses the
+[wake trail](../../../src/game/effects/trails/wake_trails.c) uses the
 returned byte and the byte minus 0x40 for the two cosines.
 The separate wrap helper maps 256 to 1 and -1 to 254.
 There is no evidence it is used for this facing calculation.

@@ -407,7 +407,7 @@ extern ParticleChoices gDriftingModelChoices[];
 /* src/game/rendering/sky_render.c */
 extern s32 *gSkyFaceBases[];
 
-/* src/game/game_13F9D0.c */
+/* src/game/placed_objects/placed_object_update_and_draw.c */
 extern PlacedDrawEntry **gPlacedObjectDrawListRefs[4];
 extern u8 **gPlacedObjectMatrixBufferRefs[];
 
@@ -491,7 +491,7 @@ extern s32 (*gAttachedEffectControlCallbacks[])(s32, s32, s32);
 extern const u8 *gActorStartEffectsByLevel[];
 extern const s16 (*gAttachedEffectKinds[28])[4]; /* control, destroy, child, sibling (-1 for none) */
 
-/* src/game/game_182140.c */
+/* src/game/effects/screen/screen_effects.c */
 extern s32 (*gScreenEffectUpdateCallbacks[])(u8 *, s8);
 extern void (*gScreenEffectEventCallbacks[])(void *, s32, u8);
 
@@ -506,7 +506,7 @@ extern s8 *gActorStateEffectProfiles[];
 extern s32 (*gColoredTrailPointCallbacks[])(void *);
 extern s32 (*gColoredTrailLengthCallbacks[])(void *, void *);
 
-/* src/game/game_18A8F0.c */
+/* src/game/rendering/lights_and_zone_actions.c */
 extern void (*gZoneActionHandlers[])(void *, void *);
 extern void (*gZoneAmbientHandlers[])(void);
 
@@ -514,7 +514,7 @@ extern void (*gZoneAmbientHandlers[])(void);
 extern s32 (*gCameraShakeEffectUpdateCallbacks[])(u8 *);
 extern f32 (*gCameraShakeEffectScaleCallbacks[])(u8 *);
 
-/* src/game/game_1944C0.c */
+/* src/game/effects/effect_dispatch_and_lifetime.c */
 extern void (*gMovingEffectUpdateCallbacks[22])(void);
 extern void (*gAnimatedEffectUpdateCallbacks[])(void);
 extern TextureSource *gEffectTextureSources[];
@@ -524,7 +524,7 @@ extern void (*gEffectFrameCallbacks[])(void);
 extern u8 gStoryRadarEnabled;
 extern void (*gLevelUpdateCallbacks[])(s32);
 
-/* src/game/game_1A89B0.c */
+/* src/game/effects/ground/ground_sprite_rendering.c */
 extern u8 gGroundSpriteBillboardCount;
 extern s32 gGroundSpriteSortAxis;
 extern GroundSpriteCreator gGroundSpriteMethods[6];
@@ -575,7 +575,7 @@ extern s32 (*gCharacterFireUpdateCallbacks[])(void *);
 /* src/game/effects/ground/ground_bits_ring.c */
 extern u8 gGroundBitIntensity[];
 
-/* src/game/game_1CE2F0.c */
+/* src/game/effects/particles/sparks_and_particle_streams.c */
 extern void (*gParticleStreamBurstCallbacks[])(SpriteEffect *);
 
 /* src/game/effects/screen/framebuffer_pulse.c */
@@ -594,7 +594,7 @@ extern Vec3f gJointDustRightOffset;
 extern u8 gPairStrandStartJoint;
 extern u8 gPairStrandEndJoint;
 
-/* src/game/game_1E37D0.c */
+/* src/game/effects/trails/projectile_and_linked_trails.c */
 extern void (*gLinkedTrailEventCallbacks[])(void *, s32, u8);
 
 /* src/game/weapons/bullet_motion_and_hits.c */
@@ -630,7 +630,7 @@ extern s32 (*gLiquidDropTextureCallbacks[])(void);
 extern s32 (*gLiquidSplatTextureCallbacks[])(void);
 extern void (*gLiquidMistColorCallbacks[])(void *);
 
-/* src/game/game_20B0D0.c */
+/* src/game/ui/menu_and_match_flow.c */
 extern s8 gPauseCloseFrames;
 extern s8 gCheatEntryOpen;
 extern s8 gChapterSelected;
@@ -638,10 +638,10 @@ extern u8 gSubChapterSelected;
 extern Actor *gMenuCharacters[4];
 extern s8 gOptions[];
 
-/* src/game/game_305D0.c */
+/* src/game/levels/level_model_and_collision.c */
 extern s32 *gLevelAssetLists[5];
 
-/* src/game/game_33990.c */
+/* src/game/system/save_slots_and_settings.c */
 extern s8 gSaveRequest;
 extern MatchSettings *gMatchSettings;
 extern u8 gSaveScanning;
@@ -678,7 +678,7 @@ extern CameraPacket gCutsceneCameraPacket;
 /* src/game/cutscenes/cutscene_events.c */
 extern u8 gCutsceneFadeColors[];
 
-/* src/game/game_64120.c */
+/* src/game/actors/actor_look_targets.c */
 extern u8 gActorLookMotionJoints[];
 
 /* src/game/models/model_resources.c */
@@ -703,7 +703,7 @@ extern void (*gActorCallbacks[])(s32);
 extern void (*gAnimationEndCallbacks[])(void);
 extern void (*gActorImpactCallbacks[])(void *, void *, u8 *);
 
-/* src/game/game_A28B0.c */
+/* src/game/actors/actor_script_commands.c */
 extern void (*gActorScriptCommands[])(void);
 
 /* src/game/players/player_idle.c */
@@ -717,7 +717,7 @@ extern u8 *gActorRepresentationModelLists[];
 /* src/game/animation/actor_animation_model.c */
 extern const u8 *gAnimationModelGroups[7];
 
-/* src/game/game_B3020.c */
+/* src/game/levels/path_node_search.c */
 extern s16 gPathNodeCount;
 extern s16 gPathNodeHeaderHalfword;
 extern u8 D_80087298;
@@ -727,7 +727,7 @@ extern u8 gPathNodeSearchHint;
 extern RaceEntry *gRaceEntries;
 extern s32 gSceneGroupCount;
 
-/* src/game/game_BC510.c */
+/* src/game/ui/hud_gauges_timer_and_radar.c */
 extern u8 gWeaponIconRows[];
 extern u8 gWeaponIconHeights[];
 extern u8 gLivesDigitColumns[];

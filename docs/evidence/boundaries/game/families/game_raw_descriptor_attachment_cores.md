@@ -108,7 +108,7 @@ Range SHA-1: `b2e2dc5957be88a950d4dcf7b7f747df09a96516`. Spans include preserved
 | `func_15158AFC` | `0x40` |
 | `func_15158B3C` | `0x94` |
 
-### `src/game/game_1CC440.c`
+### `src/game/effects/trails/wake_trails.c`
 
 Range SHA-1: `276e999f19ac571682e363a896d0063f690d9e81`. Spans include preserved padding.
 

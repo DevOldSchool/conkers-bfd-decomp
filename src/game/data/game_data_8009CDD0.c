@@ -17,7 +17,7 @@
      actor_load_representation_resources, actor_release_model_resources,
      actor_get_override_or_base_representation_model,
  * model_update_release_timers), actor_attachments (attachment_create), actor_animation_events (actor_event_play_surface_sound),
- * actor_draw_and_pose (actor_update_distance_representation, actor_apply_representation_override) and game_AB760 (actor_get_expression_action_table and
+ * actor_draw_and_pose (actor_update_distance_representation, actor_apply_representation_override) and actor_expressions (actor_get_expression_action_table and
  * its callers).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */

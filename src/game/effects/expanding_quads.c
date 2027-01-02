@@ -273,7 +273,7 @@ void expanding_quad_draw_setup(void *gdl, s32 effectType, s32 group, s32 view) {
 
 /*
  * This unit's complete .data section, 0x8008B3A0-0x8008B3D8 plus end-of-object padding to 0x8008B3E0:
- * the start display list of expanding_quad_draw, referenced by this unit's entry in game_1944C0's table.
+ * the start display list of expanding_quad_draw, referenced by this unit's entry in effect_dispatch_and_lifetime's table.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Gfx gExpandingQuadSetupDL[] = {

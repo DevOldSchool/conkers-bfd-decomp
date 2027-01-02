@@ -20,4 +20,4 @@ In `actor_update_placed_object_link`, bits 12 through 14 give the type and bits 
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_1504AEF4` | `actor_resolve_object_link_stub` | [The caller](../../../src/game/game_77BE0.c) passes the selected object link and the address of an index only for type zero. It would pack a nonzero returned type above the index. This stub returns zero for every input and leaves the index untouched. |
+| `func_1504AEF4` | `actor_resolve_object_link_stub` | [The caller](../../../src/game/actors/actor_and_player_updates.c) passes the selected object link and the address of an index only for type zero. It would pack a nonzero returned type above the index. This stub returns zero for every input and leaves the index untouched. |

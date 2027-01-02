@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [actor state table](../../../src/game/game_77BE0.c) uses
+The [actor state table](../../../src/game/actors/actor_and_player_updates.c) uses
 entry 4 for [thrown objects](../../../src/game/actors/actor_death_and_projectiles.c).
 [Their constructor](../../../src/game/animation/actor_animation_events.c) writes the
 mode to +0x278 and the initial delay to +0x282. It also invokes

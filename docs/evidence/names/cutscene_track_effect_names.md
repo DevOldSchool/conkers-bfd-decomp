@@ -11,7 +11,7 @@ The model and beam store that pointer in a four-byte allocation after
 the effect. They read current values on each callback.
 
 For scene command 0xC, compare the packet with the payload at offset
-0x10 in [animated_effect_update and animated_effect_draw](../../../src/game/game_1944C0.c).
+0x10 in [animated_effect_update and animated_effect_draw](../../../src/game/effects/effect_dispatch_and_lifetime.c).
 The source is followed by frame, step, position, scale, fade and callback.
 The event supplies the vertical offset and sets a step of 0x100.
 

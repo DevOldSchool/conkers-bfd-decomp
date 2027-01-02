@@ -13,7 +13,7 @@ The beam constructor sets its own callback set to 3.
 
 ## Visibility and events
 
-[The effect command handler](../../../src/game/game_CA630.c)
+[The effect command handler](../../../src/game/events/event_effect.c)
 sends 0x53 and 0x54 for subcommands 2 and 3 of 0x32.
 [The canyon path](../../../src/game/effects/lighting/canyon_lights.c)
 instead uses the two-type list to remove matching effects

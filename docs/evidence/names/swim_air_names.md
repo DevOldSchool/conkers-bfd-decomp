@@ -4,11 +4,11 @@
 
 These US names await review.
 
-In the [player update](../../../src/game/game_79F10.c), the
+In the [player update](../../../src/game/players/player_movement_and_slopes.c), the
 swim call follows the water test. Its second argument is the
 difference between the current and previous water heights with
 changes over 30 in either direction discarded. See the
-[swim routine](../../../src/game/game_77BE0.c) and
+[swim routine](../../../src/game/actors/actor_and_player_updates.c) and
 [exit routine](../../../src/game/players/player_lift_and_actor_motion.c).
 
 ## Swimming
@@ -18,7 +18,7 @@ The halfword at [Actor](../../../include/types.h) offset 0xB2 is
 one, the timer normally grows by `gFrameTicks` while submerged.
 With health remaining, the test against water Y minus 50 and
 the override bit can reset the count. The
-[air gauge](../../../src/game/game_BC510.c) divides the counter by
+[air gauge](../../../src/game/ui/hud_gauges_timer_and_radar.c) divides the counter by
 720. The [zone effect](../../../src/game/zones/zone_triggers.c) can reduce
 the same counter.
 
@@ -28,7 +28,7 @@ subtracts 60 and can remove health or start death. The air gauge can thus advanc
 at a different rate from elapsed time underwater.
 [Thrown objects](../../../src/game/actors/actor_death_and_projectiles.c) reuse the
 halfword as a low-bit toggle. The
-[jump path](../../../src/game/game_83300.c) calls the same
+[jump path](../../../src/game/actors/actor_movement_combat_and_animation.c) calls the same
 exit helper before setting upward speed.
 
 The update view of the extension uses the rise speed at 0x1C

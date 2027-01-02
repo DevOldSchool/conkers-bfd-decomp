@@ -39,7 +39,7 @@ the second set of velocities is stored and read in order
 
 ## Distance and event 27
 
-[Event 27](../../../src/game/game_CA630.c) uses
+[Event 27](../../../src/game/events/event_effect.c) uses
 [three zone slots](../../../src/game/events/event_27_zone_burst.c)
 written by [the zone callback](../../../src/game/zones/zone_effect_setup.c).
 The spread packet starts with four halfwords of angle data.

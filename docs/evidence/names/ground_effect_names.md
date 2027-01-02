@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[actor_start_ground_effect](../../../src/game/game_16EE20.c) takes an
+[actor_start_ground_effect](../../../src/game/effects/ground_effects_and_render_helpers.c) takes an
 actor and an event parameter. It picks a selector by model, calls that
 selector with the material effect kind and actor, then uses its result
 as an index into a second table. A positive timer starts or renews an
@@ -129,7 +129,7 @@ the second call. Point 15 never reads that colour.
 
 The final argument of each point callback goes to the sprite or
 model constructor. Following the wrappers to
-[effect_create](../../../src/game/game_1944C0.c) shows this is the
+[effect_create](../../../src/game/effects/effect_dispatch_and_lifetime.c) shows this is the
 key at +0x0C. effect_destroy_by_key compares it with the event
 subject on events 15 and 16. The liquid trail path passes the same
 argument via trail_effect_create_with_motion and trail_effect_create.

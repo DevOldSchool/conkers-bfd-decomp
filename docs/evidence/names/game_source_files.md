@@ -17,13 +17,14 @@
 - [Character effects and trails](#character-effects-and-trails)
 - [Projectiles, pickups and particles](#projectiles-pickups-and-particles)
 - [Overlays, saves and menus](#overlays-saves-and-menus)
+- [Shared systems and gameplay](#shared-systems-and-gameplay)
 - [Previously named files](#previously-named-files)
 
 These names describe the reconstructed US files. An old stem identifies the
-unit in earlier boundary studies. The US start is the offset in decompressed
-GAME code. The unit keeps its original range, ordered work IDs, boundary
-evidence and integration state. A second link marks the maintained assembly
-that implements a C inventory file.
+unit in earlier boundary studies and comments in maintained assembly. The US
+start is the offset in decompressed GAME code. The unit keeps its original
+range, ordered work IDs, boundary evidence and integration state. A second
+link marks the maintained assembly that implements a C inventory file.
 
 Paths start at [src/game/](../../../src/game/). Check each file against
 its [ordered members](../../../progress/source_units.json). The evidence
@@ -775,6 +776,48 @@ Moving a file into a folder leaves its section labels and base symbols intact.
 | `game_20AE20` | `0x1DD970` | [ui/options_and_menu_dma.c](../../../src/game/ui/options_and_menu_dma.c) | 3 | The main loop reaches the option reset helpers. The menu DMA offset inversion follows them. |
 | `game_20B050` | `0x1DDBA0` | [ui/quit_to_title.c](../../../src/game/ui/quit_to_title.c) | 1 | The quit routine requests a level change and resets player pads. |
 | `game_215960` | `0x1E84B0` | [ui/menu_and_hud_draw.c](../../../src/game/ui/menu_and_hud_draw.c) | 27 | `game_update_message` calls `menu_draw`. Menu and HUD passes share the unit with tiled images, UI models, text entry, save slot drawing and cheat flag reset. |
+
+## Shared systems and gameplay
+
+| Former stem | US start | Current file | Members | Evidence |
+| --- | --- | --- | ---: | --- |
+| `game_305D0` | `0x003120` | [levels/level_model_and_collision.c](../../../src/game/levels/level_model_and_collision.c) | 9 | `level_load_model` relocates geometry and color groups. `collision_load_level` allocates the triangles and `collision_build_trees` organizes the collision data. |
+| `game_33990` | `0x0064E0` | [system/save_slots_and_settings.c](../../../src/game/system/save_slots_and_settings.c) | 18 | `save_write_slot` and `save_erase_slot` handle save records. The request functions queue EEPROM operations for the slots, match settings and options. |
+| `game_57FA0` | `0x02AAF0` | [system/asset_directory.c](../../../src/game/system/asset_directory.c) | 15 | `asset_read_directory_slice` reads entries relative to `gAssetDirectoryRomStart`. The path loaders follow those entries and unpack compressed data. |
+| `game_64120` | `0x036C70` | [actors/actor_look_targets.c](../../../src/game/actors/actor_look_targets.c) | 19 | `actor_look_select_actor_target` picks a target. `actor_joint_look_at_target` turns a joint toward it, and the override path uses `gActorLookTarget`. |
+| `game_6D800` | `0x040350` | [rendering/display_list_checker.c](../../../src/game/rendering/display_list_checker.c) | 65 | `display_list_check_commands` dispatches by command byte. Its handlers check addresses, track segment bases and record pending pipe synchronization. |
+| `game_77BE0` | `0x04A730` | [actors/actor_and_player_updates.c](../../../src/game/actors/actor_and_player_updates.c) | 16 | `actors_update` and `actors_update_late` run the actor passes. The player routines handle swimming, timers, movement animation and saved button state. |
+| `game_79F10` | `0x04CA60` | [players/player_movement_and_slopes.c](../../../src/game/players/player_movement_and_slopes.c) | 5 | `player_update` uses the controller and camera yaw. The slope routines compute tilt, choose a slide speed and apply the ground slope. |
+| `game_83300` | `0x055E50` | [actors/actor_movement_combat_and_animation.c](../../../src/game/actors/actor_movement_combat_and_animation.c) | 89 | `actor_update_physics` and `actor_collide_with_actors` handle movement and contact. `actor_take_hit` resolves attacks. `actor_play_animation` selects the animation. |
+| `game_A28B0` | `0x075400` | [actors/actor_script_commands.c](../../../src/game/actors/actor_script_commands.c) | 211 | `actor_script_run` and `actor_find_script_command` share the unit with the command handlers for movement, animation, branching and other actor actions. |
+| `game_A9820` | `0x07C370` | [actors/actor_size.c](../../../src/game/actors/actor_size.c) | 2 | `players_update_size` and `actor_get_size` select body dimensions and apply them with `collision_set_box_size`. |
+| `game_AB760` | `0x07E2B0` | [actors/actor_expressions.c](../../../src/game/actors/actor_expressions.c) | 15 | `actor_update_blink_timer` handles blinks. `actor_apply_current_expression` and the default expression routines select model parts and attachments. |
+| `game_B3020` | `0x085B70` | [levels/path_node_search.c](../../../src/game/levels/path_node_search.c) | 6 | `path_nodes_load` reads the graph and `path_nodes_build_height_groups` builds height limits. The searches select a nearby node or follow links toward a target. |
+| `game_BC510` | `0x08F060` | [ui/hud_gauges_timer_and_radar.c](../../../src/game/ui/hud_gauges_timer_and_radar.c) | 18 | `hud_draw_in_play` shares the unit with health pieces, air bubbles, the air gauge, the timer and `radar_draw`. |
+| `game_C4DC0` | `0x097910` | [events/event_actor.c](../../../src/game/events/event_actor.c) | 4 | `event_spawn_actor` and `event_remove_actor` change the actor set. `event_command_actor` and `event_query_actor` handle script operations on those actors. |
+| `game_CA630` | `0x09D180` | [events/event_effect.c](../../../src/game/events/event_effect.c) | 4 | `event_create_effect`, `event_command_effect` and `event_query_effect` operate on effects. `event_dispatch_effect_native_4` handles native operation 4. |
+| `game_D5160` | `0x0A7CB0` | [math/matrix_scale.c](../../../src/game/math/matrix_scale.c) | 1 | `matrix_scale` writes a 4×4 diagonal matrix with the X, Y and Z scales and a final 1. |
+| `game_11A680` | `0x0ED1D0` | [actors/tank_controls_and_immune_states.c](../../../src/game/actors/tank_controls_and_immune_states.c) | 8 | `tank_update` uses controller input, pitch correction and track scrolling. Two other updates grant immunity during aiming and scripted movement. |
+| `game_139FC0` | `0x10CB10` | [system/flat_asset_cache_and_tint.c](../../../src/game/system/flat_asset_cache_and_tint.c) | 7 | `display_list_load_textures` looks up texture images. `flat_asset_load` fills the cache and `flat_asset_release_unused` scans it. The first two routines set view tint colors. |
+| `game_13AAE0` | `0x10D630` | [system/texture_list_release.c](../../../src/game/system/texture_list_release.c) | 2 | `display_list_release_textures` walks a counted list of texture indices, calls `flat_asset_release` for each and frees the list. |
+| `game_13ABD0` | `0x10D720` | [placed_objects/texture_bindings_and_release.c](../../../src/game/placed_objects/texture_bindings_and_release.c) | 5 | `placed_object_emit_texture_segments` binds the pixel and palette segments for one object. The first two functions release flat assets immediately or after a delay. |
+| `game_13BB20` | `0x10E670` | [collision/ground_queries_and_spatial_tree.c](../../../src/game/collision/ground_queries_and_spatial_tree.c) | 14 | `collision_query_surfaces` examines ground candidates and placed objects. `spatial_tree_find_leaf` locates a point in the tree for the view and collision code. |
+| `game_13F9D0` | `0x112520` | [placed_objects/placed_object_update_and_draw.c](../../../src/game/placed_objects/placed_object_update_and_draw.c) | 22 | `placed_objects_build_draw_matrices` prepares transforms. `placed_object_draw_all` draws the visible objects. The update pass handles contacts, movement and sounds. |
+| `game_14F8F0` | `0x122440` | [camera/camera_swim_and_follow.c](../../../src/game/camera/camera_swim_and_follow.c) | 2 | `camera_move_swim` uses `gSwimCameraPitch` and `gSwimCameraInitialOffset`. The only other member is `camera_move_follow`. |
+| `game_16EE20` | `0x141970` | [effects/ground_effects_and_render_helpers.c](../../../src/game/effects/ground_effects_and_render_helpers.c) | 89 | `actor_start_ground_effect` uses selector and handler tables. The same unit builds matrices, loads textures, sets render modes and transforms attachment points. |
+| `game_182140` | `0x154C90` | [effects/screen/screen_effects.c](../../../src/game/effects/screen/screen_effects.c) | 6 | `screen_effect_create` sets up an effect. The other five members update, draw, test overlap and deliver events. |
+| `game_18A8F0` | `0x15D440` | [rendering/lights_and_zone_actions.c](../../../src/game/rendering/lights_and_zone_actions.c) | 35 | `lights_draw_nearest` selects point lights for a view. The remaining zone code sets ambient lighting and dispatches actions including hits on actors. |
+| `game_1944C0` | `0x167010` | [effects/effect_dispatch_and_lifetime.c](../../../src/game/effects/effect_dispatch_and_lifetime.c) | 42 | `effect_create` allocates an entry. The list walkers dispatch updates, draws and events by type. The free routines account for walks still in progress. |
+| `game_197F20` | `0x16AA70` | [ui/text_boxes.c](../../../src/game/ui/text_boxes.c) | 11 | `text_box_get_message` supplies the text. The update and draw routines position the box, clamp it to the view and draw speech bubble textures. |
+| `game_19A8B0` | `0x16D400` | [effects/particles/particle_emitters_and_sprites.c](../../../src/game/effects/particles/particle_emitters_and_sprites.c) | 31 | `particle_emitter_create` starts an emitter. Its cooldowns and joint offsets control emission. Sprite routines create, move and draw the particles. |
+| `game_1A0790` | `0x1732E0` | [rendering/level_fog.c](../../../src/game/rendering/level_fog.c) | 5 | `fog_init_level` reads the scene preset. `fog_blend_presets` blends the settings and `fog_update_sky_color` updates the sky fill. |
+| `game_1A89B0` | `0x17B500` | [effects/ground/ground_sprite_rendering.c](../../../src/game/effects/ground/ground_sprite_rendering.c) | 14 | `ground_sprites_build_visible` and `ground_sprites_draw` use the billboard and vertex buffers. Update routines control height and frame selection. |
+| `game_1B9210` | `0x18BD60` | [effects/trails/actor_trail_emitter.c](../../../src/game/effects/trails/actor_trail_emitter.c) | 6 | `actor_trail_emitter_update` starts trails at the two box points. Other callbacks grow and fade them and handle ground and water contact. |
+| `game_1CC440` | `0x19EF90` | [effects/trails/wake_trails.c](../../../src/game/effects/trails/wake_trails.c) | 14 | `wake_trails_start` and `wake_trails_stop` control wake tracks. Other callbacks sample points, draw the wake and restart or release a trail. |
+| `game_1CE2F0` | `0x1A0E40` | [effects/particles/sparks_and_particle_streams.c](../../../src/game/effects/particles/sparks_and_particle_streams.c) | 21 | `spark_emit_scattered` and `spark_emit_falling` create sparks. The stream routines derive velocity from angles or a vector and emit bursts. |
+| `game_1DC150` | `0x1AECA0` | [effects/ground/actor_ground_splatter.c](../../../src/game/effects/ground/actor_ground_splatter.c) | 1 | `actor_create_ground_splatter` passes the ground hit to `liquid_trail_emit`, then checks nearby points for splatter. |
+| `game_1E37D0` | `0x1B6320` | [effects/trails/projectile_and_linked_trails.c](../../../src/game/effects/trails/projectile_and_linked_trails.c) | 14 | `projectile_trail_sample` stores projectile positions. The linked variant follows an actor or model, moves its sprite to the sampled position and draws the trail. |
+| `game_20B0D0` | `0x1DDC20` | [ui/menu_and_match_flow.c](../../../src/game/ui/menu_and_match_flow.c) | 57 | `menu_update` dispatches screen updates. These cover title, options, chapters, save slots, match setup and results, game over and credits. |
 
 ## Previously named files
 

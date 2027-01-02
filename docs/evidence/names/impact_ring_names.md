@@ -32,7 +32,7 @@ bytes are the list group and key inherited by the child effect.
 
 The actor test uses a 250-unit band with a 100-unit distance
 adjustment. An unladen Fangy gets another 150 units of adjustment.
-[Model 0x53](../../../src/game/game_16EE20.c) takes the script
+[Model 0x53](../../../src/game/effects/ground_effects_and_render_helpers.c) takes the script
 path. The other eligible actors go through actor_take_hit.
 The extra arguments passed through the callback tables are left
 as declared. Some of the target functions ignore them.
@@ -111,7 +111,7 @@ be used by other effects.
 The [cutscene dispatcher](../../../src/game/cutscenes/cutscene_events.c) passes
 the actor and scene index to [the model switch](../../../src/game/effects/particles/particle_rings_and_actor_bursts.c).
 Models 0x13 and 0x23 share a trail ring and sound. Model 0x54 is
-[Buga the Knut](../../../src/game/game_16EE20.c). Its
+[Buga the Knut](../../../src/game/effects/ground_effects_and_render_helpers.c). Its
 [ground burst](../../../src/game/effects/ground/buga_ground_burst.c) has its own
 callbacks, separate from the footstep handlers.
 

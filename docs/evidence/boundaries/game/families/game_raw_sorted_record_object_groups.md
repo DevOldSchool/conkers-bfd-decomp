@@ -66,7 +66,7 @@ and alignment padding. Beta correlation supports continuity, not historical
 filenames. No data, rodata or BSS ownership is assigned. Complete US overlay
 byte equality gates integration; all entries remain raw ASM.
 
-### `src/game/game_1A89B0.c`
+### `src/game/effects/ground/ground_sprite_rendering.c`
 
 Range `0x17b500:0x17e080`; 14 entries, 11,136 bytes.
 SHA-1: `d62c0ff407416b83bd07dee2f76609cfa299dcce`.

@@ -25,7 +25,7 @@ This preserves the actual empty comparison under the December 17 ruling
 and removes the invented `&& FALSE`. The first probe with this local
 exit matched all 4,920 bytes.
 
-In [func_150ED748](../../../src/game/game_11A680.c), 0x150EE898
+In [func_150ED748](../../../src/game/actors/tank_controls_and_immune_states.c), 0x150EE898
 branches over the last yaw correction. The delay slot and 0x150EE8B4
 both load the extension pointer before the pitch and yaw stores.
 The source now jumps straight to those stores when no correction is
@@ -73,7 +73,7 @@ states and call order. Reads before state load are excluded.
 
 In scene 38, walk toward the gun nest and jump onto it. With player
 action 0x1B, parent model 0x8A and no override, the following sequence
-repeated in 29 updates over 60 VIs in [player_update](../../../src/game/game_79F10.c).
+repeated in 29 updates over 60 VIs in [player_update](../../../src/game/players/player_movement_and_slopes.c).
 
 1. The call at 0x1504A7AC leaves return address 0x1504A7B4 at 0x800316E4
    via the store at 0x15082968. This word becomes `sp+0x1BC` in the update.
@@ -83,7 +83,7 @@ repeated in 29 updates over 60 VIs in [player_update](../../../src/game/game_79F
    0x800CC27E. Speed is zero and 0x1504EC84 replaces the heading.
    No read at 0x1504F7A0 occurred in this window.
 
-The [screen effect](../../../src/game/game_182140.c) also reaches
+The [screen effect](../../../src/game/effects/screen/screen_effects.c) also reaches
 the 0xFF case identified in the source review. From the jump approach,
 a 680-VI watch on `0x8009175A:4` recorded 544 reads each at
 0x151550CC and 0x151550EC. The width and height were 2 and 0.
@@ -95,7 +95,7 @@ table or make the C indexing valid.
 
 Use scene 12, entrance 2, near the crate with model 21. Watch
 `0x8003166C:4`, `0x80031664:4` and `0x800CC2C0:12` for the X and Z
-stack slots and the impact position in [game_83300.c](../../../src/game/game_83300.c).
+stack slots and the impact position in [actor_movement_combat_and_animation.c](../../../src/game/actors/actor_movement_combat_and_animation.c).
 
 - With neutral input, actor 2 reached 0x1505CD84 on move 3 at VI 230
   and move 2 at VI 353. Both records had flags 0x81. 0x1505CD88 and
@@ -115,7 +115,7 @@ detect a consumer. Other contacts may use the stale position.
 ### Windmill ring selector
 
 In scene 6, queue cutscene 30 after loading. Child 29, list 11, invokes
-[func_151B7328](../../../src/game/game_1E37D0.c) with selector 1 and
+[func_151B7328](../../../src/game/effects/trails/projectile_and_linked_trails.c) with selector 1 and
 eight payload bytes. In 980 VIs a watch on `0x8008FB90:16` saw the
 second callback read 14 times at 0x151B7428 and 983 times at 0x151B7858.
 0x151B82F4 read the null event slot 19 times. The [unit data
@@ -133,7 +133,7 @@ The runtime result cannot justify that test.
 ## Remaining C risks
 
 - The early ring flag test reads an uninitialized local in C.
-- [func_151A1010](../../../src/game/game_1CE2F0.c) still assigns four
+- [func_151A1010](../../../src/game/effects/particles/sparks_and_particle_streams.c) still assigns four
   values and reads them in other arguments of the same call. IDO keeps
   four full words separate from their signed halfword forms. Computing
   the words before the call changes the instruction order. Repeating

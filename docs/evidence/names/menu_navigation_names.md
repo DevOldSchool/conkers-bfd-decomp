@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [menu updates](../../../src/game/game_20B0D0.c) use separate input history for the pause screen, title pages and chapter list. The [save code](../../../src/game/game_33990.c) supplies the options flag and the extra chapter entry.
+The [menu updates](../../../src/game/ui/menu_and_match_flow.c) use separate input history for the pause screen, title pages and chapter list. The [save code](../../../src/game/system/save_slots_and_settings.c) supplies the options flag and the extra chapter entry.
 
 ## Title and options
 

@@ -45,7 +45,7 @@ the flying parts respectively. Each adds the first float of
 the record to ground height and scales linear and angular
 velocity by the second.
 The two scale arguments reach
-[matrix_build_fixed](../../../src/game/game_16EE20.c). Its
+[matrix_build_fixed](../../../src/game/effects/ground_effects_and_render_helpers.c). Its
 first factor multiplies rows X and Z and its second multiplies
 row Y. The separate vector called scale in the packet also
 holds the liquid selector for the landing callbacks.

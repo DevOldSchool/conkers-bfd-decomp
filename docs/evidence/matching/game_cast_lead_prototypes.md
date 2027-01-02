@@ -47,7 +47,7 @@ family retype for separate review.
   return type is `s32` (for example `func_151CD2C0`), not in a prototype
   disagreement.
 - `D_800D154C`: `game_981E0.c` uses it as a byte pointer (indexing, offset
-  arithmetic and pointer subtraction against `D_800CC2D0`), `game_A28B0.c`
+  arithmetic and pointer subtraction against `D_800CC2D0`), `actor_script_commands.c`
   through about 200 `GameA28B0State` member accesses, ten other files as
   `void *`. Any single type rewrites hundreds of matched expressions; the fix
   is a shared actor structure, which is type-reconstruction work. Resolved

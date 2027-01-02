@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Actor look selection](../../../src/game/game_64120.c) and [transport spray](../../../src/game/effects/liquids/transport_spray.c) use separate actor inputs. The first passes on an index. The second uses a player as the source of the water height.
+[Actor look selection](../../../src/game/actors/actor_look_targets.c) and [transport spray](../../../src/game/effects/liquids/transport_spray.c) use separate actor inputs. The first passes on an index. The second uses a player as the source of the water height.
 
 ## Actor look selection
 

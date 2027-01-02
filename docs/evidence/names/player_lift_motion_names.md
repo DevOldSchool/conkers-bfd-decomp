@@ -4,7 +4,7 @@
 
 These US names await review.
 
-Compare the [player update](../../../src/game/game_79F10.c),
+Compare the [player update](../../../src/game/players/player_movement_and_slopes.c),
 [lift motion](../../../src/game/players/player_lift_and_actor_motion.c) and
 [actor definitions](../../../include/types.h). Movement to a
 target, a ground-relative offset and rotation all affect the
@@ -32,7 +32,7 @@ sets the water state when the actor passes below the surface.
 
 ## Root offset
 
-See the [selector](../../../src/game/game_77BE0.c) and
+See the [selector](../../../src/game/actors/actor_and_player_updates.c) and
 [table extents](../data-layout/game_rodata_tables.md). Index
 by the low five material bits. There are 20 triples, even
 though the mask admits more indices. A zero multiplier uses
@@ -48,7 +48,7 @@ is scaled by one tenth of the signed multiplier.
 ## Pitch
 
 The aim helper receives the player's current action in
-one call and zero in [actor aiming](../../../src/game/game_83300.c).
+one call and zero in [actor aiming](../../../src/game/actors/actor_movement_combat_and_animation.c).
 The pitch routine receives an angle, speed and rate from
 [cutscene_sprays_and_projectile_effects.c](../../../src/game/effects/cutscene_sprays_and_projectile_effects.c) and
 [multiplayer_volcano_race.c](../../../src/game/levels/multiplayer_volcano_race.c). Its sign test

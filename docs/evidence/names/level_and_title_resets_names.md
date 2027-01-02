@@ -19,7 +19,7 @@ in the level load and the strongly correlated matrix routine immediately
 before its definition identify 0x150403D0 in ECTS.
 
 The [tripwire test](../../../src/game/effects/effects_sight.c) calls
-[actor_get_size](../../../src/game/game_A9820.c) at 0x151C8850.
+[actor_get_size](../../../src/game/actors/actor_size.c) at 0x151C8850.
 The corresponding ECTS call at 0x151B4234 targets 0x15077A00.
 The call to that same entry at 0x15040738 passes a pointer to the width
 halfword at stack offset 0x20C as the third argument.
@@ -88,7 +88,7 @@ has been identified.
 
 ## Title menu
 
-[US title code](../../../src/game/game_20B0D0.c) clears the idle timer
+[US title code](../../../src/game/ui/menu_and_match_flow.c) clears the idle timer
 during a cutscene. The [ECTS build](../../beta-evidence.md) also counts
 ticks without controller input. The timer name describes that earlier
 use. US retains just the reset.
@@ -126,4 +126,4 @@ It does not imply that a nonzero value occurs in normal play.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `D_800CC2B1` | `gPlayerBlockZMovement` | In [player_update_movement_animation](../../../src/game/game_77BE0.c) a nonzero value takes the no-Z path instead of selecting animation 0x16 or a tunnel walk. It also blocks the 0x21 to 0x16 transition. [player_update](../../../src/game/game_79F10.c) requires zero before aligning the move angle to the facing angle while Z is held on the ground. |
+| `D_800CC2B1` | `gPlayerBlockZMovement` | In [player_update_movement_animation](../../../src/game/actors/actor_and_player_updates.c) a nonzero value takes the no-Z path instead of selecting animation 0x16 or a tunnel walk. It also blocks the 0x21 to 0x16 transition. [player_update](../../../src/game/players/player_movement_and_slopes.c) requires zero before aligning the move angle to the facing angle while Z is held on the ground. |

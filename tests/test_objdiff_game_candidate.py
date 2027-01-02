@@ -985,7 +985,7 @@ class SplitSectionTests(unittest.TestCase):
 class OwnTableOperandTests(unittest.TestCase):
     """A code operand against the unit's own source-named table, with an offset below the table.
 
-    game_83300 reads ``D_80099420[id - 20]``: the object relocates ``lui``/``lhu`` against
+    actor_movement_combat_and_animation reads ``D_80099420[id - 20]``: the object relocates ``lui``/``lhu`` against
     D_80099420 with the in-place addend -0x28, and the address the code builds is the last word
     of another unit's switch table. The copy leaves such an operand exactly as the object has
     it, whatever the symbol file declares about the other table. Nothing here proves the address:

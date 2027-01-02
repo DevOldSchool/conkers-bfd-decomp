@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [actor state table](../../../src/game/game_77BE0.c) and the two
+The [actor state table](../../../src/game/actors/actor_and_player_updates.c) and the two
 [beam update tables](../../../src/game/effects/quad_and_beam_effects.c) refer to routines in
 [the same unit](../../../src/game/effects/cutscene_sprays_and_projectile_effects.c). The actor names describe
 the motion and effects common to those states. They do not identify a

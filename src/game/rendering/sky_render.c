@@ -627,7 +627,7 @@ void sky_draw_points(void *, s32, s32, s32, f32, f32, f32);
 /*
  * This unit's .data section, 0x80089130-0x800891FE plus end-of-object padding
  * to 0x80089200 (partial: the start is fixed by the pointer table, the
- * unreferenced record at 0x80089200 is in game_13F9D0). level_geometry and menu_and_hud_draw
+ * unreferenced record at 0x80089200 is in placed_object_update_and_draw). level_geometry and menu_and_hud_draw
  * also read gSkyFaceBases. sky_draw_tiled's local array initializers follow these
  * tables at 0x800891EC-0x800891FD, so the tables are defined before it.
  * Evidence: docs/evidence/data-layout/game_unit_data.md

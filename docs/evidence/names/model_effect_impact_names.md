@@ -20,7 +20,7 @@ final release reads the texture list and unlinks the node.
 
 [Matrix slots 0 and 2](../../../src/game/effects/model_effects.c) take
 their first two factors from 0x18 and 0x1C. The
-[matrix builders](../../../src/game/game_16EE20.c) multiply rows
+[matrix builders](../../../src/game/effects/ground_effects_and_render_helpers.c) multiply rows
 X and Z by the first factor and row Y by the second. Slot 0
 also applies three independent column factors. The light mode
 at 0x7A reaches effect_draw_lights, which distinguishes actor

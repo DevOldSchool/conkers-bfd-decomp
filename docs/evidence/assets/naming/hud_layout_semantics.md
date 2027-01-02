@@ -67,7 +67,7 @@ The menu callers use `"#\0"` so the byte after the skipped zero is the
 literal's terminating zero. A plain `"#"` would put that read past the end
 of the C array.
 
-All 51 standalone sprite formats in `game_20B0D0` and both in `game_215960`
+All 51 standalone sprite formats in `menu_and_match_flow` and both in `game_215960`
 have three zeros after the control byte in US. Check the low-half
 relocations in the two objects against their linked read-only sections at
 `0x800AB570` and `0x800ABA90`. For example, `option_menu_update` passes

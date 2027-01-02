@@ -13,7 +13,7 @@ The two uses suppress different things.
 In the [playback state](../../../include/types.h) the
 blend weight remaining from the previous animation sits at
 offset 0x3C. Each gun returns before actor_use_round during a
-blend. The [player animation selector](../../../src/game/game_83300.c)
+blend. The [player animation selector](../../../src/game/actors/actor_movement_combat_and_animation.c)
 can request animation 0xE9 with the actor above the ground,
 resetting vertical velocity and reducing horizontal speed.
 
@@ -45,7 +45,7 @@ with the actor address and unique ID as the lookup key.
 
 ## Other animation lookups
 
-Both arrays are in [the same unit](../../../src/game/game_83300.c).
+Both arrays are in [the same unit](../../../src/game/actors/actor_movement_combat_and_animation.c).
 animation_start copies a halfword into duration. The four entries
 cover animations 20 to 23. actors_scroll_textures copies a word
 into each texture index. Codes 0 to 2 map to 18, 11 and 19.

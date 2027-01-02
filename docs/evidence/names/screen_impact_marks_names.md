@@ -10,7 +10,7 @@ tries a mark with probability 0.0042. The second draw selects a
 free position below 0.75000006 or a screen edge otherwise.
 The sound, shake and rumble run even if the mark is rejected.
 
-[The screen effect constructor](../../../src/game/game_182140.c)
+[The screen effect constructor](../../../src/game/effects/screen/screen_effects.c)
 uses the supplied list of two event selectors, 4 and 5, to reject
 an overlap with either kind of mark. Both event callbacks are null.
 The free mark uses selector 4 and texture 0x44. It sets flag 0x40,

@@ -223,7 +223,7 @@ sample index at 39 so interpolation at the far end stays inside the bank.
 The [group loader](../../../src/game/players/player_and_scene_setup.c) reads child 4
 after the placements. It adds the number of bank 0B placements to the
 child 2 references. This lets the [group operations](../../../src/game/levels/path_racing_and_bots.c)
-and [update loop](../../../src/game/game_13F9D0.c) use the combined
+and [update loop](../../../src/game/placed_objects/placed_object_update_and_draw.c) use the combined
 object array. Only the high four bits identify the member kind. The
 [scene layout](../../../scripts/scene_layout_codec.py) gives the
 limits of the eight-slot interpretation. The two other header fields

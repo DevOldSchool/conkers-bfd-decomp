@@ -22,7 +22,7 @@ Every member of each accepted range has a pointer-table selection. All endpoints
 | `src/game/game_1435C0.c` | `0x116110:0x1163c0` | 3 | 688 | `0x80088f0c` -> `func_15116110`<br>`0x80088ef4` -> `func_1511617C`<br>`0x80088e1c` -> `func_151162D4` |
 | `src/game/game_144950.c` | `0x1174a0:0x1174f0` | 2 | 80 | `0x8008902c` -> `func_151174A0`<br>`0x80089044` -> `func_151174C8` |
 | `src/game/game_177480.c` | `0x149fd0:0x14a6a0` | 6 | 1,744 | `0x80089e24` -> `func_15149FD0`<br>`0x80089d70` -> `func_1514A19C`<br>`0x80089d74` -> `func_1514A380`<br>`0x80089d78` -> `func_1514A498`<br>`0x80089ccc` -> `func_1514A4EC`<br>`0x80089cd0` -> `func_1514A594` |
-| `src/game/game_1B9210.c` | `0x18bd60:0x18c900` | 6 | 2,976 | `0x8008baf4` -> `func_1518BD60`<br>`0x8008a3f4` -> `func_1518C0B8`<br>`0x8008a3fc` -> `func_1518C540`<br>`0x8008a438` -> `func_1518C57C`<br>`0x8008a454` -> `func_1518C69C`<br>`0x8008bb10` -> `func_1518C850` |
+| `src/game/effects/trails/actor_trail_emitter.c` | `0x18bd60:0x18c900` | 6 | 2,976 | `0x8008baf4` -> `func_1518BD60`<br>`0x8008a3f4` -> `func_1518C0B8`<br>`0x8008a3fc` -> `func_1518C540`<br>`0x8008a438` -> `func_1518C57C`<br>`0x8008a454` -> `func_1518C69C`<br>`0x8008bb10` -> `func_1518C850` |
 | `src/game/game_1BBFC0.c` | `0x18eb10:0x18f1a0` | 5 | 1,680 | `0x80089e34` -> `func_1518EB10`<br>`0x80089cd4` -> `func_1518EF54`<br>`0x80089cd8` -> `func_1518F058`<br>`0x80089d7c` -> `func_1518F108`<br>`0x80089d80` -> `func_1518F15C` |
 | `src/game/game_1BDA00.c` | `0x190550:0x1906e0` | 3 | 400 | `0x8008fc68` -> `func_15190550`<br>`0x8008d67c` -> `func_151905BC`<br>`0x8008d680` -> `func_151906C4` |
 | `src/game/game_1D4AC0.c` | `0x1a7610:0x1a7950` | 4 | 832 | `0x80089b00` -> `func_151A7610`<br>`0x8008ca18` -> `func_151A77C0`<br>`0x8008ca1c` -> `func_151A787C`<br>`0x80089980` -> `func_151A7908` |
@@ -271,7 +271,7 @@ ects: 5 correlations, 3 strong.
 | `func_1514A4EC` | `0xa8` |
 | `func_1514A594` | `0x10c` |
 
-### `src/game/game_1B9210.c`
+### `src/game/effects/trails/actor_trail_emitter.c`
 
 Range `0x18bd60:0x18c900`; 6 entries, 2,976 bytes.
 SHA-1: `f0a2fd327eed04016aa61c3b3b4e1241811794cb`.

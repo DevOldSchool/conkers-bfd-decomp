@@ -102,7 +102,7 @@ Range SHA-1: `6faccb8da8d4cd73f708bba8817940b5360fffc6`. Spans include padding.
 | `func_1512D2F8` | `0x70` |
 | `func_1512D368` | `0x18` |
 
-### `src/game/game_11A680.c`
+### `src/game/actors/tank_controls_and_immune_states.c`
 
 Range SHA-1: `1aca1c0b828be3ecf5edf6b019d56909e98e5148`. Spans include padding.
 

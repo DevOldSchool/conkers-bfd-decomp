@@ -8,7 +8,7 @@ The [model effect draw](../../../src/game/effects/model_effects.c) indexes
 gModelEffectDrawCallbacks after setting segment 8. All three
 callbacks read a 16-bit texture number, an 8-bit segment and a word
 at offset four. The word raises the minimum gFlatAssetUsers value
-in [flat_asset_load](../../../src/game/game_139FC0.c). The image is
+in [flat_asset_load](../../../src/game/system/flat_asset_cache_and_tint.c). The image is
 always table entry zero. The count in a list is independent of the
 minimum passed to the loader.
 

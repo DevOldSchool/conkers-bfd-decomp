@@ -61,12 +61,12 @@ pair near the endpoints. The signs of the offsets follow the sign bit.
 
 ## Matrices and quaternions
 
-The [rotation blend](../../../src/game/game_64120.c) converts two matrices
+The [rotation blend](../../../src/game/actors/actor_look_targets.c) converts two matrices
 to quaternions, aligns their signs, interpolates and converts the result
 back to a matrix. The [conversion and blend](../../../src/game/math/quaternion_math.c)
 use the scalar at index 0.
 
-The [scale constructor](../../../src/game/game_D5160.c) still has its
+The [scale constructor](../../../src/game/math/matrix_scale.c) still has its
 existing rule exception and raw word parameters. Its callers pass the
 three scale values as floats. This change preserves both declarations.
 The four game variants at `0x15047390` through `0x15047B80`
@@ -92,12 +92,12 @@ Their declarations still differ from the SDK prototypes.
 The [trigger update](../../../src/game/collision/collision_queries_and_triggers.c) dispatches through
 `gTriggerVolumeTests` and `gTriggerVolumeActions`. The suffixes on the hit
 callbacks identify the move index passed to
-[`actor_take_hit`](../../../src/game/game_83300.c). The index in the
+[`actor_take_hit`](../../../src/game/actors/actor_movement_combat_and_animation.c). The index in the
 action table is a separate number.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_150448D0` | `trigger_volume_create_following` | Allocates the test-1 volume and keeps pointers to the position and size. The effect in game_19A8B0.c passes its position and X scale. |
+| `func_150448D0` | `trigger_volume_create_following` | Allocates the test-1 volume and keeps pointers to the position and size. The effect in particle_emitters_and_sprites.c passes its position and X scale. |
 | `func_15044964` | `trigger_volume_append` | Allocates and fills a node, then adds it to the tail of gTriggerVolumes or installs it as the head. |
 | `func_15044B78` | `trigger_volume_test_player` | Test 0 rotates the offset from the first player by the box yaw and checks all three half extents. |
 | `func_15044CE4` | `trigger_volume_test_following` | Test 1 reads the source position and takes all three extents from the source size divided by 32 before testing the player. |

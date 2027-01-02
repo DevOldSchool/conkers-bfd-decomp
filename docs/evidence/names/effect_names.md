@@ -730,5 +730,5 @@ The code tells what these do only in part, so they keep their address names: the
 functions that pick the texture and mist color of each liquid (`func_151D8E6C`
 to `func_151D8FE0`, `func_151D97A8` to `func_151D9B34`, `func_151DB004` to
 `func_151DB4CC`), the ground sprites of `ground_sprite_emitter.c`, the emitter of type 0x1F
-in `game_1B9210.c`, and the third update function of the flamethrower trail
+in `actor_trail_emitter.c`, and the third update function of the flamethrower trail
 (`func_1519A9A4`).

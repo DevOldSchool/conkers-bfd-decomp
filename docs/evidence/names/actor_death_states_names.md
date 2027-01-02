@@ -4,7 +4,7 @@
 
 These US names await review.
 
-Follow the [state table](../../../src/game/game_77BE0.c) to
+Follow the [state table](../../../src/game/actors/actor_and_player_updates.c) to
 [actor_death_and_projectiles.c](../../../src/game/actors/actor_death_and_projectiles.c). The state
 numbers below are decimal. A shared calculation does not
 imply a shared entry point. The two yaw updates have different
@@ -35,7 +35,7 @@ matrix pointer. The sink helper has no such check.
 
 ## Player death
 
-Compare the [landing path](../../../src/game/game_83300.c)
+Compare the [landing path](../../../src/game/actors/actor_movement_combat_and_animation.c)
 and the [zone action](../../../src/game/zones/zone_triggers.c).
 The entry point sets the counter to 100. Updates add frame
 steps, multiplying both scales and horizontal speed by 0.95
@@ -52,7 +52,7 @@ motion and collision sizes and returns.
 ## Other update helpers
 
 The [scripted update](../../../src/game/actors/actor_scripted_movement.c) calls the
-scale helper. The [sound array](../../../src/game/game_77BE0.c)
+scale helper. The [sound array](../../../src/game/actors/actor_and_player_updates.c)
 follows the sixteen strafe angles. Argument five equal to one
 skips that array and selects sound 0x60D. Both paths also use
 a random pitch offset.

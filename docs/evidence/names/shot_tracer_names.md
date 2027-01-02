@@ -9,7 +9,7 @@ shot and can cast against the world or test actors. A sweep moves
 a point over the ground and calls bullet_create. A bullet is a beam
 with its own path record, hit flags and end callback. The class
 numbers and callback slots below are from the
-[effect table](../../../src/game/game_1944C0.c).
+[effect table](../../../src/game/effects/effect_dispatch_and_lifetime.c).
 
 ## Tracer strip and emitter
 
@@ -71,7 +71,7 @@ does not establish when the switch is set in play.
 
 ## Sweep handles and shot emission
 
-The [command dispatcher](../../../src/game/game_CA630.c) decodes
+The [command dispatcher](../../../src/game/events/event_effect.c) decodes
 the handle with a right shift of six before passing it to the
 [lookup or stop function](../../../src/game/effects/fire/ground_fire_sweep.c). When
 there is no free slot a new object still gets index zero and is
@@ -172,7 +172,7 @@ Follow the [model lookup](../../../src/game/actors/actor_hit_spheres.c)
 into the pointer and count tables, in pointer order. The names of
 the models follow the enumerations in
 [blood.c](../../../src/game/effects/blood.c) and
-[game_16EE20.c](../../../src/game/game_16EE20.c).
+[ground_effects_and_render_helpers.c](../../../src/game/effects/ground_effects_and_render_helpers.c).
 Set 11 serves several different models. Set 9 has no identified
 model in this table.
 

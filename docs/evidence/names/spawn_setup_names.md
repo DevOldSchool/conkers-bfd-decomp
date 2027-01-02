@@ -37,9 +37,9 @@ so its name makes no guarantee that the result is unused.
 
 ## Actor setup and updates
 
-The [update loop](../../../src/game/game_77BE0.c) advances both
-counters. The [movement code](../../../src/game/game_83300.c)
-reads the count. The [player code](../../../src/game/game_79F10.c)
+The [update loop](../../../src/game/actors/actor_and_player_updates.c) advances both
+counters. The [movement code](../../../src/game/actors/actor_movement_combat_and_animation.c)
+reads the count. The [player code](../../../src/game/players/player_movement_and_slopes.c)
 uses the steps in a periodic expression. Only the count is
 reset in this spawn loader.
 

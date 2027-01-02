@@ -137,7 +137,7 @@ Range SHA-1: `8c8ca66994597fc942f195caebd09c04dc8d4a06`. Spans include padding.
 | `func_15154884` | `0x204` |
 | `func_15154A88` | `0x208` |
 
-### `src/game/game_182140.c`
+### `src/game/effects/screen/screen_effects.c`
 
 Range SHA-1: `e986f130381bfe03915806b4242e0a663c954cab`. Spans include padding.
 

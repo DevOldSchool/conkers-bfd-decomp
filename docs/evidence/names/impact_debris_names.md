@@ -6,7 +6,7 @@ These US names await review.
 
 [The impact table](../../../src/game/animation/actor_animation_events.c) takes
 the attacker, target and action pointer in that order.
-[actor_apply_hit and actor_receive_attack](../../../src/game/game_83300.c)
+[actor_apply_hit and actor_receive_attack](../../../src/game/actors/actor_movement_combat_and_animation.c)
 index it by the move handler. Three empty functions have
 distinct slots and addresses. The last entries include the
 [death and rumble callbacks](../../../src/game/effects/actors/actor_impact_effects.c).
@@ -71,10 +71,10 @@ records. The declarations remain as found.
 
 ## Paired emitters
 
-Effect 1 in [event creation](../../../src/game/game_CA630.c)
+Effect 1 in [event creation](../../../src/game/events/event_effect.c)
 and case 1 in [cutscene playback](../../../src/game/cutscenes/cutscene_events.c)
 supply a duration. Its low halfword goes to the lifetime argument
-of [particle_emitter_create](../../../src/game/game_19A8B0.c).
+of [particle_emitter_create](../../../src/game/effects/particles/particle_emitters_and_sprites.c).
 The source gives no specific name for the scene feature.
 
 | Was | Name | Evidence |

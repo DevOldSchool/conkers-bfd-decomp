@@ -28,7 +28,7 @@ part, death and beam/quad code keep their addresses.
 | US entry | Name | Evidence |
 | --- | --- | --- |
 | `func_150045BC` | `placed_object_loader_noop` | Inside the group containing the load, mesh pointer cache and initialization in `placed_object_loading.c`. |
-| `func_15040A4C` | `display_list_unassigned_noop` | Between geometry mode and microcode in `game_6D800.c`. None of the [256 slots](display_list_shadow_names.md) selects it. |
+| `func_15040A4C` | `display_list_unassigned_noop` | Between geometry mode and microcode in `display_list_checker.c`. None of the [256 slots](display_list_shadow_names.md) selects it. |
 | `func_15040D90` | `framebuffer_noop` | The first member of `framebuffer_squares.c`, in the same contribution as both framebuffer square drawers. Saves only `a0`. |
 | `func_15044658` | `collision_triangle_noop` | Ends the group containing `actor_collide_with_triangles` and `collision_transform_triangle` in `collision_queries_and_triggers.c`. |
 | `func_15073070` | `actor_event_unassigned_noop` | Shares a block with the camera shake and first joint event handlers. None of the 165 words in `gActorEventCallbacks` selects it. |
@@ -162,7 +162,7 @@ images. The following trials matched in all three sections.
 | --- | --- | --- | --- |
 | `actor_spawning_and_shots.c` | 0x15081690, 0x150825C0 | 0x80086C90, 0x80086CB0 | 0x8009CBE0, 0x8009CC30 |
 | `path_racing_and_bots.c` | 0x15086BD0, 0x15089BB0, 0x1508EB90, 0x1508ECC0 | 0x800872A0, 0x800872B0, 0x80087350, 0x80087380 | 0x8009D9E0, 0x8009DA20, none, none |
-| `game_16EE20.c` | 0x15141970, 0x151429E0 | 0x8008A080, 0x8008A160 | 0x800A5200, 0x800A5480 |
+| `ground_effects_and_render_helpers.c` | 0x15141970, 0x151429E0 | 0x8008A080, 0x8008A160 | 0x800A5200, 0x800A5480 |
 | `display_list_effects.c` | 0x151580B0, none | 0x8008ADD0, 0x8008AE60 | 0x800A6070, 0x800A6080 |
 
 - **Actor representations.** Keep the five shot filters together.

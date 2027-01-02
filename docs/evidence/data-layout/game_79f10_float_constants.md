@@ -1,6 +1,6 @@
 # US game_79F10 player actor update, tilt and drift constants
 
-`game_79F10.c` owns the 78 literal words 0x80099204..0x8009933B of four functions, in
+`player_movement_and_slopes.c` owns the 78 literal words 0x80099204..0x8009933B of four functions, in
 function order. The checksum-validated US game-data archive (ROM SHA1
 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base 0x80082B20) supplies the
 values below.
@@ -26,7 +26,7 @@ values repeat in separate words; the compiler produces the same repetition from 
 source. For 0.1 (0x8009920C, 0x80099260, 0x80099280) that needs two spellings, `0.1` for the
 first and last word and `0.1f` for the middle one; the ROM does not show the spelling. No
 other function in the reference assembly and no other unit refers to an address in this
-range; the word before it, 0x80099200, is an external symbol of `game_77BE0.c`.
+range; the word before it, 0x80099200, is an external symbol of `actor_and_player_updates.c`.
 
 `func_150511E8` eases an actor's pitch and roll toward the surface slope and sets its tilt
 heading. Its raw HI16/LO16 pairs in `asm/nonmatchings/game_79F10/func_150511E8.s`

@@ -1812,7 +1812,7 @@ set3:
 /*
  * This unit's .data section, 0x80084160-0x800841B8 plus end-of-object padding to 0x800841C0:
  * the display lists actor_draw_all and actor_draw_model open and close their command
- * lists with (game_BC510 calls them too). 0x00400000 has no name in this GBI.
+ * lists with (hud_gauges_timer_and_radar calls them too). 0x00400000 has no name in this GBI.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Gfx gActorDrawSetupDL[] = {

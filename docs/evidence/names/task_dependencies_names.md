@@ -28,7 +28,7 @@ distinct from gTaskNoDependencies.
 
 ## Starting a chapter
 
-[chapter_start](../../../src/game/game_20B0D0.c) gets
+[chapter_start](../../../src/game/ui/menu_and_match_flow.c) gets
 the task ID and start score from chapter_get_task unless the
 override is enabled. The [chapter scene format](../../../scripts/chapter_scenes_codec.py)
 also describes the leading score and the list of task indices.

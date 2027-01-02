@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [actor dispatch table](../../../src/game/game_77BE0.c)
+The [actor dispatch table](../../../src/game/actors/actor_and_player_updates.c)
 is indexed by interaction state. Its entries include the
 [scripted movement update](../../../src/game/actors/actor_scripted_movement.c)
 and the [health check](../../../src/game/players/player_lift_and_actor_motion.c).
@@ -14,7 +14,7 @@ The ordinary player path also consumes the two task requests.
 
 The [bank 1 records](../../../config/model-inspection.json)
 identify models 168 and 169 as the green and red flags.
-The [pickup test](../../../src/game/game_83300.c) restricts
+The [pickup test](../../../src/game/actors/actor_movement_combat_and_animation.c) restricts
 them by team, and the carrier attachment uses joint 9 and
 checks animations 0x1B0 and 0x1B1 for these two models.
 Subtract 100 from the carrier's `carriedActor` to find the
@@ -41,7 +41,7 @@ In [spawn setup](../../../src/game/actors/actor_spawning_and_shots.c),
 bit 7 into bit 15 of `Actor.objectLink` at 0x92. The next
 signed halfword in the spawn record is `objectOffsetY`,
 copied to actor offset 0x90. The
-[object transform](../../../src/game/game_13F9D0.c) also
+[object transform](../../../src/game/placed_objects/placed_object_update_and_draw.c) also
 uses this offset as a vertical translation. The
 [collision code](../../../src/game/levels/multiplayer_volcano_race.c) reuses it
 to save a radius.

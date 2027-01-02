@@ -113,7 +113,7 @@ Nintendo’s separate 2.08 PL edition supports points, selecting one light at
 a time by type and using constant, linear and quadratic attenuation terms.
 
 Conker processes two points for two vertices per iteration. In
-[`game_18A8F0.c`](../game/game_18A8F0.c), `lights_draw_nearest` pads an odd
+[`lights_and_zone_actions.c`](../game/rendering/lights_and_zone_actions.c), `lights_draw_nearest` pads an odd
 point count with a black light, then supplies a directional record and
 ambient. `light_write_point_light` prepares view-space positions. The RSP
 reads range at +12 and position at +32, scales the reciprocal squared

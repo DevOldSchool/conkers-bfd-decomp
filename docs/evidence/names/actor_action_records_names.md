@@ -6,7 +6,7 @@ These US names await review.
 
 ## Choosing an action
 
-[actor_find_action_by_kind](../../../src/game/game_83300.c) walks the
+[actor_find_action_by_kind](../../../src/game/actors/actor_movement_combat_and_animation.c) walks the
 model's action records in steps of 24 bytes. A record starts with its kind,
 sound and frame count. Three four-byte phases follow at offset 0x0A.
 

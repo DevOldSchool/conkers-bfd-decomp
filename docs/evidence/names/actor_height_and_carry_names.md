@@ -4,7 +4,7 @@
 
 These US names await review.
 
-The [actor dispatch](../../../src/game/game_77BE0.c) calls these [updates](../../../src/game/actors/actor_special_movement.c) by interaction_state. The names describe behavior shared by a state and leave the character or level open.
+The [actor dispatch](../../../src/game/actors/actor_and_player_updates.c) calls these [updates](../../../src/game/actors/actor_special_movement.c) by interaction_state. The names describe behavior shared by a state and leave the character or level open.
 
 ## Height and movement
 
@@ -18,7 +18,7 @@ In state 7 the signed heading difference sets a roll correction clamped to six d
 
 ## Carried object and carrier
 
-State 11 searches for interaction state 10, places it 170 units below itself during the swing and writes its own actor index plus 100 into the linked actor. State 10 uses the biased stun lookup during its pitch test. Slot 37 of the [texture table](../../../src/game/game_1944C0.c) selects the vertical drop.
+State 11 searches for interaction state 10, places it 170 units below itself during the swing and writes its own actor index plus 100 into the linked actor. State 10 uses the biased stun lookup during its pitch test. Slot 37 of the [texture table](../../../src/game/effects/effect_dispatch_and_lifetime.c) selects the vertical drop.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

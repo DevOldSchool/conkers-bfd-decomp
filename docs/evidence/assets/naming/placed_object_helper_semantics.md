@@ -1,7 +1,7 @@
 # Placed-object helper semantics
 
-Eight existing matched helpers in `game_13F9D0.c`, `placed_object_loading.c` and
-`game_13ABD0.c` receive descriptive roles and local names without type, ABI,
+Eight existing matched helpers in `placed_object_update_and_draw.c`, `placed_object_loading.c` and
+`texture_bindings_and_release.c` receive descriptive roles and local names without type, ABI,
 layout or operation changes. [Shared provenance](model_name_confidence_review.md)
 retains the complete original-ROM spans; original reference splits are
 `reference/game/us/asm/112520.s`, `39E0.s` and `10D720.s` respectively.

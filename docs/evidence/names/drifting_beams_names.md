@@ -35,7 +35,7 @@ same routine, and the regular beam update checks both slots.
 The motion payload starts at 0x110. The float at 0x114 used
 by the vertex code is the Y velocity, also written by the
 update. The phase and the three angles are separate fields.
-The [vector helper](../../../src/game/game_16EE20.c) takes
+The [vector helper](../../../src/game/effects/ground_effects_and_render_helpers.c) takes
 yaw first, then pitch, then distance. Thus the random value
 times 360 is the yaw. The value that starts at zero and grows
 on descent is the distance, and the phase controls pitch.

@@ -12,7 +12,7 @@ crosses them.
 | Source | US range | Entries | Bytes | Range SHA-1 |
 | --- | --- | ---: | ---: | --- |
 | `src/game/game_1188E0.c` | `0xEB430:0xEBEC0` | 5 | 2,704 | `eea218b5207cac9dc402fa3d08bfffb99f8a6cfe` |
-| `src/game/game_13F9D0.c` | `0x112520:0x1150B0` | 22 | 11,152 | `44456aa6efefd7e60b267acf5c8b3e199b5b61f6` |
+| `src/game/placed_objects/placed_object_update_and_draw.c` | `0x112520:0x1150B0` | 22 | 11,152 | `44456aa6efefd7e60b267acf5c8b3e199b5b61f6` |
 | `src/game/game_1E73B0.c` | `0x1B9F00:0x1BC370` | 12 | 9,328 | `9c206db048c323fd99f9cc81afb563ca3cca8c7d` |
 
 ## `0xEB430:0xEBEC0`

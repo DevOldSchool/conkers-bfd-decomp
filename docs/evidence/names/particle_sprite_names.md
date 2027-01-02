@@ -5,8 +5,8 @@
 These US names await review.
 
 An emitter and a sprite have separate lifetimes. Follow the
-[effect table](../../../src/game/game_1944C0.c) into the
-[emitter and sprite callbacks](../../../src/game/game_19A8B0.c).
+[effect table](../../../src/game/effects/effect_dispatch_and_lifetime.c) into the
+[emitter and sprite callbacks](../../../src/game/effects/particles/particle_emitters_and_sprites.c).
 Class 0x11 emits class 0x12. The alternate pair is 0x66 and 0x67.
 The first callback walk stops before index 0x65, so a shared callback
 alone does not establish when the alternate pair runs.
@@ -97,7 +97,7 @@ has an unambiguous kind on that path.
 
 The [texture loader](../../../src/game/rendering/sprite_drawing.c) resolves the
 image before emitting the load and render tiles. Its callers in
-[game_16EE20.c](../../../src/game/game_16EE20.c) distinguish the
+[ground_effects_and_render_helpers.c](../../../src/game/effects/ground_effects_and_render_helpers.c) distinguish the
 tile offsets from the flags that control wrapping. Compare the
 tile arguments with gDPSetTile and gDPSetTileSize in the SDK header.
 The rectangle calculation and draw are separate calls. Their
@@ -134,7 +134,7 @@ shared scratch values run from the horizontal scale through the height.
 
 Follow the reset in effect_draw_layer, the comparisons before
 gDPSetEnvColor and gDPSetPrimColor in
-[game_16EE20.c](../../../src/game/game_16EE20.c) and the reads in
+[ground_effects_and_render_helpers.c](../../../src/game/effects/ground_effects_and_render_helpers.c) and the reads in
 [the upright sprite renderer](../../../src/game/rendering/upright_sprite_draw.s).
 That routine reads some cache words as halfwords. Their declarations
 and its original address operands are unchanged. The cached image

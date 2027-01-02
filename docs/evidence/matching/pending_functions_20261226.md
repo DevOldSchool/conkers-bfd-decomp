@@ -54,7 +54,7 @@ keeping the operand order at `0x15111470`. All 11 other functions match.
 
 ## A real exit in func_1505F298
 
-In [game_83300.c](../../../src/game/game_83300.c), a jump with a stage below
+In [actor_movement_combat_and_animation.c](../../../src/game/actors/actor_movement_combat_and_animation.c), a jump with a stage below
 three can enter the launch path. It must skip the stage increment and the
 continuation physics, whether or not the button starts the launch. The US
 branches at `0x15060180` and `0x1506029C` both reach the common animation and
@@ -80,7 +80,7 @@ bytes, including the delay slot, and scores `CURRENT (0)`.
 
 ## Blood spray events in func_15135480
 
-Entry 41 in [the callback table](../../../src/game/game_1944C0.c) pairs this
+Entry 41 in [the callback table](../../../src/game/effects/effect_dispatch_and_lifetime.c) pairs this
 handler with `func_1513532C` and `func_151353A8`. The existing
 [BloodSprayEffect and EffectEvent](../../../include/game_effects.h) describe
 the actor key at `+0x18`, actor at `+0x1C`, callback set at `+0x50` and both
@@ -90,7 +90,7 @@ types. The two local overlay structs are unnecessary.
 Event `0x2D` swaps the two actor references and keys. In the default callback,
 only event zero carries the removal data. Other events leave through the
 branch at `0x1513551C`. The removal compares the stored actor address and key,
-as [func_15169850](../../../src/game/game_1944C0.c) does for the same event.
+as [func_15169850](../../../src/game/effects/effect_dispatch_and_lifetime.c) does for the same event.
 
 With one event pointer from the top of the function and no empty test, the
 owner and event loads tie at priority 1.5, and the event takes `$v0` first.
@@ -124,7 +124,7 @@ delay slot at `0x1511B5D0`. All 19 other functions compile identically.
 
 ## The table index in func_15168118
 
-In [game_1944C0.c](../../../src/game/game_1944C0.c), the first image
+In [effect_dispatch_and_lifetime.c](../../../src/game/effects/effect_dispatch_and_lifetime.c), the first image
 selection used to read entry zero when a [TextureSource](../../../include/types.h)
 named a table. No instruction established that index. It now uses the
 current frame, just like the selection that supplies `func_15142E24` and
@@ -156,7 +156,7 @@ stayed `MATCH-PENDING` until the
 
 ## Why six vectors fit func_151AECA0
 
-In [game_1DC150.c](../../../src/game/game_1DC150.c), US reserves 72 bytes at
+In [actor_ground_splatter.c](../../../src/game/effects/ground/actor_ground_splatter.c), US reserves 72 bytes at
 `sp+0x74..0xBB` without accessing them. The [previous guess](pending_functions_20261225.md)
 was two surface records based on `func_151B03B8`. The debug build has a better
 source for the types.
@@ -216,7 +216,7 @@ accepted the function on the debug evidence.
 
 ## The matrix case in func_15040A78
 
-The [US command walker](../../../src/game/game_6D800.c) has an empty
+The [US command walker](../../../src/game/rendering/display_list_checker.c) has an empty
 `if (active)` in the `G_MTX` case. ECTS actually tests the flag there.
 This identifies the command and the tested value independently of which
 source variants happen to give the same US code.
@@ -246,7 +246,7 @@ required a separate decision. The maintainer accepted this test on
 
 ## The loop bound and the selected id in func_15099C14
 
-In [case 0xCF](../../../src/game/game_C4DC0.c) the loop bound lives across
+In [case 0xCF](../../../src/game/events/event_actor.c) the loop bound lives across
 a call, then the selected id starts at -1 and lives across later calls.
 Each build saves both in the same word, `0xA4` bytes below the incoming
 stack pointer. The table gives the first save of the bound, the reset
@@ -299,17 +299,17 @@ reused variables.
 
 Two pending functions have problems even if the compiler produces the
 expected instructions. In
-[func_151B7328](../../../src/game/game_1E37D0.c), the empty test reads
+[func_151B7328](../../../src/game/effects/trails/projectile_and_linked_trails.c), the empty test reads
 `firstFlag` before initialization. Defining it first or removing the
 test changes the register in three instructions. In
-[func_151A1010](../../../src/game/game_1CE2F0.c), assignments to `height`,
+[func_151A1010](../../../src/game/effects/particles/sparks_and_particle_streams.c), assignments to `height`,
 `depth`, `speed` and `range` are unsequenced relative to reads in other
 arguments of the same call. Both patterns have undefined behavior in C.
 Using separate statements for the four conversions, even when each
 word is narrowed immediately, changes the load order and scores 7454.
 
 Two conditional reads are also documented in
-[game_83300.c](../../../src/game/game_83300.c). In `func_1505C7D8`, the
+[actor_movement_combat_and_animation.c](../../../src/game/actors/actor_movement_combat_and_animation.c). In `func_1505C7D8`, the
 path with move bit `0x80` skips setting X and Z before a successful hit
 can copy them. In `func_1505F298`, the water branch can read `anim` at
 `0x1505F61C` without a preceding assignment if `in_water` is neither 0
@@ -333,46 +333,46 @@ Any row with either flag remains a candidate, even with a score of zero.
 
 | Function and source | Status | Probes | Example score | What changed |
 |---|---|---:|---:|---|
-| [`func_1500707C`](../../../src/game/game_33990.c#L271) | R17 | 2 | 828 | Combining both EEPROM write results changes the move that keeps only the first result across the second call. |
+| [`func_1500707C`](../../../src/game/system/save_slots_and_settings.c#L271) | R17 | 2 | 828 | Combining both EEPROM write results changes the move that keeps only the first result across the second call. |
 | [`func_1502C408`](../../../src/game/actors/actor_draw_and_pose.c#L311) | Matched | 12 | 0 | Keep the display-list setup in the visible arm. All three commands use SDK macros. |
-| [`func_150379DC`](../../../src/game/game_64120.c#L722) | R17, NOTE | 7 | 430 | Terminal state dispatch without the empty arm still changes the branch near the state 3 store. |
-| [`func_15040A78`](../../../src/game/game_6D800.c#L699) | R17, NOTE | 7 | 694 | The ECTS table confirms an active test here. Widening the flag and removing the test still changes the US code. |
-| [`func_1504BE2C`](../../../src/game/game_77BE0.c#L689) | NOTE | 2 | 1563 | Keeping the phase call and capturing the heading leaves the missing use of the result unexplained. |
-| [`func_1504CB98`](../../../src/game/game_79F10.c#L216) | R17, NOTE | 16 | 34 | Removing just the heading and button tests shifts six stack references. See the offsets below. |
-| [`func_1505C7D8`](../../../src/game/game_83300.c#L2835) | NOTE | 3 | 1447 | Independent extents change the allocation of the distance register. Splitting the yaw also changes the code. |
-| [`func_1505F298`](../../../src/game/game_83300.c#L4012) | Matched | 15 | 10 | The launch exit removes the empty animation test. Only the pre-existing actor address differs symbolically. |
-| [`func_15077508`](../../../src/game/game_A28B0.c#L769) | NOTE | 3 | 1575 | Separating width from normalization still changes the code. The deleted body has no confirmed data source. |
-| [`func_1507C3E0`](../../../src/game/game_A9820.c#L40) | NOTE | 8 | 10244 | Removing the whole speculative debug section changes allocation even with the stack declarations retained. |
-| [`func_1507E2B0`](../../../src/game/game_AB760.c#L10) | R17, NOTE | 4 | 235 | One frame as the default blink interval still changes the register holding 1 at `0x1507E340`. |
-| [`func_150918EC`](../../../src/game/game_BC510.c#L892) | R17, NOTE | 9 | 60 | Removing only the initial HUD guard changes the code. Naming the texture or line separately leaves the same score. |
-| [`func_15099C14`](../../../src/game/game_C4DC0.c#L1078) | NOTE | 8 | 55 | The bound and id share a slot in three builds. A separate range in the distance calculation still changes allocation. |
-| [`func_1509D180`](../../../src/game/game_CA630.c#L56) | R17 | 7 | 316 | Without the empty test the owner move follows the stack stores even with a register declaration. |
-| [`func_150A7CB0`](../../../src/game/game_D5160.c#L33) | R17 | 2 | 60 | The final zero store moves out of the return delay slot. The callers also pass three floats where the definition takes words. |
+| [`func_150379DC`](../../../src/game/actors/actor_look_targets.c#L722) | R17, NOTE | 7 | 430 | Terminal state dispatch without the empty arm still changes the branch near the state 3 store. |
+| [`func_15040A78`](../../../src/game/rendering/display_list_checker.c#L699) | R17, NOTE | 7 | 694 | The ECTS table confirms an active test here. Widening the flag and removing the test still changes the US code. |
+| [`func_1504BE2C`](../../../src/game/actors/actor_and_player_updates.c#L689) | NOTE | 2 | 1563 | Keeping the phase call and capturing the heading leaves the missing use of the result unexplained. |
+| [`func_1504CB98`](../../../src/game/players/player_movement_and_slopes.c#L216) | R17, NOTE | 16 | 34 | Removing just the heading and button tests shifts six stack references. See the offsets below. |
+| [`func_1505C7D8`](../../../src/game/actors/actor_movement_combat_and_animation.c#L2835) | NOTE | 3 | 1447 | Independent extents change the allocation of the distance register. Splitting the yaw also changes the code. |
+| [`func_1505F298`](../../../src/game/actors/actor_movement_combat_and_animation.c#L4012) | Matched | 15 | 10 | The launch exit removes the empty animation test. Only the pre-existing actor address differs symbolically. |
+| [`func_15077508`](../../../src/game/actors/actor_script_commands.c#L769) | NOTE | 3 | 1575 | Separating width from normalization still changes the code. The deleted body has no confirmed data source. |
+| [`func_1507C3E0`](../../../src/game/actors/actor_size.c#L40) | NOTE | 8 | 10244 | Removing the whole speculative debug section changes allocation even with the stack declarations retained. |
+| [`func_1507E2B0`](../../../src/game/actors/actor_expressions.c#L10) | R17, NOTE | 4 | 235 | One frame as the default blink interval still changes the register holding 1 at `0x1507E340`. |
+| [`func_150918EC`](../../../src/game/ui/hud_gauges_timer_and_radar.c#L892) | R17, NOTE | 9 | 60 | Removing only the initial HUD guard changes the code. Naming the texture or line separately leaves the same score. |
+| [`func_15099C14`](../../../src/game/events/event_actor.c#L1078) | NOTE | 8 | 55 | The bound and id share a slot in three builds. A separate range in the distance calculation still changes allocation. |
+| [`func_1509D180`](../../../src/game/events/event_effect.c#L56) | R17 | 7 | 316 | Without the empty test the owner move follows the stack stores even with a register declaration. |
+| [`func_150A7CB0`](../../../src/game/math/matrix_scale.c#L33) | R17 | 2 | 60 | The final zero store moves out of the return delay slot. The callers also pass three floats where the definition takes words. |
 | [`func_150C73E0`](../../../src/game/effects/lighting/attachment_light_brightness.c#L12) | R17 | 6 | 615 | Interpolation from the quarter-intensity endpoint still changes the second path. |
-| [`func_150ED748`](../../../src/game/game_11A680.c#L170) | NOTE | 3 | 330 | Separating the aiming values changes allocation. The snapshot test remains unexplained. |
-| [`func_1510D0EC`](../../../src/game/game_139FC0.c#L186) | R17, NOTE | 15 | 35 | The real 0x3F request test has the same register difference as an aligned read length. |
-| [`func_1510D404`](../../../src/game/game_139FC0.c#L289) | R17, NOTE | 7 | 661 | Capturing only the new upper bound changes the result even with the sentinel check. |
-| [`func_1510E950`](../../../src/game/game_13BB20.c#L102) | R17, NOTE | 7 | 1633 | Using the free word for the upper bound changes the generated code, as does keeping the scale there. |
+| [`func_150ED748`](../../../src/game/actors/tank_controls_and_immune_states.c#L170) | NOTE | 3 | 330 | Separating the aiming values changes allocation. The snapshot test remains unexplained. |
+| [`func_1510D0EC`](../../../src/game/system/flat_asset_cache_and_tint.c#L186) | R17, NOTE | 15 | 35 | The real 0x3F request test has the same register difference as an aligned read length. |
+| [`func_1510D404`](../../../src/game/system/flat_asset_cache_and_tint.c#L289) | R17, NOTE | 7 | 661 | Capturing only the new upper bound changes the result even with the sentinel check. |
+| [`func_1510E950`](../../../src/game/collision/ground_queries_and_spatial_tree.c#L102) | R17, NOTE | 7 | 1633 | Using the free word for the upper bound changes the generated code, as does keeping the scale there. |
 | [`func_15110CFC`](../../../src/game/rendering/sky_render.c#L323) | Matched | 9 | 0 | Advance the loop on an out-of-range row after loading the image and before writing vertices. |
-| [`func_15114A1C`](../../../src/game/game_13F9D0.c#L805) | R17, NOTE | 2 | 2537 | Freeing and clearing through a vertex slot still changes the code on the two paths. |
+| [`func_15114A1C`](../../../src/game/placed_objects/placed_object_update_and_draw.c#L805) | R17, NOTE | 2 | 2537 | Freeing and clearing through a vertex slot still changes the code on the two paths. |
 | [`func_1511B51C`](../../../src/game/placed_objects/placed_object_mesh_and_sway.c#L217) | Matched | 17 | 0 | Separate the stationary path and the acceleration path. Keep the stop test in the bounce path. |
 | [`func_15120158`](../../../src/game/camera/camera_aim.c#L275) | NOTE | 11 | 2349 | Keeping the yaw comparison within the mode branch still changes the shared exit at `0x15120570`. |
-| [`func_15122440`](../../../src/game/game_14F8F0.c#L29) | NOTE | 2 | 2161 | Scoping the yaw calculation separately did not recover the ECTS guard. The [restored branch](pending_functions_20270101.md#swim-camera-yaw-in-func_15122440) was accepted on 2027-01-01. |
+| [`func_15122440`](../../../src/game/camera/camera_swim_and_follow.c#L29) | NOTE | 2 | 2161 | Scoping the yaw calculation separately did not recover the ECTS guard. The [restored branch](pending_functions_20270101.md#swim-camera-yaw-in-func_15122440) was accepted on 2027-01-01. |
 | [`func_15135480`](../../../src/game/effects/blood.c#L791) | Matched | 44 | 0 | Binding the removal record only for event zero gives the correct loads and comparison without the test. |
-| [`func_15145740`](../../../src/game/game_16EE20.c#L1993) | NOTE | 4 | 3780 | Moving the signed pitch conversion out of the test still changes the code. |
-| [`func_15154D80`](../../../src/game/game_182140.c#L67) | R17, NOTE | 23 | 40 | Keeping the gradients in the visible arm leaves width and height tied at priority 0.75. Their registers still swap. |
-| [`func_1515D914`](../../../src/game/game_18A8F0.c#L162) | R17, NOTE | 6 | 235 | Separate channel levels change allocation. Removing the two guards and simplifying dispatch together scores 850. |
-| [`func_15168118`](../../../src/game/game_1944C0.c#L527) | NOTE | 23 | 0 | The unused lookup now selects the current frame. The compiler deletes the lookup, so it needed a ruling, given on 2026-12-28. |
-| [`func_1516C934`](../../../src/game/game_197F20.c#L476) | R17, NOTE | 8 | 113 | Scoping the byte lookup after the capacity check restores the float registers. The index and text box still trade `$s2` and `$s3`. The entry test remains. |
-| [`func_151700D8`](../../../src/game/game_19A8B0.c#L1063) | R17, NOTE | 7 | 1634 | Indexing both endpoints in the interpolation loop still drops the reload and spill at `0x15170334` and `0x15170348`. |
-| [`func_151733D8`](../../../src/game/game_1A0790.c#L55) | R17, NOTE | 2 | 60 | One return puts the move before `jr` and leaves a nop in its delay slot. A named cursor produces the same result. |
-| [`func_1518BD60`](../../../src/game/game_1B9210.c#L45) | R17, NOTE | 11 | 470 | Widening the joint number keeps the link index in `$s4` but moves the copy before the timer branch and uses `$s4` in the position calculation. |
-| [`func_1519FE6C`](../../../src/game/game_1CC440.c#L565) | R17, NOTE | 5 | 4438 | Reading the texture at the strip boundary preserves the initial three vertices but changes the code. The [twin comparison](pending_functions_20270101.md#texture-wrap-in-func_1519fe6c) supported the ruling on 2027-01-01. |
-| [`func_151A1010`](../../../src/game/game_1CE2F0.c#L37) | NOTE | 24 | 50 | Taking the outer scale directly reverses five multiply operands. The unsequenced argument accesses remain. |
-| [`func_151AECA0`](../../../src/game/game_1DC150.c#L25) | NOTE | 6 | 7472 | Six vectors with all twenty tests removed grow the frame to `0x178`. The deleted debug path replaced the tests, and the ruling of 2026-12-28 accepted it. |
-| [`func_151B7328`](../../../src/game/game_1E37D0.c#L538) | R17, NOTE | 16 | 15 | Copying into the stored payload pointer changes three instructions at `0x151B73FC`. Initializing the flag also scores 15. |
+| [`func_15145740`](../../../src/game/effects/ground_effects_and_render_helpers.c#L1993) | NOTE | 4 | 3780 | Moving the signed pitch conversion out of the test still changes the code. |
+| [`func_15154D80`](../../../src/game/effects/screen/screen_effects.c#L67) | R17, NOTE | 23 | 40 | Keeping the gradients in the visible arm leaves width and height tied at priority 0.75. Their registers still swap. |
+| [`func_1515D914`](../../../src/game/rendering/lights_and_zone_actions.c#L162) | R17, NOTE | 6 | 235 | Separate channel levels change allocation. Removing the two guards and simplifying dispatch together scores 850. |
+| [`func_15168118`](../../../src/game/effects/effect_dispatch_and_lifetime.c#L527) | NOTE | 23 | 0 | The unused lookup now selects the current frame. The compiler deletes the lookup, so it needed a ruling, given on 2026-12-28. |
+| [`func_1516C934`](../../../src/game/ui/text_boxes.c#L476) | R17, NOTE | 8 | 113 | Scoping the byte lookup after the capacity check restores the float registers. The index and text box still trade `$s2` and `$s3`. The entry test remains. |
+| [`func_151700D8`](../../../src/game/effects/particles/particle_emitters_and_sprites.c#L1063) | R17, NOTE | 7 | 1634 | Indexing both endpoints in the interpolation loop still drops the reload and spill at `0x15170334` and `0x15170348`. |
+| [`func_151733D8`](../../../src/game/rendering/level_fog.c#L55) | R17, NOTE | 2 | 60 | One return puts the move before `jr` and leaves a nop in its delay slot. A named cursor produces the same result. |
+| [`func_1518BD60`](../../../src/game/effects/trails/actor_trail_emitter.c#L45) | R17, NOTE | 11 | 470 | Widening the joint number keeps the link index in `$s4` but moves the copy before the timer branch and uses `$s4` in the position calculation. |
+| [`func_1519FE6C`](../../../src/game/effects/trails/wake_trails.c#L565) | R17, NOTE | 5 | 4438 | Reading the texture at the strip boundary preserves the initial three vertices but changes the code. The [twin comparison](pending_functions_20270101.md#texture-wrap-in-func_1519fe6c) supported the ruling on 2027-01-01. |
+| [`func_151A1010`](../../../src/game/effects/particles/sparks_and_particle_streams.c#L37) | NOTE | 24 | 50 | Taking the outer scale directly reverses five multiply operands. The unsequenced argument accesses remain. |
+| [`func_151AECA0`](../../../src/game/effects/ground/actor_ground_splatter.c#L25) | NOTE | 6 | 7472 | Six vectors with all twenty tests removed grow the frame to `0x178`. The deleted debug path replaced the tests, and the ruling of 2026-12-28 accepted it. |
+| [`func_151B7328`](../../../src/game/effects/trails/projectile_and_linked_trails.c#L538) | R17, NOTE | 16 | 15 | Copying into the stored payload pointer changes three instructions at `0x151B73FC`. Initializing the flag also scores 15. |
 | [`func_151BB0E0`](../../../src/game/weapons/vehicle_and_projectile_effects.c#L545) | R17, NOTE | 8 | 182 | Treating the two motion states as bits leaves the same swap of `$v1` and `$t0` as a register declaration. |
-| [`func_151E3344`](../../../src/game/game_20B0D0.c#L2354) | NOTE | 3 | 2238 | A separate selected option changes the ranking of the cursor and index. |
+| [`func_151E3344`](../../../src/game/ui/menu_and_match_flow.c#L2354) | NOTE | 3 | 2238 | A separate selected option changes the ranking of the cursor and index. |
 | [`func_8000A420`](../../../src/main/init_A420.c#L17) | R17, NOTE | 8 | 230 | Saturating the gain with two conditional expressions still swaps the denominator and distance registers. |
 
 ## Linked addresses and focused scores

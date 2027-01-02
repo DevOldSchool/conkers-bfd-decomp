@@ -27,7 +27,7 @@ The upper music region tests integer camera coordinates. Y must be at least 2301
 
 ## Tile origins
 
-[Poo Boss](../../../src/game/levels/poo_boss_and_cutscene_markers.c) and [U Bend](../../../src/game/levels/u_bend_and_split_spray.c) use level update rows 20 and 19. The draw function emits two G_SETTILESIZE commands. The SDK's gDPSetTileSize puts upper left S and T in the first word of command 0xF2. The tile numbers in the second words are 0 and 1. The [level draw](../../../src/game/rendering/level_draw.c) calls this for Poo Boss. The [placed object draw](../../../src/game/game_13F9D0.c) calls it when effect flag 0x200 is set.
+[Poo Boss](../../../src/game/levels/poo_boss_and_cutscene_markers.c) and [U Bend](../../../src/game/levels/u_bend_and_split_spray.c) use level update rows 20 and 19. The draw function emits two G_SETTILESIZE commands. The SDK's gDPSetTileSize puts upper left S and T in the first word of command 0xF2. The tile numbers in the second words are 0 and 1. The [level draw](../../../src/game/rendering/level_draw.c) calls this for Poo Boss. The [placed object draw](../../../src/game/placed_objects/placed_object_update_and_draw.c) calls it when effect flag 0x200 is set.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

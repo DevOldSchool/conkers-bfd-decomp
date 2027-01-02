@@ -43,7 +43,7 @@ the first component of joint 3.
 
 ## Pose suppression and chain state
 
-[The actor update](../../../src/game/game_83300.c) runs the two
+[The actor update](../../../src/game/actors/actor_movement_combat_and_animation.c) runs the two
 checks together. [Look suppression](actor_pose_names.md) owns
 bit 2. The [chain code](../../../src/game/animation/actor_joint_chains.c) uses
 the two lower bits. Its camera view agrees with movementMode,

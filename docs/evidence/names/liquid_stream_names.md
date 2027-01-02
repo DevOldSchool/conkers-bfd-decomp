@@ -100,7 +100,7 @@ The [death drip path](../../../src/game/camera/windmill_camera_and_death_drips.c
 timed effects. Their payloads keep the owner, its current unique ID
 and the attachment point. Expiry emits 12 to 20 trails followed
 by one growing sprite. The word used for the latter is at offset
-0xC8 in [gEffectTextureSources](../../../src/game/game_1944C0.c).
+0xC8 in [gEffectTextureSources](../../../src/game/effects/effect_dispatch_and_lifetime.c).
 The existing word alias remains intact.
 
 The [trail burst](../../../src/game/effects/trails/trail_ring_burst.c) selects a different

@@ -60,7 +60,7 @@ round-trip invariant are already testable.
 
 ## First indexed semantic family
 
-The US indexed loader is the `game_57FA0` family. `func_1502AC88` indexes an
+The US indexed loader is the `asset_directory` family. `func_1502AC88` indexes an
 eight-byte table record, caches recently used records, DMAs a missing record,
 and returns the relative span needed to descend to the next table. The wrapper
 at `func_1502B5C8` starts at ROM `0xAB1950`, follows a variadic path of indices,

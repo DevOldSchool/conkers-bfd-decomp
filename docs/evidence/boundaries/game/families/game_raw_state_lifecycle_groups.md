@@ -206,7 +206,7 @@ Range SHA-1: `39b46ede286d40478bde99bb9d6d6e07f1180a82`. Spans include preserved
 | `func_150A3398` | `0xac` |
 | `func_150A3444` | `0x6c` |
 
-### `src/game/game_19A8B0.c`
+### `src/game/effects/particles/particle_emitters_and_sprites.c`
 
 Range SHA-1: `2c1a5566365b86cdde52322a0f68d41720baa841`. Spans include preserved padding and anonymous bytes.
 

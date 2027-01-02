@@ -19,7 +19,7 @@ the lane's `pending-ruling/bank18/README.md`.
 The checksum-validated US ROM is SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`.
 Game code addresses are VRAM in the decoded GAME overlay (base `0x15000000`);
 `D_800…` addresses are GAME data (base `0x80082B20`). The generic indexed
-loaders are in `src/game/game_57FA0.c`: `func_1502AC88` reads one
+loaders are in `src/game/system/asset_directory.c`: `func_1502AC88` reads one
 eight-byte record (relative offset, size and flag word), `func_1502B350`
 allocates and, when `flags & 7 == 1`, inflates a stream, `func_1502B7F0`
 walks the requested bank and entry indices from `D_AB1950` and returns the
@@ -151,18 +151,18 @@ The extent of the gap is **`bank_table - flat_end`**, and both terms are fixed
 by native code:
 
 - **`flat_end = 0xAB1941`.** `func_15003570` (matched C in
-  `src/game/game_305D0.c`; its ROM bytes are pinned by SHA-1 below) walks the
+  `src/game/levels/level_model_and_collision.c`; its ROM bytes are pinned by SHA-1 below) walks the
   flat archive: it starts at `D_1A37E0` (`lui`/`addiu` at
   `0x150035A4`/`0x150035B8`) and advances by one unsigned halfword of
   `D_80091D20` per ID (`0x15003608`, `0x15003638`) until its output pointer
   reaches `D_800BC444`, 7,762 (`0x1E52`) IDs after `D_800B87A0`. The matched
-  `func_1510D374` (`src/game/game_139FC0.c`) computes flat ROM addresses with
+  `func_1510D374` (`src/game/system/flat_asset_cache_and_tint.c`) computes flat ROM addresses with
   the same sum. The 7,762 sizes sum to 9,494,881, so the last stream ends at
   `0xAB1941`; that stream (ID 7761, 1,529 bytes) decodes with exactly its
   native size consumed (`verify.py` checks this).
 - **`bank_table = 0xAB1950`.** Every indexed lookup starts at `D_AB1950`
   (`0x1502B60C`/`0x1502B610` in the matched `func_1502B5C8`,
-  `src/game/game_57FA0.c`).
+  `src/game/system/asset_directory.c`).
 
 So the object is 15 bytes long by code on both sides, and no reader addresses
 any of them. The generator emits `bank_table - flat_end` zero bytes. **The

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[The fog initializer](../../../src/game/game_1A0790.c) treats scene
+[The fog initializer](../../../src/game/rendering/level_fog.c) treats scene
 header halfwords 0x3C and 0x40 as a pair. If both are zero it changes
 only the second to 100. It interleaves these values with the start and
 end of the primary range when populating preset zero.

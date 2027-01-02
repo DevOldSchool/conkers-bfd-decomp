@@ -8,7 +8,7 @@ interfaces remain unchanged; there is no enum-typed ABI or shared header.
 
 ## Active callback-selector cases
 
-`src/game/game_16EE20.c` defines 19 explicitly valued source-local constants
+`src/game/effects/ground_effects_and_render_helpers.c` defines 19 explicitly valued source-local constants
 before use by `func_15141C0C`, whose role remains
 `actor_get_effect_selector_callback_index`. The initial fifteen are:
 

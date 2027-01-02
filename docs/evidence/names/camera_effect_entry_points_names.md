@@ -58,4 +58,4 @@ by the US body. It does not imply any file output or extend its signature.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_151422F8` | `tuning_define_default` | The [US function](../../../src/game/game_16EE20.c) returns the fifth argument. In all 23 ECTS calls to the corresponding entry, that value falls between the signed bounds in the third and fourth arguments. The sixth argument is a define format. |
+| `func_151422F8` | `tuning_define_default` | The [US function](../../../src/game/effects/ground_effects_and_render_helpers.c) returns the fifth argument. In all 23 ECTS calls to the corresponding entry, that value falls between the signed bounds in the third and fourth arguments. The sixth argument is a define format. |

@@ -29,7 +29,7 @@ that is computed from another object. "Not read" means no more than that.
 | `0x8009A324`-`0x8009A42C` | 264 | `game_data_8009A220.c` | neither end is a 16-byte address and there is no padding, so no object starts or ends there | the object: proven. Its source file is unknown |
 | `0x800A51D0`-`0x800A51F8` | 40 | `flare_beams` | runs into the unit's literal at `0x800A51F8`, not a 16-byte address. A copy of `gBeamDefaultColors` | proven |
 | `0x800A6C80`-`0x800A6C94` | 20 | `expanding_quads` | runs into the unit's literal at `0x800A6C94`, not a 16-byte address | proven for the last 4 bytes, strong for the first 16 |
-| `0x80089200`-`0x80089230` | 48 | `game_13F9D0` | together with the two following halfwords, one [aim tracking record](#aim-tracking-and-the-draw-list-references) | strong, though `sky_render` also links there |
+| `0x80089200`-`0x80089230` | 48 | `placed_object_update_and_draw` | together with the two following halfwords, one [aim tracking record](#aim-tracking-and-the-draw-list-references) | strong, though `sky_render` also links there |
 | `0x80091960`, `0x80091980`, `0x800ABB10` | 48 | `controller.o`, `siacs.o`, `libm_vals.o` | see below | proven |
 | `0x80091A20`-`0x80091A30` | 16 | `main.o` of the MP3 decoder | the ECTS copy is the call count of a function inside that object ([record](../libraries/libultrare_us_mp3_stream_reconstruction.md#data-section-the-call-count-2026-12-25)) | very strong: from ECTS and by elimination, no US instruction shows it |
 
@@ -47,7 +47,7 @@ at EU `0x800895A0`, debug `0x80062400` and ECTS `0x8006FDA0`. In all four
 builds the same twelve floats and two halfwords precede the sound timer,
 zeros and six references to consecutive pointer slots. The two speeds,
 turn limit, paired yaw and pitch limits and margins, rest angles, range,
-sound and delay fit the loads in [`aim_track_first_actor`](../../../src/game/game_13F9D0.c)
+sound and delay fit the loads in [`aim_track_first_actor`](../../../src/game/placed_objects/placed_object_update_and_draw.c)
 in order. A search for direct address pairs and pointer words found
 the timer and reference arrays in use, but no reader of the record or
 the intervening zeros. `gAimTrackingParams` describes the record. The
@@ -94,12 +94,12 @@ bound to main's copies, as in the ROM.
 | File | Range | Bytes | Contents | Candidates |
 | --- | --- | ---: | --- | --- |
 | `game_data_80098C70.c` | `.data 0x80085CE0`-`0x80085E80`, `.rodata 0x80098C70`-`0x80098D40` | 416 + 208 | 52 accented letters with the number of an accent glyph, and their strings | `matrix_transforms`, `matrix_local_translation`, `collision_queries_and_triggers` |
-| `game_data_80099100.c` | `0x80099100`-`0x80099140` | 64 | sixteen `f32`, like the push speeds before them | the file of `game_data_800990C0.c`, `game_77BE0`, an object of its own |
+| `game_data_80099100.c` | `0x80099100`-`0x80099140` | 64 | sixteen `f32`, like the push speeds before them | the file of `game_data_800990C0.c`, `actor_and_player_updates`, an object of its own |
 | `game_data_800A6470.c` | `0x800A6470`-`0x800A6498` | 40 | another copy of `gBeamDefaultColors` | `flat_quad_update`, `flat_quad_and_actor_velocity` |
 | `game_data_80088C70.c` | `.data 0x80088C70`-`0x80088C90` | 32 | [two copies of a directional light preset](../names/unused_table_values_names.md#directional-lighting) | twelve units, `line_emitters_and_twin_smoke` to `ground_shadows` |
 | `game_data_800A00E0.c` | `0x800A00E0`-`0x800A0100` | 32 | four positions with a radius (a reading) | `camera_update_bronto_cavern`, `bronto_cavern_and_impact_debris` |
 | `game_data_8009A210.c` | `0x8009A210`-`0x8009A220` | 16 | four `s16` pairs (a reading) | the file of `game_data_8009A220.c`, an object of its own |
-| `game_data_800A6DF0.c` | `0x800A6DF0`-`0x800A6DFF` (placed to `0x800A6E00`) | 15 | five RGB colours | `game_19A8B0`, `game_197F20` |
+| `game_data_800A6DF0.c` | `0x800A6DF0`-`0x800A6DFF` (placed to `0x800A6E00`) | 15 | five RGB colours | `particle_emitters_and_sprites`, `text_boxes` |
 | `game_data_800895C0.c` | `.data 0x800895C0`-`0x800895D0` | 16 | the words 0, 1, 0, 0 | `camera_view_animation` to `camera_shake` |
 | `game_data_80088530.c` | `.data 0x80088530`-`0x80088534` (placed to `0x80088540`) | 4 | the string `"%d\n"` | `event_counters` to `animation_joint_matrices` |
 | `game_data_800848C0.c`, `game_data_800888F0.c`, `game_data_80088B70.c` | `.data`, 16 bytes at the address in the name | 48 | zeros | [below](#three-zero-blocks-in-data-only-files) |
@@ -128,7 +128,7 @@ reads any of them.
 
 | Block | Candidates left | Excluded |
 | --- | --- | --- |
-| `0x800848C0` | `framebuffer_squares` is the likely one, the only unit between the neighbours in every build; the end of `game_6D800` or the start of `font8x12` | |
+| `0x800848C0` | `framebuffer_squares` is the likely one, the only unit between the neighbours in every build; the end of `display_list_checker` or the start of `font8x12` | |
 | `0x800888F0` | fourteen units, `u_bend_and_split_spray` to `flare_beam_stages`, or the start of `multiplayer_volcano_race` | `camera_update_u_bend`, `captions` |
 | `0x80088B70` | eleven units, `animated_model_fade` to `level_update_beach`, the end of `twin_jets_zone_lights_and_million_display`, or the start of `gun_slot_3` | |
 

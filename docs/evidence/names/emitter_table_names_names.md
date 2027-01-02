@@ -21,5 +21,5 @@ The [smoke creator](../../../src/game/placed_objects/placed_object_smoke.c) writ
 | --- | --- | --- |
 | `D_8009F860` | `gTransportSprayRates` | The [transport spray update](../../../src/game/effects/liquids/transport_spray.c) adds a rate times gFrameTimeStep to the accumulator and subtracts one for each spawn. Only the big branch uses the table here. |
 | `D_8009F868` | `gTransportSpraySpreads` | random_fraction scales this term before it is added to the base rate at the same index. |
-| `D_8008A160` | `gRandomColorPalettes` | [color_palette_random](../../../src/game/game_16EE20.c) selects one of four RGB triples with the low two bits of random_u32 in the specified row. There are nine rows. |
+| `D_8008A160` | `gRandomColorPalettes` | [color_palette_random](../../../src/game/effects/ground_effects_and_render_helpers.c) selects one of four RGB triples with the low two bits of random_u32 in the specified row. There are nine rows. |
 | `D_800A2F84` | `gPlacedGroupPanSounds` | [Group visibility](../../../src/game/placed_objects/placed_object_mesh_and_sway.c) chooses two distinct IDs from this triple and calls sound_play_with_pan with 0xA and 0x36 after a centered sound. |

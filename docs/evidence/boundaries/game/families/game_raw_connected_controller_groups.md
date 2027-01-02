@@ -176,7 +176,7 @@ comparison map remains raw assembly, including the excluded trailing builders.
 
 ## Membership
 
-### `src/game/game_64120.c`
+### `src/game/actors/actor_look_targets.c`
 
 Range SHA-1: `25000cfe9062e17fce936d6519ef67da4b9532aa`. Spans include preserved padding.
 

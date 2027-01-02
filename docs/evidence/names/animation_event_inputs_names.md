@@ -5,7 +5,7 @@
 These US names await review.
 
 The [animation event loop and tables](../../../src/game/animation/actor_animation_events.c)
-give the callback indices. Use the [actor script table](../../../src/game/game_A28B0.c)
+give the callback indices. Use the [actor script table](../../../src/game/actors/actor_script_commands.c)
 for the separate command number.
 
 ## Playback
@@ -28,7 +28,7 @@ remain in use. Only the nine list bytes belong to the filter.
 
 ## Look modes
 
-The [look override](../../../src/game/game_64120.c) tests
+The [look override](../../../src/game/actors/actor_look_targets.c) tests
 bits 0 through 2 of the flags at [actor offset 0x2F8](../../../include/types.h).
 Modes 1 through 3 override the target. Modes 4 and 5 filter
 players and other actors. The two writers preserve all high

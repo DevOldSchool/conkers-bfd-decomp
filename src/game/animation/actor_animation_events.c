@@ -21,7 +21,7 @@ typedef struct ThrownObjectSpawnOffset {
  * or fired objects (thrown_object_create; actor_spawning_and_shots reads it too).
  *
  * The turn table has one row for each turn animation set: columns 0, 2 and 7 are angle limits and the others are
- * the animations for the ranges between them. game_83300 and game_A28B0 read it as rows; actor_play_turn_to_player reads row
+ * the animations for the ranges between them. actor_movement_combat_and_animation and actor_script_commands read it as rows; actor_play_turn_to_player reads row
  * 0 only. The US GAME symbol map assigns names to two limits in that row and one entry in gThrownObjectMoves.
  * Each has a declaration in include/globals.h. The ROM loads these three addresses independently. With
  * gTurnAnimationSets[0][2] and gTurnAnimationSets[0][7], the compiler keeps the table address in a register
@@ -4460,8 +4460,8 @@ typedef void (*ActorImpactCallback)(void *, void *, u8 *);
 
 /*
  * This unit's complete .data section, 0x80086150-0x80086728 plus
- * end-of-object padding to 0x80086730, in address order. game_A28B0 reads
- * gActorCallbacks and game_83300 reads gAnimationEndCallbacks and gActorImpactCallbacks; both keep
+ * end-of-object padding to 0x80086730, in address order. actor_script_commands reads
+ * gActorCallbacks and actor_movement_combat_and_animation reads gAnimationEndCallbacks and gActorImpactCallbacks; both keep
  * their extern.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
@@ -4502,7 +4502,7 @@ void (*gActorCallbacks[])(s32) = {
     actor_callback_joint_5_splash_1, actor_callback_joint_5_splash_2, actor_callback_joint_2_spray, actor_callback_drip_over_stunned_player,
     actor_callback_liquid_stream, actor_callback_wound_spray_and_pieces, actor_callback_joint_19_spark_burst,
 };
-/* Handlers game_83300 stores by event id. */
+/* Handlers actor_movement_combat_and_animation stores by event id. */
 void (*gAnimationEndCallbacks[])(void) = {
     actor_animation_shared_noop, player_play_idle, animation_end_play_38, animation_end_play_48,
     animation_end_play_39, animation_end_noop_5, animation_end_play_d1, actor_animation_shared_noop,
@@ -4574,7 +4574,7 @@ ActorEventCallback *gActorEventCallbacks[] = {
 };
 /* Unreferenced by native code. */
 u32 D_80086690[] = { 0x0FA10CDF };
-/* Action handlers game_83300 calls by handler index. */
+/* Action handlers actor_movement_combat_and_animation calls by handler index. */
 void (*gActorImpactCallbacks[])(void *, void *, u8 *) = {
     (ActorImpactCallback)actor_impact_noop_0,
     (ActorImpactCallback)actor_impact_noop_1,

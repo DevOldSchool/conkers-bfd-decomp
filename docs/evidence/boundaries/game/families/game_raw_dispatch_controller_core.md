@@ -6,7 +6,7 @@ Evidence kind: `structural_analysis`. This review covers the complete
 not claim a historical filename. All functions were raw assembly at the time.
 
 Later evidence shows that this range is the middle of a larger object, so it is no
-longer a separate unit: it is part of `src/game/game_20B0D0.c`, `0x1DDC20:0x1E84B0`
+longer a separate unit: it is part of `src/game/ui/menu_and_match_flow.c`, `0x1DDC20:0x1E84B0`
 ([merge evidence](game_raw_reconciled_empty_stub_splits.md#merged-object-at-0x1ddc200x1e84b0)).
 
 Owned pointer word `0x8008FDF8` selects opening `func_151DE8F0`. That routine

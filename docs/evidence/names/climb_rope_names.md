@@ -8,7 +8,7 @@ These US names await review.
 
 The 0x24 byte request goes to 0x10 in the rope. It includes a byte ID, two endpoints and a height. Initialization fixes X and Z at the upper endpoint and steps from bottom to top in Y. The highest of 20 points remains fixed during the update. Each point gets four vertices per framebuffer. The 0x1E0 point allocation and 0xA00 vertex allocation agree with those counts.
 
-The rider state at 0x31C in the actor is its extension. See [the control code](../../../src/game/game_79F10.c) for the rope ID at 0x98, rope pointer at 0x9C and progress at 0xA0. Stick Y changes progress in proportion to the reciprocal of the rope length. The event writes swing speed, relative angle and timer at 0xA8, 0xAC and 0xAD. Both the rider placement and the rope update use the point index at 0xAE. The placement subtracts a number of steps corresponding to 140 units from the usable range. The grab path loops indefinitely when the ID lookup fails.
+The rider state at 0x31C in the actor is its extension. See [the control code](../../../src/game/players/player_movement_and_slopes.c) for the rope ID at 0x98, rope pointer at 0x9C and progress at 0xA0. Stick Y changes progress in proportion to the reciprocal of the rope length. The event writes swing speed, relative angle and timer at 0xA8, 0xAC and 0xAD. Both the rider placement and the rope update use the point index at 0xAE. The placement subtracts a number of steps corresponding to 140 units from the usable range. The grab path loops indefinitely when the ID lookup fails.
 
 ## Ropes in the level
 

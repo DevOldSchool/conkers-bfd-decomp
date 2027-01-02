@@ -19,7 +19,7 @@ lookup. They share row 4 with 0x75.
 
 [Scene playback](../../../src/game/cutscenes/cutscene_events.c)
 indexes the returned byte list and passes its entry as the
-variant. Case 24 of [event_create_effect](../../../src/game/game_CA630.c)
+variant. Case 24 of [event_create_effect](../../../src/game/events/event_effect.c)
 uses its own one-byte array containing zero. The case leaves
 the subscript unchecked.
 [The records](../../../src/game/data/game_data_800A7460.c)

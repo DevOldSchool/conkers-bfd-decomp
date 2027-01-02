@@ -77,12 +77,12 @@ the model release timer have separate uses.
 
 ## Flat assets and placed objects
 
-[flat_asset_load and flat_asset_release_unused](../../../src/game/game_139FC0.c)
+[flat_asset_load and flat_asset_release_unused](../../../src/game/system/flat_asset_cache_and_tint.c)
 use two bookkeeping arrays. A retained load increments a reference byte
 up to 255. The other array, already named `gFlatAssetUsers`, holds
-state and flags. Compare [state 3](../../../src/game/game_13AAE0.c)
-with [state 2 and the direct free path](../../../src/game/game_13ABD0.c).
-The [reset](../../../src/game/game_305D0.c) also selects which levels
+state and flags. Compare [state 3](../../../src/game/system/texture_list_release.c)
+with [state 2 and the direct free path](../../../src/game/placed_objects/texture_bindings_and_release.c).
+The [reset](../../../src/game/levels/level_model_and_collision.c) also selects which levels
 restrict the scan.
 
 | Was | Name | Evidence |
@@ -112,10 +112,10 @@ complete the 12-byte record. The draw paths read the same offsets.
 
 ## Ground shadow effects
 
-[Effect 0x4B](../../../src/game/game_1944C0.c) points to the
+[Effect 0x4B](../../../src/game/effects/effect_dispatch_and_lifetime.c) points to the
 [ground-shadow routines](../../../src/game/rendering/ground_shadows.c) and their
 setup display list. The [actor](../../../src/game/actors/actor_draw_and_pose.c)
-and [placed object](../../../src/game/game_13F9D0.c) callers supply
+and [placed object](../../../src/game/placed_objects/placed_object_update_and_draw.c) callers supply
 different source modes. The [projected shadow pass](display_list_shadow_names.md)
 uses its own geometry.
 
@@ -134,7 +134,7 @@ uses its own geometry.
 [views_reset_tint](../../../src/game/rendering/view_tint_reset.c) loads the
 [presets](../../../src/game/data/game_data_800A2CD0.c) for four views.
 [Zone events](../../../src/game/zones/zone_triggers.c) can provide another target.
-The [update](../../../src/game/game_139FC0.c) adds the positive adjustment
+The [update](../../../src/game/system/flat_asset_cache_and_tint.c) adds the positive adjustment
 to the primitive color or its negative magnitude to the environment
 color. Both channels are capped at 127.
 
@@ -155,7 +155,7 @@ color. Both channels are capped at 127.
 ## Zone actions and ambient light
 
 Event case 9 in [zone_triggers.c](../../../src/game/zones/zone_triggers.c)
-calls the [zone dispatcher](../../../src/game/game_18A8F0.c). Slot 1
+calls the [zone dispatcher](../../../src/game/rendering/lights_and_zone_actions.c). Slot 1
 selects an ambient callback. The [cavern initializer](../../../src/game/levels/level_init_bronto_cavern.c)
 seeds its state. The bound of the empty test in slot 2 is unproved,
 so that entry keeps its address name. The hit names retain the observed

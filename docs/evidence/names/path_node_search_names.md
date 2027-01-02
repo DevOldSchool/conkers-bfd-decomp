@@ -4,9 +4,9 @@
 
 These US names await review.
 
-See the [node loader and searches](../../../src/game/game_B3020.c),
+See the [node loader and searches](../../../src/game/levels/path_node_search.c),
 [distance and crossing checks](../../../src/game/levels/path_racing_and_bots.c) and
-[actor queries](../../../src/game/game_C4DC0.c).
+[actor queries](../../../src/game/events/event_actor.c).
 
 ## Reading the node graph
 
@@ -27,7 +27,7 @@ The stored field name in the asset format stays the same.
 ## Finding a step
 
 `Actor.pathNodeHints` keeps two indices with different uses. Event
-command 0x5D writes the node to avoid at +0x212. The [actor script](../../../src/game/game_A28B0.c)
+command 0x5D writes the node to avoid at +0x212. The [actor script](../../../src/game/actors/actor_script_commands.c)
 passes it with count one unless it is 0xFF. Query 0xCA reuses the
 nearest node at +0x213 when the actor has no current node.
 

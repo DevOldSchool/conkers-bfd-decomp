@@ -24,7 +24,7 @@ The array suffixes are decimal model representatives. A list may include the rep
 
 ## Respawn point
 
-[The script operations](../../../src/game/game_C4DC0.c) access the same byte as the shared ActorExtension view. [Player respawn](../../../src/game/players/player_death_and_respawn.c) passes the saved index to player_place_at_respawn. [Door setup](../../../src/game/placed_objects/placed_object_door_groups.c) compares it to a group. In the chooser, an alternate point can supply the coordinates while the saved index still describes the original point.
+[The script operations](../../../src/game/events/event_actor.c) access the same byte as the shared ActorExtension view. [Player respawn](../../../src/game/players/player_death_and_respawn.c) passes the saved index to player_place_at_respawn. [Door setup](../../../src/game/placed_objects/placed_object_door_groups.c) compares it to a group. In the chooser, an alternate point can supply the coordinates while the saved index still describes the original point.
 
 The signed byte at 0x1B0 tracks the last team selection separately. [Actor setup](../../../src/game/actors/actor_spawning_and_shots.c) initializes it to -1. The chooser skips that index while scoring the opposing players' distances and stores the chosen candidate after the scan. The three size outputs of actor_get_size match the existing shared height, width and depth fields. The byte from the selected point at 0x15 is stored at extension offset 0x23, the shared doorWalkTimer.
 

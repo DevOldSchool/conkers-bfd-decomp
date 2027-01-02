@@ -736,28 +736,28 @@ others of this kind took the shared type once their locals were declared in
 another order.
 
 The original pass left the following packet views local while
-functions in these units were pending. [screen_effect_create](../../../src/game/game_182140.c)
-and [moving_effect_create](../../../src/game/game_1944C0.c) still
+functions in these units were pending. [screen_effect_create](../../../src/game/effects/screen/screen_effects.c)
+and [moving_effect_create](../../../src/game/effects/effect_dispatch_and_lifetime.c) still
 take a `void *` for the packet.
 
 | Packet type | Units |
 | --- | --- |
-| `SpriteEffectParams` | `game_1CE2F0.c`, `game_1E37D0.c` |
+| `SpriteEffectParams` | `effects/particles/sparks_and_particle_streams.c`, `effects/trails/projectile_and_linked_trails.c` |
 | `ModelEffectParams` | `effects/blood.c`, `vehicle_and_projectile_effects.c` |
 | `BeamEffectParams` | `effects/blood.c` |
-| `QuadEffectParams` | `effects/blood.c`, `game_16EE20.c` |
+| `QuadEffectParams` | `effects/blood.c`, `effects/ground_effects_and_render_helpers.c` |
 | `ScreenEffectParams` | `effects/blood.c` |
-| `TrailEffectParams` | `game_1B9210.c`, `game_1CC440.c`, `game_1E37D0.c`, `vehicle_and_projectile_effects.c` |
-| `TrailMotionParams`, `TrailRenderParams` | `game_1B9210.c` |
-| `MovingEffectParams` | `game_1CE2F0.c` |
-| `RumbleEffectParams` | `game_16EE20.c` |
+| `TrailEffectParams` | `effects/trails/actor_trail_emitter.c`, `effects/trails/wake_trails.c`, `effects/trails/projectile_and_linked_trails.c`, `vehicle_and_projectile_effects.c` |
+| `TrailMotionParams`, `TrailRenderParams` | `effects/trails/actor_trail_emitter.c` |
+| `MovingEffectParams` | `effects/particles/sparks_and_particle_streams.c` |
+| `RumbleEffectParams` | `effects/ground_effects_and_render_helpers.c` |
 | `RandomModelBurst` | `effects/blood.c`, `vehicle_and_projectile_effects.c` |
-| `ColoredTrailEmission` | `game_1CE2F0.c` |
-| `LiquidTrailEmission`, `LiquidTrailAngles` | `effects/blood.c`, `game_16EE20.c`, `game_1DC150.c` |
+| `ColoredTrailEmission` | `effects/particles/sparks_and_particle_streams.c` |
+| `LiquidTrailEmission`, `LiquidTrailAngles` | `effects/blood.c`, `effects/ground_effects_and_render_helpers.c`, `effects/ground/actor_ground_splatter.c` |
 | `SurfaceModelBurst` | `vehicle_and_projectile_effects.c` |
 | `ModelListBurst` | `effects/blood.c` |
 
-In [the spark packets](../../../src/game/game_1CE2F0.c), both
+In [the spark packets](../../../src/game/effects/particles/sparks_and_particle_streams.c), both
 `SparkParams` and `OutwardSparkParams` use `flags` at 0x34.
 The word at 0x04 is `renderModes`.
 

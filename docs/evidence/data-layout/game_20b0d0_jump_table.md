@@ -187,7 +187,7 @@ The raw function loads `&D_800E0BE0` into `a0` and never writes `a0` again
 before calling `func_150076A0`. About thirty source forms without an argument
 (local or global source, declaration and assignment orders, `volatile` or
 not, index and record types) all allocate the pointer to `v1`; passing it
-reproduces the original `a0`. The callee (game_33990.c) cannot take a
+reproduces the original `a0`. The callee (save_slots_and_settings.c) cannot take a
 parameter: an unused named parameter makes IDO store `a0` to its home
 (CURRENT 200), which the original does not. So the original caller passed an
 argument that the parameterless callee ignores. `func_151E2404` is the only

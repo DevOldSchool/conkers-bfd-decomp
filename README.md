@@ -38,7 +38,7 @@ Matched does not mean fully understood:
   not counted as C.
 - A few data bytes are rebuilt in an inferred form or are still unidentified. The
   [unread data record](docs/evidence/data-layout/game_unread_data.md) lists them.
-- Some functions, globals and GAME files still have address-based names.
+- Some functions and globals still have address-based names.
   The [code rules](docs/code-rules.md) describe the goals for names, types and comments.
 
 The repository contains no ROMs or extracted game assets. Read

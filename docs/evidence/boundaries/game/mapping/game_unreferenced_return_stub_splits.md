@@ -99,9 +99,9 @@ are a separate empty function.
 | Parent | Old span | New span | Split symbol | Source |
 | --- | ---: | ---: | --- | --- |
 | `func_15004574` | `0x50` | `0x48` | `func_150045BC` | `src/game/game_30E90.c` |
-| `func_15040A40` | `0x14` | `0xC` | `func_15040A4C` | `src/game/game_6D800.c` |
+| `func_15040A40` | `0x14` | `0xC` | `func_15040A4C` | `src/game/rendering/display_list_checker.c` |
 | `func_1513E084` | `0xB8` | `0xB0` | `func_1513E134` | `src/game/game_169510.c` |
-| `func_1516E8CC` | `0x3E0` | `0x3D8` | `func_1516ECA4` | `src/game/game_19A8B0.c` |
+| `func_1516E8CC` | `0x3E0` | `0x3D8` | `func_1516ECA4` | `src/game/effects/particles/particle_emitters_and_sprites.c` |
 | `func_151957B0` | `0x7C` | `0x74` | `func_15195824` | `src/game/effects/characterflamethrower.c` |
 
 The beta index independently proposes `150045BC` as an entry (see
@@ -258,7 +258,7 @@ The retail code fixes the span at 84 bytes. The parent's own epilogue
 branches stay inside it. No `j`, `jal` or branch instruction in the GAME code
 targets the `jr $ra; nop` at `0x151787A4`; the only reference to it is the
 data word at `0x8008CB6C`, the third entry of the table `D_8008CB64` whose
-entries `func_1516706C` (`src/game/game_1944C0.c`) calls in turn.
+entries `func_1516706C` (`src/game/effects/effect_dispatch_and_lifetime.c`) calls in turn.
 
 `correct-game-span` refuses a completed unit, so the parent's match was
 reopened first:

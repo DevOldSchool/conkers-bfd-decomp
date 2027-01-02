@@ -12,11 +12,11 @@ crosses an endpoint.
 
 | Source | US range | Entries | Bytes | External call sites | Debug strong/mapped | ECTS strong/mapped | Range SHA-1 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| `src/game/game_13ABD0.c` | `0x10D720:0x10D970` | 5 | 592 | 7 | 2/4 | 1/2 | `057da994e56334a106cb431e17e82c761c7ab5bc` |
+| `src/game/placed_objects/texture_bindings_and_release.c` | `0x10D720:0x10D970` | 5 | 592 | 7 | 2/4 | 1/2 | `057da994e56334a106cb431e17e82c761c7ab5bc` |
 | `src/game/game_156160.c` | `0x128CB0:0x129C30` | 3 | 3,968 | 4 | 0/1 | 0/1 | `15c5e632e61bbb903a6cd225a5b824466aad3b8f` |
 | `src/game/game_2D540.c` | `0x90:0x940` | 3 | 2,224 | 4 | 0/1 | 0/0 | `e369109dd50c58007ff3f88ff189575ec6cb3f41` |
 | `src/game/game_12FDD0.c` | `0x102920:0x102D50` | 2 | 1,072 | 19 | 1/1 | 0/0 | `c9521b2f5c79cf7f4a5454d351ab42bc7cdcd71e` |
-| `src/game/game_14F8F0.c` | `0x122440:0x122AE0` | 2 | 1,696 | 4 | 1/1 | 1/1 | `9f13a61853154dd1a266a7a25319b41cd3ab273f` |
+| `src/game/camera/camera_swim_and_follow.c` | `0x122440:0x122AE0` | 2 | 1,696 | 4 | 1/1 | 1/1 | `9f13a61853154dd1a266a7a25319b41cd3ab273f` |
 | `src/game/game_D4C40.c` | `0xA7790:0xA7960` | 1 | 464 | 30 | 1/1 | 0/0 | `b8f2a7c3eb85814d9bfbdf6c445a0c03ec739fec` |
 | `src/game/game_49BE0.c` | `0x1C730:0x1C860` | 1 | 304 | 16 | 0/0 | 0/0 | `63fc334c675bcdfbbee45c801e5894f396992962` |
 | `src/game/game_D5070.c` | `0xA7BC0:0xA7C10` | 1 | 80 | 13 | 0/1 | 0/0 | `f004462f81ca7fb7e94b2d39fca8bedf41739728` |

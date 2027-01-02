@@ -4,7 +4,7 @@ Evidence kind: `structural_analysis`. These eleven ranges are working source-fam
 
 Each accepted range has 16-byte-aligned endpoints, exact owned-ROM words, complete entry coverage, no conditional branch crossing an endpoint, and exact raw-label agreement with the independent function CSV. Every pair or triplet is connected by a direct local call. Owned callback-table words add selection evidence where present.
 
-- `src/game/game_A9820.c`, `0x7C370:0x7C8E0`: `1507C370` directly calls its sole following local member `1507C3E0` at `0x7C3AC`.
+- `src/game/actors/actor_size.c`, `0x7C370:0x7C8E0`: `1507C370` directly calls its sole following local member `1507C3E0` at `0x7C3AC`.
 - `src/game/game_E7DE0.c`, `0xBA930:0xBABE0`: owned table words `8008A090` and `8008A0FC` select `150BAA00` and `150BAA14`; the latter calls local helper `150BA930` at `0xBAA44`.
 - `src/game/game_F2730.c`, `0xC5280:0xC5370`: table words `8008ADB8` and `80089910` select wrappers `150C52CC` and `150C5310`; both call local helper `150C5280`.
 - `src/game/game_114740.c`, `0xE7290:0xE76D0`: `150E7290` directly calls its sole local companion `150E75A0` at `0xE743C`. The data shows that this range is the middle of a larger object, so it is no longer a separate unit: it is part of `src/game/game_113D60.c`, `0xE68B0:0xE9890` ([merge evidence](game_raw_actor_classification_emitter.md#merged-object-at-0xe68b00xe9890)).
@@ -22,7 +22,7 @@ The neighboring proposed subranges at `0x84D70`, `0x85710`, `0xFE860`, `0x18BA90
 
 Independent member lists and beta correlations follow. Correlations support entry identity, without proving an original source filename or compilation boundary.
 
-### `src/game/game_A9820.c`
+### `src/game/actors/actor_size.c`
 
 Range `0x7c370:0x7c8e0`; 2 entries, 1,392 bytes.
 SHA-1: `8db72a227fc4144f0214de143ebd638f405d7cd3`.

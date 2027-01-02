@@ -21,7 +21,7 @@ On and off durations are added to form the period. The active
 part ends when the phase reaches the on duration.
 
 The hit choice is independent of the sound. The [hit
-routine](../../../src/game/game_83300.c) passes the low
+routine](../../../src/game/actors/actor_movement_combat_and_animation.c) passes the low
 byte to actor_receive_attack or actor_apply_hit. The two
 values in the table set none of the upper flags.
 The beam uses callback set 6. The [event dispatcher](../../../src/game/effects/quad_and_beam_effects.c)

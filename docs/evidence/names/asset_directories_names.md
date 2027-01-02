@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Asset loading](../../../src/game/game_57FA0.c) walks a
+[Asset loading](../../../src/game/system/asset_directory.c) walks a
 path one component at a time. A directory entry consists of
 two words. The low 28 bits of the second give a stored length,
 the top bit marks a final entry and bits 28 to 30 select
@@ -33,7 +33,7 @@ by the address comparison alone.
 ## Directory paths
 
 [Actor model assignment](../../../src/game/actors/actor_spawning_and_shots.c)
-saves the address of the animation directory. [Animation startup](../../../src/game/game_83300.c)
+saves the address of the animation directory. [Animation startup](../../../src/game/actors/actor_movement_combat_and_animation.c)
 reads two entries at the descriptor index, directly from this
 address or by walking the longer path. The slice helper adds
 the base even to a zero-size record. The in-memory relocation

@@ -4,7 +4,7 @@
 
 These US names await review.
 
-[Event selector 7](../../../src/game/game_CA630.c) tests the full
+[Event selector 7](../../../src/game/events/event_effect.c) tests the full
 argument for 999, which uses a position supplied by the event.
 Otherwise it passes the low byte to [the indexed explosion](../../../src/game/weapons/tracer_streams_and_blasts.c).
 Only values 4 to 7 read a position. The light and particle spread

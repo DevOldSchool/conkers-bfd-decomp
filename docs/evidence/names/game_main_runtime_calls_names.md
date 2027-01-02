@@ -36,4 +36,4 @@ The suffix matters for these calls.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_10007DA0` | `exception_raise_syscall_runtime` | On four error paths [command validation](../../../src/game/game_6D800.c) sets the last activity, calls a GAME routine, changes the frame buffer index and calls the [system call stub](../../../src/main/init_71D0.s) at 0x80007DA0. |
+| `func_10007DA0` | `exception_raise_syscall_runtime` | On four error paths [command validation](../../../src/game/rendering/display_list_checker.c) sets the last activity, calls a GAME routine, changes the frame buffer index and calls the [system call stub](../../../src/main/init_71D0.s) at 0x80007DA0. |

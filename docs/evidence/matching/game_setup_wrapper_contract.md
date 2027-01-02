@@ -1,7 +1,7 @@
 # Setup-wrapper helper contract (US)
 
 The deferred constant wrappers `func_151A0E40` and `func_151A0F28` in
-`game_1CE2F0.c` previously called the matched empty helper `func_151A11CC`
+`sparks_and_particle_streams.c` previously called the matched empty helper `func_151A11CC`
 through incompatible function-pointer casts. Its declaration described four
 parameters, while every known raw caller supplies 28 argument words.
 

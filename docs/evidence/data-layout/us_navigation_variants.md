@@ -14,7 +14,7 @@ functions (`func_15085BE8`, `func_15085DF8`, `func_15086098`, `func_15086364`,
 `func_15086D48`, `func_15088A08`, `func_1508B2A8`). Two facts are added.
 
 **Header halfword 2 (entry 26 stores 61).** `func_15085B70`
-(`src/game/game_B3020.c`, matched) reads both header halfwords with `lh` and
+(`src/game/levels/path_node_search.c`, matched) reads both header halfwords with `lh` and
 stores the first in `D_80087290` and the second in `D_80087294`
 (`0x15085BAC..0x15085BC4`). `D_80087290` is the node count every consumer
 loops to. `D_80087294` has no reader. Two routes to it were checked over the
