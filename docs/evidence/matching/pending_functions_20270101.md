@@ -14,6 +14,8 @@ the empty `if (active)` for `G_MTX`. At ECTS `0x1503CAB0`, a branch on
 command. US advances directly at `0x15040C88`. Without the empty test,
 `active` and the unmapped segment sentinel swap `$a2` and `$t0` (probe 725).
 The linked US function agrees with the ROM across all 148 words.
+The ECTS comparison supports the reconstruction. Since US omits the
+test, the empty block remains `MATCH-PENDING` under R17.
 
 ### Reproducing the ECTS comparison
 
@@ -89,8 +91,10 @@ supported. The US test on the workspace is still unexplained.
 The [US swim camera](../../../src/game/game_14F8F0.c) always uses the
 current yaw. The [ruling](../../code-rules.md#ruling-of-2027-01-01)
 accepts both branches from ECTS with a leading `1 ||`. The constant
-short-circuits all three tests. This spelling is inferred. US shows
-neither a check nor a read from the saved yaw here. It does show the
+short-circuits all three tests. A plain `if (1)` with the same update
+and no `else` also scores 0 in a US whole-unit probe. The other function
+in the unit is unchanged. US shows none of the three tests or the
+`else` arm. The way the lock was disabled is inferred. US does show the
 offset product in `$f12` at `0x15122670` and the yaw store at
 `0x151226A0`. Removing the block changed the US schedule (score 1623).
 
@@ -180,8 +184,9 @@ The halfword load of the next S survives, but the comparison and the
 copy do not. Removing the test changes the register assignment. Removing
 the copy changes the choice of temporary at `0x151A07A8`. The
 [maintainer ruling](../../code-rules.md#ruling-of-2027-01-01) accepts the
-test and copy as inferences from these twins. The wake renderer has no
-vertex duplication or 0x4000 adjustment.
+test and copy as inferences from these twins. The test runs in the twin
+only, so the wake renderer remains `MATCH-PENDING` under R17. It has
+no vertex duplication or 0x4000 adjustment.
 
 ## Effect selection in func_150379DC
 
@@ -310,9 +315,12 @@ The [2027-01-02 ruling](../../code-rules.md#ruling-of-2027-01-02)
 accepts the caller's signed swing inside the disabled heading update.
 Both multiplying before the disabled arm and writing
 `*heading += (s16)(sway * 10240.0f);` inside it give a zero US probe
-score and leave the other 15 functions unchanged. The extra save supports
-an intended use of the pointer across the call. No build establishes the
-amplitude, the write or the way the update was disabled.
+score. Keeping the old `*heading += sway;` inside the disabled arm also
+scores 0. All three forms leave the other 15 functions unchanged.
+The US bytes cannot distinguish the unscaled update from the signed
+swing. The scale and cast come from the bitten path. The extra save
+supports a use of the pointer across the call. No build establishes the
+drunk amplitude, the write or the way the update was disabled.
 
 ## Edge index in func_151700D8
 
@@ -408,11 +416,14 @@ rules out using the frame size alone to reconstruct this section.
 At the start of the review, 33 US functions matched in bytes but had
 open source findings. The [December rulings](../../code-rules.md#ruling-of-2026-12-28)
 cover `func_15099C14`, `func_15168118` and `func_151AECA0`.
-The matrix walker, swim camera and wake trail above account for three
-more. The table records the 27 open cases on January 1. The
+The table records the 27 cases listed as open on January 1. The
 [January 2 ruling](../../code-rules.md#ruling-of-2027-01-02) accepted
-the effect arm, disabled swing and edge test, leaving 24 open. Use
-`./conker rules --pending` for the current list. For earlier controls
+the effect arm, disabled swing and edge test.
+
+The swim camera also passes. The matrix walker and wake trail remain
+pending because the empty tests only run in another build or function.
+That leaves 26 of the original 33 pending. Use `./conker rules --pending`
+for the current list. For earlier controls
 see the [whole-unit comparisons](pending_functions_20261226.md#whole-unit-comparisons)
 and the [December source repairs](pending_functions_20261227.md).
 

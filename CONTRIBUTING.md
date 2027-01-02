@@ -92,7 +92,7 @@ the checker is report-only and does not gate CI.
 A function that is reopened or still `MATCH-PENDING` follows the
 [matching reference](docs/matching-reference.md), which owns function selection,
 attempt limits, permutation and the attempt ledger. For a `MATCH-PENDING` function,
-read the [record of the last pass](docs/evidence/matching/pending_functions_20261225.md)
+read the [latest US source review](docs/evidence/matching/pending_functions_20270101.md)
 first and start only with new evidence.
 
 ## Acceptance and integration

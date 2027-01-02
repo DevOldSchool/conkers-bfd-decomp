@@ -70,9 +70,9 @@ void camera_move_swim(Camera *arg0) {
     offset.y = sinf(pitch) * offset.x;
     offset.x = horizontal;
     // RULE-EXCEPTION: disabled yaw lock (maintainer ruling 2027-01-01). ECTS 0x151141D8 tests movement, button
-    // 0x10 and the actor flag. The idle path at 0x15114228 reuses swimLockedYaw. US always updates it.
-    // The leading 1 is inferred. The block preserves $f12 at 0x15122670 and the store at 0x151226A0.
-    // See docs/evidence/matching/pending_functions_20270101.md.
+    // 0x10 and the actor flag. The idle path at 0x15114228 reuses swimLockedYaw. US shows none of the
+    // three tests or the else arm. A plain if (1) without the else also scores 0. The leading 1 is inferred.
+    // Both forms preserve $f12 at 0x15122670 and the store at 0x151226A0. See pending_functions_20270101.md.
     if (1 || arg0->actorMoved || (arg0->controller->button & 0x10) || arg0->actor->unk102) {
         sinYaw = sinf(yaw);
         cosYaw = cosf(yaw);

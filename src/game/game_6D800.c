@@ -778,10 +778,10 @@ void display_list_call_handlers_in_range(Gfx *listStart, Gfx *firstCommand, Gfx 
                 cmd++;
                 break;
             case (u8) G_MTX:
-                // RULE-EXCEPTION: compiler-deleted matrix test (maintainer ruling 2027-01-01).
+                // RULE-EXCEPTION: compiler-deleted matrix test (MATCH-PENDING).
                 // US advances directly at 0x15040C88. Removing the test exchanges active and the -1 sentinel
                 // between $a2 and $t0. The ECTS matrix address calculation is inferred and is omitted here.
-                // rom-evidence: ECTS 0x1503CAB0 tests active ($t0) for G_MTX. Both paths reach 0x1503CAB8.
+                // Only ECTS tests active ($t0) for G_MTX at 0x1503CAB0. Both paths reach 0x1503CAB8.
                 if (active) {
                 }
                 cmd++;

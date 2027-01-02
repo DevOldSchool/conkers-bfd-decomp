@@ -770,9 +770,9 @@ Gfx *wake_trail_draw(WakeTrail *trail, Gfx *gdl, s16 view) {
                 gSP1Triangle(gdl++, 0, 4, 1, 0);
                 gSP1Triangle(gdl++, 1, 4, 5, 0);
                 gSP1Triangle(gdl++, 1, 5, 2, 0);
-                // RULE-EXCEPTION: deleted wrap test (maintainer ruling 2027-01-01). Inferred from the two-vertex
+                // RULE-EXCEPTION: deleted wrap test (MATCH-PENDING). Inferred from the two-vertex
                 // trails. Wake uses three vertices per row and raw s16 S coordinates. No wrap branch survives here.
-                // rom-evidence: missile_smoke_trail_draw compares the two S values at 0x151A4214 and branches at 0x151A4444.
+                // missile_smoke_trail_draw compares the S values at 0x151A4214 and branches at 0x151A4444.
                 if (curTexture < nextTexture) {
                 }
                 previous = index;

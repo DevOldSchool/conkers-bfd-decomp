@@ -377,22 +377,27 @@ The maintainer accepted the empty `if (active)` in the `G_MTX` case of
 `func_15040A78` (`display_list_call_handlers_in_range`). ECTS tests the
 dispatch flag there. A [reconstruction of the ECTS walker](evidence/matching/pending_functions_20270101.md#matrix-command-in-func_15040a78)
 reproduces all 156 instructions and all six switch destinations. The US
-compiler deletes the test. The `rom-evidence:` note explicitly identifies
-the ECTS instruction. This decision covers only that test and leaves the
-checker and the rule for other functions unchanged.
+compiler deletes the test. The decision accepted the reconstruction.
+The test only appears in ECTS, so the US function remains `MATCH-PENDING`
+under R17.
 
 The maintainer also accepted the disabled yaw lock in
 `func_15122440` (`camera_move_swim`). The [ECTS reconstruction](evidence/matching/pending_functions_20270101.md#swim-camera-yaw-in-func_15122440)
 reproduces the movement, button and actor tests and both yaw paths.
-US always takes the update path. The leading `1 ||` is an inference about
-how the lock was disabled. This ruling is specific to this branch.
+US always takes the update path. A plain `if (1)` without the other arm
+also matches. The three tests and the idle arm come from ECTS. The
+leading `1 ||` is inferred. This ruling is specific to this branch.
 
 In `func_1519FE6C` (`wake_trail_draw`) the maintainer accepted the
 empty texture-wrap test and the copy of the next S coordinate under
 the twin-function ruling. The [comparison with missile smoke](evidence/matching/pending_functions_20270101.md#texture-wrap-in-func_1519fe6c)
-identifies both operations in the corresponding strip loop. Here the
-`rom-evidence:` note names the twin. Neither operation survives in the
-wake loop itself.
+identifies both operations in the corresponding strip loop. Neither
+operation survives in the wake loop. The copy has a ruling, but the
+empty test still leaves the function `MATCH-PENDING` under R17.
+
+These decisions do not extend the [2026-12-25 note convention](#ruling-of-2026-12-25).
+Neither the ECTS check nor the test in a different US function is a
+`rom-evidence:` exemption for these two empty blocks.
 
 ## Ruling of 2027-01-02
 
@@ -406,6 +411,7 @@ only to the named cases.
 * In `func_1504BE2C` (`player_update_drunk_movement`), the disabled
   update uses the [signed sine swing from the bitten path](evidence/matching/pending_functions_20270101.md#heading-update-in-func_1504be2c).
   All three builds save the heading pointer across the sine call.
+  The former unscaled update also matches US.
   The drunk path's amplitude, heading write and means of disabling the
   update are inferred. This ruling covers that calculation specifically.
 * In `func_151700D8` (`particle_sprite_scatter_on_square`), the empty
