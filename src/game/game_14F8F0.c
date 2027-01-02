@@ -69,18 +69,17 @@ void camera_move_swim(Camera *arg0) {
     horizontal = cosf(pitch) * offset.x;
     offset.y = sinf(pitch) * offset.x;
     offset.x = horizontal;
-    // RULE-EXCEPTION: code-neutral if (1) (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test, branch or
-    // label here, and other wrappers that emit no code also match, so the original wording is unknown. This one only
-    // splits a uopt block: 0x15122670 mul.s puts offset.y in $f12, the register of the yaw argument (0x15122684), and
-    // the yaw store at 0x151226A0 stays apart from the offset arithmetic from 0x151226A4. Without it the score is 1623,
-    // or 1067 with the yaw store moved between the two calls, which is not the ROM order.
-    // ./conker rules flags this form only through this note. The ECTS build (0x151141D8) has a real test here,
-    // on halfword 0x290, `arg0->controller->button & 0x10` or `arg0->actor->unk102`, around these three statements; its else arm
-    // takes both values from the old arg0->swimLockedYaw.
-    if (1) {
+    // RULE-EXCEPTION: disabled yaw lock (maintainer ruling 2027-01-01). ECTS 0x151141D8 tests movement, button
+    // 0x10 and the actor flag. The idle path at 0x15114228 reuses swimLockedYaw. US shows none of the
+    // three tests or the else arm. A plain if (1) without the else also scores 0. The leading 1 is inferred.
+    // Both forms preserve $f12 at 0x15122670 and the store at 0x151226A0. See pending_functions_20270101.md.
+    if (1 || arg0->actorMoved || (arg0->controller->button & 0x10) || arg0->actor->unk102) {
         sinYaw = sinf(yaw);
         cosYaw = cosf(yaw);
         arg0->swimLockedYaw = yaw;
+    } else {
+        sinYaw = sinf(arg0->swimLockedYaw);
+        cosYaw = cosf(arg0->swimLockedYaw);
     }
     offset.z = -offset.x * sinYaw;
     offset.x = offset.x * cosYaw;

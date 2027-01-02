@@ -166,7 +166,7 @@ Gfx *lights_draw_nearest(Gfx *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
     s32 k;
     s32 count;
     s32 extra;
-    s32 viewMask;
+    s32 scanMask;
     s16 pos[3];
     u8 col[3];
     u8 col2[3];
@@ -184,10 +184,9 @@ Gfx *lights_draw_nearest(Gfx *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
     f32 *src;
 
     light_get_ambient_at(x, y, z, mask, col, arg5, flags);
-    // RULE-EXCEPTION: named mask (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM computes 1 << viewport again before
-    // each light loop (0x1515DC78, 0x1515E0BC) and does not show this local; writing the shift out moves the stack
-    // slots (score 316).
-    viewMask = 1 << viewport;
+    // The scan saves the bit at 0x58(sp) for both visibility tests (US 0x1515DC7C, 0x1515DC88, 0x1515DCCC).
+    // The output loop computes it again when marking a visible light (0x1515E0BC).
+    scanMask = 1 << viewport;
     if (flags & 2) {
         light_get_directional_at(x, y, z, mask, colB, colC, &scaleB, &scaleC);
         for (i = 0; i < 3; i++) {
@@ -235,8 +234,8 @@ Gfx *lights_draw_nearest(Gfx *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
     }
     count = 0;
     for (node = gPointLights; node != NULL; node = node->next) {
-        if (((node->visibleViews & viewMask) || (flags & 0x20) || !(node->objectMask & 1)) && (node->objectMask & mask) &&
-            node->disabled == 0 && !(node->hiddenViews & viewMask)) {
+        if (((node->visibleViews & scanMask) || (flags & 0x20) || !(node->objectMask & 1)) && (node->objectMask & mask) &&
+            node->disabled == 0 && !(node->hiddenViews & scanMask)) {
             if (node->unk_4 == 0) {
                 // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
                 // here, so its wording and position are a guess. The ROM computes maxLights - 1 at 0x1515DCF0, before
@@ -330,7 +329,7 @@ Gfx *lights_draw_nearest(Gfx *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
                 listOut[i] = node;
             }
             if (flags & 0x20) {
-                node->visibleViews |= viewMask;
+                node->visibleViews |= 1 << viewport;
             }
             if (node->unk_4 != 0) {
                 goto emit_light;

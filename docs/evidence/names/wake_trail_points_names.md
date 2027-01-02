@@ -14,9 +14,9 @@ The stored width is used across the strip. A separate fading value is
 multiplied by the edge alpha for rendering. S advances at each new point.
 The T origin advances each tick, with the other edge one span away.
 
-The existing MATCH-PENDING note and comparison in the draw callback
-remain in place. These names identify the draw path. They provide no
-additional evidence for the wording of the compiler-deleted test.
+The draw names identify the path. The [twin comparison](../matching/pending_functions_20270101.md#texture-wrap-in-func_1519fe6c)
+separately supports the inferred wrap test and S copy accepted on
+2027-01-01.
 
 The node is the actor state effect prefix. Its actor and ID are at
 0x18 and 0x1C. The 0x24 bytes at 0x34 supply the ground packet copied

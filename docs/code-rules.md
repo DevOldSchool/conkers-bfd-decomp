@@ -328,7 +328,7 @@ It is separate from `rom-evidence:`, which says that the ROM performs the test.
 The checker looks for the note and an eight-digit address only. It cannot tell
 whether the instruction is really unused or whether the function has a ruling,
 so check both in review. The note covers an empty block, not invented code:
-`camera_move_aim`, `func_1504BE2C`, `func_15145740`, `func_15077508`,
+`camera_move_aim`, `func_15145740`, `func_15077508`,
 `actor_get_size` and `placed_object_free_vertices` have a leftover instruction too, but stay
 pending because the code written for it is made up.
 
@@ -351,9 +351,78 @@ evidence.
 The ruling covers these three functions only. Any further dead statement needs a
 ruling of its own, also where another build or a twin function runs it.
 
-`func_15168118` stays pending: its unused lookup needs an index, and the 0 written
-there is a guess. `camera_move_swim`, `func_150379DC` and `func_150A7CB0` stay pending
-too.
+`func_15168118` stayed pending because its unused lookup needs an index, and the 0
+written there was a guess. The [ruling of 2026-12-28](#ruling-of-2026-12-28) accepts it
+with the index corrected. `camera_move_swim`, `func_150379DC` and `func_150A7CB0`
+stayed pending too.
+
+## Ruling of 2026-12-28
+
+The maintainer accepted three of the 33 functions then pending; 30 stay
+`MATCH-PENDING`. Each accepted form keeps its `RULE-EXCEPTION` note with the
+evidence.
+
+| Function | Ground |
+|---|---|
+| `func_15168118` | **Unused image lookup, the same as in `func_15167C58`.** Its index is now the current frame, copied from the live lookup after it (0x151681AC). The compiler deletes the unused lookup in both functions, so the ROM shows neither. |
+| `func_15099C14` | **Two reused variables.** In case 0xCF the ROM uses one stack home, `sp+0x13C`, for the loop bound and the result. In case 0xE7 the x delta becomes the squared distance. Only a shared register shows that one, so it rests on the same reuse in `bot_update_sight`, where a separate local grows the stack frame, and in `respawn_choose_point`. |
+| `func_151AECA0` | **Deleted arm that the debug build runs.** Debug throws body pieces there (0x151B23F8-0x151B2954). With the debug condition this source gives the debug function's code (0x151B1E20), apart from linked addresses and two member offsets. US always takes the other arm but keeps traces of this one: six unused vectors on the stack and the choice of saved registers. The `NULL` test and the final 1 in the US condition are guesses that give the ROM's bytes. |
+
+The ruling covers these three functions only. A shared register alone is still not
+enough for any other function.
+
+## Ruling of 2027-01-01
+
+The maintainer accepted the empty `if (active)` in the `G_MTX` case of
+`func_15040A78` (`display_list_call_handlers_in_range`). ECTS tests the
+dispatch flag there. A [reconstruction of the ECTS walker](evidence/matching/pending_functions_20270101.md#matrix-command-in-func_15040a78)
+reproduces all 156 instructions and all six switch destinations. The US
+compiler deletes the test. The decision accepted the reconstruction.
+The test only appears in ECTS, so the US function remains `MATCH-PENDING`
+under R17.
+
+The maintainer also accepted the disabled yaw lock in
+`func_15122440` (`camera_move_swim`). The [ECTS reconstruction](evidence/matching/pending_functions_20270101.md#swim-camera-yaw-in-func_15122440)
+reproduces the movement, button and actor tests and both yaw paths.
+US always takes the update path. A plain `if (1)` without the other arm
+also matches. The three tests and the idle arm come from ECTS. The
+leading `1 ||` is inferred. This ruling is specific to this branch.
+
+In `func_1519FE6C` (`wake_trail_draw`) the maintainer accepted the
+empty texture-wrap test and the copy of the next S coordinate under
+the twin-function ruling. The [comparison with missile smoke](evidence/matching/pending_functions_20270101.md#texture-wrap-in-func_1519fe6c)
+identifies both operations in the corresponding strip loop. Neither
+operation survives in the wake loop. The copy has a ruling, but the
+empty test still leaves the function `MATCH-PENDING` under R17.
+
+These decisions do not extend the [2026-12-25 note convention](#ruling-of-2026-12-25).
+Neither the ECTS check nor the test in a different US function is a
+`rom-evidence:` exemption for these two empty blocks.
+
+## Ruling of 2027-01-02
+
+The maintainer accepted three more functions. These decisions apply
+only to the named cases.
+
+* In `func_150379DC` (`actor_look_select_target`), the empty effect
+  arm accounts for a [branch and duplicate return-address load](evidence/matching/pending_functions_20270101.md#effect-selection-in-func_150379dc).
+  All 439 debug instructions agree after mapping. The state 3 comparison
+  remains an inference.
+* In `func_1504BE2C` (`player_update_drunk_movement`), the disabled
+  update uses the [signed sine swing from the bitten path](evidence/matching/pending_functions_20270101.md#heading-update-in-func_1504be2c).
+  All three builds save the heading pointer across the sine call.
+  The former unscaled update also matches US.
+  The drunk path's amplitude, heading write and means of disabling the
+  update are inferred. This ruling covers that calculation specifically.
+* In `func_151700D8` (`particle_sprite_scatter_on_square`), the empty
+  index test accounts for a [reload and unchanged store](evidence/matching/pending_functions_20270101.md#edge-index-in-func_151700d8).
+  That pattern at `sp+0x18C` is unique in the US, debug and ECTS
+  searches described there. The condition is unknown.
+
+The two empty arms use the existing `rom-leftover:` convention.
+`func_15077508` (`actor_script_choose_path_node`) remains
+`MATCH-PENDING`. The [previous-node differences](evidence/matching/pending_functions_20270101.md#previous-path-direction-in-func_15077508)
+do not establish normalization.
 
 ## Clearing MATCH-PENDING functions
 

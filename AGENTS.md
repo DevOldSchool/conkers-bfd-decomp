@@ -34,7 +34,7 @@ the [matching reference](docs/matching-reference.md). It owns selection, attempt
 limits, probes, permutation and the attempt ledger.
 
 - For a `MATCH-PENDING` function, read the
-  [record of the last pass](docs/evidence/matching/pending_functions_20261225.md) first
+  [latest US source review](docs/evidence/matching/pending_functions_20270101.md) first
   and start only with new evidence.
 - `./conker next --ready` selects nothing while every function matches. When it does
   select one, obey `allowed-edit`, `target-file-dirty`, `source-unit-state` and

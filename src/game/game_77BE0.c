@@ -687,7 +687,7 @@ void player_update_timers(PlayerTimerActor *actor) {
 f32 math_sin(f32);
 
 void player_update_drunk_movement(Actor *actor, u16 *heading, f32 *speed, s8 *tilt) {
-    // RULE-EXCEPTION: constant-only local; see the compiler-deleted test on it below
+    // RULE-EXCEPTION: constant-only local for the disabled swing below. The flag is inferred.
     s32 swayHeading = FALSE;
     f32 sway;
     f32 phase;
@@ -709,13 +709,11 @@ void player_update_drunk_movement(Actor *actor, u16 *heading, f32 *speed, s8 *ti
         actor->extension->drunkAngle = *heading;
     }
     sway = math_sin(phase);
-    // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test or heading
-    // write here, so the flag, the block's wording and its position are a guess; without it heading is saved at entry and the
-    // sw $a1, 0x2C($sp) at 0x1504BE98 and in the delay slot at 0x1504BF2C go. The second is never reloaded, so heading was
-    // still live after this call, whose result the ROM discards. `./conker rules` flags this form (a switched-off
-    // block behind a constant flag) only through this note.
+    // RULE-EXCEPTION: disabled swing (ruling of 2027-01-02). US saves heading at 0x1504BF2C and discards
+    // the sine result. The old *heading += sway; also scores 0. US cannot distinguish the two updates.
+    // The scale and cast follow the bitten path at 0x1504D8F8. The drunk amplitude and write are inferred.
     if (swayHeading) {
-        *heading += sway;
+        *heading += (s16)(sway * 10240.0f);
     }
     ((PlayerTimerExtension *)actor->extension)->drunkSwayPhase += 2;
     if (actor->extension->hangover != 0) {

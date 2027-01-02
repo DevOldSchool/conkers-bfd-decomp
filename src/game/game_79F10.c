@@ -232,11 +232,7 @@ void player_update(Actor *arg0) {
     f32 dip;
     f32 divisor;
     f32 maxLean;
-    // RULE-EXCEPTION: once-used locals (maintainer ruling 2026-12-22, MATCH-PENDING):
-    // distance here and bank, leanChange, deltaX, bounce and edge below each name a value that is read once. The ROM
-    // shows only the stack space they take: with any one of them written in place, later locals or saved values move to
-    // other slots. Names and split are a guess.
-    f32 distance;
+    s32 waterState;
     s32 animation;
     s8 tilt;
     f32 startX;
@@ -285,11 +281,6 @@ void player_update(Actor *arg0) {
         gActorPad->stick_y = 0;
         gActorPad->button = 0;
         gActorButtonsPressed = 0;
-        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
-        // here, so its wording and position are a guess. The only effect is a stack slot: without it the two stores at
-        // 0x150501D8 and 0x1505021C go to 0x60(sp) instead of 0x58(sp).
-        if (prevHeading != arg0->moveAngle) {
-        }
         inputBlocked = 1;
         gPlayerUpdateFlags |= 2;
     }
@@ -656,6 +647,9 @@ void player_update(Actor *arg0) {
     }
     actor_approach_aim_pitch(arg0, tilt, arg0->extension->currentAction);
     if (arg0->stunned == 0) {
+        s32 action;
+        s32 turnFlags;
+
         if (arg0->extension->computerControlled != 0) {
             heading = arg0->targetAngle;
             speed = arg0->stickSpeed;
@@ -734,34 +728,30 @@ void player_update(Actor *arg0) {
             if ((arg0->stunned == 0) && (arg0->animationId.uh != 0x262)) {
                 limit = gActorPad->stick_x / 2;
             }
-        } else if ((arg0->extension->currentAction == 2) || (arg0->extension->currentAction == 0x13) || (arg0->extension->currentAction == 0xA) ||
-                   (arg0->extension->currentAction == 0x34)) {
+        } else if (((action = arg0->extension->currentAction) == 2) || (action == 0x13) || (action == 0xA) || (action == 0x34)) {
             if (arg0->extension->aimState != 0) {
                 f32 roll;
-                s8 bank;
+
                 roll = -arg0->extension->viewPitch;
-                if ((arg0->extension->currentAction == 2) || (arg0->extension->currentAction == 0x13)) {
+                if ((action == 2) || (action == 0x13)) {
                     roll += 30.0f;
                 } else {
                     roll = -roll;
                 }
-                bank = roll;
-                limit = bank;
+                limit = (s8)roll;
             } else {
                 limit = gActorPad->stick_y / 2;
             }
         } else {
             if (arg0->disable_run != 0xFF) {
                 s32 change;
-                f32 leanChange;
 
                 change = (s16) (heading - prevHeading);
                 if ((arg0->heightAboveGround < 20.0f) && (arg0->xz_velocity < 1.5f)) {
                     limit = arg0->stickSpeed * 0.3f;
                 } else {
                     limit = arg0->stickSpeed * 1.75f;
-                    leanChange = change * 0.00390625f * 5.0f;
-                    maxLean = fabsf(leanChange);
+                    maxLean = fabsf(change * 0.00390625f * 5.0f);
                     if (maxLean > 50.0f) {
                         maxLean = 50.0f;
                     }
@@ -787,8 +777,10 @@ void player_update(Actor *arg0) {
                     if (gActorPad->button & 0x8000) {
                         arg0->gravity = 1.1f;
                     } else {
-                        if (arg0->y_velocity > 0.0f) {
-                            arg0->y_velocity *= 0.85f;
+                        f32 riseSpeed = arg0->y_velocity;
+
+                        if (riseSpeed > 0.0f) {
+                            arg0->y_velocity = riseSpeed * 0.85f;
                         }
                         arg0->gravity = 2.5f;
                     }
@@ -894,9 +886,10 @@ void player_update(Actor *arg0) {
             }
         }
         arg0->extension->turn = 0;
-        if (arg0->unk_110 != 0) {
+        turnFlags = arg0->unk_110;
+        if (turnFlags != 0) {
             turnMode = 0x10;
-            if (arg0->unk_110 & 1) {
+            if (turnFlags & 1) {
                 heading = ((Game79F10ActorState *)arg0->extension)->unk_3E;
             } else {
                 heading = ((Game79F10ActorState *)arg0->extension)->unk_3E ^ 0x8000;
@@ -909,14 +902,12 @@ void player_update(Actor *arg0) {
             heading = 0x4000;
             turnMode = 0x14;
         } else if ((arg0->extension->environmentSuit != 0) && (arg0->carriedActor == 0)) {
-            f32 deltaX;
             Actor *target;
+
             target = actor_find_by_id(6);
             if (target != NULL) {
-                distance = actor_distance_xz(target, arg0);
-                if (distance < 600.0f) {
-                    deltaX = target->x_position - arg0->x_position;
-                    heading = math_heading(deltaX, arg0->z_position - target->z_position, 0);
+                if (actor_distance_xz(target, arg0) < 600.0f) {
+                    heading = math_heading(target->x_position - arg0->x_position, arg0->z_position - target->z_position, 0);
                 } else {
                     arg0->extension->turn = 5;
                 }
@@ -977,11 +968,14 @@ void player_update(Actor *arg0) {
             player_update_swimming(arg0, dip);
         }
         if (arg0->stunned != 0xFF) {
+            s32 currentAnimation;
+
             player_update_context_action(arg0, gActorPad->button, gActorButtonsPressed, arg0->heightAboveGround, 0);
             arg0->unk_54 = 0.0f;
             arg0->disable_run = 0;
             arg0->counter5 = 0;
-            if (((arg0->animationId.uh == 0xF1) || (arg0->animationId.uh == 0xF6)) && (arg0->heightAboveGround == 0.0f)) {
+            currentAnimation = arg0->animationId.uh;
+            if (((currentAnimation == 0xF1) || (currentAnimation == 0xF6)) && (arg0->heightAboveGround == 0.0f)) {
                 arg0->y_velocity = 0.0f;
                 arg0->gravity = 0.0f;
                 arg0->noShoveFlags |= 0x01008000;
@@ -998,7 +992,6 @@ void player_update(Actor *arg0) {
 
                 drop = arg0->y_position - gHitPullOriginY;
                 if (drop < 400.0f) {
-                    f32 bounce;
                     f32 dropX;
                     f32 dropZ;
                     f32 dropY;
@@ -1007,8 +1000,7 @@ void player_update(Actor *arg0) {
                         drop = 10.0f;
                     }
                     arg0->moveAngle += (gActorTimeStepPercent * 0x1400) / 100;
-                    bounce = (drop * 0.06f) + 6.0f;
-                    arg0->y_velocity = bounce;
+                    arg0->y_velocity = (drop * 0.06f) + 6.0f;
                     arg0->xz_velocity = 3.0f;
                     math_heading_offset(arg0->moveAngle, drop, 0.0f, &dropX, &dropZ, &dropY);
                     arg0->extension->pullX = dropX + gHitPullOriginX;
@@ -1372,9 +1364,9 @@ void player_update(Actor *arg0) {
                     gActorEventParameter = -0xF7FCF6;
                     actor_event_play_channel2_to_1800();
                 }
-            } else if (arg0->in_water == 0) {
+            } else if ((waterState = arg0->in_water) == 0) {
                 if (arg0->heightAboveGround > 60.0f) {
-                    if ((difference > 0x5E00) && (difference < 0xA200) && (arg0->in_water != 100) && (arg0->xz_velocity > 14.0f)) {
+                    if ((difference > 0x5E00) && (difference < 0xA200) && (waterState != 100) && (arg0->xz_velocity > 14.0f)) {
                         arg0->xz_velocity = 14.0f;
                     }
                 } else if ((arg0->extension->environmentSuit == 0) && (arg0->extension->strafing == 0) && (arg0->carriedActor == 0) &&
@@ -1443,7 +1435,7 @@ void player_update(Actor *arg0) {
                 Zone *point;
                 f32 climb;
                 f32 top;
-                f32 edge;
+                f32 climbY;
                 f32 rate;
 
                 climb = gActorPad->stick_y;
@@ -1479,20 +1471,20 @@ void player_update(Actor *arg0) {
                     } else {
                         arg0->groundMaterial |= 3;
                     }
-                    edge = top - 80.0f;
-                    if (arg0->y_position >= edge) {
+                    climbY = arg0->y_position;
+                    if (climbY >= top - 80.0f) {
                         if (!(arg0->extension->climbZone & 0x80)) {
                             arg0->unk137 = 2;
                             rate = 3.0f;
                             climbAnimation = 0x262;
                             arg0->extension->climbZone = 0;
-                        } else if (arg0->y_position >= top) {
+                        } else if (climbY >= top) {
                             rate = 1.0f;
                             climbAnimation = 0x206;
                             arg0->y_velocity = 0.0f;
                             arg0->y_position = top;
                         }
-                    } else if (arg0->y_position < point->y) {
+                    } else if (climbY < point->y) {
                         arg0->disable_run = 0;
                         arg0->extension->climbZone = 0;
                         arg0->gravity = 4.0f;

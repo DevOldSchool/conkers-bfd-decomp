@@ -536,6 +536,7 @@ void *moving_effect_draw(void *gdl, MovingEffect *arg1, s16 arg2) {
     s32 envRed;
     s32 envGreen;
     s32 envBlue;
+    s32 width;
     s32 base;
     f32 pitch;
     u32 image;
@@ -547,10 +548,10 @@ void *moving_effect_draw(void *gdl, MovingEffect *arg1, s16 arg2) {
     if (arg1->flags & 8) {
         params.flags |= 2;
     }
-    // RULE-EXCEPTION: dead image lookup (maintainer ruling 2026-12-26, MATCH-PENDING). The next selection
-    // overwrites this one. The index follows the signed frame shift at 0x151681AC, as in animated_effect_draw.
-    // Without this lookup the comparison constant moves from $v1 at 0x1516813C to $at at 0x1516817C
-    // (score 1410). The ROM cannot show whether the source selected an image twice.
+    // RULE-EXCEPTION: dead image lookup (ruling of 2026-12-28): the next selection overwrites this one, so the compiler
+    // deletes it, as it does the same lookup in animated_effect_draw. The index is copied from the live selection
+    // (sra at 0x151681AC). Without this lookup the comparison constant moves from $v1 at 0x1516813C to $at at
+    // 0x1516817C (score 1410). The ROM cannot show whether the source selected an image twice.
     image = arg1->source->image.id;
     if (image >= 0x10000000U) {
         image = arg1->source->image.table[arg1->frame >> 8];
@@ -582,7 +583,8 @@ void *moving_effect_draw(void *gdl, MovingEffect *arg1, s16 arg2) {
         if (angle >= 90.0f) {
             angle = 180.0f - angle;
         }
-        scale = scale * angle * -0.011111111f;
+        width = scale * angle * -0.011111111f;
+        scale = width;
         if (scale < 0x400) {
             scale = 0x400;
         }
@@ -590,13 +592,9 @@ void *moving_effect_draw(void *gdl, MovingEffect *arg1, s16 arg2) {
     params.scaleX = scale;
     scale = arg1->scaleY;
     if (scale < 0) {
-        // RULE-EXCEPTION: compiler-deleted initialiser; it numbers `clamped` before `base`, so clamped takes $v0 and base $a0
-        // (0x15168328 bgez $a0; 0x15168338 or $v0,$a0,$zero) and arg2 takes $a2 (0x151681E4); without it the score is 75
-        s32 clamped = 0;
-
         base = arg1->scaleX;
-        clamped = (base < 0) ? 0 : base;
-        pitch = fabsf(gCameras[arg2].pitch) * (clamped + scale);
+        width = (base < 0) ? 0 : base;
+        pitch = fabsf(gCameras[arg2].pitch) * (width + scale);
         scale = pitch * 0.011111111f - scale;
     }
     params.scaleY = scale;

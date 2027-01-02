@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_effects.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1DC150.c
@@ -16,6 +17,10 @@ void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s
 // the other saved registers (score 2099). Keep the pointer declaration for this call.
 void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 void *ground_stain_create_growing(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
+void math_spherical_to_vector(s16, s16, f32, Vec3f *);
+void blood_quad_create_on_triangle(f32, u8, u8, s16, s16, void *, f32 *, u8, s32);
+void *pulsing_model_2_create(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
+void *pulsing_model_3_create(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
 
 void actor_create_ground_splatter(Actor *arg0, u8 arg1, s32 group) {
     CollisionSurfaceHit hit;
@@ -26,45 +31,11 @@ void actor_create_ground_splatter(Actor *arg0, u8 arg1, s32 group) {
     Vec3f pos;
     Vec3f base;
     Vec3f baseTop;
-    // RULE-EXCEPTION: frame, the US frame is 0x160 and leaves sp+0x74..0xBB untouched. The debug build uses
-    // six vectors at the same offsets from the entry sp in a path absent from US (0x151B23F8-0x151B2954).
-    // The types here are inferred. Removing the six vectors shrinks the frame to 0x118.
-    Vec3f offsetPos;
-    Vec3f offsetTop;
-    Vec3f spawnPos;
-    Vec3f velocity;
-    Vec3f rotation;
-    Vec3f rotationSpeed;
 
     if (arg0 == NULL) {
         return;
     }
     collision_get_actor_ground(&hit, arg0);
-    // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING), all 20 empty `hit.active` tests
-    // below: the ROM shows no test here, so their wording, number and position are a guess (21 tests, or 20 empty tests
-    // of `arg1`, give the same bytes). They only raise the basic-block count that uopt weighs callee-saved registers
-    // by. Removing them grows the frame to 0x178 as &hit, the angle, 100.0f and 155.0f take extra saved
-    // registers (score 7472).
-    if (hit.active == 0) {}
-    if (hit.active == 1) {}
-    if (hit.active == 2) {}
-    if (hit.active == 3) {}
-    if (hit.active == 4) {}
-    if (hit.active == 5) {}
-    if (hit.active == 6) {}
-    if (hit.active == 7) {}
-    if (hit.active == 8) {}
-    if (hit.active == 9) {}
-    if (hit.active == 10) {}
-    if (hit.active == 11) {}
-    if (hit.active == 12) {}
-    if (hit.active == 13) {}
-    if (hit.active == 14) {}
-    if (hit.active == 15) {}
-    if (hit.active == 16) {}
-    if (hit.active == 17) {}
-    if (hit.active == 18) {}
-    if (hit.active == 19) {}
     params.position.x = arg0->x_position;
     params.position.y = arg0->y_position;
     params.position.z = arg0->z_position;
@@ -120,19 +91,76 @@ void actor_create_ground_splatter(Actor *arg0, u8 arg1, s32 group) {
             }
         }
     }
-    base.x = arg0->x_position;
-    base.y = arg0->y_position;
-    base.z = arg0->z_position;
-    baseTop.x = base.x;
-    baseTop.y = base.y + 100.0f;
-    baseTop.z = base.z;
-    if (collision_find_ground(&baseTop, 0, base.y - 500.0f, &hit) == 0) {
-        return;
+    // RULE-EXCEPTION: compiler-deleted arm (ruling of 2026-12-28): US always leaves the stain. The other arm is live in the debug
+    // build (0x151B23F8-0x151B2954), where the test is `health != 0 || multiplayer`. With that test this source gives all
+    // 728 debug instructions apart from linked addresses and two member offsets. US keeps only traces of it: the six vectors at
+    // sp+0x74..0xBB are untouched and the callee-saved registers are priced for the arm's calls. Without it 7472.
+    // The added terms are a guess. The final 1 stands for whatever turned the pieces off. The registers also need one more
+    // test here that loads nothing (298 without it), and the NULL test is one that fits.
+    if (arg0 == NULL || arg0->health != 0 || gMultiplayer != 0 || 1) {
+        base.x = arg0->x_position;
+        base.y = arg0->y_position;
+        base.z = arg0->z_position;
+        baseTop.x = base.x;
+        baseTop.y = base.y + 100.0f;
+        baseTop.z = base.z;
+        if (collision_find_ground(&baseTop, 0, base.y - 500.0f, &hit) == 0) {
+            return;
+        }
+        base.y = hit.height;
+        if (hit.active == 3) {
+            return;
+        }
+        base.y += 10.0f;
+        ground_stain_create_growing((random_fraction() * 30.0f + 90.0f) * 0.001f, (random_fraction() * 103.0f + 103.0f) * 0.00001f, random_u32() % 101U + 0x9B, random_u32() % 101U + 0x64, random_u32() % 56U + 0x46, (s32)hit.points, &base, 0, 1, arg1, group);
+    } else {
+        Vec3f offsetPos;
+        Vec3f offsetTop;
+        Vec3f spawnPos;
+        Vec3f velocity;
+        Vec3f rotation;
+        Vec3f rotationSpeed;
+
+        math_polar_to_xy(arg0->facingAngle >> 8, -60.0f, &offsetPos.x, &offsetPos.z);
+        offsetPos.x += arg0->x_position;
+        offsetPos.y = arg0->y_position;
+        offsetPos.z += arg0->z_position;
+        offsetTop.x = offsetPos.x;
+        offsetTop.y = offsetPos.y + 100.0f;
+        offsetTop.z = offsetPos.z;
+        if (collision_find_ground(&offsetTop, 0, offsetPos.y - 500.0f, &hit) == 0) {
+            return;
+        }
+        offsetPos.y = hit.height;
+        if (hit.active == 3) {
+            return;
+        }
+        offsetPos.y += 10.0f;
+        blood_quad_create_on_triangle((random_fraction() * 100.0f + 500.0f) * 0.1f, random_u32() % 101U + 0x9B, random_u32() % 101U + 0x64, -1,
+                                      0x40 - (arg0->facingAngle >> 8), hit.points, &offsetPos.x, arg1, group);
+        spawnPos.x = arg0->x_position;
+        spawnPos.y = arg0->groundY + 50.0f;
+        spawnPos.z = arg0->z_position;
+        math_spherical_to_vector((s16)(random_u32() & 0xFF), (s16)(random_u32() % 54U - 63), (random_fraction() * 1519.0f + 512.0f) * 0.01f, &velocity);
+        rotation.x = random_fraction() * 360.0f;
+        rotation.y = random_fraction() * 360.0f;
+        rotation.z = random_fraction() * 360.0f;
+        rotationSpeed.x = (random_fraction() * 200.0f + -100.0f) * 0.1f;
+        rotationSpeed.y = 0.0f;
+        rotationSpeed.z = (random_fraction() * 200.0f + -100.0f) * 0.1f;
+        pulsing_model_3_create(&spawnPos, &velocity, (random_fraction() * 295.0f + 404.0f) * 0.001f, &rotation, &rotationSpeed,
+                               (random_fraction() * 742.0f + -1449.0f) * 0.001f, 300, 0xFF, 0xFF,
+                               (random_fraction() * 301.0f + 324.0f) * 0.001f, 3, 1, arg1, group);
+        math_spherical_to_vector((s16)(random_u32() & 0xFF), (s16)(random_u32() % 54U - 63), (random_fraction() * 1519.0f + 512.0f) * 0.01f, &velocity);
+        rotation.x = random_fraction() * 360.0f;
+        rotation.y = random_fraction() * 360.0f;
+        rotation.z = random_fraction() * 360.0f;
+        rotationSpeed.x = (random_fraction() * 200.0f + -100.0f) * 0.1f;
+        rotationSpeed.y = 0.0f;
+        rotationSpeed.z = (random_fraction() * 200.0f + -100.0f) * 0.1f;
+        pulsing_model_2_create(&spawnPos, &velocity, (random_fraction() * 295.0f + 404.0f) * 0.001f, &rotation, &rotationSpeed,
+                               (random_fraction() * 742.0f + -1449.0f) * 0.001f, 300, 0xFF, 0xFF,
+                               (random_fraction() * 301.0f + 324.0f) * 0.001f, 3, 1, arg1, group);
+        arg0->noShoveFlags |= 0x1000000;
     }
-    base.y = hit.height;
-    if (hit.active == 3) {
-        return;
-    }
-    base.y += 10.0f;
-    ground_stain_create_growing((random_fraction() * 30.0f + 90.0f) * 0.001f, (random_fraction() * 103.0f + 103.0f) * 0.00001f, random_u32() % 101U + 0x9B, random_u32() % 101U + 0x64, random_u32() % 56U + 0x46, (s32)hit.points, &base, 0, 1, arg1, group);
 }
