@@ -1121,11 +1121,9 @@ void particle_sprite_scatter_on_square(f32 (*vertices)[3], f32 arg1, f32 arg2, s
             y = (*vertex)[1] + (next[1] - (*vertex)[1]) * t;
             startZ = (*vertex)[2];
             z = startZ + (next[2] - startZ) * t;
-            // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
-            // here, so its wording and position are a guess; the opposite test, or a deleted store guarded by either,
-            // gives the same bytes. Without it 0x15170130 addiu $v0,$sp,0x120 writes $v1, i
-            // stays in $v0 instead of $a1, and the reload and save of i at 0x15170334 and 0x15170348 disappear
-            // (score 6867).
+            // RULE-EXCEPTION: empty edge test (ruling of 2027-01-02). Debug and ECTS repeat the same
+            // load and store. The next edge comes from sp+0x104. The condition is inferred.
+            // rom-leftover: 0x15170334 lw $a1,0x18C($sp) reloads i, stored back unchanged at 0x15170348.
             if (i) {
             }
             rnd0 = random_u32();

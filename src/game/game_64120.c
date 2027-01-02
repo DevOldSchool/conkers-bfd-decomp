@@ -893,10 +893,9 @@ void actor_look_select_target(f32 *output, s32 originJoint, s32 basisJoint, s32 
             actor_look_target_index_noop(record, gTargetPoints[bestIndex].unk_12 - 1);
         }
     } else if (state == 3) {
-        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
-        // here, so its wording and position are a guess; any other test the compiler deletes after the state 2 arm
-        // gives the same bytes. Without it 0x15038074, a branch to the next instruction, disappears (score 430).
-        // The ROM sets state to 3 (0x15037FD8 addiu $s7,$zero,3) and never tests for it, so a state 3 arm did exist.
+        // RULE-EXCEPTION: empty effect arm (ruling of 2027-01-02). State 3 is set at 0x15037FD8.
+        // The final comparison is inferred. Removing the arm loses the same two words in the debug build.
+        // rom-leftover: 0x15038074 branches over a second load of $ra from sp+0x84. Its delay slot loads $ra too.
     }
 }
 s32 actor_look_accept_target(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);

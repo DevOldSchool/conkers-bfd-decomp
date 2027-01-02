@@ -328,7 +328,7 @@ It is separate from `rom-evidence:`, which says that the ROM performs the test.
 The checker looks for the note and an eight-digit address only. It cannot tell
 whether the instruction is really unused or whether the function has a ruling,
 so check both in review. The note covers an empty block, not invented code:
-`camera_move_aim`, `func_1504BE2C`, `func_15145740`, `func_15077508`,
+`camera_move_aim`, `func_15145740`, `func_15077508`,
 `actor_get_size` and `placed_object_free_vertices` have a leftover instruction too, but stay
 pending because the code written for it is made up.
 
@@ -393,6 +393,30 @@ the twin-function ruling. The [comparison with missile smoke](evidence/matching/
 identifies both operations in the corresponding strip loop. Here the
 `rom-evidence:` note names the twin. Neither operation survives in the
 wake loop itself.
+
+## Ruling of 2027-01-02
+
+The maintainer accepted three more functions. These decisions apply
+only to the named cases.
+
+* In `func_150379DC` (`actor_look_select_target`), the empty effect
+  arm accounts for a [branch and duplicate return-address load](evidence/matching/pending_functions_20270101.md#effect-selection-in-func_150379dc).
+  All 439 debug instructions agree after mapping. The state 3 comparison
+  remains an inference.
+* In `func_1504BE2C` (`player_update_drunk_movement`), the disabled
+  update uses the [signed sine swing from the bitten path](evidence/matching/pending_functions_20270101.md#heading-update-in-func_1504be2c).
+  All three builds save the heading pointer across the sine call.
+  The drunk path's amplitude, heading write and means of disabling the
+  update are inferred. This ruling covers that calculation specifically.
+* In `func_151700D8` (`particle_sprite_scatter_on_square`), the empty
+  index test accounts for a [reload and unchanged store](evidence/matching/pending_functions_20270101.md#edge-index-in-func_151700d8).
+  That pattern at `sp+0x18C` is unique in the US, debug and ECTS
+  searches described there. The condition is unknown.
+
+The two empty arms use the existing `rom-leftover:` convention.
+`func_15077508` (`actor_script_choose_path_node`) remains
+`MATCH-PENDING`. The [previous-node differences](evidence/matching/pending_functions_20270101.md#previous-path-direction-in-func_15077508)
+do not establish normalization.
 
 ## Clearing MATCH-PENDING functions
 

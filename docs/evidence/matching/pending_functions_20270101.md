@@ -226,7 +226,9 @@ Removing only the empty arm gives 437 words. The branch at +0x690 and
 its delay slot at +0x694 disappear. Exactly eight earlier branches
 shorten by eight bytes, at +0x80, +0x94, +0x110, +0x12C, +0x220,
 +0x64C, +0x658 and +0x680. Everything else in the two unlinked function
-bodies agrees. The state 3 test remains an inference.
+bodies agrees. The [2027-01-02 ruling](../../code-rules.md#ruling-of-2027-01-02)
+accepts this empty arm. Comparing against state 3 is inferred from the
+effect selection. No surviving instruction tests that value here.
 
 ## Previous path direction in func_15077508
 
@@ -258,6 +260,9 @@ is 0x98 instead of 0x88. The same function tests the later length
 against 1. Using that threshold for the earlier calculation, with
 either two divisions or a reciprocal and two multiplies and no short
 edge assignments, gives a 0x90 US frame and a score of 5388.
+
+On 2027-01-02 the maintainer kept this function pending until there
+is evidence for normalization. No change was made to either block.
 
 ## Floor selection in func_1510E950
 
@@ -301,8 +306,9 @@ writes a truncated swing to the angle halfword. In
 addition when the bitten timer is nonpositive. The load, addition and
 halfword stores at `0x15059CF4` through `0x15059D04` apply the swing.
 
-Try the caller's signed swing in the disabled heading update. Both
-multiplying before the disabled arm and writing
+The [2027-01-02 ruling](../../code-rules.md#ruling-of-2027-01-02)
+accepts the caller's signed swing inside the disabled heading update.
+Both multiplying before the disabled arm and writing
 `*heading += (s16)(sway * 10240.0f);` inside it give a zero US probe
 score and leave the other 15 functions unchanged. The extra save supports
 an intended use of the pointer across the call. No build establishes the
@@ -342,6 +348,8 @@ the accesses at the exact stack displacement over the entire span to
 `sw`, `lw`, `sw` with that register. Just the function above remains in
 each image. This checks direct stack accesses only. It supports a
 deleted use of the current index, without identifying the condition.
+The [2027-01-02 ruling](../../code-rules.md#ruling-of-2027-01-02)
+accepts the existing `if (i)` on this evidence.
 
 ## EEPROM results in func_1500707C
 
@@ -401,7 +409,9 @@ At the start of the review, 33 US functions matched in bytes but had
 open source findings. The [December rulings](../../code-rules.md#ruling-of-2026-12-28)
 cover `func_15099C14`, `func_15168118` and `func_151AECA0`.
 The matrix walker, swim camera and wake trail above account for three
-more. The table records what was still unresolved at that point. Use
+more. The table records the 27 open cases on January 1. The
+[January 2 ruling](../../code-rules.md#ruling-of-2027-01-02) accepted
+the effect arm, disabled swing and edge test, leaving 24 open. Use
 `./conker rules --pending` for the current list. For earlier controls
 see the [whole-unit comparisons](pending_functions_20261226.md#whole-unit-comparisons)
 and the [December source repairs](pending_functions_20261227.md).

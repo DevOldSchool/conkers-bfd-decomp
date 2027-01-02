@@ -28,7 +28,7 @@ later accepted `func_15168118`, `func_15099C14` and `func_151AECA0`.
 | `func_15167C58` | Accepted | The empty test is now the image lookup that `func_15168118` runs before the same call. |
 | `func_15168118` | Pending: the index is a guess | One dead copy of its own image lookup replaces three guessed tests. The index 0 in the copy is a guess. |
 | `func_15122440` | Pending then, [accepted 2027-01-01](pending_functions_20270101.md#swim-camera-yaw-in-func_15122440) | The ECTS build has a real test where the source needs `if (1)` (0x151141D8): halfword 0x290, `*arg0->field36C & 0x10` or `arg0->owner->unk102`, around the same three statements in the same order. |
-| `func_150379DC` | Pending | The ROM sets `state` to 3 (0x15037FD8), superseding any earlier selection. An empty arm explains the branch at 0x15038074. [The exact comparison is inferred.](pending_functions_20270101.md#effect-selection-in-func_150379dc) |
+| `func_150379DC` | Pending then, [accepted 2027-01-02](pending_functions_20270101.md#effect-selection-in-func_150379dc) | The ROM sets `state` to 3 (0x15037FD8), superseding any earlier selection. An empty arm explains the branch at 0x15038074. [The exact comparison is inferred.](pending_functions_20270101.md#effect-selection-in-func_150379dc) |
 | `func_150A7CB0` | Pending | Probably assembly. It stores `$a1` to `$a3` raw although its callers pass floats, and 384 plain C forms, with `-O1` and `-O2` and without `-g3`, do not give its last three instructions. |
 
 ## No natural form found
@@ -38,7 +38,7 @@ later accepted `func_15168118`, `func_15099C14` and `func_151AECA0`.
 | `func_1500707C` | 20 | 936 forms; 20 needs a value nothing reads, 70 otherwise |
 | `func_1502C408` | 197 | 2,900 forms with an image lookup; 197 needs a type the ROM's `lh` contradicts |
 | `func_15040A78` | 151 | An invented dead load in the matrix case matches, but nothing in the ROM or the debug build shows one |
-| `func_1504BE2C` | 297 | 160 forms of a heading sum from the leftover `func_150AD78C` result |
+| `func_1504BE2C` | 297 | 160 forms of a heading sum from the leftover `func_150AD78C` result. The [disabled swing](pending_functions_20270101.md#heading-update-in-func_1504be2c) was accepted on 2027-01-02. |
 | `func_1504CB98` | 1331 | The function is too large for a wide search |
 | `func_1505C7D8` | 10 | 2,800 forms. Separate locals can take the place of the unexplained frame homes, but only `dist` gets `$fs3`; every other variable gets a scratch register |
 | `func_1505F298` | 10 | 460 forms of the count and its update; one operand register is left (0x150602AC) |
@@ -62,7 +62,7 @@ later accepted `func_15168118`, `func_15099C14` and `func_151AECA0`.
 | `func_15154D80` | 40 | 456 forms with an image lookup |
 | `func_1515D914` | 96 | |
 | `func_1516C934` | 588 | |
-| `func_151700D8` | 548 | |
+| `func_151700D8` | 548 | [Empty edge test accepted 2027-01-02](pending_functions_20270101.md#edge-index-in-func_151700d8) |
 | `func_151733D8` | 60 | 26 layouts. Plain `return arg0;` matches without `-g3`, but the function sits inside a `-g3` unit and its end is not 16-byte aligned |
 | `func_1518BD60` | 143 | |
 | `func_1519FE6C` | - | The debug build differs here. At the time only `func_1519D9F4` supported the note. See the [2027-01-01 ruling](pending_functions_20270101.md#texture-wrap-in-func_1519fe6c). |
